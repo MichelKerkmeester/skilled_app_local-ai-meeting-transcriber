@@ -31,7 +31,7 @@ The label and chrome of a scope menu or pull-down trigger in a search bar.
 | Slot | Holds | Optional |
 |---|---|---|
 | Label | One line of `captionMedium`, 12 points medium, in `textPrimary` | No |
-| Chevron | A 12 point down caret in `textSecondary`, 6 points after the label | No |
+| Chevron | A 12 point down caret in `textRow`, 6 points after the label | No |
 
 - `TranscriberScopeChipLabel` is the plain one-line label.
 - `.transcriberScopeChip(size:)` adds the insets, chevron and `chip` face of `transcriberTriggerChrome` to a trigger's label.

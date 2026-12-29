@@ -49,13 +49,13 @@ One speaker turn of a saved or live transcript.
 
 | State | What changes |
 |---|---|
-| Rest | Time reads `textTertiary`, name `textSecondary` and message `textPrimary` |
+| Rest | Time reads `textTertiary`, name `textPrimary` and message `textRow` |
 | Active | Time and name read `textPrimary`. The play glyph shows pause |
 | Partial live | The message reads `textPrimary`, with a coral ellipsis and head waveform |
 | Current match | The message gains the selected trait |
 
 - Active, current match and cited rows share the `surfaceSelected` plate.
-- Live rest messages read `textSecondary`.
+- Live rest messages read `textRow`.
 
 ## Behaviour
 

@@ -15,9 +15,10 @@ enum TranscriberHitFloor {
     }
 }
 
-/// An icon-only control drawn by the shared button chrome with a square hit target. The label is
-/// the glyph alone, so the button carries its own accessibility label and help text. Sizes follow
-/// the Raycast control ladder and keep the square target a pointer and keyboard can reach.
+/// An icon-only control drawn by the shared button chrome with a square hit target. A button takes
+/// it through `transcriberIconButton`, which asks for the words of its tooltip, so no icon button can
+/// be made without them. The button keeps its own accessibility label. Sizes follow the Raycast
+/// control ladder and keep the square target a pointer and keyboard can reach.
 struct TranscriberIconButtonStyle: ButtonStyle {
     /// The size names the square and its glyph, both in plain points.
     typealias Size = TranscriberControlSize
@@ -39,6 +40,14 @@ struct TranscriberIconButtonStyle: ButtonStyle {
     var shape: TranscriberControlShape? = nil
     /// False draws a disabled button as its bare glyph, with no fill and no edge.
     var disabledPlate = true
+
+    /// Private to this file, so the style is only reached together with its words.
+    fileprivate init(size: Size, tone: Tone, shape: TranscriberControlShape?, disabledPlate: Bool) {
+        self.size = size
+        self.tone = tone
+        self.shape = shape
+        self.disabledPlate = disabledPlate
+    }
 
     private var kind: TranscriberButtonStyle.Kind {
         switch tone {
@@ -67,14 +76,18 @@ struct TranscriberIconButtonStyle: ButtonStyle {
     }
 }
 
-extension ButtonStyle where Self == TranscriberIconButtonStyle {
-    static func transcriberIcon(
+extension View {
+    /// Draws an icon-only button and gives it its tooltip: `help` says what a press does. The words
+    /// stand outside the button, since help set inside a button style never reaches VoiceOver.
+    func transcriberIconButton(
+        help: String,
         size: TranscriberIconButtonStyle.Size = .regular,
         tone: TranscriberIconButtonStyle.Tone = .quiet,
         shape: TranscriberControlShape? = nil,
         disabledPlate: Bool = true
-    ) -> TranscriberIconButtonStyle {
-        TranscriberIconButtonStyle(size: size, tone: tone, shape: shape, disabledPlate: disabledPlate)
+    ) -> some View {
+        buttonStyle(TranscriberIconButtonStyle(size: size, tone: tone, shape: shape, disabledPlate: disabledPlate))
+            .transcriberHelp(help)
     }
 }
 

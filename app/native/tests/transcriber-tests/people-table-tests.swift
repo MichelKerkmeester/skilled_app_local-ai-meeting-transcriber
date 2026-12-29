@@ -913,11 +913,6 @@ extension PeopleTableTests {
     @MainActor
     func drawingColumnsStandAtDrawingWidths() async throws {
         _ = NSApplication.shared
-        // The header leaves the room of an always visible scroll bar, which the Mac shows while a
-        // mouse is connected or the setting asks for it. The rows of this probe stand in a plain
-        // scroll view, so the floating bars of a trackpad Mac are pinned while it measures.
-        ShotScrollBars.show(.overlay)
-        defer { ShotScrollBars.show(nil) }
         let factor = TranscriberTheme.zoom.factor
         let avery = person("a", "Avery Quinn", email: "avery.quinn@example.com", source: .contacts,
                            meetings: 12, samples: 3)
@@ -975,12 +970,17 @@ extension PeopleTableTests {
         }
         let edge = 2 * factor
         let headingName = try nodeFrame("Sort by Name")
-        // The heading button frame starts at the header padding edge, one chrome inset
-        // before its words, and ends one inset short of its trailing words. The group
-        // header is one element for its whole line, and its frame starts at its title words.
+        // A heading button spans its column, and its words stand the label inset of the column
+        // inside it, which the People columns set to nothing. The group header is one element
+        // for its whole line, and its frame starts at its title words. The test bundle answers
+        // floating scroll bars, so the header keeps no room for a standing one.
+        func labelInset(_ key: PeopleSortKey) -> CGFloat {
+            let column = PeopleTable.columns.first { $0.key == key }
+            return (TranscriberInlineTableMetrics.cellInset + (column?.headerInset ?? 0)) * factor
+        }
         let groupLine = try nodeFrame("Needs a name, 1")
         let groupTitleLeft = groupLine.minX
-        let headingTextLeft = headingName.minX + TranscriberInlineTableMetrics.horizontalInset * factor
+        let headingTextLeft = headingName.minX + labelInset(.name)
         // The lazy list draws its row a turn after the headings under load. The row reads
         // as one element opening with the name, so its leading edge takes the chrome inset
         // the face stands at inside it.
@@ -999,11 +999,11 @@ extension PeopleTableTests {
         }
         let headingMeetings = try nodeFrame("Sort by Meetings")
         let meetingsNumber = try valueFrame("12 meetings")
-        #expect(abs(headingMeetings.maxX + TranscriberInlineTableMetrics.horizontalInset * factor - meetingsNumber.maxX) <= edge,
+        #expect(abs(headingMeetings.maxX - labelInset(.meetings) - meetingsNumber.maxX) <= edge,
                 "heading \(headingMeetings.maxX) number \(meetingsNumber.maxX)")
         let headingLastMet = try nodeFrame("Sort by Last met")
         let today = try valueFrame("Last met Today")
-        #expect(abs(headingLastMet.maxX + TranscriberInlineTableMetrics.horizontalInset * factor - today.maxX) <= edge,
+        #expect(abs(headingLastMet.maxX - labelInset(.lastMet) - today.maxX) <= edge,
                 "heading \(headingLastMet.maxX) date \(today.maxX)")
         let samples = try valueFrame("3 samples")
         #expect(samples.maxX <= width - 20 * factor + 2 * factor, "voice ends at \(samples.maxX) of \(width)")

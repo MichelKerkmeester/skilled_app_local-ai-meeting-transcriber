@@ -167,8 +167,7 @@ struct DictationFormattingSettingsView: View {
                 TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textRow)
             }
-            .buttonStyle(.transcriberIcon(size: .regular))
-            .transcriberHelp(DictationsCopy.Formatting.dismissSuggestion)
+            .transcriberIconButton(help: DictationsCopy.Formatting.dismissSuggestion, size: .regular)
             .accessibilityLabel(DictationsCopy.Formatting.dismissSuggestionFor(suggestion.appName))
         }
         .padding(.horizontal, rem(SettingsFormMetrics.formRowInset))

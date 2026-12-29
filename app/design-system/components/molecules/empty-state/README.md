@@ -50,7 +50,7 @@ The one empty state of the main window, with a glyph, title, detail and optional
 |---|---|---|
 | `stacked` | Centred content that fills the width, with `spacing12` gaps | An empty screen |
 | `note` | One sentence in the row size and its button, at the top and start edge | The search panel with nothing to list |
-| `inline` | One quiet `callout` row in `textSecondary` beside the action | An empty part beside other content, such as meeting notes |
+| `inline` | One quiet `callout` row in `textRow` beside the action | An empty part beside other content, such as meeting notes |
 
 ### Glyph
 

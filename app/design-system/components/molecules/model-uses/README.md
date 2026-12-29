@@ -23,7 +23,7 @@ One list of every feature that shares a downloaded model file, with each state i
 
 | Slot | Holds | Optional |
 |---|---|---|
-| Feature glyph | `glyphSmall`, 14 points, in `textSecondary`, in a 16 point column | No |
+| Feature glyph | `glyphSmall`, 14 points, in `textTertiary`, in a 16 point column | No |
 | Feature name | One line in `body`, 14 points regular, in `textPrimary` | No |
 | Use state | The trailing state word in `caption`, 12 points regular | No |
 
@@ -39,7 +39,7 @@ One list of every feature that shares a downloaded model file, with each state i
 | Value | Looks like | Use it for |
 |---|---|---|
 | `active` | `Active` in `successText` behind a 6 point `success` dot, `spacing4` before the word | A feature that uses the model now |
-| `downloaded` | `Downloaded` in `textSecondary` | A downloaded model |
+| `downloaded` | `Downloaded` in `textTertiary` | A downloaded model |
 | `notDownloaded` | `Not downloaded` in `textTertiary` | A feature without the model |
 
 - No state has a filled plate.
@@ -74,13 +74,8 @@ One list of every feature that shares a downloaded model file, with each state i
 ## Tokens
 
 <!-- component-pages:tokens:start -->
-<details>
-<summary><b>All 13 tokens</b></summary>
-
 | Role | Value | Meaning |
 |---|---|---|
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
-| `hairline` | `1 px` | A one point rule at every zoom. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
@@ -92,8 +87,6 @@ One list of every feature that shares a downloaded model file, with each state i
 | `ModelUseListMetrics.statusDot` | `6` | The side of the status dot beside a model use. |
 | `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `successText` | `#59D499` | Success status labels, legible on cards and success tints. |
-
-</details>
 <!-- component-pages:tokens:end -->
 
 ## Where it is used

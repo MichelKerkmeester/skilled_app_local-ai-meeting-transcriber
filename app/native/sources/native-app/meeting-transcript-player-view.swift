@@ -183,9 +183,7 @@ private struct MeetingTranscriptPlayerContent: View {
         .padding(.vertical, edgePadding)
         .background(TranscriberTheme.backgroundBase)
         .overlay(alignment: .top) {
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
-                .frame(height: TranscriberTheme.hairline)
+            TranscriberDivider(tone: .list)
                 .allowsHitTesting(false)
         }
         .task(id: "\(isMissing)|\(recordingPath)") {

@@ -1963,9 +1963,8 @@ struct SettingsView: View {
                             TranscriberIcon(.trash, size: TranscriberTheme.glyphSmall)
                                 .foregroundStyle(TranscriberTheme.textRow)
                         }
-                        .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
+                        .transcriberIconButton(help: SettingsCopy.Meetings.removeHeader, size: .regular, tone: .quiet)
                         .accessibilityLabel(SettingsCopy.Meetings.removeHeader)
-                        .transcriberHelp(SettingsCopy.Meetings.removeHeader)
                     }
                 }
                 formButton(SettingsCopy.Meetings.addHeader) {
@@ -3957,10 +3956,9 @@ struct SettingsView: View {
                 .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet, disabledPlate: false))
+        .transcriberIconButton(help: label, size: .regular, tone: .quiet, disabledPlate: false)
         .disabled(!enabled)
         .accessibilityLabel(label)
-        .transcriberHelp(label)
     }
 
     @ViewBuilder

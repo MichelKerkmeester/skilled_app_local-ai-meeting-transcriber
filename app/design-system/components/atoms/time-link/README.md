@@ -49,7 +49,7 @@ The source-time control of the meeting page.
 
 | State | What changes |
 |---|---|
-| Rest | `textSecondary` time and glyph |
+| Rest | `textRow` time and glyph |
 | Hover | A neutral fill |
 | Pressed | `stateOverlayPressed` deepens it |
 | Focused | `transcriberFocusRing` draws after keyboard navigation only |

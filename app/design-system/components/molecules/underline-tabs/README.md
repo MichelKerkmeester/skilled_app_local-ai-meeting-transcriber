@@ -120,7 +120,7 @@ The underlined tab row of a page header or pane.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 31 tokens</b></summary>
+<summary><b>All 30 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -130,8 +130,6 @@ The underlined tab row of a page header or pane.
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `TranscriberUnderlineTabMetrics.sidePadding` | `TranscriberStep.space10` | The room beside a word inside its tab. Two neighbours make the gap between their words. |
 | `TranscriberUnderlineTabMetrics.height` | `36` | The height of an underline tab row. |
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
-| `hairline` | `1 px` | A one point rule at every zoom. |
 | `TranscriberUnderlineTabMetrics.gapSides` | - | - |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
@@ -146,6 +144,7 @@ The underlined tab row of a page header or pane.
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `cornerBadge` | `6 px` | The corner of a badge and the count in a tab. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
+| `hairline` | `1 px` | A one point rule at every zoom. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `cornerTab` | `6 px` | The corner of the fill and focus ring of a tab. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |

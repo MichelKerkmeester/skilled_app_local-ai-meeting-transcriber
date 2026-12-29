@@ -41,9 +41,7 @@ struct TranscriberStartingBar: View {
                                     : MeetingPageMetrics.recordingBarHeight))
         .background(TranscriberTheme.backgroundBase)
         .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
-                .frame(height: TranscriberTheme.hairline)
+            TranscriberDivider(tone: .list)
                 .allowsHitTesting(false)
         }
         .accessibilityElement(children: .contain)

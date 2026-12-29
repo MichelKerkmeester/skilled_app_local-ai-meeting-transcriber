@@ -405,6 +405,7 @@ struct TranscriberBarChart: View {
                 cursor.press(index)
                 togglePin(index)
             })
+            .transcriberPointer(hasData ? .hand : .arrow)
         }
         .frame(height: TranscriberBarChartMetrics.plotTop + plotHeight + TranscriberBarChartMetrics.xLabelArea)
         .accessibilityFocused($axFocused)

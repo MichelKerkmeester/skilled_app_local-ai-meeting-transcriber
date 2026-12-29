@@ -424,8 +424,7 @@ struct CalendarScreenPanelView: View {
                        height: rem(TranscriberControlSize.regular.height))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
-        .transcriberHelp(words)
+        .transcriberIconButton(help: words, size: .regular, tone: .quiet)
         .accessibilityLabel(words)
     }
 

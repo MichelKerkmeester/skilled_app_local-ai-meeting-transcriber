@@ -72,11 +72,11 @@ struct ChatSkillsManagerView: View {
     var body: some View {
         VStack(spacing: 0) {
             header.focused($buttonsFocused)
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
+            TranscriberDivider(tone: .list)
             HStack(spacing: 0) {
                 list
                     .frame(width: rem(ChatSkillsManagerMetrics.listWidth))
-                Rectangle().fill(TranscriberTheme.listHairline).frame(width: TranscriberTheme.hairline)
+                TranscriberDivider(orientation: .vertical, tone: .list)
                 detail
                     .focused($buttonsFocused)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -151,7 +151,7 @@ struct ChatSkillsManagerView: View {
             .padding(TranscriberTheme.spacing8)
             // The caption's middle stands over the boxes, as on the approved board.
             .padding(.trailing, TranscriberTheme.spacing6)
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
+            TranscriberDivider(tone: .list)
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {

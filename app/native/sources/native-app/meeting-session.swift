@@ -1459,10 +1459,14 @@ final class MeetingSession {
             systemTailFinalized = finalSystemText != nil
             if !systemTailFinalized { systemStreamingCoverageIsComplete.withLock { $0 = false } }
             if let finalMicText, let timing = lastChunkTiming {
-                micSegments.append(contentsOf: Self.segmentsFromFinalizedText(finalMicText, timing: timing))
+                let lines = Self.segmentsFromFinalizedText(finalMicText, timing: timing)
+                micSegments.append(contentsOf: lines)
+                addToLiveText(lines, speaker: "You")
             }
             if let finalSystemText, let timing = lastSystemChunkTiming {
-                systemSegments.append(contentsOf: Self.segmentsFromFinalizedText(finalSystemText, timing: timing))
+                let lines = Self.segmentsFromFinalizedText(finalSystemText, timing: timing)
+                systemSegments.append(contentsOf: lines)
+                addToLiveText(lines, speaker: LiveSpeakerChunkRouting.remoteSpeaker)
             }
             stopPartialSessions()
         }
@@ -1475,6 +1479,7 @@ final class MeetingSession {
                 isFinalChunk: true
             )
             micSegments.append(contentsOf: finalMicSegments)
+            addToLiveText(finalMicSegments, speaker: "You")
         } else if let lastRawMicURL {
             try? FileManager.default.removeItem(at: lastRawMicURL)
         }
@@ -1506,6 +1511,7 @@ final class MeetingSession {
                         systemChunkHealthTracker.noteSuccessfulChunk()
                     }
                     systemSegments.append(contentsOf: normalizedSegments)
+                    addToLiveText(normalizedSegments, speaker: LiveSpeakerChunkRouting.remoteSpeaker)
                 } catch {
                     systemChunkHealthTracker.noteFailedChunk()
                     fputs("[meeting] final system chunk transcription failed: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
@@ -1776,6 +1782,13 @@ final class MeetingSession {
         )
     }
 
+    /// The lines Stop itself transcribed go to the live text too. A quit or a crash before the meeting
+    /// is saved leaves only that text.
+    private func addToLiveText(_ segments: [SpeechSegment], speaker: String) {
+        guard !segments.isEmpty else { return }
+        onChunkTranscribed?(segments, speaker)
+    }
+
     /// Puts diarized system audio back on the meeting clock when the meeting
     /// recorded part of its call as an in-person stretch. Unswitched meetings
     /// pass through untouched.
@@ -1912,8 +1925,13 @@ final class MeetingSession {
                     start: chunkOffset,
                     end: chunkOffset + max(chunkTiming.durationSeconds, 0.1)
                 )
-                guard self.micChunkCollector.retire(id: retireID, segments: resolvedSegments) else { return }
-                self.commitMicPartialSegment(id: retireID)
+                // A Stop that already waits for this chunk has closed the collector, and the live text
+                // still needs the lines. A discard cancels the task.
+                if self.micChunkCollector.retire(id: retireID, segments: resolvedSegments) {
+                    self.commitMicPartialSegment(id: retireID)
+                } else if task.isCancelled {
+                    return
+                }
                 guard !resolvedSegments.isEmpty else { return }
                 self.onChunkTranscribed?(resolvedSegments, "You")
             }
@@ -2020,8 +2038,11 @@ final class MeetingSession {
                     start: chunkOffset,
                     end: chunkOffset + max(chunkDuration, 0.1)
                 )
-                guard self.systemChunkCollector.retire(id: retireID, segments: resolvedSegments) else { return }
-                self.commitSystemPartialSegment(id: retireID)
+                if self.systemChunkCollector.retire(id: retireID, segments: resolvedSegments) {
+                    self.commitSystemPartialSegment(id: retireID)
+                } else if task.isCancelled {
+                    return
+                }
                 guard !resolvedSegments.isEmpty else { return }
                 await LiveSpeakerChunkRouting.deliverUpdate(
                     segments: resolvedSegments,

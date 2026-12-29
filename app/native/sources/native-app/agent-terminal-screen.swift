@@ -396,9 +396,7 @@ struct AgentTerminalSetupView: View {
     }
 
     private var rowDivider: some View {
-        Rectangle()
-            .fill(TranscriberTheme.surfaceBorder)
-            .frame(height: 1)
+        TranscriberDivider()
             .padding(.leading, TranscriberTheme.spacing16 + Self.iconSize + TranscriberTheme.spacing12)
             .accessibilityHidden(true)
     }
@@ -576,10 +574,7 @@ struct AgentTerminalExitedBar: View {
         .padding(.vertical, TranscriberTheme.spacing8)
         .background(TranscriberTheme.backgroundRaised)
         .overlay(alignment: .top) {
-            Rectangle()
-                .fill(TranscriberTheme.surfaceBorder)
-                .frame(height: 1)
-                .accessibilityHidden(true)
+            TranscriberDivider()
         }
     }
 }
@@ -610,10 +605,7 @@ struct AgentTerminalContentNoticeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(TranscriberTheme.backgroundRaised)
         .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(TranscriberTheme.surfaceBorder)
-                .frame(height: 1)
-                .accessibilityHidden(true)
+            TranscriberDivider()
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(AgentTerminalContentNotice.text)

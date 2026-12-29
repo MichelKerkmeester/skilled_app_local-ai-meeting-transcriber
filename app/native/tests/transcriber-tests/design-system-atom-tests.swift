@@ -153,7 +153,7 @@ struct DesignSystemAtomTests {
         for size in TranscriberControlSize.allCases {
             let button = Self.height(Button {} label: { TranscriberButtonLabel("Save", size: size) }
                 .buttonStyle(.transcriber(.secondary, size: size)))
-            let icon = Self.height(Button {} label: { Text("+") }.buttonStyle(.transcriberIcon(size: size)))
+            let icon = Self.height(Button {} label: { Text("+") }.transcriberIconButton(help: "x", size: size))
             let field = Self.height(Text("Value").transcriberField(nil, value: "Value", isFocused: false, size: size))
             let label = Self.height(Text("All").transcriberMenuLabel(variant: .chip, size: size))
             let trigger = Self.height(Button {} label: { Text("English") }.buttonStyle(
@@ -535,7 +535,7 @@ struct DesignSystemAtomTests {
             Button("Save changes") {}.buttonStyle(.transcriber(.secondary))
         }
         try await expectRingOnlyAfterKeyboard("icon button") {
-            Button {} label: { Text("+") }.buttonStyle(.transcriberIcon())
+            Button {} label: { Text("+") }.transcriberIconButton(help: "x")
         }
         try await expectRingOnlyAfterKeyboard("player button") {
             Button {} label: { Text("Play") }.buttonStyle(TranscriberPlayerButtonStyle())
@@ -938,7 +938,7 @@ struct DesignSystemAtomTests {
         #expect(abs(segmented - compact) < 0.5, "compact segmented control is \(segmented) high")
 
         let icon = Self.height(Button {} label: { Color.clear.frame(width: 14, height: 14) }
-            .buttonStyle(.transcriberIcon(size: .compact)))
+            .transcriberIconButton(help: "x", size: .compact))
         #expect(abs(icon - compact) < 0.5, "compact icon button is \(icon) high")
         let chip = Self.height(Text("All apps").transcriberTriggerChrome(.chip, size: .compact))
         #expect(abs(chip - compact) < 0.5, "compact chip is \(chip) high")

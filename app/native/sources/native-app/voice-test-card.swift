@@ -57,10 +57,7 @@ struct VoiceTestCard: View {
                 Color.clear.frame(height: TranscriberTheme.spacing12)
                 checksRow
                 Color.clear.frame(height: TranscriberTheme.spacing12)
-                Rectangle()
-                    .fill(TranscriberTheme.surfaceBorder)
-                    .frame(height: TranscriberTheme.hairline)
-                    .accessibilityHidden(true)
+                TranscriberDivider()
                 Color.clear.frame(height: TranscriberTheme.spacing12)
                 bottomRow
                     .modifier(SidebarWholeRow())

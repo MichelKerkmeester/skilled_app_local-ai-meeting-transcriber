@@ -29,14 +29,14 @@ A slider that picks one of a small set of named steps, with an optional unset st
 |---|---|---|
 | Label | The step label with its current value | No |
 | Value | The current step title, or `unsetTitle` while unset | No |
-| Track | A 4 point `borderStrong` capsule with `textSecondary` fill | No |
+| Track | A 4 point `borderStrong` capsule with `textRow` fill | No |
 | Marks | A 2 by 8 point tick per step, centred on the track | No |
 | Thumb | A 14 point `textPrimary` circle with a `borderStrong` hairline ring | No |
 | Unset state | A hollow `backgroundBase` thumb with a 2 point `borderStrong` ring | Yes |
 
 - With the heading shown, label and value stand in the form section header line.
-- Marks at or before the current index use `textTertiary`, so each tick stands out on the filled part of the track. Later marks use `textSecondary`, so each tick stands out on the empty part.
-- All marks use `textSecondary` when the index is nil.
+- Marks at or before the current index use `textTertiary`, so each tick stands out on the filled part of the track. Later marks use `textRow`, so each tick stands out on the empty part.
+- All marks use `textRow` when the index is nil.
 - The first and last titles sit under the track in `metadata` ink.
 - A disabled reason shows under the track when the slider cannot move.
 - One width from the form column.
@@ -46,7 +46,7 @@ A slider that picks one of a small set of named steps, with an optional unset st
 
 | State | What changes |
 |---|---|
-| Rest | The `textSecondary` fill runs to the `textPrimary` thumb |
+| Rest | The `textRow` fill runs to the `textPrimary` thumb |
 | Dragged | The thumb follows the pointer and selects a step |
 | Focused | Keyboard navigation draws the accent focus ring on the thumb. A mouse drag leaves none |
 | Disabled | The track dims at `disabledGraphic`, takes no keyboard focus or drag, and reads Off with its reason |

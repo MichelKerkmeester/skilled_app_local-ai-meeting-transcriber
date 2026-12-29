@@ -82,7 +82,6 @@ extension DesignSystemAtomTests {
     @Test("both history controls draw a disabled chevron without a plate")
     func historyChevronsAreBare() throws {
         #expect(TranscriberButtonStyle(kind: .quiet).disabledPlate)
-        #expect(TranscriberIconButtonStyle().disabledPlate)
         for path in ["design-system/molecules/pane-header.swift", "design-system/organisms/path-bar.swift"] {
             let source = try String(contentsOf: Self.appSourcesURL.appendingPathComponent(path), encoding: .utf8)
             #expect(source.contains(".buttonStyle(.transcriber(.quiet, disabledPlate: false))"), "\(path)")

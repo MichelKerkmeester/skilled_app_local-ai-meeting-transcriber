@@ -28,7 +28,7 @@ A compact chip that names the active sort and opens the shared Menu panel for so
 |---|---|---|
 | Label | The active key, such as "Name", in 12 point medium | No |
 | Direction arrow | `arrowUp` or `arrowDown` at `glyphSmall` in the same ink | No |
-| Chevron | `caretDown` at `glyphSmall` in `textSecondary` | No |
+| Chevron | `caretDown` at `glyphSmall` in `textRow` | No |
 | Compact glyph | `arrowsDownUp` at `glyphSmall` in the chip ink, in place of the whole label group | Yes |
 
 - The chip is the `chip` face of `transcriberTriggerChrome` at the 28 point regular height, on `surfacePrimary` at `cornerSmall` with a `surfaceBorder` hairline.

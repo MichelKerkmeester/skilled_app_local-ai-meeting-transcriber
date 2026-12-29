@@ -214,9 +214,8 @@ struct CalendarScreenStripView: View {
                 .frame(width: rem(TranscriberControlSize.compact.height), height: rem(CalendarScreenBarMetrics.height))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriberIcon(size: .compact))
+        .transcriberIconButton(help: label, size: .compact)
         .frame(height: rem(CalendarScreenBarMetrics.height))
-        .transcriberHelp(label)
         .accessibilityLabel(label)
         .padding(.trailing, TranscriberTheme.spacing4)
     }

@@ -62,7 +62,7 @@ The one-line keyboard list item, the taller setup row and the display-only row.
 
 | Value | Looks like | Use it for |
 |---|---|---|
-| `symbol` | A Phosphor glyph at `glyphSmall` in `textSecondary` | An item named by its icon |
+| `symbol` | A Phosphor glyph at `glyphSmall` in `textTertiary` | An item named by its icon |
 | `avatar` | The shared avatar face | A person row |
 | `swatch` | A `surfaceMark` square with `cornerTiny` | An item named by its title |
 | `status` | A glyph in its tone hue, with a label when needed | A recording, failed or other state |
@@ -79,24 +79,24 @@ The one-line keyboard list item, the taller setup row and the display-only row.
 | `shortcut(shortcut)` | A shortcut hint | A key that runs the row |
 | `dot(tone, label)` | A filled `dotSide` dot in its tone, with help | A live state |
 | `ring(tone, label)` | An open `ringSide` ring with a 1.5 point stroke | An ended state that must not read as live |
-| `meter(fraction, label)` | A flexible track in `textSecondary`, 40 points wide minimum | A share of a ranked total |
+| `meter(fraction, label)` | A flexible track in `textTertiary`, 40 points wide minimum | A share of a ranked total |
 | `tintedMeter(fraction, color, label)` | A meter in a caller chart colour | A chart series share |
 | `stat(text)` | A `calloutMedium` column in `textPrimary` with tabular digits | A trailing count |
-| `percent(text)` | A `captionMedium` column in `textSecondary` with tabular digits | A trailing percentage |
+| `percent(text)` | A `captionMedium` column in `textTertiary` with tabular digits | A trailing percentage |
 | `status(text, symbol?, tone)` | A status label with an optional glyph, in its tone hue | A permission or process state |
 | `action(title)` | A secondary button that runs `onAccessoryAction` | An inline row action |
-| `hint(text)` | A quiet `captionMedium` label in `textSecondary` | A word before a shortcut cap |
+| `hint(text)` | A quiet `captionMedium` label in `textRow` | A word before a shortcut cap |
 | `keyCap(text)` | A `TranscriberKeyCap` chip | A chosen shortcut cap |
 
 ### Lines
 
 | Input | Draws | Use it for |
 |---|---|---|
-| `detail.inline` | Beside the title at `callout` in `textSecondary` | A subtitle on the title line |
-| `detail.below` or `subtitleLine` | Under the title in the title-first form at `metadata` in `textSecondary` | Folder and match count on a meeting row |
-| `detail.excerpt` | After the title at `caption` in `textSecondary`, one line | A search result excerpt |
+| `detail.inline` | Beside the title at `callout` in `textTertiary` | A subtitle on the title line |
+| `detail.below` or `subtitleLine` | Under the title in the title-first form at `metadata` in `textTertiary` | Folder and match count on a meeting row |
+| `detail.excerpt` | After the title at `caption` in `textTertiary`, one line | A search result excerpt |
 | `metaLine` | Under the title in `textLabel`, with a small inset above and below | Chat history message count and time |
-| `subtitleBelowTitle` | Under the title at `metadata` in `textSecondary`, tight | A template's default status or layout kind |
+| `subtitleBelowTitle` | Under the title at `metadata` in `textTertiary`, tight | A template's default status or layout kind |
 | `stacksSubtitle` | Under a 14 point title with `spacing2` between lines | A 44 point row with a meeting cue |
 
 ## Sizes
@@ -120,7 +120,7 @@ The one-line keyboard list item, the taller setup row and the display-only row.
 | Static | An `isInteractive: false` row takes no click, double-tap or hover |
 
 - The enclosing list owns selection.
-- Under Increase Contrast a selected plate adds a hairline `textSecondary` edge.
+- Under Increase Contrast a selected plate adds a hairline `textLabel` edge.
 - `onRaisedSurface` replaces the hover fill with the shared white overlay at `stateOverlayHover`.
 - The setup layout is static except its trailing action button, which takes the shared secondary button states.
 

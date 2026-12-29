@@ -142,7 +142,7 @@ The live recording row of a meeting: state, timer, capture mode, wave and contro
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 32 tokens</b></summary>
+<summary><b>All 30 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -155,8 +155,6 @@ The live recording row of a meeting: state, timer, capture mode, wave and contro
 | `MeetingPageMetrics.recordingBarHeight` | `44` | The height of the recording bar. |
 | `MeetingPageMetrics.recordingLineGap` | `6` | Between and around the two lines of a narrow window's bar. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
-| `hairline` | `1 px` | A one point rule at every zoom. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `MeetingPageMetrics.recordingBarGap` | `12` | The gap between recording bar parts. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
@@ -174,9 +172,9 @@ The live recording row of a meeting: state, timer, capture mode, wave and contro
 | `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `captionSemibold` | `fontSize 13 px, fontWeight 600` | The captionSemibold type role at 13 points with semibold weight. |
 | `onRecordingFill` | `#000000` | Dark ink on a recording fill. |
-| `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `MeetingPageMetrics.recordingDividerHeight` | `16` | The height of the vertical divider in the recording bar. |
 | `MeetingPageMetrics.recordingWaveformWidth` | `84` | The width of the recording waveform. |
+| `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `MeetingPageMetrics.recordingWaveformHeight` | `22` | The height of the recording waveform. |
 
 </details>

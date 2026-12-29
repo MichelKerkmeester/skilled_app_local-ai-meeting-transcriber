@@ -130,9 +130,9 @@ One joined bar of mutually exclusive choices, such as view modes or a meeting st
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `cornerGroup` | `8 px` | The corner of the outer corners of a button group. |
+| `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
-| `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |

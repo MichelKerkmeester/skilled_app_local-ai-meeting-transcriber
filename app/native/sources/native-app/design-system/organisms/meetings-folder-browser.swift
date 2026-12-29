@@ -266,8 +266,8 @@ struct FolderSummaryDetail: View {
         }
         .padding(.vertical, TranscriberTheme.spacing12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .top) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
-        .overlay(alignment: .bottom) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
+        .overlay(alignment: .top) { TranscriberDivider(tone: .list) }
+        .overlay(alignment: .bottom) { TranscriberDivider(tone: .list) }
     }
 
     private func factRow<Value: View>(_ label: String, @ViewBuilder value: () -> Value) -> some View {

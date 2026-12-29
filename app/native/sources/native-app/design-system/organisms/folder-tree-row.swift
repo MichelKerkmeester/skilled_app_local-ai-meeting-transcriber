@@ -310,9 +310,7 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
         if content.depth > 0 {
             ZStack(alignment: .leading) {
                 ForEach(0..<content.depth, id: \.self) { level in
-                    Rectangle()
-                        .fill(TranscriberTheme.listHairline)
-                        .frame(width: TranscriberTheme.hairline)
+                    TranscriberDivider(orientation: .vertical, tone: .list)
                         .offset(x: TranscriberFolderTreeRowMetrics.guideOffset(level: level))
                 }
             }

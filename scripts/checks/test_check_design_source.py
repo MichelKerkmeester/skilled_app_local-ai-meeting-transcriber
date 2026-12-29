@@ -46,6 +46,49 @@ class TierTests(unittest.TestCase):
         self.assertEqual(found, [])
 
 
+class HandRuleTests(unittest.TestCase):
+    def test_every_hand_drawn_form_fails(self):
+        found = check.hand_rule_findings({"page.swift": """
+            Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1)
+            Rectangle()
+                .fill(TranscriberTheme.surfaceBorder)
+                .frame(width: TranscriberTheme.hairline, height: 20)
+            TranscriberTheme.listHairline.frame(width: 1)
+        """})
+        self.assertEqual(found, ["hand-drawn rule page.swift: 3, use TranscriberDivider"])
+
+    def test_the_part_a_comment_and_a_thicker_bar_pass(self):
+        self.assertEqual(check.hand_rule_findings({"page.swift": """
+            TranscriberDivider(tone: .list)
+            // Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1)
+            Rectangle().fill(TranscriberTheme.listHairline).frame(height: 12)
+            Rectangle().fill(theme.border).frame(height: 1)
+        """}), [])
+
+
+class UnusedTokenTests(unittest.TestCase):
+    def test_a_value_nobody_names_fails_and_a_named_one_passes(self):
+        sources = {
+            "design-system/tokens/metrics.swift": """
+            struct PlantedMetrics {
+                static let used: CGFloat = 1
+                static var pinned: CGFloat { 2 }
+                static let idle: CGFloat = 3
+            }
+            """,
+            "view.swift": "Text(\"a\").padding(PlantedMetrics.used) // idle\n",
+        }
+        found = check.unused_token_findings(sources, {"t.swift": "#expect(PlantedMetrics.pinned == 2)"})
+        self.assertEqual(found, ["unused token design-system/tokens/metrics.swift: idle"])
+
+
+class MissingInkTests(unittest.TestCase):
+    def test_a_removed_ink_fails_and_a_present_one_passes(self):
+        sources = {"theme.swift": "static let textRow = Color(hex: 1)\n// textSecondary is gone\n"}
+        found = check.missing_ink_findings(sources, {"a/README.md": "Takes `textRow`, not `textSecondary`."})
+        self.assertEqual(found, ["removed ink a/README.md: 1, textSecondary"])
+
+
 class DoubleScaleTests(unittest.TestCase):
     def test_both_forms_direct_and_named(self):
         sources = {

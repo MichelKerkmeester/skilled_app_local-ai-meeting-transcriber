@@ -362,8 +362,7 @@ struct DictionaryWordDetailView: View {
                                     } label: {
                                         TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                                     }
-                                    .buttonStyle(.transcriberIcon(size: .regular))
-                                    .transcriberHelp(DictionaryPageCopy.WordDetail.remove(form.spelling))
+                                    .transcriberIconButton(help: DictionaryPageCopy.WordDetail.remove(form.spelling), size: .regular)
                                     .accessibilityLabel(DictionaryPageCopy.WordDetail.remove(form.spelling))
                                 }
                             }

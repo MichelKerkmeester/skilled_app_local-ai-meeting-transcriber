@@ -134,8 +134,7 @@ struct CalendarScreenHead: View {
                 .frame(width: rem(TranscriberControlSize.regular.height), height: rem(TranscriberControlSize.regular.height))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriberIcon(size: .regular, tone: tone))
-        .transcriberHelp(label)
+        .transcriberIconButton(help: label, size: .regular, tone: tone)
         .accessibilityLabel(label)
     }
 

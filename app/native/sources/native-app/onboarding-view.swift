@@ -729,10 +729,7 @@ struct OnboardingView: View {
                             .padding(.top, TranscriberTheme.spacing8)
                             .padding(.bottom, TranscriberTheme.spacing16)
                             .modifier(SidebarWholeRow())
-                        Rectangle()
-                            .fill(TranscriberTheme.listHairline)
-                            .frame(height: TranscriberTheme.hairline)
-                            .accessibilityHidden(true)
+                        TranscriberDivider(tone: .list)
                     }
                 }
             }
@@ -1694,10 +1691,7 @@ struct OnboardingView: View {
                         .modifier(SidebarWholeRow())
                 }
                 Color.clear.frame(height: TranscriberTheme.spacing16)
-                Rectangle()
-                    .fill(TranscriberTheme.listHairline)
-                    .frame(height: TranscriberTheme.hairline)
-                    .accessibilityHidden(true)
+                TranscriberDivider(tone: .list)
                 Color.clear.frame(height: TranscriberTheme.spacing16)
                 Text(OnboardingCopy.Shortcut.holdKeyToDictate)
                     .font(TranscriberTheme.callout())
@@ -1718,10 +1712,7 @@ struct OnboardingView: View {
                 }
                 .modifier(SidebarWholeRow())
                 Color.clear.frame(height: TranscriberTheme.spacing24)
-                Rectangle()
-                    .fill(TranscriberTheme.listHairline)
-                    .frame(height: TranscriberTheme.hairline)
-                    .accessibilityHidden(true)
+                TranscriberDivider(tone: .list)
                 Color.clear.frame(height: TranscriberTheme.spacing16)
                 practiceSection
                 skipRow(for: .dictationKey)
@@ -2073,10 +2064,7 @@ struct OnboardingView: View {
                         .modifier(SidebarWholeRow())
                 }
                 Color.clear.frame(height: TranscriberTheme.spacing16)
-                Rectangle()
-                    .fill(TranscriberTheme.listHairline)
-                    .frame(height: TranscriberTheme.hairline)
-                    .accessibilityHidden(true)
+                TranscriberDivider(tone: .list)
                 Color.clear.frame(height: TranscriberTheme.spacing12)
                 meetingSetupRow
                 skipRow(for: .soundOfCall)
@@ -2638,10 +2626,7 @@ struct OnboardingView: View {
                     practiceWaveform(active: presentation.waveformActive)
                 }
                 Color.clear.frame(height: TranscriberTheme.spacing20)
-                Rectangle()
-                    .fill(TranscriberTheme.surfaceBorder)
-                    .frame(height: TranscriberTheme.hairline)
-                    .accessibilityHidden(true)
+                TranscriberDivider()
                 Color.clear.frame(height: TranscriberTheme.spacing20)
                 practiceTextSlot(presentation)
                 Color.clear.frame(height: TranscriberTheme.spacing24)
@@ -2960,9 +2945,7 @@ struct OnboardingView: View {
                 VStack(spacing: 0) {
                     calendarAccessSetupRow
                         .modifier(SidebarWholeRow())
-                    Rectangle()
-                        .fill(TranscriberTheme.listHairline)
-                        .frame(height: TranscriberTheme.hairline)
+                    TranscriberDivider(tone: .list)
                         .padding(.horizontal, rem(TranscriberListMetrics.setupHorizontalPadding))
                         .accessibilityHidden(true)
                     calendarAccountsRow
@@ -3098,9 +3081,7 @@ struct OnboardingView: View {
                 VStack(spacing: 0) {
                     ForEach(Array(finishRows.enumerated()), id: \.element.id) { index, row in
                         if index > 0 {
-                            Rectangle()
-                                .fill(TranscriberTheme.listHairline)
-                                .frame(height: TranscriberTheme.hairline)
+                            TranscriberDivider(tone: .list)
                                 .padding(.horizontal, rem(TranscriberListMetrics.setupHorizontalPadding))
                                 .accessibilityHidden(true)
                         }

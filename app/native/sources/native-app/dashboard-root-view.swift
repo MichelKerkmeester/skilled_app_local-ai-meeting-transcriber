@@ -291,10 +291,7 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
                             Task { await returnKeyboard() }
                         }
                         .id(showsOverlay)
-                    Rectangle()
-                        .fill(TranscriberTheme.listHairline)
-                        .frame(width: 1)
-                        .accessibilityHidden(true)
+                    TranscriberDivider(orientation: .vertical, tone: .list)
                 }
 
                 detail()
@@ -370,7 +367,7 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
             HStack(spacing: 0) {
                 if showsSidebar {
                     TranscriberTheme.backgroundBase.frame(width: inlineWidth)
-                    TranscriberTheme.listHairline.frame(width: 1)
+                    TranscriberDivider(orientation: .vertical, tone: .list)
                 }
                 TranscriberTheme.backgroundBase
             }

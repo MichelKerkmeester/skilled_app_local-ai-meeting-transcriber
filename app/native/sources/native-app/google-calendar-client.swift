@@ -565,16 +565,22 @@ final class GoogleCalendarClient {
         f.formatOptions = [.withInternetDateTime]
         return f
     }()
-    private static let dateOnlyFormatter: DateFormatter = {
+    /// Built for each read, because the Mac can change its time zone while the app runs. A day of the
+    /// service is a Gregorian one, whatever calendar the Mac shows.
+    private static var dateOnlyFormatter: DateFormatter {
         let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.calendar = Calendar(identifier: .gregorian)
         f.dateFormat = "yyyy-MM-dd"
         f.timeZone = .current
         return f
-    }()
+    }
 
     func parseEvent(_ item: [String: Any], calendarID: String, canWrite: Bool = true) -> UnifiedCalendarEvent? {
+        // Google leaves the title out of an untitled event, and out of one that only shows as busy to a
+        // reader. Only the first is the person's own.
         guard let id = item["id"] as? String,
-              let summary = item["summary"] as? String else { return nil }
+              let summary = item["summary"] as? String ?? (canWrite ? "(No title)" : nil) else { return nil }
 
         let startDict = item["start"] as? [String: Any] ?? [:]
         let endDict = item["end"] as? [String: Any] ?? [:]

@@ -36,7 +36,6 @@ struct NotesEditorMetrics {
     static let barLineSlack: CGFloat = 16
     /// How far under a selection a block may end and still be the line right under it.
     static let barClearReach: CGFloat = 60
-    static let toolbarLeadingGap: CGFloat = 6
     static let toolbarIconSize: CGFloat = TranscriberStep.text13
     static let toolbarFontSize: CGFloat = TranscriberStep.text13
     /// The whole column of the note. Rows, rules and chips take it, from the left edge of the title to
@@ -48,7 +47,6 @@ struct NotesEditorMetrics {
     static let documentTopGap: CGFloat = 16
     /// The free room under the last row once the page is scrolled to its end.
     static let documentBottomGap: CGFloat = 24
-    static let blockRowHeight: CGFloat = 40
     static let blockMenuWidth: CGFloat = 268
     static let turnIntoPanelWidth: CGFloat = 224
     static let ownerMenuWidth: CGFloat = 220
@@ -123,9 +121,6 @@ struct NotesEditorMetrics {
     static let completionMeterWidth: CGFloat = 52
     static let completionMeterHeight: CGFloat = 4
     static let completionCountSize: CGFloat = TranscriberStep.text13
-    static let actionHeaderHeight: CGFloat = 48
-    static let actionHeaderTitleSize: CGFloat = TranscriberStep.text16
-    static let actionRowHeight: CGFloat = 42
     static let groupHeaderHeight: CGFloat = 32
     static let groupHeaderAvatarSize: CGFloat = 22
     static let groupHeaderAvatarFontSize: CGFloat = 8
@@ -133,7 +128,6 @@ struct NotesEditorMetrics {
     static let groupHeaderCountSize: CGFloat = TranscriberStep.text13
     static let groupAddRowHeight: CGFloat = 30
     static let groupAddRowFontSize: CGFloat = TranscriberStep.text13
-    static let groupSpacing: CGFloat = 8
 
     // ═══════════════════════════════════════════════════════════
     // MARK: - 4. HANDLES - Handles and drag
@@ -156,7 +150,6 @@ struct NotesEditorMetrics {
     /// How far under the drop line the lifted card starts. The tilt lifts one end of the widest
     /// card by a little over 6, and that end still has to clear the line.
     static let dragPreviewDrop: CGFloat = 10
-    static let dragPreviewPaddingX: CGFloat = 2
     static let dragPreviewPaddingY: CGFloat = 10
     static let dragPreviewCorner: CGFloat = 12
     static let dragPreviewTiltDegrees: Double = 1
@@ -172,27 +165,10 @@ struct NotesEditorMetrics {
     // MARK: - 5. PANELS - Panels beside the notes
     // ═══════════════════════════════════════════════════════════
 
-    static let panelCorner: CGFloat = 12
     static let panelPadding: CGFloat = 6
-    static let panelSearchHeight: CGFloat = 34
-    static let menuRowHeight: CGFloat = 32
-    static let menuRowCorner: CGFloat = 6
-    static let menuRowPaddingX: CGFloat = 10
-    static let menuRowGap: CGFloat = 9
-    static let menuKeyCapSize: CGFloat = TranscriberStep.text11
-    static let menuRowIconSize: CGFloat = TranscriberStep.text13
-    static let turnIntoHeaderHeight: CGFloat = 28
-    static let turnIntoRowHeight: CGFloat = 32
-    static let turnIntoBadgeSize: CGFloat = TranscriberStep.text11
     static let slashPanelWidth: CGFloat = 486
     /// The narrowest panel whose two columns still hold their longest labels whole.
     static let slashTwoColumnWidth: CGFloat = 480
-    static let slashRowHeight: CGFloat = 32
-    static let slashGroupLabelHeight: CGFloat = 20
-    static let slashGroupLabelSize: CGFloat = TranscriberStep.text11
-    static let slashColumnGap: CGFloat = 12
-    static let slashPadding: CGFloat = 6
-    static let slashBadgeSize: CGFloat = TranscriberStep.text11
 
     // ═══════════════════════════════════════════════════════════
     // MARK: - 6. SELECTION - Selection bubble and suggestion card
@@ -211,14 +187,12 @@ struct NotesEditorMetrics {
     static let bubbleButtonPaddingX: CGFloat = 8
     static let bubbleButtonCorner: CGFloat = 6
     static let bubbleGap: CGFloat = 4
-    static let bubbleAnchorGap: CGFloat = 8
     static let suggestionCardWidth: CGFloat = 696
     static let suggestionCardCorner: CGFloat = 12
     static let suggestionCardInset: CGFloat = 24
     static let suggestionPaddingX: CGFloat = 12
     static let suggestionPaddingY: CGFloat = 10
     static let suggestionHeaderHeight: CGFloat = 24
-    static let suggestionActionHeight: CGFloat = 28
     static let suggestionGap: CGFloat = 8
     static let suggestionBodySize: CGFloat = TranscriberStep.text16
     static let suggestionTitleSize: CGFloat = TranscriberStep.text13
@@ -244,31 +218,8 @@ struct NotesEditorMetrics {
     // MARK: - 8. TRANSCRIPT CARDS - Transcript and meetings cards
     // ═══════════════════════════════════════════════════════════
 
-    static let cardCorner: CGFloat = 12
-    static let cardHeaderHeight: CGFloat = 48
-    static let transcriptFindRowHeight: CGFloat = 44
     static let transcriptRowHeight: CGFloat = 42
-    static let transcriptRowPadding: CGFloat = 10
-    static let transcriptRowGap: CGFloat = 6
-    static let transcriptRowCorner: CGFloat = 6
-    static let transcriptTimestampHeight: CGFloat = 22
-    static let transcriptTimestampPaddingX: CGFloat = 6
-    static let transcriptAvatarSize: CGFloat = 24
-    static let transcriptAvatarFontSize: CGFloat = 9
     static let transcriptSpeakerColumnWidth: CGFloat = 92
     static let transcriptMessageSize: CGFloat = TranscriberStep.text13
-    static let transcriptMessageGap: CGFloat = 12
-    static let meetingsSearchRowHeight: CGFloat = 44
-    static let meetingsRowHeight: CGFloat = 42
-    static let meetingsRowPadding: CGFloat = 10
-    static let meetingsRowGap: CGFloat = 14
-    static let meetingsRowCorner: CGFloat = 6
-    static let meetingsFolderChipHeight: CGFloat = 22
-    static let meetingsViewSwitchHeight: CGFloat = 30
-    static let meetingsViewSwitchPadding: CGFloat = 2
-    static let meetingsViewSwitchCorner: CGFloat = 8
-    static let meetingsViewSwitchGap: CGFloat = 2
-    static let narrowRailWidth: CGFloat = 68
-    static let narrowPageWidth: CGFloat = 672
     static let narrowInset: CGFloat = 24
 }

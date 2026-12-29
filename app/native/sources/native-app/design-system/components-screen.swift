@@ -89,9 +89,9 @@ struct ComponentsScreen: View {
                     .buttonStyle(.transcriber(.destructive, size: .regular))
             }
             sampleRow("Icon buttons") {
-                Button {} label: { TranscriberIcon(.plus, size: TranscriberTheme.glyphMedium) }.buttonStyle(.transcriberIcon(size: .regular))
-                Button {} label: { TranscriberIcon(.pencilSimple, size: TranscriberTheme.glyphSmall) }.buttonStyle(.transcriberIcon(size: .compact, tone: .raised))
-                Button {} label: { TranscriberIcon(.gearSix, size: TranscriberTheme.glyphLarge) }.buttonStyle(.transcriberIcon(size: .large, tone: .secondary))
+                Button {} label: { TranscriberIcon(.plus, size: TranscriberTheme.glyphMedium) }.transcriberIconButton(help: "Add", size: .regular)
+                Button {} label: { TranscriberIcon(.pencilSimple, size: TranscriberTheme.glyphSmall) }.transcriberIconButton(help: "Edit", size: .compact, tone: .raised)
+                Button {} label: { TranscriberIcon(.gearSix, size: TranscriberTheme.glyphLarge) }.transcriberIconButton(help: "Settings", size: .large, tone: .secondary)
             }
             sampleRow("Avatar") {
                 TranscriberAvatar(name: "Avery Quinn", size: TranscriberAvatarSize.face.side,

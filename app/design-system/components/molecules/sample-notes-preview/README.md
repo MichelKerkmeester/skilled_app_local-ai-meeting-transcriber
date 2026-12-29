@@ -27,12 +27,12 @@ A reading-type sample card naming an invented meeting, its date, people and sect
 
 | Slot | Holds | Optional |
 |---|---|---|
-| Caption | "Sample meeting" in `caption` `textSecondary` | No |
+| Caption | "Sample meeting" in `caption` `textTertiary` | No |
 | Sample switch | A tinted `TranscriberSegmentedControl` at the 28 point regular height | Yes |
 | Title | The meeting title in `title2` | No |
-| Date | A calendar glyph in `textTertiary` and a `metadata` date in `textSecondary` | Yes |
-| Attendees | `TranscriberDecorativeAvatarStack` and the names line in `metadata` `textSecondary` | No |
-| Note | A line in `callout` `textSecondary` above the sections | Yes |
+| Date | A calendar glyph and a `metadata` date in `textTertiary` | Yes |
+| Attendees | `TranscriberDecorativeAvatarStack` and the names line in `metadata` `textTertiary` | No |
+| Note | A line in `callout` `textRow` above the sections | Yes |
 | Sections | A heading in `headline` and its blocks in order | No |
 
 ### Blocks
@@ -108,7 +108,7 @@ A reading-type sample card naming an invented meeting, its date, people and sect
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 21 tokens</b></summary>
+<summary><b>All 20 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -127,7 +127,6 @@ A reading-type sample card naming an invented meeting, its date, people and sect
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `title2` | `fontSize 20 px, fontWeight 500` | The title2 type role at 20 points with medium weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |

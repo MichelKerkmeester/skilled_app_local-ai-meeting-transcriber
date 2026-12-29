@@ -31,7 +31,7 @@ The left Setup rail of the onboarding window and the first-start checklist row.
 |---|---|---|
 | Brand mark | The [Brand mark](../../atoms/brand-mark/README.md), 28 points high | No |
 | Brand title | The 15 point semibold Transcriber wordmark | No |
-| Section label | Setup in 12 point semibold `textSecondary` | No |
+| Section label | Setup in 12 point semibold `textTertiary` | No |
 | Count label | The active position such as `1 of 8` or `4–5 of 8`, in 12 point medium `textLabel` | No |
 | Step row | One 40 point row, 34 points with eight steps | No |
 | Step indicator | A 20 point numbered or checked circle | No |
@@ -64,7 +64,7 @@ The left Setup rail of the onboarding window and the first-start checklist row.
 
 | State | What changes |
 |---|---|
-| Completed | `accent` disk with `onAccent` check and a `textSecondary` medium label |
+| Completed | `accent` disk with `onAccent` check and a `textLabel` medium label |
 | Current | `surfaceSelected` plate, `accent` numbered disk with `onAccent` ink and a `textPrimary` semibold label |
 | Upcoming | Clear plate, `listBorder` ring, `textLabel` number and a medium label |
 
@@ -73,7 +73,7 @@ The left Setup rail of the onboarding window and the first-start checklist row.
 | State | What changes |
 |---|---|
 | Done | The mark is a success tone disk with a check in the success ink |
-| Open | The title takes `headline`, the number reads `textPrimary`, the circle edge `textSecondary` |
+| Open | The title takes `headline`, the number reads `textPrimary`, the circle edge `textLabel` |
 | Upcoming | The number reads `textLabel`, the circle edge `listBorder` |
 | Skipped | The detail line says Skipped |
 | Hover | The row fills `backgroundHover` |
@@ -126,12 +126,10 @@ The left Setup rail of the onboarding window and the first-start checklist row.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 22 tokens</b></summary>
+<summary><b>All 21 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
-| `hairline` | `1 px` | A one point rule at every zoom. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `spacing24` | `24 px` | A gap or inset of 24 points on the shared spacing scale. |
@@ -144,6 +142,7 @@ The left Setup rail of the onboarding window and the first-start checklist row.
 | `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `onAccent` | `#454647` | Text and glyphs drawn on an `accent` mark: Iron, or white when white contrasts more. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
+| `hairline` | `1 px` | A one point rule at every zoom. |
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `headline` | `fontSize 13 px, fontWeight 600` | The headline type role at 13 points with semibold weight. |
 | `bodyMedium` | `fontSize 13 px, fontWeight 500` | The bodyMedium type role at 13 points with medium weight. |

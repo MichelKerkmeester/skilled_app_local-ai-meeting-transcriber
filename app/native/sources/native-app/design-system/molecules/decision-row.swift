@@ -64,9 +64,7 @@ struct TranscriberDecisionRow: View {
         .frame(minHeight: showsRule ? rem(MeetingPageMetrics.decisionRowMinHeight) : nil)
         .overlay(alignment: .bottom) {
             if showsRule {
-                Rectangle()
-                    .fill(TranscriberTheme.listHairline)
-                    .frame(height: TranscriberTheme.hairline)
+                TranscriberDivider(tone: .list)
                     .allowsHitTesting(false)
             }
         }

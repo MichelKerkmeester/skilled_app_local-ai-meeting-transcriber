@@ -35,7 +35,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 | Back | `backLabel` with `onBack`, a quiet button before the glyph and the title | Yes |
 | Title glyph | `titleSymbol`, or `detailSymbol` when no title symbol stands | Yes |
 | Title | The page name in `calloutSemibold` | Yes |
-| Context or detail | A divider and the `context` or `detail` in `textSecondary` | Yes |
+| Context or detail | A divider and the `context` or `detail` in `textRow` | Yes |
 | Saved status | A status word and its check glyph | Yes |
 | History | Bare Undo and Redo buttons | Yes |
 | Notice | A standing view such as a formatting invitation | Yes |
@@ -57,11 +57,11 @@ The header row of a page, the foot of a panel or the onboarding footer.
 - The label uses `calloutSemibold` and scales once with window zoom.
 - The left slot reads in one order. It holds the back button where one stands, then the title glyph and title.
 - Context or detail, the saved status, Undo and Redo, and a standing notice follow in that order.
-- The glyph uses `glyphMedium` in `textSecondary`. The title follows it.
+- The glyph uses `glyphMedium` in `textTertiary`. The title follows it.
 - The saved status takes a check glyph and a status word in `textTertiary`.
 - Undo and Redo draw as two bare compact icon buttons with arrow glyphs.
 - The glyph and the title stay in every form.
-- While `shimmersTitle` is set, the title shimmers in `textSecondary` where it always stands. The glyph and first letter do not move.
+- While `shimmersTitle` is set, the title shimmers in `textTertiary` where it always stands. The glyph and first letter do not move.
 
 ## Variants
 
@@ -283,7 +283,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 34 tokens</b></summary>
+<summary><b>All 33 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -304,8 +304,6 @@ The header row of a page, the foot of a panel or the onboarding footer.
 | `SetupMetrics.forwardArrowSize` | `TranscriberStep.glyph16` | The size of the setup forward arrow. |
 | `SetupMetrics.horizontalPadding` | `TranscriberStep.space32` | The horizontal padding in a setup form. |
 | `SetupMetrics.barHeight` | `71` | The height of the bar in the setup window. |
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
-| `hairline` | `1 px` | A one point rule at every zoom. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `barTitleInset` | `12 px` | The inset of the page bar title. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
@@ -313,6 +311,7 @@ The header row of a page, the foot of a panel or the onboarding footer.
 | `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `calloutSemibold` | `fontSize 13 px, fontWeight 600` | The calloutSemibold type role at 13 points with semibold weight. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
+| `hairline` | `1 px` | A one point rule at every zoom. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `NotesEditorMetrics.savedStatusGlyphSize` | `10` | The size of the saved status glyph. |
 | `NotesEditorMetrics.savedStatusSize` | `TranscriberStep.text11` | The font size of the saved status words. |

@@ -168,8 +168,7 @@ struct MeetingPeopleSheet: View {
                                rowHeight: MeetingPeopleSheetMetrics.rowHeight, isSelected: false, isInteractive: false,
                                onSelect: {}, onActivate: {})
             Button { remove(participant) } label: { TranscriberIcon(.x, size: TranscriberTheme.glyphMedium) }
-                .buttonStyle(.transcriberIcon())
-                .transcriberHelp(MeetingPeopleCopy.Participants.removeLabel(name))
+                .transcriberIconButton(help: MeetingPeopleCopy.Participants.removeLabel(name))
                 .accessibilityLabel(MeetingPeopleCopy.Participants.removeLabel(name))
         }
     }
@@ -222,8 +221,7 @@ struct MeetingPeopleSheet: View {
                 Button { evidenceSuggestionID = showsEvidence ? nil : suggestion.id } label: {
                     TranscriberIcon(.info, size: TranscriberTheme.glyphMedium)
                 }
-                .buttonStyle(.transcriberIcon())
-                .transcriberHelp(showsEvidence ? MeetingPeopleCopy.Participants.hideWhereFound
+                .transcriberIconButton(help: showsEvidence ? MeetingPeopleCopy.Participants.hideWhereFound
                     : MeetingPeopleCopy.Participants.showWhereFound)
                 .accessibilityLabel(MeetingPeopleCopy.Participants.evidenceLabel(suggestion.name))
                 .accessibilityValue(showsEvidence ? MeetingPeopleCopy.Participants.shown
@@ -236,8 +234,7 @@ struct MeetingPeopleSheet: View {
                 }
                 .fixedSize()
                 Button { resolve(suggestion, add: false) } label: { TranscriberIcon(.x, size: TranscriberTheme.glyphMedium) }
-                    .buttonStyle(.transcriberIcon())
-                    .transcriberHelp(MeetingPeopleCopy.Participants.dismissSuggestion)
+                    .transcriberIconButton(help: MeetingPeopleCopy.Participants.dismissSuggestion)
                     .accessibilityLabel(MeetingPeopleCopy.Participants.dismissLabel(suggestion.name))
             }
             if showsEvidence {

@@ -1131,8 +1131,8 @@ struct MeetingsDetailPane: View {
         }
         .padding(.vertical, TranscriberTheme.spacing12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .top) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
-        .overlay(alignment: .bottom) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
+        .overlay(alignment: .top) { TranscriberDivider(tone: .list) }
+        .overlay(alignment: .bottom) { TranscriberDivider(tone: .list) }
         .padding(.vertical, TranscriberTheme.spacing12)
     }
 

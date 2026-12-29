@@ -60,7 +60,22 @@ static void TranscriberReplace(SEL selector, id (^makeBlock)(IMP original)) {
     }
 }
 
+// The scroll bars of this Mac float on a trackpad and stand while a mouse is connected, unless
+// the setting asks for one of the two. A test reads layout, so every test process answers
+// floating bars, whatever lies on the desk. A test or a picture that wants standing bars says
+// so on its scroll view or through ShotScrollBars, which falls back to this answer.
+static void TranscriberPinFloatingScrollBars(void) {
+    Method method = class_getClassMethod([NSScroller class], @selector(preferredScrollerStyle));
+    if (method == NULL) {
+        return;
+    }
+    method_setImplementation(method, imp_implementationWithBlock(^NSScrollerStyle(id scroller) {
+        return NSScrollerStyleOverlay;
+    }));
+}
+
 __attribute__((constructor)) static void TranscriberInstallHeadlessPresentation(void) {
+    TranscriberPinFloatingScrollBars();
     TranscriberReplace(@selector(orderFront:), ^id(IMP original) {
         return ^(NSWindow *window, id sender) { TranscriberAbsorbOrderIn(window); };
     });

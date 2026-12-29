@@ -30,7 +30,7 @@ The Settings picker that chooses the floating recording indicator style in three
 | Title | The "Recording indicator" heading, left out by `showsTitle` where the page carries it | Yes |
 | Header row | Style, At rest and Recording over their columns | No |
 | Row | A flat full-width selectable row with a hairline between rows | No |
-| Radio | A 16 point radio in `accentText` when selected, or a plain circle in `textSecondary` | No |
+| Radio | A 16 point radio in `accentText` when selected, or a plain circle in `textLabel` | No |
 | Name and description | Style name in 14 point semibold and description in 12 point regular | No |
 | Previews | Two inert 150 by 124 point dark fields, At rest and Recording | No |
 

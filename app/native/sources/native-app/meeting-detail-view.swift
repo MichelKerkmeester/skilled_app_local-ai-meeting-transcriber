@@ -2387,9 +2387,8 @@ extension MeetingDetailView {
         Button(action: action) {
             TranscriberIcon(icon, size: TranscriberTheme.glyphMedium)
         }
-        .buttonStyle(.transcriberIcon(disabledPlate: false))
+        .transcriberIconButton(help: "\(title) (\(shortcut.label))", disabledPlate: false)
         .disabled(!isEnabled)
-        .transcriberHelp("\(title) (\(shortcut.label))")
         .accessibilityLabel(title)
     }
 

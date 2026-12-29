@@ -112,8 +112,7 @@ struct TranscriberMonthHeader: View {
             TranscriberIcon(icon, size: TranscriberTheme.glyphMedium)
                 .foregroundStyle(TranscriberTheme.textRow)
         }
-        .buttonStyle(.transcriberIcon(size: .regular))
-        .transcriberHelp(label)
+        .transcriberIconButton(help: label, size: .regular)
         .accessibilityLabel(label)
         .frame(width: size.cell, height: size.cell)
     }

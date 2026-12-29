@@ -468,7 +468,7 @@ struct MeetingNotesView: View {
             .padding(.vertical, TranscriberTheme.spacing6)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: Alignment(horizontal: alignment.horizontalAlignment, vertical: .top))
             .overlay(alignment: .top) {
-                if !isHeader { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
+                if !isHeader { TranscriberDivider(tone: .list) }
             }
     }
 

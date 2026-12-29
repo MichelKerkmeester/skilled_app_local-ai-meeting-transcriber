@@ -21,15 +21,19 @@ The tooltip of the app, shown while the pointer rests on a control.
 | `TranscriberHoverTipOwner` | Shows one tip at a time. The innermost control wins. |
 | `TranscriberHoverTipLayout` | The wait, the most width and the place under the pointer. |
 | `transcriberHoverTip` | A tip without a word for VoiceOver. |
+| `transcriberClickHelp` | The tip and the hand of a clickable AppKit control. |
 
 ## Rules
 
 - A tip comes after half a second, and at once when the pointer moves on to the next control.
 - A click, a key or a scroll ends it.
+- It ends when its window stops being key, closes or is ordered out.
+- It also ends when the app is left or its control goes away.
+- It stays inside the screen, under the menu bar and the camera housing.
 - It takes no click and no key.
 - The drawn tooltip of the system is put off, so two never show.
 
 ## Change it safely
 
 1. Change the wait, the place or the look in `hover-tip.swift`.
-2. Run the suite `CursorSharedControlTests`.
+2. Run the suites `HoverTipTests` and `CursorSharedControlTests`.

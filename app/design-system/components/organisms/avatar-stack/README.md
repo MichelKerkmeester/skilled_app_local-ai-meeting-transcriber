@@ -29,7 +29,7 @@ The faces of a meeting's people on its row, with a count when more follow.
 | Slot | Holds | Optional |
 |---|---|---|
 | Face | An [Avatar](../../atoms/avatar/README.md) at 24 points with initials | No |
-| Overflow count | A 24 point `backgroundRaised` circle with a "+N" count in `textSecondary` | Yes |
+| Overflow count | A 24 point `backgroundRaised` circle with a "+N" count in `textTertiary` | Yes |
 
 - The stack shows up to three faces (`avatarLimit`), drawn 4 points over each other at one 24 point size.
 - Each face has a 1 point `backgroundBase` edge.

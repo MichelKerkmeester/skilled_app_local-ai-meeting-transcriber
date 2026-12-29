@@ -72,7 +72,7 @@ A numbered calendar of daily counts with five steps, a tooltip and month paging.
 | Reveal sweep | Cells sweep left to right over the sweep window with a 450 ms settle and grow from sixty percent of their size (`cellEntranceScale`). |
 | Reduce Motion | Cells appear at once. |
 
-- A dimmed day number takes `textSecondary`, and `textPrimary` on the peak step, whose faded ground stays brightest. Empty stays `textTertiary` and past streak days stay `textPrimary`.
+- A dimmed day number takes `textTertiary`, and `textPrimary` on the peak step, whose faded ground stays brightest. Empty stays `textTertiary` and past streak days stay `textPrimary`.
 
 ## Behaviour
 

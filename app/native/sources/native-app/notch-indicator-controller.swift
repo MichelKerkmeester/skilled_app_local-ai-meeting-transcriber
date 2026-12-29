@@ -863,6 +863,7 @@ private struct NotchIndicatorView: View {
                             .frame(width: TranscriberTheme.fixed.compactControlHeight,
                                    height: TranscriberTheme.fixed.compactControlHeight)
                     }.accessibilityLabel(expanded ? FloatingCopy.Shared.collapseInstruction : FloatingCopy.Shared.expandInstruction)
+                    .transcriberHelp(expanded ? FloatingCopy.Shared.collapseInstruction : FloatingCopy.Shared.expandInstruction)
                 }
             }
             .padding(.horizontal, TranscriberTheme.fixed.spacing8)
@@ -916,6 +917,7 @@ private struct NotchIndicatorView: View {
                                 .frame(width: TranscriberTheme.fixed.compactControlHeight,
                                    height: TranscriberTheme.fixed.compactControlHeight)
                         }.accessibilityLabel(meetingStatus == nil ? FloatingCopy.Notch.finishInstructionRecording : FloatingCopy.Shared.finishDictation)
+                        .transcriberHelp(meetingStatus == nil ? FloatingCopy.Notch.finishInstructionRecording : FloatingCopy.Shared.finishDictation)
                     }
                     Button(action: onCancel) {
                         TranscriberIcon(.x, size: TranscriberTheme.fixed.glyphSmall)

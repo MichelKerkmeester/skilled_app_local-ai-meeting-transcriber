@@ -809,10 +809,7 @@ struct DictationsView: View {
                                 )
                                 .id(entry.id)
                                 if index < group.entries.count - 1 {
-                                    Rectangle()
-                                        .fill(TranscriberTheme.listHairline)
-                                        .frame(height: TranscriberTheme.hairline)
-                                        .accessibilityHidden(true)
+                                    TranscriberDivider(tone: .list)
                                 }
                             }
                         }

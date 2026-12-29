@@ -28,7 +28,7 @@ The state row of a meeting that is asked for and records nothing yet.
 |---|---|---|
 | Spinner | A progress spinner in the leading slot | No |
 | Status | The starting title, 14 points semibold in `textPrimary` | No |
-| Message | The words that say what the start waits for, 13 points medium in `textSecondary` | No |
+| Message | The words that say what the start waits for, 13 points medium in `textRow` | No |
 | Cancel | A secondary button labelled Cancel | No |
 
 - The status reads Starting.
@@ -76,8 +76,6 @@ The state row of a meeting that is asked for and records nothing yet.
 | `MeetingPageMetrics.recordingBarShortHeight` | `36` | The height of the recording bar on a short page. |
 | `MeetingPageMetrics.recordingBarHeight` | `44` | The height of the recording bar. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
-| `hairline` | `1 px` | A one point rule at every zoom. |
 <!-- component-pages:tokens:end -->
 
 ## Where it is used

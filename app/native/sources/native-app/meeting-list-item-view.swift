@@ -133,7 +133,7 @@ struct MeetingListItemView: View {
         .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         .transcriberSelectionOutline(isSelected)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(TranscriberTheme.surfaceBorder).frame(height: 1)
+            TranscriberDivider()
                 .padding(.horizontal, TranscriberTheme.spacing16)
         }
         .contentShape(Rectangle())

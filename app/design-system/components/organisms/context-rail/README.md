@@ -123,7 +123,7 @@ The right rail of a finished meeting page for people, chapters and related meeti
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 41 tokens</b></summary>
+<summary><b>All 39 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -131,8 +131,6 @@ The right rail of a finished meeting page for people, chapters and related meeti
 | `MeetingPageMetrics.railPaddingHorizontal` | `16` | The horizontal padding of the context rail. |
 | `MeetingPageMetrics.railSectionSpacing` | `16` | The spacing between context rail sections. |
 | `MeetingPageMetrics.railPaddingVertical` | `12` | The vertical padding of the context rail. |
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
-| `hairline` | `1 px` | A one point rule at every zoom. |
 | `MeetingPageMetrics.railPlateOutset` | `8` | How far the plate of a row hangs outside the column, so its glyph stands under the headings. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `MeetingPageMetrics.railHeadingSize` | `TranscriberStep.text16` | The font size of a context rail heading. |

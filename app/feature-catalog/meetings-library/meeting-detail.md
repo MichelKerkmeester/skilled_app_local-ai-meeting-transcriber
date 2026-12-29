@@ -50,11 +50,11 @@ The details rail has a draggable leading edge between 240 and 560 points. A pull
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | line 368: MeetingDetailView builds the approved page, its header and its actions |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2678: meetingPageContent composes the path bar, header, body and action bar |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2820: pageHeader draws the title, people control, metadata, duration and folder chip |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 3532: finishedPage lays out the player card, tabs, document and context rail |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4837: recordingPage draws the recording bar, layout chooser and the notes and live transcript panes |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 5172: processingPage draws the progress banner and editable My notes |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2677: meetingPageContent composes the path bar, header, body and action bar |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2819: pageHeader draws the title, people control, metadata, duration and folder chip |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 3531: finishedPage lays out the player card, tabs, document and context rail |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4836: recordingPage draws the recording bar, layout chooser and the notes and live transcript panes |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 5171: processingPage draws the progress banner and editable My notes |
 | `native/sources/native-app/meeting-transcript-view.swift` | Handler | line 313: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
 | `native/sources/native-app/meeting-transcript-view.swift` | Shared | line 210: TranscriptPlayback places transcript times in the saved recording |
 | `native/sources/native-app/meeting-notes-view.swift` | Handler | line 8: MeetingNotesView draws read-only list previews and imported manual notes |

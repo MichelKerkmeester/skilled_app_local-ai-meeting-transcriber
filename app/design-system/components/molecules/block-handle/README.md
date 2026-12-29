@@ -45,7 +45,7 @@ The hover and keyboard-focus strip at the left of a notes block.
 
 | State | What changes |
 |---|---|
-| Rest | The controls take `textSecondary` ink |
+| Rest | The controls take `textRow` ink, or `textTertiary` on a quiet handle |
 | Quiet | `isQuiet` draws the grip and plus in `textTertiary` |
 | Hover | The controls take the shared quiet hover treatment |
 | Pressed | The controls take the shared pressed treatment |

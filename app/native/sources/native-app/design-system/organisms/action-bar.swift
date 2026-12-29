@@ -457,7 +457,7 @@ struct TranscriberActionBar: View {
         .frame(maxWidth: .infinity)
         .background(TranscriberTheme.backgroundRaised)
         .overlay(alignment: .top) {
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline).allowsHitTesting(false)
+            TranscriberDivider(tone: .list).allowsHitTesting(false)
         }
     }
 
@@ -541,7 +541,7 @@ struct TranscriberActionBar: View {
             .background(placement.fill.allowsHitTesting(!placement.isHeader))
             .overlay(alignment: placement.ruleEdge == .bottom ? .bottom : .top) {
                 if placement.ruleEdge != nil {
-                    Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline).allowsHitTesting(false)
+                    TranscriberDivider(tone: .list).allowsHitTesting(false)
                 }
             }
     }

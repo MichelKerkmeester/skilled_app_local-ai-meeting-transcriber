@@ -40,7 +40,6 @@ The raw primitive colours of the first tier, with no meaning attached.
 | `smoke` | The storage usage bar's other-data category tag. |
 | `liftedSmoke` | Smoke lifted to the lowest gray that keeps contrast on every surface. |
 | `white` | The primary text step. |
-| `textSecondary` | The secondary text step, above the lifted Smoke. |
 | `mist` | A neutral action fill, link, focus and accent text. |
 | `joinSecondary` | The darker half of the join call's split button. |
 

@@ -205,8 +205,7 @@ struct MeetingChatScopeChooser: View {
                 Button(action: onClose) {
                     TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                 }
-                .buttonStyle(.transcriberIcon(size: .regular))
-                .transcriberHelp("Close")
+                .transcriberIconButton(help: "Close", size: .regular)
                 .accessibilityLabel("Close")
             }
             .padding(.horizontal, TranscriberTheme.spacing16)

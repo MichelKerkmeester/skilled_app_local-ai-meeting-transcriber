@@ -450,7 +450,7 @@ struct FolderPanelDetail: View {
                                 }
                                 .frame(height: rem(FolderPanelMetrics.taskRowHeight))
                                 .overlay(alignment: .bottom) {
-                                    Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1)
+                                    TranscriberDivider(tone: .list)
                                 }
                             }
                         }
@@ -529,8 +529,8 @@ struct FolderPanelDetail: View {
         }
         .padding(.vertical, TranscriberTheme.spacing8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .top) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
-        .overlay(alignment: .bottom) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
+        .overlay(alignment: .top) { TranscriberDivider(tone: .list) }
+        .overlay(alignment: .bottom) { TranscriberDivider(tone: .list) }
     }
 
     private func factRow(_ label: String, _ value: String) -> some View {
@@ -600,7 +600,7 @@ private struct FolderPanelRowButton<Content: View>: View {
                 .frame(maxWidth: .infinity, minHeight: rem(FolderPanelMetrics.rowHeight), alignment: .leading)
                 .overlay(alignment: .bottom) {
                     if showsHairline {
-                        Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1)
+                        TranscriberDivider(tone: .list)
                     }
                 }
                 .padding(.horizontal, TranscriberTheme.spacing4)

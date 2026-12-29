@@ -28,8 +28,8 @@ An informational or suggestion callout inside a guided form, with optional actio
 
 | Slot | Holds | Optional |
 |---|---|---|
-| Glyph | A 14 point glyph at `glyphSmall` in `textSecondary`, in a 16 point frame | No |
-| Message | Text at `caption` in `textSecondary`, with an optional semibold lead in `textPrimary` | No |
+| Glyph | A 14 point glyph at `glyphSmall` in `textTertiary`, in a 16 point frame | No |
+| Message | Text at `caption` in `textRow`, with an optional semibold lead in `textPrimary` | No |
 | Actions | Any trailing view under the message | Yes |
 
 - The glyph and the stack sit `spacing8` apart. The message and actions stack with `spacing8`.

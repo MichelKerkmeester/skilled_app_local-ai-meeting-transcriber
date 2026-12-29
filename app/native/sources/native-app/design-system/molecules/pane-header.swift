@@ -314,9 +314,7 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
         .padding(.horizontal, TranscriberPaneHeaderMetrics.horizontalPadding)
         .frame(height: TranscriberPaneHeaderMetrics.barHeight)
         .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
-                .frame(height: TranscriberTheme.hairline)
+            TranscriberDivider(tone: .list)
                 .allowsHitTesting(false)
         }
         .accessibilityElement(children: .contain)
@@ -377,7 +375,7 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
                 .frame(height: rem(fixedHeight))
                 .overlay(alignment: .bottom) {
                     if showsBottomHairline {
-                        Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
+                        TranscriberDivider(tone: .list)
                             .allowsHitTesting(false)
                     }
                 }

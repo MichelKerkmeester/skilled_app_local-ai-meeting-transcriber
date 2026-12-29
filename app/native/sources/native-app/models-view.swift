@@ -358,7 +358,7 @@ struct ModelsView: View {
                         listColumn(makeListInputs(
                             width: ModelsPageLayout.listWidth(proxy.size.width, factor: factor, chosenWidth: chosen),
                             opensDetails: false, factor: factor))
-                        Rectangle().fill(TranscriberTheme.listHairline).frame(width: 1).accessibilityHidden(true)
+                        TranscriberDivider(orientation: .vertical, tone: .list)
                         pane(state.entry, inputs: paneInputs,
                              leading: TranscriberFluidLength.columnGap.points(width: proxy.size.width))
                             .frame(width: ModelsPageLayout.paneWidth(proxy.size.width, factor: factor, chosenWidth: chosen))
@@ -572,7 +572,7 @@ struct ModelsView: View {
             .padding(.trailing, TranscriberTheme.spacing16)
             .padding(.vertical, TranscriberTheme.spacing8)
             .background(TranscriberTheme.backgroundBase)
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).accessibilityHidden(true)
+            TranscriberDivider(tone: .list)
             pane(entry, inputs: inputs)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -1529,7 +1529,7 @@ struct ModelsView: View {
                 } else if beside {
                     HStack(spacing: 0) {
                         jobsList(width: ModelsPageLayout.listWidth(proxy.size.width, factor: factor, chosenWidth: chosen), opensDetails: false)
-                        Rectangle().fill(TranscriberTheme.listHairline).frame(width: 1).accessibilityHidden(true)
+                        TranscriberDivider(orientation: .vertical, tone: .list)
                         Group {
                             if let job = effectiveOpenJob, let row = selected {
                                 jobPane(row, job: job,
@@ -1623,7 +1623,7 @@ struct ModelsView: View {
             .padding(.leading, TranscriberTheme.spacing6)
             .padding(.vertical, TranscriberTheme.spacing8)
             .background(TranscriberTheme.backgroundBase)
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).accessibilityHidden(true)
+            TranscriberDivider(tone: .list)
             jobPane(row, job: job, leading: TranscriberTheme.spacing16)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -1699,8 +1699,7 @@ struct ModelsView: View {
                 let showsSpeed = visible.contains { jobSpeedBar($0) != nil }
                 let showsAccuracy = visible.contains { jobAccuracyBar($0) != nil }
                 let actionWidth = jobActionColumnWidth(job: job, visible: visible)
-                Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1)
-                    .accessibilityHidden(true)
+                TranscriberDivider(tone: .list)
                     .padding(.top, TranscriberTheme.spacing8)
                 if !compactScores {
                     HStack(spacing: TranscriberTheme.spacing8) {
@@ -2097,7 +2096,7 @@ struct ModelsView: View {
                             emptyText: record?.sourceLine ?? ModelsCopy.Pane.noPublishedFigure)
         }
         .padding(.vertical, TranscriberTheme.spacing12)
-        .overlay(alignment: .bottom) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
+        .overlay(alignment: .bottom) { TranscriberDivider(tone: .list) }
     }
 
     private func jobScorePaneRow(label: String, bar: Int?, word: String?, emptyText: String) -> some View {
@@ -3027,10 +3026,7 @@ struct ModelsView: View {
                     ForEach(Array(uses.enumerated()), id: \.element.id) { index, use in
                         let row = VStack(alignment: .leading, spacing: 0) {
                             if index > 0 {
-                                Rectangle()
-                                    .fill(TranscriberTheme.listHairline)
-                                    .frame(height: TranscriberTheme.hairline)
-                                    .accessibilityHidden(true)
+                                TranscriberDivider(tone: .list)
                             }
                             TranscriberModelUseList(uses: [use])
                         }
@@ -4598,8 +4594,8 @@ private struct ModelsPaneFacts: View {
         }
         .padding(.vertical, rem(ModelsViewMetrics.factsInset))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .top) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
-        .overlay(alignment: .bottom) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
+        .overlay(alignment: .top) { TranscriberDivider(tone: .list) }
+        .overlay(alignment: .bottom) { TranscriberDivider(tone: .list) }
         .padding(.vertical, TranscriberTheme.spacing12)
     }
 }
@@ -4636,8 +4632,8 @@ private struct ModelsJobFactsGrid: View {
         }
         .padding(.vertical, TranscriberTheme.spacing16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .top) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
-        .overlay(alignment: .bottom) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
+        .overlay(alignment: .top) { TranscriberDivider(tone: .list) }
+        .overlay(alignment: .bottom) { TranscriberDivider(tone: .list) }
     }
 
     private func cell(_ label: String, _ value: String) -> some View {

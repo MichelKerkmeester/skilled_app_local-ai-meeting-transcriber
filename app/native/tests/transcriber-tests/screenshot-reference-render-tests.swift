@@ -8794,15 +8794,15 @@ enum ComponentCatalog {
                     ForEach([TranscriberIconButtonStyle.Size.compact, .regular, .large], id: \.self) { size in
                         row("size \(size)") {
                             HStack(spacing: rem(8)) {
-                                Button {} label: { TranscriberIcon(.plus, size: rem(size.glyph)) }.buttonStyle(.transcriberIcon(size: size))
-                                Button {} label: { TranscriberIcon(.pencilSimple, size: rem(size.glyph)) }.buttonStyle(.transcriberIcon(size: size, tone: .raised))
-                                Button {} label: { TranscriberIcon(.gearSix, size: rem(size.glyph)) }.buttonStyle(.transcriberIcon(size: size, tone: .secondary))
-                                Button {} label: { TranscriberIcon(.play, size: rem(size.glyph), weight: .state) }.buttonStyle(.transcriberIcon(size: size, tone: .primary, shape: .circle))
-                                Button {} label: { TranscriberIcon(.x, size: rem(size.glyph)) }.buttonStyle(.transcriberIcon(size: size)).disabled(true)
+                                Button {} label: { TranscriberIcon(.plus, size: rem(size.glyph)) }.transcriberIconButton(help: "Sample", size: size)
+                                Button {} label: { TranscriberIcon(.pencilSimple, size: rem(size.glyph)) }.transcriberIconButton(help: "Sample", size: size, tone: .raised)
+                                Button {} label: { TranscriberIcon(.gearSix, size: rem(size.glyph)) }.transcriberIconButton(help: "Sample", size: size, tone: .secondary)
+                                Button {} label: { TranscriberIcon(.play, size: rem(size.glyph), weight: .state) }.transcriberIconButton(help: "Sample", size: size, tone: .primary, shape: .circle)
+                                Button {} label: { TranscriberIcon(.x, size: rem(size.glyph)) }.transcriberIconButton(help: "Sample", size: size).disabled(true)
                             }
                         }
                     }
-                    row("states") { forcedRow("icon") { Button {} label: { TranscriberIcon(.plus, size: TranscriberTheme.glyphMedium) }.buttonStyle(.transcriberIcon()) } }
+                    row("states") { forcedRow("icon") { Button {} label: { TranscriberIcon(.plus, size: TranscriberTheme.glyphMedium) }.transcriberIconButton(help: "Sample") } }
                 })
             },
             gallery("icon-label", "Icon labels at the three control sizes") { _ in

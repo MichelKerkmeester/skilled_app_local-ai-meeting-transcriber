@@ -74,8 +74,8 @@ One terminal view can stand in one place at a time. `AgentTerminalView` names it
 | `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 144: sidebarItemVisible keeps the Terminal row while private mode is on |
 | `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 49: face chooses what the screen draws from private mode and the session state |
 | `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 142: decide routes the Start button through the policy before any shell starts |
-| `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 591: AgentTerminalContentNoticeView draws the permanent notice at the top of every face |
-| `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 628: AgentTerminalDisabledView shows the disabled message while private mode is on |
+| `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 586: AgentTerminalContentNoticeView draws the permanent notice at the top of every face |
+| `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 620: AgentTerminalDisabledView shows the disabled message while private mode is on |
 | `native/sources/native-app/agent-terminal-view.swift` | Handler | line 163: endForPrivateMode ends a running shell when private mode turns on |
 | `native/sources/native-app/agent-terminal-launch-plan.swift` | Shared | line 56: make builds the login shell plan and refuses a missing folder |
 | `native/sources/native-app/terminal-drop-text.swift` | Shared | line 16: TerminalDropText holds the one rule that sanitizes and quotes a title and wraps bracketed paste |

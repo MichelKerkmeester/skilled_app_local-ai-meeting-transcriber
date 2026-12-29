@@ -1522,9 +1522,8 @@ struct MeetingChatView: View {
                 TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
                     .frame(width: ChatPopoverMetrics.live.plusButtonSize, height: ChatPopoverMetrics.live.plusButtonSize)
             }
-            .buttonStyle(.transcriberIcon(size: .regular))
+            .transcriberIconButton(help: "Attach files…", size: .regular)
             .disabled(footerControlsDisabled)
-            .transcriberHelp("Attach files…")
             .accessibilityLabel("Attach files…")
             .accessibilityHint(ChatPopoverMetrics.dimmedControlHint(isStreaming: coordinator.isBusy) ?? "")
             .accessibilityIdentifier(ChatPopoverIdentifiers.attachFiles)

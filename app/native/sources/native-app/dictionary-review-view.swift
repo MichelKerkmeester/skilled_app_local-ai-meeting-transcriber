@@ -319,8 +319,7 @@ struct DictionaryReviewView: View {
             } label: {
                 TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
             }
-            .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
-            .transcriberHelp(DictionaryReviewCopy.dismiss)
+            .transcriberIconButton(help: DictionaryReviewCopy.dismiss, size: .compact, tone: .quiet)
             .accessibilityLabel(DictionaryReviewCopy.dismissUndoOffer)
         }
         .padding(.horizontal, TranscriberTheme.spacing16)
@@ -415,9 +414,8 @@ struct DictionaryReviewView: View {
             } label: {
                 TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphSmall)
             }
-            .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
+            .transcriberIconButton(help: DictionaryReviewCopy.previousSuggestion, size: .regular, tone: .quiet)
             .disabled(!canGoBack)
-            .transcriberHelp(DictionaryReviewCopy.previousSuggestion)
             .accessibilityLabel(DictionaryReviewCopy.previousSuggestion)
             Spacer(minLength: 0)
             Button {
@@ -425,9 +423,8 @@ struct DictionaryReviewView: View {
             } label: {
                 TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
             }
-            .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
+            .transcriberIconButton(help: DictionaryReviewCopy.nextSuggestion, size: .regular, tone: .quiet)
             .disabled(!canGoForward)
-            .transcriberHelp(DictionaryReviewCopy.nextSuggestion)
             .accessibilityLabel(DictionaryReviewCopy.nextSuggestion)
         }
     }
@@ -803,9 +800,8 @@ private struct DictionaryReviewPlayer: View {
             Button(action: togglePlay) {
                 TranscriberIcon(playback.isPlaying ? .pause : .play, size: TranscriberTheme.glyphSmall)
             }
-            .buttonStyle(.transcriberIcon(size: .regular, tone: .secondary))
+            .transcriberIconButton(help: playback.isPlaying ? DictionaryReviewCopy.pause : DictionaryReviewCopy.play, size: .regular, tone: .secondary)
             .disabled(!isLoaded)
-            .transcriberHelp(playback.isPlaying ? DictionaryReviewCopy.pause : DictionaryReviewCopy.play)
             .accessibilityLabel(playback.isPlaying ? DictionaryReviewCopy.pauseSentence : DictionaryReviewCopy.playSentence)
             .accessibilityValue(playback.isPlaying ? DictionaryReviewCopy.playing : DictionaryReviewCopy.paused)
             if peaks.isEmpty {

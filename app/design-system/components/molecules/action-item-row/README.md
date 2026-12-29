@@ -64,7 +64,7 @@ One action item in the meeting notes reading surface, with a checkbox, owner and
 | Hover | The checkbox takes the shared quiet hover treatment |
 | Pressed | The checkbox takes the shared quiet pressed treatment |
 | Focused | The checkbox draws the shared focus ring |
-| Completed | The tick is green with a white check, the text struck in `textSecondary`, chips grey and no due label shows |
+| Completed | The tick is green with a white check, the text struck in `textTertiary`, chips grey and no due label shows |
 | Static | Without `onToggle` the tick draws with no button hit area |
 
 - The editable block keeps its due label in `textTertiary` grey ink.
@@ -127,7 +127,7 @@ One action item in the meeting notes reading surface, with a checkbox, owner and
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 28 tokens</b></summary>
+<summary><b>All 26 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -137,8 +137,6 @@ One action item in the meeting notes reading surface, with a checkbox, owner and
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `MeetingPageMetrics.checkboxTapSize` | `28` | The tap target of a task check box. |
 | `NotesEditorMetrics.taskCheckboxSize` | `TranscriberStep.text16` | The size of a task check box. |
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
-| `hairline` | `1 px` | A one point rule at every zoom. |
 | `NotesEditorMetrics.taskRowHeight` | `40` | The height of a task row in the notes editor. |
 | `MeetingPageMetrics.actionItemRowMinHeight` | `40` | The least height of an action item row. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |

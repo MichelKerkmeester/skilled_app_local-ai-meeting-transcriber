@@ -29,7 +29,7 @@ A button with a trailing chevron that opens the Menu panel's List variant below 
 | Slot | Holds | Optional |
 |---|---|---|
 | Label | The fixed title in the shared chip menu label, 12 point medium | No |
-| Indicator | `caretDown` at 12 points in `textSecondary`, or `textTertiary` while disabled | No |
+| Indicator | `caretDown` at 12 points in `textRow`, or `textTertiary` while disabled | No |
 
 - The chip has 10 points of side padding and `spacing6` (6 points) between title and caret.
 - The button opens the anchored Menu panel below its frame, left aligned, with the trigger width as the floor.

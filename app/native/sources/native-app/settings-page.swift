@@ -757,8 +757,7 @@ struct SettingsPageView: View {
                             // The edge stands half over the form, so the list draws over it and
                             // the whole edge stays grabbable.
                             .zIndex(TranscriberLayer.raised.zIndex)
-                        Rectangle().fill(TranscriberTheme.listHairline)
-                            .frame(width: TranscriberTheme.hairline).accessibilityHidden(true)
+                        TranscriberDivider(orientation: .vertical, tone: .list)
                     }
                     VStack(spacing: 0) {
                         if !wide {

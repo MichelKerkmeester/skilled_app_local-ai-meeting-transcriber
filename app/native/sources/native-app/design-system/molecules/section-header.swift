@@ -44,9 +44,7 @@ struct TranscriberListSectionHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if style == .prominent && showsDivider {
-                Rectangle()
-                    .fill(TranscriberTheme.listHairline)
-                    .frame(height: TranscriberTheme.hairline)
+                TranscriberDivider(tone: .list)
                     .frame(maxWidth: .infinity)
                     .accessibilityHidden(true)
             }

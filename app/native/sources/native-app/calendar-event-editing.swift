@@ -473,8 +473,7 @@ struct CalendarEventPopover: View {
                 } label: {
                     TranscriberIcon(.arrowSquareOut, size: TranscriberTheme.glyphSmall)
                 }
-                .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
-                .transcriberHelp(event.source == .microsoftCalendar ? CalendarCopy.EventEditor.openInOutlook : CalendarCopy.EventEditor.openInGoogleCalendar)
+                .transcriberIconButton(help: event.source == .microsoftCalendar ? CalendarCopy.EventEditor.openInOutlook : CalendarCopy.EventEditor.openInGoogleCalendar, size: .compact, tone: .quiet)
                 .accessibilityLabel(event.source == .microsoftCalendar ? CalendarCopy.EventEditor.openInOutlook : CalendarCopy.EventEditor.openInGoogleCalendar)
             }
             Spacer()
@@ -484,17 +483,15 @@ struct CalendarEventPopover: View {
                 } label: {
                     TranscriberIcon(.pencilSimple, size: TranscriberTheme.glyphSmall)
                 }
-                .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
+                .transcriberIconButton(help: CalendarCopy.Shared.edit, size: .compact, tone: .quiet)
                 .accessibilityLabel(CalendarCopy.Shared.edit)
-                .transcriberHelp(CalendarCopy.Shared.edit)
                 Button {
                     model.requestDelete()
                 } label: {
                     TranscriberIcon(.trash, size: TranscriberTheme.glyphSmall)
                 }
-                .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
+                .transcriberIconButton(help: CalendarCopy.Shared.delete, size: .compact, tone: .quiet)
                 .accessibilityLabel(CalendarCopy.Shared.delete)
-                .transcriberHelp(CalendarCopy.Shared.delete)
             }
         }
         .padding(.top, TranscriberTheme.spacing4)

@@ -159,7 +159,7 @@ Resting depth is restrained and physical, built from solid 1pt shape edges (`Tra
 ### Main window text
 
 - Main window text is 11 points or larger.
-- Text takes its tone from the theme ramp, `textPrimary`, `textSecondary` or `textTertiary`, never the system `.secondary`.
+- Text takes its tone from the theme ramp, `textPrimary`, `textRow` or `textTertiary`, never the system `.secondary`.
 - Glyphs may be smaller than 11 points.
 - `UIPolishConventionTests` checks these text rules.
 
@@ -189,7 +189,7 @@ Resting depth is restrained and physical, built from solid 1pt shape edges (`Tra
 
 - A filter chip is `TranscriberChoiceChip`: a capsule 22 points high with a `surfaceBorder` edge.
 - A chosen chip fills `surfaceSelected`, shows `textPrimary` and takes a `borderStrong` edge.
-- An unchosen chip shows `textSecondary` and takes `backgroundHover` under the pointer.
+- An unchosen chip shows `textRow` and takes `backgroundHover` under the pointer.
 - A card is a `TranscriberCard` with a `backgroundRaised` fill and a `surfaceBorder` hairline.
 - The raised card uses `cornerLarge` and the inset card uses `cornerMedium`.
 - Cards default to 16 points of padding.

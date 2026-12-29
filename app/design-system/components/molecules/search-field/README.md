@@ -34,7 +34,7 @@ The bare search field behind a magnifying glass, with a clear button and Escape 
 | Trailing text | A short word before the clear button, such as `2 of 4` | Yes |
 | Clear button | A circled cross, or a plain cross on a floating panel | Yes |
 
-- `trailingText` uses `caption` in `textSecondary` with tabular digits.
+- `trailingText` uses `caption` in `textTertiary` with tabular digits.
 - `leadingSymbolSize` sets the glyph size in unzoomed points. Nil keeps the chrome size.
 - The clear button is a plain cross that takes a small plate under the pointer.
 - `isSearching` shows a spinner before the cross.
@@ -54,7 +54,7 @@ The bare search field behind a magnifying glass, with a clear button and Escape 
 | Rest | Placeholder ink shows while the field holds no text |
 | Focused | The caret shows. Only a boxed field adds its ring |
 | Filled | Clear button appears at the trailing edge. A faced field holds it inside the face. A bare field stands it beside the field |
-| Clear hover | The clear button brightens from `textLabel` to `textSecondary` |
+| Clear hover | The clear button brightens from `textLabel` to `textPrimary` |
 
 ## Behaviour
 

@@ -31,10 +31,10 @@ The one header row of a browsing page: back and forward, the full path, a quiet 
 | Separator | A `caretRight` at `glyphSmall` in `textTertiary` in a 24 point square | No |
 | Caret | A button in the same square after a crumb with folders inside | Yes |
 | Crumb | The place's stored icon at `glyphSmall` and its name in `captionMedium`, 12 points medium | No |
-| Meta | A quiet figure such as "10 meetings · 5h 26m" in `metadata` `textSecondary` | Yes |
+| Meta | A quiet figure such as "10 meetings · 5h 26m" in `metadata` `textTertiary` | Yes |
 | Controls | The caller's controls, empty on the meetings page | Yes |
 
-- The last crumb's name is `textPrimary`. The earlier crumbs are `textSecondary`.
+- The last crumb's name is `textPrimary`. The earlier crumbs are `textTertiary` until the pointer lights them.
 - A crumb stands on a 24 point high hit area with a `spacing5` (5 points) inset.
 - The row is `pathRowHeight`, 40 points high, with the 1 point `listHairline` along its foot.
 - The leading inset is 11 points. The trailing inset is `listTextInset`, 16 points.
@@ -121,7 +121,7 @@ The one header row of a browsing page: back and forward, the full path, a quiet 
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 18 tokens</b></summary>
+<summary><b>All 16 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -139,8 +139,6 @@ The one header row of a browsing page: back and forward, the full path, a quiet 
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `TranscriberPathBarMetrics.leadingInset` | `rem(TranscriberPageGrid.listTextInset) - (pathTarget - TranscriberTheme.glyphSmall) / 2` | Puts the Back chevron, which stands centered in its target, on the text line of the page. |
 | `pathRowHeight` | `40 px` | The path row, always the second row of a page that has a path. |
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
-| `hairline` | `1 px` | A one point rule at every zoom. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 

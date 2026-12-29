@@ -1648,8 +1648,7 @@ struct TemplatesPage: View {
                                    height: rem(TranscriberControlSize.regular.height))
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.transcriberIcon(size: .regular))
-                    .transcriberHelp(blocksState.showsFoldedExample ? TemplatesCopy.Page.showEditorHelp : TemplatesCopy.Page.showExampleHelp)
+                    .transcriberIconButton(help: blocksState.showsFoldedExample ? TemplatesCopy.Page.showEditorHelp : TemplatesCopy.Page.showExampleHelp, size: .regular)
                     .accessibilityLabel(TemplatesCopy.Page.example)
                     .accessibilityValue(blocksState.showsFoldedExample ? TemplatesCopy.Page.shown : TemplatesCopy.Page.hidden)
                 } else {
@@ -1877,9 +1876,8 @@ struct TemplatesPage: View {
                        height: rem(TranscriberControlSize.regular.height))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriberIcon(size: .regular, tone: .secondary))
+        .transcriberIconButton(help: TemplatesCopy.duplicate, size: .regular, tone: .secondary)
         .disabled(currentTemplateID == nil)
-        .transcriberHelp(TemplatesCopy.duplicate)
         .accessibilityLabel(TemplatesCopy.duplicate)
     }
 
@@ -1892,8 +1890,7 @@ struct TemplatesPage: View {
                        height: rem(TranscriberControlSize.regular.height))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriberIcon(size: .regular, tone: .secondary))
-        .transcriberHelp(TemplatesCopy.newTemplate)
+        .transcriberIconButton(help: TemplatesCopy.newTemplate, size: .regular, tone: .secondary)
         .accessibilityLabel(TemplatesCopy.newTemplate)
     }
 

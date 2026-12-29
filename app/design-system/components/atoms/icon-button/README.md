@@ -76,17 +76,18 @@ A square icon-only control with a shared hit target and the shared button chrome
 
 ### VoiceOver
 
-- The glyph is hidden from VoiceOver. The button passes an accessibility label and help text that name the action, never the glyph.
+- The glyph is hidden from VoiceOver. The button passes an accessibility label that names the action, never the glyph.
+- A button takes this look through `transcriberIconButton(help:)`. `help` is the words of the tooltip and of VoiceOver help. An icon button cannot be made without them.
 
 ## Properties
 
 <!-- component-pages:properties:start -->
 | Property | Type | Default | Meaning | Set by |
 |---|---|---|---|---|
-| `size` | `TranscriberIconButtonStyle.Size` | `.regular` | The size step the part takes. | stored property, also .transcriberIcon(...) |
-| `tone` | `TranscriberIconButtonStyle.Tone` | `.quiet` | The tone the part takes. | stored property, also .transcriberIcon(...) |
-| `shape` | `TranscriberControlShape?` | `nil` | Nil takes the button corner of the shared chrome. | stored property, also .transcriberIcon(...) |
-| `disabledPlate` | `Bool` | `true` | False draws a disabled button as its bare glyph, with no fill and no edge. | stored property, also .transcriberIcon(...) |
+| `size` | `TranscriberIconButtonStyle.Size` | `.regular` | The size step the part takes. | stored property, also .transcriberIconButton(...) |
+| `tone` | `TranscriberIconButtonStyle.Tone` | `.quiet` | The tone the part takes. | stored property, also .transcriberIconButton(...) |
+| `shape` | `TranscriberControlShape?` | `nil` | Nil takes the button corner of the shared chrome. | stored property, also .transcriberIconButton(...) |
+| `disabledPlate` | `Bool` | `true` | False draws a disabled button as its bare glyph, with no fill and no edge. | stored property, also .transcriberIconButton(...) |
 <!-- component-pages:properties:end -->
 
 ## Tokens
@@ -110,46 +111,45 @@ A square icon-only control with a shared hit target and the shared button chrome
 <!-- component-pages:where-used:start -->
 ### Screens
 
-- Calendar screen panel screen: `calendar-screen-panel-view.swift`, through .transcriberIcon(...)
-- Calendar screen strip screen: `calendar-screen-strip-view.swift`, through .transcriberIcon(...)
-- Calendar screen: `calendar-page-view.swift`, through .transcriberIcon(...)
-- Chat screen: `chat-page-view.swift`, through .transcriberIcon(...)
-- Components screen: `design-system/components-screen.swift`, through .transcriberIcon(...)
-- Dictation formatting settings screen: `dictation-formatting-settings-view.swift`, through .transcriberIcon(...)
-- Dictionary review screen: `dictionary-review-view.swift`, through .transcriberIcon(...)
-- Dictionary word detail screen: `dictionary-word-detail-view.swift`, through .transcriberIcon(...)
-- Feature tour screen: `feature-tour-view.swift`, through .transcriberIcon(...)
-- Meeting chat screen: `meeting-chat-view.swift`, through .transcriberIcon(...)
-- Meeting detail screen: `meeting-detail-view.swift`, through .transcriberIcon(...)
-- Meeting dropped speaker names screen: `meeting-dropped-speaker-names-view.swift`, through .transcriberIcon(...)
-- Meeting participants screen: `meeting-participants-view.swift`, through .transcriberIcon(...)
-- Meeting templates blocks screen: `meeting-templates-blocks-view.swift`, through .transcriberIcon(...)
-- Meeting templates screen: `meeting-templates-view.swift`, through .transcriberIcon(...)
-- Meetings week screen: `meetings-week-view.swift`, through .transcriberIcon(...)
-- Models compare screen: `models-compare-view.swift`, through .transcriberIcon(...)
-- Person card screen: `person-card-view.swift`, through .transcriberIcon(...)
-- Person details screen: `person-details-view.swift`, through .transcriberIcon(...)
-- Settings screen: `settings-view.swift`, through .transcriberIcon(...)
-- Shortcuts screen: `shortcuts-view.swift`, through .transcriberIcon(...)
+- Calendar screen panel screen: `calendar-screen-panel-view.swift`, through .transcriberIconButton(...)
+- Calendar screen strip screen: `calendar-screen-strip-view.swift`, through .transcriberIconButton(...)
+- Calendar screen: `calendar-page-view.swift`, through .transcriberIconButton(...)
+- Chat screen: `chat-page-view.swift`, through .transcriberIconButton(...)
+- Components screen: `design-system/components-screen.swift`, through .transcriberIconButton(...)
+- Dictation formatting settings screen: `dictation-formatting-settings-view.swift`, through .transcriberIconButton(...)
+- Dictionary review screen: `dictionary-review-view.swift`, through .transcriberIconButton(...)
+- Dictionary word detail screen: `dictionary-word-detail-view.swift`, through .transcriberIconButton(...)
+- Feature tour screen: `feature-tour-view.swift`, through .transcriberIconButton(...)
+- Meeting chat screen: `meeting-chat-view.swift`, through .transcriberIconButton(...)
+- Meeting detail screen: `meeting-detail-view.swift`, through .transcriberIconButton(...)
+- Meeting dropped speaker names screen: `meeting-dropped-speaker-names-view.swift`, through .transcriberIconButton(...)
+- Meeting participants screen: `meeting-participants-view.swift`, through .transcriberIconButton(...)
+- Meeting templates blocks screen: `meeting-templates-blocks-view.swift`, through .transcriberIconButton(...)
+- Meeting templates screen: `meeting-templates-view.swift`, through .transcriberIconButton(...)
+- Meetings week screen: `meetings-week-view.swift`, through .transcriberIconButton(...)
+- Models compare screen: `models-compare-view.swift`, through .transcriberIconButton(...)
+- Person card screen: `person-card-view.swift`, through .transcriberIconButton(...)
+- Person details screen: `person-details-view.swift`, through .transcriberIconButton(...)
+- Settings screen: `settings-view.swift`, through .transcriberIconButton(...)
+- Shortcuts screen: `shortcuts-view.swift`, through .transcriberIconButton(...)
 
 ### Parts
 
-- [Close button](../../molecules/close-button/README.md), through .transcriberIcon(...)
-- [Month grid](../../organisms/month-grid/README.md), through .transcriberIcon(...)
-- [Transcript turn](../../molecules/transcript-turn/README.md), through .transcriberIcon(...)
+- [Close button](../../molecules/close-button/README.md), through .transcriberIconButton(...)
+- [Month grid](../../organisms/month-grid/README.md), through .transcriberIconButton(...)
+- [Transcript turn](../../molecules/transcript-turn/README.md), through .transcriberIconButton(...)
 
 ### Other files
 
-- Activity list layout file: `activity-list-layout.swift`, through .transcriberIcon(...)
-- Calendar event editing file: `calendar-event-editing.swift`, through .transcriberIcon(...)
-- Calendar screen event form file: `calendar-screen-event-form.swift`, through .transcriberIcon(...)
-- Calendar screen guest field file: `calendar-screen-guest-field.swift`, through .transcriberIcon(...)
+- Calendar event editing file: `calendar-event-editing.swift`, through .transcriberIconButton(...)
+- Calendar screen event form file: `calendar-screen-event-form.swift`, through .transcriberIconButton(...)
+- Calendar screen guest field file: `calendar-screen-guest-field.swift`, through .transcriberIconButton(...)
 - Calendar screen head file: `calendar-screen-head.swift`
-- Chat docked column file: `chat-docked-column.swift`, through .transcriberIcon(...)
-- Chat popover chrome file: `chat-popover-chrome.swift`, through .transcriberIcon(...)
-- Meeting chat scope picker file: `meeting-chat-scope-picker.swift`, through .transcriberIcon(...)
-- Models list layout file: `models-list-layout.swift`, through .transcriberIcon(...)
-- People table file: `people-table.swift`, through .transcriberIcon(...)
+- Chat docked column file: `chat-docked-column.swift`, through .transcriberIconButton(...)
+- Chat popover chrome file: `chat-popover-chrome.swift`, through .transcriberIconButton(...)
+- Meeting chat scope picker file: `meeting-chat-scope-picker.swift`, through .transcriberIconButton(...)
+- Models list layout file: `models-list-layout.swift`, through .transcriberIconButton(...)
+- People table file: `people-table.swift`, through .transcriberIconButton(...)
 <!-- component-pages:where-used:end -->
 
 ## Notes for engineers

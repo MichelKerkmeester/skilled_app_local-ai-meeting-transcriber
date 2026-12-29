@@ -205,10 +205,7 @@ struct TranscriberSampleNotesPreview: View {
                     }
                 }
             }
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
-                .frame(height: TranscriberTheme.hairline)
-                .accessibilityHidden(true)
+            TranscriberDivider(tone: .list)
             if let note = content.note {
                 Text(note)
                     .font(TranscriberTheme.callout())

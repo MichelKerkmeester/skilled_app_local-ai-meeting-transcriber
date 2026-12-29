@@ -1061,14 +1061,12 @@ struct PersonPanelView: View {
             Button { onPlay(sample) } label: {
                 TranscriberIcon(isPlaying ? .stop : .play, size: TranscriberTheme.glyphSmall)
             }
-            .buttonStyle(.transcriberIcon(size: .regular))
+            .transcriberIconButton(help: sample.recordingURL == nil ? PeopleListLogic.sampleNotKeptNote
+                  : (isPlaying ? PeopleCopy.Panel.stopVoiceSample : PeopleCopy.Panel.playVoiceSample), size: .regular)
             .disabled(sample.recordingURL == nil)
-            .transcriberHelp(sample.recordingURL == nil ? PeopleListLogic.sampleNotKeptNote
-                  : (isPlaying ? PeopleCopy.Panel.stopVoiceSample : PeopleCopy.Panel.playVoiceSample))
             .accessibilityLabel(PeopleCopy.Panel.samplePlayLabel(playing: isPlaying, meeting: sample.meetingTitle))
             Button { onDelete(sample) } label: { TranscriberIcon(.trash, size: TranscriberTheme.glyphSmall) }
-                .buttonStyle(.transcriberIcon(size: .regular))
-                .transcriberHelp(PeopleCopy.Panel.deleteVoiceSample)
+                .transcriberIconButton(help: PeopleCopy.Panel.deleteVoiceSample, size: .regular)
                 .accessibilityLabel(PeopleCopy.Panel.deleteSampleFrom(sample.meetingTitle))
         }
         .frame(minHeight: rem(TranscriberRowHeight.twoLine.height))

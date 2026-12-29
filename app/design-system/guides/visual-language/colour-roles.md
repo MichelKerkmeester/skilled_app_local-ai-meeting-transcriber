@@ -30,7 +30,7 @@ The surfaces, text steps and semantic roles that give each colour one meaning.
 | Role | Value | Use |
 |---|---|---|
 | `textPrimary` | `#FFFFFF` | The primary text on every surface. |
-| `textSecondary` | `#B4B4B5` | The secondary text step. |
+| `textRow` | `#E6E6E6` | What is read under or beside a name. |
 | `textTertiary` | `#8C8D8D` | The tertiary text step and the field placeholder. |
 
 Each step reads at 4.5:1 or more on every surface.

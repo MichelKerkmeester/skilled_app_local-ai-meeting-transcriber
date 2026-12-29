@@ -399,9 +399,6 @@ enum TranscriberTheme {
     /// material.
     static let backgroundRaisedHex = TranscriberPalette.warmObsidianHex
     static let backgroundRaised = Color(hex: backgroundRaisedHex)
-    static var pageHeadingTextNSColor: NSColor { NSColor.transcriberHex(textPrimaryHex) }
-    static var pageBodyTextNSColor: NSColor { NSColor.transcriberHex(textRowHex) }
-    static var pageTokenBackgroundNSColor: NSColor { NSColor.transcriberHex(surfacePrimaryHex) }
     /// AppKit counterpart of `backgroundRaised`, for windows and panels drawn without SwiftUI.
     static let backgroundRaisedNSColor = NSColor.transcriberHex(backgroundRaisedHex)
     static let backgroundHoverHex = TranscriberPalette.warmHoverHex
@@ -897,10 +894,6 @@ extension TranscriberTheme {
     /// The system label ink for AppKit text views, kept dynamic so text follows the appearance
     /// the view is drawn in.
     static var systemLabelNSColor: NSColor { .labelColor }
-    /// The system secondary label ink for AppKit text views, kept dynamic like the label.
-    static var secondaryLabelNSColor: NSColor { .secondaryLabelColor }
-    /// The system placeholder ink for AppKit text views, kept dynamic like the label.
-    static var placeholderTextNSColor: NSColor { .placeholderTextColor }
 
     /// An AppKit color built from a theme hex constant, for layer and label chrome that cannot
     /// read the SwiftUI role directly.

@@ -587,9 +587,8 @@ struct ShortcutsView: View {
         } label: {
             TranscriberIcon(.pencilSimple, size: TranscriberTheme.glyphSmall)
         }
-        .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
+        .transcriberIconButton(help: ShortcutsCopy.Row.edit(entry.title), size: .regular, tone: .quiet)
         .disabled(pendingShortcut != nil)
-        .transcriberHelp(ShortcutsCopy.Row.edit(entry.title))
         .accessibilityLabel(ShortcutsCopy.Row.edit(entry.title))
         .accessibilityIdentifier("shortcuts.edit.\(assignment.rawValue)")
         .accessibilityHint(ShortcutsCopy.recordsNewHint)
@@ -602,9 +601,8 @@ struct ShortcutsView: View {
         } label: {
             TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
         }
-        .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
+        .transcriberIconButton(help: ShortcutsCopy.Row.clearHelp(entry.title), size: .regular, tone: .quiet)
         .disabled(pendingShortcut != nil)
-        .transcriberHelp(ShortcutsCopy.Row.clearHelp(entry.title))
         .accessibilityLabel(ShortcutsCopy.Row.clear(entry.title))
         .accessibilityIdentifier("shortcuts.clear.\(assignment.rawValue)")
         .accessibilityHint(ShortcutsCopy.Row.clearHint)

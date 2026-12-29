@@ -26,7 +26,7 @@ enum NotificationDismissButton {
         button.layer?.borderWidth = TranscriberTheme.fixed.hairline
         button.layer?.borderColor = TranscriberTheme.appKitWhite.withAlphaComponent(TranscriberTheme.dismissEdgeAlpha).cgColor
         button.layer?.cornerRadius = size / 2
-        button.toolTip = "Dismiss"
+        button.transcriberClickHelp("Dismiss")
         button.setAccessibilityLabel("Dismiss")
         return button
     }

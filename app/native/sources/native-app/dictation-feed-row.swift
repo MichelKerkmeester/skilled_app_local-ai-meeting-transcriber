@@ -171,6 +171,7 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
         .frame(maxWidth: .infinity, minHeight: rem(TranscriberRowHeight.twoLine.height), alignment: .leading)
         .simultaneousGesture(TapGesture().onEnded { onSelect() })
         .simultaneousGesture(TapGesture(count: 2).onEnded { onActivate() })
+        .transcriberPointer()
     }
 
     private func gridRow(showsWords: Bool, showsApp: Bool, showsTime: Bool = true, stacksButtons: Bool) -> some View {

@@ -96,8 +96,7 @@ struct CalendarScreenGuestField: View {
             Button { change { CalendarScreenGuestModel.remove(guest.email, from: &$0) } } label: {
                 TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
             }
-            .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
-            .transcriberHelp(CalendarScreenFormCopy.remove(name))
+            .transcriberIconButton(help: CalendarScreenFormCopy.remove(name), size: .compact)
             .accessibilityLabel(CalendarScreenFormCopy.remove(name))
         }
     }
@@ -113,12 +112,12 @@ struct CalendarScreenGuestField: View {
                 Button(action: toggle) { TranscriberButtonLabel(CalendarScreenFormCopy.optional) }
                     .buttonStyle(.transcriber(.quiet, size: .compact))
                     .fixedSize()
+                    .transcriberHelp(words)
             } else {
                 Button(action: toggle) { TranscriberIcon(.userCircleDashed, size: TranscriberTheme.glyphSmall) }
-                    .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
+                    .transcriberIconButton(help: words, size: .compact)
             }
         }
-        .transcriberHelp(words)
         .accessibilityLabel(words)
     }
 

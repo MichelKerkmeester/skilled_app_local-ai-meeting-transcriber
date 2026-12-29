@@ -22,9 +22,9 @@ The held thing under the pointer while a meeting or folder is dragged.
 
 | Slot | Holds | Optional |
 |---|---|---|
-| Glyph | The waveform of a meeting or the folder glyph at `glyphSmall`, 14 points, in `textSecondary` | No |
+| Glyph | The waveform of a meeting or the folder glyph at `glyphSmall`, 14 points, in `textTertiary` | No |
 | Title | The name at `calloutSemibold`, 13 points semibold, in `textPrimary`, on one line with a tail ellipsis | No |
-| Detail | The drop words under the name at `caption`, 12 points, in `textSecondary`, on one line | Yes |
+| Detail | The drop words under the name at `caption`, 12 points, in `textRow`, on one line | Yes |
 
 - The plate is `backgroundRaised` with a 1 point `borderStrong` edge at `cornerMedium`, 8 points.
 - Padding is 12 points at the sides and 6 points above and below.

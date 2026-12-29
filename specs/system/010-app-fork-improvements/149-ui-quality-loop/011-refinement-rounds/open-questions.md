@@ -35,3 +35,6 @@
   7. Share from the Export menu.
   8. After an import, offer folder and people at once.
   9. A recording goes before a running import.
+- From design system round 1:
+  1. `design-system.html` is a second, old reference that no longer matches. Delete it, or write it again?
+  2. About 30 close crosses are drawn by hand. The shared one would make them all equal, with a small change of look.

@@ -160,7 +160,7 @@ extension View {
             .frame(maxWidth: .infinity)
             .transcriberWindowDragArea(dragsWindow)
             .overlay(alignment: .bottom) {
-                Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).allowsHitTesting(false)
+                TranscriberDivider(tone: .list).allowsHitTesting(false)
             }
             .dashboardReachesTopEdge(dragsWindow)
     }

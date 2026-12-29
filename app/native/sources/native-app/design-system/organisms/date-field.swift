@@ -1111,7 +1111,7 @@ struct TranscriberDateField: View {
                     .accessibilityHidden(true)
                 }
             calendarMark(.caretDown)
-                .accessibilityLabel("Choose \(label ?? "date") from a calendar")
+                .accessibilityLabel(calendarWords)
         }
         .padding(.horizontal, TranscriberTheme.spacing2)
         .frame(width: fillsWidth ? nil : rem(resolvedWidth), height: rem(TranscriberMenuTriggerLayout.popUpHeight))
@@ -1168,6 +1168,8 @@ struct TranscriberDateField: View {
         .accessibilityValue(written(selection, as: display))
     }
 
+    private var calendarWords: String { "Choose \(label ?? "date") from a calendar" }
+
     /// The calendar mark before the date and the caret after it both open the month, and the
     /// caret turns up while the month stands open.
     private func calendarMark(_ icon: TranscriberPhosphorName) -> some View {
@@ -1190,6 +1192,7 @@ struct TranscriberDateField: View {
         .buttonStyle(.transcriber(.quiet, disabledPlate: false))
         // The field owns the one ring, so a gallery's forced focus stops at the glyph.
         .environment(\.transcriberForcedInteractionState, forcedInteraction == .focused ? nil : forcedInteraction)
+        .transcriberHelp(calendarWords)
     }
 
     private func commitTyped() {

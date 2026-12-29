@@ -830,8 +830,7 @@ struct CalendarPageView: View {
                 .frame(width: rem(TranscriberBrowserMetrics.control), height: rem(TranscriberBrowserMetrics.control))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriberIcon(size: .regular))
-        .transcriberHelp(label)
+        .transcriberIconButton(help: label, size: .regular)
         .accessibilityLabel(label)
     }
 

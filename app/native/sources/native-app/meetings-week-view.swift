@@ -237,8 +237,7 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
                 Button(action: onPreviousWeek) {
                     TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphMedium)
                 }
-                .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
-                .transcriberHelp(MeetingsCopy.Week.previousWeek)
+                .transcriberIconButton(help: MeetingsCopy.Week.previousWeek, size: .compact, tone: .quiet)
                 .accessibilityLabel(MeetingsCopy.Week.previousWeek)
                 Button(action: onToday) {
                     Text(MeetingsCopy.Shared.today)
@@ -252,15 +251,12 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
                 Button(action: onNextWeek) {
                     TranscriberIcon(.caretRight, size: TranscriberTheme.glyphMedium)
                 }
-                .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
-                .transcriberHelp(MeetingsCopy.Week.nextWeek)
+                .transcriberIconButton(help: MeetingsCopy.Week.nextWeek, size: .compact, tone: .quiet)
                 .accessibilityLabel(MeetingsCopy.Week.nextWeek)
                 Button(action: onToggleHideEmptyDays) {
                     TranscriberIcon(.calendarMinus, size: TranscriberTheme.glyphMedium)
                 }
-                .buttonStyle(.transcriberIcon(
-                    size: .compact, tone: effectiveHidesEmptyDays ? .secondary : .quiet))
-                .transcriberHelp(effectiveHidesEmptyDays ? MeetingsCopy.Week.showAllDays : MeetingsCopy.Week.hideEmptyDays)
+                .transcriberIconButton(help: effectiveHidesEmptyDays ? MeetingsCopy.Week.showAllDays : MeetingsCopy.Week.hideEmptyDays, size: .compact, tone: effectiveHidesEmptyDays ? .secondary : .quiet)
                 .accessibilityLabel(effectiveHidesEmptyDays ? MeetingsCopy.Week.showAllDays : MeetingsCopy.Week.hideEmptyDays)
                 .accessibilityValue(hiddenDayCount > 0
                     ? MeetingsCopy.Week.hiddenDays(hiddenDayCount) : "")

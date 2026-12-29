@@ -22,8 +22,7 @@ struct TranscriberCloseButton: View {
                 .background(forceHover ? TranscriberTheme.backgroundHover : Color.clear,
                             in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerClose))
         }
-        .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
-        .transcriberHelp(help)
+        .transcriberIconButton(help: help, size: .regular, tone: .quiet)
         .accessibilityLabel(help)
     }
 }

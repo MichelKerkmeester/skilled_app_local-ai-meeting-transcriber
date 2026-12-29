@@ -231,7 +231,7 @@ struct SettingsAndTagRepairTests {
     @Test("A step button takes the shared hover plate and focus ring")
     func stepperButtons() throws {
         let settings = try appSource("settings-view.swift")
-        #expect(settings.contains(".buttonStyle(.transcriberIcon(size: .regular, tone: .quiet, disabledPlate: false))"))
+        #expect(settings.contains(".transcriberIconButton(help: label, size: .regular, tone: .quiet, disabledPlate: false)"))
     }
 
     @Test("The read panel's tags are the group a keyboard can walk and delete from")

@@ -32,7 +32,7 @@ The shared menu trigger label, with an optional trailing caret.
 | Chevron | A down caret after the text | Yes |
 
 - Chip text is `textPrimary` and inline text takes the button's ink.
-- The caret is 8 points inline (`spacing4` after, `textTertiary`) or 12 on the chip (`spacing6` after, `textSecondary`).
+- The caret is 8 points inline (`spacing4` after, `textTertiary`) or 12 on the chip (`spacing6` after, `textRow`).
 - The chip adds `spacing10` each side in the `chip` face of `transcriberTriggerChrome`.
 - The inline form keeps its height as a minimum. The chip face sets it from the size, 28 when nil.
 

@@ -49,8 +49,8 @@ struct PeoplePaneFacts: View {
         // The hairlines are drawn inside the frame, so the padding adds their 1 point to the mockup's 12.
         .padding(.vertical, PersonVoiceDetailMetrics.factsVerticalInset)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .top) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
-        .overlay(alignment: .bottom) { Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1) }
+        .overlay(alignment: .top) { TranscriberDivider(tone: .list) }
+        .overlay(alignment: .bottom) { TranscriberDivider(tone: .list) }
         .padding(.vertical, TranscriberTheme.spacing12)
     }
 }

@@ -34,10 +34,9 @@ The semantic colour, type and layout roles every screen and part reads.
 | `listHairline` | The rule under a search bar, between columns and above a list action bar. |
 | `listBorder` | The edge of a disabled control and the track of a part that is not a control. |
 | `textPrimary` | Main text on every surface. |
-| `textSecondary` | Secondary text beside primary text. |
+| `textLabel` | A glyph, a value or a mark that stands beside the words it belongs to. |
 | `textTertiary` | Metadata, placeholder words and quiet text. |
 | `textPlaceholder` | The prompt inside an empty field. It is `textTertiary`, so there is no fourth gray. |
-| `textReading` | Long text a person reads, such as notes and answers. |
 | `textRow` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `textSelection` | The plate behind selected text. A fill, never an ink. |
 

@@ -310,9 +310,7 @@ struct TranscriberContextRail: View {
         .onChange(of: model.shared + model.related) { _, _ in relatedLimit = ContextRailModel.relatedFirstPage }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .overlay(alignment: .leading) {
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
-                .frame(width: TranscriberTheme.hairline)
+            TranscriberDivider(orientation: .vertical, tone: .list)
                 .allowsHitTesting(false)
         }
         .accessibilityElement(children: .contain)

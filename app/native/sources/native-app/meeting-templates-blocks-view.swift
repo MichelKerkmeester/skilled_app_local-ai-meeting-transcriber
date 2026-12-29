@@ -1715,6 +1715,7 @@ struct TemplateBlockCardsColumn: View {
         .simultaneousGesture(TapGesture().onEnded {
             if !isReadOnly { state.chosenBlockIndex = index }
         })
+        .transcriberPointer(isReadOnly ? .arrow : .hand)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
             cardFrames[index] = frame
         }
@@ -1743,8 +1744,7 @@ struct TemplateBlockCardsColumn: View {
                        height: rem(TranscriberControlSize.compact.height))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriberIcon(size: .compact))
-        .transcriberHelp("Copy block")
+        .transcriberIconButton(help: "Copy block", size: .compact)
         .accessibilityLabel("Copy block")
     }
 
@@ -1755,8 +1755,7 @@ struct TemplateBlockCardsColumn: View {
                        height: rem(TranscriberControlSize.compact.height))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriberIcon(size: .compact))
-        .transcriberHelp("Remove block")
+        .transcriberIconButton(help: "Remove block", size: .compact)
         .accessibilityLabel("Remove block")
     }
 

@@ -409,9 +409,8 @@ struct PeopleVoiceCell: View {
                     TranscriberIcon(isPlaying ? .stop : .play, size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(isPlaying ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
                 }
-                .buttonStyle(.transcriberIcon(size: .compact))
+                .transcriberIconButton(help: isPlaying ? PeopleCopy.Panel.stopVoiceSample : PeopleCopy.Panel.playVoiceSample, size: .compact)
                 .transcriberPictureState(forcesFocus ? .focused : nil)
-                .transcriberHelp(isPlaying ? PeopleCopy.Panel.stopVoiceSample : PeopleCopy.Panel.playVoiceSample)
                 .accessibilityLabel(isPlaying ? PeopleCopy.Table.stopSampleOf(label) : PeopleCopy.Table.playSampleOf(label))
             }
             Text(PeopleTable.voiceLabel(samples))

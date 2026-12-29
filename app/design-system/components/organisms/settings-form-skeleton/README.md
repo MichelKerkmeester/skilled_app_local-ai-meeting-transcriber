@@ -73,14 +73,13 @@ The loading placeholder of a Settings pane: the shape of its first two groups wh
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 37 tokens</b></summary>
+<summary><b>All 36 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
 | `controlHeight` | `28 px` | The height of a regular control. |
 | `spacing20` | `20 px` | A gap or inset of 20 points on the shared spacing scale. |
 | `gutter` | `24 px` | The side margin of cards and forms, at every window width. |
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
 | `SettingsFormMetrics.cardHeadingInset` | `TranscriberStep.space10` | How far a settings form heading stands inside its hairline. |
 | `SettingsFormMetrics.headingTopSpacing` | `TranscriberStep.space32` | The spacing above a settings form heading. |
 | `SettingsFormMetrics.headingBottomSpacing` | `TranscriberStep.space8` | The gap between a heading and its first row. |

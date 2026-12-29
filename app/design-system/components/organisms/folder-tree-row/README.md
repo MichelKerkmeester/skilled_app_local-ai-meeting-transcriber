@@ -68,7 +68,7 @@ One tree row of folders and meetings with table columns.
 
 ## States
 
-- The chosen row takes the selection plate and reads figures in `textSecondary`.
+- The chosen row takes the selection plate and reads figures in `textTertiary`.
 - Hover draws the hover plate.
 - A held row is faint.
 - A drop row wears the `TranscriberDropOutline` and writes `Drop here to move` over its Date and time and Length cells.
@@ -112,7 +112,7 @@ One tree row of folders and meetings with table columns.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 24 tokens</b></summary>
+<summary><b>All 22 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -133,8 +133,6 @@ One tree row of folders and meetings with table columns.
 | `TranscriberFolderTreeRowMetrics.height` | `TranscriberRowHeight.sidebar` | The height of a folder tree row. |
 | `TranscriberInlineTableMetrics.rowRadius` | `TranscriberStep.corner8` | The corner radius of an editable table row plate. |
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
-| `hairline` | `1 px` | A one point rule at every zoom. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `TranscriberFolderTreeRowMetrics.glyphSlot` | `rem(TranscriberStep.glyph16)` | The room of the glyph beside the arrow, so names of folders and meetings share one x. |
 | `TranscriberFolderTreeRowMetrics.indent` | `TranscriberTheme.spacing24` | The step one level adds. |

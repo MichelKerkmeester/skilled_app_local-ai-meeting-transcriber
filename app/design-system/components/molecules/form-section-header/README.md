@@ -30,9 +30,9 @@ The heading of a guided form section, with optional tag, caption, note, help lin
 | Title | One line at `headline`, 14 points semibold, in `textPrimary` | No |
 | Tag | A neutral badge beside the title | Yes |
 | Caption | One line at `metadata`, 11 points medium, in `textTertiary` | Yes |
-| Note | A plain word at `caption`, 12 points, in `textSecondary` | Yes |
+| Note | A plain word at `caption`, 12 points, in `textRow` | Yes |
 | Trailing | A trailing view at the end of the title row | Yes |
-| Help | A plain line at `caption`, 12 points, in `textSecondary` under the title row | Yes |
+| Help | A plain line at `caption`, 12 points, in `textRow` under the title row | Yes |
 
 - Slots draw in order: title, tag, caption, note and trailing view.
 - The title row sits at baseline alignment with `spacing8` between its slots.

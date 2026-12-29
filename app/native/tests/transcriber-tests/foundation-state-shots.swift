@@ -34,6 +34,9 @@ enum FoundationStateShots {
             gallery("focus-ring", "The shared focus ring on every focusable control: outside a dark gap, and inside for a tag and a tab", width: 560) {
                 AnyView(focusRing.environment(\.transcriberForcedInteractionState, .focused))
             },
+            gallery("hover-tip-edges", "The tooltip where it would leave the screen: under a notch control, at the right edge and at the foot", width: 560) {
+                AnyView(tipEdges)
+            },
             gallery("control-size", "Compact, regular and large: a segmented control, a pop-up, a field, a button, an icon button and a menu label of one size on one line", width: 1040) {
                 AnyView(VStack(alignment: .leading, spacing: rem(16)) {
                     ForEach(TranscriberControlSize.allCases, id: \.self) { size in sizeRow(size) }
@@ -425,13 +428,35 @@ enum FoundationStateShots {
         .environment(\.transcriberForcedInteractionState, .rest)
     }
 
+    /// A small screen with the pointer at three of its edges, each tip placed by the shared rule.
+    private static var tipEdges: some View {
+        let screen = CGRect(x: 0, y: 0, width: 520, height: 260)
+        let pointers: [(CGPoint, String)] = [
+            (CGPoint(x: 200, y: 258), "Stop and save the meeting"),
+            (CGPoint(x: 512, y: 150), "Open settings for this meeting and its recording"),
+            (CGPoint(x: 508, y: 8), "Copy (⌘C)"),
+        ]
+        return ZStack(alignment: .topLeading) {
+            Rectangle().strokeBorder(TranscriberTheme.borderStrong, lineWidth: 1)
+            ForEach(pointers, id: \.1) { pointer, words in
+                let size = NSHostingView(rootView: TranscriberHoverTip(text: words)).fittingSize
+                let origin = TranscriberHoverTipLayout.origin(pointer: pointer, size: size, screen: screen)
+                Circle().fill(TranscriberTheme.destructiveText).frame(width: 6, height: 6)
+                    .offset(x: pointer.x - 3, y: screen.height - pointer.y - 3)
+                TranscriberHoverTip(text: words)
+                    .offset(x: origin.x, y: screen.height - origin.y - size.height)
+            }
+        }
+        .frame(width: screen.width, height: screen.height, alignment: .topLeading)
+    }
+
     private static var focusRing: some View {
         VStack(alignment: .leading, spacing: rem(14)) {
             row("primary") { Button {} label: { TranscriberButtonLabel("Save changes") }.buttonStyle(.transcriber(.primary, size: .regular)) }
             row("secondary") { Button {} label: { TranscriberButtonLabel("Cancel") }.buttonStyle(.transcriber(.secondary, size: .regular)) }
             row("quiet") { Button {} label: { TranscriberButtonLabel("Reset") }.buttonStyle(.transcriber(.quiet, size: .regular)) }
             row("icon button") {
-                Button {} label: { TranscriberIcon(.plus, size: TranscriberTheme.glyphMedium) }.buttonStyle(.transcriberIcon(tone: .secondary))
+                Button {} label: { TranscriberIcon(.plus, size: TranscriberTheme.glyphMedium) }.transcriberIconButton(help: "Add", tone: .secondary)
             }
             row("player") {
                 // The transport row composed from the player's own parts, so the forced focus
@@ -486,7 +511,7 @@ enum FoundationStateShots {
             TextField("", text: .constant("Quillet")).textFieldStyle(.plain)
                 .transcriberField("Word", value: "Quillet", isFocused: false, size: size).frame(width: rem(140))
             Button {} label: { TranscriberButtonLabel("Save changes", size: size) }.buttonStyle(.transcriber(.secondary, size: size))
-            Button {} label: { TranscriberIcon(.plus, size: rem(size.glyph)) }.buttonStyle(.transcriberIcon(size: size, tone: .secondary))
+            Button {} label: { TranscriberIcon(.plus, size: rem(size.glyph)) }.transcriberIconButton(help: "Add", size: size, tone: .secondary)
             Text("All meetings").transcriberMenuLabel(variant: .chip, size: size)
         }
     }

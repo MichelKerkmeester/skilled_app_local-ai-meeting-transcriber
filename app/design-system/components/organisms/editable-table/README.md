@@ -97,7 +97,7 @@ The inline editable table of the Dictionary and People pages: sortable header, i
 
 - A read-only value stays plain text with no hover hairline.
 - A value another app owns carries a lock glyph.
-- The sorted header reads `textSecondary` with its arrow.
+- The sorted header reads `textPrimary` with its arrow.
 - A caps group header that needs action takes `warningText` with a dot, so the state never rests on a hue alone.
 
 ## Behaviour

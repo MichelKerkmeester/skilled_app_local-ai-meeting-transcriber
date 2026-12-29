@@ -47,7 +47,7 @@ The model-ready cue plays through `playModelReady` when an onboarding model fini
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/sound-controller.swift` | Handler | line 48: SoundController plays lifecycle cues and prewarms their sounds |
-| `native/sources/native-app/controller.swift` | Handler | line 15652: shouldPlayDictationLifecycleSounds gates dictation cues on meeting state and output device |
+| `native/sources/native-app/controller.swift` | Handler | line 15659: shouldPlayDictationLifecycleSounds gates dictation cues on meeting state and output device |
 | `native/sources/native-app/settings-definitions.swift` | Shared | line 148: settingsDefinitions registers the sound toggles |
 | `native/sources/native-app/models.swift` | Shared | line 2390: soundEnabled declares the sound setting and its default |
 | `native/sources/native-app/settings-view.swift` | Handler | Renders the sound toggle in the Appearance settings section |

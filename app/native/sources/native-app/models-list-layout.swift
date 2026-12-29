@@ -1510,8 +1510,7 @@ struct ModelsListRow: View {
                 TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textRow)
             }
-            .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
-            .transcriberHelp(ModelsCopy.List.showDetailsLabel(entry.title))
+            .transcriberIconButton(help: ModelsCopy.List.showDetailsLabel(entry.title), size: .regular, tone: .quiet)
             .accessibilityLabel(ModelsCopy.List.showDetailsLabel(entry.title))
             .accessibilityIdentifier("models.details.\(entry.id)")
             .layoutPriority(4)

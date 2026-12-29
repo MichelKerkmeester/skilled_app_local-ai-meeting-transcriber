@@ -48,7 +48,7 @@ The always-visible page action row with an optional title and trailing labelled 
 
 | State | What changes |
 |---|---|
-| Rest | A standard action draws no plate, only `textSecondary` words |
+| Rest | A standard action draws no plate, only `textPrimary` words |
 | Hover | The shared quiet button style answers the pointer |
 | Pressed | The shared quiet button style draws its pressed state |
 | Focused | The shared focus ring shows |

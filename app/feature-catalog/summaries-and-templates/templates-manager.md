@@ -75,7 +75,7 @@ The Repair board governs the page. A template name reads whole in the page bar a
 | `native/sources/native-app/meeting-templates-blocks-view.swift` | Handler | line 705: TemplateBlocksWorkspace draws the cards column, the Example and the panel edges |
 | `native/sources/transcriber-core/meeting-template-blocks.swift` | Shared | line 11: TemplateBlockKind declares the eight block kinds and their heading matches |
 | `native/sources/native-app/meeting-templates-view.swift` | Handler | line 15: MeetingTemplatesPageLogic holds the pure duplicate, reorder, dirty, validation, selection, list order, heading and copy helpers |
-| `native/sources/native-app/meeting-templates-view.swift` | Handler | line 4596: TemplatesDraftKeeper serializes kept-draft writes, restoration, conflict snapshots and file recovery |
+| `native/sources/native-app/meeting-templates-view.swift` | Handler | line 4593: TemplatesDraftKeeper serializes kept-draft writes, restoration, conflict snapshots and file recovery |
 | `native/sources/native-app/notes-template-layout.swift` | Handler | What the notes block editor does for a template layout: placeholder chips, the insert menu, read-only starters and the byte check |
 | `native/sources/native-app/design-system/molecules/form-parts.swift` | Handler | Shared form section header, callout, insert tag group and popover title |
 | `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | TranscriberMenuButton opens the Menu panel from a primary click for Start from a starter |

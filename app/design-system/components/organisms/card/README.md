@@ -51,7 +51,7 @@ The card chrome of the main window: a rounded surface with a hairline edge.
 | State | What changes |
 |---|---|
 | Rest | `backgroundRaised` fill and `surfaceBorder` edge. |
-| Hover on an interactive card | The caller passes `backgroundHover` and `textSecondary` as fill and border. |
+| Hover on an interactive card | The caller passes its own fill and border roles. |
 
 - The card itself never changes.
 

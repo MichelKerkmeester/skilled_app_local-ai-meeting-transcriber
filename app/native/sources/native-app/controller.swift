@@ -11218,10 +11218,16 @@ public final class TranscriberController: NSObject {
                 meetingSession.onChunkTranscribed = { [weak self, weak meetingSession] segments, speaker in
                     Task { @MainActor [weak self, weak meetingSession] in
                         guard let self else { return }
-                        guard self.isCurrentLiveMeetingTranscriptSession(
+                        // A stopped meeting still sends lines while it is processed, also after the next
+                        // meeting has taken the live view. They are its only text until it is saved.
+                        let isShown = self.isCurrentLiveMeetingTranscriptSession(
                             ownerID: meetingID,
                             generation: transcriptGeneration
-                        ) else { return }
+                        )
+                        // A read that fails for a moment never costs the shown meeting its words.
+                        let status = self.storedMeeting(id: meetingID)?.status
+                        guard status != .completed,
+                              isShown || (status != nil && self.meetingStopsInFlight[meetingID] != nil) else { return }
                         let liveTranscriptStart = meetingSession?.startTime ?? Date()
                         let pauses = meetingSession?.pauses ?? []
                         let liveTranscriptCalendar = Calendar(identifier: .gregorian)
@@ -11245,12 +11251,13 @@ public final class TranscriberController: NSObject {
                             )
                         }
                         guard !entries.isEmpty else { return }
-                        self.noteMeetingTranscriptActivity()
                         do {
                             try self.dictationStore.appendLiveTranscriptCheckpoints(meetingID: meetingID, entries: entries)
                         } catch {
                             fputs("[transcriber-native] failed to checkpoint live transcript for meeting \(meetingID): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
                         }
+                        guard isShown else { return }
+                        self.noteMeetingTranscriptActivity()
                         // Live view is arrival-order closed captions. Recovery reads checkpoints sorted
                         // by segment timestamps, so the durable fallback stays temporally ordered.
                         let lines = entries.map { MeetingVocabulary.liveLine(timestampLabel: $0.timestampLabel, speaker: $0.speaker, text: $0.text, customWords: self.config.customWords) }

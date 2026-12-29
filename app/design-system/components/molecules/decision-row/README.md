@@ -99,8 +99,6 @@ A numbered decision in the meeting notes reading surface with an optional source
 | `MeetingPageMetrics.decisionTextSize` | `TranscriberStep.text16` | The font size of decision text. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `MeetingPageMetrics.decisionRowMinHeight` | `40` | The least height of a decision row. |
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
-| `hairline` | `1 px` | A one point rule at every zoom. |
 <!-- component-pages:tokens:end -->
 
 ## Where it is used

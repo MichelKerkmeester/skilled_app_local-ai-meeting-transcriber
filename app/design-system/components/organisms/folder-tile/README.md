@@ -90,7 +90,7 @@ The timeline tile of a folder, at three tiers with rest, hover and selected stat
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 51 tokens</b></summary>
+<summary><b>All 50 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -133,7 +133,6 @@ The timeline tile of a folder, at three tiers with rest, hover and selected stat
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
 | `FolderBrowserViewMetrics.factLabelSpacing` | `TranscriberTheme.spacing10` | The gap after a fact label in the folder summary pane. |
 | `FolderBrowserViewMetrics.factLabelWidth` | `rem(80)` | The width of a fact label in the folder summary pane. |
 | `FolderBrowserViewMetrics.factRowVerticalInset` | `rem(1.75)` | The vertical inset of a fact row in the folder summary pane. |

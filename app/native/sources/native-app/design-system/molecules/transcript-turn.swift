@@ -206,7 +206,7 @@ struct TranscriberTranscriptTurn: View {
             Button(action: onAddToNotes) {
                 TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
             }
-            .buttonStyle(.transcriberIcon(size: .regular))
+            .transcriberIconButton(help: Self.addToNotesTitle, size: .regular)
             .focused($addIsFocused)
             .background(shows ? TranscriberTheme.backgroundRaised : Color.clear,
                         in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
@@ -214,7 +214,6 @@ struct TranscriberTranscriptTurn: View {
             // Centred on the first line: the row's top inset and half its box, less half the button.
             .padding(.top, TranscriberTheme.spacing2)
             .padding(.trailing, TranscriberTheme.spacing6)
-            .transcriberHelp(Self.addToNotesTitle)
             .accessibilityLabel(Self.addToNotesTitle)
         }
     }

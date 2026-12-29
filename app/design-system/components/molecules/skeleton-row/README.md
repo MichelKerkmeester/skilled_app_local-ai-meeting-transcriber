@@ -80,12 +80,9 @@ Loading rows that hold the place of list rows until their content arrives, so no
 <!-- component-pages:tokens:start -->
 | Role | Value | Meaning |
 |---|---|---|
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
-| `hairline` | `1 px` | A one point rule at every zoom. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
-| `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |

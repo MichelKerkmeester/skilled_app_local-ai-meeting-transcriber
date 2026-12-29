@@ -208,9 +208,7 @@ struct TranscriberActionItemRow: View {
         .padding(.vertical, layout == .faces ? 0 : TranscriberTheme.spacing4)
         .frame(minHeight: rem(minimumHeight))
         .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
-                .frame(height: TranscriberTheme.hairline)
+            TranscriberDivider(tone: .list)
                 .allowsHitTesting(false)
         }
     }

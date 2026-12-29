@@ -218,10 +218,7 @@ struct InsightsCardsPanel: View {
         .frame(maxHeight: .infinity)
         .background(TranscriberTheme.backgroundRaised)
         .overlay(alignment: .leading) {
-            Rectangle()
-                .fill(TranscriberTheme.surfaceBorder)
-                .frame(width: TranscriberTheme.hairline)
-                .accessibilityHidden(true)
+            TranscriberDivider(orientation: .vertical)
         }
         .transcriberElevation(.floating)
         .accessibilityElement(children: .contain)
@@ -257,10 +254,7 @@ struct InsightsCardsPanel: View {
             .disabled(layout.isStandard)
             .accessibilityLabel(InsightsCopy.CardEditing.reset)
             .accessibilityIdentifier("insights.cards.reset")
-            Rectangle()
-                .fill(TranscriberTheme.surfaceBorder)
-                .frame(width: TranscriberTheme.hairline, height: TranscriberTheme.controlHeight)
-                .accessibilityHidden(true)
+            TranscriberDivider(orientation: .vertical).frame(height: TranscriberTheme.controlHeight)
                 .padding(.horizontal, TranscriberTheme.spacing2)
             Button(action: onClose) {
                 TranscriberMenuIconLabel(size: TranscriberTheme.spacing32, icon: .x)

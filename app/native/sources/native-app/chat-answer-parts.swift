@@ -167,11 +167,8 @@ private struct ChatStepRow: View {
                 stepGlyph
                     .frame(width: TranscriberTheme.spacing20, height: TranscriberTheme.spacing20)
                 if joinsNext {
-                    Rectangle()
-                        .fill(TranscriberTheme.listHairline)
-                        .frame(width: TranscriberTheme.hairline,
-                               height: TranscriberTheme.spacing12 + max(0, textHeight - TranscriberTheme.spacing20))
-                        .accessibilityHidden(true)
+                    TranscriberDivider(orientation: .vertical, tone: .list)
+                        .frame(height: TranscriberTheme.spacing12 + max(0, textHeight - TranscriberTheme.spacing20))
                 }
             }
             .frame(width: TranscriberTheme.spacing20)

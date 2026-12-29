@@ -1642,7 +1642,7 @@ def find_view_modifier_facades(
             if func_close < 0:
                 continue
             func_body = clean[func_brace:func_close]
-            if re.search(r"\bmodifier\s*\(\s*" + re.escape(type_name) + r"\b", func_body):
+            if re.search(r"\b(?:modifier|buttonStyle)\s*\(\s*" + re.escape(type_name) + r"\b", func_body):
                 rows = parse_params(
                     clean[open_paren + 1:close_paren],
                     original[open_paren + 1:close_paren],

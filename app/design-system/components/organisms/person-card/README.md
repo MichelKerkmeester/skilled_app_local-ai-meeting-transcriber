@@ -31,8 +31,8 @@ A hover card for one person: who they are, what they share with the library and 
 | Trigger | The avatar or chip the person hovers | No |
 | Avatar | A 36 point face with 12 point initials | No |
 | Name | The name in `headline` `textPrimary` | No |
-| Meeting count | The count and "together" in `caption` `textSecondary` | No |
-| Last meeting | "Last meeting" and the date in `caption` `textSecondary` | Yes |
+| Meeting count | The count and "together" in `caption` `textTertiary` | No |
+| Last meeting | "Last meeting" and the date in `caption` `textTertiary` | Yes |
 | Shared folders | Up to three folder paths with their counts under a label in `metadata` `textTertiary` | No |
 | Actions | Three Menu panel rows: Open in People with Return key cap, Meetings with the person and Rename speaker | No |
 

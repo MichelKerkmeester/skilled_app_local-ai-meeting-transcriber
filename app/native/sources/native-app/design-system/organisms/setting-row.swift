@@ -169,7 +169,7 @@ struct SettingsDivider: View {
 
     var body: some View {
         if style.isForm {
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1)
+            TranscriberDivider(tone: .list)
         } else {
             TranscriberDivider()
         }

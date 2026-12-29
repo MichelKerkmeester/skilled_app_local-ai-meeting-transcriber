@@ -185,8 +185,7 @@ struct MeetingDroppedSpeakerNamesList: View {
             } label: {
                 TranscriberIcon(.x, size: TranscriberTheme.glyphMedium)
             }
-            .buttonStyle(.transcriberIcon())
-            .transcriberHelp(MeetingPeopleCopy.DroppedSpeakerNames.dismiss)
+            .transcriberIconButton(help: MeetingPeopleCopy.DroppedSpeakerNames.dismiss)
             .accessibilityLabel(MeetingPeopleCopy.DroppedSpeakerNames.dismissLabel(name))
         }
         .frame(minHeight: TranscriberTheme.controlHeight)

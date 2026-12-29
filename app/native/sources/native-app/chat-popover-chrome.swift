@@ -1045,9 +1045,8 @@ struct ChatScopeChipsView: View {
                 .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
                     .stroke(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline).allowsHitTesting(false))
         }
-        .buttonStyle(.transcriberIcon(size: .regular))
+        .transcriberIconButton(help: ChatCopy.ChatPopoverCopy.chooseMeetings, size: .regular)
         .disabled(!canRemove)
-        .transcriberHelp(ChatCopy.ChatPopoverCopy.chooseMeetings)
         .accessibilityLabel(ChatCopy.ChatPopoverCopy.chooseMeetings)
     }
 

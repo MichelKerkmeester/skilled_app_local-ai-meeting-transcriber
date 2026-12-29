@@ -635,7 +635,7 @@ struct GlobalSearchPanel: View {
             }
             .padding(.horizontal, TranscriberTheme.spacing16).padding(.vertical, TranscriberTheme.spacing8)
             .overlay(alignment: .bottom) {
-                Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).allowsHitTesting(false)
+                TranscriberDivider(tone: .list).allowsHitTesting(false)
             }
             }
             if let message = navigationError ?? model.availabilityMessage {

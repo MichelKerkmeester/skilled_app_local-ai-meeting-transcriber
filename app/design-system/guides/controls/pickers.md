@@ -40,10 +40,10 @@ The Menu panel used as a picker, with its slider and side panel parts.
 
 - `TranscriberSteppedSlider` takes named steps, a selection, an unset title and a disabled reason.
 - Its 24 point target holds the shared `TranscriberSliderTrack`.
-- The track is 4 points high, with a mark per step, a `textSecondary` fill and a 14 point thumb.
+- The track is 4 points high, with a mark per step, a `textRow` fill and a 14 point thumb.
 - Provider default is a real unset state with a hollow thumb.
 - The chat inspector shows the slider only under Custom.
-- Endpoint labels use `textSecondary` ink.
+- Endpoint labels use `textTertiary` ink.
 - A disabled slider shows its `disabledReason` under the track.
 - Left and Right step, Home and End jump to the ends, and VoiceOver adjusts it.
 

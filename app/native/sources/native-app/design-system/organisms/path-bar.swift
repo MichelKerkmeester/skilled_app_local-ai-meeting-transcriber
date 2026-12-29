@@ -323,7 +323,7 @@ struct TranscriberPathBar<Controls: View>: View {
         .padding(.trailing, rem(TranscriberPageGrid.listTextInset))
         .frame(height: rem(TranscriberPageGrid.pathRowHeight))
         .overlay(alignment: .bottom) {
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
+            TranscriberDivider(tone: .list)
         }
     }
 

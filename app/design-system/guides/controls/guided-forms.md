@@ -31,7 +31,7 @@ One editing column where each block is named for what it does.
 - `TranscriberFormSectionHeader` sets the title in `headline` `textPrimary` and makes it a VoiceOver heading.
 - An optional neutral tag sits beside the title, such as "Optional".
 - A short caption in the metadata size and `textTertiary` follows the title.
-- One help line in `caption` `textSecondary` sits under the title, with an optional trailing control.
+- One help line in `caption` `textRow` sits under the title, with an optional trailing control.
 - The help line may change with the state it explains, as the layout help does once a layout is set.
 - The heading trait lets the VoiceOver rotor walk a long form block by block.
 - The neutral tag stands in place of the required asterisk of the reference.
@@ -39,7 +39,7 @@ One editing column where each block is named for what it does.
 
 ## Callout
 
-- `TranscriberCallout` holds a 14 point `glyphSmall` glyph, a message in `caption` `textSecondary` and up to two actions under the message.
+- `TranscriberCallout` holds a 14 point `glyphSmall` glyph, a message in `caption` `textRow` and up to two actions under the message.
 - The glyph sits in a 16 point `glyphMedium` frame.
 - Lead words may be semibold `textPrimary` through `TranscriberCallout.lead`.
 - It sits on `backgroundRaised` with a 1 point `surfaceBorder` edge at `cornerMedium`.

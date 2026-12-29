@@ -41,7 +41,7 @@ The filled plate behind a selected or hovered keyboard list row.
 | Hover on a page | `backgroundHover` fills the plate |
 | Hover on a raised surface | `stateOverlayHover` white overlay fills the plate |
 | Selected | `surfaceSelected` fills the plate and wins over hover |
-| Selected with Increase Contrast | A 1 point `textSecondary` edge joins the fill |
+| Selected with Increase Contrast | A 1 point `textLabel` edge joins the fill |
 
 - Disabled is not a state of its own.
 - A raised surface is a panel or sheet, where the page hover fill cannot be seen.

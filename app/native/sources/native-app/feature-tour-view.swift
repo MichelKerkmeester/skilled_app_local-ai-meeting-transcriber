@@ -575,10 +575,9 @@ struct FeatureTourInvitationView: View {
                         TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                             .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                     }
-                    .buttonStyle(.transcriberIcon(size: .compact))
+                    .transcriberIconButton(help: OnboardingCopy.Tour.skipWalkthrough, size: .compact)
                     .foregroundStyle(TranscriberTheme.textRow)
                     .keyboardShortcut(.cancelAction)
-                    .transcriberHelp(OnboardingCopy.Tour.skipWalkthrough)
                     .accessibilityLabel(OnboardingCopy.Tour.skipWalkthrough)
                 }
 

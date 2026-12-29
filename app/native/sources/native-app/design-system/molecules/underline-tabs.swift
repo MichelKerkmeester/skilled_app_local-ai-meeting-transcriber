@@ -265,7 +265,7 @@ struct TranscriberUnderlineTabs<Option: Hashable>: View {
         // The rule stays across the whole place while the tabs scroll over it.
         .background(alignment: .bottom) {
             if drawsRule && barHeight == nil {
-                Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline).allowsHitTesting(false)
+                TranscriberDivider(tone: .list).allowsHitTesting(false)
             }
         }
         .accessibilityFocused($axFocused)
@@ -482,7 +482,7 @@ struct TranscriberUnderlineTabsBlock<Option: Hashable, Actions: View>: View {
 
     /// Behind the tabs, so the underline of the open tab stays on top of it.
     private var rule: some View {
-        Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
+        TranscriberDivider(tone: .list)
             .allowsHitTesting(false)
     }
 

@@ -47,10 +47,7 @@ struct TranscriberModelUseList: View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(uses.enumerated()), id: \.element.id) { index, use in
                 if index > 0 {
-                    Rectangle()
-                        .fill(TranscriberTheme.listHairline)
-                        .frame(height: TranscriberTheme.hairline)
-                        .accessibilityHidden(true)
+                    TranscriberDivider(tone: .list)
                 }
                 row(use)
             }

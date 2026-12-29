@@ -44,14 +44,14 @@ struct TranscriberSidePanel<Content: View, Footer: View>: View {
                 .transcriberElevation(docks ? nil : .floating)
         }
         .overlay(alignment: .leading) {
-            Rectangle().fill(TranscriberTheme.surfaceBorder).frame(width: TranscriberTheme.hairline).accessibilityHidden(true)
+            TranscriberDivider(orientation: .vertical)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)
     }
 
     private var divider: some View {
-        Rectangle().fill(TranscriberTheme.surfaceBorder).frame(height: TranscriberTheme.hairline).accessibilityHidden(true)
+        TranscriberDivider()
     }
 
     private var header: some View {

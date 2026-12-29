@@ -54,7 +54,7 @@ The header row of a detail pane, a main-window page, a full-width library page o
 ### Breadcrumb form
 
 - It draws back and forward history buttons, the crumb trail and the accessory on one 55 point bar above `listHairline`.
-- Each crumb draws its glyph and label in 12 point medium `textSecondary`, except the current crumb in 13 point semibold `textPrimary`.
+- Each crumb draws a `textTertiary` glyph and a `textPrimary` label: 12 point medium, or 13 point semibold on the current crumb.
 - Each crumb before the current page carries an `open` action as a quiet link.
 - Crumbs stand `crumbGap`, 6 points, apart, with a 10 point `caretRight` in `textTertiary` between them.
 - History buttons use 14 point icons in a 28 point frame.
@@ -143,7 +143,7 @@ The header row of a detail pane, a main-window page, a full-width library page o
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 30 tokens</b></summary>
+<summary><b>All 28 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -162,8 +162,6 @@ The header row of a detail pane, a main-window page, a full-width library page o
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `TranscriberPaneHeaderMetrics.horizontalPadding` | `TranscriberTheme.spacing20` | The horizontal padding of a pane header. |
 | `TranscriberPaneHeaderMetrics.barHeight` | `38 px` | The page bar, always the first row, and the inset of its title. |
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
-| `hairline` | `1 px` | A one point rule at every zoom. |
 | `TranscriberPaneHeaderMetrics.historyIconSize` | `TranscriberTheme.glyphSmall` | The size of a pane header history glyph. |
 | `TranscriberPaneHeaderMetrics.currentCrumbSize` | `TranscriberStep.text13` | The font size of the current pane header crumb. |
 | `TranscriberPaneHeaderMetrics.crumbSize` | `TranscriberStep.text13` | The font size of a pane header crumb. |

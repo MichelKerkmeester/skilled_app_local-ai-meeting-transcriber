@@ -59,7 +59,7 @@ A small label that names a status, a source or a tag beside the content it descr
 
 - Every hue fills at the strength of `statusFill`, so the text keeps its contrast.
 - A notice reads the same tones, so a badge and a notice about one state match.
-- The tags of a list row take `textSecondary` through `neutralInk`.
+- The tags of a list row take `textPrimary` through `neutralInk`.
 - There is one size, so two badges side by side weigh the same.
 
 ## States

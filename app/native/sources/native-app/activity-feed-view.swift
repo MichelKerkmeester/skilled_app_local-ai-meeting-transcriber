@@ -318,7 +318,7 @@ struct ActivityFeedView: View {
         .padding(.vertical, TranscriberTheme.spacing8)
         .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
         .background(alignment: .bottom) {
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1).allowsHitTesting(false)
+            TranscriberDivider(tone: .list).allowsHitTesting(false)
         }
     }
 

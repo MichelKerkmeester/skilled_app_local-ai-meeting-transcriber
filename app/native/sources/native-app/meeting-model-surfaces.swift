@@ -160,7 +160,7 @@ struct MeetingModelStrip: View {
             .transcriberPageGutter()
             .padding(.vertical, TranscriberTheme.spacing6)
             .overlay(alignment: .bottom) {
-                Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
+                TranscriberDivider(tone: .list)
                     .allowsHitTesting(false)
             }
         }
@@ -238,7 +238,7 @@ struct FloatingMeetingModelRow: View {
         .padding(.vertical, TranscriberTheme.fixed.spacing6)
         // The transcript scrolls under this row, so an edge keeps a cut line from touching it.
         .overlay(alignment: .bottom) {
-            Rectangle().fill(TranscriberTheme.surfaceBorder).frame(height: TranscriberTheme.hairline)
+            TranscriberDivider()
                 .allowsHitTesting(false)
         }
     }

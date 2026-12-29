@@ -122,9 +122,7 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
                     // as wide as its buttons at every zoom.
                     .overlay(alignment: .leading) {
                         if option != options.first {
-                            Rectangle()
-                                .fill(TranscriberTheme.surfaceBorder)
-                                .frame(width: TranscriberTheme.hairline)
+                            TranscriberDivider(orientation: .vertical)
                                 .allowsHitTesting(false)
                                 .accessibilityHidden(true)
                         }

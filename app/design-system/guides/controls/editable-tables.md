@@ -100,7 +100,7 @@ A keyboard table whose fields show and change where they sit.
 
 - `TranscriberTableDisclosure` draws a 14 point Phosphor `caretRight` in `textTertiary` in a 16 point slot, turned down while open.
 - `TranscriberTableChildRow` draws a 36 point row indented past the parent's triangle and leading mark.
-- Its title is `textSecondary` and its trailing value is in the metadata ink, on the hover plate.
+- Its title is `textRow` and its trailing value is in the metadata ink, on the hover plate.
 - `detailLeading` starts the value at a column's leading edge.
 - `detailStyle` `value` gives it the column's own value ink, so a folded date reads as part of that column.
 - `guideOffset` draws a 1 point `listBorder` indent guide down the folded group.
@@ -109,7 +109,7 @@ A keyboard table whose fields show and change where they sit.
 
 ## Read-only and voice cells
 
-- A value that shows and never edits stays plain `textSecondary` text with the cell inset and draws no hover hairline.
+- A value that shows and never edits stays plain `textRow` text with the cell inset and draws no hover hairline.
 - A value another app owns, such as a Contacts name, adds a 14 point `lockSimple` glyph in `textTertiary`.
 - It explains where to change the value instead of editing in place.
 - A source label reads as plain text: Contacts, Calendar, Local or Manual.

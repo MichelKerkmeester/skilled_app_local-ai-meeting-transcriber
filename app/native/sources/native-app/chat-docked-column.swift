@@ -252,8 +252,7 @@ struct ChatDockedColumnView: View {
                 TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                     .accessibilityHidden(true)
             }
-            .buttonStyle(.transcriberIcon(size: .regular))
-            .transcriberHelp(ChatCopy.DockedColumn.closeAsk)
+            .transcriberIconButton(help: ChatCopy.DockedColumn.closeAsk, size: .regular)
             .accessibilityLabel(ChatCopy.DockedColumn.closeAsk)
         }
         .padding(.horizontal, TranscriberTheme.spacing12)
@@ -344,8 +343,7 @@ struct ChatDockedQuoteView: View {
                                         size: TranscriberTheme.glyphSmall)
                             .accessibilityHidden(true)
                     }
-                    .buttonStyle(.transcriberIcon(size: .regular))
-                    .transcriberHelp(playback.isPlaying ? ChatCopy.DockedColumn.pause : ChatCopy.DockedColumn.playFromPassage)
+                    .transcriberIconButton(help: playback.isPlaying ? ChatCopy.DockedColumn.pause : ChatCopy.DockedColumn.playFromPassage, size: .regular)
                     .accessibilityLabel(playback.isPlaying && loadedMeetingID == citation.meetingID ? ChatCopy.DockedColumn.pause : ChatCopy.DockedColumn.play)
                 }
             }

@@ -31,7 +31,11 @@ contextType: "planning"
 ## 2. THE TRACKS
 
 - **ui-ux.** One worker looks at the drawn pages as a person would, in this order: meetings and folders, meeting page, calendar, people and dictionary, chat and terminal, settings and templates, notch and recording, onboarding. It names faults against the seven rules and `DESIGN.md` with a weight. Another worker repairs P0 and P1. The first one looks again.
-- **design-system.** Double parts, raw numbers, missing states, parts used in the wrong place, and documents or drawings that do not match the code.
+- **design-system.** The owner on 29 December: "we mus ensure perfect token usage, design system adjustability and using untitled ui react livrary as ui foundational reference". So in this order:
+  1. *Tokens.* Every size, space, colour, type step, radius, line, shadow and duration on a page or in a part comes from a named token with a meaning. No raw number, no token used for something else, no unused token.
+  2. *Adjustable.* Changing one token changes every place that means it, and nothing else. A test draws the parts with changed tokens and finds what did not follow.
+  3. *Untitled UI React is the foundation, not the limit.* The owner: "regarding untitled dont be too rigid and do make it even better and suited for our app". Take the anatomy, sizes, states and keys that help, leave what does not fit a dense Mac app, and go further where our app needs more. Being different is no fault, being weaker is. Each component page says what it is based on and what was made for this app.
+  4. Double parts, missing states, and documents or drawings that do not match the code.
 - **speed.** Packets 155 and 154, one step after another.
 - **logic.** Sound that gets lost, wrong speakers, damaged or slow library writes, search that misses, calendar writes, exports and hooks. Faults come from reading the code and are proven by a failing test.
 - **tests.** Faster, fewer and steadier. No protection is lost.

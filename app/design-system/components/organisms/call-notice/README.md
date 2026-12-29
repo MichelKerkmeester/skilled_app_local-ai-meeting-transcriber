@@ -61,7 +61,7 @@ The floating card for the call countdown, Undo, signal loss and the meeting prom
 
 | State | What changes |
 |---|---|
-| State word tone | `recording` when live or starting, `textSecondary` before the start and `warningText` when the call may be over or ended. |
+| State word tone | `recording` when live or starting, `textTertiary` before the start and `warningText` when the call may be over or ended. |
 | Final countdown | The last three seconds turn the title and strip to `warningText`. The last second reads "1 second". |
 | Close control | Shows while the pointer is over the card or the keyboard is in it. |
 | Undo time held | While the pointer holds the Undo notice open, its remaining time stands still. |

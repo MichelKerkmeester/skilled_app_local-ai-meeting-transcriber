@@ -797,11 +797,10 @@ private struct PersonDetailsCustomReadRow: View {
                 Button(action: onRemove) {
                     TranscriberIcon(.trash, size: TranscriberTheme.glyphSmall)
                 }
-                .buttonStyle(.transcriberIcon(size: .compact))
+                .transcriberIconButton(help: PeopleCopy.DetailsTab.removeField, size: .compact)
                 .opacity(showsTrash ? 1 : 0)
                 .allowsHitTesting(showsTrash)
                 .padding(.trailing, TranscriberTheme.spacing12)
-                .transcriberHelp(PeopleCopy.DetailsTab.removeField)
                 .accessibilityLabel(PeopleCopy.DetailsTab.removeFieldLabel(label))
             }
         }
@@ -1120,8 +1119,7 @@ private struct PersonDetailsEditor: View {
                     } label: {
                         TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                     }
-                    .buttonStyle(.transcriberIcon(size: .regular))
-                    .transcriberHelp(PeopleCopy.DetailsTab.removeField)
+                    .transcriberIconButton(help: PeopleCopy.DetailsTab.removeField, size: .regular)
                     .accessibilityLabel(PeopleCopy.DetailsTab.removeFieldLabel(removedName(custom)))
                 }
             }
@@ -1384,9 +1382,8 @@ private struct PersonDetailsEditor: View {
                 } label: {
                     TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                 }
-                .buttonStyle(.transcriberIcon(size: .regular))
+                .transcriberIconButton(help: PeopleCopy.DetailsTab.removeField, size: .regular)
                 .padding(.trailing, PersonDetailsMetrics.labelInset)
-                .transcriberHelp(PeopleCopy.DetailsTab.removeField)
                 .accessibilityLabel(PeopleCopy.DetailsTab.removeFieldLabel(
                     custom.label.isEmpty ? PeopleCopy.DetailsTab.newField : custom.label))
             }
@@ -1598,10 +1595,9 @@ private struct PersonDetailsEditor: View {
             TranscriberIcon(.calendarBlank, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textRow)
         }
-        .buttonStyle(.transcriberIcon(size: .compact))
+        .transcriberIconButton(help: PeopleCopy.DetailsTab.chooseBirthdayHelp, size: .compact)
         .padding(.trailing, PersonDetailsMetrics.labelInset)
         .transcriberMenuAnchor(anchorModel)
-        .transcriberHelp(PeopleCopy.DetailsTab.chooseBirthdayHelp)
         .accessibilityLabel(PeopleCopy.DetailsTab.chooseBirthdayLabel)
     }
 

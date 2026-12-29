@@ -61,7 +61,7 @@ The one line-numbered text editor of the app, with a gutter, a monospaced text v
 | Value | Looks like | Use it for |
 |---|---|---|
 | `placeholderInks: nil` | All text in `textPrimary` | Plain line-numbered text |
-| `placeholderInks` set | Fixed words in `textSecondary`, known placeholders in `textPrimary`, unknown or unclosed in `destructiveText` | A layout with placeholders |
+| `placeholderInks` set | Fixed words in `textTertiary`, known placeholders in `textPrimary`, unknown or unclosed in `destructiveText` | A layout with placeholders |
 
 ### Editing
 
@@ -129,9 +129,6 @@ The one line-numbered text editor of the app, with a gutter, a monospaced text v
 ## Tokens
 
 <!-- component-pages:tokens:start -->
-<details>
-<summary><b>All 13 tokens</b></summary>
-
 | Role | Value | Meaning |
 |---|---|---|
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
@@ -140,15 +137,12 @@ The one line-numbered text editor of the app, with a gutter, a monospaced text v
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `backgroundDeep` | `#0B0908` | The window behind the columns and the recessed wells set into a page. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `destructiveTintRest` | `0.1` | Red-tint opacities for destructive control rest, hover and pressed states. |
-
-</details>
 <!-- component-pages:tokens:end -->
 
 ## Where it is used

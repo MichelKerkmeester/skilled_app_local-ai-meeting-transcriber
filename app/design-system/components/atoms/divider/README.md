@@ -87,24 +87,34 @@ The one hairline rule between sections, rows and columns.
 <!-- component-pages:where-used:start -->
 ### Screens
 
+- Activity feed screen: `activity-feed-view.swift`
+- Agent terminal screen: `agent-terminal-screen.swift`
 - Calendar screen panel screen: `calendar-screen-panel-view.swift`
 - Calendar screen: `calendar-page-view.swift`
 - Calendar screen: `calendar-screen.swift`
 - Chat screen: `chat-page-view.swift`
+- Chat skills manager screen: `chat-skills-manager-view.swift`
 - Components screen: `design-system/components-screen.swift`
+- Dashboard root screen: `dashboard-root-view.swift`
 - Dictation row screen: `dictation-row-view.swift`
+- Dictations screen: `dictations-view.swift`
 - Dictionary review screen: `dictionary-review-view.swift`
 - Dictionary screen: `dictionary-view.swift`
 - Dictionary word detail screen: `dictionary-word-detail-view.swift`
 - Folders screen: `folders-page.swift`
 - Import meetings screen: `import-meetings-view.swift`
 - Insights ranking screen: `insights-ranking-view.swift`
+- Meeting list item screen: `meeting-list-item-view.swift`
 - Meeting media screen: `meeting-media-view.swift`
+- Meeting notes screen: `meeting-notes-view.swift`
 - Meeting participants screen: `meeting-participants-view.swift`
 - Meeting templates manager screen: `meeting-templates-manager-view.swift`
+- Meeting transcript player screen: `meeting-transcript-player-view.swift`
+- Models screen: `models-view.swift`
 - Onboarding screen: `onboarding-view.swift`
 - People screen: `people-view.swift`
 - Person details screen: `person-details-view.swift`
+- Person voice detail screen: `person-voice-detail-view.swift`
 - Search results screen: `search-results-view.swift`
 - Settings screen: `settings-page.swift`
 - Terminal screen: `terminal-page-view.swift`
@@ -112,33 +122,63 @@ The one hairline rule between sections, rows and columns.
 ### Parts
 
 - [Achievement badge](../../organisms/achievement-badge/README.md), [Achievement card](../../organisms/achievement-card/README.md), [Achievement gallery](../../organisms/achievement-gallery/README.md)
+- [Action bar](../../organisms/action-bar/README.md)
+- [Action item row](../../molecules/action-item-row/README.md)
 - [Context rail](../../organisms/context-rail/README.md)
 - [Date field](../../organisms/date-field/README.md), [Calendar](../../organisms/calendar/README.md)
+- [Decision row](../../molecules/decision-row/README.md)
 - [Detail pane](../../organisms/detail-pane/README.md)
 - [Editable table](../../organisms/editable-table/README.md)
+- [Folder tile](../../organisms/folder-tile/README.md)
 - [Folder tree row](../../organisms/folder-tree-row/README.md)
+- [Line-numbered editor](../../molecules/line-numbered-editor/README.md)
+- [List section header](../../molecules/section-header/README.md)
 - [Meeting now overlay](../../organisms/meeting-now-overlay/README.md)
+- [Model uses](../../molecules/model-uses/README.md)
 - [Notch instruction](../../organisms/notch-instruction/README.md)
 - [Page bar](../../molecules/page-bar/README.md)
+- [Pane header](../../molecules/pane-header/README.md)
+- [Path bar](../../organisms/path-bar/README.md)
+- [Recording bar](../../organisms/recording-bar/README.md)
+- [Sample notes preview](../../molecules/sample-notes-preview/README.md)
+- [Segmented control](../../molecules/segmented-control/README.md)
 - [Settings form skeleton](../../organisms/settings-form-skeleton/README.md)
+- [Setup steps](../../molecules/setup-steps/README.md)
 - [Sheet footer](../../molecules/sheet-footer/README.md)
+- [Side panel](../../organisms/side-panel/README.md)
+- [Skeleton row](../../molecules/skeleton-row/README.md)
+- [Starting bar](../../molecules/starting-bar/README.md)
+- [Underline tabs](../../molecules/underline-tabs/README.md)
 
 ### Other files
 
 - About acknowledgements file: `about-acknowledgements.swift`
 - Calendar screen event form file: `calendar-screen-event-form.swift`
 - Calendar screen question card file: `calendar-screen-question-card.swift`
+- Chat answer parts file: `chat-answer-parts.swift`
 - Chat docked column file: `chat-docked-column.swift`
 - Chat source pane file: `chat-source-pane.swift`
+- Chat window controller file: `chat-window-controller.swift`
+- Folders panel file: `folders-panel.swift`
+- Global search panel file: `global-search-panel.swift`
+- Insights card editing file: `insights-card-editing.swift`
 - Iphone bridge card file: `iphone-bridge-card.swift`
+- List components file: `list-components.swift`
 - Meeting chat scope picker file: `meeting-chat-scope-picker.swift`
+- Meeting model surfaces file: `meeting-model-surfaces.swift`
 - Meeting notes outline file: `meeting-notes-outline.swift`
 - Meeting screen source picker file: `meeting-screen-source-picker.swift`
+- Meetings list layout file: `meetings-list-layout.swift`
+- Notes drawn blocks file: `notes-drawn-blocks.swift`
 - People table file: `people-table.swift`
 - Recording confirmation file: `recording-confirmation.swift`
 - Terminal meeting list file: `terminal-meeting-list.swift`
+- Voice test card file: `voice-test-card.swift`
 <!-- component-pages:where-used:end -->
 
 ## Notes for engineers
 
-- A decorative rule that is not a section divider uses a `Rectangle` with a named local token.
+- A one point rule in `listHairline` or `surfaceBorder` is this part.
+- `scripts/checks/check_design_source.py` fails on a `Rectangle` drawn by hand in one of those two colours.
+- A shorter rule takes its length from the caller: `.frame(height:)` when vertical, `.frame(width:)` when horizontal.
+- A rule in another colour, such as a warning edge, uses a `Rectangle` with a named token.

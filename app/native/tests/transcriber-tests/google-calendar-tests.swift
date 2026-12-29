@@ -174,7 +174,8 @@ struct GoogleCalendarTests {
         #expect(event?.title == "Company Holiday")
     }
 
-    @Test("returns nil for event missing summary")
+    // A reader of a calendar gets no title for a block that only shows as busy.
+    @Test("returns nil for event missing summary on a calendar the person cannot write")
     func returnsNilMissingSummary() {
         let item: [String: Any] = [
             "id": "no-title",
@@ -182,7 +183,7 @@ struct GoogleCalendarTests {
             "end": ["dateTime": "2026-04-10T15:00:00Z"],
         ]
 
-        #expect(GoogleCalendarClient().parseEvent(item, calendarID: "primary") == nil)
+        #expect(GoogleCalendarClient().parseEvent(item, calendarID: "primary", canWrite: false) == nil)
     }
 
     @Test("returns nil for event missing id")

@@ -234,9 +234,7 @@ struct TranscriberLineNumberedEditor: View {
             }
         }
         .overlay(alignment: .topLeading) {
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
-                .frame(width: TranscriberTheme.hairline)
+            TranscriberDivider(orientation: .vertical, tone: .list)
                 .padding(.vertical, TranscriberTheme.spacing4 - inset)
                 .padding(.leading, numberWidth + TranscriberTheme.spacing10)
                 .allowsHitTesting(false)

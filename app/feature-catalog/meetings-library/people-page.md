@@ -124,7 +124,7 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | `native/sources/native-app/people-table-layout.swift` | Shared | line 30: PeopleSort is the column and direction, kept per page in the user defaults |
 | `native/sources/native-app/people-table.swift` | Handler | line 121: PeopleTableRow draws a person's row with its face, the name at rest or in its field, and every field |
 | `native/sources/native-app/people-table.swift` | Handler | line 397: PeopleVoiceCell draws the play button and the sample count, with no bars |
-| `native/sources/native-app/people-table.swift` | Handler | line 431: PeopleVoiceTableRow draws an unnamed voice pinned above the people |
+| `native/sources/native-app/people-table.swift` | Handler | line 430: PeopleVoiceTableRow draws an unnamed voice pinned above the people |
 | `native/sources/native-app/person-card-view.swift` | Handler | line 100: PersonPanelLogic reads the card facts, the open tasks, the timeline in pages and the tick write of one person |
 | `native/sources/native-app/person-card-view.swift` | Handler | line 454: PersonPanelView draws the panel head, the tabs and the Card, Timeline and Voice content |
 | `native/sources/native-app/person-details-view.swift` | Handler | line 352: PersonDetailsView draws the Details tab at rest and in its plain edit form, with the shared menus and calendar |

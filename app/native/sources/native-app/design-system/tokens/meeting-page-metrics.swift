@@ -7,7 +7,7 @@
 // 1. PAGE FRAME        2. HEADER            3. PLAYER CARD
 // 4. DOCUMENT FLOOR    5. TABS              6. NOTES SURFACE
 // 7. CONTEXT RAIL      8. TRANSCRIPT        9. RECORDING
-// 10. PROCESSING       11. LAYOUT CHOOSER   12. MOTION
+// 10. PROCESSING       11. LAYOUT CHOOSER
 // ───────────────────────────────────────────────────────────────
 
 // The shared sizes of the meeting page and the components it places. Values are unzoomed points
@@ -61,19 +61,11 @@ struct MeetingPageMetrics {
     static let metadataItemGap: CGFloat = 6
     /// The thin rule between two items of the date line.
     static let metadataRuleHeight: CGFloat = 16
-    static let headerControlGap: CGFloat = 12
-    static let headerAvatarSize: CGFloat = 24
-    static let headerAvatarFontSize: CGFloat = 9
     static let headerCountSize: CGFloat = TranscriberStep.text13
     static let folderChipHeight = TranscriberControlSize.regular.height
     static let folderChipPaddingX: CGFloat = 8
     static let folderChipFontSize: CGFloat = TranscriberStep.text13
     static let personCardWidth: CGFloat = 306
-    static let personCardCorner: CGFloat = 12
-    static let personCardPadding: CGFloat = 12
-    static let personCardAvatarSize: CGFloat = 36
-    static let personCardAvatarFontSize: CGFloat = TranscriberStep.text13
-    static let personCardNameSize: CGFloat = TranscriberStep.text16
 
     // ═══════════════════════════════════════════════════════════
     // MARK: - 3. PLAYER CARD - Recording player card sizes
@@ -114,19 +106,14 @@ struct MeetingPageMetrics {
     // ═══════════════════════════════════════════════════════════
 
     static let tabRowHeight: CGFloat = 36
-    static let tabRowGap: CGFloat = 20
-    static let tabActionSize: CGFloat = TranscriberStep.text13
 
     // ═══════════════════════════════════════════════════════════
     // MARK: - 6. NOTES SURFACE - Notes reading surface sizes
     // ═══════════════════════════════════════════════════════════
 
-    static let notesContentPadding: CGFloat = 28
-    static let notesNarrowPadding: CGFloat = 24
     /// The room the note column keeps on both sides: at its leading edge when the outline folds
     /// away, and at its trailing edge before the pane beside it or the page edge.
     static let notesColumnInset: CGFloat = 20
-    static let notesTopInset: CGFloat = 24
     /// From the tabs or the recording bar to the first line of notes on a short page.
     static let notesShortTopGap: CGFloat = 12
     static let notesTightTopGap: CGFloat = 4
@@ -154,7 +141,6 @@ struct MeetingPageMetrics {
     static let readingBlankLineParagraphSpacing: CGFloat = 12
     static let readingBlankLineFontSize: CGFloat = 1
     static let sectionSpacing: CGFloat = 20
-    static let sectionHeaderGap: CGFloat = 10
     static let decisionRowMinHeight: CGFloat = 40
     static let decisionIndexSize: CGFloat = TranscriberStep.text16
     static let decisionTextSize: CGFloat = TranscriberStep.text16
@@ -162,18 +148,14 @@ struct MeetingPageMetrics {
     static let actionItemRowMinHeight: CGFloat = 40
     static let actionTextSize: CGFloat = TranscriberStep.text13
     static let actionOwnerColumnWidth: CGFloat = 110
-    static let actionDueColumnWidth: CGFloat = 68
-    static let ownerChipHeight: CGFloat = 22
     static let ownerChipPaddingX: CGFloat = 8
     static let ownerAvatarSize: CGFloat = TranscriberStep.text20
     static let ownerAvatarFontSize: CGFloat = 8
     static let ownerNameSize: CGFloat = TranscriberStep.text11
-    static let dueSize: CGFloat = TranscriberStep.text13
     static let completionCountSize: CGFloat = TranscriberStep.text13
     static let completionMeterWidth: CGFloat = 52
     static let completionMeterHeight: CGFloat = 4
     static let completionMeterGap: CGFloat = 8
-    static let checkboxSize: CGFloat = 16
     static let checkboxTapSize: CGFloat = 28
     static let timeLinkFontSize: CGFloat = TranscriberStep.text13
     static let timeLinkGlyphSize: CGFloat = 10
@@ -204,11 +186,9 @@ struct MeetingPageMetrics {
     static let railTalkMeterHeight: CGFloat = 4
     static let railTalkTimeSize: CGFloat = TranscriberStep.text13
     static let railChapterRowHeight: CGFloat = 36
-    static let railChapterPaddingY: CGFloat = 10
     static let railChapterGlyphSize: CGFloat = TranscriberStep.text13
     static let railChapterNameSize: CGFloat = TranscriberStep.text13
     static let railRelatedRowHeight: CGFloat = 44
-    static let railRelatedMetaSize: CGFloat = TranscriberStep.text11
     /// How many meetings with a shared person the page reads at once.
     static let relatedReadLimit = 60
     /// The least width of the note column beside the outline pane. Under it the outline folds
@@ -282,7 +262,6 @@ struct MeetingPageMetrics {
     static let recordingLineGap: CGFloat = 6
     /// From here a refused mode is written out in the bar, and below it on a line of its own.
     static let recordingBarRoomyWidth: CGFloat = 1_040
-    static let recordingButtonCorner: CGFloat = 8
     static let recordingWaveformHeight: CGFloat = 22
     static let recordingWaveformWidth: CGFloat = 84
     static let recordingWaveformBarWidth: CGFloat = 2
@@ -300,7 +279,6 @@ struct MeetingPageMetrics {
     static let liveMessageLineSpacing: CGFloat = 6
     static let liveMessageIndent: CGFloat = 32
     static let liveRowGap: CGFloat = 6
-    static let liveDotSize: CGFloat = 4
 
     // ═══════════════════════════════════════════════════════════
     // MARK: - 10. PROCESSING - Processing banner sizes
@@ -326,17 +304,6 @@ struct MeetingPageMetrics {
 
     static let layoutSegmentWidth: CGFloat = 30
     static let layoutSegmentHeight: CGFloat = 20
-    static let layoutSegmentCorner: CGFloat = 6
     static let layoutContainerCorner: CGFloat = 8
-    static let layoutContainerPadding: CGFloat = 1
     static let paneHeaderHorizontalPadding: CGFloat = 24
-    static let paneHeaderGap: CGFloat = 8
-    static let liveIndicatorSize: CGFloat = 12
-    static let liveDotIndicatorSize: CGFloat = 7
-
-    // ═══════════════════════════════════════════════════════════
-    // MARK: - 12. MOTION - Meeting page motion durations
-    // ═══════════════════════════════════════════════════════════
-
-    static let followScrollPlaceholder: CGFloat = 0
 }

@@ -274,9 +274,7 @@ struct TranscriberRecordingBar: View {
         .background(TranscriberTheme.backgroundBase)
         .background { if let meter, renderLevels == nil { RecordingLevelReader(meter: meter, recorder: recorder, isPaused: isPaused) } }
         .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
-                .frame(height: TranscriberTheme.hairline)
+            TranscriberDivider(tone: .list)
                 .allowsHitTesting(false)
         }
         .onAppear { if let renderLevels { recorder = RecordingLevelRecorder(levels: renderLevels) } }
@@ -496,10 +494,8 @@ struct TranscriberRecordingBar: View {
     }
 
     private var divider: some View {
-        Rectangle()
-            .fill(TranscriberTheme.surfaceBorder)
-            .frame(width: 1, height: rem(MeetingPageMetrics.recordingDividerHeight))
-            .accessibilityHidden(true)
+        TranscriberDivider(orientation: .vertical)
+            .frame(height: rem(MeetingPageMetrics.recordingDividerHeight))
     }
 
     // MARK: - Sound

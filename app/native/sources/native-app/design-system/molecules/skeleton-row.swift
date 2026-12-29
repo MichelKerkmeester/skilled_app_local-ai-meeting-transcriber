@@ -50,9 +50,7 @@ struct TranscriberSkeletonRows: View {
             ForEach(0..<max(count, 0), id: \.self) { index in
                 if let controls {
                     if index > 0 {
-                        Rectangle()
-                            .fill(TranscriberTheme.listHairline)
-                            .frame(height: TranscriberTheme.hairline)
+                        TranscriberDivider(tone: .list)
                     }
                     controlRow(index, controls)
                 } else {
@@ -78,9 +76,7 @@ struct TranscriberSkeletonRows: View {
     private func controlRow(_ index: Int, _ controls: Controls) -> some View {
         let leading = HStack(spacing: TranscriberTheme.spacing12) {
             fixedBlock(controls.plate)
-            Rectangle()
-                .fill(TranscriberTheme.surfaceBorder)
-                .frame(width: TranscriberTheme.hairline, height: controls.ruleHeight)
+            TranscriberDivider(orientation: .vertical).frame(height: controls.ruleHeight)
             if index == 0, let caption = controls.caption {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
                     Text(caption)

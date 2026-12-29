@@ -48,10 +48,8 @@ The shared sizes of the meeting page and the parts it places.
 | `finishedTabsBarHeight` | The height of a finished page's tab bar. |
 | `metadataSize`, `metadataIconSize` | The type size and icon size of the metadata line. |
 | `metadataGap`, `metadataItemGap` | The gaps inside the metadata line. |
-| `headerAvatarSize`, `headerAvatarFontSize` | The header avatar face and its initials. |
 | `folderChipHeight`, `folderChipPaddingX`, `folderChipFontSize` | The folder chip in the header. |
-| `personCardWidth`, `personCardCorner`, `personCardPadding` | The person card on the meeting page. |
-| `personCardAvatarSize`, `personCardNameSize` | The person card face and name sizes. |
+| `personCardWidth` | The person card width on the meeting page. |
 
 ### Player card
 
@@ -77,16 +75,13 @@ The shared sizes of the meeting page and the parts it places.
 
 | Name | Use it for |
 |---|---|
-| `tabRowHeight`, `tabRowGap` | The tab row height and the gap in it. |
-| `tabActionSize` | The tab action type size. |
+| `tabRowHeight` | The tab row height. |
 
 ### Notes reading surface
 
 | Name | Use it for |
 |---|---|
-| `notesContentPadding`, `notesNarrowPadding` | The padding of the reading surface and its narrow form. |
 | `notesColumnInset` | The room the note column keeps on both sides. |
-| `notesTopInset` | The top inset of the notes reading surface. |
 | `notesShortTopGap`, `notesTightTopGap` | The gap from the tabs or recording bar to the first notes line on a short page. |
 | `importedNotesHeight` | The height of the folded manual notes of a Granola import. |
 | `editorFontSize` | The notes editor type size. |
@@ -94,10 +89,10 @@ The shared sizes of the meeting page and the parts it places.
 | `bodySize`, `bodyLineHeight`, `bodyLineSpacing` | The reading body type size and line rhythm. |
 | `readingHeadingTopGap`, `readingHeadingBottomGap`, `readingHeadingListGap` | The reading heading gaps. |
 | `decisionRowMinHeight`, `decisionTextSize`, `decisionIndexSize`, `decisionIndexWidth` | The decision row. |
-| `actionItemRowMinHeight`, `actionTextSize`, `actionOwnerColumnWidth`, `actionDueColumnWidth` | The action item row. |
-| `ownerChipHeight`, `ownerChipPaddingX`, `ownerChipCorner` | The owner chip. |
+| `actionItemRowMinHeight`, `actionTextSize`, `actionOwnerColumnWidth` | The action item row. |
+| `ownerChipPaddingX`, `ownerChipCorner` | The owner chip. |
 | `completionMeterWidth`, `completionMeterHeight`, `completionCountSize` | The completion meter and its count. |
-| `checkboxSize`, `checkboxTapSize` | The task check box and its tap target. |
+| `checkboxTapSize` | The tap target of the task check box. |
 | `timeLinkFontSize`, `timeLinkGlyphSize`, `timeLinkPaddingX`, `timeLinkPaddingY` | The time link. |
 
 ### Context rail
@@ -109,8 +104,8 @@ The shared sizes of the meeting page and the parts it places.
 | `railPlateOutset`, `railGlyphBox` | The plate outset and glyph box that align rail titles with list rows. |
 | `railPersonRowHeight`, `railPersonAvatarSize`, `railPersonNameSize` | The rail person row. |
 | `railTalkMeterWidth`, `railTalkMeterHeight`, `railTalkTimeSize` | The rail talk meter and time. |
-| `railChapterRowHeight`, `railChapterPaddingY`, `railChapterGlyphSize`, `railChapterNameSize` | The rail chapter row. |
-| `railRelatedRowHeight`, `railRelatedMetaSize` | The rail related meeting row. |
+| `railChapterRowHeight`, `railChapterGlyphSize`, `railChapterNameSize` | The rail chapter row. |
+| `railRelatedRowHeight` | The rail related meeting row. |
 | `relatedReadLimit` | How many meetings with a shared person the page reads at once. |
 | `notesOutlineMinimumNoteWidth`, `notesOutlineGap` | The least note width beside the outline and their gap. |
 | `detailsPersonRowHeight`, `detailsFactRowHeight`, `detailsWaveHeight` | The details pane rows and waveform. |
@@ -141,12 +136,11 @@ The shared sizes of the meeting page and the parts it places.
 | `recordingDividerHeight` | The recording bar divider height. |
 | `recordingControlSize` | The control size every recording bar control takes. |
 | `recordingBarRoomyWidth` | From this width a refused mode is written in the bar and below it on its own line. |
-| `recordingButtonCorner` | The recording bar button corner. |
 | `recordingWaveformHeight`, `recordingWaveformWidth`, `recordingWaveformBarWidth`, `recordingWaveformBarGap` | The recording waveform. |
 | `paneHeaderHeight`, `paneHeaderNarrowHeight` | The pane header height and its narrow form. |
 | `liveAvatarSize`, `liveAvatarFontSize`, `liveNameSize`, `liveTimeSize` | The live transcript head. |
 | `liveMessageSize`, `liveMessageLineSpacing`, `liveMessageIndent`, `liveRowGap` | The live transcript message. |
-| `liveDotSize`, `liveCopyWordsWidth` | The live dot and the narrowest live pane that has room for Copy. |
+| `liveCopyWordsWidth` | The narrowest live pane that has room for Copy. |
 
 ### Processing
 
@@ -162,10 +156,9 @@ The shared sizes of the meeting page and the parts it places.
 
 | Name | Use it for |
 |---|---|
-| `layoutSegmentWidth`, `layoutSegmentHeight`, `layoutSegmentCorner` | One layout chooser segment. |
-| `layoutContainerCorner`, `layoutContainerPadding` | The layout chooser container. |
-| `paneHeaderHorizontalPadding`, `paneHeaderGap` | The pane header padding and gap. |
-| `liveIndicatorSize`, `liveDotIndicatorSize` | The live indicator and its dot. |
+| `layoutSegmentWidth`, `layoutSegmentHeight` | One layout chooser segment. |
+| `layoutContainerCorner` | The layout chooser container corner. |
+| `paneHeaderHorizontalPadding` | The pane header padding. |
 
 ## Rules
 

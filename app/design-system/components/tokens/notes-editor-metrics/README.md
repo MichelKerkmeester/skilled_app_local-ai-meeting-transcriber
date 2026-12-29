@@ -25,10 +25,10 @@ The board sizes and rhythm of the always-editable notes block editor.
 | `toolbarButtonHeight`, `toolbarButtonMinimumWidth`, `toolbarButtonPaddingX`, `toolbarButtonCorner` | A notes toolbar button. |
 | `toolbarSeparatorGap`, `toolbarSeparatorHeight` | The group separator in the toolbar. |
 | `toolbarSelectionGap`, `barLineSlack`, `barClearReach` | How near a selection the floating bar may stand. |
-| `toolbarLeadingGap`, `toolbarIconSize`, `toolbarFontSize` | The toolbar glyph, label and leading gap. |
+| `toolbarIconSize`, `toolbarFontSize` | The toolbar glyph and label. |
 | `contentWidth`, `proseWidth`, `narrowContentWidth` | The whole note column, its longest paragraph line and its narrow width. |
 | `documentTopGap`, `documentBottomGap` | The gap above the document and the free room under its last row. |
-| `blockRowHeight`, `blockMenuWidth`, `turnIntoPanelWidth`, `ownerMenuWidth`, `formattingMenuWidth` | The block row and its menu widths. |
+| `blockMenuWidth`, `turnIntoPanelWidth`, `ownerMenuWidth`, `formattingMenuWidth` | The menu widths of a block row. |
 | `dueMenuWidth`, `dueMenuHeight` | The due menu with its month grid. |
 
 ### Prose rhythm
@@ -57,10 +57,9 @@ The board sizes and rhythm of the always-editable notes block editor.
 | `dueChipCorner`, `dueChipFontSize`, `dueChipGlyphSize` | The due chip. |
 | `timestampChipPaddingX`, `timestampChipCorner`, `timestampChipFontSize`, `timestampChipGlyphSize` | The timestamp chip. |
 | `completionMeterWidth`, `completionMeterHeight`, `completionCountSize` | The completion meter and count. |
-| `actionHeaderHeight`, `actionHeaderTitleSize`, `actionRowHeight` | The action header and row. |
 | `groupHeaderHeight`, `groupHeaderAvatarSize`, `groupHeaderAvatarFontSize` | The task group header and its avatar. |
 | `groupHeaderChevronSize`, `groupHeaderNameSize`, `groupHeaderCountSize` | The group header chevron, name and count. |
-| `groupAddRowHeight`, `groupAddRowFontSize`, `groupSpacing` | The add row inside a group and the spacing between groups. |
+| `groupAddRowHeight`, `groupAddRowFontSize` | The add row inside a group. |
 
 ### Handles and drag
 
@@ -69,7 +68,7 @@ The board sizes and rhythm of the always-editable notes block editor.
 | `handleStripWidth`, `handleOffset`, `handleFullMargin` | The block handle strip, its offset and the margin it needs. |
 | `handleGripWidth`, `handleRowOffset`, `handleControlSize`, `handlePaddingY` | The handle grip and its control box. |
 | `handleCorner`, `handleIconSize`, `handleGripDotSize` | The handle corner, icon and grip dots. |
-| `dragPreviewInset`, `dragPreviewDrop`, `dragPreviewPaddingX`, `dragPreviewPaddingY` | The lifted drag card around the text column. |
+| `dragPreviewInset`, `dragPreviewDrop`, `dragPreviewPaddingY` | The lifted drag card around the text column. |
 | `dragPreviewCorner`, `dragPreviewTiltDegrees`, `dragSourceOpacity` | The lifted card corner, tilt and source opacity. |
 | `dropIndicatorHeight`, `dropDotSize` | The drop line and its dot. |
 | `assignPillHeight`, `assignPillCorner`, `assignPillPaddingX`, `assignPillFontSize` | The assign pill. |
@@ -78,12 +77,8 @@ The board sizes and rhythm of the always-editable notes block editor.
 
 | Name | Use it for |
 |---|---|
-| `panelCorner`, `panelPadding`, `panelSearchHeight` | The block menu panel frame and search field. |
-| `menuRowHeight`, `menuRowCorner`, `menuRowPaddingX`, `menuRowGap` | A menu row. |
-| `menuKeyCapSize`, `menuRowIconSize` | The menu row key cap and icon. |
-| `turnIntoHeaderHeight`, `turnIntoRowHeight`, `turnIntoBadgeSize` | The Turn into panel. |
-| `slashPanelWidth`, `slashTwoColumnWidth`, `slashRowHeight`, `slashGroupLabelHeight` | The slash inserter panel width and row heights. |
-| `slashGroupLabelSize`, `slashColumnGap`, `slashPadding`, `slashBadgeSize` | The slash panel group label, gap, padding and badge. |
+| `panelPadding` | The padding of the block menu panel. |
+| `slashPanelWidth`, `slashTwoColumnWidth` | The slash inserter panel widths. |
 
 ### Selection bubble and suggestion card
 
@@ -92,9 +87,9 @@ The board sizes and rhythm of the always-editable notes block editor.
 | `selectionBubbleCorner`, `selectionBubblePaddingX`, `selectionBubblePaddingY` | The selection bubble frame. |
 | `selectionBubbleRowHeight`, `bubbleColorBarWidth`, `bubbleColorBarHeight` | The selection bubble row and the bar of its color button. |
 | `bubbleGlyphButtonWidth`, `bubbleGlyphGap`, `bubbleButtonHeight`, `bubbleButtonPaddingX` | The selection bubble buttons and their gap. |
-| `bubbleButtonCorner`, `bubbleGap`, `bubbleAnchorGap` | The bubble button corner and gaps. |
+| `bubbleButtonCorner`, `bubbleGap` | The bubble button corner and gap. |
 | `suggestionCardWidth`, `suggestionCardCorner`, `suggestionCardInset` | The suggestion card frame. |
-| `suggestionPaddingX`, `suggestionPaddingY`, `suggestionHeaderHeight`, `suggestionActionHeight`, `suggestionGap` | The suggestion card padding, header, action and gap. |
+| `suggestionPaddingX`, `suggestionPaddingY`, `suggestionHeaderHeight`, `suggestionGap` | The suggestion card padding, header and gap. |
 | `suggestionBodySize`, `suggestionTitleSize` | The suggestion body and title type sizes. |
 
 ### Page actions and action bars
@@ -110,15 +105,10 @@ The board sizes and rhythm of the always-editable notes block editor.
 
 | Name | Use it for |
 |---|---|
-| `cardCorner`, `cardHeaderHeight` | The transcript and meeting card corner and header. |
-| `transcriptFindRowHeight`, `transcriptRowHeight`, `transcriptRowPadding`, `transcriptRowGap`, `transcriptRowCorner` | The transcript rows in a card. |
-| `transcriptTimestampHeight`, `transcriptTimestampPaddingX` | The transcript timestamp chip. |
-| `transcriptAvatarSize`, `transcriptAvatarFontSize`, `transcriptSpeakerColumnWidth` | The transcript speaker face and column. |
-| `transcriptMessageSize`, `transcriptMessageGap` | The transcript message type size and gap. |
-| `meetingsSearchRowHeight`, `meetingsRowHeight`, `meetingsRowPadding`, `meetingsRowGap`, `meetingsRowCorner` | The meetings card rows. |
-| `meetingsFolderChipHeight`, `meetingsViewSwitchHeight`, `meetingsViewSwitchPadding` | The meetings folder chip and view switch. |
-| `meetingsViewSwitchCorner`, `meetingsViewSwitchGap` | The view switch corner and gap. |
-| `narrowRailWidth`, `narrowPageWidth`, `narrowInset` | The narrow card layout. |
+| `transcriptRowHeight` | The height of a transcript row. |
+| `transcriptSpeakerColumnWidth` | The transcript speaker column. |
+| `transcriptMessageSize` | The transcript message type size. |
+| `narrowInset` | The inset of the narrow card layout. |
 
 ## Rules
 

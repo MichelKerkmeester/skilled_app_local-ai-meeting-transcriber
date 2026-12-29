@@ -207,9 +207,7 @@ struct NotesDrawnBlockView: View, Equatable {
 
 private struct NotesDrawnListRule: View {
     var body: some View {
-        Rectangle()
-            .fill(TranscriberTheme.listHairline)
-            .frame(height: TranscriberTheme.hairline)
+        TranscriberDivider(tone: .list)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }

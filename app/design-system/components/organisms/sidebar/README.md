@@ -77,7 +77,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 
 - A folder name or running meeting title that its row cuts is measured by `SidebarNameProbe`.
 - The whole name shows in `SidebarNameTipOverlay` after `TranscriberBrowserMetrics.hoverDelay` (500 ms, or zero in a render picture).
-- The tip shows a `callout` title in `textPrimary` over an optional `caption` detail in `textSecondary`.
+- The tip shows a `callout` title in `textPrimary` over an optional `caption` detail in `textPrimary`.
 - The tip sits on `backgroundRaised` with a `borderStrong` hairline and the 8 point corner.
 - It stands 4 points right of the row and at most 320 points wide and the available width. It wraps instead of cutting.
 - A name that fits keeps the system tooltip. Leaving the row clears the tip.

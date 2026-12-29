@@ -27,15 +27,15 @@ A slider with a track, fill, marks and thumb, in a step form and a continuous ra
 | Slot | Holds | Optional |
 |---|---|---|
 | Track | The rail the value moves along | No |
-| Fill | The `textSecondary` run from the first step to the thumb | No |
+| Fill | The `textLabel` run from the first step to the thumb | No |
 | Marks | A step tick or a named preset mark | Yes |
 | Thumb | The `textPrimary` handle at the current value | No |
 
 - Named marks sit at their values.
 - Every step-form mark is a 2 by 8 point `Capsule` tick on the 4 point track, 2 points proud above and below.
-- Step marks at or before the current index use `textSecondary`. Later marks use `textTertiary`.
+- Step marks at or before the current index use `textLabel`. Later marks use `textTertiary`.
 - With no current index all marks use `textTertiary`. The thumb is hollow `backgroundBase` with a 2 point `borderStrong` ring at the middle step.
-- Range marks are 4 point dots in `textSecondary` up to the clamped fraction and `textTertiary` beyond it.
+- Range marks are 4 point dots in `textLabel` up to the clamped fraction and `textTertiary` beyond it.
 - The 14 point thumb is `textPrimary` with a `borderStrong` hairline ring. Its shared focus ring is `accentText`.
 - Dots of 4 and 8 points in `textTertiary` at the two ends show the range.
 
@@ -49,7 +49,7 @@ A slider with a track, fill, marks and thumb, in a step form and a continuous ra
 
 | State | What changes |
 |---|---|
-| Rest | The `textSecondary` fill runs to the `textPrimary` thumb |
+| Rest | The `textLabel` fill runs to the `textPrimary` thumb |
 | Dragged | The thumb follows the pointer and the value snaps to the nearest step |
 | Focused | Keyboard navigation draws the shared `transcriberFocusRing` on the thumb. A mouse drag leaves none |
 | Unset | Step form only: a hollow `backgroundBase` thumb with a 2 point `borderStrong` ring at the middle step |

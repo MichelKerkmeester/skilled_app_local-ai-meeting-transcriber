@@ -612,7 +612,7 @@ final class FloatingIndicatorController: NSObject {
         let button = computerUseStopButton ?? NSButton(title: "✕", target: self, action: #selector(stopComputerUse))
         button.isBordered = false
         button.contentTintColor = .white
-        button.toolTip = FloatingCopy.Indicator.stopComputerUseHelp
+        button.transcriberClickHelp(FloatingCopy.Indicator.stopComputerUseHelp)
         button.setAccessibilityLabel(FloatingCopy.Indicator.stopComputerUseHelp)
         button.frame = NSRect(x: 5, y: (size.height - 28) / 2, width: 28, height: 28)
         if button.superview == nil { contentView.addSubview(button) }
@@ -2448,7 +2448,7 @@ final class FloatingIndicatorController: NSObject {
             button.image = TranscriberGlyphImage.image(symbol: symbol, size: IndicatorGlyphSize.button)
             button.isBordered = false
             button.contentTintColor = .white
-            button.toolTip = label
+            button.transcriberClickHelp(label)
             button.setAccessibilityLabel(label)
             (button.cell as? FloatingIndicatorButtonCell)?.imageHorizontalOffset = symbol == "stop.fill" ? 3 : -3
             button.frame = NSRect(x: x, y: 0, width: 28, height: size.height)

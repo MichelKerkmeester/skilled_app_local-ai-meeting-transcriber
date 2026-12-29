@@ -168,10 +168,7 @@ struct TranscriberSetupSteps: View {
                 Color.clear.frame(minHeight: rem(Metrics.privacyLeastFoot), maxHeight: rem(Metrics.privacyFoot))
             }
             .frame(width: rem(TranscriberSetupStepsLogic.railWidth), alignment: .leading)
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
-                .frame(width: TranscriberTheme.hairline)
-                .accessibilityHidden(true)
+            TranscriberDivider(orientation: .vertical, tone: .list)
         }
         .frame(width: rem(TranscriberSetupStepsLogic.railWidth + TranscriberSetupStepsLogic.railHairlineWidth))
         .frame(maxHeight: .infinity, alignment: .top)
@@ -299,10 +296,7 @@ struct TranscriberSetupSteps: View {
         }
         .padding(.top, rem(Metrics.privacyTopPadding))
         .overlay(alignment: .top) {
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
-                .frame(height: TranscriberTheme.hairline)
-                .accessibilityHidden(true)
+            TranscriberDivider(tone: .list)
         }
         .padding(.horizontal, rem(Metrics.setupSidePadding))
         .accessibilityElement(children: .combine)
@@ -426,10 +420,7 @@ struct TranscriberSetupChecklistRow: View {
         .onHover { isHovered = $0 }
         .overlay(alignment: .bottom) {
             if showsSeparator {
-                Rectangle()
-                    .fill(TranscriberTheme.listHairline)
-                    .frame(height: TranscriberTheme.hairline)
-                    .accessibilityHidden(true)
+                TranscriberDivider(tone: .list)
             }
         }
         .accessibilityElement(children: .ignore)

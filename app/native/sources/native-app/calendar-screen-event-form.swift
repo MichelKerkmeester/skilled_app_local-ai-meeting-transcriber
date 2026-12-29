@@ -401,8 +401,7 @@ struct CalendarScreenEventForm: View {
                 } label: {
                     TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                 }
-                .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
-                .transcriberHelp(CalendarScreenFormCopy.removeReminder)
+                .transcriberIconButton(help: CalendarScreenFormCopy.removeReminder, size: .compact)
                 .accessibilityLabel(CalendarScreenFormCopy.removeReminder)
             }
         }

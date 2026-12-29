@@ -2,6 +2,7 @@
 // MODULE: Transcriber Inline Table Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AppKit
 import Foundation
 import TranscriberCore
 import Testing
@@ -220,6 +221,20 @@ struct TranscriberInlineTableTests {
         #expect(legacy == overlay - TranscriberInlineTableLayout.scrollerRoom(scrollerStyle: .legacy))
         #expect(legacy < overlay)
         #expect(TranscriberInlineTableLayout.rowWidth(scrollWidth: 4, margins: 12, scrollerStyle: .overlay) == 0)
+    }
+
+    /// A test reads layout, and the room a header keeps for a standing scroll bar follows the
+    /// mouse on the desk, so the test bundle answers floating bars in every process. A picture that
+    /// stands its bars gives the room back to that answer when it ends.
+    @Test("the test bundle answers floating scroll bars, also after a picture stood its bars")
+    @MainActor
+    func floatingScrollBarsArePinned() {
+        #expect(NSScroller.preferredScrollerStyle == .overlay)
+        ShotScrollBars.show(.legacy)
+        #expect(TranscriberScrollBarRoom.shared.width > 0)
+        ShotScrollBars.show(nil)
+        #expect(NSScroller.preferredScrollerStyle == .overlay)
+        #expect(TranscriberScrollBarRoom.shared.width == 0)
     }
 
     @Test("an open cell draws the shared ring in place of its old edge, and an invalid one keeps its edge")
