@@ -171,7 +171,7 @@ struct ComputerUseQuestionView: View {
                     }
                     .buttonStyle(.transcriber(.quiet, size: .compact))
                     .accessibilityLabel(SettingsCopy.ComputerUseQuestion.collapseQuestion)
-                    .help(SettingsCopy.ComputerUseQuestion.collapseQuestion)
+                    .transcriberHelp(SettingsCopy.ComputerUseQuestion.collapseQuestion)
                 }
             }
             .foregroundStyle(TranscriberTheme.textSecondary)

@@ -241,7 +241,7 @@ struct TranscriberSampleNotesPreview: View {
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .monospacedDigit()
-                    .lineLimit(1)
+                    .transcriberCut(date)
             }
             .fixedSize()
         }

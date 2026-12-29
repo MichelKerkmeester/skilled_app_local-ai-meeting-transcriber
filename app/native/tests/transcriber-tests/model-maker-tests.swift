@@ -20,7 +20,6 @@ struct ModelMakerTests {
         for option in options { #expect(option.maker != nil, "\(option.model)") }
         let cleanup = PostProcessorOption.all + [.legacyV2, .finetunedV3]
         for option in cleanup { #expect(option.maker != nil, "\(option.id)") }
-        for model in CotypistModel.allCases { #expect(model.maker != nil, "\(model.rawValue)") }
         for backend in MeetingLiveCaptionBackend.allCases where backend != .selectedModelBuffered {
             #expect(backend.maker != nil, "\(backend.rawValue)")
         }
@@ -85,7 +84,6 @@ struct ModelMakerTests {
         #expect(ModelMaker.of(settingID: "live_transcript", choiceID: "mistral_realtime") == "Mistral AI")
         #expect(ModelMaker.of(settingID: "live_transcript", choiceID: "off") == nil)
         #expect(ModelMaker.of(settingID: "cleanup_on_device_model", choiceID: Gemma4LiteRTModel.transcriberCleanupV2.repoID) == "Google")
-        #expect(ModelMaker.of(settingID: "cotypist_model", choiceID: CotypistModel.gemma4E2B.rawValue) == "Google")
     }
 
     @Test("The company leads the second line, so a cut line never cuts its name")

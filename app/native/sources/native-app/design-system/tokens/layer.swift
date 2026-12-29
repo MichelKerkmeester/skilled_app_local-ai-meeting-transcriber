@@ -44,7 +44,7 @@ enum TranscriberWindowLevel: CaseIterable, Equatable, Sendable {
     case status
     /// A menu panel over every other window.
     case menu
-    /// The veil over the main window for a full screen notice.
+    /// The veil over every display for a full-screen notice.
     case veil
     /// A notice that stands over system windows.
     case notice

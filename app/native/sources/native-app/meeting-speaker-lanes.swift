@@ -333,14 +333,13 @@ struct MeetingSpeakerLanesView: View {
                             .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptSpeakerNameSize,
                                                         weight: .medium))
                             .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
+                            .transcriberCut(name)
                         if let talk = talkTimes[lane.label], talk > 0 {
                             Text(MeetingPlayerLayout.formatTime(talk))
                                 .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptTimeSize))
                                 .monospacedDigit()
                                 .foregroundStyle(TranscriberTheme.textTertiary)
-                                .lineLimit(1)
+                                .transcriberCut(MeetingPlayerLayout.formatTime(talk))
                         }
                     }
                     .frame(width: labelWidth, alignment: .leading)
@@ -350,10 +349,10 @@ struct MeetingSpeakerLanesView: View {
             .contentShape(Rectangle())
             .modifier(SidebarRowFeedback(isSelected: false))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
         .id(lane.label)
         .focused($focusedLabel, equals: lane.label)
-        .help(name)
+        .transcriberHelp(name)
         .accessibilityLabel(laneAccessibilityLabel(lane, name: name, isChosen: isChosen))
         .accessibilityAddTraits(isChosen ? .isSelected : [])
     }

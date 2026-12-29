@@ -160,7 +160,8 @@ final class StatusBarController: NSObject {
             isCallEndCountdownActive: controller.isCallEndCountdownActive,
             screen: controller.meetingScreenRecording.recordingMeetingID == nil ? .idle(preparing: controller.meetingScreenRecording.isPreparing)
                 : .recording(paused: controller.meetingScreenRecording.pauseState.userPaused),
-            canDiscardProcessing: controller.latestDiscardableStopMeetingID != nil
+            canDiscardProcessing: controller.latestDiscardableStopMeetingID != nil,
+            isWindowHidden: controller.isMeetingWindowHidden
         )
         var content = StatusPanelMenuContent()
         content.upcomingSections = upcomingSections(controller.appState.visibleUpcomingCalendarEvents)
@@ -484,6 +485,7 @@ enum StatusBarRecordingRow: Equatable {
     case discard
     case start
     case discardProcessing
+    case hideWindow, showWindow
 
     var title: String {
         switch self {
@@ -500,6 +502,8 @@ enum StatusBarRecordingRow: Equatable {
         case .discard: return "Stop and discard recording…"
         case .start: return "Start meeting recording"
         case .discardProcessing: return "Discard and stop processing…"
+        case .hideWindow: return LiveTranscriptCopy.Recorder.hideWindow
+        case .showWindow: return LiveTranscriptCopy.Recorder.showWindow
         }
     }
 
@@ -516,17 +520,19 @@ enum StatusBarRecordingRow: Equatable {
         case .discard: return #selector(TranscriberController.discardMeetingWithConfirmation)
         case .start: return #selector(TranscriberController.startMeetingRecordingFromMenuBar)
         case .discardProcessing: return #selector(TranscriberController.discardLatestProcessingMeetingWithConfirmation)
+        case .hideWindow, .showWindow: return #selector(TranscriberController.toggleMeetingWindowHidden)
         }
     }
 
     /// The rows between "Open" and Recent Dictations, both separators included.
     static func rows(isRecording: Bool, isPaused: Bool, isCallEndCountdownActive: Bool, screen: Screen,
-                     canDiscardProcessing: Bool) -> [StatusBarRecordingRow] {
+                     canDiscardProcessing: Bool, isWindowHidden: Bool? = nil) -> [StatusBarRecordingRow] {
         var rows: [StatusBarRecordingRow] = [.separator]
         if isRecording {
             if isCallEndCountdownActive { rows.append(.keepRecording) }
             rows.append(.stop)
             rows.append(isPaused ? .resume : .pause)
+            if let isWindowHidden { rows.append(isWindowHidden ? .showWindow : .hideWindow) }
             switch screen {
             case .recording(let paused): rows.append(contentsOf: [paused ? .resumeScreen : .pauseScreen, .stopScreen])
             case .idle(let preparing): rows.append(preparing ? .preparingScreen : .recordScreen)

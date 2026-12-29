@@ -202,7 +202,7 @@ struct ClaudeCodeSignInButton: View {
                     .strokeBorder(TranscriberStatusTone.neutral.border, lineWidth: TranscriberTheme.hairline)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
     }
 }
 

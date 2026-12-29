@@ -261,9 +261,10 @@ struct MeetingExporter {
     // MARK: - 2. WRITE FILES
 
     private static func writeMarkdown(_ text: String, to url: URL) {
+        let plain = NotesColorMarkup.removing(from: text)
         DispatchQueue.global(qos: .userInitiated).async {
             do {
-                try text.write(to: url, atomically: true, encoding: .utf8)
+                try plain.write(to: url, atomically: true, encoding: .utf8)
                 ProductAnalytics.event(.workflow, .completed, outcome: .success, fields: [.feature: .export])
                 DispatchQueue.main.async { NSWorkspace.shared.open(url) }
             } catch {
@@ -371,24 +372,26 @@ struct MeetingExporter {
                 result.append(ruleLine())
             } else if trimmed.hasPrefix("### ") {
                 let text = String(trimmed.dropFirst(4))
-                result.append(styledLine(text + "\n", font: h3Font, spacingBefore: 8))
+                result.append(headingLine(text, font: h3Font, spacingBefore: 8))
             } else if trimmed.hasPrefix("## ") {
                 let text = String(trimmed.dropFirst(3))
-                result.append(styledLine(text + "\n", font: h2Font, spacingBefore: 12))
+                result.append(headingLine(text, font: h2Font, spacingBefore: 12))
             } else if trimmed.hasPrefix("# ") {
                 let text = String(trimmed.dropFirst(2))
-                result.append(styledLine(text + "\n", font: h1Font, spacingBefore: 14))
+                result.append(headingLine(text, font: h1Font, spacingBefore: 14))
             } else if trimmed.hasPrefix("- [x] ") || trimmed.hasPrefix("- [X] ") {
                 let text = String(trimmed.dropFirst(6))
-                result.append(lineWithInlineBold("\u{2611} " + text + "\n", baseFont: bodyFont))
+                result.append(inlineLine("\u{2611} " + text + "\n", baseFont: bodyFont))
             } else if trimmed.hasPrefix("- [ ] ") {
                 let text = String(trimmed.dropFirst(6))
-                result.append(lineWithInlineBold("\u{2610} " + text + "\n", baseFont: bodyFont))
+                result.append(inlineLine("\u{2610} " + text + "\n", baseFont: bodyFont))
             } else if trimmed.hasPrefix("- ") {
                 let text = String(trimmed.dropFirst(2))
-                result.append(lineWithInlineBold("\u{2022} " + text + "\n", baseFont: bodyFont))
+                result.append(inlineLine("\u{2022} " + text + "\n", baseFont: bodyFont))
             } else {
-                result.append(lineWithInlineBold(trimmed + "\n", baseFont: bodyFont))
+                // Code is printed as it was written.
+                result.append(codeMask[index] ? styledLine(trimmed + "\n", font: bodyFont)
+                                              : inlineLine(trimmed + "\n", baseFont: bodyFont))
             }
         }
 
@@ -427,44 +430,46 @@ struct MeetingExporter {
         return attachment
     }
 
-    private static func styledLine(_ text: String, font: NSFont, spacingBefore: CGFloat = 0) -> NSAttributedString {
+    private static func headingLine(_ text: String, font: NSFont, spacingBefore: CGFloat) -> NSAttributedString {
+        let line = NSMutableAttributedString(attributedString: inlineLine(text + "\n", baseFont: font))
         let para = NSMutableParagraphStyle()
         para.paragraphSpacingBefore = spacingBefore
-        return NSAttributedString(string: text, attributes: [
-            .font: font,
-            .foregroundColor: textColor,
-            .paragraphStyle: para
-        ])
+        line.addAttribute(.paragraphStyle, value: para, range: NSRange(location: 0, length: line.length))
+        return line
     }
 
-    private static func lineWithInlineBold(_ text: String, baseFont: NSFont) -> NSAttributedString {
+    private static func styledLine(_ text: String, font: NSFont) -> NSAttributedString {
+        NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: textColor])
+    }
+
+    /// One line of the printed page with its marks read, so the page shows the words and their
+    /// look and never a sign or a tag.
+    private static func inlineLine(_ text: String, baseFont: NSFont) -> NSAttributedString {
         let result = NSMutableAttributedString()
-        let baseAttrs: [NSAttributedString.Key: Any] = [.font: baseFont, .foregroundColor: textColor]
-        let boldFont = NSFontManager.shared.convert(baseFont, toHaveTrait: .boldFontMask)
-        let boldAttrs: [NSAttributedString.Key: Any] = [.font: boldFont, .foregroundColor: textColor]
-
-        var remaining = text[text.startIndex...]
-        while let start = remaining.range(of: "**") {
-            let before = remaining[remaining.startIndex..<start.lowerBound]
-            if !before.isEmpty {
-                result.append(NSAttributedString(string: String(before), attributes: baseAttrs))
+        for run in NotesInlineParser.parse(text).runs {
+            var font = baseFont
+            if run.styles.contains(.inlineCode) {
+                // token-exempt(fontCall): the printed page keeps the system face at paper sizes
+                font = NSFont.monospacedSystemFont(ofSize: baseFont.pointSize, weight: .regular)
             }
-            remaining = remaining[start.upperBound...]
-
-            if let end = remaining.range(of: "**") {
-                let bold = remaining[remaining.startIndex..<end.lowerBound]
-                result.append(NSAttributedString(string: String(bold), attributes: boldAttrs))
-                remaining = remaining[end.upperBound...]
-            } else {
-                result.append(NSAttributedString(string: "**", attributes: baseAttrs))
-            }
+            if run.styles.contains(.bold) { font = NSFontManager.shared.convert(font, toHaveTrait: .boldFontMask) }
+            if run.styles.contains(.italic) { font = NSFontManager.shared.convert(font, toHaveTrait: .italicFontMask) }
+            var attributes: [NSAttributedString.Key: Any] = [
+                .font: font,
+                .foregroundColor: run.color.map { NSColor(NotesTextColor(stored: $0).paperInk) } ?? textColor,
+            ]
+            if run.styles.contains(.underline) { attributes[.underlineStyle] = NSUnderlineStyle.single.rawValue }
+            if run.styles.contains(.strikethrough) { attributes[.strikethroughStyle] = NSUnderlineStyle.single.rawValue }
+            if let url = exportURL(run.link) { attributes[.link] = url }
+            result.append(NSAttributedString(string: run.text, attributes: attributes))
         }
-
-        if !remaining.isEmpty {
-            result.append(NSAttributedString(string: String(remaining), attributes: baseAttrs))
-        }
-
         return result
+    }
+
+    /// The address a printed link leads to. A time link only means something inside the app.
+    private static func exportURL(_ link: String?) -> URL? {
+        guard let link, !link.hasPrefix("#") else { return nil }
+        return URL(string: link)
     }
 
     // MARK: - 5. MARKDOWN → HTML (KEPT FOR TESTS)
@@ -483,22 +488,22 @@ struct MeetingExporter {
             } else if !codeMask[index], NotesDividerLine.isDividerLine(line) {
                 htmlLines.append("<hr style='border:none;border-top:1px solid #ccc;margin:12px 0;'>")
             } else if trimmed.hasPrefix("### ") {
-                htmlLines.append("<h3>\(escapeHTML(String(trimmed.dropFirst(4))))</h3>")
+                htmlLines.append("<h3>\(inlineHTML(String(trimmed.dropFirst(4))))</h3>")
             } else if trimmed.hasPrefix("## ") {
-                htmlLines.append("<h2>\(escapeHTML(String(trimmed.dropFirst(3))))</h2>")
+                htmlLines.append("<h2>\(inlineHTML(String(trimmed.dropFirst(3))))</h2>")
             } else if trimmed.hasPrefix("# ") {
-                htmlLines.append("<h1>\(escapeHTML(String(trimmed.dropFirst(2))))</h1>")
+                htmlLines.append("<h1>\(inlineHTML(String(trimmed.dropFirst(2))))</h1>")
             } else if trimmed.hasPrefix("- [x] ") || trimmed.hasPrefix("- [X] ") {
-                let text = inlineBoldHTML(escapeHTML(String(trimmed.dropFirst(6))))
+                let text = inlineHTML(String(trimmed.dropFirst(6)))
                 htmlLines.append("<p style='margin:2px 0;'>&#9745; \(text)</p>")
             } else if trimmed.hasPrefix("- [ ] ") {
-                let text = inlineBoldHTML(escapeHTML(String(trimmed.dropFirst(6))))
+                let text = inlineHTML(String(trimmed.dropFirst(6)))
                 htmlLines.append("<p style='margin:2px 0;'>&#9744; \(text)</p>")
             } else if trimmed.hasPrefix("- ") {
-                let text = inlineBoldHTML(escapeHTML(String(trimmed.dropFirst(2))))
+                let text = inlineHTML(String(trimmed.dropFirst(2)))
                 htmlLines.append("<p style='margin:2px 0;'>&bull; \(text)</p>")
             } else {
-                htmlLines.append("<p style='margin:4px 0;'>\(inlineBoldHTML(escapeHTML(trimmed)))</p>")
+                htmlLines.append("<p style='margin:4px 0;'>\(codeMask[index] ? escapeHTML(trimmed) : inlineHTML(trimmed))</p>")
             }
         }
 
@@ -530,14 +535,23 @@ struct MeetingExporter {
             .replacingOccurrences(of: ">", with: "&gt;")
     }
 
-    private static func inlineBoldHTML(_ html: String) -> String {
-        var result = html
-        while let start = result.range(of: "**"),
-              let end = result[start.upperBound...].range(of: "**") {
-            let bold = String(result[start.upperBound..<end.lowerBound])
-            result = result[..<start.lowerBound] + "<strong>\(bold)</strong>" + result[end.upperBound...]
-        }
-        return result
+    /// One line as HTML, its marks as tags around the escaped words.
+    private static func inlineHTML(_ text: String) -> String {
+        NotesInlineParser.parse(text).runs.map { run in
+            var html = escapeHTML(run.text)
+            if run.styles.contains(.inlineCode) { html = "<code>\(html)</code>" }
+            if run.styles.contains(.bold) { html = "<strong>\(html)</strong>" }
+            if run.styles.contains(.italic) { html = "<em>\(html)</em>" }
+            if run.styles.contains(.strikethrough) { html = "<s>\(html)</s>" }
+            if run.styles.contains(.underline) { html = "<u>\(html)</u>" }
+            if let url = exportURL(run.link) {
+                html = "<a href=\"\(escapeHTML(url.absoluteString).replacingOccurrences(of: "\"", with: "&quot;"))\">\(html)</a>"
+            }
+            if let color = run.color {
+                html = "<span style=\"color:\(NotesTextColor(stored: color).paperHex)\">\(html)</span>"
+            }
+            return html
+        }.joined()
     }
 
     // MARK: - 6. HELPERS

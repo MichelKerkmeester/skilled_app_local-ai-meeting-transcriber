@@ -278,6 +278,7 @@ struct TranscriberRangeSliderTrack: View {
             }
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
+            .transcriberPointer()
             .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
                 let raw = usable > 0 ? (drag.location.x - thumb / 2) / usable : 0
                 onPick(min(max(raw, 0), 1))

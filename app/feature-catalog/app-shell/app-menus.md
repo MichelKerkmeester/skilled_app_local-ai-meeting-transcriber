@@ -36,7 +36,7 @@ The View menu lists the sidebar rows in sidebar order with Command-1 to Command-
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/app-delegate.swift` | Handler | line 327: standardMenus declares the menu tree with its titles and key equivalents |
+| `native/sources/native-app/app-delegate.swift` | Handler | line 334: standardMenus declares the menu tree with its titles and key equivalents |
 | `native/sources/native-app/controller.swift` | Handler | Runs what the menu commands ask for: opens Settings, the dashboard tabs and the search field, starts the latest feature tour, checks for updates and stops or discards a meeting |
 
 ### Validation And Tests

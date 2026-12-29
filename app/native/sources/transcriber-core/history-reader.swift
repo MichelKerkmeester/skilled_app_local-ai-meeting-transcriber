@@ -9,7 +9,7 @@ import SQLite3
 
 // MARK: - 2. TRANSCRIBER HISTORY SOURCE
 /// A bounded, revisioned quote from an optional history source. Raw CUA traces and
-/// unaccepted Cotypist suggestions are never part of this contract.
+/// a raw computer-use trace is never part of this contract.
 public struct TranscriberHistorySource: Codable, Sendable, Equatable {
     public let kind: TranscriberHistoryKind
     public let id: String
@@ -68,23 +68,6 @@ public final class TranscriberHistoryReader {
                 SELECT CAST(id AS TEXT) AS id,CAST(id AS TEXT) AS parent_id,\(unix("timestamp")) AS event_time,
                 coalesce(target_app_name,'') AS title,coalesce(raw_text,'') AS text
                 FROM dictations WHERE deleted_at IS NULL AND coalesce(source,'dictation')='\(source)'
-                """
-        case .quill:
-            guard try exists("quill_conversation_turns"), try exists("quill_conversations") else { return nil }
-            return """
-                SELECT t.turn_id AS id,CAST(c.id AS TEXT) AS parent_id,
-                \(unix("json_extract(t.body,'$.timestamp')")) AS event_time,'Quill' AS title,
-                coalesce(json_extract(t.body,'$.question'),'') || char(10) || coalesce(json_extract(t.body,'$.answer'),'') AS text
-                FROM quill_conversation_turns t JOIN quill_conversations c ON c.id=t.conversation_id
-                WHERE c.deleted_at IS NULL AND json_valid(t.body)
-                """
-        case .cotypist:
-            guard try exists("cotypist_suggestions"), try exists("cotypist_sessions") else { return nil }
-            return """
-                SELECT CAST(e.id AS TEXT) AS id,CAST(c.id AS TEXT) AS parent_id,\(unix("e.timestamp")) AS event_time,
-                c.target_app_name AS title,e.accepted_text AS text
-                FROM cotypist_suggestions e JOIN cotypist_sessions c ON c.id=e.session_id
-                WHERE c.deleted_at IS NULL AND e.accepted_text!=''
                 """
         case .chat:
             guard try exists("meeting_chat_sessions"), try exists("meeting_chat_turns") else { return nil }

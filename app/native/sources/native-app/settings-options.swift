@@ -30,21 +30,21 @@ enum OnDeviceCleanupModel: Identifiable {
         }
     }
 
-    var quilLabel: String {
+    var writingLabel: String {
         switch self {
-        case let .gguf(option): option.quilLabel
+        case let .gguf(option): option.writingLabel
         case let .gemma4(model): model.label
         }
     }
 
-    var quilBackend: TranscriptCleanupBackendOption {
+    var writingBackend: TranscriptCleanupBackendOption {
         switch self {
         case .gguf: .local
         case .gemma4: .gemma4LiteRT
         }
     }
 
-    var quilModelID: String {
+    var writingModelID: String {
         switch self {
         case let .gguf(option): option.id
         case let .gemma4(model): model.repoID

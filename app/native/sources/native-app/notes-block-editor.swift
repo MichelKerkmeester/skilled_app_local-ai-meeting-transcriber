@@ -157,6 +157,7 @@ struct NotesEditorRenderState: Equatable {
     var slashIndex: Int? = nil
     var selectionBubbleIndex: Int? = nil
     var selectionBubbleRange: NSRange? = nil
+    var textColorOpen = false
     var suggestionTitle: String? = nil
     var suggestionProvider: String? = nil
     var suggestionText: String? = nil
@@ -610,6 +611,13 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         manager.groupsByEvent = false
         return manager
     }()
+    private static let maximumUndoGroups = 128
+    private static let maximumUndoBytes = 48 * 1_024 * 1_024
+    private var undoHistoryCosts: [Int] = []
+    private var redoHistoryCosts: [Int] = []
+    private var retainedUndoBytes = 0
+    var undoHistoryGroupCount: Int { undoHistoryCosts.count }
+    var undoHistoryByteCount: Int { retainedUndoBytes }
     private var internalChange = false
     private var pendingPublication = false
 
@@ -1461,14 +1469,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     }
 
     private func nsColor(for colorName: String) -> NSColor {
-        let color = NotesTextColor(rawValue: colorName) ?? .amber
-        switch color {
-        case .amber: return NSColor(TranscriberTheme.warningText)
-        case .coral: return NSColor(TranscriberTheme.destructiveText)
-        case .green: return NSColor(TranscriberTheme.successText)
-        case .blue: return NSColor(TranscriberTheme.info)
-        case .violet: return NSColor(TranscriberTheme.accentText)
-        }
+        NSColor(NotesTextColor(stored: colorName).ink)
     }
 
     private func applyRenderedDecorations(on attributed: NSMutableAttributedString, block: NotesBlock, blockRange: NSRange, blockIndex: Int) {
@@ -1842,6 +1843,9 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     /// Drops every step this editor recorded, for notes that are replaced or leave the page.
     func forgetUndoSteps() {
         notesUndoManager.removeAllActions()
+        undoHistoryCosts.removeAll()
+        redoHistoryCosts.removeAll()
+        retainedUndoBytes = 0
         pendingEdit = nil
         typingRun = nil
     }
@@ -1851,13 +1855,17 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
 
     func undo() {
         guard notesUndoManager.canUndo else { return }
+        _ = undoHistoryCosts.popLast()
         notesUndoManager.undo()
+        updateRetainedUndoBytes()
         onUndoAvailabilityChange?()
     }
 
     func redo() {
         guard notesUndoManager.canRedo else { return }
+        _ = redoHistoryCosts.popLast()
         notesUndoManager.redo()
+        updateRetainedUndoBytes()
         onUndoAvailabilityChange?()
     }
 
@@ -1891,6 +1899,34 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         return done.addedID
     }
 
+    private static func undoCost(of page: NotesBlockPage) -> Int {
+        var bytes = page.shownText.utf8.count
+        for block in page.document.blocks {
+            bytes += block.source.utf8.count + block.text.utf8.count
+        }
+        return bytes
+    }
+
+    private func updateRetainedUndoBytes() {
+        retainedUndoBytes = undoHistoryCosts.reduce(0, +) + redoHistoryCosts.reduce(0, +)
+    }
+
+    private func trimUndoHistoryIfNeeded(_ manager: UndoManager) {
+        guard !undoHistoryCosts.isEmpty else { return }
+        var removeCount = 0
+        var bytes = undoHistoryCosts.reduce(0, +)
+        while undoHistoryCosts.count - removeCount > 1,
+              undoHistoryCosts.count - removeCount > Self.maximumUndoGroups
+                || bytes > Self.maximumUndoBytes {
+            bytes -= undoHistoryCosts[removeCount]
+            removeCount += 1
+        }
+        guard removeCount > 0 else { return }
+        undoHistoryCosts.removeFirst(removeCount)
+        manager.levelsOfUndo = undoHistoryCosts.count
+        manager.levelsOfUndo = 0
+    }
+
     private func registerUndoTransition(
         target: NotesBlockPage,
         targetSelection: NSRange,
@@ -1899,6 +1935,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         let manager = notesUndoManager
         let grouping = !manager.isUndoing && !manager.isRedoing
         if grouping { manager.beginUndoGrouping() }
+        let cost = Self.undoCost(of: target)
         manager.registerUndo(withTarget: self) { controller in
             // A composition still open is part of what is on screen, so it joins the state to
             // come back to.
@@ -1923,9 +1960,23 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             controller.publishIfChanged()
             controller.onSelectionChange?(restoredSelection)
         }
+        if manager.isUndoing {
+            redoHistoryCosts.append(cost)
+        } else if manager.isRedoing {
+            undoHistoryCosts.append(cost)
+        } else {
+            redoHistoryCosts.removeAll()
+            undoHistoryCosts.append(cost)
+        }
         manager.setActionName(actionName)
         if grouping { manager.endUndoGrouping() }
+        if grouping { trimUndoHistoryIfNeeded(manager) }
+        updateRetainedUndoBytes()
         onUndoAvailabilityChange?()
+    }
+
+    func testingRecordUndoTransition(target: NotesBlockPage) {
+        registerUndoTransition(target: target, targetSelection: NSRange(location: 0, length: 0), actionName: "Typing")
     }
 
     // MARK: Editing commands
@@ -1947,10 +1998,6 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     /// Turns the whole block a menu stands beside into another kind.
     func convertBlock(blockID: UUID, to target: NotesBlockTypeTarget) {
         perform(.turnInto(blockID, target))
-    }
-
-    func makeActionItemFromSelection(inheritedOwnerSlug: String? = nil) {
-        perform(.makeActionItem(inheritedOwnerSlug: inheritedOwnerSlug))
     }
 
     func insertTimestamp(seconds: Int, label: String? = nil) {
@@ -1982,6 +2029,8 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     }
 
     func setColor(blockID: UUID, color: NotesTextColor?) { perform(.color(blockID, color)) }
+
+    func setTextColor(_ color: NotesTextColor?) { perform(.textColor(color)) }
 
     @discardableResult
     func copyBlockLink(blockID: UUID) -> String {
@@ -2262,6 +2311,7 @@ enum NotesEditorPanel: Equatable {
     case blockMenu(UUID)
     case blockType
     case overflow
+    case textColor
     case owner(UUID)
     case due(UUID)
 
@@ -2269,7 +2319,7 @@ enum NotesEditorPanel: Equatable {
     var blockID: UUID? {
         switch self {
         case .blockMenu(let id), .owner(let id), .due(let id): return id
-        case .blockType, .overflow: return nil
+        case .blockType, .overflow, .textColor: return nil
         }
     }
 }
@@ -2730,7 +2780,7 @@ final class NotesBlockEditorSession: ObservableObject {
         model.blockType = toolbarBlockType
         model.activeMarks = Set(activeMarks.compactMap { SelectionBubbleMark(rawValue: $0.rawValue) })
         model.isVisible = selectedRange.length > 0 && selectedBlockID != nil && panel == nil && slashBlockID == nil && !linkEntryRequested
-        model.isPending = suggestionModel.isPending
+        model.colorChoice = textColorChoice()
         model.reduceMotion = reduceMotion
         return model
     }
@@ -2742,7 +2792,7 @@ final class NotesBlockEditorSession: ObservableObject {
         model.canUndo = controller.canUndo
         model.canRedo = controller.canRedo
         model.isCompact = compact
-        model.isImproving = suggestionModel.isPending
+        model.colorChoice = textColorChoice()
         model.showsMeetingActions = layout == nil
         return model
     }
@@ -2770,10 +2820,8 @@ final class NotesBlockEditorSession: ObservableObject {
             controller.convertSelectedBlock(to: NotesBlockTypeTarget(type))
         case .insertTimestamp:
             controller.insertTimestamp(seconds: playheadSeconds())
-        case .improve:
-            requestSkill(.improveWriting)
-        case .skill(let skill):
-            run(skill)
+        case .textColor:
+            openTextColorMenu()
         case .ask:
             if let quote = askQuote() { onAskBlock(quote) } else { onRequestMeetingChat() }
         case .moreFormatting:
@@ -2782,13 +2830,71 @@ final class NotesBlockEditorSession: ObservableObject {
         }
     }
 
-    /// Runs a writing skill, or makes action items of the selected lines.
-    func run(_ skill: SelectionBubbleSkill) {
-        if let writing = skill.writingSkill {
-            requestSkill(writing)
+    // MARK: Text color
+
+    /// The block a color lands on when no words are selected: the one with the caret.
+    private var colorBlockID: UUID? { controller.currentBlockRange()?.block.id }
+
+    /// What the color list marks for a block, or for the selected words. Nil over two colors.
+    func textColorChoice(blockID: UUID? = nil) -> NotesColorChoice? {
+        let selection = controller.textView.selectedRange()
+        let colors: Set<String?>
+        if let blockID = blockID ?? (selection.length == 0 ? colorBlockID : nil),
+           let block = controller.document.blocks.first(where: { $0.id == blockID }) {
+            colors = NotesBlockInteractions.textColors(
+                in: controller.document, parts: [(blockID, NSRange(location: 0, length: block.fullInline.plainUTF16Length))])
         } else {
-            controller.makeActionItemFromSelection()
+            colors = controller.page.textColors(selection: selection)
         }
+        guard colors.count <= 1 else { return nil }
+        guard let name = colors.first ?? nil else { return .standard }
+        return .color(NotesTextColor(stored: name))
+    }
+
+    /// Where words are gray by the kind of their block, as "Default" then says.
+    func grayNote(blockID: UUID? = nil) -> String? {
+        let id = blockID ?? selectedBlockID ?? colorBlockID
+        guard let block = controller.document.blocks.first(where: { $0.id == id }) else { return nil }
+        switch block.kind {
+        case .quote: return "in a quote"
+        case .callout: return "in a callout"
+        case .task: return block.task?.isChecked == true ? "in a finished task" : nil
+        default: return nil
+        }
+    }
+
+    /// Whether a color has words to land on. A template layout takes none, because its words
+    /// become the instructions of a summary.
+    func canColorText(blockID: UUID? = nil) -> Bool {
+        guard layout == nil, controller.textView.isEditable,
+              let block = controller.document.blocks.first(where: { $0.id == blockID ?? selectedBlockID ?? colorBlockID })
+        else { return false }
+        return block.takesMarks && !block.fullInline.plainText.isBlankText
+    }
+
+    /// The shared color list for one block, or for the selection when no block is named.
+    func textColorSection(blockID: UUID? = nil) -> TranscriberActionSection {
+        TranscriberBlockActionMenu.colorSection(current: textColorChoice(blockID: blockID),
+                                                grayNote: grayNote(blockID: blockID)) { [weak self] id in
+            guard let self, let choice = TranscriberBlockActionMenu.colorChoice(forActionID: id) else { return }
+            applyTextColor(choice.textColor, blockID: blockID)
+        }
+    }
+
+    /// Colors a whole block, else the selected words, else the block with the caret. One undo step.
+    func applyTextColor(_ color: NotesTextColor?, blockID: UUID? = nil) {
+        let selection = controller.textView.selectedRange()
+        if let blockID = blockID ?? (selection.length == 0 ? colorBlockID : nil) {
+            controller.setColor(blockID: blockID, color: color)
+        } else {
+            controller.setTextColor(color)
+        }
+        panel = nil
+    }
+
+    func openTextColorMenu() {
+        linkEntryRequested = false
+        panel = .textColor
     }
 
     func openBlockTypeMenu() {
@@ -2852,7 +2958,11 @@ final class NotesBlockEditorSession: ObservableObject {
         let insert = TranscriberActionSection(id: "block.insert", actions: [
             TranscriberAction(id: Self.insertBelowID, title: NotesCopy.Editor.insertBelow, symbol: "plus") { perform(Self.insertBelowID) },
         ])
-        let rows = TranscriberBlockActionMenu.rootSections(moveTo: [moves], perform: perform)
+        let colors = TranscriberBlockActionMenu.colorSection(current: textColorChoice(blockID: blockID),
+                                                             grayNote: grayNote(blockID: blockID), perform: perform)
+        let takesColor = controller.document.blocks.first { $0.id == blockID }?.takesMarks == true
+        let rows = TranscriberBlockActionMenu.rootSections(color: [colors], moveTo: [moves], canColor: takesColor,
+                                                           perform: perform)
         return (insertsBelow ? [insert] : []) + (layout == nil ? rows : TemplateLayoutText.blockMenu(rows))
     }
 
@@ -2921,7 +3031,15 @@ final class NotesBlockEditorSession: ObservableObject {
     /// The rows of the menu, narrowed by what was typed.
     var slashColumns: [[TranscriberActionSection]] {
         if layout != nil { return TemplateLayoutText.slashColumns(query: slashQuery) }
-        return TranscriberSlashInserterModel.columns(timeLabel: NotesTimestampLink.format(seconds: playheadSeconds()), people: people, query: slashQuery)
+        var columns = TranscriberSlashInserterModel.columns(timeLabel: NotesTimestampLink.format(seconds: playheadSeconds()),
+                                                            people: people, query: slashQuery)
+        // Only the menu beside a block with words lists colors. A typed slash stands on a new
+        // line, which has no words yet.
+        if let blockID = slashBlockID, !isSlashTyped, canColorText(blockID: blockID) {
+            columns[columns.count - 1] += TranscriberActionPanelLogic.filtered([textColorSection(blockID: blockID)],
+                                                                              query: slashQuery)
+        }
+        return columns
     }
 
     /// The keys of the menu while the keyboard is in the notes.
@@ -2954,6 +3072,11 @@ final class NotesBlockEditorSession: ObservableObject {
             let typed = isSlashTyped, letters = slashLetters
             closeSlash()
             insertSlashPlaceholder(placeholder, in: blockID, typed: typed, letters: letters)
+            return
+        }
+        if let blockID = slashBlockID, let choice = TranscriberBlockActionMenu.colorChoice(forActionID: action.id) {
+            closeSlash()
+            applyTextColor(choice.textColor, blockID: blockID)
             return
         }
         guard let blockID = slashBlockID, let command = TranscriberSlashInserterModel.command(for: action.id) else { return }
@@ -2995,12 +3118,18 @@ final class NotesBlockEditorSession: ObservableObject {
         case TranscriberBlockActionMenu.improveID:
             panel = nil
             requestSkill(.improveWriting, blockID: blockID)
+        case TranscriberBlockActionMenu.proofreadID:
+            panel = nil
+            requestSkill(.proofread, blockID: blockID)
+        case TranscriberBlockActionMenu.shortenID:
+            panel = nil
+            requestSkill(.shorten, blockID: blockID)
         default:
             if let target = turnIntoTarget(forActionID: id) {
                 controller.convertBlock(blockID: blockID, to: target)
                 panel = nil
-            } else if id.hasPrefix("color-"), let color = NotesTextColor(rawValue: String(id.dropFirst("color-".count))) {
-                controller.setColor(blockID: blockID, color: color)
+            } else if let choice = TranscriberBlockActionMenu.colorChoice(forActionID: id) {
+                controller.setColor(blockID: blockID, color: choice.textColor)
                 panel = nil
             } else {
                 panel = nil
@@ -3347,7 +3476,7 @@ struct NotesBlockEditor: View {
     /// The heading block last told to the page, so a layout pass that moves nothing tells nothing.
     @State private var reportedOutlineBlock: Int? = nil
     @State private var didReportOutlineHeading = false
-    @State private var floatingBarWidth: CGFloat = 0
+    @State private var floatingBarSize: CGSize = .zero
     @State private var groupedTaskFrames: [UUID: CGRect] = [:]
     /// The height of the words of each task by owner, which says how many lines they take.
     @State private var groupedTextHeights: [UUID: CGFloat] = [:]
@@ -3603,6 +3732,7 @@ struct NotesBlockEditor: View {
             if renderState.turnIntoOpen {
                 session.runBlockMenuAction(TranscriberBlockActionMenu.turnIntoID, blockID: visible[index].id)
             }
+            if renderState.textColorOpen { session.openColorMenu(for: visible[index].id) }
         }
         if let index = renderState.ownerMenuIndex, visible.indices.contains(index) {
             session.openOwnerMenu(for: visible[index].id)
@@ -3627,16 +3757,8 @@ struct NotesBlockEditor: View {
                 session.beginLinkEntry()
                 session.linkURL = url
             }
-            if renderState.overflowOpen {
-                // As the bar itself does when its row of writing skills stands in the column, so
-                // the panel does not repeat what the bar already shows.
-                if NotesEditorLayout.showsSkillRow(columnWidth: textColumnWidth(columnWidth)) {
-                    var model = toolbarModel
-                    model.listsSkillsInMore = false
-                    session.overflowModel = model
-                }
-                session.run(.moreFormatting)
-            }
+            if renderState.overflowOpen { session.run(.moreFormatting) }
+            if renderState.textColorOpen { session.openTextColorMenu() }
         }
         if let title = renderState.suggestionTitle,
            let provider = renderState.suggestionProvider {
@@ -3911,14 +4033,14 @@ struct NotesBlockEditor: View {
                                        trailing: TranscriberTheme.spacing24))
             if let bar = floatingBarFrame(width: width, height: height) {
                 floatingBar(width: width)
-                    .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { floatingBarWidth = $0 }
+                    .onGeometryChange(for: CGSize.self, of: { $0.size }) { floatingBarSize = $0 }
                     // The page column can be wider than the text. The bar takes a form that fits the text.
                     .frame(width: width, alignment: .leading)
                     .offset(x: bar.minX, y: bar.minY)
                     // The bar stays in the hierarchy so the geometry change still fires, but it
-                    // draws nothing until its width is measured. With a zero width the x clamp
+                    // draws nothing until its size is measured. With a zero width the x clamp
                     // would sit it at the right edge of the prose column for its first frame.
-                    .opacity(floatingBarWidth > 0 ? 1 : 0)
+                    .opacity(floatingBarSize.width > 0 ? 1 : 0)
                     .transition(.opacity)
             }
         }
@@ -3930,28 +4052,38 @@ struct NotesBlockEditor: View {
         return renderState.forcedControlState
     }
 
-    /// The bar with its row of writing skills where the column holds it, and else the bar of one row.
+    /// The bubble over selected text where the column holds it, and else the bar that moves what
+    /// does not fit into More formatting.
     @ViewBuilder
     private func floatingBar(width: CGFloat) -> some View {
-        if layout == nil, NotesEditorLayout.showsSkillRow(columnWidth: width) {
-            TranscriberSelectionBubble(
-                model: bubbleModel,
-                onBlockType: { session.openBlockTypeMenu() },
-                onMark: { mark in
-                    if let mark = NotesToolbarMark(rawValue: mark.rawValue) { session.run(.mark(mark)) }
-                },
-                onAsk: { session.run(.ask) },
-                onSkill: { session.run($0) },
-                onList: { session.run(.insertBlock($0)) },
-                onMore: {
-                    var model = toolbarModel
-                    model.listsSkillsInMore = false
-                    session.overflowModel = model
-                    session.run(.moreFormatting)
-                })
+        if layout == nil {
+            ViewThatFits(in: .horizontal) {
+                selectionBubble
+                notesToolbar
+            }
         } else {
-            TranscriberNotesToolbar(model: toolbarModel, onMore: { session.overflowModel = $0 }, onCommand: session.run)
+            notesToolbar
         }
+    }
+
+    private var selectionBubble: some View {
+        TranscriberSelectionBubble(
+            model: bubbleModel,
+            onBlockType: { session.openBlockTypeMenu() },
+            onMark: { mark in
+                if let mark = NotesToolbarMark(rawValue: mark.rawValue) { session.run(.mark(mark)) }
+            },
+            onTextColor: { session.run(.textColor) },
+            onAsk: { session.run(.ask) },
+            onList: { session.run(.insertBlock($0)) },
+            onMore: {
+                session.overflowModel = toolbarModel
+                session.run(.moreFormatting)
+            })
+    }
+
+    private var notesToolbar: some View {
+        TranscriberNotesToolbar(model: toolbarModel, onMore: { session.overflowModel = $0 }, onCommand: session.run)
     }
 
     private var bubbleModel: SelectionBubbleModel {
@@ -3968,18 +4100,16 @@ struct NotesBlockEditor: View {
         guard !isReadOnly, let anchor = selectionFrame, session.slashBlockID == nil,
               !session.linkEntryRequested else { return nil }
         switch session.panel {
-        case nil, .overflow?, .blockType?: break
+        case nil, .overflow?, .blockType?, .textColor?: break
         default: return nil
         }
-        let barHeight = layout == nil && NotesEditorLayout.showsSkillRow(columnWidth: width)
-            ? NotesEditorMetrics.selectionBubbleHeight : NotesEditorMetrics.toolbarHeight
-        let x = min(max(anchor.minX, 0), max(width - floatingBarWidth, 0))
+        let x = min(max(anchor.minX, 0), max(width - floatingBarSize.width, 0))
         // A template layout is only as high as its text and clips nothing, so its bar may reach past it.
         // The room above the first line stands inside the scroll view now, so the top of the pane
         // is the edge the bar stays under and no gap is kept above it.
-        let y = NotesEditorLayout.barTop(selection: anchor, topGap: 0, height: barHeight,
+        let y = NotesEditorLayout.barTop(selection: anchor, topGap: 0, height: floatingBarSize.height / rem(1),
                                          pageHeight: layout == nil ? height : nil, nextRow: lineUnder(anchor))
-        return CGRect(x: x, y: y, width: floatingBarWidth, height: rem(barHeight))
+        return CGRect(origin: CGPoint(x: x, y: y), size: floatingBarSize)
     }
 
     private func lineUnder(_ selection: CGRect) -> CGRect? {
@@ -4085,7 +4215,7 @@ struct NotesBlockEditor: View {
             }
         } else if block.kind == .toggle {
             // The body always shows below the summary, so the caret points down.
-            TranscriberIcon(.caretDown, size: rem(NotesEditorMetrics.dueChipGlyphSize))
+            TranscriberTriggerCaret(size: rem(NotesEditorMetrics.dueChipGlyphSize))
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .offset(x: 0, y: middle - rem(NotesEditorMetrics.dueChipGlyphSize) / 2)
                 .allowsHitTesting(false)
@@ -4117,7 +4247,7 @@ struct NotesBlockEditor: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.transcriber(.quiet))
-        .help(isChecked ? NotesCopy.Editor.markNotDone : NotesCopy.Editor.markDone)
+        .transcriberHelp(isChecked ? NotesCopy.Editor.markNotDone : NotesCopy.Editor.markDone)
         .accessibilityLabel(isChecked ? NotesCopy.Editor.markNotDone : NotesCopy.Editor.markDone)
         .offset(x: -rem(NotesEditorMetrics.taskCheckboxTapSize - NotesEditorMetrics.taskCheckboxSize) / 2,
                 y: middle - rem(NotesEditorMetrics.taskCheckboxTapSize) / 2)
@@ -4178,13 +4308,13 @@ struct NotesBlockEditor: View {
                     .frame(minHeight: rem(NotesEditorMetrics.handleGripWidth))
             }
             .buttonStyle(.transcriber(.quiet, size: .compact))
-            .help(isGrouped ? NotesCopy.Editor.orderInNote : NotesCopy.Editor.orderByOwner)
+            .transcriberHelp(isGrouped ? NotesCopy.Editor.orderInNote : NotesCopy.Editor.orderByOwner)
             .accessibilityIdentifier("notes-task-order")
             Text(progress.label)
                 .font(TranscriberTheme.font(size: NotesEditorMetrics.completionCountSize, weight: .medium))
                 .monospacedDigit()
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(progress.label)
             ProgressMeter(fraction: progress.fraction)
         }
         .fixedSize()
@@ -4274,7 +4404,7 @@ struct NotesBlockEditor: View {
             TranscriberStoredIcon(symbol: "arrow.turn.down.right", size: rem(NotesEditorMetrics.dueChipGlyphSize))
             Text(NotesCopy.Editor.assignTo(name))
                 .font(TranscriberTheme.font(size: NotesEditorMetrics.assignPillFontSize, weight: .medium))
-                .lineLimit(1)
+                .transcriberCut(NotesCopy.Editor.assignTo(name))
         }
         .foregroundStyle(TranscriberTheme.textPrimary)
         .padding(.horizontal, rem(NotesEditorMetrics.assignPillPaddingX))
@@ -4294,7 +4424,7 @@ struct NotesBlockEditor: View {
                 .font(TranscriberTheme.font(size: NotesEditorMetrics.taskTextSize))
                 .foregroundStyle(block.task?.isChecked == true ? TranscriberTheme.textSecondary : TranscriberTheme.textRow)
                 .strikethrough(block.task?.isChecked == true, color: TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(block.renderedText)
                 .frame(maxWidth: .infinity, alignment: .leading)
             // Where the chips stand below the words there is no room for them on the card either.
             if let metadata = block.task, session.controller.chipPlacement == .trailing,
@@ -4394,6 +4524,8 @@ struct NotesBlockEditor: View {
                 overflowMenu(anchor: placed(barMenuAnchor(width: width, height: height)))
             case .blockType?:
                 blockTypeMenu(anchor: placed(barMenuAnchor(width: width, height: height)))
+            case .textColor?:
+                textColorMenu(anchor: placed(barMenuAnchor(width: width, height: height)))
             case nil:
                 EmptyView()
             }
@@ -4480,7 +4612,7 @@ struct NotesBlockEditor: View {
                     placeholder: TranscriberBlockActionMenu.searchPlaceholder,
                     pagePlaceholder: TranscriberBlockActionMenu.searchPlaceholder,
                     // Beside its submenu only the submenu row runs on Return, so only it wears the hint.
-                    showsRowReturnHint: !isBeside,
+                    showsRowReturnHint: false,
                     width: TranscriberBlockActionMenu.width,
                     queryLabel: TranscriberBlockActionMenu.searchPlaceholder,
                     onBack: { session.menu.back() },
@@ -4498,7 +4630,8 @@ struct NotesBlockEditor: View {
                         sections: state.visibleSections(root: root),
                         selectedID: state.selectedID(root: root),
                         query: .constant(""),
-                        width: TranscriberBlockActionMenu.turnIntoPanelWidth,
+                        showsRowReturnHint: false,
+                                           width: TranscriberBlockActionMenu.turnIntoPanelWidth,
                         queryLabel: NotesBlockEditorSession.turnIntoTitle,
                         emptyMessage: NotesCopy.Editor.noMatchingTypes,
                         showsFilterField: false,
@@ -4544,7 +4677,8 @@ struct NotesBlockEditor: View {
                 selectedID: session.slashSelectedID,
                 query: $session.slashQuery,
                 placeholder: TranscriberSlashInserterModel.searchPlaceholder,
-                width: panelWidth,
+                showsRowReturnHint: false,
+                                   width: panelWidth,
                 queryLabel: NotesCopy.Editor.searchBlocks,
                 emptyMessage: NotesCopy.Editor.noMatchingBlocks,
                 focusesFilterField: !session.isSlashTyped,
@@ -4575,14 +4709,22 @@ struct NotesBlockEditor: View {
                                    queryLabel: NotesCopy.Editor.searchFormatting, keepsTriggerClear: true)
     }
 
+    private func textColorMenu(anchor: CGRect) -> some View {
+        TranscriberPageMenu(anchor: anchor, sections: [session.textColorSection()], state: $session.menu,
+                            width: NotesEditorMetrics.ownerMenuWidth, queryLabel: NotesCopy.Editor.textColor,
+                            keepsTriggerClear: true)
+    }
+
     private func blockTypeMenu(anchor: CGRect) -> some View {
         let model = session.toolbarModel(compact: false)
         let actions = model.blockTypeChoices.map { type in
-            TranscriberAction(id: "block-type-\(type.rawValue)", title: type.menuTitle, symbol: type.symbol ?? "",
+            var row = TranscriberAction(id: "block-type-\(type.rawValue)", title: type.menuTitle, symbol: type.symbol ?? "",
                               badges: type.badge.map { [TranscriberActionBadge(text: $0)] } ?? [],
                               mark: type == model.blockType ? .on : .none) {
                 session.chooseBlockType(NotesBlockTypeTarget(type))
             }
+            row.help = type.menuHelp
+            return row
         }
         return TranscriberPageMenu(anchor: anchor, sections: [TranscriberActionSection(id: "block-type", title: NotesCopy.Editor.blockType, actions: actions, kind: .radio)],
                                    state: $session.menu, width: NotesEditorMetrics.blockMenuWidth,
@@ -4615,7 +4757,8 @@ struct NotesBlockEditor: View {
                 sections: sections,
                 selectedID: selected,
                 query: .constant(""),
-                width: NotesEditorMetrics.blockMenuWidth,
+                showsRowReturnHint: false,
+                                   width: NotesEditorMetrics.blockMenuWidth,
                 header: AnyView(NotesLinkEntryField(
                     url: $session.linkURL,
                     isValid: valid,
@@ -4777,6 +4920,7 @@ struct NotesBlockEditor: View {
                 .frame(width: width, alignment: .topLeading)
                 .contentShape(Rectangle())
                 .onTapGesture { session.editInOrder(block.id) }
+                .transcriberPointer()
                 .accessibilityAction(named: NotesCopy.Editor.editInNote) { session.editInOrder(block.id) }
         }
     }
@@ -4862,28 +5006,22 @@ struct NotesBlockEditor: View {
         let key = group.slug ?? "__unassigned__"
         let collapsed = session.collapsedGroups.contains(key)
         VStack(alignment: .leading, spacing: 0) {
-            Button {
-                session.toggleGroup(group.slug)
-            } label: {
+            TranscriberDisclosureRow(isExpanded: !collapsed, metric: { rem($0) }, caret: .beforeLabel,
+                                     rowHeight: NotesEditorMetrics.groupHeaderHeight,
+                                     toggle: { session.toggleGroup(group.slug) }) {
                 HStack(spacing: TranscriberTheme.spacing6) {
-                    TranscriberIcon(collapsed ? .caretRight : .caretDown, size: rem(NotesEditorMetrics.groupHeaderChevronSize))
-                        .foregroundStyle(TranscriberTheme.textTertiary)
                     TranscriberAvatar(name: group.displayName, size: NotesEditorMetrics.groupHeaderAvatarSize,
                                  fontSize: NotesEditorMetrics.groupHeaderAvatarFontSize)
                     Text(group.displayName)
                         .font(TranscriberTheme.font(size: NotesEditorMetrics.groupHeaderNameSize, weight: .medium))
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
+                        .transcriberCut(group.displayName)
                     Text("\(group.tasks.count)")
                         .font(TranscriberTheme.font(size: NotesEditorMetrics.groupHeaderCountSize))
                         .monospacedDigit()
                         .foregroundStyle(TranscriberTheme.textTertiary)
                 }
-                .padding(.trailing, TranscriberTheme.spacing8)
-                .frame(height: rem(NotesEditorMetrics.groupHeaderHeight))
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.transcriber(.quiet))
             .accessibilityLabel(NotesCopy.Editor.groupCount(name: group.displayName, count: group.tasks.count))
             if !collapsed {
                 ForEach(group.tasks) { task in
@@ -4944,6 +5082,7 @@ struct NotesBlockEditor: View {
         .frame(minHeight: rem(NotesEditorMetrics.taskRowHeight))
         .contentShape(Rectangle())
         .onTapGesture { session.editInGroup(block.id) }
+        .transcriberPointer()
         .overlay(alignment: .topLeading) {
             taskCheckbox(blockID: block.id, isChecked: metadata.isChecked, middle: middle)
         }
@@ -5465,7 +5604,7 @@ private struct NotesDueMenu: View {
         VStack(spacing: 0) {
             ForEach(section.actions) { action in
                 TranscriberActionRow(action: action, isSelected: !picksDay && state.selectedID(root: sections) == action.id,
-                                     onHover: {
+                                     showsReturnHint: false, onHover: {
                                          picksDay = false
                                          pointedRow = action.id
                                          state.selection = action.id

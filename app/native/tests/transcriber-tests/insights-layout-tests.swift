@@ -26,7 +26,7 @@ struct InsightsLayoutTests {
     /// Thirty days of figures, enough for the loaded page to run past the window and scroll.
     private static func snapshot(apps: [InsightsUsage] = [InsightsUsage(id: "a", name: "Notes", sessions: 74, words: 10)],
                                  types: [InsightsUsage] = [InsightsUsage(id: "t", name: "Standup", sessions: 9, words: 10)],
-                                 models: [InsightsUsage] = [], cotypist: InsightsCotypistTotals? = nil)
+                                 models: [InsightsUsage] = [])
         -> InsightsSnapshot {
         let calendar = Calendar.current
         let start = calendar.date(byAdding: .day, value: -29, to: calendar.startOfDay(for: now))!
@@ -39,7 +39,7 @@ struct InsightsLayoutTests {
         return InsightsSnapshot(
             range: .thirtyDays, generatedAt: now, lifetime: totals, selected: totals, dailyActivity: days,
             currentStreakDays: 6, longestStreakDays: 12, activeDaysInRange: 30, dictationWords: [], meetingWords: [],
-            modelUsage: models, appUsage: apps, meetingTypeUsage: types, cotypist: cotypist)
+            modelUsage: models, appUsage: apps, meetingTypeUsage: types)
     }
 
     private func settle(_ probe: RenderedViewProbe<some View>) async {
@@ -173,31 +173,6 @@ struct InsightsLayoutTests {
             .min { $0.minY < $1.minY })
         #expect(abs(button.minY - last.minY) <= 1, "\(button) beside \(last)")
         #expect(button.maxX <= last.minX, "\(button) stands under the ring, left of \(last)")
-    }
-
-    @Test("side by side, the model card's note ends level with the typing card's last caption")
-    func modelAndTypingEndTogether() async throws {
-        let snapshot = Self.snapshot(
-            models: [InsightsUsage(id: "whisper:small", name: "Whisper Small", sessions: 96, words: 8400, backend: "whisper"),
-                     InsightsUsage(id: "unknown", name: "Not recorded", sessions: 36, words: 2255)],
-            cotypist: InsightsCotypistTotals(wordsAccepted: 4210, suggestionsAccepted: 612, acceptanceRate: 0.38, rateDays: 14))
-        // Hide the cards ahead of them so the model and typing cards share their row.
-        let suite = "InsightsLayoutTests.models.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defaults.removePersistentDomain(forName: suite)
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let store = InsightsLayoutStore(defaults: defaults)
-        store.save(InsightsCardLayout(hidden: [.dailyActivity, .ranking, .streak, .apps, .meetingTypes]))
-        let view = InsightsView(initialSection: .words, loadSnapshot: { _ in snapshot },
-                                loadCuriosity: { _, _ in nil }, onBack: {}, clock: { Self.now },
-                                layoutStore: store)
-        let probe = RenderedViewProbe(view, width: 1000 * TranscriberTheme.zoom.factor, height: 2000 * TranscriberTheme.zoom.factor)
-        defer { probe.close() }
-        await probe.settle()
-        let note = try #require(probe.node(containing: InsightsCopy.Breakdown.unrecordedModelNote(36))).frame
-        let caption = try #require(probe.node(containing: InsightsCopy.Breakdown.takenLastDays(14))).frame
-        // Screen frames count upwards, so the lower edge is the smallest y.
-        #expect(abs(note.minY - caption.minY) <= 1, "\(note) beside \(caption)")
     }
 
     @Test("the achievements stand two across on a narrow page, and one across only where two cannot",
@@ -410,7 +385,7 @@ struct InsightsLayoutTests {
         defaults.removePersistentDomain(forName: suite)
         defer { defaults.removePersistentDomain(forName: suite) }
         let store = InsightsLayoutStore(defaults: defaults)
-        store.save(InsightsCardLayout(hidden: [.dailyActivity, .typingSuggestions, .models]))
+        store.save(InsightsCardLayout(hidden: [.dailyActivity, .models]))
         let snapshot = InsightsBoardFixture.wide
         let view = InsightsView(initialSection: .words, loadSnapshot: { _ in snapshot },
                                 loadCuriosity: { _, _ in nil }, onBack: {},
@@ -467,9 +442,7 @@ struct InsightsLayoutTests {
         #expect(abs(width(.dailyActivity) - (content - gap) * 2 / 3) <= 1, "daily activity \(width(.dailyActivity))")
         #expect(abs(width(.ranking) - (content - gap) / 3) <= 1, "ranking \(width(.ranking))")
         // A row that cannot be filled shares its width among its cards.
-        #expect(abs(width(.models) - (content - gap) / 2) <= 1, "models \(width(.models))")
-        #expect(abs(width(.typingSuggestions) - (content - gap) / 2) <= 1,
-                "typing suggestions \(width(.typingSuggestions))")
+        #expect(abs(width(.models) - content) <= 1, "models \(width(.models))")
     }
 
     /// The frames of the named cards in a hosted page, for the column tests.
@@ -482,8 +455,7 @@ struct InsightsLayoutTests {
 
     @Test("at a page of 1723 Daily activity takes two of three and the next row holds three cards")
     func threeColumnsPackTheStandardRows() async throws {
-        let snapshot = Self.snapshot(models: [InsightsUsage(id: "whisper:small", name: "Whisper Small", sessions: 96, words: 8400, backend: "whisper")],
-                                     cotypist: InsightsCotypistTotals(wordsAccepted: 4210, suggestionsAccepted: 612, acceptanceRate: 0.38, rateDays: 14))
+        let snapshot = Self.snapshot(models: [InsightsUsage(id: "whisper:small", name: "Whisper Small", sessions: 96, words: 8400, backend: "whisper")])
         let view = InsightsView(initialSection: .words, loadSnapshot: { _ in snapshot },
                                 loadCuriosity: { _, _ in nil }, onBack: {}, clock: { Self.now })
         let factor = TranscriberTheme.zoom.factor

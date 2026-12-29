@@ -13,34 +13,34 @@ enum SidebarStateShots {
     typealias Shot = ScreenshotReferenceRenderTests.Shot
 
     static func screens() -> [Shot] {
-        picture("23v-sidebar-deep-tree", "Three folder levels: Design reviews with 14 meetings one level deep and with 10 as a folded parent, a very long name, 128 meetings in one folder and the selected folder") { fixture in
+        var shots = picture("23v-sidebar-deep-tree", "Three folder levels: Design reviews with 14 meetings one level deep and with 10 as a folded parent, a very long name, 128 meetings in one folder and the selected folder") { fixture in
             fixture.showFolderBrowser(folder: "Workshops")
             let folded = seedDeepTree(fixture)
             fixture.sidebarRenderState = SidebarRenderState(collapsedFolderIDs: [folded])
         }
-        + picture("23x-sidebar-live-many-folders", "A meeting of over an hour with a long title records while thirty folders cut the list above Settings: the title is cut at the pill edge, the state word and the clock stand whole") { fixture in
+        shots += picture("23x-sidebar-live-many-folders", "A meeting of over an hour with a long title records while thirty folders cut the list above Settings: the title is cut at the pill edge, the state word and the clock stand whole") { fixture in
             fixture.showToday()
             seedManyFolders(fixture)
             fixture.startLiveCapture()
             fixture.meetingRecordingElapsedText = "1:21:09"
             retitleRecording(fixture, "Halvik launch standup with the Quillet design partners")
         }
-        + picture("23y-sidebar-paused", "A paused recording: the amber word Paused and the standing clock beside Stop") { fixture in
+        shots += picture("23y-sidebar-paused", "A paused recording: the amber word Paused and the standing clock beside Stop") { fixture in
             fixture.showToday()
             fixture.startLiveCapture()
             fixture.appState.isMeetingRecordingPaused = true
         }
-        + picture("23w-sidebar-focus-cut-list", "Thirty folders cut the list and the keyboard holds the last one, which the list scrolls to its lower edge over Templates standing whole and bright above More below") { fixture in
+        shots += picture("23w-sidebar-focus-cut-list", "Thirty folders cut the list and the keyboard holds the last one, which the list scrolls to its lower edge over Templates standing whole and bright above More below") { fixture in
             fixture.showToday()
             seedManyFolders(fixture)
             fixture.sidebarRenderState = SidebarRenderState(focusedFolderID: 9_130)
         }
-        + picture("23w-sidebar-focus-cut-list-top", "The same list scrolled into its middle, the keyboard on the first row clear of the top fade, its ring whole") { fixture in
+        shots += picture("23w-sidebar-focus-cut-list-top", "The same list scrolled into its middle, the keyboard on the first row clear of the top fade, its ring whole") { fixture in
             fixture.showToday()
             seedManyFolders(fixture)
             fixture.sidebarRenderState = SidebarRenderState(focusedFolderID: 9_112, focusMovesUp: true)
         }
-        + picture("23y-sidebar-paused-and-processing", "A paused recording beside a meeting that processes: the amber Paused pill, and the processing pill under Start meeting") { fixture in
+        shots += picture("23y-sidebar-paused-and-processing", "A paused recording beside a meeting that processes: the amber Paused pill, and the processing pill under Start meeting") { fixture in
             fixture.showToday()
             fixture.startLiveCapture()
             fixture.appState.isMeetingRecordingPaused = true
@@ -48,62 +48,147 @@ enum SidebarStateShots {
             // all read Processing for it.
             fixture.appState.meetingProcessingStageByMeeting[fixture.processingMeetingID] = .transcribingAudio
         }
-        + picture("23y-sidebar-processing", "A meeting that only processes: its pill stands under Start meeting, which stays usable") { fixture in
+        shots += picture("23y-sidebar-processing", "A meeting that only processes: its pill stands under Start meeting, which stays usable") { fixture in
             fixture.showToday()
             // A meeting whose recording ended processes; one still open would read Interrupted.
             fixture.appState.meetingProcessingStageByMeeting[fixture.processingMeetingID] = .transcribingAudio
         }
         // Tall enough that the Dictations row under the pointer is in view at 150 percent too.
-        + picture("23z-sidebar-hover", "The pointer on Dictations, whose key takes the place of its count, and on a folder, which shows its grip",
+        shots += picture("23z-sidebar-hover", "The pointer on Dictations, whose key takes the place of its count, and on a folder, which shows its grip",
                   size: NSSize(width: 1225, height: 960)) { fixture in
             fixture.showFolderBrowser()
             fixture.sidebarRenderState = SidebarRenderState(hoveredTab: .dictations, hoveredFolderID: fixture.folderID("Hiring"))
         }
-        + picture("23ae-sidebar-long-folder-name", "The pointer rests on a folder whose name is cut: the whole name and the folders above it stand beside the row, past the edge of the sidebar") { fixture in
+        shots += picture("23ae-sidebar-long-folder-name", "The pointer rests on a folder whose name is cut: the whole name and the folders above it stand beside the row, past the edge of the sidebar") { fixture in
             fixture.showFolderBrowser(folder: "Workshops")
             _ = seedDeepTree(fixture)
             fixture.sidebarRenderState = SidebarRenderState(hoveredFolderID: 9_003)
         }
-        + picture("23p-sidebar-live-rail-long", "The rail while a meeting of over an hour records: the whole clock in the pill and Stop below it",
+        shots += picture("23p-sidebar-live-rail-long", "The rail while a meeting of over an hour records: the whole clock in the pill and Stop below it",
                   size: NSSize(width: 740, height: 900)) { fixture in
             fixture.sidebarPresentation.update(isCompact: true)
             fixture.showToday()
             fixture.startLiveCapture()
             fixture.meetingRecordingElapsedText = "1:21:09"
         }
-        + picture("23aa-sidebar-capture-first", "Capture above Library: Dictations and Insights draw first, then the Library rows, with Chat and Terminal under App and Settings at the foot") { fixture in
+        shots += picture("23g01-sidebar-groups-start", "The start: one list under Menu, Chat and Terminal fixed above Settings between two hairlines") { fixture in
             fixture.showFolderBrowser()
-            fixture.sidebarRenderState = SidebarRenderState(sidebarOrder: savedOrder([.capture, .library, .app]))
         }
-        + picture("23ab-sidebar-app-first", "App on top: Chat and Terminal draw before Library and Capture, with Settings remaining at the foot") { fixture in
-            fixture.showToday()
-            fixture.sidebarRenderState = SidebarRenderState(sidebarOrder: savedOrder([.app, .library, .capture]))
-        }
-        + picture("23ac-sidebar-section-drag", "A section mid-drag: the pointer is in the lower half of Capture and the row-style mark stands below the whole section") { fixture in
+        shots += picture("23g02-sidebar-new-group-row", "The pointer in the free room below the list: the New group row") { fixture in
             fixture.showFolderBrowser()
-            // The folded tree keeps Capture and the mark below it in the frame at 150 percent.
+            fixture.sidebarRenderState = SidebarRenderState(showsNewGroupRow: true)
+        }
+        shots += picture("23g03-sidebar-new-group-name", "A new group made with Dictations stands last with the field in its heading's place") { fixture in
+            fixture.showFolderBrowser()
+            fixture.sidebarRenderState = SidebarRenderState(groupEdit: .new(.dictations), groupNameText: "")
+        }
+        shots += picture("23g04-sidebar-drag-new-group", "A row is dragged: the New group slot shows under the list") { fixture in
+            fixture.showFolderBrowser()
+            fixture.sidebarRenderState = SidebarRenderState(isDraggingRow: true)
+        }
+        shots += picture("23g05-sidebar-three-groups", "Three groups with their names as typed, the rows without a group first under Menu") { fixture in
+            fixture.showFolderBrowser()
+            fixture.sidebarRenderState = SidebarRenderState(layout: groups(third: true))
+        }
+        shots += picture("23g06-sidebar-drag-row", "A row over a group heading: the line shows where it lands") { fixture in
+            fixture.showFolderBrowser()
+            fixture.sidebarRenderState = SidebarRenderState(layout: groups(), isDraggingRow: true, markedHeading: 2)
+        }
+        shots += picture("23g06-sidebar-drag-group", "A group over another: the line stands above the whole group") { fixture in
+            fixture.showFolderBrowser()
+            fixture.sidebarRenderState = SidebarRenderState(layout: groups(),
+                                                            groupDrop: SidebarGroupDropRenderState(group: 1, after: false))
+        }
+        shots += picture("23g07-sidebar-rename", "A group name in the rename field") { fixture in
+            fixture.showFolderBrowser()
+            fixture.sidebarRenderState = SidebarRenderState(layout: groups(), groupEdit: .rename(2),
+                                                            groupNameText: "Writing")
+        }
+        shots += [Shot(name: "23g08-sidebar-group-menu", state: "The menu of a group heading",
+                size: NSSize(width: 1225, height: 800), prepare: { fixture in
+                    fixture.showFolderBrowser()
+                    fixture.sidebarRenderState = SidebarRenderState(layout: groups(), hoveredGroup: 2)
+                }, view: { $0.dashboard }, afterLayout: { _, _ in
+                    _ = TranscriberSecondaryClickRegistry.shared.trigger(itemID: SidebarItemMenu.itemID(group: 2))
+                })]
+        shots += [Shot(name: "23g08-sidebar-row-menu", state: "The menu of a row, with the groups it can move to",
+                size: NSSize(width: 1225, height: 800), prepare: { fixture in
+                    fixture.showFolderBrowser()
+                    fixture.sidebarRenderState = SidebarRenderState(layout: groups())
+                }, view: { $0.dashboard }, afterLayout: { _, _ in
+                    _ = TranscriberSecondaryClickRegistry.shared.trigger(itemID: SidebarItemMenu.itemID(tab: .insights))
+                })]
+        shots += picture("23g09-sidebar-removed", "A group was removed: its rows stand at the end of Menu and a notice offers Undo") { fixture in
+            fixture.showFolderBrowser()
+            let layout = groups()
             fixture.sidebarRenderState = SidebarRenderState(
-                isTreeFolded: true,
-                sidebarOrder: savedOrder([.library, .capture, .app]),
-                sectionDrop: SidebarSectionDropRenderState(section: .capture, after: true)
-            )
+                layout: layout.removingGroup(2),
+                layoutNotice: SidebarLayoutNotice(message: SidebarWords.removed("Writing", hadRows: true), previous: layout))
         }
-        + picture("23ad-sidebar-capture-first-rail", "The rail with Capture first: Dictations and Insights lead the scrolling icons, then Library and App, with Settings pinned at the foot",
+        shots += picture("23g10-sidebar-empty-group", "A group without a row says where to drag one, and hovering its heading shows the arrow and the dots") { fixture in
+            fixture.showFolderBrowser()
+            fixture.sidebarRenderState = SidebarRenderState(layout: groups().addingGroup(named: "Later"), hoveredGroup: 3)
+        }
+        shots += picture("23g11-sidebar-long-name", "A long group name is cut, a whole one is not") { fixture in
+            fixture.showFolderBrowser()
+            fixture.sidebarRenderState = SidebarRenderState(
+                layout: SidebarLayout.start.addingGroup(named: "Quarterly planning and reviews", with: .people)
+                    .addingGroup(named: "Writing", with: .dictionary), hoveredGroup: 1)
+        }
+        shots += picture("23g11-sidebar-name-in-use", "A name in use says so under the field and editing goes on") { fixture in
+            fixture.showFolderBrowser()
+            fixture.sidebarRenderState = SidebarRenderState(layout: groups(), groupEdit: .new(nil),
+                                                            groupNameText: "writing")
+        }
+        shots += picture("23g12-sidebar-folded-group", "Folded groups: the arrow stays, the one holding the open page carries the plate") { fixture in
+            fixture.showFolderBrowser()
+            fixture.sidebarRenderState = SidebarRenderState(layout: groups().settingFold(1, true).settingFold(2, true))
+        }
+        shots += picture("23g13-sidebar-folded-recording", "A folded group that holds Meetings carries the recording dot and the open page plate") { fixture in
+            fixture.showFolderBrowser()
+            fixture.startLiveCapture()
+            fixture.sidebarRenderState = SidebarRenderState(layout: groups().settingFold(1, true))
+        }
+        shots += picture("23g13-sidebar-group-recording", "Meetings open inside a group while a meeting records") { fixture in
+            fixture.showFolderBrowser()
+            fixture.startLiveCapture()
+            fixture.sidebarRenderState = SidebarRenderState(layout: groups())
+        }
+        shots += picture("23g14-sidebar-groups-rail", "The rail with groups: a short rule per group, Chat and Terminal between rules above Settings",
                   size: NSSize(width: 740, height: 900)) { fixture in
             fixture.sidebarPresentation.update(isCompact: true)
             fixture.showToday()
-            fixture.sidebarRenderState = SidebarRenderState(sidebarOrder: savedOrder([.capture, .library, .app]))
+            fixture.sidebarRenderState = SidebarRenderState(layout: groups(third: true).settingFold(2, true))
         }
-        + picture("23af-sidebar-folded-start", "The side nav on a first start with nested folders: the Meetings row is open and shows the top folders, and every folder that holds folders is closed with the selected folder's name held inside its top parent") { fixture in
+        shots += picture("23g15-sidebar-groups-overlay", "The overlay in a narrow window draws the same groups",
+                  size: NSSize(width: 600, height: 800)) { fixture in
+            fixture.sidebarPresentation.update(isCompact: true)
+            fixture.sidebarPresentation.openOverlay()
+            fixture.showToday()
+            fixture.sidebarRenderState = SidebarRenderState(layout: groups(third: true))
+        }
+        shots += picture("23g16-sidebar-groups-600-high", "Three groups in a window 600 high: the list scrolls, Chat, Terminal and Settings stay",
+                  size: NSSize(width: 1225, height: 600)) { fixture in
+            fixture.showFolderBrowser()
+            fixture.sidebarRenderState = SidebarRenderState(layout: groups(third: true))
+        }
+        shots += picture("23af-sidebar-folded-start", "The side nav on a first start with nested folders: the Meetings row is open and shows the top folders, and every folder that holds folders is closed with the selected folder's name held inside its top parent") { fixture in
             fixture.showFolderBrowser(folder: "Workshops")
             _ = seedDeepTree(fixture)
         }
+        return shots
     }
 
     static func components() -> [Shot] { [] }
 
-    private static func savedOrder(_ sections: [SidebarSection]) -> String {
-        SidebarOrder.encode(SidebarOrder.defaults, sectionOrder: sections)
+    /// Invented groups: Meetings and People under one, Dictionary and Templates under another.
+    private static func groups(third: Bool = false) -> SidebarLayout {
+        var layout = SidebarLayout.start.addingGroup(named: "Client work", with: .meetings)
+            .addingGroup(named: "Writing", with: .dictionary)
+            .moving(.people, toEndOf: 1)
+            .moving(.templates, toEndOf: 2)
+        if third { layout = layout.addingGroup(named: "Tools", with: .dictations) }
+        return layout
     }
 
     /// One state, drawn at the zoom the run asks for.

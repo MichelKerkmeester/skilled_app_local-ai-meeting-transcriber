@@ -29,7 +29,7 @@ enum ActivityShortcuts {
 
 // MARK: - 3. ROWS
 enum ActivityKind: Equatable {
-    case dictation, meeting, cotypist, quill
+    case dictation, meeting
 }
 
 /// What Return does on a row: text is copied, a meeting opens.
@@ -57,8 +57,8 @@ struct ActivityRow: Equatable {
     let primary: ActivityPrimary
     /// The text Return copies and Command-Return pastes; nil for a row that opens.
     let text: String?
-    /// Whether Command-Y shows more below the row: the whole text, a computer-use trace or a
-    /// Quill conversation. A title is cut to the window width, so any text may need it.
+    /// Whether Command-Y shows more below the row: the whole text or a
+    /// computer-use trace. A title is cut to the window width, so any text may need it.
     let hasDetails: Bool
     /// Words of an active search highlighted in the row's title through the shared highlight.
     var searchTerms: [String] = []
@@ -149,27 +149,12 @@ enum ActivityListLogic {
                                                                           fixedColumns: true,
                                                                           locale: locale, timeZone: timeZone),
                                primary: .open("Open meeting"), text: nil, hasDetails: false)
-        case .cotypist(let record):
-            let text = record.acceptances.map { $0.contextBefore + $0.text }.joined(separator: "\n")
-            var accessories: [TranscriberListAccessory] = []
-            if !record.targetAppName.isEmpty { accessories.append(.text(record.targetAppName)) }
-            return ActivityRow(id: entry.id, kind: .cotypist, time: time,
-                               title: title(record.acceptances.last.map { $0.contextBefore + $0.text } ?? "Cotypist"),
-                               icon: .symbol("text.cursor"), accessories: accessories + tail(),
-                               primary: .copy("Copy sentences"), text: text, hasDetails: true)
-        case .quill(let record):
-            let turns = "\(record.turnCount) \(record.turnCount == 1 ? "turn" : "turns")"
-            return ActivityRow(id: entry.id, kind: .quill, time: time,
-                               title: title(record.turns.first?.question ?? "Quill conversation"),
-                               icon: .symbol("quote.bubble"), accessories: [.text(turns)] + tail(),
-                               primary: .copy("Copy answer"), text: record.turns.last?.answer,
-                               hasDetails: true)
         }
     }
 
     private static func dictationRow(_ record: DictationRecord, id: String, time: String, showsKind: Bool) -> ActivityRow {
         var accessories: [TranscriberListAccessory] = []
-        if let trace = record.computerUseTrace, record.source != "quil" {
+        if let trace = record.computerUseTrace {
             accessories.append(.text(DictationDetailLogic.displayFinalStatus(trace.finalStatus)))
         }
         if let app = record.targetAppName, !app.isEmpty { accessories.append(.tag(app, .neutral)) }
@@ -187,19 +172,17 @@ enum ActivityListLogic {
     static func dictationSymbol(_ source: String) -> String {
         switch source {
         case "cua": return "cursorarrow.click"
-        case "quil": return "quote.bubble"
         // A finished meeting draws the plain waveform, so a voice note takes the tape.
         case "voice_note": return "recordingtape"
         default: return "mic"
         }
     }
 
-    /// The kind a dictation's source names: a computer-use command, a Quill rewrite, a voice
+    /// The kind a dictation's source names: a computer-use command, a voice
     /// note or a plain dictation.
     static func dictationKind(_ source: String) -> String {
         switch source {
         case "cua": return "CUA"
-        case "quil": return "Quill"
         case "voice_note": return "Voice note"
         default: return "Dictation"
         }
@@ -398,8 +381,6 @@ enum ActivityPanelLogic {
             let kind = ActivityListLogic.dictationKind(record.source)
             return kind == "Dictation" ? "Notes" : kind
         case .meeting: return "Meeting"
-        case .cotypist: return "Cotypist"
-        case .quill: return "Quill"
         }
     }
 
@@ -500,7 +481,7 @@ enum ActivityActionLogic {
                                             symbol: isExpanded ? "chevron.up" : "chevron.down",
                                             shortcut: ActivityShortcuts.details))
         }
-        if case .dictation(let record) = entry, record.computerUseTrace != nil, record.source != "quil" {
+        if case .dictation(let record) = entry, record.computerUseTrace != nil {
             items.append(ActivityActionItem(id: .copyTrace, title: "Copy CUA trace", symbol: "list.bullet.clipboard"))
         }
         if let delete = deleteItem(for: entry) {
@@ -511,8 +492,7 @@ enum ActivityActionLogic {
 
     /// What Command-Y does to a row, named alike by the bar and the Actions panel.
     static func detailsTitle(_ row: ActivityRow, isExpanded: Bool) -> String {
-        let noun = row.kind == .quill ? "conversation" : "details"
-        return isExpanded ? "Hide \(noun)" : "Show \(noun)"
+        isExpanded ? "Hide details" : "Show details"
     }
 
     /// The bar's offer to read the selected row in full, or nil for a row with nothing to open.
@@ -527,8 +507,6 @@ enum ActivityActionLogic {
         switch entry {
         case .meeting: return nil
         case .dictation: title = "Delete dictation…"
-        case .cotypist: title = "Remove from activity…"
-        case .quill: title = "Delete Quill conversation…"
         }
         return ActivityActionItem(id: .delete, title: title, symbol: "trash", shortcut: ActivityShortcuts.delete,
                                   isDestructive: true, isEnabled: enabled)
@@ -539,10 +517,6 @@ enum ActivityActionLogic {
         switch entry {
         case .dictation:
             return ("Delete dictation", "Delete", "Are you sure you want to delete this dictation? This cannot be undone.")
-        case .cotypist:
-            return ("Remove from activity", "Remove", "The accepted Cotypist suggestions of this run leave the activity feed.")
-        case .quill:
-            return ("Delete Quill conversation", "Delete", "Every question and answer of this conversation will be deleted.")
         case .meeting(let record):
             return (MeetingCopy.Delete.title, MeetingCopy.Delete.button, MeetingCopy.Delete.message(meetingTitle: record.title))
         }
@@ -706,7 +680,7 @@ struct ActivityNoticeCloseButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.transcriber(.quiet, shape: .rounded(m.cornerMedium)))
-        .help(help)
+        .transcriberHelp(help)
         .accessibilityLabel(help)
     }
 }

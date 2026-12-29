@@ -70,18 +70,18 @@ struct TranscriberSortChip: View {
             if compact {
                 TranscriberIcon(.arrowsDownUp, size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(ink)
-                    .help(tooltip ?? Self.help(title: title, ascending: ascending))
+                    .transcriberHelp(tooltip ?? Self.help(title: title, ascending: ascending))
                     .accessibilityHidden(true)
             } else {
                 HStack(spacing: TranscriberTheme.spacing4) {
                     Text(title)
                         .font(TranscriberTheme.captionMedium())
-                        .lineLimit(1)
+                        .transcriberCut(title)
                     TranscriberIcon(ascending ? .arrowUp : .arrowDown, size: TranscriberTheme.glyphSmall)
                         .accessibilityHidden(true)
                 }
                 .foregroundStyle(ink)
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .accessibilityHidden(true)
             }

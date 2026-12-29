@@ -2,10 +2,10 @@
 // MODULE: Transcriber Selection Bubble
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The bar over selected notes text in a column with room for it: the block type, the inline marks,
-// both lists, More formatting and Ask in one row, and the four writing skills in a second one. A
-// narrower column takes `TranscriberNotesToolbar`: the first row in the same order, with Ask and its
-// word at the end, and the skills with their words at the head of its More formatting.
+// The bar over selected notes text in a column with room for it: the block type, the inline marks
+// with the text color, both lists, More formatting and Ask in one row as wide as its parts. A
+// narrower column takes `TranscriberNotesToolbar`, which keeps the same order and moves what does
+// not fit into its More formatting.
 import SwiftUI
 
 // MARK: - 1. MODEL
@@ -41,42 +41,47 @@ enum SelectionBubbleMark: String, CaseIterable, Equatable, Sendable {
     }
 }
 
-enum SelectionBubbleSkill: String, CaseIterable, Equatable, Sendable {
-    case improveWriting
-    case proofread
-    case shorten
-    case makeActionItem
-
-    var title: String {
-        switch self {
-        case .improveWriting: return "Improve writing"
-        case .proofread: return "Proofread"
-        case .shorten: return "Shorten"
-        case .makeActionItem: return "Make action item"
-        }
-    }
-
-    var writingSkill: NotesWritingSkill? {
-        switch self {
-        case .improveWriting: return .improveWriting
-        case .proofread: return .proofread
-        case .shorten: return .shorten
-        case .makeActionItem: return nil
-        }
-    }
-}
-
 struct SelectionBubbleModel: Equatable, Sendable {
     var blockType: NotesToolbarBlockType = .text
     var activeMarks: Set<SelectionBubbleMark> = []
-    var skills: [SelectionBubbleSkill] = SelectionBubbleSkill.allCases
+    /// The color of the selected words, nil over words of two colors.
+    var colorChoice: NotesColorChoice? = .standard
     var isVisible = false
-    var isPending = false
     var reduceMotion = false
 
     var blockTypeTitle: String { blockType.title }
-    var width: CGFloat { NotesEditorMetrics.selectionBubbleWidth }
-    var showsSkills: Bool { !skills.isEmpty }
+}
+
+/// The letter over a bar in the color of the selection, which the bubble and the narrow bar draw
+/// on their color button. Words of two colors leave the bar quiet.
+struct TranscriberTextColorGlyph: View {
+    let choice: NotesColorChoice?
+
+    var body: some View {
+        VStack(spacing: TranscriberTheme.spacing2) {
+            Text("A").font(TranscriberTheme.font(size: NotesEditorMetrics.toolbarFontSize, weight: .medium))
+            Capsule()
+                .fill(barInk)
+                .frame(width: rem(NotesEditorMetrics.bubbleColorBarWidth), height: rem(NotesEditorMetrics.bubbleColorBarHeight))
+        }
+    }
+
+    private var barInk: Color {
+        switch choice {
+        case .standard?: return TranscriberTheme.textRow
+        case .color(let color)?: return color.ink
+        case nil: return TranscriberTheme.textTertiary
+        }
+    }
+
+    /// What the button is called aloud and in its tooltip, with the color it shows.
+    static func label(for choice: NotesColorChoice?) -> String {
+        switch choice {
+        case .standard?: return "Text color, Default"
+        case .color(let color)?: return "Text color, \(color.title)"
+        case nil: return "Text color, several colors"
+        }
+    }
 }
 
 // MARK: - 2. SELECTION BUBBLE VIEW
@@ -85,47 +90,31 @@ struct TranscriberSelectionBubble: View {
     let model: SelectionBubbleModel
     let onBlockType: () -> Void
     let onMark: (SelectionBubbleMark) -> Void
+    var onTextColor: () -> Void = {}
     let onAsk: () -> Void
-    let onSkill: (SelectionBubbleSkill) -> Void
     /// Turns the selected lines into a bulleted or a numbered list.
     var onList: (NotesToolbarBlockType) -> Void = { _ in }
     var onMore: () -> Void = {}
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: rem(NotesEditorMetrics.bubbleGlyphGap)) {
-                blockTypeButton
-                bubbleDivider
-                ForEach(SelectionBubbleMark.allCases, id: \.self) { mark in
-                    markButton(mark)
-                }
-                bubbleDivider
-                listButton(.bulletedList)
-                listButton(.numberedList)
-                moreButton
-                Spacer(minLength: 0)
-                bubbleDivider
-                askButton
+        HStack(spacing: rem(NotesEditorMetrics.bubbleGlyphGap)) {
+            blockTypeButton
+            bubbleDivider
+            ForEach(SelectionBubbleMark.allCases, id: \.self) { mark in
+                markButton(mark)
             }
-            .padding(.horizontal, rem(NotesEditorMetrics.selectionBubblePaddingX))
-            .frame(height: rem(NotesEditorMetrics.selectionBubbleRowHeight))
-            if model.showsSkills {
-                Rectangle()
-                    .fill(TranscriberTheme.listHairline)
-                    .frame(height: TranscriberTheme.hairline)
-                    .accessibilityHidden(true)
-                HStack(spacing: 0) {
-                    ForEach(Array(model.skills.enumerated()), id: \.element) { index, skill in
-                        if index > 0 { Spacer(minLength: 0) }
-                        skillButton(skill)
-                    }
-                }
-                .padding(.horizontal, rem(NotesEditorMetrics.selectionBubblePaddingX))
-                .frame(height: rem(NotesEditorMetrics.selectionBubbleSkillsRowHeight))
-            }
+            colorButton
+            bubbleDivider
+            listButton(.bulletedList)
+            listButton(.numberedList)
+            moreButton
+            bubbleDivider
+            askButton
         }
+        .padding(.horizontal, rem(NotesEditorMetrics.selectionBubblePaddingX))
+        .frame(height: rem(NotesEditorMetrics.selectionBubbleRowHeight))
         .padding(.vertical, rem(NotesEditorMetrics.selectionBubblePaddingY))
-        .frame(width: rem(NotesEditorMetrics.selectionBubbleWidth))
+        .fixedSize()
         .background(TranscriberTheme.backgroundRaised,
                     in: RoundedRectangle(cornerRadius: rem(NotesEditorMetrics.selectionBubbleCorner)))
         .overlay {
@@ -140,6 +129,13 @@ struct TranscriberSelectionBubble: View {
         .accessibilityLabel("Selection formatting")
     }
 
+    private var colorButton: some View {
+        glyphButton(id: "text-color", title: TranscriberTextColorGlyph.label(for: model.colorChoice),
+                    help: "Text color", isActive: false, action: onTextColor) {
+            TranscriberTextColorGlyph(choice: model.colorChoice)
+        }
+    }
+
     private var bubbleDivider: some View {
         Rectangle()
             .fill(TranscriberTheme.listBorder)
@@ -152,7 +148,7 @@ struct TranscriberSelectionBubble: View {
             HStack(spacing: TranscriberTheme.spacing4) {
                 Text(model.blockTypeTitle)
                     .font(TranscriberTheme.font(size: NotesEditorMetrics.toolbarFontSize, weight: .medium))
-                TranscriberIcon(.caretDown, size: rem(NotesEditorMetrics.dueChipGlyphSize))
+                TranscriberTriggerCaret(size: rem(NotesEditorMetrics.dueChipGlyphSize))
             }
             .foregroundStyle(TranscriberTheme.textPrimary)
             .lineLimit(1)
@@ -162,14 +158,14 @@ struct TranscriberSelectionBubble: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.transcriber(.quiet))
-        .help("Turn this block into another type")
+        .transcriberHelp("Block type: \(model.blockTypeTitle)")
         .accessibilityLabel("Block type, \(model.blockTypeTitle)")
         .accessibilityIdentifier("selection-bubble-block-type")
     }
 
     private func markButton(_ mark: SelectionBubbleMark) -> some View {
-        let shortcut = NotesToolbarMark(rawValue: mark.rawValue)?.shortcut
-        return glyphButton(id: mark.rawValue, title: mark.title, help: shortcut.map { "\(mark.title) (\($0))" },
+        let help = NotesToolbarMark(rawValue: mark.rawValue)?.selectionHelp
+        return glyphButton(id: mark.rawValue, title: mark.title, help: help,
                            isActive: model.activeMarks.contains(mark), action: { onMark(mark) }) { markGlyph(mark) }
     }
 
@@ -196,7 +192,7 @@ struct TranscriberSelectionBubble: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.transcriber(.quiet))
-        .help(help ?? title)
+        .transcriberHelp(help ?? title)
         .accessibilityLabel(title)
         .accessibilityAddTraits(isActive ? .isSelected : [])
         .accessibilityIdentifier("selection-bubble-\(id)")
@@ -214,7 +210,7 @@ struct TranscriberSelectionBubble: View {
         case .strikethrough:
             Text("S").font(TranscriberTheme.font(size: NotesEditorMetrics.toolbarFontSize, weight: .medium)).strikethrough()
         case .inlineCode:
-            Text("</>").lineLimit(1).fixedSize().font(TranscriberTheme.font(size: NotesEditorMetrics.dueChipFontSize, weight: .medium, design: .monospaced))
+            Text("</>").transcriberCut("</>").fixedSize().font(TranscriberTheme.font(size: NotesEditorMetrics.dueChipFontSize, weight: .medium, design: .monospaced))
         case .link:
             TranscriberIcon(.linkSimple, size: rem(NotesEditorMetrics.toolbarIconSize))
         }
@@ -233,36 +229,23 @@ struct TranscriberSelectionBubble: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.transcriber(.quiet))
-        .help("Ask about the selected text")
+        .transcriberHelp("Ask about the selected text")
         .accessibilityLabel("Ask")
         .accessibilityIdentifier("selection-bubble-ask")
     }
+}
 
-    private func skillButton(_ skill: SelectionBubbleSkill) -> some View {
-        Button {
-            onSkill(skill)
-        } label: {
-            HStack(spacing: TranscriberTheme.spacing4) {
-                if skill == .improveWriting {
-                    TranscriberIcon(.sparkle, size: rem(NotesEditorMetrics.dueChipGlyphSize))
-                }
-                if skill == .makeActionItem {
-                    TranscriberIcon(.checkSquare, size: rem(NotesEditorMetrics.dueChipGlyphSize))
-                }
-                Text(skill.title)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .font(TranscriberTheme.font(size: NotesEditorMetrics.suggestionTitleSize, weight: .medium))
-            }
-            .foregroundStyle(TranscriberTheme.textSecondary)
-            .padding(.horizontal, rem(NotesEditorMetrics.bubbleButtonPaddingX))
-            .frame(height: rem(NotesEditorMetrics.bubbleButtonHeight))
-            .contentShape(Rectangle())
+/// The ink of each text color on screen.
+extension NotesTextColor {
+    /// The color on the dark page of the app.
+    var ink: Color {
+        switch self {
+        case .gray: return TranscriberTheme.textSecondary
+        case .amber: return TranscriberTheme.warningText
+        case .coral: return TranscriberTheme.destructiveText
+        case .green: return TranscriberTheme.successText
+        case .blue: return TranscriberTheme.infoText
+        case .violet: return TranscriberTheme.violetText
         }
-        .buttonStyle(.transcriber(.quiet))
-        .disabled(model.isPending)
-        .help(skill.title)
-        .accessibilityLabel(skill.title)
-        .accessibilityIdentifier("selection-bubble-skill-\(skill.rawValue)")
     }
 }

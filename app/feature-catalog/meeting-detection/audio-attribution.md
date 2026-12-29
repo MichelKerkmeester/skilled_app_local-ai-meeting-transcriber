@@ -36,7 +36,7 @@ A missing bundle ID is taken from `NSRunningApplication(processIdentifier:)`. A 
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/audio-process-attribution-collector.swift` | Shared | line 149: AudioProcessAttributionCollector maps audio input processes to apps |
-| `native/sources/native-app/meeting-monitor.swift` | Shared | line 1326: AudioAttributionService runs the collection off the detector actor |
+| `native/sources/native-app/meeting-monitor.swift` | Shared | line 410: AudioAttributionService runs the collection off the detector actor |
 | `native/sources/native-app/meeting-candidate-resolver.swift` | Shared | line 327: MeetingCandidateResolver names apps the collector cannot resolve |
 
 ### Validation And Tests

@@ -28,7 +28,7 @@ struct NotesEditorMetrics {
     static let toolbarButtonPaddingX: CGFloat = 4
     static let toolbarButtonCorner: CGFloat = 6
     static let toolbarPaddingX: CGFloat = 6
-    static let toolbarSeparatorGap: CGFloat = 8
+    static let toolbarSeparatorGap: CGFloat = 6
     static let toolbarSeparatorHeight: CGFloat = 14
     /// The space between a selection and the floating bar above or below it.
     static let toolbarSelectionGap: CGFloat = 6
@@ -127,7 +127,6 @@ struct NotesEditorMetrics {
     static let groupHeaderHeight: CGFloat = 32
     static let groupHeaderAvatarSize: CGFloat = 22
     static let groupHeaderAvatarFontSize: CGFloat = 8
-    static let groupHeaderChevronSize: CGFloat = 10
     static let groupHeaderNameSize: CGFloat = 13
     static let groupHeaderCountSize: CGFloat = 12
     static let groupAddRowHeight: CGFloat = 30
@@ -197,15 +196,13 @@ struct NotesEditorMetrics {
     // MARK: - 6. SELECTION - Selection bubble and suggestion card
     // ═══════════════════════════════════════════════════════════
 
-    static let selectionBubbleWidth: CGFloat = 460
     static let selectionBubbleCorner: CGFloat = 12
     static let selectionBubblePaddingX: CGFloat = 6
     static let selectionBubblePaddingY: CGFloat = 4
     static let selectionBubbleRowHeight: CGFloat = 32
-    static let selectionBubbleSkillsRowHeight: CGFloat = 36
-    /// Both rows, the hairline between them and the edges, for the place of the bar over a selection.
-    static let selectionBubbleHeight: CGFloat = selectionBubbleRowHeight + selectionBubbleSkillsRowHeight
-        + 2 * selectionBubblePaddingY + 1
+    /// The small bar under the letter of the color button, in the color of the selection.
+    static let bubbleColorBarWidth: CGFloat = 12
+    static let bubbleColorBarHeight: CGFloat = 3
     static let bubbleGlyphButtonWidth: CGFloat = 28
     static let bubbleGlyphGap: CGFloat = 2
     static let bubbleButtonHeight: CGFloat = 28

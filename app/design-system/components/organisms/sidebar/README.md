@@ -33,7 +33,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | Toggle | The `sidebarSimple` glyph at `glyphMedium` in `textTertiary`, in a 26 point square target | No |
 | Capture control | The Start meeting button or the live and processing pills | No |
 | Search | A search row with its magnifier and Command-F hint | No |
-| Section header | A Library, Capture or App heading | No |
+| Heading | The Menu label and each group's heading | Yes |
 | Row | A destination row, 28 points high and one point apart | No |
 | Folder row | A folder in the Meetings tree | No |
 | Count | A destination or folder count in the trailing column | Yes |
@@ -114,7 +114,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 - The rail draws each capture control icon-only with a tooltip. It puts the elapsed clock under the recording dot.
 - It keeps Stop 12 points below the pill on a 40 by 36 target. Search and Start meeting share that target on the rail.
 - The rail follows the sidebar's groups in the same order, each under a 22 point rule that leaves with its first row.
-- Chat and Terminal sit in App. Only Settings is pinned.
+- Chat and Terminal stand above Settings between two rules and never scroll with the rows.
 - The rail scrolls the selected row to its centre, Terminal included. The overlay opens its keyboard on the row of the page behind it, Terminal too.
 
 ### Audio warning
@@ -126,21 +126,23 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 
 ### Groups and order
 
-- Library holds Meetings, Calendar, Templates, People and Dictionary.
-- Capture holds Dictations and Insights. App holds Chat and Terminal.
-- The Capture section carries Insights with its chart glyph, label and numbered Command shortcut.
-- Library, Capture and App draw in the saved section order. Chat, Terminal and the model preparation card travel with App.
-- Only Settings is pinned at the foot.
+- Every row that is in no group stands under **Menu**, always first. Menu has no rename, remove, drag or fold, and hides while it is empty unless a row is being dragged.
+- A person makes, renames, folds, moves and removes their own groups. A new group stands last and opens with the keyboard in its name field.
+- A name shows as typed. A name in use, **Menu** included, gets "Name already in use" under the field and editing goes on.
+- A heading folds on a click. Its arrow shows on hover and stays while folded, and its three dots open the group menu.
+- A folded group that holds the open page or the running recording shows that on its heading.
+- An empty group stays and reads "Drag a row here".
+- Removing a group puts its rows at the end of Menu and offers Undo in a notice and on Command-Z.
+- Chat and Terminal stand fixed above Settings between two dividers, without a label. They never scroll, move, drag or join a group.
 
-### Saved order
+### Saved layout
 
-- `SidebarOrder` stores row tokens and `section:` tokens in `dashboard.sidebar.order.v1`.
-- A value without section tokens keeps Library, Capture and App. Unknown, repeated or missing tokens still resolve to all three sections.
-- `sections` and `displayOrder` keep their Library and Capture meaning. `allSections` drives the wide column and rail.
-- `numberedDisplayOrder` drives the View menu keys and rail tooltips.
-- By default Dictations takes Command-5, Insights Command-6 and Chat Command-7 in the numbered order.
-- Calendar keeps its fixed Command-8 outside the count, so no present key moves when it is added or moved.
-- Reset stores an empty value and restores both orders.
+- `SidebarLayout` stores the Menu rows, the groups, their rows and their folds in `dashboard.sidebar.layout.v2`.
+- The older `dashboard.sidebar.order.v1` value is left unread.
+- A damaged or unknown value gives the start layout. A row the value does not name goes to the end of Menu.
+- The start is one Menu list: Insights, Calendar, Meetings, People, Dictionary, Templates and Dictations.
+- The number keys are fixed per destination, so moving a row never moves its key.
+- Meetings is 1, Templates 2, People 3, Dictionary 4, Dictations 5, Insights 6, Chat 7 and Calendar 8.
 
 ### Settings row and accessories
 
@@ -185,13 +187,15 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 ### Dragging and ordering
 
 - The six-dot grip takes the empty leading slot on hover, on keyboard focus and while the row drags. The count stays visible.
-- The folder grip and the Library, Capture and App headings show an open hand under the pointer.
-- Their system drag sessions request a closed hand at the drag boundary. The system may replace the pointer during the drag.
+- The folder grip shows an open hand under the pointer. A group heading keeps the arrow because a click folds it.
 - Release, cancellation, a hidden handle and a window without the keyboard release the claim and restore the arrow.
 - Whole folder and destination rows keep the arrow because a click opens them.
 
 ### Drops
 
+- A dragged row shows an insertion line where it lands. A folded group takes a row on its heading.
+- While a row is dragged a **New group** slot stands under the list and a drop there makes a group.
+- A dragged group never lands above Menu.
 - Dragging a meeting outlines the destination, names it and unfolds a closed parent after a pause.
 - Dragging a folder shows an insertion line before or after a sibling subtree. A dashed edge explains a blocked drop across parents.
 - Move up and Move down use the same ordering rule. A successful move offers Undo in the shared notice.
@@ -201,7 +205,14 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 
 ### Keyboard
 
+### Rows and groups
+
 - Rows are native buttons with the button role and selected trait.
+- Up and Down walk rows and headings. On a heading Space folds or opens, Left folds, Right opens and Return renames.
+- Option-Command-Up and Down move the focused row or group only while the sidebar holds the keyboard. On a meeting page they step between meetings.
+
+### Folder tree and page
+
 - In the folder tree Up and Down walk the visible rows. Left folds a parent or goes to the row that holds it, and Right unfolds a parent or enters it.
 - Shift-F10 or the Menu key opens the action panel of the focused folder or destination.
 - Return and Escape end a rename and hand the keyboard back to the folder's row.
@@ -229,10 +240,10 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 
 ### VoiceOver
 
-- VoiceOver reads sections as headers. It reads each folder's whole path, level, count and open state.
+- VoiceOver reads each group heading as a header with its name, "group", its row count and whether it is open. It reads each folder's whole path, level, count and open state.
 - It reads the selected folder a folded parent holds, counts with their labels and update availability on the Settings row.
-- A section heading is a keyboard focus stop with Move section up and Move section down actions and a drag hint.
-- Shift-F10 or the Menu key opens its shared action panel. A movable destination row offers the same section moves beside its row moves.
+- A group heading is a keyboard focus stop with Rename, Fold, Move and Remove actions.
+- Shift-F10 or the Menu key opens its shared action panel. A row's panel offers Move up, Move down, Move to group and New group with.
 
 ## Properties
 
@@ -291,10 +302,13 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
 | `SidebarViewMetrics.railDotSide` | `rem(7)` | The side of a rail status dot. |
 | `SidebarViewMetrics.railDotInset` | `rem(TranscriberStep.space6)` | How far a rail item's dot stands in from the item's top trailing corner. |
-| `SidebarViewMetrics.sectionHeaderTopInset` | `TranscriberTheme.spacing10` | The top inset of a sidebar section header. |
-| `SidebarViewMetrics.sectionHeaderBottomInset` | `TranscriberTheme.spacing3` | The bottom inset of a sidebar section header. |
-| `paneTitle` | `fontSize 15 px, fontWeight 600` | The paneTitle type role at 15 points with semibold weight. |
+| `SidebarViewMetrics.headingTopInset` | `TranscriberTheme.spacing4` | The room over a label or heading, which parts it from the rows above. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
+| `SidebarViewMetrics.groupActionsWidth` | `rem(24)` | - |
+| `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
+| `paneTitle` | `fontSize 15 px, fontWeight 600` | The paneTitle type role at 15 points with semibold weight. |
+| `SidebarViewMetrics.folderDisclosureTarget` | `rem(24)` | The arrow's own target, which reaches past its slot so the row keeps its columns. |
+| `SidebarViewMetrics.folderDisclosureOverhang` | `(folderDisclosureTarget - folderDisclosureWidth) / 2` | - |
 | `SidebarViewMetrics.folderDisclosureWidth` | `rem(20)` | The width of the folder disclosure slot. |
 | `SidebarViewMetrics.meetingsHeaderActionWidth` | `rem(24)` | The width of the meetings header action in the sidebar. |
 | `TranscriberBrowserMetrics.hoverDelay` | `.milliseconds(500)` | Long enough that a pointer crossing a row does not open a card, short enough to feel direct. Radix HoverCard opens at 700 ms, which is slow for a dense list. |
@@ -310,10 +324,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `SidebarViewMetrics.heldSelectionWidth` | `rem(10)` | The width of the held-selection caret slot in a folded folder row. |
 | `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
-| `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
 | `SidebarViewMetrics.dragChipMaxWidth` | `rem(320)` | The most width a dragged sidebar chip takes. |
-| `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
-| `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
 | `glyphMicro` | `10 px` | A glyph inside a chip or a metadata mark. |
 | `SidebarViewMetrics.cutRowOpacity` | `0.001` | - |
 | `SidebarViewMetrics.scrollFadeHeight` | `rem(24)` | The height of the sidebar scroll fade band. |
@@ -337,6 +348,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 - Drive the compact breakpoint, the regular collapse memory and the overlay state from `DashboardSidebarPresentation`. Never a second open or collapse flag in a row or a screen.
 - Use `DashboardSidebarCommand` for every place that shows or runs the sidebar toggle. Never write its key, glyphs or Show and Hide words a second time.
 - `DashboardSidebarPresentation` and `DashboardSidebarCommand` hold the model.
-- Use `.dragHandCursor(identifier:)` only on the folder grip and section headings. `FolderDragSession` and `SidebarDragSession` release the shared owner when their providers clear.
+- Use `.dragHandCursor(identifier:)` only on the folder grip. `FolderDragSession` releases the shared owner when its provider clears.
 - `SidebarRailLogic` holds the rail's scroll rules and centres the selected destination, Terminal included.
 - `SidebarCaptureLogic` holds the capture state rules and the Command-N ownership.
+- `SidebarFooterHeightHost` chooses the pinned footer column above `pinnedFooterMinimumHeight` and the scrolling column below. Only the height predicate feeds that choice.

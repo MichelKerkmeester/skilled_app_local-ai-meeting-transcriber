@@ -22,7 +22,7 @@ struct MeetingNotesOutlinePane: View {
             Text(NotesCopy.Outline.title)
                 .font(TranscriberTheme.captionSemibold())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
+                .transcriberCut(NotesCopy.Outline.title)
                 .padding(.horizontal, TranscriberTheme.spacing20)
                 .accessibilityAddTraits(.isHeader)
             ScrollView {
@@ -75,8 +75,7 @@ struct MeetingNotesOutlinePane: View {
             Text(entry.title)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(isCurrent ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .transcriberCut(entry.title)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
         }
@@ -86,7 +85,7 @@ struct MeetingNotesOutlinePane: View {
         .background(isCurrent ? TranscriberTheme.surfacePrimary : Color.clear,
                     in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         .padding(.horizontal, -TranscriberTheme.spacing8)
-        .help(entry.title)
+        .transcriberHelp(entry.title)
         .accessibilityLabel(entry.title)
         .accessibilityAddTraits(isCurrent ? [.isButton, .isSelected] : .isButton)
     }
@@ -127,7 +126,7 @@ struct MeetingNotesProofPane: View {
             TranscriberButtonLabel(NotesCopy.Outline.play, leading: .play)
         }
         .buttonStyle(.transcriber(.secondary, size: .regular))
-        .help(NotesCopy.Outline.playFrom(timeLabel))
+        .transcriberHelp(NotesCopy.Outline.playFrom(timeLabel))
         .accessibilityLabel(NotesCopy.Outline.playFrom(timeLabel))
     }
 
@@ -151,16 +150,15 @@ struct MeetingNotesProofPane: View {
                 Text(shortName)
                     .font(TranscriberTheme.calloutMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help(line.speaker)
+                    .transcriberCut(shortName)
+                    .transcriberHelp(line.speaker)
                 Spacer(minLength: TranscriberTheme.spacing8)
                 if let timeLabel = line.timeLabel {
                     Text(timeLabel)
                         .font(TranscriberTheme.caption())
                         .monospacedDigit()
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(timeLabel)
                 }
             }
             Text(line.text)

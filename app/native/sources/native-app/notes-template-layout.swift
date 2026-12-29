@@ -203,7 +203,9 @@ enum TemplateLayoutText {
     /// into the text the model gets.
     static func blockMenu(_ sections: [TranscriberActionSection]) -> [TranscriberActionSection] {
         let meetingOnly: Set<String> = [TranscriberBlockActionMenu.copyLinkID, TranscriberBlockActionMenu.askID,
-                                        TranscriberBlockActionMenu.improveID]
+                                        TranscriberBlockActionMenu.improveID,
+                                        TranscriberBlockActionMenu.proofreadID,
+                                        TranscriberBlockActionMenu.shortenID]
         return sections.compactMap { section in
             var section = section
             section.actions.removeAll { meetingOnly.contains($0.id) }

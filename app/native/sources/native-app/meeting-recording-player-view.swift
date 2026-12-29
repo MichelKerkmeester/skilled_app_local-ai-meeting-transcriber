@@ -284,24 +284,43 @@ enum RecordingWaveformCacheFiles {
 actor RecordingWaveformCache {
     static let shared = RecordingWaveformCache()
 
+    private static let maximumCachedWaveforms = 64
     private var memory: [String: RecordingWaveformData] = [:]
+    private var cacheOrder: [String] = []
     private let fileManager = FileManager.default
+    private let supportDirectory: URL
+
+    init(supportDirectory: URL = AppIdentity.supportDirectoryURL) {
+        self.supportDirectory = supportDirectory
+    }
+
+    var cachedWaveformCount: Int { memory.count }
+
+    private func keep(_ waveform: RecordingWaveformData, for cacheKey: String) {
+        memory[cacheKey] = waveform
+        cacheOrder.removeAll { $0 == cacheKey }
+        cacheOrder.append(cacheKey)
+        while cacheOrder.count > Self.maximumCachedWaveforms {
+            memory.removeValue(forKey: cacheOrder.removeFirst())
+        }
+    }
 
     func waveform(for url: URL) throws -> RecordingWaveformData {
-        let cacheURL = try RecordingWaveformCacheFiles.cacheURL(for: url, fileManager: fileManager)
+        let cacheURL = try RecordingWaveformCacheFiles.cacheURL(for: url, supportDirectory: supportDirectory, fileManager: fileManager)
         let cacheKey = cacheURL.path
         if let cached = memory[cacheKey] {
+            keep(cached, for: cacheKey)
             return cached
         }
 
         if let data = try? Data(contentsOf: cacheURL),
            let cached = RecordingWaveformData.decodeCacheData(data) {
-            memory[cacheKey] = cached
+            keep(cached, for: cacheKey)
             return cached
         }
 
         let waveform = try RecordingWaveformData.load(from: url)
-        memory[cacheKey] = waveform
+        keep(waveform, for: cacheKey)
         persist(waveform, to: cacheURL)
         return waveform
     }
@@ -410,8 +429,6 @@ private struct MeetingRecordingPlayerContent: View {
     @State private var loadFailed = false
     @State private var spaceMonitor: Any?
 
-    private let timer = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
-
     /// A missing recording has no position to pin.
     private var preview: MeetingPlayerRenderPreview? { isMissing ? nil : pinned }
     private var shownIsPlaying: Bool { preview?.isPlaying ?? playback.isPlaying }
@@ -438,8 +455,13 @@ private struct MeetingRecordingPlayerContent: View {
             }
             await loadRecording()
         }
-        .onReceive(timer) { _ in
-            playback.tick()
+        .task(id: playback.isPlaying) {
+            guard playback.isPlaying else { return }
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+                guard playback.isPlaying, !Task.isCancelled else { return }
+                playback.tick()
+            }
         }
         .onAppear {
             installSpaceMonitor()
@@ -538,7 +560,7 @@ private struct MeetingRecordingPlayerContent: View {
                 Text(MeetingPlayerCopy.RecordingPlayer.unavailable)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(MeetingPlayerCopy.RecordingPlayer.unavailable)
                     .fixedSize()
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
@@ -548,7 +570,7 @@ private struct MeetingRecordingPlayerContent: View {
                     Text(MeetingPlayerCopy.RecordingPlayer.loading)
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(MeetingPlayerCopy.RecordingPlayer.loading)
                 }
                 .frame(minWidth: rem(minimum), idealWidth: rem(minimum), maxWidth: .infinity, alignment: .leading)
             }
@@ -587,7 +609,7 @@ private struct MeetingRecordingPlayerContent: View {
     /// cap out and the play button's help still names the key.
     private var spaceKeyCap: some View {
         TranscriberKeyCap(glyph: "space")
-            .help(MeetingPlayerCopy.RecordingPlayer.spaceKeyHelp)
+            .transcriberHelp(MeetingPlayerCopy.RecordingPlayer.spaceKeyHelp)
             .accessibilityHidden(true)
             .disabled(!shownIsEnabled)
     }

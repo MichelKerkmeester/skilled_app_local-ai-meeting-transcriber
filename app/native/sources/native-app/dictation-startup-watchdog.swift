@@ -7,7 +7,7 @@ import Foundation
 
 // MARK: - 2. STARTUP OWNER
 enum DictationStartupOwner: String, Sendable {
-    case dictation, quill, computerUse = "computer_use"
+    case dictation, computerUse = "computer_use"
 }
 
 // MARK: - 3. STARTUP PHASE

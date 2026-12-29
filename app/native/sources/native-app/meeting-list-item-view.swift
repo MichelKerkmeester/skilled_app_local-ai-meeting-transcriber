@@ -75,7 +75,7 @@ struct MeetingListItemView: View {
                 Text(record.title)
                     .font(TranscriberTheme.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(2)
+                    .transcriberCut(record.title, lines: 2)
                     .transcriberRowActivation(isSelected: isSelected, action: onSelect)
                     .accessibilityHint(MeetingCopy.ListItem.openMeetingHint)
 
@@ -125,7 +125,7 @@ struct MeetingListItemView: View {
             Text(previewText())
                 .font(TranscriberTheme.body())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(2)
+                .transcriberCut(previewText(), lines: 2)
         }
         .padding(TranscriberTheme.spacing16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -138,6 +138,7 @@ struct MeetingListItemView: View {
         }
         .contentShape(Rectangle())
         .onTapGesture(perform: onSelect)
+        .transcriberPointer()
         .onHover { isHovering = $0 }
         .alert(MeetingCopy.Delete.title, isPresented: $showDeleteConfirmation) {
             Button(MeetingCopy.Delete.button, role: .destructive) { onDelete?() }
@@ -173,7 +174,7 @@ struct MeetingListItemView: View {
         TranscriberStoredIcon(symbol: systemName, size: TranscriberTheme.glyphSmall, label: help)
             .foregroundStyle(TranscriberTheme.accentText)
             .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
-            .help(help)
+            .transcriberHelp(help)
     }
 
     private func folderBreadcrumb(_ folder: MeetingFolder) -> String {
@@ -240,7 +241,7 @@ struct MeetingListItemView: View {
         .buttonStyle(.transcriber(.quiet))
         .focused($isDeleteFocused)
         .opacity(isRevealed ? 1 : 0)
-        .help(MeetingCopy.ListItem.deleteMeetingHelp)
+        .transcriberHelp(MeetingCopy.ListItem.deleteMeetingHelp)
         .accessibilityLabel(MeetingCopy.ListItem.deleteMeetingLabel(record.title))
     }
 
@@ -287,7 +288,7 @@ struct MeetingListItemView: View {
             tone: isImportedAudio ? .accent : .neutral,
             symbol: icon
         )
-        .help(help)
+        .transcriberHelp(help)
         .accessibilityLabel(help)
     }
 

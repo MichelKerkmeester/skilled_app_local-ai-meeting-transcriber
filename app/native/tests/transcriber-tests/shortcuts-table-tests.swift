@@ -16,7 +16,7 @@ struct ShortcutsTableTests {
 
     // MARK: Page end
 
-    @Test("Scrolled to its end the small page keeps the Quill delay whole in sight")
+    @Test("Scrolled to its end the small page keeps the computer use delay whole in sight")
     func pageEndInSight() async throws {
         try await expectShortcutsPageEndInSight()
     }
@@ -150,7 +150,7 @@ struct ShortcutsTableTests {
         #expect(ShortcutRecorderCell.caretOpacity(isLive: false, reduceMotion: false, visible: false) == 1)
     }
 
-    @Test("The page rows stand together in number order and carry the note about the sidebar")
+    @Test("The page rows stand together in sidebar order and carry the note about the sidebar")
     func pageNumberRows() throws {
         let config = AppConfig()
         let entries = ShortcutsTableLogic.entries(config: config, menu: menu)
@@ -158,7 +158,7 @@ struct ShortcutsTableTests {
             .first { $0.area == .navigation })
         let pages = navigation.entries.filter(ShortcutsTableLogic.isPageRow)
         let numbered = SidebarShortcuts.destinations(
-            in: UserDefaults.standard.string(forKey: SidebarOrder.preferenceKey) ?? "")
+            in: SidebarLayout(stored: UserDefaults.standard.string(forKey: SidebarLayout.preferenceKey) ?? ""))
         #expect(pages.map(\.binding) == numbered.map { ShortcutsTableEntry.Binding.fixed($0.shortcut) })
         let start = try #require(navigation.entries.firstIndex(where: ShortcutsTableLogic.isPageRow))
         // Fails when another row stands between two page rows.
@@ -169,7 +169,11 @@ struct ShortcutsTableTests {
                                          entries: navigation.entries.filter { !ShortcutsTableLogic.isPageRow($0) })
         #expect(!ShortcutsTableLogic.showsPageNumberNote(zoom))
         let second = try #require(numbered.dropFirst().first)
-        let found = ShortcutsTableLogic.sections(entries, query: "command 2", config: config).flatMap(\.entries)
+        guard case .character(let key) = second.shortcut.key else {
+            Issue.record("A page key is a digit")
+            return
+        }
+        let found = ShortcutsTableLogic.sections(entries, query: "command \(key)", config: config).flatMap(\.entries)
         #expect(found.contains { $0.binding == .fixed(second.shortcut) })
     }
 
@@ -235,10 +239,8 @@ struct ShortcutsTableTests {
     @Test("A global shortcut's key cap lists modifiers in the macOS order")
     func capText() {
         #expect(HotkeyConfig.meetingRecordingDefault.capText == "⇧⌘R")
-        #expect(HotkeyConfig.quilDefault.capText == "fn")
         #expect(HotkeyConfig.combination(modifiers: [.command], keyCode: 49).capText == "⌘Space")
         #expect(HotkeyConfig.meetingRecordingDefault.listShortcut == TranscriberShortcut("r", [.command, .shift]))
-        #expect(HotkeyConfig.quilDefault.listShortcut == nil)
         #expect(MeetingDetailShortcuts.resume.label == "⌥⌘R")
     }
 
@@ -304,7 +306,7 @@ struct ShortcutsTableTests {
 
     @Test("A row the screen reveals keeps its selection when the search clears; a typed edit drops it")
     func selectionAfterSearchEdit() {
-        let held = "global-quil"
+        let held = "global-computerUse"
         #expect(ShortcutsTableLogic.selectionAfterSearchEdit(current: "global-dictation", held: held, capturing: false) == held)
         #expect(ShortcutsTableLogic.selectionAfterSearchEdit(current: "global-dictation", held: nil, capturing: true) == "global-dictation")
         #expect(ShortcutsTableLogic.selectionAfterSearchEdit(current: "global-dictation", held: nil, capturing: false) == nil)
@@ -315,11 +317,11 @@ struct ShortcutsTableTests {
     @Test("A chord a menu item owns gets a note naming that item")
     func menuConflict() {
         var config = AppConfig()
-        config.enableQuilMode = true
-        config.quilHotkey = .combination(modifiers: [.command], keyCode: 4)
-        #expect(ShortcutConflictLogic.note(for: .quil, config: config, menu: menu)
+        config.enableComputerUseHotkey = true
+        config.computerUseHotkey = .combination(modifiers: [.command], keyCode: 4)
+        #expect(ShortcutConflictLogic.note(for: .computerUse, config: config, menu: menu)
                 == "Conflicts with Hide \(AppIdentity.displayName) in the menu")
-        #expect(ShortcutConflictLogic.conflicting(config: config, menu: menu) == [.quil])
+        #expect(ShortcutConflictLogic.conflicting(config: config, menu: menu) == [.computerUse])
     }
 
     @Test("Overlapping global shortcuts and list keys conflict; a shortcut that is off never does")
@@ -346,10 +348,10 @@ struct ShortcutsTableTests {
 
     @Test("Two conflicts are visited in table order and the last wraps to the first")
     func nextConflictOrder() {
-        let conflicts: [ShortcutAssignment] = [.quil, .meetingRecording]
+        let conflicts: [ShortcutAssignment] = [.computerUse, .meetingRecording]
         #expect(ShortcutConflictLogic.nextConflict(after: nil, in: conflicts) == .meetingRecording)
-        #expect(ShortcutConflictLogic.nextConflict(after: .meetingRecording, in: conflicts) == .quil)
-        #expect(ShortcutConflictLogic.nextConflict(after: .quil, in: conflicts) == .meetingRecording)
+        #expect(ShortcutConflictLogic.nextConflict(after: .meetingRecording, in: conflicts) == .computerUse)
+        #expect(ShortcutConflictLogic.nextConflict(after: .computerUse, in: conflicts) == .meetingRecording)
         #expect(ShortcutConflictLogic.nextConflict(after: .dictation, in: conflicts) == .meetingRecording)
         #expect(ShortcutConflictLogic.nextConflict(after: nil, in: []) == nil)
     }
@@ -363,15 +365,15 @@ struct ShortcutsTableTests {
         try database.migrateIfNeeded()
         let configStore = makeTestConfigStore(supportDirectory: directory)
         var config = AppConfig()
-        config.enableQuilMode = true
-        config.quilHotkey = .combination(modifiers: [.command], keyCode: 38)
+        config.enableComputerUseHotkey = true
+        config.computerUseHotkey = .combination(modifiers: [.command], keyCode: 38)
         configStore.save(config)
         let controller = TranscriberController(runtime: .init(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
                                                dictationStore: database, configStore: configStore)
         // The page reads its settings from the app state, which a controller fills only once it starts.
         controller.publishConfig()
         let query = Binding<String>(get: { "" }, set: { _ in })
-        let preview = ShortcutsRenderPreview(selection: "global-quil")
+        let preview = ShortcutsRenderPreview(selection: "global-computerUse")
         let probe = RenderedViewProbe(
             ShortcutsView(appState: controller.appState, controller: controller, pageQuery: query)
                 .environment(\.settingsPageQuery, query)
@@ -382,12 +384,12 @@ struct ShortcutsTableTests {
 
         let selected = try #require(probe.nodes.first { node in
             node.isSelected && RenderedAccessibilityNode.all(node.node).contains {
-                $0.text.contains("Hold to edit with Quill")
+                $0.text.contains("Hold for a computer use command")
             }
         })
         #expect(selected.frame.intersects(probe.window.frame))
         let chip = try #require(probe.nodes.first { ($0.label ?? "").hasPrefix("Replace shortcut") })
-        #expect(chip.help == "Replace shortcut for Hold to edit with Quill")
+        #expect(chip.help == "Replace shortcut for Hold for a computer use command")
         #expect(chip.press())
         await probe.settle(12)
         #expect(controller.isCapturingShortcut)
@@ -401,7 +403,7 @@ struct ShortcutsTableTests {
         NSApplication.shared.sendEvent(escape)
         await probe.settle(12)
         #expect(!controller.isCapturingShortcut)
-        #expect(controller.appState.config.quilHotkey == config.quilHotkey)
+        #expect(controller.appState.config.computerUseHotkey == config.computerUseHotkey)
     }
 
     // MARK: Recording
@@ -466,7 +468,7 @@ struct ShortcutsTableTests {
 @Suite("Shortcuts page end at zoom", .serialized,
        .enabled(if: ProcessInfo.processInfo.environment["TRANSCRIBER_ZOOM_GLOBAL_TESTS"] == "1"))
 struct ShortcutsScrollZoomTests {
-    @Test("At 150 percent the small page keeps the Quill delay whole below the conflict chip")
+    @Test("At 150 percent the small page keeps the computer use delay whole below the conflict chip")
     func pageEndInSight() async throws {
         func setZoom(_ step: TranscriberZoomStep) {
             TranscriberTheme.zoom.set(step)
@@ -490,11 +492,9 @@ private func expectShortcutsPageEndInSight() async throws {
     let configStore = makeTestConfigStore(supportDirectory: directory)
     var config = AppConfig()
     config.enableMeetingRecordingHotkey = true
-    config.enableQuilMode = true
     config.enableComputerUseHotkey = true
     config.meetingRecordingHotkey = .combination(modifiers: [.command], keyCode: 45)
     config.dictationHotkey = .combination(modifiers: [.command], keyCode: 49)
-    config.quilHotkey = .combination(modifiers: [.control, .option], keyCode: 15)
     config.computerUseHotkey = .combination(modifiers: [.control, .option], keyCode: 15)
     configStore.save(config)
     let controller = TranscriberController(runtime: .init(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
@@ -539,18 +539,18 @@ private func expectShortcutsPageEndInSight() async throws {
     #expect(inSight.contains { $0.contains("Reset all shortcuts to defaults") })
 
     // The delay row and its field stay whole below the fixed chip, not cut by its lower edge.
-    let quill = try #require(probe.nodes.first { $0.text.contains("Quill") })
+    let command = try #require(probe.nodes.first { $0.text.contains("Computer use command") })
     let conflictChip = try #require(probe.nodes.first {
         ($0.label ?? "").hasPrefix("Show next conflict,")
     })
     let delayFields = probe.nodes.filter { $0.label == "Activation delay in milliseconds" }
-    let quillField = try #require(delayFields.min {
-        abs($0.frame.midY - quill.frame.midY) < abs($1.frame.midY - quill.frame.midY)
+    let commandField = try #require(delayFields.min {
+        abs($0.frame.midY - command.frame.midY) < abs($1.frame.midY - command.frame.midY)
     })
-    #expect(quillField.text.contains("250"))
-    #expect(quillField.frame.minY < quill.frame.maxY && quillField.frame.maxY > quill.frame.minY)
-    #expect(quill.frame.minY >= window.minY - 1 && quill.frame.maxY <= window.maxY + 1)
-    #expect(quillField.frame.minY >= window.minY - 1 && quillField.frame.maxY <= window.maxY + 1)
+    #expect(commandField.text.contains("250"))
+    #expect(commandField.frame.minY < command.frame.maxY && commandField.frame.maxY > command.frame.minY)
+    #expect(command.frame.minY >= window.minY - 1 && command.frame.maxY <= window.maxY + 1)
+    #expect(commandField.frame.minY >= window.minY - 1 && commandField.frame.maxY <= window.maxY + 1)
     // The chip stands in the fixed head over the scroll, clear of every row it jumps between.
     #expect(conflictChip.frame.height > 0)
 

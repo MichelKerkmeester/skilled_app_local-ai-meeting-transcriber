@@ -54,11 +54,10 @@ enum GlobalSearchScope: Hashable {
         }
     }
 
-    /// The kind inside a sentence. Quill and Cotypist are names and keep their capital.
+    /// The kind inside a sentence.
     var sentenceName: String {
         switch self {
         case .all: return SearchCopy.Scope.everything
-        case .kind(.quill), .kind(.cotypist): return label
         case .kind, .people: return label.lowercased()
         }
     }
@@ -654,6 +653,11 @@ enum GlobalSearchPanelLayout {
             }
         }
         return edges
+    }
+
+    /// The panel before a search with no recent lists: as high as the line and its buttons need.
+    static func startHeight(startBlock: CGFloat, extraLines: CGFloat = 0) -> CGFloat {
+        min(maximumHeight, searchLineHeight + actionBarHeight + extraLines + startBlock)
     }
 
     /// The panel with the recent lists and the kinds under them, never past the cap.

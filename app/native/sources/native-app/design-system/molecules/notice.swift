@@ -245,9 +245,8 @@ struct TranscriberNotice: View {
             Text(message)
                 .font(font)
                 .foregroundStyle(ink)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .help(message)
+                .transcriberCut(message)
+                .transcriberHelp(message)
         } else if let lineLimit {
             Text(message)
                 .font(font)
@@ -445,7 +444,7 @@ struct TranscriberNotice: View {
                 .font(TranscriberTheme.caption())
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .help(help ?? "")
+                .transcriberHelp(help ?? "")
             actionButton
             if let onDismiss {
                 ActivityNoticeCloseButton(help: dismissHelp ?? "Dismiss", action: onDismiss)
@@ -467,8 +466,7 @@ struct TranscriberNotice: View {
             Text(message)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .transcriberCut(message)
                 .accessibilityAddTraits(.updatesFrequently)
             if let actionTitle, let action {
                 TranscriberTextButton(actionTitle, font: TranscriberTheme.captionMedium(), color: TranscriberTheme.accentText, action: action)
@@ -579,7 +577,7 @@ struct TranscriberNotice: View {
                 .buttonStyle(.transcriber(.quiet, size: .regular, shape: .rounded(TranscriberTheme.cornerSmall)))
                 .fixedSize()
                 .disabled(!actionIsEnabled)
-                .help(dismissHelp ?? actionTitle)
+                .transcriberHelp(dismissHelp ?? actionTitle)
             }
         }
         .padding(TranscriberTheme.spacing12)
@@ -605,11 +603,11 @@ struct TranscriberNotice: View {
                     Text(title)
                         .font(TranscriberTheme.calloutSemibold())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
+                        .transcriberCut(title)
                 }
                 messageText(font: TranscriberTheme.caption(), ink: tone?.ink ?? TranscriberTheme.textSecondary, lineLimit: 2)
             }
-            .help(help ?? "")
+            .transcriberHelp(help ?? "")
             Spacer(minLength: TranscriberNoticeMetrics.rowGap)
             if let actionTitle, let action {
                 Button(action: action) {
@@ -703,7 +701,7 @@ struct TranscriberNotice: View {
             Text(row.label)
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.processingStatusSize, weight: .medium))
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut(row.label)
                 .frame(width: rem(MeetingPageMetrics.processingLabelColumnWidth), alignment: .leading)
             statusDetail(row)
         }
@@ -735,20 +733,20 @@ struct TranscriberNotice: View {
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.processingStatusLabelSize, weight: .medium))
                 .monospacedDigit()
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(row.detail)
         case .waiting:
             Spacer(minLength: 0)
             Text(row.detail)
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.processingStatusLabelSize, weight: .medium))
                 .monospacedDigit()
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
+                .transcriberCut(row.detail)
         case .active:
             Spacer(minLength: 0)
             Text(row.detail)
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.processingStatusLabelSize, weight: .medium))
                 .foregroundStyle(TranscriberTheme.warningText)
-                .lineLimit(1)
+                .transcriberCut(row.detail)
         case .progress:
             TranscriberProgressBar(fraction: row.fraction ?? 0, tint: TranscriberTheme.warningText)
                 .accessibilityHidden(true)
@@ -756,14 +754,14 @@ struct TranscriberNotice: View {
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.processingStatusLabelSize, weight: .medium))
                 .monospacedDigit()
                 .foregroundStyle(TranscriberTheme.warningText)
-                .lineLimit(1)
+                .transcriberCut(row.detail)
                 .fixedSize()
         case .indeterminate:
             Spacer(minLength: 0)
             Text(row.detail)
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.processingStatusLabelSize, weight: .medium))
                 .foregroundStyle(TranscriberTheme.warningText)
-                .lineLimit(1)
+                .transcriberCut(row.detail)
         }
     }
 }

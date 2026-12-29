@@ -64,7 +64,7 @@ struct ComputerUseSettingsTests {
         #expect(controller.appState.selectedSettingsPane == .privacy)
         #expect(controller.appState.requestsPermissionsSettings)
         let settings = controller.settingsDefinitions()
-        for id in ["ocr_context", "cotypist_screen_context"] {
+        for id in ["ocr_context"] {
             #expect(settings.first { $0.id == id }?.requestPermission != nil)
         }
     }
@@ -367,26 +367,6 @@ struct ComputerUseSettingsTests {
             #expect(controller.appState.modelLibrary.downloadedModels.contains(backend.model))
             #expect(controller.appState.modelFileOperationErrors[backend.model] == "Synthetic failure")
         }
-    }
-
-    @Test("running-app reads reuse the snapshot and unchanged refreshes do not invalidate views")
-    func runningAppCache() {
-        var scans = 0
-        var apps = [CotypistQuietApps.App(bundleID: "synthetic.app", name: "Synthetic")]
-        let cache = CotypistRunningAppsCache(observeWorkspace: false) {
-            scans += 1
-            return apps
-        }
-        let changed = OSAllocatedUnfairLock(initialState: false)
-        withObservationTracking { _ = cache.apps } onChange: { changed.withLock { $0 = true } }
-        for _ in 0..<20 { #expect(cache.apps == apps) }
-        #expect(scans == 1)
-        cache.refresh()
-        #expect(!changed.withLock { $0 })
-        apps = []
-        cache.refresh()
-        #expect(cache.apps.isEmpty)
-        #expect(changed.withLock { $0 })
     }
 
     @Test("manual model selection revalidates files instead of trusting presentation availability")
@@ -858,7 +838,7 @@ struct ComputerUseSettingsTests {
     func settingsUpdateConfigClosuresAvoidExclusivityConflicts() throws {
         // updateConfig passes `config` inout to its closure, so reading
         // `self.config` inside it traps at runtime with an exclusivity
-        // violation (e.g. selecting local models as the Quill source).
+        // violation (e.g. selecting a local model as a writing source).
         let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app/settings-definitions.swift"), encoding: .utf8)
@@ -948,7 +928,6 @@ struct ComputerUseSettingsTests {
         #expect(settings.contains { $0.id == "dictation_model" && $0.choices.contains { $0.label == "Bodhan Flex Pro" } })
         #expect(!settings.contains { $0.id.localizedCaseInsensitiveContains("api_key") })
         #expect(settings.first { $0.id == "cleanup_preset" }?.voiceRestriction != nil)
-        #expect(settings.first { $0.id == "quill_source" }?.followUpSelections[QuilModelSourceOption.localModels.id] == "quill_local_model")
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app")
@@ -1084,7 +1063,7 @@ struct ComputerUseSettingsTests {
             dictationStore: store, configStore: configStore)
         func run(_ setting: String, _ value: String, beforeReply: (() -> Void)? = nil) async -> ComputerUsePlannerRuntimeResult? {
             await PlannedSettings.run(
-                command: "Can you change the quill mode shortcut button from function to left control?",
+                command: "Can you change the meeting recording shortcut button from function to left control?",
                 settings: controller.settingsDefinitions(), config: { controller.config },
                 persistedConfig: { try JSONDecoder().decode(AppConfig.self, from: Data(contentsOf: configStore.configPath())) }
             ) { _, snapshots in
@@ -1092,37 +1071,36 @@ struct ComputerUseSettingsTests {
                     return ("inspect_transcriber_setting", "{\"setting\":\"\(setting)\"}")
                 }
                 let snapshot = try #require(snapshots.first { $0.id == setting })
-                if setting == "quill_hotkey" {
+                if setting == "meeting_hotkey" {
                     #expect(snapshot.choices.contains { $0.id == "key:59" && $0.label == "Left Ctrl" })
-                    #expect(snapshot.shortcutCombination?.maximumModifiers == 1)
+                    #expect(snapshot.shortcutCombination?.maximumModifiers == 4)
                 }
                 beforeReply?()
                 let arguments = try JSONEncoder().encode(TranscriberSettings.Selection(setting: setting, value: value))
                 return ("set_transcriber_setting", String(decoding: arguments, as: UTF8.self))
             }
         }
-        #expect(await run("quill_hotkey", "key:59")?.status == .done)
-        #expect(configStore.load().quilHotkey.keyCode == 59)
+        #expect(await run("meeting_hotkey", "key:59")?.status == .done)
+        #expect(configStore.load().meetingRecordingHotkey.keyCode == 59)
         // Assignment does not turn the feature on.
-        #expect(!controller.config.enableQuilMode)
+        #expect(!controller.config.enableMeetingRecordingHotkey)
         #expect(await run("dictation_hotkey", "key:58")?.status == .done)
         #expect(await run("cua_hotkey", "key:63")?.status == .done)
         #expect(await run("meeting_hotkey", "command+shift+r")?.status == .done)
         #expect(configStore.load().meetingRecordingHotkey == .meetingRecordingDefault)
-        #expect(await run("quill_hotkey", "control+k")?.status == .done)
-        #expect(ShortcutAssignment.value(for: configStore.load().quilHotkey) == "control+k")
+        #expect(await run("meeting_hotkey", "control+k")?.status == .done)
+        #expect(ShortcutAssignment.value(for: configStore.load().meetingRecordingHotkey) == "control+k")
         // A conflicting key discovered after planning still goes through controller validation.
-        let conflict = await run("quill_hotkey", "key:60", beforeReply: {
+        let conflict = await run("meeting_hotkey", "key:60", beforeReply: {
             _ = controller.updateDictationHotkey(HotkeyConfig(keyCode: 60, label: "Right Shift"))
         })
         #expect(conflict?.status == .failed)
         #expect(conflict?.message == ShortcutHotkeyPolicy.conflictMessage(with: "Dictation", hotkey: controller.config.dictationHotkey))
-        #expect(ShortcutAssignment.value(for: configStore.load().quilHotkey) == "control+k")
-        #expect(await run("quill_hotkey", "command+shift+k")?.status == .failed)
+        #expect(ShortcutAssignment.value(for: configStore.load().meetingRecordingHotkey) == "control+k")
         #expect(await run("dictation_hotkey", "command+v")?.status == .failed)
         #expect(await run("cua_hotkey", "key:999")?.status == .failed)
         #expect(await run("meeting_hotkey", "command+escape")?.status == .failed)
-        #expect(ShortcutAssignment.value(for: configStore.load().quilHotkey) == "control+k")
+        #expect(ShortcutAssignment.value(for: configStore.load().meetingRecordingHotkey) == "control+k")
     }
 
     @Test("toggle setup is offered in the UI and saves the validated shortcut and mode together")
@@ -1188,12 +1166,11 @@ struct ComputerUseSettingsTests {
             runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
             dictationStore: store, configStore: configStore)
         // UI and voice both reach the same canonical setter.
-        for id in ["quill_hotkey", "cua_hotkey", "meeting_hotkey"] {
+        for id in ["cua_hotkey", "meeting_hotkey"] {
             await #expect(throws: TranscriberSettings.Failure.self) {
                 try await controller.applySetting(id, value: "control+d")
             }
             #expect(configStore.load().dictationHotkey == initial.dictationHotkey)
-            #expect(configStore.load().quilHotkey == initial.quilHotkey)
             #expect(configStore.load().computerUseHotkey == initial.computerUseHotkey)
             #expect(configStore.load().meetingRecordingHotkey == initial.meetingRecordingHotkey)
         }
@@ -1206,8 +1183,8 @@ struct ComputerUseSettingsTests {
         // Reverse direction: assigning a bare modifier must also reject a chord
         // owned by an enabled action, including guided Toggle setup.
         controller.updateConfig {
-            $0.quilHotkey = .combination(modifiers: .option, keyCode: 2)
-            $0.enableQuilMode = true
+            $0.computerUseHotkey = .combination(modifiers: .option, keyCode: 2)
+            $0.enableComputerUseHotkey = true
         }
         await #expect(throws: TranscriberSettings.Failure.self) {
             try await controller.applySetting("dictation_hotkey", value: "key:61")
@@ -1262,8 +1239,6 @@ struct ComputerUseSettingsTests {
                 #expect(target.hotkey(for: invalid) == nil)
             }
         }
-        #expect(ShortcutAssignment.quil.hotkey(for: "command+k") != nil)
-        #expect(ShortcutAssignment.quil.hotkey(for: "command+shift+k") == nil)
         #expect(ShortcutAssignment.meetingRecording.hotkey(for: "command+control+option+shift+k") != nil)
         #expect(ShortcutAssignment.computerUse.combinationRules == nil)
     }
@@ -1459,20 +1434,20 @@ struct ComputerUseSettingsTests {
     @Test("source-only voice requests ask for a model without changing settings", arguments: [0, 1, 2])
     func sourceFollowUp(optionCount: Int) async throws {
         var config = AppConfig()
-        config.quilModel = "gemma"
+        config.computerUseWritingModel = "gemma"
         var saved = config
         var sourceWrites = 0
-        let source = TranscriberSetting(id: "source", label: "Quill source",
+        let source = TranscriberSetting(id: "source", label: "Writing source",
             choices: [.init(id: "local", label: "Local Models")], read: { _ in "local" },
             unavailable: { _ in nil }, apply: { _ in sourceWrites += 1 },
             followUpSelections: ["local": "model"])
-        let model = TranscriberSetting(id: "model", label: "Local Quill model",
+        let model = TranscriberSetting(id: "model", label: "Local writing model",
             choices: Array([TranscriberSetting.Choice(id: "qwen", label: "Qwen"), .init(id: "gemma", label: "Gemma")].prefix(optionCount)),
-            read: { $0.quilModel }, unavailable: { _ in nil }, apply: { value in
-                config.quilModel = value
+            read: { $0.computerUseWritingModel }, unavailable: { _ in nil }, apply: { value in
+                config.computerUseWritingModel = value
                 saved = config
             })
-        let result = await PlannedSettings.run(command: "Use local models for Quill", settings: [source, model],
+        let result = await PlannedSettings.run(command: "Use local models", settings: [source, model],
             config: { config }, persistedConfig: { saved }) { _, snapshots in
                 if snapshots.allSatisfy({ $0.choices.isEmpty }) {
                     return ("inspect_transcriber_setting", #"{"setting":"source"}"#)
@@ -1482,11 +1457,11 @@ struct ComputerUseSettingsTests {
             }
         #expect(result?.status == (optionCount > 0 ? .needsConfirmation : .failed))
         #expect(sourceWrites == 0)
-        #expect(config.quilModel == "gemma")
-        #expect(saved.quilModel == "gemma")
+        #expect(config.computerUseWritingModel == "gemma")
+        #expect(saved.computerUseWritingModel == "gemma")
         if optionCount > 0 {
-            #expect(result?.message.contains("Which local Quill model") == true)
-            let answer = await PlannedSettings.run(command: "Use Qwen for Quill", settings: [source, model],
+            #expect(result?.message.contains("Which local writing model") == true)
+            let answer = await PlannedSettings.run(command: "Use Qwen", settings: [source, model],
                 config: { config }, persistedConfig: { saved }) { _, snapshots in
                     if snapshots.allSatisfy({ $0.choices.isEmpty }) {
                         return ("inspect_transcriber_setting", #"{"setting":"model"}"#)
@@ -1494,7 +1469,7 @@ struct ComputerUseSettingsTests {
                     return ("set_transcriber_setting", #"{"setting":"model","value":"qwen"}"#)
                 }
             #expect(answer?.status == .done)
-            #expect(saved.quilModel == "qwen")
+            #expect(saved.computerUseWritingModel == "qwen")
             #expect(sourceWrites == 0)
         } else {
             #expect(result?.message.contains("No options are currently available") == true)
@@ -1623,10 +1598,10 @@ struct ComputerUseSettingsTests {
         let source = TranscriberSetting(id: "source", label: "Source", choices: [.init(id: "local", label: "Local")],
             read: { _ in "hosted" }, unavailable: { _ in nil }, apply: { _ in Issue.record("Do not select a default model") },
             followUpSelections: ["local": "model"])
-        let model = TranscriberSetting(id: "model", label: "Local Quill model", choices: [.init(id: "gemma", label: "Gemma")],
-            read: { $0.quilModel }, unavailable: { _ in nil }, apply: { config.quilModel = $0; saved = config })
+        let model = TranscriberSetting(id: "model", label: "Local writing model", choices: [.init(id: "gemma", label: "Gemma")],
+            read: { $0.computerUseWritingModel }, unavailable: { _ in nil }, apply: { config.computerUseWritingModel = $0; saved = config })
         var calls = 0
-        let result = await PlannedSettings.run(command: "Use local models for Quill", settings: [source, model],
+        let result = await PlannedSettings.run(command: "Use local models", settings: [source, model],
             config: { config }, persistedConfig: { saved }, ask: { question in
                 #expect(question.options == ["Gemma", "Keep current settings"])
                 return "Gemma"
@@ -1635,27 +1610,27 @@ struct ComputerUseSettingsTests {
                 return calls == 1 ? ("inspect_transcriber_setting", #"{"setting":"source"}"#) : ("set_transcriber_setting", #"{"setting":"source","value":"local"}"#)
             }
         #expect(result?.status == .done)
-        #expect(saved.quilModel == "gemma")
+        #expect(saved.computerUseWritingModel == "gemma")
     }
 
     @Test("free-form source follow-ups retain context and original readback", arguments: [false, true])
     func sourceFreeformContext(manualEdit: Bool) async {
         var config = AppConfig()
         var saved = config
-        let originalModel = config.quilModel
+        let originalModel = config.computerUseWritingModel
         var writes = 0
-        let source = TranscriberSetting(id: "source", label: "Quill source", choices: [.init(id: "local", label: "Local")],
+        let source = TranscriberSetting(id: "source", label: "Writing source", choices: [.init(id: "local", label: "Local")],
             read: { _ in "hosted" }, unavailable: { _ in nil }, apply: { _ in Issue.record("Do not select a default model") },
             followUpSelections: ["local": "model"])
-        let model = TranscriberSetting(id: "model", label: "Local Quill model", choices: [.init(id: "gemma", label: "Gemma")],
-            read: { $0.quilModel }, unavailable: { _ in nil }, apply: { writes += 1; config.quilModel = $0; saved = config })
+        let model = TranscriberSetting(id: "model", label: "Local writing model", choices: [.init(id: "gemma", label: "Gemma")],
+            read: { $0.computerUseWritingModel }, unavailable: { _ in nil }, apply: { writes += 1; config.computerUseWritingModel = $0; saved = config })
         var calls = 0
         var questions = 0
-        let result = await PlannedSettings.run(command: "Use local models for Quill", settings: [source, model],
+        let result = await PlannedSettings.run(command: "Use local models", settings: [source, model],
             config: { config }, persistedConfig: { saved }, ask: { _ in
                 questions += 1
                 if questions == 1 {
-                    if manualEdit { config.quilModel = "manually-selected"; saved = config }
+                    if manualEdit { config.computerUseWritingModel = "manually-selected"; saved = config }
                     return "The Gemma one, please"
                 }
                 return "Gemma"
@@ -1663,8 +1638,8 @@ struct ComputerUseSettingsTests {
                 calls += 1
                 if calls == 1 { return ("inspect_transcriber_setting", #"{"setting":"source"}"#) }
                 if calls == 3 {
-                    #expect(context.contains("Use local models for Quill"))
-                    #expect(context.contains("Which local Quill model"))
+                    #expect(context.contains("Use local models"))
+                    #expect(context.contains("Which local writing model"))
                     #expect(context.contains("The Gemma one, please"))
                     #expect(Set(snapshots.map(\.id)) == ["source", "model"])
                     #expect(snapshots.first { $0.id == "model" }?.current == originalModel)
@@ -1675,7 +1650,7 @@ struct ComputerUseSettingsTests {
         #expect(questions == 2)
         #expect(result?.status == (manualEdit ? .failed : .done))
         #expect(writes == (manualEdit ? 0 : 1))
-        #expect(saved.quilModel == (manualEdit ? "manually-selected" : "gemma"))
+        #expect(saved.computerUseWritingModel == (manualEdit ? "manually-selected" : "gemma"))
     }
 
     @Test("a committed change is verified even when cancellation arrives in its setter", arguments: [false, true])
@@ -1790,7 +1765,7 @@ struct ComputerUseSettingsTests {
         config.selectRecordingIndicatorStyle(style)
         config.indicatorAnchor = .custom
         config.indicatorOrigin = CGPointCodable(x: screen.visibleFrame.midX, y: screen.visibleFrame.minY + 60)
-        indicator.showComputerUseTranscript("Use local models for Quill", config: config)
+        indicator.showComputerUseTranscript("Use local models", config: config)
         let original = try #require(indicator.currentFrame)
         var cancelled = 0
         let session = ComputerUseQuestionSession(question: .init(question: "Which model?", options: ["A", "B"])) { _ in
@@ -1807,7 +1782,7 @@ struct ComputerUseSettingsTests {
         session.text = "My answer"
         indicator.setTranscribingTitle("Waiting for your answer", config: config)
         #expect((panel.contentView as? NSHostingView<ComputerUseQuestionView>)?.rootView.session.text == "My answer")
-        indicator.showComputerUseTranscript("Use local models for Quill", config: config)
+        indicator.showComputerUseTranscript("Use local models", config: config)
         indicator.hideComputerUseQuestion()
         #expect(!(panel.contentView is NSHostingView<ComputerUseQuestionView>))
         #expect(indicator.currentFrame == original)
@@ -1831,7 +1806,7 @@ struct ComputerUseSettingsTests {
         func show(_ question: ComputerUseQuestionSession?) {
             #expect(indicator.show(on: screen, title: "Computer use", detail: "Waiting", recording: false,
                 paused: false, meeting: false, handsFree: false, active: true, icon: NSImage(), accent: .green,
-                instruction: "Use local models for Quill", question: question))
+                instruction: "Use local models", question: question))
         }
         show(session)
         let panel = try #require(NSApplication.shared.windows.first {

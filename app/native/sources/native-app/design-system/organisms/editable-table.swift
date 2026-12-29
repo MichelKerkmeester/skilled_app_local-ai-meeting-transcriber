@@ -205,7 +205,7 @@ struct TranscriberTableHeader<Key: Hashable>: View {
         let isActive = column.key == activeKey
         let text = HStack(spacing: TranscriberTheme.spacing4) {
             Text(column.title)
-                .lineLimit(1)
+                .transcriberCut(column.title)
             if isActive && column.isSortable {
                 TranscriberIcon((ascending) ? .arrowUp : .arrowDown, size: TranscriberTheme.glyphSmall)
                     .accessibilityHidden(true)
@@ -219,12 +219,12 @@ struct TranscriberTableHeader<Key: Hashable>: View {
 
         if column.isSortable {
             Button { onSort(column.key) } label: { text }
-                .buttonStyle(.plain)
+                .buttonStyle(.transcriberPlain)
                 .focused($focusedColumn, equals: column.key)
                 .focusEffectDisabled()
                 .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium),
                                       isFocused: focusedColumn == column.key, placement: .inside)
-                .help("Sort by \(column.title.lowercased())")
+                .transcriberHelp("Sort by \(column.title.lowercased())")
                 .accessibilityLabel("Sort by \(column.title)")
                 .accessibilityValue(TranscriberInlineTableLayout.headerAccessibilityValue(
                     isActive: isActive, style: column.sortStyle, ascending: ascending))
@@ -349,7 +349,7 @@ struct TranscriberTableGroupHeader: View {
             Text(title)
                 .font(TranscriberTheme.captionSemibold())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut(title)
             Text("\(count)")
                 .font(TranscriberTheme.caption())
                 .monospacedDigit()
@@ -358,7 +358,7 @@ struct TranscriberTableGroupHeader: View {
                 Text(note)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(note)
             }
         }
         .padding(.horizontal, rem(TranscriberInlineTableMetrics.horizontalInset))
@@ -392,7 +392,7 @@ struct TranscriberTableGroupHeader: View {
                 Text(note)
                     .font(TranscriberTheme.font(size: TranscriberInlineTableMetrics.headerLabelSize))
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(note)
             }
         }
         .foregroundStyle(needsAction ? TranscriberTheme.warningText : TranscriberTheme.textTertiary)
@@ -433,11 +433,11 @@ struct TranscriberTableDisclosure: View {
                 // The hit area reaches past the caret on both sides, so the column keeps its width.
                 .contentShape(Rectangle().inset(by: -Self.outset))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
         .focused($isFocused)
         .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall), isFocused: isFocused)
         .onHover { isHovered = $0 }
-        .help(isExpanded ? "Hide \(label)" : "Show \(label)")
+        .transcriberHelp(isExpanded ? "Hide \(label)" : "Show \(label)")
         .accessibilityLabel(label)
         .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
     }
@@ -520,7 +520,7 @@ struct TranscriberTableChildRow: View {
                                              radius: rem(TranscriberInlineTableMetrics.rowRadius)))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
         .onHover { isHovered = $0 }
         .accessibilityLabel(detail.map { "\(title), \($0)" } ?? title)
         .accessibilityHint(hint ?? "")
@@ -570,17 +570,16 @@ struct TranscriberTableChildRow: View {
             Text(title)
                 .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
-                .truncationMode(.middle)
+                .transcriberCut(title, truncation: .middle)
         case .showMore:
             HStack(spacing: TranscriberTheme.spacing6) {
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .accessibilityHidden(true)
                 Text(title)
                     .font(TranscriberTheme.calloutMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
+                    .transcriberCut(title)
             }
             .padding(.horizontal, TranscriberTheme.spacing8)
             .frame(minHeight: rem(TranscriberInlineTableMetrics.cellHeight))
@@ -600,13 +599,13 @@ struct TranscriberTableChildRow: View {
                 .font(TranscriberTheme.metadata())
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .monospacedDigit()
-                .lineLimit(1)
+                .transcriberCut(detail)
         case .value:
             Text(detail)
                 .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
                 .foregroundStyle(style == .showMore ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary)
                 .monospacedDigit()
-                .lineLimit(1)
+                .transcriberCut(detail)
                 .padding(.horizontal, cellInset)
         }
     }
@@ -615,6 +614,6 @@ struct TranscriberTableChildRow: View {
         Text(hint)
             .font(TranscriberTheme.metadata())
             .foregroundStyle(TranscriberTheme.textTertiary)
-            .lineLimit(1)
+            .transcriberCut(hint)
     }
 }

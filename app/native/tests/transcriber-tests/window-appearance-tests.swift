@@ -13,63 +13,37 @@ import Testing
 @Suite("WindowAppearance", .serialized)
 struct WindowAppearanceTests {
 
-    @Test("Sidebar order restores defaults, removes unknown/duplicate IDs and appends new tabs")
-    func sidebarOrderRecovery() {
-        #expect(SidebarOrder.tabs(from: "") == SidebarOrder.defaults)
-        let saved = "settings,retired,meetingChat,meetingChat"
-        let restored = SidebarOrder.tabs(from: saved)
-        #expect(Array(restored.prefix(2)) == [.meetingChat, .dictations])
-        #expect(restored.count == SidebarOrder.defaults.count)
-        #expect(Set(restored.map(\.rawValue)).count == restored.count)
-        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored,
-            sectionOrder: SidebarOrder.sectionOrder(from: saved))) == restored)
-    }
-
-    @Test("Missing defaults join saved sidebar orders without losing existing positions, and Timeline drops out")
-    func insightsSidebarRestoration() {
-        let legacy = "meetingChat,timeline,dictations,meetings,dictionary"
-        let restored = SidebarOrder.tabs(from: legacy)
-        #expect(Array(restored.suffix(3)) == [.insights, .templates, .people])
-        #expect(SidebarOrder.encode(Array(restored.dropLast(3)),
-            sectionOrder: SidebarOrder.sectionOrder(from: legacy))
-            == "section:library,section:capture,section:app,meetingChat,dictations,meetings,calendar,dictionary")
-        #expect(restored.contains(.insights))
-        let moved = SidebarOrder.inserting(.insights, relativeTo: .dictations, after: false, in: legacy)
-        #expect(Array(SidebarOrder.tabs(from: moved).prefix(3)) == [.meetingChat, .insights, .dictations])
-        #expect(DashboardTab.insights.sidebarLabel == "Insights")
+    @Test("A stored sidebar layout restores the start, removes unknown and double rows and keeps the rest")
+    func sidebarLayoutRecovery() {
+        #expect(SidebarLayout(stored: "") == .start)
+        let stored = "{\"menu\":[\"settings\",\"retired\",\"dictionary\",\"dictionary\"]}"
+        let restored = SidebarLayout(stored: stored)
+        #expect(restored.menu.first == .dictionary)
+        #expect(Set(restored.menu) == Set(SidebarLayout.rows) && restored.menu.count == SidebarLayout.rows.count)
+        #expect(SidebarLayout(stored: restored.storedValue) == restored)
     }
 
     @Test("Sidebar moves work in both directions while excluding fixed utility tabs")
     func sidebarOrderMoves() {
-        let first = SidebarOrder.moving(.dictionary, to: .dictations, in: "")
-        #expect(SidebarOrder.tabs(from: first).first == .dictionary)
-        let last = SidebarOrder.moving(.dictionary, to: .meetingChat, in: first)
-        #expect(SidebarOrder.tabs(from: last).last == .dictionary)
-        #expect(SidebarOrder.tabs(from: last) == SidebarOrder.defaults)
-        #expect(SidebarOrder.moving(.meetings, to: .meetings, in: last) == last)
+        let first = SidebarLayout.start.moving(.dictionary, toStartOf: nil)
+        #expect(first.menu.first == .dictionary)
+        let back = first.moving(.dictionary, relativeTo: .people, after: true)
+        #expect(back == .start)
+        #expect(back.moving(.settings, toStartOf: nil) == back)
+        #expect(back.moving(.meetingChat, toStartOf: nil) == back)
     }
 
-    @Test("Sidebar insertion matches the displayed before or after boundary")
-    func sidebarInsertionBoundaries() {
-        let before = SidebarOrder.inserting(.dictionary, relativeTo: .dictations, after: false, in: "")
-        #expect(Array(SidebarOrder.tabs(from: before).prefix(3)) == [.dictionary, .dictations, .insights])
-        let after = SidebarOrder.inserting(.insights, relativeTo: .dictations, after: true, in: "")
-        #expect(Array(SidebarOrder.tabs(from: after).prefix(3)) == [.dictations, .insights, .meetings])
-        #expect(SidebarOrder.inserting(.settings, relativeTo: .dictations, after: false, in: "") == "")
-        #expect(SidebarOrder.inserting(.dictations, relativeTo: .about, after: true, in: "") == "")
-    }
-
-    @Test("Sidebar ordering persists in an isolated local preference domain")
-    func sidebarOrderPersistence() throws {
+    @Test("The sidebar layout persists in an isolated local preference domain")
+    func sidebarLayoutPersistence() throws {
         let suite = "transcriber.sidebar.tests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let saved = SidebarOrder.moving(.meetingChat, to: .dictations, in: "")
-        defaults.set(saved, forKey: SidebarOrder.preferenceKey)
+        let moved = SidebarLayout.start.moving(.dictations, toStartOf: nil)
+        DashboardSidebarPresentation(store: defaults).setLayout(moved)
         let reopened = try #require(UserDefaults(suiteName: suite))
-        #expect(SidebarOrder.tabs(from: reopened.string(forKey: SidebarOrder.preferenceKey) ?? "").first == .meetingChat)
-        defaults.removeObject(forKey: SidebarOrder.preferenceKey)
-        #expect(SidebarOrder.tabs(from: defaults.string(forKey: SidebarOrder.preferenceKey) ?? "") == SidebarOrder.defaults)
+        #expect(DashboardSidebarPresentation(store: reopened).layout == moved)
+        defaults.removeObject(forKey: SidebarLayout.preferenceKey)
+        #expect(DashboardSidebarPresentation(store: defaults).layout == .start)
     }
 
     @Test("the theme draws its dark values whatever the system appearance")

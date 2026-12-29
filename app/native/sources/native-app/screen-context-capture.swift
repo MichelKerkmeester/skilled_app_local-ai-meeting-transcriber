@@ -123,28 +123,6 @@ enum DictationContextCapture {
         return parts
     }
 
-    /// Quill screen context is optional, so fail closed when macOS cannot bind
-    /// the captured context to the document that owns the selected text.
-    static func matchesQuilSelection(
-        _ context: DictationContext,
-        bundleID expectedBundleID: String,
-        documentIdentifier expectedDocumentIdentifier: String
-    ) -> Bool {
-        let capturedBundleID = context.bundleID.trimmingCharacters(in: .whitespacesAndNewlines)
-        let expectedBundleID = expectedBundleID.trimmingCharacters(in: .whitespacesAndNewlines)
-        let capturedDocumentIdentifier = context.documentIdentifier?
-            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let expectedDocumentIdentifier = expectedDocumentIdentifier
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !capturedBundleID.isEmpty,
-              !expectedBundleID.isEmpty,
-              !capturedDocumentIdentifier.isEmpty,
-              !expectedDocumentIdentifier.isEmpty else { return false }
-        return capturedBundleID == expectedBundleID
-            && capturedDocumentIdentifier == expectedDocumentIdentifier
-    }
-
-    // MARK: - 2. ACCESSIBILITY HELPERS
 
     static func focusedUIElement(for app: NSRunningApplication, messagingTimeout: Float? = nil) -> AXUIElement? {
         let axApp = AXUIElementCreateApplication(app.processIdentifier)
@@ -333,135 +311,6 @@ enum DictationContextCapture {
     }
 }
 
-@MainActor
-final class QuilSelectionSnapshot {
-    let text: String
-    let application: NSRunningApplication
-    private let element: AXUIElement
-    private let selectedRange: CFRange?
-    private let usesClipboardFallback: Bool
-    let isEditable: Bool
-    private let capturedValue: String?
-    let contextDocumentIdentifier: String?
-
-    private init(
-        text: String,
-        application: NSRunningApplication,
-        element: AXUIElement,
-        selectedRange: CFRange?,
-        usesClipboardFallback: Bool,
-        contextDocumentIdentifier: String?
-    ) {
-        self.text = text
-        var role: CFTypeRef?
-        AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &role)
-        var writable = DarwinBoolean(false)
-        let valueWritable = AXUIElementIsAttributeSettable(element, kAXValueAttribute as CFString, &writable) == .success && writable.boolValue
-        var editable: CFTypeRef?
-        AXUIElementCopyAttributeValue(element, "AXEditable" as CFString, &editable)
-        var selectedTextWritable = DarwinBoolean(false)
-        let canWriteSelection = AXUIElementIsAttributeSettable(element, kAXSelectedTextAttribute as CFString,
-            &selectedTextWritable) == .success && selectedTextWritable.boolValue
-        self.isEditable = QuillAssistantTargetPolicy.isEditable(role: role as? String ?? "",
-            valueWritable: valueWritable, selectionWritable: canWriteSelection, explicitlyEditable: editable as? Bool == true,
-            usesClipboardFallback: usesClipboardFallback, hasSelectionRange: selectedRange != nil)
-        self.capturedValue = Self.boundedValue(of: element)
-        self.application = application
-        self.element = element
-        self.selectedRange = selectedRange
-        self.usesClipboardFallback = usesClipboardFallback
-        self.contextDocumentIdentifier = contextDocumentIdentifier
-    }
-
-    /// Avoid copying large or unknown-size documents over synchronous Accessibility IPC.
-    private static func boundedValue(of element: AXUIElement) -> String? {
-        var count: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, kAXNumberOfCharactersAttribute as CFString, &count) == .success,
-              let length = count as? Int, (0...5000).contains(length) else { return nil }
-        var value: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, kAXValueAttribute as CFString, &value) == .success,
-              let text = value as? String, text.utf16.count <= 5000 else { return nil }
-        return text
-    }
-
-    static func capture() throws -> QuilSelectionSnapshot {
-        guard AXIsProcessTrusted() else { throw QuilTransformationError.accessibilityPermissionRequired }
-        guard let application = NSWorkspace.shared.frontmostApplication,
-              application.processIdentifier != ProcessInfo.processInfo.processIdentifier,
-              let element = DictationContextCapture.focusedUIElement(for: application) else {
-            throw QuilTransformationError.noTextTarget
-        }
-        var subrole: CFTypeRef?
-        AXUIElementCopyAttributeValue(element, kAXSubroleAttribute as CFString, &subrole)
-        guard subrole as? String != kAXSecureTextFieldSubrole else { throw QuilTransformationError.noTextTarget }
-        var text = DictationContextCapture.selectedTextValue(in: element)
-        var usesClipboardFallback = false
-        if text.isEmpty, DictationContextCapture.isBrowserApplication(application) {
-            text = PasteController.copySelectedText() ?? ""
-            usesClipboardFallback = !text.isEmpty
-        }
-        return QuilSelectionSnapshot(
-            text: text,
-            application: application,
-            element: element,
-            selectedRange: DictationContextCapture.selectedTextRange(element),
-            usesClipboardFallback: usesClipboardFallback,
-            contextDocumentIdentifier: DictationContextCapture.focusedDocumentIdentifier(
-                for: application,
-                allowTitleFallback: false
-            )
-        )
-    }
-
-    func isStillCurrent() -> Bool {
-        guard isTargetStillFocused(),
-              let focused = DictationContextCapture.focusedUIElement(for: application) else { return false }
-        if usesClipboardFallback {
-            // Clipboard contents cannot be re-read after staging a replacement.
-            // Still enforce any cursor/selection range the browser does expose.
-            guard let selectedRange else { return true }
-            guard let current = DictationContextCapture.selectedTextRange(focused) else { return false }
-            return current.location == selectedRange.location && current.length == selectedRange.length
-        }
-        if let capturedValue {
-            guard Self.boundedValue(of: focused) == capturedValue else { return false }
-        }
-        guard DictationContextCapture.selectedTextValue(in: focused) == text else { return false }
-        guard let selectedRange else { return true }
-        guard let currentRange = DictationContextCapture.selectedTextRange(focused) else { return false }
-        return currentRange.location == selectedRange.location
-            && currentRange.length == selectedRange.length
-    }
-
-    func isStillCurrentForReplacement() -> Bool {
-        guard isStillCurrent() else { return false }
-        if usesClipboardFallback {
-            guard selectedRange != nil else { return false }
-            return PasteController.copySelectedText() == text
-        }
-        return true
-    }
-
-    func matches(context: DictationContext?) -> Bool {
-        guard let context else { return true }
-        guard let contextDocumentIdentifier else { return false }
-        return DictationContextCapture.matchesQuilSelection(
-            context,
-            bundleID: application.bundleIdentifier ?? "",
-            documentIdentifier: contextDocumentIdentifier
-        )
-    }
-
-    /// Safe to call after Quill has staged its replacement on the clipboard.
-    /// Full text equality is checked before staging; this last guard only ensures
-    /// focus has not moved during the short paste dispatch delay.
-    func isTargetStillFocused() -> Bool {
-        guard NSWorkspace.shared.frontmostApplication?.processIdentifier == application.processIdentifier,
-              let focused = DictationContextCapture.focusedUIElement(for: application) else { return false }
-        return CFEqual(focused, element)
-    }
-}
-
 // MARK: - 3. MEETING CONTEXT (SCREENSHOT + OCR — RICHER, FOR CLOUD LLMS)
 
 struct ScreenContext {
@@ -589,8 +438,7 @@ enum ScreenContextCapture {
         }
 
         // Normal dictation and meeting OCR retain the existing unique-frame
-        // fallback. Quill disables it because its OCR may be sent to a hosted
-        // model under the focused AX document identity.
+        // fallback under the focused AX document identity.
         guard frameMatches.count == 1 else { return nil }
         return frameMatches[0].id
     }

@@ -24,7 +24,7 @@ A user opens it from the "People" item in the sidebar. The default order puts th
 
 ### The sidebar item
 
-The sidebar row reads "People" and uses the `person.text.rectangle` symbol. `SidebarOrder.tabs` restores a saved order, drops duplicates and appends a destination that the saved order does not name, so an order saved before the page existed shows "People" at the end of the list. Dragging the row or choosing "Move up", "Move down" and "Reset sidebar order" writes the saved order.
+The sidebar row reads "People" and uses the `person.text.rectangle` symbol. `SidebarLayout` restores the saved layout, drops duplicates and puts a destination that the layout does not name at the end of Menu. Dragging the row or choosing "Move up", "Move down" and "Reset sidebar" writes the saved layout.
 
 ### The search bar and the scope
 
@@ -123,13 +123,13 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | `native/sources/native-app/people-table-layout.swift` | Shared | line 671: PeopleTableWidthMemory keeps the measured cells of the table between the steps of a window resize, keyed by the rows, the open edit, the day, the zoom and the font, so a step that changes none of them only shares the new width out |
 | `native/sources/native-app/people-table-layout.swift` | Shared | line 30: PeopleSort is the column and direction, kept per page in the user defaults |
 | `native/sources/native-app/people-table.swift` | Handler | line 121: PeopleTableRow draws a person's row with its face, the name at rest or in its field, and every field |
-| `native/sources/native-app/people-table.swift` | Handler | line 400: PeopleVoiceCell draws the play button and the sample count, with no bars |
-| `native/sources/native-app/people-table.swift` | Handler | line 434: PeopleVoiceTableRow draws an unnamed voice pinned above the people |
+| `native/sources/native-app/people-table.swift` | Handler | line 398: PeopleVoiceCell draws the play button and the sample count, with no bars |
+| `native/sources/native-app/people-table.swift` | Handler | line 432: PeopleVoiceTableRow draws an unnamed voice pinned above the people |
 | `native/sources/native-app/person-card-view.swift` | Handler | line 100: PersonPanelLogic reads the card facts, the open tasks, the timeline in pages and the tick write of one person |
-| `native/sources/native-app/person-card-view.swift` | Handler | line 453: PersonPanelView draws the panel head, the tabs and the Card, Timeline and Voice content |
+| `native/sources/native-app/person-card-view.swift` | Handler | line 451: PersonPanelView draws the panel head, the tabs and the Card, Timeline and Voice content |
 | `native/sources/native-app/person-details-view.swift` | Handler | line 343: PersonDetailsView draws the Details tab at rest and in its plain edit form, with the shared menus and calendar |
 | `native/sources/native-app/person-details-view.swift` | Handler | line 92: PersonDetailsDraft holds the words of the open form and the reasons a save was refused |
-| `native/sources/transcriber-core/person-details-store.swift` | Shared | line 694: savePersonDetails writes every typed field of one person in one transaction |
+| `native/sources/transcriber-core/person-details-store.swift` | Shared | line 698: savePersonDetails writes every typed field of one person in one transaction |
 | `native/sources/transcriber-core/person-details-store.swift` | Shared | line 483: migratePersonDetails makes the dated backup and then the two details tables |
 | `native/sources/native-app/people-list-layout.swift` | Shared | line 69: PeopleListLogic builds the sections and filters them by search and scope |
 | `native/sources/native-app/people-list-layout.swift` | Shared | line 13: PeopleShortcuts names the keys the table answers itself |
@@ -148,8 +148,8 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1521: setManualEmail stores, replaces or clears the hand-set email of a person |
 | `native/sources/native-app/people-view.swift` | Handler | line 1143: store saves a typed email or keeps the field open with the format error |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1559: renamePerson stores a new name and refuses an empty, taken or Contacts name |
-| `native/sources/native-app/sidebar-order.swift` | Shared | line 29: SidebarOrder keeps the saved order that decides where "People" sits |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1556: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
+| `native/sources/native-app/sidebar-order.swift` | Shared | SidebarShortcuts gives "People" its fixed number key |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1938: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | Routes the "People" destination to `PeopleView` and draws its action bar |
 
 ### Validation And Tests
@@ -162,7 +162,7 @@ The Meetings column also leaves whenever the Name column is narrower than an unn
 | `native/tests/transcriber-tests/action-bar-header-tests.swift` | Automated test | Checks that the action bar heads the page with the smaller title and that the panel drops from it |
 | `native/tests/transcriber-tests/people-drafts-tests.swift` | Automated test | Checks when leaving a person asks, what a page that goes away keeps and that a refused note save keeps the field and its words |
 | `native/tests/transcriber-tests/people-view-model-tests.swift` | Automated test | Checks the people list with its sample counts, an unnamed voice row, a forgotten voice, the calibration summary and that each switch writes the same config field as Settings |
-| `native/tests/transcriber-tests/people-sidebar-order-tests.swift` | Automated test | Checks that People sits between Templates and Chat in SidebarOrder.defaults, that an older saved order gains it at the end and that it moves like any other destination. |
+| `native/tests/transcriber-tests/people-sidebar-order-tests.swift` | Automated test | Checks where People sits in the start layout, that a saved layout without it gains it at the end of Menu and that it moves like any other destination. |
 | `native/tests/transcriber-tests/speaker-people-page-tests.swift` | Automated test | Checks the failed first read, the sample read error that clears on a new selection, the 20 row limit on unnamed voices, a failed forget that keeps the selection, and a failed forget that keeps the calibration summary |
 | `native/tests/transcriber-tests/person-details-store-tests.swift` | Automated test | Checks the migration on fresh and old libraries with one dated backup, a failed backup that leaves no tables and succeeds on the next launch, the round trip of every field, the refused values, the length limits, merge and undo of details, the removal refusal and clear meetings |
 | `native/tests/transcriber-tests/person-details-privacy-tests.swift` | Automated test | Puts a marker value in every typed field and walks the chat history, the summary prompt, an export, the command line, the global search and the sync records, and finds no marker on any of them |

@@ -48,10 +48,10 @@ actor GemmaMTPEvaluation {
         try await loadWeights(modelDirectory: directory, model: draft)
         drafter = draft
     }
-    static func quillPrompt(selected: String, instruction: String, appContext: String?) -> String {
-        // Literal Gemma instruction framing; preserve the existing Quill system and user content.
-        "<bos><|turn>system\n" + QuilTransformationPrompt.system + "<turn|>\n<|turn>user\n"
-        + QuilTransformationPrompt.userPrompt(selectedText: selected, instruction: instruction, appContext: appContext)
+    static func writingPrompt(selected: String, instruction: String, appContext: String?) -> String {
+        // Literal Gemma instruction framing; preserve the existing writing system and user content.
+        "<bos><|turn>system\n" + WritingTransformationPrompt.system + "<turn|>\n<|turn>user\n"
+        + WritingTransformationPrompt.userPrompt(selectedText: selected, instruction: instruction, appContext: appContext)
         + "<turn|>\n<|turn>model\n"
     }
     func process(prompt: String, blockSize: Int, maxTokens: Int) async throws -> Result {

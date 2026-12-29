@@ -40,7 +40,7 @@ struct MistralTranscriptionTests {
         try FileManager.default.moveItem(at: audio, to: named)
         let stub = StubMistralHTTP(json: answer)
         let transcript = try await client(stub).transcribe(fileURL: named, options: .init(
-            language: .candidates(["nl", "en"]), biasTerms: ["Quill", "quill", " Side\nbar "], diarize: true))
+            language: .candidates(["nl", "en"]), biasTerms: ["Delta", "delta", " Side\nbar "], diarize: true))
 
         let sent = try #require(stub.sent.first)
         #expect(sent.url?.absoluteString == "https://api.mistral.ai/v1/audio/transcriptions")
@@ -52,7 +52,7 @@ struct MistralTranscriptionTests {
         }
         for part in [field("model", "voxtral-small-transcribe-3-1"), field("timestamp_granularities", "segment"),
                      field("diarize", "true"), field("languages", "nl"), field("languages", "en"),
-                     field("context_bias", "Quill"), field("context_bias", "Side bar")] {
+                     field("context_bias", "Delta"), field("context_bias", "Side bar")] {
             #expect(sent.text.contains(part))
         }
         #expect(!sent.text.contains("name=\"language\""))

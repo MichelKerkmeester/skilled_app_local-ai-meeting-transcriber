@@ -242,7 +242,7 @@ struct MeetingCaptureModeSwitch: View {
         }
         .transcriberFocusRing(RoundedRectangle(cornerRadius: trackRadius), isFocused: showsGroupFocusRing)
         .fixedSize()
-        .help(MeetingCaptureModeControl.controlHelp(current: mode, notice: notice))
+        .transcriberHelp(MeetingCaptureModeControl.controlHelp(current: mode, notice: notice))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Capture mode")
         .accessibilityValue(mode.label)
@@ -268,7 +268,7 @@ struct MeetingCaptureModeSwitch: View {
                             TranscriberStoredIcon(symbol: MeetingCaptureModeControl.symbol(for: option), size: m.glyphSmall)
                             Text(MeetingCaptureModeControl.segmentTitle(for: option))
                                 .font(m.font(size: MeetingCaptureModeControl.namedLabelSize, weight: .medium))
-                                .lineLimit(1)
+                                .transcriberCut(MeetingCaptureModeControl.segmentTitle(for: option))
                         }
                         .frame(width: namedWidth(for: option), height: segmentSize.height)
                     } else {
@@ -327,7 +327,7 @@ struct MeetingCaptureModeSegmentButton<Label: View>: View {
         .buttonStyle(.transcriber(isSelected ? .tinted : .quiet, shape: .rounded(radius),
                                   usesDefaultHeight: false, verticalHitOutset: hitOutset,
                                   suppressesFocusRing: suppressesFocusRing))
-        .help(help)
+        .transcriberHelp(help)
         .accessibilityLabel(title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

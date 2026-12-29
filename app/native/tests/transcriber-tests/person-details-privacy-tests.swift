@@ -95,7 +95,7 @@ struct PersonDetailsPrivacyTests {
     @Test("The chat history the model reads holds names only, and no details table at all")
     func chatHistory() throws {
         let library = try PrivacyLibrary()
-        #expect(ChatHistorySQL.tables == ["dictations", "commands", "meetings", "quill", "cotypist", "chats"])
+        #expect(ChatHistorySQL.tables == ["dictations", "commands", "meetings", "chats"])
         #expect(!ChatHistorySQL.schema.contains("meeting_person_details"))
         let sql = try ChatHistorySQL()
         let plan = try sql.plan("SELECT text FROM meetings")

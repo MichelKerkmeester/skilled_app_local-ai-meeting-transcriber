@@ -7,7 +7,6 @@ The question this guide answers: what shows under a chat answer, how citations o
 - A finished answer carries numbered source marks and opens its sources in a pane or popover.
 - The actions under the newest answer are Copy and Try again, then up to two follow-ups.
 - Into a note appears when an answer cites a meeting.
-- Quill answers live in the notch with Copy, New conversation and Follow up.
 
 ## Steps and answer actions
 
@@ -74,23 +73,6 @@ The question this guide answers: what shows under a chat answer, how citations o
 - A failed save keeps the card and says so.
 - Discard removes the card and changes no note.
 - A pending line survives a restart. Deleting its chat, meeting or answer removes it.
-
-## Quill conversation answers
-
-### Panel
-
-- A Quill answer is content-sized and uses the existing feather asset.
-- The panel width and origin match the visible notch bar, with 16 point padding.
-- The question and answer gap is 10 points. The footer sits 26 points below and is separated by 12 points.
-- Height stays between 96 and 420 points. Longer answers scroll.
-- Question text uses 12 point helper typography. The answer uses 14 point body with the shared Markdown renderer.
-
-### Actions
-
-- Copy confirms success and Follow up starts hands-free capture.
-- The shortcut keeps hold and release semantics.
-- Dismiss clears active context and New conversation starts fresh.
-- Background recognition shows no partial text while recording.
 
 ## Related
 

@@ -44,13 +44,13 @@ The reconciler logs `[meeting] bleed filter dropped N mic sentences (M words)` w
 | `native/sources/native-app/transcript-reconciler.swift` | Shared | line 62: MicrophoneBleedFilter.filter drops matching microphone sentences before overlap windows are built |
 | `native/sources/native-app/transcript-formatter.swift` | Shared | line 105: maxLineCharacters caps every line at 600 characters and 90 seconds |
 | `native/sources/native-app/meeting-transcript-repair.swift` | Shared | line 132: MeetingTranscriptRepair runs filter and recording repair with backup and refusal guards |
-| `native/sources/native-app/models.swift` | Shared | line 2332: microphoneBleedFilterEnabled and microphoneBleedFilterThreshold store the filter settings |
-| `native/sources/native-app/settings-definitions.swift` | Handler | line 677: microphone_bleed_filter toggle and microphone_bleed_filter_threshold menu in the settings catalog |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3907: settingsControl renders the microphone_bleed_filter row in the Meetings pane |
+| `native/sources/native-app/models.swift` | Shared | line 2284: microphoneBleedFilterEnabled and microphoneBleedFilterThreshold store the filter settings |
+| `native/sources/native-app/settings-definitions.swift` | Handler | line 623: microphone_bleed_filter toggle and microphone_bleed_filter_threshold menu in the settings catalog |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3531: settingsControl renders the microphone_bleed_filter row in the Meetings pane |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | line 1196: repairSummary formats the kept-versus-dropped result |
-| `native/sources/native-app/controller.swift` | Handler | line 8956: repairMeetingTranscript runs the repair from the meeting page and stores progress |
+| `native/sources/native-app/controller.swift` | Handler | line 8750: repairMeetingTranscript runs the repair from the meeting page and stores progress |
 | `native/sources/transcriber-cli/cli.swift` | Handler | line 788: MeetingsRepairTranscriptCommand declares repair-transcript and its flags |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 5286: updateRawTranscript writes one compare-and-swap transcript change after a backup |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 4745: updateRawTranscript writes one compare-and-swap transcript change after a backup |
 
 ### Validation And Tests
 

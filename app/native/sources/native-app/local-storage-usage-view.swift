@@ -25,42 +25,35 @@ struct LocalStorageUsageView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-            // One form row: the label on the left, then the total, refresh and the caret. The
-            // breakdown opens beneath it on demand, from anywhere on the row but refresh.
-            HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
-                Button(action: toggleDetails) {
-                    HStack(spacing: TranscriberTheme.spacing8) {
-                        Text(SettingsCopy.LocalStorage.appDataTitle)
-                            .font(TranscriberTheme.body())
-                            .foregroundStyle(TranscriberTheme.textPrimary)
-                        Spacer()
-                        if isScanning { ProgressView().transcriberSpinner() }
-                        Text(totalText)
-                            .font(TranscriberTheme.body())
-                            .monospacedDigit()
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                    }
-                    .frame(minHeight: rem(SettingsFormMetrics.rowHeight))
-                    .contentShape(Rectangle())
+            // One form row: the whole row folds the breakdown and ends in its caret. Refresh
+            // stands over it, before the caret, because it does something else.
+            TranscriberDisclosureRow(isExpanded: showDetails, metric: { rem($0) }, caret: .atEnd,
+                                     rowHeight: SettingsFormMetrics.rowHeight, toggle: toggleDetails) {
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    Text(SettingsCopy.LocalStorage.appDataTitle)
+                        .font(TranscriberTheme.body())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                    Spacer()
+                    if isScanning { ProgressView().transcriberSpinner() }
+                    Text(totalText)
+                        .font(TranscriberTheme.body())
+                        .monospacedDigit()
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                    // The room of the refresh button.
+                    Color.clear.frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.hairline)
                 }
-                .buttonStyle(.plain)
-                .disabled(usage == nil)
-                .accessibilityLabel(SettingsCopy.LocalStorage.appDataTitle)
-                .accessibilityValue("\(totalText), \(showDetails ? "Expanded" : "Collapsed")")
+            }
+            .disabled(usage == nil)
+            .accessibilityLabel(SettingsCopy.LocalStorage.appDataTitle)
+            .accessibilityValue("\(totalText), \(showDetails ? "Expanded" : "Collapsed")")
+            .overlay(alignment: .trailing) {
                 Button { refreshID = UUID() } label: {
                     TranscriberIcon(.arrowClockwise, size: TranscriberTheme.glyphMedium).frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                 }
-                    .buttonStyle(.transcriber(.quiet)).disabled(isScanning).help(SettingsCopy.LocalStorage.refreshUsage)
-                    .accessibilityLabel(SettingsCopy.LocalStorage.refreshUsage)
-                // The caret keeps its place while the first total is still being measured. The
-                // row's button speaks for it.
-                TranscriberIcon(showDetails ? .caretDown : .caretRight, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .frame(minHeight: rem(SettingsFormMetrics.rowHeight))
-                    .contentShape(Rectangle())
-                    .onTapGesture(perform: toggleDetails)
-                    .opacity(usage == nil ? 0 : 1)
-                    .accessibilityHidden(true)
+                .buttonStyle(.transcriber(.quiet)).disabled(isScanning).transcriberHelp(SettingsCopy.LocalStorage.refreshUsage)
+                .accessibilityLabel(SettingsCopy.LocalStorage.refreshUsage)
+                // Clear of the row's caret and the gap before it.
+                .padding(.trailing, rem(TranscriberStep.glyph14 + TranscriberStep.space8))
             }
             .frame(minHeight: rem(SettingsFormMetrics.rowHeight))
             if let usage, showDetails {
@@ -76,25 +69,21 @@ struct LocalStorageUsageView: View {
 
                 ForEach(categories, id: \.0) { category, title, icon, color in
                     VStack(spacing: TranscriberTheme.spacing12) {
-                        HStack(spacing: TranscriberTheme.spacing12) {
-                            TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphMedium).foregroundStyle(color).frame(width: LocalStorageUsageMetrics.iconColumn)
-                            if category == .models && !usage.models.isEmpty {
-                                Button { showModels.toggle() } label: {
-                                    HStack(spacing: TranscriberTheme.spacing6) {
-                                        Text(title)
-                                        TranscriberIcon(showModels ? .caretDown : .caretRight, size: TranscriberTheme.glyphSmall)
-                                    }
-                                    .contentShape(Rectangle())
-                                }.buttonStyle(.plain)
-                                .accessibilityValue(showModels ? SettingsCopy.Common.expanded : SettingsCopy.Common.collapsed)
-                            } else { Text(title) }
-                            Spacer()
-                            Text(formatted(usage.bytes[category, default: 0])).monospacedDigit().foregroundStyle(TranscriberTheme.textSecondary)
+                        if category == .models && !usage.models.isEmpty {
+                            TranscriberDisclosureRow(isExpanded: showModels, metric: { rem($0) }, caret: .inLabel,
+                                                     toggle: { showModels.toggle() }) {
+                                categoryLine(usage, category: category, title: title, icon: icon, color: color,
+                                             folds: true)
+                            }
+                            .accessibilityValue(showModels ? SettingsCopy.Common.expanded : SettingsCopy.Common.collapsed)
+                        } else {
+                            categoryLine(usage, category: category, title: title, icon: icon, color: color,
+                                         folds: false)
                         }
                         if category == .models && showModels {
                             ForEach(usage.models) { model in
                                 HStack {
-                                    Text(model.name).lineLimit(1).help(model.name)
+                                    Text(model.name).transcriberCut(model.name).transcriberHelp(model.name)
                                     Spacer()
                                     Text(formatted(model.bytes)).monospacedDigit()
                                 }.font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary).padding(.leading, LocalStorageUsageMetrics.modelRowLeadingInset)
@@ -105,7 +94,7 @@ struct LocalStorageUsageView: View {
                 SettingsDivider()
                 HStack {
                     Text(SettingsCopy.LocalStorage.includesSharedCaches)
-                        .help("Allocated file sizes in \(AppIdentity.displayName)'s app data and known model folders. Model caches may also be used by other \(AppIdentity.displayName) builds or apps. The database includes dictation history. APFS sharing and compression can affect physical disk usage. App binaries, temporary recordings and system-managed caches are excluded.")
+                        .transcriberHelp("Allocated file sizes in \(AppIdentity.displayName)'s app data and known model folders. Model caches may also be used by other \(AppIdentity.displayName) builds or apps. The database includes dictation history. APFS sharing and compression can affect physical disk usage. App binaries, temporary recordings and system-managed caches are excluded.")
                     Spacer()
                     if let free = usage.freeBytes { Text("\(formatted(free)) available") }
                 }.font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary)
@@ -128,6 +117,21 @@ struct LocalStorageUsageView: View {
             guard !Task.isCancelled else { return }
             usage = snapshot
             isScanning = false
+        }
+    }
+
+    private func categoryLine(_ usage: LocalStorageUsage, category: LocalStorageUsage.Category, title: String,
+                              icon: String, color: Color, folds: Bool) -> some View {
+        HStack(spacing: TranscriberTheme.spacing12) {
+            TranscriberStoredIcon(symbol: icon, size: TranscriberTheme.glyphMedium).foregroundStyle(color)
+                .frame(width: LocalStorageUsageMetrics.iconColumn)
+            HStack(spacing: TranscriberTheme.spacing6) {
+                Text(title)
+                if folds { TranscriberDisclosureCaret.mark(isExpanded: showModels) }
+            }
+            Spacer()
+            Text(formatted(usage.bytes[category, default: 0])).monospacedDigit()
+                .foregroundStyle(TranscriberTheme.textSecondary)
         }
     }
 

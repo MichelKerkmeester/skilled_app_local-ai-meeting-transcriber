@@ -36,6 +36,9 @@ _memory:
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|
 | Q001 | 2026-12-28. Text in a row of controls has the size of the button label | Not stated. | - | spec.md |
+| Q002 | 2026-12-28. You make your own groups in the side nav itself | Not stated. | - | spec.md |
+| Q003 | 2026-12-28. A button and a setting hide the recording window, a small red dot stays | Not stated. | - | 009-hide-recording-window |
+| Q004 | 2026-12-28. Joined work is pushed to the public repository and the company copy once it is tested | Not stated. | - | goal.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -58,5 +61,50 @@ Options: none
 Answer:
 ```text
 Text in a row of controls has the size of the button label.
+```
+
+### Q002
+<!-- source: working notes of the main session, 2026-12-28 -->
+
+Question (in short, not the exact words):
+```text
+How do you make your own groups in the side nav?
+```
+
+Options: not kept
+
+Answer:
+```text
+A, in the side nav (Recommended)
+```
+
+### Q003
+<!-- source: working notes of the main session, 2026-12-28 -->
+
+Question (in short, not the exact words):
+```text
+How do you hide the recording window during a meeting, and what stays?
+```
+
+Options: not kept
+
+Answer:
+```text
+"Button and setting (Recommended)", "Small red dot"
+```
+
+### Q004
+<!-- source: working notes of the main session, 2026-12-28 -->
+
+Question (in short, not the exact words):
+```text
+Push of version 2 and later? (said without a question)
+```
+
+Options: not kept
+
+Answer:
+```text
+Commit push remote when possible
 ```
 <!-- /ANCHOR:operator-answers-verbatim -->

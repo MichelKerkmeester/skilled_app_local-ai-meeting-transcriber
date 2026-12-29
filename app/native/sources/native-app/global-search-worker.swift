@@ -162,12 +162,6 @@ extension GlobalSearchWorker {
         case .dictation, .command:
             guard let id = Int64(result.sourceID), let record = try store.dictation(id: id) else { return nil }
             return .text(record.rawText)
-        case .quill:
-            guard let id = Int64(result.sourceID), let record = try store.quillConversation(id: id) else { return nil }
-            return .text(record.turns.map { [$0.question, $0.answer].compactMap { $0 }.joined(separator: "\n\n") }.joined(separator: "\n\n—\n\n"))
-        case .cotypist:
-            guard let id = Int64(result.sourceID), let record = try store.cotypistSession(id: id) else { return nil }
-            return .text(record.acceptances.map(\.text).joined(separator: "\n\n"))
         case .meeting:
             guard let id = Int64(result.sourceID), let record = try store.meeting(id: id) else { return nil }
             return .meeting(record)
@@ -227,9 +221,12 @@ private final class GlobalSearchDatabaseMonitor {
         if failedFingerprint == fingerprint { return publish("unavailable|" + fingerprint) }
         do {
             if db == nil {
-                guard sqlite3_open_v2(url.path, &db, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else {
+                var opened: OpaquePointer?
+                guard sqlite3_open_v2(url.path, &opened, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else {
+                    if let opened { sqlite3_close(opened) }
                     throw CocoaError(.fileReadUnknown)
                 }
+                db = opened
                 sqlite3_busy_timeout(db, 5000)
             }
             var statement: OpaquePointer?

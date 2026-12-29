@@ -269,7 +269,7 @@ struct TranscriberSearchField: View {
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .monospacedDigit()
-                    .lineLimit(1)
+                    .transcriberCut(trailingText)
                     .fixedSize()
             }
             if showsClear && chrome == .bare {
@@ -441,10 +441,10 @@ private struct TranscriberSearchClearButton: View {
                 .frame(width: TranscriberTheme.glyphLarge, height: TranscriberTheme.glyphLarge)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
         .focusable(false)
         .onHover { isHovering = $0 }
-        .help("Clear search")
+        .transcriberHelp("Clear search")
         .accessibilityLabel("Clear search")
         .accessibilityIdentifier("search.clear")
     }
@@ -560,7 +560,7 @@ struct TranscriberSearchBar<Accessory: View>: View {
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textLabel)
                     .monospacedDigit()
-                    .lineLimit(1)
+                    .transcriberCut(count)
                     .fixedSize()
             }
             accessory

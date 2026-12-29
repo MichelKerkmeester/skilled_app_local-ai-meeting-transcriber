@@ -17,8 +17,8 @@ private struct GlyphWithSpokenTitleLabelStyle: LabelStyle {
 }
 
 // MARK: - 2. ACTIVITY FEED VIEW
-/// The Meetings page while its scope is an activity: meetings, dictations, Cotypist runs and Quill
-/// conversations as one keyboard list, or one kind of them. The search field and the
+/// The Meetings page while its scope is an activity: meetings and dictations
+/// as one keyboard list, or one kind of them. The search field and the
 /// Meetings scope chip on top, a gray line of figures and filters under it, one line per activity,
 /// and the action bar.
 struct ActivityFeedView: View {
@@ -490,7 +490,7 @@ struct ActivityFeedView: View {
         switch entry {
         case .meeting(let record):
             controller.showMeetingDocument(id: record.id)
-        case .dictation, .cotypist, .quill:
+        case .dictation:
             break
         }
     }
@@ -517,8 +517,6 @@ struct ActivityFeedView: View {
         switch kind {
         case .dictation: return "Dictation"
         case .meeting: return "Meeting"
-        case .cotypist: return "Cotypist"
-        case .quill: return "Quill"
         }
     }
 
@@ -568,16 +566,7 @@ struct ActivityFeedView: View {
     }
 }
 
-// MARK: - 6. QUILL TIMELINE LOAD KEY
-/// One durable conversation; expansion reveals every exchange, not the bounded model context.
-/// Reload expanded history after new turns or late question transcription.
-struct QuillTimelineLoadKey: Equatable {
-    let expanded: Bool
-    let turnCount: Int
-    let preview: [QuillHistoryTurn]
-}
-
-// MARK: - 7. TIMELINE SEARCH REQUEST
+// MARK: - 6. TIMELINE SEARCH REQUEST
 /// Pagination may reuse visible rows only while their filters and source revision match.
 struct TimelineSearchRequest: Equatable {
     let scope: String

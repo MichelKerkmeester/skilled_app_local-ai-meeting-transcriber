@@ -54,7 +54,7 @@ struct TranscriberHistorySkillTests {
 
     @Test func historySampleSpecRequiresASource() throws {
         let spec = try #require(TranscriberCLI.specPayload().commands.first { $0.name == "history sample" })
-        #expect(spec.usage.contains(" --sources <meetings,dictations,commands,quill,cotypist,chat>"))
+        #expect(spec.usage.contains(" --sources <meetings,dictations,commands,chat>"))
         #expect(spec.usage.contains("[--query <topic>]"))
         // Without a source the command says so. An empty packet would read as an empty history.
         let parsed = try HistorySample.parse(["--from", "2026-11-04T00:00:00Z", "--until", "2026-11-05T00:00:00Z"])

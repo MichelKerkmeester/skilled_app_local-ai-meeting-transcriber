@@ -223,7 +223,7 @@ struct FeatureTourCalloutLayout {
             return [.trailing, .leading, .below, .above]
         case .granolaImport, .recordingIndicatorStyle, .computerUseShortcut, .meetingSummaryProvider, .meetingRetranscription, .dictationRecordingMode, .appleSpeechCard, .meetingPeople, .modelLibrary, .liveCaptionsSetting, .dictationProviderSetting, .parakeetFamilyCard, .bodhanFlexCard:
             return [.below, .above, .trailing, .leading]
-        case .dictionarySuggestions, .cloudCleanupSetting, .streamingModels, .experimentalModels, .quillSettings, .cotypistSettings, .appFormatting, .cleanupModels, .liveDictation:
+        case .dictionarySuggestions, .cloudCleanupSetting, .streamingModels, .experimentalModels, .appFormatting, .cleanupModels, .liveDictation:
             return [.above, .below, .trailing, .leading]
         }
     }
@@ -447,7 +447,7 @@ struct FeatureTourOverlay: View {
                 .buttonStyle(.transcriber(.quiet))
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .keyboardShortcut(.cancelAction)
-                .help(OnboardingCopy.Tour.endWalkthrough)
+                .transcriberHelp(OnboardingCopy.Tour.endWalkthrough)
                 .accessibilityLabel(OnboardingCopy.Tour.endWalkthrough)
             }
 
@@ -533,15 +533,10 @@ private struct FeatureTourCalloutHost: Layout {
 private struct FeatureTourIconView: View {
     let icon: FeatureTourIcon
 
-    // Resolve bundled artwork once, outside geometry-driven body updates.
-    private static let quill = QuillIcon.image()
-
     var body: some View {
         switch icon {
         case let .symbol(name):
             TranscriberStoredIcon(symbol: name, size: TranscriberTheme.glyphLarge)
-        case .quill:
-            Image(nsImage: Self.quill).resizable().scaledToFit()
         }
     }
 }
@@ -583,7 +578,7 @@ struct FeatureTourInvitationView: View {
                     .buttonStyle(.transcriberIcon(size: .compact))
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .keyboardShortcut(.cancelAction)
-                    .help(OnboardingCopy.Tour.skipWalkthrough)
+                    .transcriberHelp(OnboardingCopy.Tour.skipWalkthrough)
                     .accessibilityLabel(OnboardingCopy.Tour.skipWalkthrough)
                 }
 

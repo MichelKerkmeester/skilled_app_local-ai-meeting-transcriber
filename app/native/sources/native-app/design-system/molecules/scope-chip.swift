@@ -13,7 +13,7 @@ struct TranscriberScopeChipLabel: View {
         Text(title)
             .font(TranscriberTheme.captionMedium())
             .foregroundStyle(isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
-            .lineLimit(1)
+            .transcriberCut(title)
     }
 }
 
@@ -33,7 +33,7 @@ private struct TranscriberScopeChipModifier: ViewModifier {
             // that keeps the label clear of it.
             .padding(.trailing, TranscriberTheme.spacing10 + rem(Self.caretSize) + TranscriberTheme.spacing6)
             .overlay(alignment: .trailing) {
-                TranscriberIcon(.caretDown, size: rem(Self.caretSize))
+                TranscriberTriggerCaret(size: rem(Self.caretSize))
                     .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
                     .padding(.trailing, TranscriberTheme.spacing10)
                     .allowsHitTesting(false)

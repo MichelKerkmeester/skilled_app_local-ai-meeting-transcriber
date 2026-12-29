@@ -19,7 +19,7 @@ The shared figures line of the meetings area, with the Privacy switch and its ex
 - The activity feed figures line, through `TranscriberStatsLine`.
 - `TranscriberPrivacyControl` on the activity feed, or in the Meetings and Folders page bars while Privacy is on.
 - `TranscriberPrivacyNote` under the line or bar while Privacy is on.
-- `TranscriberPrivacyLogic.explanation` as the one warning that names Cotypist.
+- `TranscriberPrivacyLogic.explanation` as the one warning beside the switch.
 - Never rely on a native tooltip alone for the explanation.
 
 ### Use something else
@@ -33,13 +33,13 @@ The shared figures line of the meetings area, with the Privacy switch and its ex
 | Figures | Quiet buttons of values and labels | Yes |
 | Privacy label | Privacy with an `eyeSlash` glyph | No |
 | Privacy switch | A compact switch labelled Privacy mode | No |
-| Privacy explanation | A 12 point overlay naming Cotypist and what Privacy does not stop | Yes |
+| Privacy explanation | A 12 point overlay naming what Privacy does not stop | Yes |
 | Privacy note | The persistent note under the line | Yes |
 
 - `TranscriberStatsLine` draws figures as one row of quiet buttons, each a medium `textPrimary` value with its `textTertiary` label.
 - `TranscriberPrivacyControl` draws the Privacy label and `eyeSlash` glyph beside the switch. With `showsTitle` off it keeps the glyph and switch for a narrow row.
 - `TranscriberPrivacyNote` draws the note under the line or row while Privacy is on.
-- `TranscriberPrivacyLogic` holds the note, the explanation and the announcement. The note names Cotypist and what stays on this Mac.
+- `TranscriberPrivacyLogic` holds the note, the explanation and the announcement. The note names what stays on this Mac.
 - The line uses 12 point `caption` with tabular digits and the 26 by 15 compact switch.
 
 ## States

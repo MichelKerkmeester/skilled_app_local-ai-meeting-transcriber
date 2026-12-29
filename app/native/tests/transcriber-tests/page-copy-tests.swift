@@ -183,7 +183,6 @@ struct PageCopyTests {
         let logic = GlobalSearchRowLogic.self
         #expect(logic.preSearchMessage == "Search everything, or start with")
         #expect(logic.preSearchMessage(for: .kind(.meeting)) == "Search meetings, or start with")
-        #expect(logic.preSearchMessage(for: .kind(.quill)) == "Search Quill, or start with")
         #expect(logic.searchPlaceholder(for: .all) == "Search meetings and dictations…")
         #expect(logic.searchPlaceholder(for: .kind(.meeting)) == "Search meetings…")
         #expect(logic.noMatchMessage(query: " zeppelin ") == "No matches for “zeppelin”")
@@ -421,12 +420,12 @@ struct PageCopyTests {
                 "Microphone startup is still pending. Click or press Escape to cancel."])
         #expect(copy.meetingStartingTooltip("Nothing is recorded yet.")
             == "The meeting is starting. Nothing is recorded yet.")
-        #expect([shared.computerUse, shared.quill, shared.done, shared.dismiss, shared.paused,
+        #expect([shared.computerUse, shared.done, shared.dismiss, shared.paused,
                  shared.meeting, shared.listeningStatus, shared.workingStatus,
                  shared.collapseInstruction, shared.expandInstruction, shared.pauseMeeting,
                  shared.resumeMeeting, shared.stopMeetingRecording, shared.stopAndSaveMeeting,
                  shared.cancelDictation, shared.finishDictation]
-            == ["Computer use", "Quill", "Done", "Dismiss", "Paused", "Meeting", "Listening…",
+            == ["Computer use", "Done", "Dismiss", "Paused", "Meeting", "Listening…",
                 "Working…", "Collapse instruction", "Expand instruction", "Pause meeting",
                 "Resume meeting", "Stop meeting recording", "Stop and save meeting",
                 "Cancel dictation", "Finish dictation"])
@@ -444,21 +443,19 @@ struct PageCopyTests {
         #expect([NotchOutcome.success.title, NotchOutcome.needsInput.title, NotchOutcome.failure.title]
             == ["Done", "Needs input", "Failed"])
         #expect([copy.needsInput, copy.failed, copy.working, copy.notice, copy.ready,
-                 copy.stillRecording, copy.quillResponse, copy.finishInstructionRecording,
+                 copy.stillRecording, copy.finishInstructionRecording,
                  copy.dismissResult, copy.cancelActivity, copy.cancelEsc]
-            == ["Needs input", "Failed", "Working", "Notice", "Ready", "Still recording",
-                "Response", "Finish instruction recording", "Dismiss result", "Cancel activity",
+            == ["Needs input", "Failed", "Working", "Notice", "Ready", "Still recording", "Finish instruction recording", "Dismiss result", "Cancel activity",
                 "Cancel · Esc"])
         let preview = copy.Preview.self
-        #expect([preview.title, preview.mode, preview.listening, preview.processing, preview.caption,
-                 preview.sampleQuillInstruction, preview.sampleComputerUseInstruction,
-                 preview.replaceSelectedText, preview.createEvent, preview.reviewOpened,
+        #expect([preview.title, preview.listening, preview.processing, preview.caption,
+                 preview.sampleComputerUseInstruction,
+                 preview.createEvent, preview.reviewOpened,
                  preview.cancelled]
-            == ["Expanded instruction panel", "Mode", "Listening", "Processing",
+            == ["Expanded instruction panel", "Listening", "Processing",
                 "The panel stays centered beneath the visible bar. Collapsing it keeps the instruction.",
-                "Make this shorter and more conversational.",
                 "Find a time for the design review tomorrow.",
-                "Replace selected text?", "Create this event?", "Preview review opened",
+                "Create this event?", "Preview review opened",
                 "Preview cancelled"])
     }
 
@@ -540,17 +537,6 @@ struct PageCopyTests {
                 "Turn on the app below, or drag this row down if missing"])
         #expect(accessibility.attemptedDropTitle(appName: "TranscriberDevB") == "Turn TranscriberDevB on")
         #expect(accessibility.attemptedDropDetail == "If it appears above, turn on its switch")
-        let cotypist = SetupGuideCopy.Cotypist.self
-        #expect([cotypist.title, SetupGuideCopy.Shared.close, cotypist.closeAccessibilityLabel,
-                 cotypist.stepInputSources, cotypist.stepAddInputSource, cotypist.emptyListNote,
-                 cotypist.stepChooseSource, cotypist.logOutNote, cotypist.turnsOnNote]
-            == ["Turn on Cotypist", "Close", "Close Cotypist setup guide",
-                "Next to **Input Sources**, click **Edit…**",
-                "Click **+** at the bottom left, then **English**",
-                "List empty? Click another language, then English again.",
-                "Choose this, then click **Add**:",
-                "Not in the list? macOS lists new input sources after you log out and back in. Then turn Cotypist on again.",
-                "Cotypist turns on as soon as it's added"])
         let bridge = SetupGuideCopy.IPhoneBridge.self
         #expect([bridge.settingUpSync, bridge.syncing, bridge.connectingToICloud,
                  bridge.uploadingChanges, bridge.syncSetupInProgress, bridge.textSyncInProgress]
@@ -877,15 +863,13 @@ struct PageCopyTests {
     func sidebarWords() {
         #expect(SidebarWords.searchLabel == "Search all history")
         #expect([SidebarWords.moveUp, SidebarWords.moveDown] == ["Move up", "Move down"])
-        #expect([SidebarWords.moveSectionUp, SidebarWords.moveSectionDown]
-            == ["Move section up", "Move section down"])
-        #expect([SidebarWords.firstSection, SidebarWords.lastSection] == ["First section", "Last section"])
-        #expect(SidebarWords.resetOrder == "Reset sidebar order")
-        #expect(SidebarWords.rowReorderHint
-            == "Drag to reorder within its section, or use the Move up and Move down actions.")
-        #expect(SidebarWords.sectionReorderHint
-            == "Drag to move this section, or use Move section up and Move section down.")
-        #expect(SidebarWords.sectionLabel("Library") == "Library section")
+        #expect([SidebarWords.moveGroupUp, SidebarWords.moveGroupDown] == ["Move group up", "Move group down"])
+        #expect([SidebarWords.menu, SidebarWords.newGroup, SidebarWords.groupName]
+            == ["Menu", "New group", "Group name"])
+        #expect([SidebarWords.removeGroup, SidebarWords.resetSidebar, SidebarWords.dragHere]
+            == ["Remove group", "Reset sidebar", "Drag a row here"])
+        #expect(SidebarWords.nameInUse == "Name already in use")
+        #expect(SidebarWords.removed("Writing", hadRows: false) == "Writing removed.")
     }
 
     // MARK: New feature badge
@@ -943,10 +927,9 @@ struct PageCopyTests {
             "Ask for the suggestion again",
             "Put the suggestion in place of your text",
         ])
-        #expect([NotesWritingSkill.improveWriting.title, NotesWritingSkill.proofread.title,
-                 NotesWritingSkill.shorten.title, NotesWritingSkill.blockImprove.title,
+        #expect([NotesWritingSkill.improveWriting.title, NotesWritingSkill.blockImprove.title,
                  NotesWritingSkill.dictationImprove.title]
-            == ["Improve writing", "Proofread", "Shorten", "Improve writing", "Improve writing"])
+            == ["Improve writing", "Improve writing", "Improve writing"])
         #expect([NotesSuggestionProvider.pendingText, NotesSuggestionProvider.failedTitle]
             == ["Writing a suggestion", "No suggestion this time"])
         var local = AppConfig()
@@ -1549,7 +1532,7 @@ struct PageCopyTests {
     }
 
     @Test("the Today band names its cards, counts and empty states in plain words")
-    func todayOverviewWords() {
+    func todayOverviewWords() throws {
         let copy = MeetingsCopy.TodayOverview.self
         #expect([MeetingsCopy.Shared.today, MeetingsCopy.Shared.calendar, copy.recording, copy.comingUp,
                  copy.notesReady, copy.processing, copy.noteStatus, copy.failed, copy.interrupted,
@@ -1586,7 +1569,8 @@ struct PageCopyTests {
         #expect(TodayOverviewLogic.statusLabel(for: .recording) == "Recording")
         #expect(TodayOverviewLogic.statusLabel(for: .noteOnly) == "Note")
         #expect(TodayOverviewLogic.statusLabel(for: .failed) == "Failed")
-        let now = Date()
+        // Noon, because a meeting of ten minutes ago stands on the day before just after midnight.
+        let now = try #require(Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: Date()))
         let live = TodayCard(id: .meeting(1), kind: .live, title: "Standup", start: now, end: now)
         let upcoming = TodayCard(id: .event("e1"), kind: .upcoming, title: "Review", start: now, end: now)
         #expect(live.statusLabel == "Recording")
@@ -1780,15 +1764,12 @@ struct PageCopyTests {
         #expect(breakdown.unrecordedModelNote(1)
             == "Model not recorded for 1 earlier or synced session. New dictations on this Mac will appear here by model.")
         #expect(breakdown.unrecordedModelNote(6).contains("Model not recorded"))
-        #expect([breakdown.wordsWrittenForYou, breakdown.suggestionsAccepted, breakdown.ofSuggestionsShown]
-            == ["Words written for you", "Suggestions accepted", "Of suggestions shown"])
-        #expect(breakdown.takenLastDays(14) == "Taken, last 14 days")
         #expect([breakdown.dictationsByModel, breakdown.noDictationsYet, breakdown.dictateOnceForApps]
             == ["Dictations by model", "No dictations yet", "Dictate once to see your apps here."])
         #expect(breakdown.noCompletedMeetingsDetail
             == "Finish a transcript to see meeting types and common words here.")
-        #expect([breakdown.mostUsedWords, breakdown.dictations, breakdown.noWordsInPeriod, breakdown.typingSuggestions]
-            == ["Most-used words", "Dictations", "No words to show for this period yet.", "Typing suggestions"])
+        #expect([breakdown.mostUsedWords, breakdown.dictations, breakdown.noWordsInPeriod]
+            == ["Most-used words", "Dictations", "No words to show for this period yet."])
         #expect(breakdown.firstDictationRow(24) == "1 session · 24 words")
         #expect([breakdown.meetingsCountPhrase(1), breakdown.meetingsCountPhrase(24)] == ["1 meeting", "24 meetings"])
         #expect(breakdown.wordCountLabel(word: "lantern", count: 8) == "lantern, used 8 times")

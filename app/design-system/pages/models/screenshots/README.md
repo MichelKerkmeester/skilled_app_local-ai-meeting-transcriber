@@ -117,18 +117,6 @@ Every picture of the [Models](../README.md) page, drawn from invented data.
 
 `33-models-postprocessing.png`
 
-## Models quill
-
-![models quill](34-models-quill.png)
-
-`34-models-quill.png`
-
-## Models cotypist
-
-![models cotypist](35-models-cotypist.png)
-
-`35-models-cotypist.png`
-
 ## Readme models
 
 ![readme models](readme-models.png)

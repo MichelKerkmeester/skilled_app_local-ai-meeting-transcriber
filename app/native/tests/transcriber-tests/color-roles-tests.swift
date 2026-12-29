@@ -71,7 +71,7 @@ struct TranscriberColorRolesTests {
 
     @Test("semantic fills carry their own legible foregrounds")
     func semanticFills() {
-        let pressed = TranscriberTheme.accentShadePressed
+        let pressed = TranscriberTheme.stateOverlayPressed
         let success = TranscriberTheme.successTextHex
         let onSuccess = TranscriberTheme.darkInkHex
         #expect(TranscriberContrast.ratio(onSuccess, success) >= Self.minimumText)

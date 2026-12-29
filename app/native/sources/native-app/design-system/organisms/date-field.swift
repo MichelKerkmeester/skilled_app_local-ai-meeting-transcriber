@@ -390,7 +390,8 @@ struct TranscriberCalendarPanelView: View {
                         .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.transcriberIcon(size: .regular))
+                .transcriberHelp("Previous month")
                 .accessibilityLabel("Previous month")
                 Text(model.title())
                     .font(TranscriberTheme.calloutSemibold())
@@ -403,7 +404,8 @@ struct TranscriberCalendarPanelView: View {
                         .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.transcriberIcon(size: .regular))
+                .transcriberHelp("Next month")
                 .accessibilityLabel("Next month")
             }
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(TranscriberDateFieldMetrics.dayColumnWidth), spacing: TranscriberDateFieldMetrics.dayGridSpacing), count: 7), spacing: TranscriberDateFieldMetrics.dayGridSpacing) {
@@ -465,7 +467,7 @@ struct TranscriberCalendarPanelView: View {
                     }
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.transcriberPlain)
             .disabled(!cell.isEnabled)
             .accessibilityLabel(label)
             .accessibilityValue(cell.isSelected ? "Selected" : (cell.isToday ? "Today" : ""))
@@ -575,6 +577,7 @@ struct TranscriberMonthPickerView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.transcriberIcon(size: .regular))
+        .transcriberHelp(label)
         .accessibilityLabel(label)
     }
 
@@ -723,7 +726,7 @@ struct TranscriberMonthPickerView: View {
                         .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
                     }
                     .buttonStyle(.transcriber(.secondary, size: .regular))
-                    .help("Back to today (T)")
+                    .transcriberHelp("Back to today (T)")
                     .accessibilityLabel("Back to today")
                 }
             }
@@ -1019,8 +1022,7 @@ struct TranscriberDateField: View {
                         Text(text)
                             .font(TranscriberTheme.callout())
                             .foregroundStyle(TranscriberFieldStyle.ink(isPlaceholder: false, looksEnabled: false))
-                            .lineLimit(1)
-                            .truncationMode(.tail)
+                            .transcriberCut(text)
                             .allowsHitTesting(false)
                             .accessibilityHidden(true)
                     }
@@ -1035,7 +1037,7 @@ struct TranscriberDateField: View {
                                 ForEach(Array(([selection] + alongside).enumerated()), id: \.offset) { _, date in
                                     Text(written(date, as: form))
                                         .font(TranscriberTheme.callout())
-                                        .lineLimit(1)
+                                        .transcriberCut(written(date, as: form))
                                         .fixedSize()
                                 }
                             }
@@ -1143,7 +1145,7 @@ struct TranscriberDateField: View {
         commitTypedIfFocused()
         isOpen = true
         TranscriberDatePanelHost.shared.present(selection: selection, range: range, locale: locale,
-                                           anchor: .list(trigger: anchorModel.screenFrame),
+                                           anchor: anchorModel.listAnchor(),
                                            parent: anchorModel.window, onClose: { isOpen = false }) { [self] date in
             selection = date
             text = displayed(date)

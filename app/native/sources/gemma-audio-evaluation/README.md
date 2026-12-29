@@ -57,7 +57,7 @@ harness bounds and clears the GPU allocation cache between checkpoints.
 
 Full-precision acceptance is separate from checkpoint BF16 acceptance. Do not
 infer that BF16 passed from a float32 result, or that encoder tensor parity proves
-end-to-end transcription, audio projection, streaming, or Quill behavior.
+end-to-end transcription, audio projection or streaming behavior.
 
 ---
 

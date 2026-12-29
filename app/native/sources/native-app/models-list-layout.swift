@@ -217,7 +217,7 @@ enum ModelsFamily: String, Hashable {
 }
 
 /// One line of the Models list. The same download may show in more than one category, as the
-/// Live meetings and Quill models share theirs with Dictation and Cleanup, so the id carries the
+/// Live meetings models share theirs with Dictation and Cleanup, so the id carries the
 /// category.
 struct ModelsListEntry: Identifiable, Equatable {
     enum Kind: Hashable {
@@ -227,11 +227,10 @@ struct ModelsListEntry: Identifiable, Equatable {
         /// A Live meetings model: Apple Speech or a streaming backend.
         case liveBackend(String)
         case liveCaption
-        case gemma(String, forQuill: Bool)
+        case gemma(String)
         /// A model that runs on its maker's servers.
         case hosted(ModelsHostedModel)
         case postProcessor(String)
-        case cotypist(String)
         case comingSoon(String)
         /// A model this Mac can no longer run that still holds files on disk.
         case unavailableDownload(String)
@@ -264,7 +263,6 @@ struct ModelsListEntry: Identifiable, Equatable {
         case .gemma: return ModelMaker.google
         case .hosted: return ModelMaker.mistral
         case .postProcessor(let id): return ModelMaker.of(modelID: id)
-        case .cotypist(let raw): return ModelMaker.of(modelID: raw)
         }
     }
 
@@ -425,8 +423,8 @@ enum ModelsListLogic {
         return entries.first { entry in
             guard entry.category == category else { return false }
             switch entry.kind {
-            case .backend(let model), .liveBackend(let model), .postProcessor(let model), .cotypist(let model),
-                 .gemma(let model, _):
+            case .backend(let model), .liveBackend(let model), .postProcessor(let model),
+                 .gemma(let model):
                 return model == modelID
             case .hosted(let model):
                 return model.modelID == modelID
@@ -1118,12 +1116,11 @@ struct ModelsListChip: View {
                 Text(chip.value)
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(chip.isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .transcriberCut(chip.value)
                     // The value alone is capped, so the cap never clips the chip's ring or caret.
                     .modifier(ModelsChipWidthCap(
                         maxWidth: rem(ModelsListRowLayout.chipMaxWidth - ModelsListLayoutMetrics.chipPaddingWidth)))
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -1359,9 +1356,10 @@ struct ModelsListRow: View {
                 Color.clear
                     .contentShape(Rectangle())
                     .onTapGesture(count: 2, perform: onActivate)
+                    .transcriberPointer()
                     .simultaneousGesture(TapGesture().onEnded { onSelect() })
                     // A narrow name may end in an ellipsis, so the row keeps the whole name.
-                    .help(nameWidth == nil ? "" : entry.title)
+                    .transcriberHelp(nameWidth == nil ? "" : entry.title)
             }
         }
         .onHover { isHovering = $0 }
@@ -1495,7 +1493,7 @@ struct ModelsListRow: View {
             .font(TranscriberTheme.metadata())
             .monospacedDigit()
             .foregroundStyle(TranscriberTheme.textLabel)
-            .lineLimit(1)
+            .transcriberCut(ModelsDownloadLogic.sizeText(entry.size))
             .fixedSize()
             .frame(width: sizeWidth, alignment: .trailing)
             .allowsHitTesting(false)
@@ -1511,7 +1509,7 @@ struct ModelsListRow: View {
                     .foregroundStyle(TranscriberTheme.textSecondary)
             }
             .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
-            .help(ModelsCopy.List.showDetailsLabel(entry.title))
+            .transcriberHelp(ModelsCopy.List.showDetailsLabel(entry.title))
             .accessibilityLabel(ModelsCopy.List.showDetailsLabel(entry.title))
             .accessibilityIdentifier("models.details.\(entry.id)")
             .layoutPriority(4)
@@ -1704,12 +1702,10 @@ enum ModelsUseLogic {
     }
 
     /// The uses of one shared Gemma file: whether a feature is downloaded follows the file on
-    /// disk for all three features, and only whether one is active follows the current selection.
-    static func gemmaUses(isDownloaded: Bool, quillIsActive: Bool, dictationIsActive: Bool,
+    /// disk for all features, and only whether one is active follows the current selection.
+    static func gemmaUses(isDownloaded: Bool, dictationIsActive: Bool,
                           cleanupIsActive: Bool) -> [TranscriberModelUseList.Use] {
         uses(features: [
-            Feature(id: "quill", title: ModelsCopy.Uses.quillTitle, symbol: "pencil.line", isDownloaded: isDownloaded,
-                    isActive: isDownloaded && quillIsActive),
             Feature(id: "dictation", title: ModelsCopy.List.dictationWord, symbol: "mic", isDownloaded: isDownloaded,
                     isActive: isDownloaded && dictationIsActive),
             Feature(id: "cleanup", title: ModelsCopy.Uses.cleanupTitle, symbol: "sparkles", isDownloaded: isDownloaded,
@@ -1773,9 +1769,6 @@ enum ModelsRemovalPolicy {
 
     /// Whether the replacement picker offers downloads because no installed model can replace
     /// the one being switched away from.
-    static func pickerOffersDownloads(installedAlternatives: Int) -> Bool {
-        installedAlternatives <= 0
-    }
 }
 
 /// One downloaded model's progress as the list and the pane draw it: one percent source, the

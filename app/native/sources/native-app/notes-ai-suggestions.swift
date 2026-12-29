@@ -298,7 +298,7 @@ struct NotesSuggestionCard: View {
                 Text(providerLabel)
                     .font(TranscriberTheme.font(size: NotesEditorMetrics.suggestionTitleSize, weight: .medium))
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(providerLabel)
             }
             .frame(height: rem(NotesEditorMetrics.suggestionHeaderHeight))
 
@@ -342,15 +342,15 @@ struct NotesSuggestionCard: View {
                         .foregroundStyle(TranscriberTheme.textSecondary)
                 }
                 .buttonStyle(.transcriber(.quiet, size: .regular))
-                .help(isPending ? NotesCopy.Suggestions.stopWriting : NotesCopy.Suggestions.closeAndKeep)
+                .transcriberHelp(isPending ? NotesCopy.Suggestions.stopWriting : NotesCopy.Suggestions.closeAndKeep)
                 if errorMessage != nil, let onRetry {
                     Button(action: onRetry) { TranscriberButtonLabel(NotesCopy.Suggestions.tryAgain) }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
-                        .help(NotesCopy.Suggestions.askAgain)
+                        .transcriberHelp(NotesCopy.Suggestions.askAgain)
                 } else if proposedText != nil, !isPending {
                     Button(action: onAccept) { TranscriberButtonLabel(NotesCopy.Suggestions.accept, leading: .check) }
                         .buttonStyle(.transcriber(.primary, size: .regular))
-                        .help(NotesCopy.Suggestions.acceptHelp)
+                        .transcriberHelp(NotesCopy.Suggestions.acceptHelp)
                 }
             }
             .padding(.top, rem(NotesEditorMetrics.suggestionGap))

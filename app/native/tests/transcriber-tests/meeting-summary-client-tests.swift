@@ -767,10 +767,10 @@ struct MeetingSummaryClientTests {
             systemPrompt: "System",
             userPrompt: "User",
             model: "gpt-5.6-terra",
-            maxOutputTokens: QuilModelPolicy.remoteMaximumOutputTokens
+            maxOutputTokens: WritingModelPolicy.remoteMaximumOutputTokens
         )
 
-        #expect(body["max_output_tokens"] as? Int == QuilModelPolicy.remoteMaximumOutputTokens)
+        #expect(body["max_output_tokens"] as? Int == WritingModelPolicy.remoteMaximumOutputTokens)
     }
 
     @Test("ChatGPT Codex parser reads top-level output text")

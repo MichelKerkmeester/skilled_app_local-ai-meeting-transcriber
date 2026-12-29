@@ -35,7 +35,7 @@ Three settings shape the panel. "Always show floating indicator" (the "Keep visi
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/floating-indicator-controller.swift` | Handler | line 318: FloatingIndicatorController owns the panel, the pointer handling and the status messages |
+| `native/sources/native-app/floating-indicator-controller.swift` | Handler | line 325: FloatingIndicatorController owns the panel, the pointer handling and the status messages |
 | `native/sources/native-app/notch-indicator-controller.swift` | Handler | `NotchIndicatorController` holds the notch surface that the floating panel falls back from |
 | `native/sources/native-app/settings-definitions.swift` | Handler | The `show_floating_indicator` and `indicator_position` definitions write the config and refresh visibility, and `show_hotkey_hover` writes the config |
 

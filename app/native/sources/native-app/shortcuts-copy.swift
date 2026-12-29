@@ -69,7 +69,7 @@ enum ShortcutsCopy {
 
     enum Options {
         static let dictationModeDetail = "Dictation: hold to talk, or press once to start and again to stop"
-        static let handsFreeDetail = "Double-tap dictation, Quill or Computer Use to start, and tap again to stop"
+        static let handsFreeDetail = "Double-tap dictation or Computer Use to start, and tap again to stop"
         static let resetTitle = "Reset all shortcuts to defaults"
         static let recordingModePrefix = "Recording mode "
         static let handsFreePrefix = "Hands-free mode "
@@ -79,7 +79,6 @@ enum ShortcutsCopy {
         static let handsFreeMode = "Hands-free mode"
         static let activationDelay = "Activation delay"
         static let dictation = "Dictation"
-        static let quill = "Quill"
         static let computerUse = "Computer use command"
         static let meetingRecording = "Meeting recording"
         static let reset = "Reset"

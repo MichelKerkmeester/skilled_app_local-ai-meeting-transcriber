@@ -268,15 +268,14 @@ struct IPhoneBridgeCard: View {
             Text(bridgeTitle)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .help(bridgeSubtitle)
+                .transcriberCut(bridgeTitle)
+                .transcriberHelp(bridgeSubtitle)
             Button(action: primaryAction) { TranscriberButtonLabel(buttonTitle, size: .compact) }
                 .buttonStyle(.transcriber(.quiet, size: .compact, extendsHitArea: true))
                 .font(TranscriberTheme.captionSemibold())
                 .fixedSize()
                 .disabled(actionDisabled)
-                .help(buttonHelp)
+                .transcriberHelp(buttonHelp)
             ActivityNoticeCloseButton(help: SetupGuideCopy.IPhoneBridge.hideCompanionPrompt) {
                 controller.updateConfig { $0.showIOSCompanionPrompt = false }
             }
@@ -301,7 +300,7 @@ struct IPhoneBridgeCard: View {
                 Text(bridgeSubtitle)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(2)
+                    .transcriberCut(bridgeSubtitle, lines: 2)
             }
 
             Spacer(minLength: TranscriberTheme.spacing12)
@@ -322,9 +321,9 @@ struct IPhoneBridgeCard: View {
                 .background(TranscriberTheme.accentSubtle)
                 .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.transcriberPlain)
             .disabled(actionDisabled)
-            .help(buttonHelp)
+            .transcriberHelp(buttonHelp)
 
             Button {
                 controller.updateConfig { $0.showIOSCompanionPrompt = false }
@@ -334,7 +333,7 @@ struct IPhoneBridgeCard: View {
                     .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
             }
             .buttonStyle(.transcriber(.quiet))
-            .help(SetupGuideCopy.IPhoneBridge.hideCompanionPrompt)
+            .transcriberHelp(SetupGuideCopy.IPhoneBridge.hideCompanionPrompt)
         }
         }
     }

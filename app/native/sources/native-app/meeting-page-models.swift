@@ -38,13 +38,13 @@ enum MeetingPageLayout {
 
     /// Whether a finished page scrolls as a whole, because less than the floor is left under
     /// `documentTop`, where its document starts, or less than the document itself asks for.
-    /// A page not measured yet holds still. A page whose details stand below its notes also
-    /// scrolls as a whole while a line from chat waits in the note, so the pane below never
-    /// covers the waiting cards.
+    /// A page not measured yet holds still. A page whose details stand below its notes always
+    /// scrolls as a whole, so the note comes whole and first and never shares the height with
+    /// the pane under it.
     static func pageScrolls(viewport: CGFloat, documentTop: CGFloat, factor: CGFloat,
-                            stacksDetails: Bool, hasWaitingCards: Bool, documentNeed: CGFloat = 0) -> Bool {
+                            stacksDetails: Bool, documentNeed: CGFloat = 0) -> Bool {
         guard viewport > 0, documentTop > 0 else { return false }
-        if stacksDetails, hasWaitingCards { return true }
+        if stacksDetails { return true }
         return viewport - documentTop < max(MeetingPageMetrics.documentFloorHeight * factor, documentNeed)
     }
 
@@ -434,7 +434,8 @@ struct MeetingNotesStructure: Equatable {
                 guard !parsed.text.isEmpty else { continue }
                 decisionOrdinal += 1
                 structure.decisions.append(
-                    Decision(ordinal: decisionOrdinal, text: parsed.text, time: parsed.time, line: index)
+                    Decision(ordinal: decisionOrdinal, text: NotesInlineParser.words(parsed.text),
+                             time: parsed.time, line: index)
                 )
             case .actions:
                 guard let item = checkboxItem(in: rawLine, line: index) else { continue }
@@ -484,7 +485,8 @@ struct MeetingNotesStructure: Equatable {
         guard mark == " " || mark == "x" || mark == "X" else { return nil }
         let remainder = String(chars.dropFirst(4)).trimmingCharacters(in: .whitespaces)
         let parsed = trailingMetadata(in: remainder)
-        return ActionItem(text: parsed.text, isDone: mark != " ", owner: parsed.owner, due: parsed.due, line: line)
+        return ActionItem(text: NotesInlineParser.words(parsed.text), isDone: mark != " ",
+                          owner: parsed.owner, due: parsed.due, line: line)
     }
 
     static func trailingTime(in body: String) -> (text: String, time: String?) {

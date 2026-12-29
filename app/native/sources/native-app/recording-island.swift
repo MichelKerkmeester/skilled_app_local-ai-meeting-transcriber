@@ -240,7 +240,7 @@ struct RecordingIslandView: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(MeetingCopy.Discard.accessibilityLabel)
-        .help(MeetingCopy.Discard.help)
+        .transcriberHelp(MeetingCopy.Discard.help)
     }
 
     /// A pause that no notice has taken over.
@@ -314,7 +314,7 @@ struct RecordingIslandView: View {
         // VoiceOver reads the time when it lands here and is told not to follow every second.
         .accessibilityValue(time.map { FloatingCopy.Island.spokenTime($0.seconds(at: now)) } ?? "")
         .accessibilityAddTraits(time == nil || paused ? [] : .updatesFrequently)
-        .help(warningDetail ?? (meetingStatus == nil ? "Open \(AppIdentity.displayName) home" : title))
+        .transcriberHelp(warningDetail ?? (meetingStatus == nil ? "Open \(AppIdentity.displayName) home" : title))
     }
 
     /// The bars hold their slot while paused, so pausing never shifts the controls beside them.
@@ -341,7 +341,7 @@ struct RecordingIslandView: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(paused ? FloatingCopy.Shared.resumeMeeting : FloatingCopy.Shared.pauseMeeting)
-        .help(paused ? FloatingCopy.Shared.resumeMeeting : FloatingCopy.Shared.pauseMeeting)
+        .transcriberHelp(paused ? FloatingCopy.Shared.resumeMeeting : FloatingCopy.Shared.pauseMeeting)
     }
 
     /// Stop is a coral glyph on the shared secondary plate everywhere but the recording bar, so
@@ -356,7 +356,7 @@ struct RecordingIslandView: View {
         }
         .buttonStyle(.transcriber(.secondary, size: .compact, shape: .rounded(TranscriberTheme.fixed.cornerSmall)))
         .accessibilityLabel(FloatingCopy.Shared.stopMeetingRecording)
-        .help(FloatingCopy.Shared.stopAndSaveMeeting)
+        .transcriberHelp(FloatingCopy.Shared.stopAndSaveMeeting)
     }
 }
 

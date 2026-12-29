@@ -1,6 +1,6 @@
 ---
 title: "MUE-186 -- Sidebar navigation"
-description: "This scenario checks Sidebar navigation for MUE-186: every sidebar row opens its screen, the Meetings folder tree folds and opens folders, Insights sits in Capture, Settings opens the page, and the toggle collapses the sidebar to an icon rail."
+description: "This scenario checks Sidebar navigation for MUE-186: every sidebar row opens its screen, the Meetings folder tree folds and opens folders, Insights leads the list, Settings opens the page, and the toggle collapses the sidebar to an icon rail."
 version: 1.0.0.0
 ---
 
@@ -58,17 +58,17 @@ Preconditions:
 24. Open **Meetings**, press Tab until **Search** has the focus ring and press Space. Close the panel with Escape. Press Tab until the **Meetings** row has the ring. Press Down, then Left and Right on a folder that holds folders, then Return. Point at a folder inside another folder and read its tooltip. Rename a folder to a name longer than its row, rest the pointer on it for a second and read the whole name beside the row, then press the row and right-click it. With **Keyboard navigation** on in the macOS settings, click a meeting in the list and press Down.
 25. Right click a folder, choose **Rename**, clear the name and press Return. Type the name of a folder beside it and press Return, then press Escape and Down.
 26. Focus a folder with the arrows, press Shift-F10, choose **Move down**, then select **Undo**. Focus the folder again, press Tab to reach its grip and press Space, then Escape. Open a folder inside another one, then fold its parent, then fold the whole tree with the chevron on **Meetings**.
-27. Drag the **Capture** heading above **Library**, then collapse the sidebar and check that Dictations and Insights lead the rail.
-28. Drag the **App** heading to the top, hold the pointer over **Chat**, and check Command-1, Chat and Terminal at the top and Settings at the foot. With a model preparation fixture, check that its card stays directly above App.
-29. Right-click a section heading and a movable destination row, choose **Move section up** and **Move section down**, then focus a heading and press Shift-F10. Check the same actions with VoiceOver.
-30. Choose **Reset sidebar order** and check the default rows and Library, Capture, App in the full sidebar and rail.
+27. Right-click **Insights**, choose **New group with Insights**, type `Capture` and press Return. Collapse the sidebar and check the rail.
+28. Expand the sidebar, hold the pointer over **Chat** and check Command-7, with **Chat** and **Terminal** above **Settings**. With a model preparation fixture, check that its card stays directly above Chat's divider.
+29. Right-click the **Capture** heading and a row, choose **Move up** and **Move down**, then focus the heading and press Shift-F10. Check the same actions with VoiceOver.
+30. Choose **Reset sidebar** and check the one **Menu** list in the full sidebar and rail.
 31. If the update fixture is available, read the Settings row at its label size and at the narrower indicator size. Repeat with a downloaded-app-update fixture.
-32. Click **Calendar** under **Meetings** and read the row. Hold the pointer over it and read the key cap. Drag it below **Templates**, press Command-8 and read the page. Press Command-2 and read which page opens. Choose **Reset sidebar order** from the Calendar row menu and press Command-8 again.
+32. Click **Calendar** under **Meetings** and read the row. Hold the pointer over it and read the key cap. Drag it below **Templates**, press Command-8 and read the page. Press Command-2 and read which page opens. Choose **Reset sidebar** from the Calendar row menu and press Command-8 again.
 33. Pull the sidebar edge wider and narrower, double click it to reset it, then narrow the window below 760 points and widen it again.
 
 ### Expected Signals
 
-- Step 1: there is no greeting under **Transcriber**. Small gray headers in sentence case group the 28 point rows: **Library** over **Meetings**, **Templates**, **People** and **Dictionary**, **Capture** over **Dictations** and **Insights** with no **Timeline** row, and **App** over **Chat** and **Terminal**, with the **Settings** row at the foot behind a hairline. **Meetings**, **Dictations** and **Dictionary** show gray counts, and the **New** tags are gray, not blue.
+- Step 1: there is no greeting under **Transcriber**. One small gray label **Menu** stands over the 28 point rows **Insights**, **Calendar**, **Meetings**, **People**, **Dictionary**, **Templates** and **Dictations**. **Chat** and **Terminal** stand between two dividers above the **Settings** row. **Meetings**, **Dictations** and **Dictionary** show gray counts, and the **New** tags are gray, not blue.
 - Step 2: the Dictations screen fills the right side and the row stays highlighted.
 - Step 3: the Meetings screen shows the whole library, the **Meetings** row is highlighted with its count, and the folders sit indented under it. Folders that hold folders start closed and opened folders are remembered between starts.
 - Step 4: the indented rows fold away and the chevron points right.
@@ -81,9 +81,9 @@ Preconditions:
 - Step 11: the rail shows the dot at the top right of the **Meetings** icon and no time.
 - Step 12: the live meeting page comes back instead of the meeting list.
 - Step 13: the dot leaves the row and the rail.
-- Step 14: **Dictations** shows **⌘** **5** in place of its count, and **Insights** shows **⌘** **6** key caps on its right: the keys count the rows from the top, and **Chat** takes **⌘** **7**.
+- Step 14: **Dictations** shows **⌘** **5** in place of its count, and **Insights** shows **⌘** **6** key caps on its right. **Chat** takes **⌘** **7**.
 - Step 15: the **People** page opens and its row is highlighted.
-- Step 16: **Dictionary** shows **⌘** **1**, Command-1 opens the Dictionary page, and **Meetings** now shows **⌘** **2** under the pointer.
+- Step 16: **Dictionary** keeps **⌘** **4** above **Meetings**, Command-1 still opens the Meetings page and **Meetings** keeps **⌘** **1** under the pointer.
 - Step 17: clicking a folder under Meetings opens that folder in the browser with the folder highlighted in the sidebar, and mouse button 3 or a swipe left steps back to the parent place.
 - Step 18: the **View** menu lists **Hide Sidebar** with **⌃⌘S**. The first Control-Command-S narrows the sidebar to the rail and the menu item now reads **Show Sidebar**. The second brings the full sidebar back. The Command-K panel ends with a **Hide sidebar** row that shows the **⌃⌘S** key cap. The Shortcuts table lists **Show or hide sidebar** with **⌃⌘S** under **Navigation**.
 - Step 20: the folder grip shows an open hand on hover and the closed hand for the whole drag, also over a folder that refuses. Release, Escape and a lost window restore the arrow, and the whole folder row keeps the arrow at rest because a click opens it. The plate under the pointer names the folder and, over a sidebar folder, what the drop does.
@@ -92,12 +92,12 @@ Preconditions:
 - Step 24: Space opens the search panel and the meeting list stays as it was. The focus ring walks the visible rows. Left folds the parent or moves to the row that holds it, Right unfolds it or enters it, Return opens the folder, and the page beside the sidebar does not move. The tooltip names the whole path, such as **Client projects / Workshops**. After the click in the list, Down moves the list selection and not the sidebar.
 - Step 25: the line under the field reads **Enter a folder name**, then **Name already in use**, and Escape brings the old name back. The field has an outline and its empty text is dimmer than a folder name. Down moves on from the folder's row.
 - Step 26: a focused folder without subfolders shows its six-dot grip. The action panel opens at the focused folder from the key and from the grip, while the page stays where it was. The folded parent keeps a quiet plate with a chevron between its name and its count, and the **Meetings** row keeps the plate when the whole tree is folded.
-- Step 27: the Capture heading shows an open hand on hover and requests a closed hand for its system drag. Capture moves with Dictations and Insights, and the rail follows the same section order. The arrow returns after release.
-- Step 28: App moves with Chat and Terminal, Chat shows Command-1, Settings stays at the foot, and the model preparation card stays directly above App. The heading releases its hand after the drop, and movable destination rows keep the arrow.
-- Step 29: heading and movable-row menus offer both section moves and Reset sidebar order. The heading opens its menu from the keyboard and offers VoiceOver actions with a drag hint. Moves respect Reduce Motion.
-- Step 30: Reset restores both default orders and leaves an empty saved value. Row, section, folder and meeting drags never show one another's marks.
+- Step 27: **Capture** stands under **Menu** with **Insights** in it, and the rail shows the group under a short rule.
+- Step 28: **Chat** shows Command-7, stays with **Terminal** above **Settings**, and the model preparation card stays above the lower divider block.
+- Step 29: the heading menu offers Rename, Fold, Move up, Move down, Remove group and Reset sidebar. A row menu offers Move up, Move down, Move to group, New group with and Reset sidebar. The heading opens its menu from the keyboard and offers VoiceOver actions. Moves respect Reduce Motion.
+- Step 30: Reset brings the start list back with an Undo notice. Row, group, folder and meeting drags never show one another's marks.
 - Step 31: the update fixture shows a text-only Update capsule and the downloaded-app fixture shows Ready. Both sizes keep the word, and the indicator size uses tighter horizontal padding while the Settings label stays whole.
-- Step 32: Calendar stands in Library straight after Meetings and its folders, shows Command-8 under the pointer and keeps Command-8 below Templates. Command-2 opens Templates in the moved order. Reset puts Calendar back after Meetings.
+- Step 32: Calendar stands in Menu straight after Insights, shows Command-8 under the pointer and keeps Command-8 below Templates. Command-2 still opens Templates. Reset puts Calendar back above Meetings.
 - Step 33: the sidebar follows the pointer while pulled and keeps the width after the release and after a restart. A double click returns it to 196 points. Below 760 points the icon rail stands unchanged, and widening again brings the chosen width back.
 
 ### Evidence
@@ -106,7 +106,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when each row opens its screen and the tree folds and unfolds. The rail follows the saved section order and returns the full sidebar. Whole sections move by pointer and menu. Control-Command-S toggles the sidebar with the key shown in the menu, the tooltips and the Command-K panel. With an update fixture, the Settings row also keeps the Update or Ready word at both badge sizes.
+- PASS when each row opens its screen and the tree folds and unfolds. The rail follows the saved layout and returns the full sidebar. Groups move by pointer and menu. Control-Command-S toggles the sidebar with the key shown in the menu, the tooltips and the Command-K panel. With an update fixture, the Settings row also keeps the Update or Ready word at both badge sizes.
 - FAIL when a row does not change the screen, the tree does not fold or the collapsed sidebar keeps the labels. With an update fixture, also FAIL when the badge loses its Update or Ready word or the Settings label truncates.
 
 ### Failure Triage
@@ -121,7 +121,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example a sidebar left on the narrow icon rail, where the rows are not on screen.
-- Undo: choose **Reset sidebar order** for the arrangement and open **Meetings**, select the row of the meeting you recorded, press Control-X and confirm **Delete**.
+- Undo: choose **Reset sidebar** for the arrangement and open **Meetings**, select the row of the meeting you recorded, press Control-X and confirm **Delete**.
 
 ---
 

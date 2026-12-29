@@ -86,7 +86,7 @@ struct ShortcutFeatureEnablementPolicyTests {
         permissions.accessibility = false
         let message = ShortcutFeatureEnablementPolicy.missingPermissionsMessage(for: permissions) ?? ""
         #expect(ShortcutFeatureEnablementPolicy.isMissingPermissionsMessage(message))
-        #expect(!ShortcutFeatureEnablementPolicy.isMissingPermissionsMessage("Complete Quill setup before enabling it."))
+        #expect(!ShortcutFeatureEnablementPolicy.isMissingPermissionsMessage("Complete setup before enabling it."))
     }
 
     @Test("shortcuts remain inactive until onboarding completes")

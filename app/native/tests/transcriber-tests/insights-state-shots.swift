@@ -28,12 +28,8 @@ enum InsightsStateShots {
             insights("21s-insights-all-apps-150", "Other apps and Other types opened at 150 percent zoom: every row in place, each with its words, and Show fewer at the end",
                      snapshot: figures(), open: [.apps, .meetingTypes], zoom: .percent150, size: NSSize(width: 1225, height: 4500),
                      achievements: largeAchievements()),
-            insights("21t-insights-typing-suggestions", "Apps beside meeting types, and under them the models beside the typing figures",
+            insights("21t-insights-no-suggestions", "The models take their row, and unrecorded ones show their note",
                      snapshot: figures(), size: stacked),
-            insights("21t-insights-typing-suggestions-150", "The same rows stacked at 150 percent zoom",
-                     snapshot: figures(), zoom: .percent150, size: NSSize(width: 1225, height: 3700)),
-            insights("21t-insights-no-suggestions", "Without typing suggestions the models take their row, and unrecorded ones show their note",
-                     snapshot: figures(typing: false), size: stacked),
             insights("21w-insights-twelve-months", "A period that crosses the new year: both years named, weekly bars and the month pager",
                      snapshot: year(), size: stacked, restingRange: .twelveMonths),
             insights("21x-insights-long-names", "Long app, model and type names and large counts",
@@ -130,7 +126,7 @@ enum InsightsStateShots {
             drawn("insights-2", "The ranking page with one person chosen", route: people),
             // Without Daily activity the ranking and the streaks share the first row, as the drawing has them.
             drawn("insights-3", "Further down: the ranking beside the streaks, then apps, types and words",
-                  hidden: [.dailyActivity, .typingSuggestions, .models], section: .streak),
+                  hidden: [.dailyActivity, .models], section: .streak),
             drawn("insights-ranking-people", "The ranking page for people", route: people),
             drawn("insights-ranking-folders", "The ranking page for folders", route: InsightsRankingRoute(segment: .folders)),
             drawn("insights-ranking-templates", "The ranking page for templates", route: InsightsRankingRoute(segment: .templates)),
@@ -289,8 +285,8 @@ enum InsightsStateShots {
         }
     }
 
-    /// The board's figures with invented models and typing suggestions, which the board draws none of.
-    private static func figures(typing: Bool = true) -> InsightsSnapshot {
+    /// The board's figures with invented models, which the board draws none of.
+    private static func figures() -> InsightsSnapshot {
         let base = InsightsBoardFixture.wide
         // The extra Retro meeting type joins the ring's total, so the selected meetings rise with it.
         let selected = InsightsTotals(dictationWords: base.selected.dictationWords,
@@ -314,7 +310,6 @@ enum InsightsStateShots {
             appUsage: base.appUsage, meetingTypeUsage: base.meetingTypeUsage + [
                 InsightsUsage(id: "type:retro", name: "Retro", sessions: 1, words: 600),
             ],
-            cotypist: typing ? InsightsCotypistTotals(wordsAccepted: 4210, suggestionsAccepted: 612, acceptanceRate: 0.38, rateDays: 14) : nil,
             earlierMeetingSeconds: base.earlierMeetingSeconds)
     }
 
@@ -366,7 +361,7 @@ enum InsightsStateShots {
             dictationWords: base.dictationWords, meetingWords: base.meetingWords,
             modelUsage: usage("Model", modelSessions, backend: "openai-realtime",
                               endpoint: "wss://a-very-long-invented-host.speech.example.com/v1/realtime"),
-            appUsage: usage("App", appSessions), meetingTypeUsage: usage("Type", typeSessions), cotypist: base.cotypist)
+            appUsage: usage("App", appSessions), meetingTypeUsage: usage("Type", typeSessions))
     }
 
     /// A preference domain invented for one picture, never the settings of the app.

@@ -85,7 +85,7 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
     /// The kind and device tags under the app name.
     private var tags: [(String, TranscriberBadgeTone)] {
         var tags: [(String, TranscriberBadgeTone)] = []
-        if let trace = record.computerUseTrace, record.source != "quil" {
+        if let trace = record.computerUseTrace {
             tags.append((DictationDetailLogic.displayFinalStatus(trace.finalStatus), .neutral))
         }
         if let origin = SyncOriginDisplay.badgeLabel(forDictationSource: record.source) {
@@ -189,7 +189,7 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
             .font(TranscriberTheme.headline())
             .monospacedDigit()
             .foregroundStyle(TranscriberTheme.textPrimary)
-            .lineLimit(1)
+            .transcriberCut(timeLabel)
     }
 
     /// Times end on one line beside the app column, so their digits stand under each other.
@@ -212,7 +212,7 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
             Text(record.targetAppName ?? "")
                 .font(TranscriberTheme.body())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(record.targetAppName ?? "")
                 .frame(width: rem(DictationFeedMetrics.appColumnWidth), alignment: .leading)
             ForEach(Array(tags.enumerated()), id: \.offset) { _, tag in
                 TranscriberBadge(text: tag.0, tone: tag.1)
@@ -257,7 +257,7 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
             .font(TranscriberTheme.callout())
             .monospacedDigit()
             .foregroundStyle(TranscriberTheme.textSecondary)
-            .lineLimit(1)
+            .transcriberCut(DictationFeedLogic.wordsLabel(record.wordCount))
             // The least room the count keeps while the text column shrinks around it, so
             // the words step down last among the columns that share their line.
             .frame(minWidth: rem(DictationFeedMetrics.wordsColumnMinimumWidth), maxWidth: .infinity, alignment: .trailing)
@@ -274,14 +274,14 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
             }
             .buttonStyle(.transcriber(isChosen ? .secondary : .quiet, size: .regular))
             .alignmentGuide(.dictationFeedFirstLine) { $0.height / 2 }
-            .help(isPlaying ? DictationsCopy.Row.stopSound : DictationsCopy.Row.playSound)
+            .transcriberHelp(isPlaying ? DictationsCopy.Row.stopSound : DictationsCopy.Row.playSound)
             .accessibilityLabel(isPlaying ? DictationsCopy.Row.stopSound : DictationsCopy.Row.playSound)
         } else {
             Text(DictationFeedLogic.lengthLabel(seconds: record.durationSeconds))
                 .font(TranscriberTheme.callout())
                 .monospacedDigit()
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
+                .transcriberCut(DictationFeedLogic.lengthLabel(seconds: record.durationSeconds))
                 .frame(width: rem(DictationFeedMetrics.playColumnWidth), alignment: .center)
                 .alignmentGuide(.dictationFeedFirstLine) { $0[.firstTextBaseline] - rem(DictationFeedMetrics.firstBaselineRise) }
                 .accessibilityHidden(true)
@@ -295,7 +295,7 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
         }
         .buttonStyle(.transcriber(isChosen ? .secondary : .quiet, size: .regular))
         .alignmentGuide(.dictationFeedFirstLine) { $0.height / 2 }
-        .help(DictationsCopy.Row.copyHelp)
+        .transcriberHelp(DictationsCopy.Row.copyHelp)
         .accessibilityLabel(DictationsCopy.Row.copy)
         .disabled(record.rawText.isEmpty)
     }
@@ -306,14 +306,14 @@ struct DictationFeedRowView<Detail: View, Card: View>: View {
                 TranscriberButtonLabel(DictationsCopy.Row.improve, leading: .sparkle)
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
-            .help(DictationsCopy.Row.improveHelp)
+            .transcriberHelp(DictationsCopy.Row.improveHelp)
             .accessibilityLabel(DictationsCopy.Row.improve)
             .disabled(record.rawText.isEmpty)
             Button(action: onMakeNote) {
                 TranscriberButtonLabel(DictationsCopy.Row.intoNote, leading: .notePencil)
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
-            .help(DictationsCopy.Row.noteHelp)
+            .transcriberHelp(DictationsCopy.Row.noteHelp)
             .accessibilityLabel(DictationsCopy.Row.intoNote)
             .disabled(record.rawText.isEmpty || privacyMode)
             if hasOriginal {

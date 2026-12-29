@@ -209,13 +209,11 @@ extension DictionaryBrowserTests {
         #expect(shows)
         #expect(rows.map(\.symbol) == ["", "", "plus"])
         let add = try #require(rows.last)
-        #expect(TranscriberActionPanelLogic.drawsSymbolInMarkColumn(add, showsMarkColumn: shows))
         // With no tag to tick there is no column, and Add tag keeps its plus as an icon.
         let bare = DictionaryListLogic.tagsPanelSections(for: CustomWord(word: "fenkaru", replacement: nil, tags: []),
                                                          allTags: [], id: "tags", onToggle: { _ in }, onAdd: {})
         let alone = TranscriberActionPanelLogic.showsMarkColumn(bare)
         #expect(!alone)
-        #expect(!TranscriberActionPanelLogic.drawsSymbolInMarkColumn(add, showsMarkColumn: alone))
         #expect(add.symbol == "plus")
     }
 

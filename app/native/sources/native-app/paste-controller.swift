@@ -35,7 +35,7 @@ enum PasteController {
     static let clipboardRestoreDelay: TimeInterval = 0.5
     /// Accessibility calls cross a process boundary and can block their caller while
     /// the target app is busy. Keep both each request and the full menu walk bounded;
-    /// an unavailable command falls back to leaving Quill output on the clipboard.
+    /// an unavailable command falls back to leaving the output on the clipboard.
     private static let targetPasteAXMaximumRequestTimeout: Float = 0.1
     private static let targetPasteAXTraversalBudget: TimeInterval = 0.35
     private static let physicalKeyMap: [Character: (CGKeyCode, CGEventFlags)] = [
@@ -176,7 +176,7 @@ enum PasteController {
             onClipboardSettled()
             return
         }
-        // Only live dictation opts in. Quill and other paste uses keep exact text;
+        // Only live dictation opts in. Other paste uses keep exact text;
         // stored transcripts are never padded.
         let pastedText = appendDictationSentenceSpace
             ? text + DictationPasteSpacing.trailingSeparator(after: text)
@@ -323,7 +323,7 @@ enum PasteController {
         let deadline = Date().addingTimeInterval(max(0, timeout))
         while pasteboard.changeCount == originalChangeCount, Date() < deadline {
             // Keep the main run loop responsive while the target app services Cmd+C.
-            // Quill begins from a synchronous hotkey callback, so a nested run-loop
+            // A synchronous hotkey callback can start this copy, so a nested run-loop
             // wait avoids blocking UI without moving clipboard access off MainActor.
             let nextPoll = min(deadline, Date().addingTimeInterval(max(0.001, pollInterval)))
             _ = RunLoop.current.run(mode: .default, before: nextPoll)

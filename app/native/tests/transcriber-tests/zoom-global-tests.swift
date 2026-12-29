@@ -149,38 +149,6 @@ struct TranscriberZoomGlobalTests {
     }
 }
 
-// MARK: - FIXED SURFACES
-extension TranscriberZoomGlobalTests {
-    /// The Quill answer panel as the notch draws it, with Markdown that reads every chat metric.
-    private func quillPixels(at step: TranscriberZoomStep) async throws -> (content: CGFloat, pixels: Data) {
-        setGlobalZoom(step)
-        let answer = "## Beta\nThe beta ships on Friday.\n\n- Keep the old export path\n- Collect feedback\n\n```\nship beta\n```"
-        let question = "What did we decide about the beta?"
-        let content = QuillAssistantLayout.contentHeight(answer: answer, question: question, width: 460)
-        let size = NSSize(width: 460, height: QuillAssistantLayout.height(contentHeight: content))
-        let panel = QuillAssistantView(answer: answer, question: question,
-                                       contentHeight: size.height - QuillAssistantLayout.chromeHeight,
-                                       onFollowUp: {}, onDismiss: {})
-            .frame(width: size.width, height: size.height)
-        let (window, view) = host(panel)
-        defer { window.contentView = nil }
-        window.setContentSize(size)
-        await settle(view)
-        let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
-        view.cacheDisplay(in: view.bounds, to: bitmap)
-        return (content, try #require(bitmap.representation(using: .png, properties: [:])))
-    }
-
-    @Test("the Quill answer panel draws the same picture at 100 and 150 percent")
-    func quillAnswerStaysAtActualSize() async throws {
-        defer { setGlobalZoom(.actualSize) }
-        let actual = try await quillPixels(at: .actualSize)
-        let zoomed = try await quillPixels(at: .percent150)
-        #expect(actual.content == zoomed.content)
-        #expect(actual.pixels == zoomed.pixels)
-    }
-}
-
 // MARK: - NOTES EDITOR
 extension TranscriberZoomGlobalTests {
     /// The page hands the editor a column in window points. Scaling it again drew a 1287 point

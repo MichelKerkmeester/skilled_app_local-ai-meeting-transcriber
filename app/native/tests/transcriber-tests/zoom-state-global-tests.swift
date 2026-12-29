@@ -732,17 +732,6 @@ extension TranscriberZoomGlobalTests {
         defer { transcript.close(); transcriptWindow.contentView = nil }
         await expectIgnoresZoom(container, "floating-transcript")
 
-        let guide = CotypistSetupGuideController()
-        guide.show(inputSourceName: "Synthetic Input", suggestsRelogin: true)
-        defer { guide.dismiss() }
-        if let guideHost = NSApp.windows.compactMap(\.contentView).last(where: {
-            String(describing: type(of: $0)).contains("CotypistSetupGuideView")
-        }) {
-            await expectIgnoresZoom(guideHost, "cotypist-guide")
-        } else {
-            Issue.record("the Cotypist setup guide panel was not found")
-        }
-
         if let screen = NSScreen.main {
             let notch = NotchIndicatorController(resolveGeometry: { screen in
                 .init(cutout: CGRect(x: screen.frame.midX - 90, y: screen.frame.maxY - 32, width: 180, height: 32), wingWidth: 110)

@@ -481,9 +481,8 @@ struct FoldersOnePageTreeTests {
         })
         #expect(node.frame.minX >= probe.window.frame.minX - 1 && node.frame.maxX <= probe.window.frame.maxX + 1)
         let source = try appSource("native/sources/native-app/design-system/organisms/folder-tree-row.swift")
-        #expect(source.contains(".lineLimit(1)"))
-        #expect(source.contains(".truncationMode(.tail)"))
-        #expect(source.contains(".help(content.name)"))
+        #expect(source.contains(".transcriberCut(content.name)"))
+        #expect(source.contains(".transcriberHelp(content.name)"))
     }
 
     @Test("a meeting that records shows its live glyph in the tree")

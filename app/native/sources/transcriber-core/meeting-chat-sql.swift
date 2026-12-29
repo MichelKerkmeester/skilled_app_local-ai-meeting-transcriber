@@ -392,7 +392,8 @@ enum MeetingChatSQL {
             }
             return MeetingChatSourceSnapshot(meetingID: sqlite3_column_int64(s, 0), title: fields[0], startDate: date,
                 folderID: sqlite3_column_type(s, 3) == SQLITE_NULL ? nil : sqlite3_column_int64(s, 3), transcript: transcript,
-                manualNotes: fields[4], generatedNotes: notes,
+                manualNotes: NotesColorMarkup.removing(from: fields[4]),
+                generatedNotes: NotesColorMarkup.removing(from: notes),
                 participantNames: (try? decode([String].self, fields[8])) ?? [], revision: revision)
         }
     }

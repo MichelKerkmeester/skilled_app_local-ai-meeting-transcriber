@@ -67,7 +67,7 @@ Insights tells the story of your meeting and dictation activity for a period.
 ### Period and sessions
 
 - A saved non-deleted dictation counts as one session in the chosen range.
-- Quill and computer-use records are excluded from session rankings.
+- Computer-use records are excluded from session rankings.
 - The overview, app breakdown and model rankings use the same session count.
 - Meetings count separately and record their own minutes.
 - App rankings group by bundle ID and fall back to app name.

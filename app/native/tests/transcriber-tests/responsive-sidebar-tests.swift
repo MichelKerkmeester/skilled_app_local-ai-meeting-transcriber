@@ -381,7 +381,7 @@ struct ResponsiveSidebarTests {
         #expect(first.openFolderIDs.isEmpty)
         first.openFolder(1, in: folders)
         #expect(first.openFolderIDs == [1])
-        #expect(SidebarOpenFolders.preferenceKey != SidebarOrder.preferenceKey)
+        #expect(SidebarOpenFolders.preferenceKey != SidebarLayout.preferenceKey)
         let second = DashboardSidebarPresentation(store: store)
         #expect(second.openFolderIDs == [1])
         let tree = FolderTreeMemo().tree(folders: folders, opened: second.openFolderIDs)
@@ -689,15 +689,13 @@ struct SidebarToggleShortcutTests {
 extension ResponsiveSidebarTests {
     @Test("At 200 percent zoom the compact rail centers the full selected Dictionary target and pins Settings")
     func compactRailRevealsCompleteSelectedTargetAtZoom() {
-        let order = SidebarOrder.displayOrder(from: "")
+        let order = SidebarRailLogic.scrollingTabs(in: .start)
         #expect(order.contains(.dictionary))
         #expect(SidebarRailLogic.scrollTarget(selected: .dictionary, in: order) == .dictionary)
         #expect(SidebarRailLogic.scrollAnchor == .center)
         // Settings sits outside the scrolling order at the foot, so the rail keeps it pinned while the rows scroll.
         #expect(!order.contains(.settings))
-        #expect(SidebarOrder.footer.last == .settings)
-        #expect(SidebarSection.of(.dictionary) == .library)
-        #expect(SidebarSection.of(.insights) == .capture)
+        #expect(!order.contains(.meetingChat) && !order.contains(.terminal))
         #expect(DashboardWindowLayout.usesCompactSidebar(width: 740, factor: 2))
         #expect(SidebarRailLogic.scrollTarget(selected: .dictionary, in: []) == nil)
     }

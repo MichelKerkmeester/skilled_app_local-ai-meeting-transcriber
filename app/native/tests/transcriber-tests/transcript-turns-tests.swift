@@ -268,7 +268,7 @@ struct TranscriptProcessingTabsTests {
                                                         currentPersonID: nil, perform: { _ in })
         let title = sections.first?.title ?? ""
         #expect(title.hasPrefix(reason))
-        #expect(TranscriberMenuPanelLayout.listWidth(sections: sections, width: nil, triggerWidth: 0) <= TranscriberMenuPanelLayout.listWithFieldWidth)
+        #expect(TranscriberMenuPanelLayout.listWidth(sections: sections, width: nil, triggerWidth: 0) <= TranscriberMenuPanelLayout.listMaxWidth)
     }
 
     @Test("a one-line split rewrites only that line's label and keeps the route family")

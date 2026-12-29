@@ -27,7 +27,7 @@ The right rail of a finished meeting page for people, chapters and related meeti
 
 | Slot | Holds | Optional |
 |---|---|---|
-| Section heading | A heading with a label, count or caret at the end | No |
+| Section heading | A heading with a label and a count. The folder heading is a disclosure row with its caret at the end | No |
 | Talk-time label | The words Talk time at the end of the People heading | Yes |
 | Person row | Avatar, name, a 68 by 4 point talk meter and a right-aligned time | No |
 | Chapter row | A glyph, name and time | No |
@@ -82,16 +82,23 @@ The right rail of a finished meeting page for people, chapters and related meeti
 - Faces, names and talk bars share the pane headings' left line, and talk times end on the facts' right line. The plate of a people row hangs 8 points outside the column.
 - The people and related rows read `ContextRailModel` and keep the rail's person card and speaker picker.
 
+### Folder group
+
+- The head of the folder group is one disclosure row over the whole width, at least 28 points high. It folds and unfolds the folder's meetings, and its caret turns.
+- `Open <folder>` is the last row under the folder's meetings and opens the folder. A group whose meetings are all taken by the shared people holds this row alone.
+
 ## Keyboard and VoiceOver
 
 ### Keyboard
 
 - A named person opens the person card, and an unnamed speaker opens the speaker picker. Both come from a quiet button when the page provides it.
 - Chapter rows and related rows are native buttons in tab order, with Return and Space activation and the shared focus ring.
+- The folder heading is one button. Return and Space fold it.
 
 ### VoiceOver
 
 - Reads each section heading.
+- Reads the folder heading as one button with Expanded or Collapsed.
 - Reads every person row with its talk time.
 - Reads each chapter with its time and its selected state.
 - Reads each related meeting as a button.
@@ -116,7 +123,7 @@ The right rail of a finished meeting page for people, chapters and related meeti
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 43 tokens</b></summary>
+<summary><b>All 41 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -152,8 +159,6 @@ The right rail of a finished meeting page for people, chapters and related meeti
 | `MeetingPageMetrics.railChapterNameSize` | `14` | The font size of a chapter name in the context rail. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
-| `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `spacing24` | `24 px` | A gap or inset of 24 points on the shared spacing scale. |
 | `MeetingPageMetrics.railRelatedRowHeight` | `44` | The height of a rail related meeting row. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `MeetingPageMetrics.detailsPersonRowHeight` | `44` | The height of one person row of the details pane with its talk bar under the name. |

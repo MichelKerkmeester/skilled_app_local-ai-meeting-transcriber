@@ -269,7 +269,7 @@ struct TranscriberToolbarTabs<ID: Hashable>: View {
             ForEach(tabs) { tab in
                 Text(tab.title)
                     .font(TranscriberTheme.font(size: TranscriberToolbarTabsMetrics.labelSize, weight: .medium))
-                    .lineLimit(1)
+                    .transcriberCut(tab.title)
                     .fixedSize()
                     .padding(.horizontal, rem(TranscriberToolbarTabsMetrics.distributedLabelPadding))
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { labelWidths[tab.id] = $0 }
@@ -317,7 +317,7 @@ struct TranscriberToolbarTabButton<ID: Hashable>: View {
                     .accessibilityHidden(true)
                 Text(tab.title)
                     .font(TranscriberTheme.font(size: TranscriberToolbarTabsMetrics.labelSize, weight: .medium))
-                    .lineLimit(1)
+                    .transcriberCut(tab.title)
                     .fixedSize()
             }
             .foregroundStyle(tab.ink(isSelected: isSelected))
@@ -392,6 +392,7 @@ struct TranscriberToolbarTabButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         TranscriberToolbarTabChrome(configuration: configuration, showsFocus: showsFocus)
+            .transcriberClickable()
     }
 }
 

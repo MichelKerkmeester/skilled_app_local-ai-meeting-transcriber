@@ -53,8 +53,7 @@ struct TranscriberBadge: View {
             Text(text)
                 .font(monospaced ? m.metadataMonospaced() : m.metadata())
                 .modifier(TranscriberBadgeDigits(tabular: tabularDigits))
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .transcriberCut(text)
         }
         .foregroundStyle(ink)
         .padding(.horizontal, m.spacing6)

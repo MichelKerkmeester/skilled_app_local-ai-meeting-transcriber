@@ -159,6 +159,30 @@ Every picture of the [Meeting](../README.md) page, drawn from invented data.
 
 `04x-notes-actions-840.png`
 
+## Notes colors 1440
+
+![notes colors 1440](04y1-notes-colors-1440.png)
+
+`04y1-notes-colors-1440.png`
+
+## Notes color menu 1440
+
+![notes color menu 1440](04y2-notes-color-menu-1440.png)
+
+`04y2-notes-color-menu-1440.png`
+
+## Notes block color 1440
+
+![notes block color 1440](04y3-notes-block-color-1440.png)
+
+`04y3-notes-block-color-1440.png`
+
+## Notes bubble edge 840
+
+![notes bubble edge 840](04y4-notes-bubble-edge-840.png)
+
+`04y4-notes-bubble-edge-840.png`
+
 ## Meeting transcript
 
 ![meeting transcript](05-meeting-transcript.png)

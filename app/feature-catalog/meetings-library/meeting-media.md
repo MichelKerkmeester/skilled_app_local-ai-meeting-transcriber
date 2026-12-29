@@ -27,7 +27,7 @@ While a screen recording runs for the open meeting, `MeetingScreenRecordingRow` 
 
 On a short page whose audio player is present, a closed screen recording draws as the `MeetingScreenVideoLine` in the head beside the linked meetings (or under them when the head is narrow), not as a card under the player. "Show video" opens the card under the player. "Hide video" returns it to the line. Tall pages and a meeting with only a video keep the card.
 
-The audio player and the video stand under each other, so neither hides the other. Starting one pauses the other.
+The audio player and the video stand under each other, so neither hides the other. Starting one pauses the other. Video maintenance runs at launch, after a recording and after a deletion, and no longer repeats every 30 seconds while the app rests.
 
 ---
 

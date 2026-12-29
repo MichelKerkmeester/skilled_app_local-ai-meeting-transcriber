@@ -84,10 +84,9 @@ struct ZoomMenuTests {
         let windowZoom = try #require(fixture.windowMenu.item(withTitle: "Zoom"))
         #expect(windowZoom.action == #selector(NSWindow.performZoom(_:)))
         #expect(fixture.viewMenu.item(withTitle: "Zoom") == nil)
-        // The destination items keep the keys their sidebar rows show, which follow the saved order.
-        let saved = fixture.delegate.sidebarOrderDefaults.string(forKey: SidebarOrder.preferenceKey) ?? ""
+        // The destination items keep the keys their sidebar rows show.
         for tab in [DashboardTab.dictations, .meetings] {
-            guard case .character(let key)? = SidebarShortcuts.shortcut(for: tab, in: saved)?.key else {
+            guard case .character(let key)? = SidebarShortcuts.shortcut(for: tab)?.key else {
                 Issue.record("no key for \(tab)"); continue
             }
             #expect(fixture.viewMenu.item(withTitle: tab.sidebarLabel)?.keyEquivalent == key)

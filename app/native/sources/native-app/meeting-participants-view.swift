@@ -125,7 +125,7 @@ struct MeetingPeopleSheet: View {
                 Text(MeetingHeaderText.peopleCount(participants.count))
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(MeetingHeaderText.peopleCount(participants.count))
             }
             Spacer(minLength: TranscriberTheme.spacing8)
             TranscriberMenuTrigger(itemID: "participants.add-person", title: MeetingPeopleCopy.Participants.addPerson,
@@ -169,7 +169,7 @@ struct MeetingPeopleSheet: View {
                                onSelect: {}, onActivate: {})
             Button { remove(participant) } label: { TranscriberIcon(.x, size: TranscriberTheme.glyphMedium) }
                 .buttonStyle(.transcriberIcon())
-                .help(MeetingPeopleCopy.Participants.removeLabel(name))
+                .transcriberHelp(MeetingPeopleCopy.Participants.removeLabel(name))
                 .accessibilityLabel(MeetingPeopleCopy.Participants.removeLabel(name))
         }
     }
@@ -223,7 +223,7 @@ struct MeetingPeopleSheet: View {
                     TranscriberIcon(.info, size: TranscriberTheme.glyphMedium)
                 }
                 .buttonStyle(.transcriberIcon())
-                .help(showsEvidence ? MeetingPeopleCopy.Participants.hideWhereFound
+                .transcriberHelp(showsEvidence ? MeetingPeopleCopy.Participants.hideWhereFound
                     : MeetingPeopleCopy.Participants.showWhereFound)
                 .accessibilityLabel(MeetingPeopleCopy.Participants.evidenceLabel(suggestion.name))
                 .accessibilityValue(showsEvidence ? MeetingPeopleCopy.Participants.shown
@@ -237,7 +237,7 @@ struct MeetingPeopleSheet: View {
                 .fixedSize()
                 Button { resolve(suggestion, add: false) } label: { TranscriberIcon(.x, size: TranscriberTheme.glyphMedium) }
                     .buttonStyle(.transcriberIcon())
-                    .help(MeetingPeopleCopy.Participants.dismissSuggestion)
+                    .transcriberHelp(MeetingPeopleCopy.Participants.dismissSuggestion)
                     .accessibilityLabel(MeetingPeopleCopy.Participants.dismissLabel(suggestion.name))
             }
             if showsEvidence {

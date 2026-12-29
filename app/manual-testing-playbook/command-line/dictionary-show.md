@@ -23,11 +23,11 @@ Preconditions:
 - In one Terminal window, `S` holds the path of that lane folder. Type `S=`, drag the lane folder from Finder into the window and press Return. Every `transcriber-cli` step carries `--support-dir "$S"`, and no step runs without it.
 - `transcriber-cli dictionary --help` lists `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply`, so the installed tool has the dictionary commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
-- In the lane app, the **Dictionary** page lists none of the words `Caivex`, `Zentrabox Arch` and `Quillmere`.
+- In the lane app, the **Dictionary** page lists none of the words `Caivex`, `Zentrabox Arch` and `Falconmere`.
 
 - Feature ID: MUE-235
 - Feature Name: Show a dictionary word
-- Scenario Objective: `Caivex` comes back by its id and by `  CAIVEX `, `Zentrabox Arch` comes back by `zentrabox   arch`, `Quillmere` fails with `not_found` and a fix that names both list commands, and a temporary folder whose dictionary cannot be read refuses `Caivex` with `invalid_input` and still shows `Skilled Transcriber`.
+- Scenario Objective: `Caivex` comes back by its id and by `  CAIVEX `, `Zentrabox Arch` comes back by `zentrabox   arch`, `Falconmere` fails with `not_found` and a fix that names both list commands, and a temporary folder whose dictionary cannot be read refuses `Caivex` with `invalid_input` and still shows `Skilled Transcriber`.
 - Exact Prompt: `I want to look up one word in my Skilled Transcriber dictionary from the command line and see its replacement, threshold and tags.`
 
 ### Exact Command Sequence
@@ -38,7 +38,7 @@ Preconditions:
 4. Run `transcriber-cli dictionary show <id> --support-dir "$S"`.
 5. Run `transcriber-cli dictionary show "  CAIVEX " --support-dir "$S"`.
 6. Run `transcriber-cli dictionary show "zentrabox   arch" --support-dir "$S"`.
-7. Run `transcriber-cli dictionary show Quillmere --support-dir "$S"`.
+7. Run `transcriber-cli dictionary show Falconmere --support-dir "$S"`.
 8. Run `T=$(mktemp -d) && printf '{"custom_words": 5}\n' > "$T/config".json` in Terminal. This makes an empty temporary folder whose settings file holds a dictionary that cannot be read. It is not the lane's folder and not your own.
 9. Run `transcriber-cli dictionary show Caivex --support-dir "$T"`.
 10. Run `transcriber-cli dictionary show Skilled Transcriber --support-dir "$T"`.

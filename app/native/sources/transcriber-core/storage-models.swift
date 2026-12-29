@@ -218,128 +218,10 @@ public struct DictationRecord: Identifiable, Codable, Equatable, Sendable {
     }
 }
 
-// MARK: - 13. COTYPIST SUGGESTION EVENT
-/// One Cotypist typeahead suggestion shown to the user and what happened to it.
-public struct CotypistSuggestionEvent: Sendable, Equatable {
-    public enum Outcome: String, Sendable {
-        /// Tab took all of it (possibly after some words were taken one at a time).
-        case accepted
-        /// Some words were taken one at a time, then the rest was typed over.
-        case partial
-        /// Typed over without taking any of it.
-        case ignored
-        /// Gone without typing over it: a click, a focus change, switching apps.
-        case dismissed
-    }
-
-    public let date: Date
-    public let appBundleID: String
-    public let appName: String
-    /// `boundary` (after a space or punctuation) or `mid-word` (completing a half-typed word).
-    public let trigger: String
-    public let suggestionText: String
-    public let acceptedText: String
-    /// The sentence the user was writing when the suggestion appeared, up to the caret.
-    public let contextBefore: String
-    public let outcome: Outcome
-    public let firstWordLogProb: Double?
-    public let firstMs: Int?
-    public let fullMs: Int?
-    /// Where the context came from (field, accessibility, agent-prompt, keystrokes, +ocr).
-    public let contextSource: String
-    public let model: String
-
-    public init(date: Date, appBundleID: String, appName: String, trigger: String, suggestionText: String,
-                acceptedText: String, contextBefore: String = "", outcome: Outcome, firstWordLogProb: Double?, firstMs: Int?, fullMs: Int?,
-                contextSource: String, model: String) {
-        self.date = date
-        self.appBundleID = appBundleID
-        self.appName = appName
-        self.trigger = trigger
-        self.suggestionText = suggestionText
-        self.acceptedText = acceptedText
-        self.contextBefore = contextBefore
-        self.outcome = outcome
-        self.firstWordLogProb = firstWordLogProb
-        self.firstMs = firstMs
-        self.fullMs = fullMs
-        self.contextSource = contextSource
-        self.model = model
-    }
-}
-
-// MARK: - 14. COTYPIST ACCEPTANCE
-/// Accepted suggestion text and the sentence it completed.
-public struct CotypistAcceptance: Sendable, Equatable {
-    public let contextBefore: String
-    public let text: String
-
-    public init(contextBefore: String, text: String) {
-        self.contextBefore = contextBefore
-        self.text = text
-    }
-}
-
-// MARK: - 15. COTYPIST SESSION RECORD
-/// A run of Cotypist use in one app: what was accepted there, for the timeline. A session stays
-/// open while suggestions keep coming in that app; a quiet spell starts a new one.
-public struct CotypistSessionRecord: Identifiable, Sendable, Equatable {
-    public let id: Int64
-    public let timestamp: String
-    public let lastActivityAt: String
-    public let targetAppName: String
-    public let targetAppBundleID: String
-    /// Accepted suggestions in order, each with the sentence it completed.
-    public let acceptances: [CotypistAcceptance]
-    public let wordsAccepted: Int
-    public let suggestionsShown: Int
-    public let suggestionsAccepted: Int
-
-    public init(id: Int64, timestamp: String, lastActivityAt: String, targetAppName: String, targetAppBundleID: String,
-                acceptances: [CotypistAcceptance], wordsAccepted: Int, suggestionsShown: Int, suggestionsAccepted: Int) {
-        self.id = id
-        self.timestamp = timestamp
-        self.lastActivityAt = lastActivityAt
-        self.targetAppName = targetAppName
-        self.targetAppBundleID = targetAppBundleID
-        self.acceptances = acceptances
-        self.wordsAccepted = wordsAccepted
-        self.suggestionsShown = suggestionsShown
-        self.suggestionsAccepted = suggestionsAccepted
-    }
-}
-
-// MARK: - 16. QUILL HISTORY TURN
-public struct QuillHistoryTurn: Identifiable, Codable, Equatable, Sendable {
-    public let id: UUID
-    public var question: String?
-    public let answer: String
-    public let timestamp: String
-    public let backend: String
-    public let model: String
-
-    public init(id: UUID, question: String?, answer: String, timestamp: String, backend: String, model: String) {
-        self.id = id; self.question = question; self.answer = answer
-        self.timestamp = timestamp; self.backend = backend; self.model = model
-    }
-}
-
-// MARK: - 17. QUILL CONVERSATION RECORD
-public struct QuillConversationRecord: Identifiable, Equatable, Sendable {
-    public let id: Int64
-    public let sessionID: UUID
-    public let timestamp: String
-    public let turns: [QuillHistoryTurn]
-    /// Total stored turns; Timeline previews contain only the endpoints.
-    public let turnCount: Int
-}
-
-// MARK: - 18. TIMELINE ENTRY
+// MARK: - 13. TIMELINE ENTRY
 public enum TimelineEntry: Identifiable, Equatable, Sendable {
     case dictation(DictationRecord)
     case meeting(MeetingRecord)
-    case cotypist(CotypistSessionRecord)
-    case quill(QuillConversationRecord)
 
     public var id: String {
         switch self {
@@ -347,10 +229,6 @@ public enum TimelineEntry: Identifiable, Equatable, Sendable {
             return "dictation:\(record.id)"
         case .meeting(let record):
             return "meeting:\(record.id)"
-        case .cotypist(let record):
-            return "cotypist:\(record.id)"
-        case .quill(let record):
-            return "quill:\(record.id)"
         }
     }
 
@@ -360,10 +238,6 @@ public enum TimelineEntry: Identifiable, Equatable, Sendable {
             return record.timestamp
         case .meeting(let record):
             return record.startTime
-        case .cotypist(let record):
-            return record.timestamp
-        case .quill(let record):
-            return record.timestamp
         }
     }
 }
@@ -380,7 +254,7 @@ public struct TimelineSearchPage: Sendable {
     }
 }
 
-// MARK: - 19. COMPUTER USE TRACE RECORD
+// MARK: - 14. COMPUTER USE TRACE RECORD
 public struct ComputerUseTraceRecord: Identifiable, Codable, Equatable, Sendable {
     public let id: Int64
     public let dictationID: Int64
@@ -406,7 +280,7 @@ public struct ComputerUseTraceRecord: Identifiable, Codable, Equatable, Sendable
     }
 }
 
-// MARK: - 20. COMPUTER USE TRACE EVENT
+// MARK: - 15. COMPUTER USE TRACE EVENT
 public struct ComputerUseTraceEvent: Identifiable, Codable, Equatable, Sendable {
     public let id: UUID
     public let kind: String
@@ -439,7 +313,7 @@ public struct ComputerUseTraceEvent: Identifiable, Codable, Equatable, Sendable 
     }
 }
 
-// MARK: - 21. CALENDAR OCCURRENCE REFERENCE
+// MARK: - 16. CALENDAR OCCURRENCE REFERENCE
 public struct CalendarOccurrenceReference: Codable, Equatable, Sendable {
     public enum Provider: String, Codable, Sendable {
         case eventKit
@@ -499,7 +373,7 @@ public struct CalendarOccurrenceReference: Codable, Equatable, Sendable {
     }
 }
 
-// MARK: - 22. MEETING RECORD
+// MARK: - 17. MEETING RECORD
 /// The compiler writes the comparison, so a new field can never be left out of it. The app state
 /// skips a write of an equal value, and a forgotten field would leave an old page on screen.
 public struct MeetingRecord: Identifiable, Codable, Equatable, Sendable {
@@ -823,7 +697,7 @@ public struct MeetingRecord: Identifiable, Codable, Equatable, Sendable {
     }
 }
 
-// MARK: - 23. MEETING PARTICIPANT
+// MARK: - 18. MEETING PARTICIPANT
 public struct MeetingParticipant: Identifiable, Equatable, Sendable {
     public let meetingID: Int64
     public let participantIdentifier: String
@@ -850,7 +724,7 @@ public struct MeetingParticipant: Identifiable, Equatable, Sendable {
     }
 }
 
-// MARK: - 24. MEETING PARTICIPANT DRAFT
+// MARK: - 19. MEETING PARTICIPANT DRAFT
 public struct MeetingParticipantDraft: Equatable, Sendable {
     public let participantIdentifier: String
     public let displayName: String
@@ -895,7 +769,7 @@ public struct MeetingPersonSearchHit: Equatable, Sendable {
     }
 }
 
-// MARK: - 25. DUPLICATE MEETING PEOPLE
+// MARK: - 20. DUPLICATE MEETING PEOPLE
 public struct DuplicateMeetingPeople: Identifiable, Sendable, Equatable {
     public let first: MeetingParticipantDraft
     public let second: MeetingParticipantDraft
@@ -906,7 +780,7 @@ public struct DuplicateMeetingPeople: Identifiable, Sendable, Equatable {
     }
 }
 
-// MARK: - 26. MEETING PEOPLE MERGE
+// MARK: - 21. MEETING PEOPLE MERGE
 public struct MeetingPeopleMerge: Identifiable, Sendable, Equatable {
     public let id: String
     public let targetName: String
@@ -916,7 +790,7 @@ public struct MeetingPeopleMerge: Identifiable, Sendable, Equatable {
     }
 }
 
-// MARK: - 27. RELATED MEETING
+// MARK: - 22. RELATED MEETING
 public struct RelatedMeeting: Identifiable, Sendable, Equatable {
     public let meetingID: Int64
     public let title: String
@@ -925,7 +799,7 @@ public struct RelatedMeeting: Identifiable, Sendable, Equatable {
     public var id: Int64 { meetingID }
 }
 
-// MARK: - 28. MEETING PARTICIPANT SUGGESTION
+// MARK: - 23. MEETING PARTICIPANT SUGGESTION
 public struct MeetingParticipantSuggestion: Identifiable, Codable, Sendable, Equatable {
     public let id: String
     public let name: String
@@ -936,7 +810,7 @@ public struct MeetingParticipantSuggestion: Identifiable, Codable, Sendable, Equ
     }
 }
 
-// MARK: - 29. MEETING FOLDER
+// MARK: - 24. MEETING FOLDER
 public struct MeetingFolder: Identifiable, Codable, Equatable, Sendable {
     public let id: Int64
     public var name: String
@@ -951,7 +825,7 @@ public struct MeetingFolder: Identifiable, Codable, Equatable, Sendable {
     }
 }
 
-// MARK: - 30. DICTATION STATS
+// MARK: - 25. DICTATION STATS
 public struct DictationStats: Codable, Equatable, Sendable {
     public let totalWords: Int
     public let totalSessions: Int
@@ -983,7 +857,7 @@ public struct DictationDayFigure: Equatable, Sendable {
     }
 }
 
-// MARK: - 31. MEETING STATS
+// MARK: - 26. MEETING STATS
 public struct MeetingStats: Codable, Equatable, Sendable {
     public let totalWords: Int
     public let totalMeetings: Int
@@ -996,7 +870,7 @@ public struct MeetingStats: Codable, Equatable, Sendable {
     }
 }
 
-// MARK: - 32. INSIGHTS RANGE
+// MARK: - 27. INSIGHTS RANGE
 public enum InsightsRange: String, CaseIterable, Codable, Sendable {
     case sevenDays
     case thirtyDays
@@ -1035,7 +909,7 @@ public enum InsightsRange: String, CaseIterable, Codable, Sendable {
     }
 }
 
-// MARK: - 33. INSIGHTS TOTALS
+// MARK: - 28. INSIGHTS TOTALS
 public struct InsightsTotals: Codable, Sendable, Equatable {
     public let dictationWords: Int
     public let dictationSessions: Int
@@ -1058,7 +932,7 @@ public struct InsightsTotals: Codable, Sendable, Equatable {
     }
 }
 
-// MARK: - 34. INSIGHTS DAILY ACTIVITY
+// MARK: - 29. INSIGHTS DAILY ACTIVITY
 public struct InsightsDailyActivity: Codable, Sendable, Equatable, Identifiable {
     public var id: Date { date }
     public let date: Date
@@ -1095,7 +969,7 @@ public struct InsightsDailyActivity: Codable, Sendable, Equatable, Identifiable 
     }
 }
 
-// MARK: - 35. DICTATION MODEL IDENTITY
+// MARK: - 30. DICTATION MODEL IDENTITY
 /// Local attribution captured with the successful transcription, before cleanup.
 public struct DictationModelIdentity: Sendable, Equatable {
     public let backend: String
@@ -1112,7 +986,7 @@ public struct DictationModelIdentity: Sendable, Equatable {
     }
 }
 
-// MARK: - 36. INSIGHTS USAGE
+// MARK: - 31. INSIGHTS USAGE
 public struct InsightsUsage: Codable, Sendable, Equatable, Identifiable {
     public let id: String
     public let name: String
@@ -1132,7 +1006,7 @@ public struct InsightsUsage: Codable, Sendable, Equatable, Identifiable {
     }
 }
 
-// MARK: - 37. INSIGHTS WORD FREQUENCY
+// MARK: - 32. INSIGHTS WORD FREQUENCY
 public struct InsightsWordFrequency: Codable, Sendable, Equatable, Identifiable {
     public var id: String { word }
     public let word: String
@@ -1144,7 +1018,7 @@ public struct InsightsWordFrequency: Codable, Sendable, Equatable, Identifiable 
     }
 }
 
-// MARK: - 38. INSIGHTS FIRST DICTATION
+// MARK: - 33. INSIGHTS FIRST DICTATION
 /// The one saved dictation of a first-dictation lifetime: where it went, the day it was spoken and
 /// how many words it held.
 public struct InsightsFirstDictation: Codable, Sendable, Equatable {
@@ -1159,7 +1033,7 @@ public struct InsightsFirstDictation: Codable, Sendable, Equatable {
     }
 }
 
-// MARK: - 39. INSIGHTS SNAPSHOT
+// MARK: - 34. INSIGHTS SNAPSHOT
 public struct InsightsSnapshot: Codable, Sendable, Equatable {
     public let range: InsightsRange
     public let generatedAt: Date
@@ -1177,8 +1051,6 @@ public struct InsightsSnapshot: Codable, Sendable, Equatable {
     public let meetingTypeUsage: [InsightsUsage]
     /// Present only when a lifetime holds exactly one saved non-deleted dictation.
     public let firstDictation: InsightsFirstDictation?
-    /// Nil when Cotypist accepted nothing in the range.
-    public let cotypist: InsightsCotypistTotals?
     /// Recorded seconds of the meetings in the period of the same length before this one. Nil when
     /// that period held no meeting and for All time, which has no earlier period.
     public let earlierMeetingSeconds: Double?
@@ -1198,7 +1070,6 @@ public struct InsightsSnapshot: Codable, Sendable, Equatable {
         appUsage: [InsightsUsage] = [],
         meetingTypeUsage: [InsightsUsage] = [],
         firstDictation: InsightsFirstDictation? = nil,
-        cotypist: InsightsCotypistTotals? = nil,
         earlierMeetingSeconds: Double? = nil
     ) {
         self.range = range
@@ -1215,14 +1086,13 @@ public struct InsightsSnapshot: Codable, Sendable, Equatable {
         self.meetingWords = meetingWords
         self.meetingTypeUsage = meetingTypeUsage
         self.firstDictation = firstDictation
-        self.cotypist = cotypist
         self.earlierMeetingSeconds = earlierMeetingSeconds
     }
 
     private enum CodingKeys: String, CodingKey {
         case range, generatedAt, lifetime, selected, dailyActivity, currentStreakDays, longestStreakDays
         case activeDaysInRange, dictationWords, meetingWords, modelUsage, appUsage, meetingTypeUsage
-        case firstDictation, cotypist, earlierMeetingSeconds
+        case firstDictation, earlierMeetingSeconds
     }
 
     /// Additive fields decode with defaults so a snapshot written before the meeting type and
@@ -1243,12 +1113,11 @@ public struct InsightsSnapshot: Codable, Sendable, Equatable {
         appUsage = try container.decodeIfPresent([InsightsUsage].self, forKey: .appUsage) ?? []
         meetingTypeUsage = try container.decodeIfPresent([InsightsUsage].self, forKey: .meetingTypeUsage) ?? []
         firstDictation = try container.decodeIfPresent(InsightsFirstDictation.self, forKey: .firstDictation)
-        cotypist = try container.decodeIfPresent(InsightsCotypistTotals.self, forKey: .cotypist)
         earlierMeetingSeconds = try container.decodeIfPresent(Double.self, forKey: .earlierMeetingSeconds)
     }
 }
 
-// MARK: - 39b. INSIGHTS RANKING SOURCE
+// MARK: - 35b. INSIGHTS RANKING SOURCE
 /// A person as the ranking names them.
 public struct InsightsRankingPerson: Sendable, Equatable {
     public let id: String
@@ -1314,25 +1183,7 @@ public struct InsightsRankingSource: Sendable, Equatable {
     }
 }
 
-// MARK: - 40. INSIGHTS COTYPIST TOTALS
-/// Cotypist across an Insights range: what it wrote for the user, and how often a suggestion was taken.
-public struct InsightsCotypistTotals: Codable, Sendable, Equatable {
-    public let wordsAccepted: Int
-    public let suggestionsAccepted: Int
-    /// Share of shown suggestions that were taken, at least partly. Untaken suggestions are kept
-    /// for `rateDays` at most, so the rate covers the range or that many days, whichever is shorter.
-    public let acceptanceRate: Double?
-    public let rateDays: Int
-
-    public init(wordsAccepted: Int, suggestionsAccepted: Int, acceptanceRate: Double?, rateDays: Int) {
-        self.wordsAccepted = wordsAccepted
-        self.suggestionsAccepted = suggestionsAccepted
-        self.acceptanceRate = acceptanceRate
-        self.rateDays = rateDays
-    }
-}
-
-// MARK: - 41. FOLDER MEETING ROW
+// MARK: - 36. FOLDER MEETING ROW
 /// One meeting as the folder browser reads it: the date, length and folder a folder summary,
 /// a list column and a sort need, without the notes or transcript a full record carries.
 /// The calendar identity, status, source and pauses stand beside them, so a reader that
@@ -1374,7 +1225,7 @@ public struct FolderMeetingRow: Identifiable, Equatable, Sendable {
     }
 }
 
-// MARK: - 42. MEETING AUDIO GAP STATE
+// MARK: - 37. MEETING AUDIO GAP STATE
 /// Whether a meeting's transcript is known to miss a part whose transcription failed. A meeting
 /// with no mark is unchecked, and the clean up leaves its audio unless a person confirms otherwise.
 public enum MeetingAudioGapState: String, Codable, Sendable {

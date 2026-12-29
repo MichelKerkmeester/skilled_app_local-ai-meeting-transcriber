@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/154-less-work-per-click/006-scrolling-and-long-chats",
+  "spec_folder": "system/010-app-fork-improvements/154-less-work-per-click/006-scrolling-and-long-chats",
+  "parent_id": "system/010-app-fork-improvements/154-less-work-per-click",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "scrolling and long chats spec",
+      "scrolling and long chats plan",
+      "scrolling and long chats tasks",
+      "scrolling and long chats acceptance criteria"
+    ],
+    "key_topics": [
+      "scrolling",
+      "long",
+      "chats",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "conversation",
+      "open",
+      "slowly",
+      "catch"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "entities": [],
+    "causal_summary": "A long conversation may open slowly or catch while the owner scrolls",
+    "created_at": "2026-12-28T20:05:48Z",
+    "last_save_at": "2026-12-28T20:12:55.336Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:ebb6d91e28e7d599246da4944004b1b58704a153e0cd2523d806ebf570405575",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8c5563722b45b0a2c7877fef9fdcc0b7c20d9c717be5a253da3caaf7c258466a",
+      "plan.md": "565ea398e6ab0ee11dd19f8a02b388f98da48db0a3319ba8265aea6445ab7efd",
+      "tasks.md": "7c17999ee9a5630498682ef49edb32cf1406bf4c0b659f1dd246b400a45231bb"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

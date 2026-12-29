@@ -97,7 +97,7 @@ struct AboutAcknowledgementsTests {
         ("Parakeet Redux weights", ["parakeet"]),
         ("Phonon-2.5 weights", ["phonon"]),
         ("Google MedASR", ["medasr"]),
-        ("Other catalog transcription models", ["whisper", "qwen3-asr-model", "nemotron", "sensevoice", "cohere", "bodhan", "gemma", "granite-voxtral", "cleanup-cotypist"]),
+        ("Other catalog transcription models", ["whisper", "qwen3-asr-model", "nemotron", "sensevoice", "cohere", "bodhan", "gemma", "granite-voxtral", "cleanup-models"]),
         ("Inter font", ["inter"]),
         ("Upstream brand assets, website pages and screenshots", ["inherited-code"])
     ]

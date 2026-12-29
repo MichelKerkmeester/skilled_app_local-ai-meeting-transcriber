@@ -78,10 +78,9 @@ enum StateShotCatalog {
     private static let floating: Set<String> = [
         "recording-island-time", "island-paused-clock", "notch-bar-with-panel",
         "notch-instruction-states", "notch-instruction-interaction",
-        "quill-answer-long", "quill-answer-footer", "call-notice-inactivity", "meeting-prompt",
+        "call-notice-inactivity", "meeting-prompt",
         "call-notice-kinds",
-        "word-suggestion", "permission-guides", "cotypist-guide",
-        "question-panel",
+        "word-suggestion", "permission-guides",        "question-panel",
     ]
 
     /// The floating galleries whose own view paints no ground, so the catalog lays the page

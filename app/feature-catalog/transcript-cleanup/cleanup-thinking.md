@@ -35,10 +35,10 @@ The setting covers the ChatGPT and OpenAI cleanup sources. The Anthropic cleanup
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/models.swift` | Shared | line 2463: transcriptCleanupReasoningEffort stores the chosen level on the app config |
+| `native/sources/native-app/models.swift` | Shared | line 2414: transcriptCleanupReasoningEffort stores the chosen level on the app config |
 | `native/sources/native-app/transcript-cleanup-client.swift` | Shared | line 217: generate forwards the level to the hosted cleanup request |
 | `native/sources/native-app/settings-definitions.swift` | Shared | Declares the `cleanup_thinking` setting over the levels the model accepts |
-| `native/sources/native-app/settings-view.swift` | Handler | line 1619: hostedCleanupSettings draws the "Thinking" row for the ChatGPT and OpenAI sources |
+| `native/sources/native-app/settings-view.swift` | Handler | line 1468: hostedCleanupSettings draws the "Thinking" row for the ChatGPT and OpenAI sources |
 
 ### Validation And Tests
 

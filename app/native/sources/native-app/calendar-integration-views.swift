@@ -343,10 +343,10 @@ struct CalendarMacCard<Sources: View>: View {
         CalendarCard(title: CalendarCopy.Integration.calendarsOnThisMac) {
             Button(action: CalendarIntegration.openAccounts) { TranscriberButtonLabel(CalendarCopy.Integration.manageAccounts) }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
-                .help(CalendarCopy.Integration.manageAccountsHelp)
+                .transcriberHelp(CalendarCopy.Integration.manageAccountsHelp)
             Button(action: CalendarIntegration.openCalendar) { TranscriberButtonLabel(CalendarCopy.Integration.openCalendar) }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
-                .help(CalendarCopy.Integration.openCalendarHelp)
+                .transcriberHelp(CalendarCopy.Integration.openCalendarHelp)
         } content: {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 if granted {
@@ -489,11 +489,11 @@ struct CalendarAccountEvents: View {
                         Text(event.title)
                             .font(TranscriberTheme.headline())
                             .foregroundStyle(TranscriberTheme.textPrimary)
-                            .lineLimit(1)
+                            .transcriberCut(event.title)
                         Text(detail(event))
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textSecondary)
-                            .lineLimit(1)
+                            .transcriberCut(detail(event))
                     }
                     Spacer(minLength: 0)
                 }
@@ -526,7 +526,7 @@ private struct CalendarAccountRowView: View {
                 CalendarCheck(title: CalendarCopy.Integration.show, isOn: account.isEnabled) { onSetEnabled(!account.isEnabled) }
                     .fixedSize()
                     .accessibilityLabel(CalendarCopy.Integration.showAccount(account.email))
-                    .help(account.isEnabled ? CalendarCopy.Integration.hideAccountEvents : CalendarCopy.Integration.showAccountEvents)
+                    .transcriberHelp(account.isEnabled ? CalendarCopy.Integration.hideAccountEvents : CalendarCopy.Integration.showAccountEvents)
                 Rectangle()
                     .fill(TranscriberTheme.surfaceBorder)
                     .frame(width: TranscriberTheme.hairline, height: CalendarCardMetrics.accountRule)
@@ -535,13 +535,12 @@ private struct CalendarAccountRowView: View {
                     Text(account.email)
                         .font(TranscriberTheme.headline())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                        .help(account.email)
+                        .transcriberCut(account.email, truncation: .middle)
+                        .transcriberHelp(account.email)
                     Text(account.provider.name)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
+                        .transcriberCut(account.provider.name)
                 }
             }
         } trailing: {
@@ -720,7 +719,7 @@ struct CalendarCheck: View {
                 Text(title)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
+                    .transcriberCut(title)
             }
             .contentShape(Rectangle())
         }

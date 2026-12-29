@@ -10,49 +10,28 @@ import Testing
 @Suite("People sidebar order")
 struct PeopleSidebarOrderTests {
 
-    @Test("People is a default sidebar destination between Templates and Chat")
+    @Test("People starts after Meetings and before Dictionary")
     func defaultPosition() throws {
-        #expect(SidebarOrder.defaults.filter { $0 == .people }.count == 1)
-        let people = try #require(SidebarOrder.defaults.firstIndex(of: .people))
-        let meetings = try #require(SidebarOrder.defaults.firstIndex(of: .meetings))
-        let chat = try #require(SidebarOrder.defaults.firstIndex(of: .meetingChat))
-        let templates = try #require(SidebarOrder.defaults.firstIndex(of: .templates))
-        #expect(templates == meetings + 2)
-        #expect(people == meetings + 3)
-        #expect(chat == people + 1)
-        #expect(SidebarOrder.tabs(from: "") == SidebarOrder.defaults)
+        let rows = SidebarLayout.start.menu
+        #expect(rows.filter { $0 == .people }.count == 1)
+        let people = try #require(rows.firstIndex(of: .people))
+        #expect(rows[people - 1] == .meetings && rows[people + 1] == .dictionary)
     }
 
-    @Test("An old saved order gains Templates, People and Insights once and keeps its own order")
-    func oldSavedOrderGainsPeople() {
-        let saved = "meetingChat,dictations,meetings,dictionary"
-        let restored = SidebarOrder.tabs(from: saved)
-        #expect(restored.filter { $0 == .people }.count == 1)
-        #expect(restored.filter { $0 == .templates }.count == 1)
-        #expect(restored.filter { $0 == .insights }.count == 1)
-        #expect(Array(restored.suffix(3)) == [.insights, .templates, .people])
-        #expect(restored.count == SidebarOrder.defaults.count)
-        #expect(SidebarOrder.encode(Array(restored.dropLast(3)),
-            sectionOrder: SidebarOrder.sectionOrder(from: saved)) == "section:library,section:capture,section:app,meetingChat,dictations,meetings,calendar,dictionary")
-    }
-
-    @Test("A saved order with People keeps its place and ignores duplicates")
+    @Test("A stored layout with People keeps its place and ignores duplicates")
     func savedOrderKeepsPeoplePosition() {
-        let saved = "people,timeline,people,retired"
-        let restored = SidebarOrder.tabs(from: saved)
-        #expect(restored.first == .people)
-        #expect(restored.filter { $0 == .people }.count == 1)
-        #expect(restored.count == SidebarOrder.defaults.count)
-        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored,
-            sectionOrder: SidebarOrder.sectionOrder(from: saved))) == restored)
+        let layout = SidebarLayout(stored: "{\"menu\":[\"people\",\"people\",\"retired\"]}")
+        #expect(layout.menu.first == .people)
+        #expect(layout.allRows.filter { $0 == .people }.count == 1)
+        #expect(layout.allRows.count == SidebarLayout.rows.count)
     }
 
     @Test("People can be moved like any other destination")
     func movesAndInserts() {
-        let moved = SidebarOrder.moving(.people, to: .dictations, in: "")
-        #expect(SidebarOrder.tabs(from: moved).first == .people)
-        let inserted = SidebarOrder.inserting(.people, relativeTo: .dictionary, after: true, in: "")
-        #expect(Array(SidebarOrder.tabs(from: inserted).suffix(2)) == [.dictionary, .people])
+        let moved = SidebarLayout.start.moving(.people, toStartOf: nil)
+        #expect(moved.menu.first == .people)
+        let inserted = SidebarLayout.start.moving(.people, relativeTo: .dictations, after: true)
+        #expect(Array(inserted.menu.suffix(2)) == [.dictations, .people])
     }
 
     @Test("Every switch over the tabs names People")

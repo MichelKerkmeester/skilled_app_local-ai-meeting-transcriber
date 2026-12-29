@@ -35,7 +35,7 @@ Selecting "Press to toggle" while the shortcut is a bare modifier starts a short
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/models.swift` | Shared | line 2344: dictationCombinationActivation stores the chosen mode and isDictationCombinationToggle requires a saved key combination |
+| `native/sources/native-app/models.swift` | Shared | line 2296: dictationCombinationActivation stores the chosen mode and isDictationCombinationToggle requires a saved key combination |
 | `native/sources/native-app/hotkey-monitor.swift` | Handler | Fires the toggle on the key press when the monitor does not require a hold |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Defines the "Dictation recording mode" setting with the "Hold to talk" and "Press to toggle" choices |
 | `native/sources/native-app/shortcuts-view.swift` | Handler | Shows the "Recording mode" menu in the "Options" section with its detail line |

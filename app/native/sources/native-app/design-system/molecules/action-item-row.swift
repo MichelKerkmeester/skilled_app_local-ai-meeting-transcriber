@@ -258,7 +258,7 @@ struct TranscriberActionItemRow: View {
         if let name = TranscriberActionItemRowLogic.stackedOwner(owner) {
             TranscriberAvatar(name: name, size: NotesEditorMetrics.ownerAvatarSize,
                               fontSize: NotesEditorMetrics.ownerAvatarFontSize)
-                .help(name)
+                .transcriberHelp(name)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Owner \(name)")
         }
@@ -286,7 +286,7 @@ struct TranscriberActionItemRow: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.transcriber(.quiet))
-                .help(isDone ? "Mark as not done" : "Mark as done")
+                .transcriberHelp(isDone ? "Mark as not done" : "Mark as done")
                 .accessibilityLabel(isDone ? "Mark as not done" : "Mark as done")
             } else {
                 NotesTickFace(isOn: isDone)
@@ -386,11 +386,10 @@ struct TranscriberTaskChips: View {
                 Text(name)
                     .font(TranscriberTheme.font(size: NotesEditorMetrics.ownerNameSize, weight: .medium))
                     .foregroundStyle(isDone ? TranscriberTheme.textSecondary : TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .transcriberCut(name)
                 // The caret promises a choice, so a chip that opens nothing has none.
                 if onOwner != nil {
-                    TranscriberIcon(.caretDown, size: rem(NotesEditorMetrics.dueChipGlyphSize))
+                    TranscriberTriggerCaret(size: rem(NotesEditorMetrics.dueChipGlyphSize))
                         .foregroundStyle(TranscriberTheme.textTertiary)
                 }
             } else if onOwner != nil {
@@ -411,7 +410,7 @@ struct TranscriberTaskChips: View {
         if let onOwner {
             Button(action: onOwner) { content }
                 .buttonStyle(.transcriber(.quiet))
-                .help("Change owner")
+                .transcriberHelp("Change owner")
                 .accessibilityLabel("Owner, \(name.isEmpty ? "none" : name)")
         } else {
             content
@@ -429,7 +428,7 @@ struct TranscriberTaskChips: View {
                     .font(TranscriberTheme.font(size: NotesEditorMetrics.dueChipFontSize, weight: .medium))
                     .foregroundStyle(due == nil ? TranscriberTheme.textTertiary
                                                : TranscriberActionItemRowLogic.dueInk(isDone: isDone))
-                    .lineLimit(1)
+                    .transcriberCut(due ?? "Due date")
             }
         }
         .padding(.horizontal, rem(NotesEditorMetrics.ownerChipPaddingX))
@@ -441,7 +440,7 @@ struct TranscriberTaskChips: View {
         if let onDue {
             Button(action: onDue) { content }
                 .buttonStyle(.transcriber(.quiet))
-                .help("Change due date")
+                .transcriberHelp("Change due date")
                 .accessibilityLabel("Due date, \(due ?? "none")")
         } else {
             content

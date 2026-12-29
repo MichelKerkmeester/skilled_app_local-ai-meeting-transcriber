@@ -307,9 +307,7 @@ Run a shell or an AI agent next to your meetings, inside the app.
 
 ### Work by voice in any app
 
-- **Rewrite with Quill** - select text, say what should change and Quill does it. Or ask a question and read the answer below the notch
 - **Control your Mac** - say a task and the app clicks, types and scrolls for you, one step at a time. This is experimental
-- **Next words while you type** - Cotypist suggests how your sentence goes on, with a model on your Mac
 
 &nbsp;
 

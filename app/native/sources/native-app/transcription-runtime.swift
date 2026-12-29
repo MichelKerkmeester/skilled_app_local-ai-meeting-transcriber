@@ -237,7 +237,6 @@ actor TranscriptionCoordinator {
     private let modelLibraryFileDownload: ModelLibraryFileDownload
     private let libraryModelPreparation: ModelLibraryPreparation
     private let parakeetUnifiedTranscriber: ParakeetUnifiedTranscriber
-    private let quillPreviewTranscriber = ParakeetUnifiedTranscriber(cpuOnly: true)
     private let whisperTranscriber = WhisperKitTranscriber()
 
     /// Constructs a preview session over already-loaded models. No microphone,
@@ -318,92 +317,6 @@ actor TranscriptionCoordinator {
             }
         }, onUpdate: onUpdate, onFailure: onFailure, onDiagnostic: onDiagnostic)
     }
-    /// Quill observes the selected local dictation recognizer without inserting text.
-    nonisolated func makeQuillQuestionRecognition(backend: BackendOption, config: AppConfig,
-        directAudio: Bool, onUpdate: @escaping @Sendable (BufferedTranscriptionUpdate) -> Void,
-        onFailure: @escaping @Sendable (Error) -> Void) throws -> QuillQuestionRecognition {
-        let preparation = QuillRecognitionPreparation()
-        let session: BufferedTranscriptionSession?
-        if backend.supportsBufferedLiveTranscription {
-            session = try makeBufferedTranscriptionSession(backend: backend,
-                whisperLanguage: config.resolvedWhisperLanguage, parakeetLanguage: config.resolvedParakeetLanguage,
-                bodhanLanguage: config.resolvedBodhanLanguage, bodhanOutputMode: config.resolvedBodhanOutputMode,
-                onUpdate: onUpdate, onFailure: onFailure)
-        } else if backend.backend != "gemma4-litert" {
-            // File-oriented local recognizers use the same bounded, coalescing
-            // PCM windows as dictation. Only one decode runs at a time.
-            session = BufferedTranscriptionSession(decodeWithoutTimings: { samples in
-                let url = try WavWriter.writeTemporaryWAV(samples: samples)
-                defer { try? FileManager.default.removeItem(at: url) }
-                return try await self.transcribeQuillQuestionAudio(at: url, backend: backend, config: config, preparation: preparation, applyDictionary: false)
-            }, onUpdate: onUpdate, onFailure: onFailure)
-        } else {
-            // Do not run another Gemma decode alongside direct-audio reasoning.
-            session = nil
-        }
-        return QuillQuestionRecognition(session: session, finalizeBuffered: { text in
-            await self.finalizeQuillQuestion(text, backend: backend, config: config)
-        }, transcribeFile: { url in
-            if directAudio && backend.backend == "gemma4-litert" {
-                let text = try await self.transcribeQuilDisplayAudio(at: url, previewOnly: true)
-                return await self.finalizeQuillQuestion(text, backend: backend, config: config)
-            }
-            return try await self.transcribeQuillQuestionAudio(at: url, backend: backend, config: config, preparation: preparation)
-        })
-    }
-
-    private func transcribeQuillQuestionAudio(at url: URL, backend: BackendOption, config: AppConfig, preparation: QuillRecognitionPreparation, applyDictionary: Bool = true) async throws -> String {
-        await beginModelUse()
-        defer { Task { await endModelUse() } }
-        return try await TranscriptCleanupDebugLogger.$suppressContentLogging.withValue(true) {
-            try await transcribeQuillQuestionAudioWithoutLogging(at: url, backend: backend, config: config,
-                preparation: preparation, applyDictionary: applyDictionary)
-        }
-    }
-
-    private func transcribeQuillQuestionAudioWithoutLogging(at url: URL, backend: BackendOption, config: AppConfig,
-        preparation: QuillRecognitionPreparation, applyDictionary: Bool) async throws -> String {
-        try Task.checkCancellation()
-        // Never download an alternate recognizer for an optional display preview.
-        guard backend.isDownloaded else { throw QuilTransformationError.modelUnavailable }
-        do {
-            try await preparation.ensure {
-                try await self.preloadRequired(backend: backend, enablePostProcessor: false, includeMeetingHelpers: false,
-                    appleSpeechLanguage: config.resolvedAppleSpeechLanguage)
-            }
-            try Task.checkCancellation()
-            return try await transcribeDictation(at: url, backend: backend,
-                cohereLanguage: config.resolvedCohereLanguage,
-                bodhanLanguage: config.resolvedBodhanLanguage, bodhanOutputMode: config.resolvedBodhanOutputMode,
-                whisperLanguage: config.resolvedWhisperLanguage, qwen3AsrLanguage: config.resolvedQwen3AsrLanguage,
-                parakeetLanguage: config.resolvedParakeetLanguage, appleSpeechLanguage: config.resolvedAppleSpeechLanguage,
-                enablePostProcessor: false, customWords: applyDictionary ? quillCustomWords(config) : []).text
-        } catch {
-            try Task.checkCancellation()
-            guard backend == .parakeetUnified else { throw error }
-            // Recover the observed ANE failure using the same selected model on CPU.
-            let text = try await transcribeQuilDisplayAudio(at: url, previewOnly: true)
-            return await finalizeQuillQuestion(text, backend: backend, config: config)
-        }
-    }
-
-    private func quillCustomWords(_ config: AppConfig) -> [[String: Any]] {
-        config.customWords.map { word in
-            var entry: [String: Any] = ["word": word.word, "matchingThreshold": word.matchingThreshold]
-            entry["replacement"] = word.replacement
-            return entry
-        }
-    }
-
-    func finalizeQuillQuestion(_ text: String, backend: BackendOption, config: AppConfig) async -> String {
-        await beginModelUse()
-        defer { Task { await endModelUse() } }
-        return await TranscriptCleanupDebugLogger.$suppressContentLogging.withValue(true) {
-            await finalizeDictationTranscript(.init(text: text, segments: []), backend: backend,
-                enablePostProcessor: false, customWords: quillCustomWords(config)).text
-        }
-    }
-
     private func transcribeBufferedBodhan(samples: [Float], modelID: String,
                                          language: BodhanLanguage, outputMode: BodhanOutputMode,
                                          onLanguageSample: @Sendable (BodhanLanguageSample) -> Void) async throws -> String {
@@ -453,6 +366,7 @@ actor TranscriptionCoordinator {
     private let gemmaIdleReleased: @MainActor @Sendable () -> Void
     private let gemmaSharedEnginesBusy: @Sendable () async -> Bool
     private let gemmaSharedShutdown: @Sendable () async -> Void
+    private let modelUseHub: ModelUseHub
 
     /// Set by the idle release and cleared by the first use that loads again, so the
     /// controller can start loading when a dictation key goes down after a pause.
@@ -462,12 +376,16 @@ actor TranscriptionCoordinator {
 
     /// The idle keeper that lets go of the models after a long pause without use.
     /// Internal so tests can drive it with an invented clock.
-    lazy var idleKeeper = ModelIdleKeeper(
-        clock: modelIdleClock,
-        foregroundActivity: foregroundActivity,
-        release: { [weak self] in await self?.releaseIdleModelsAfterIdle() },
-        idleInterval: modelIdleInterval
-    )
+    lazy var idleKeeper: ModelIdleKeeper = {
+        let keeper = ModelIdleKeeper(
+            clock: modelIdleClock,
+            foregroundActivity: foregroundActivity,
+            release: { [weak self] in await self?.releaseIdleModelsAfterIdle() },
+            idleInterval: modelIdleInterval
+        )
+        modelUseHub.attach(keeper)
+        return keeper
+    }()
 
     init(
         foregroundActivity: @escaping @MainActor @Sendable () -> Bool = { false },
@@ -483,13 +401,14 @@ actor TranscriptionCoordinator {
         diarizerLoadOperationTimeout: Duration = TranscriptionCoordinator.defaultDiarizerLoadOperationTimeout,
         diarizerDiagnostics: DiarizerPreloadDiagnostics = DiarizerPreloadDiagnostics(),
         nativeGemmaReadinessInvalidated: @escaping @MainActor @Sendable () -> Void = {},
-        /// True while dictation, its cleanup or Quill is set to a Gemma model. The
+        /// True while dictation or its cleanup is set to a Gemma model. The
         /// recording gate refuses a gesture until such a model is prepared, so the
         /// idle release keeps it: the first dictation after a pause must record.
         gemmaNamedByGesture: @escaping @MainActor @Sendable () -> Bool = { false },
         /// Tells the recording gate that the idle release let go of Gemma, before
         /// and after the teardown. Plans for other models stay ready.
         gemmaIdleReleased: @escaping @MainActor @Sendable () -> Void = {},
+        modelUseHub: ModelUseHub = ModelUseHub(),
         /// Refuses the Gemma part of the idle release while a shared engine runs an
         /// entry. Entries outside the coordinator reach the same shared engines
         /// without holding a keeper use, so the release asks the engines themselves.
@@ -538,8 +457,10 @@ actor TranscriptionCoordinator {
         self.gemmaIdleReleased = gemmaIdleReleased
         self.gemmaSharedEnginesBusy = gemmaSharedEnginesBusy
         self.gemmaSharedShutdown = gemmaSharedShutdown
+        self.modelUseHub = modelUseHub
         self.modelIdleClock = modelIdleClock
         self.modelIdleInterval = modelIdleInterval
+        _ = idleKeeper
     }
 
     private var _nemotron35Transcriber: Any?
@@ -662,7 +583,6 @@ actor TranscriptionCoordinator {
         _ = try? await withModelReservation(for: "parakeet-unified") {
             await parakeetUnifiedTranscriber.shutdown()
         }
-        await quillPreviewTranscriber.shutdown()
     }
 
     func unloadQwen3Transcriber() async {
@@ -816,86 +736,7 @@ actor TranscriptionCoordinator {
 
     /// Local ASR for short-audio display previews and required long-audio text fallback.
     /// Never downloads artifacts; callers decide whether failure is optional or fatal.
-    func transcribeQuilDisplayAudio(at url: URL, previewOnly: Bool = false) async throws -> String {
-        await beginModelUse()
-        defer { Task { await endModelUse() } }
-        let transcriber = previewOnly ? quillPreviewTranscriber : parakeetUnifiedTranscriber
-        guard BackendOption.parakeetUnified.isDownloaded else {
-            throw ParakeetUnifiedTranscriber.TranscriberError.notLoaded
-        }
-        try Task.checkCancellation()
-        try await transcriber.loadModels(localOnly: true)
-        try Task.checkCancellation()
-        let result = try await transcriber.transcribe(wavURL: url)
-        try Task.checkCancellation()
-        return result.text
-    }
-
-    func respondToQuill(_ request: QuillAssistantRequest, audioURL: URL?, model: String,
-                        config: AppConfig) async throws -> QuillAssistantAction {
-        await beginModelUse()
-        defer { Task { await endModelUse() } }
-        let backend = TranscriptCleanupBackendOption.resolved(config.quilBackend)
-        let request = request.bounded(for: backend)
-        try QuilModelPolicy.validate(selectedText: request.selectedText, backend: backend, model: model)
-        let prompt = try request.prompt()
-        if backend == .gemma4LiteRT {
-            guard #available(macOS 15, *) else { throw QuilTransformationError.unsupportedModel }
-            let gemma = Gemma4LiteRTModel.resolved(model)
-            guard Gemma4LiteRTModelStore.isAvailableLocally(model: gemma) else { throw QuilTransformationError.modelUnavailable }
-            let tools = request.tools.map { ["type": "function", "function": $0.filter { ["name", "description", "parameters"].contains($0.key) }] as [String: Any] }
-            let schema = String(decoding: try JSONSerialization.data(withJSONObject: tools), as: UTF8.self)
-            let raw: String
-            if let audioURL {
-                let result = try await nativeGemma(for: gemma).transcribe(wavURL: audioURL, model: gemma,
-                    systemPrompt: QuillAssistantRequest.system + "\nThe attached audio is the current user request. Understand it directly; do not transcribe it.",
-                    userPrompt: prompt, maxOutputTokens: 4096, toolsJSON: schema)
-                guard !result.skippedSilence else { throw QuilTransformationError.emptyInstruction }
-                raw = result.text
-            } else {
-                raw = try await nativeGemma(for: gemma).generateToolResponse(systemPrompt: QuillAssistantRequest.system,
-                    userPrompt: prompt, model: gemma, toolsJSON: schema, maxOutputTokens: 4096)
-            }
-            try Task.checkCancellation()
-            return try request.decodeNative(raw)
-        }
-        return try await QuillAssistantClient.generate(request, config: config, model: model)
-    }
-
-    func transformAudioForQuil(
-        wavURL: URL, selectedText: String, appContext: String?, model: String
-    ) async throws -> String {
-        await beginModelUse()
-        defer { Task { await endModelUse() } }
-        guard #available(macOS 15, *) else { throw QuilTransformationError.unsupportedModel }
-        let gemmaModel = Gemma4LiteRTModel.resolved(model)
-        guard Gemma4LiteRTModelStore.isAvailableLocally(model: gemmaModel) else {
-            throw QuilTransformationError.modelUnavailable
-        }
-        try QuilModelPolicy.validate(selectedText: selectedText, backend: .gemma4LiteRT, model: model)
-        let prompt = QuilTransformationPrompt.userPrompt(
-            selectedText: selectedText,
-            instruction: "Carry out the spoken instruction in the attached audio.",
-            appContext: appContext
-        )
-        let raw: String
-        if GemmaNativeAudioPolicy.isEnabled(for: gemmaModel) {
-            raw = try await nativeGemma(for: gemmaModel).generateFromAudio(wavURL: wavURL,
-                systemPrompt: QuilTransformationPrompt.audioSystem, userPrompt: prompt, model: gemmaModel,
-                maxOutputTokens: QuilModelPolicy.gemmaMaximumOutputTokens)
-        } else {
-            raw = try await gemma4LiteRTTranscriber.generateFromAudio(
-            wavURL: wavURL, systemPrompt: QuilTransformationPrompt.audioSystem,
-            userPrompt: prompt, model: gemmaModel,
-            maxOutputTokens: QuilModelPolicy.gemmaMaximumOutputTokens
-        )
-        }
-        try Task.checkCancellation()
-        // Do not run an ASR fallback or corrective second generation on this path.
-        return try QuilTransformationOutput.validated(raw)
-    }
-
-    func transformSelectedTextForQuil(
+    func transformSelectedText(
         selectedText: String,
         instruction: String,
         appContext: String?,
@@ -907,40 +748,40 @@ actor TranscriptionCoordinator {
         await beginModelUse()
         defer { Task { await endModelUse() } }
         let trimmedInstruction = instruction.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedInstruction.isEmpty else { throw QuilTransformationError.emptyInstruction }
+        guard !trimmedInstruction.isEmpty else { throw WritingTransformationError.emptyInstruction }
         let resolvedModel = model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             ? (backend == .local
-                ? PostProcessorOption.defaultQuilOption.id
+                ? PostProcessorOption.defaultWritingOption.id
                 : TranscriptCleanupClient.defaultModel(for: backend))
             : model
-        try QuilModelPolicy.validate(selectedText: selectedText, backend: backend, model: resolvedModel)
-        let userPrompt = QuilTransformationPrompt.userPrompt(
+        try WritingModelPolicy.validate(selectedText: selectedText, backend: backend, model: resolvedModel)
+        let userPrompt = WritingTransformationPrompt.userPrompt(
             selectedText: selectedText,
             instruction: trimmedInstruction,
             appContext: appContext,
-            maxAppContextCharacters: QuilModelPolicy.appContextCharacterLimit(for: backend)
+            maxAppContextCharacters: WritingModelPolicy.appContextCharacterLimit(for: backend)
         )
-        let raw = try await generateQuilReplacement(
+        let raw = try await generateWritingReplacement(
             userPrompt: userPrompt,
             backend: backend,
             resolvedModel: resolvedModel,
             config: config, localOnly: localOnly
         )
         do {
-            return try QuilTransformationOutput.validated(raw)
-        } catch QuilTransformationError.nonReplacementResponse {
-            let correctivePrompt = QuilTransformationPrompt.correctiveUserPrompt(userPrompt)
-            let correctedRaw = try await generateQuilReplacement(
+            return try WritingTransformationOutput.validated(raw)
+        } catch WritingTransformationError.nonReplacementResponse {
+            let correctivePrompt = WritingTransformationPrompt.correctiveUserPrompt(userPrompt)
+            let correctedRaw = try await generateWritingReplacement(
                 userPrompt: correctivePrompt,
                 backend: backend,
                 resolvedModel: resolvedModel,
                 config: config, localOnly: localOnly
             )
-            return try QuilTransformationOutput.validated(correctedRaw)
+            return try WritingTransformationOutput.validated(correctedRaw)
         }
     }
 
-    private func generateQuilReplacement(
+    private func generateWritingReplacement(
         userPrompt: String,
         backend: TranscriptCleanupBackendOption,
         resolvedModel: String,
@@ -950,46 +791,46 @@ actor TranscriptionCoordinator {
         switch backend {
         case .local:
             guard #available(macOS 15, *) else {
-                throw QuilTransformationError.unsupportedModel
+                throw WritingTransformationError.unsupportedModel
             }
             let option = PostProcessorOption.resolve(id: resolvedModel)
-            guard option.supportsQuil else { throw QuilTransformationError.unsupportedModel }
+            guard option.supportsWritingTransformation else { throw WritingTransformationError.unsupportedModel }
             guard option.isDownloaded || Qwen3PostProcessorConfig.devOverrideURL() != nil else {
-                throw QuilTransformationError.modelUnavailable
+                throw WritingTransformationError.modelUnavailable
             }
             let configuration = Qwen3PostProcessor.Configuration(
                 modelURL: option.modelURL,
-                systemPrompt: QuilTransformationPrompt.system,
+                systemPrompt: WritingTransformationPrompt.system,
                 inputFormat: .configurable,
-                maxTokenCount: Qwen3PostProcessorConfig.quilMaxContextTokens
+                maxTokenCount: Qwen3PostProcessorConfig.writingMaxContextTokens
             )
             return try await qwen3PostProcessor.generate(userPrompt, configuration: configuration)
         case .gemma4LiteRT:
-            guard #available(macOS 15, *) else { throw QuilTransformationError.unsupportedModel }
+            guard #available(macOS 15, *) else { throw WritingTransformationError.unsupportedModel }
             let gemmaModel = Gemma4LiteRTModel.resolved(resolvedModel)
             guard Gemma4LiteRTModelStore.isAvailableLocally(model: gemmaModel) else {
-                throw QuilTransformationError.modelUnavailable
+                throw WritingTransformationError.modelUnavailable
             }
             if GemmaNativeAudioPolicy.isEnabled(for: gemmaModel) {
-                return try await nativeGemma(for: gemmaModel).generateText(systemPrompt: QuilTransformationPrompt.system,
-                    userPrompt: userPrompt, model: gemmaModel, maxOutputTokens: QuilModelPolicy.gemmaMaximumOutputTokens)
+                return try await nativeGemma(for: gemmaModel).generateText(systemPrompt: WritingTransformationPrompt.system,
+                    userPrompt: userPrompt, model: gemmaModel, maxOutputTokens: WritingModelPolicy.gemmaMaximumOutputTokens)
             }
             return try await gemma4LiteRTTranscriber.generateText(
-                systemPrompt: QuilTransformationPrompt.system,
+                systemPrompt: WritingTransformationPrompt.system,
                 userPrompt: userPrompt,
                 model: gemmaModel,
-                maxOutputTokens: QuilModelPolicy.gemmaMaximumOutputTokens,
+                maxOutputTokens: WritingModelPolicy.gemmaMaximumOutputTokens,
                 localOnly: localOnly
             )
         default:
             return try await TranscriptCleanupClient.generate(
-                systemPrompt: QuilTransformationPrompt.system,
+                systemPrompt: WritingTransformationPrompt.system,
                 userPrompt: userPrompt,
                 backend: backend,
                 model: resolvedModel,
                 config: config,
-                maxOutputTokens: QuilModelPolicy.remoteMaximumOutputTokens,
-                logCategory: "quil"
+                maxOutputTokens: WritingModelPolicy.remoteMaximumOutputTokens,
+                logCategory: "writing"
             )
         }
     }
@@ -1268,7 +1109,7 @@ actor TranscriptionCoordinator {
 
     /// Lets go of the loaded models after the idle keeper's long pause. No file and no
     /// setting is touched, and every path loads its model again on its next use. The
-    /// Gemma engines stay loaded while dictation, its cleanup or Quill is set to
+    /// Gemma engines stay loaded while dictation or its cleanup is set to
     /// one, because the recording gate would refuse the first gesture after the
     /// pause. Used only for summaries, chat or suggestions, they let go, and the
     /// gate forgets the plans that name them. The release also refuses while a
@@ -1305,9 +1146,10 @@ actor TranscriptionCoordinator {
             // a recording gesture waits for Gemma, and otherwise let go and make the
             // recording gate forget the Gemma plans.
             if await gemmaNamedByGesture() {
-                fputs("[transcriber-native] idle release: Gemma stays loaded, dictation or Quill uses it\n", stderr)
+                fputs("[transcriber-native] idle release: Gemma stays loaded, dictation or cleanup uses it\n", stderr)
             } else if await gemmaSharedEnginesBusy() {
                 fputs("[transcriber-native] idle release: Gemma stays loaded, an entry outside the coordinator runs\n", stderr)
+                await idleKeeper.retryAfterBusyRelease()
             } else {
                 await tearDownGemma(notify: gemmaIdleReleased)
             }
@@ -1906,6 +1748,32 @@ actor TranscriptionCoordinator {
         ) })
     }
 
+    /// Transcribes a whole system track after its live transcript needed rebuilding.
+    func transcribeSystemFallback(
+        at url: URL,
+        backend: BackendOption,
+        cohereLanguage: CohereTranscribeLanguage = CohereTranscribeLanguage.defaultLanguage,
+        bodhanLanguage: BodhanLanguage = BodhanLanguage.defaultLanguage,
+        bodhanOutputMode: BodhanOutputMode = .mixed,
+        whisperLanguage: WhisperKitLanguage = WhisperKitLanguage.defaultLanguage,
+        qwen3AsrLanguage: Qwen3AsrLanguage = Qwen3AsrLanguage.defaultLanguage,
+        parakeetLanguage: ParakeetLanguage = ParakeetLanguage.defaultLanguage,
+        appleSpeechLanguage: String = AppleSpeechLanguageOption.systemIdentifier
+    ) async throws -> SpeechTranscriptionResult {
+        try await transcribeRecordedAudio(
+            at: url,
+            backend: backend,
+            cohereLanguage: cohereLanguage,
+            bodhanLanguage: bodhanLanguage,
+            bodhanOutputMode: bodhanOutputMode,
+            whisperLanguage: whisperLanguage,
+            qwen3AsrLanguage: qwen3AsrLanguage,
+            parakeetLanguage: parakeetLanguage,
+            appleSpeechLanguage: appleSpeechLanguage,
+            countsAsMeetingTranscription: false
+        )
+    }
+
     /// Imports and retained recordings share bounded replay; live capture keeps
     /// its own chunking, repair and noise-cancellation path. Reading one channel
     /// narrows a saved two-channel capture to one side instead of mixing both.
@@ -2093,7 +1961,6 @@ actor TranscriptionCoordinator {
             _ = try? await withModelReservation(for: "cohere") { await cohereTranscriber.shutdown() }
             _ = try? await withModelReservation(for: "bodhan") { await bodhanTranscriber.shutdown() }
         }
-        await quillPreviewTranscriber.shutdown()
         _ = try? await withModelReservation(for: "medasr") { await medASRTranscriber.shutdown() }
         if #available(macOS 15, *) {
             await unloadGemma4LiteRTTranscriber()

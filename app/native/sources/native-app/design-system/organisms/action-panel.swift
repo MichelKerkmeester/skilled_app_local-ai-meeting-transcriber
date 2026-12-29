@@ -27,9 +27,6 @@ struct TranscriberAction: Identifiable {
     let title: String
     /// The row's icon. Empty leaves the icon slot out, for a list of plain values.
     var symbol: String
-    /// True for the one command under a list of switches, such as Add tag: where the panel draws
-    /// its mark column the symbol stands there, under the ticks, instead of in a second column.
-    var symbolInMarkColumn = false
     var shortcut: TranscriberShortcut? = nil
     var role: Role = .normal
     var isEnabled = true
@@ -80,6 +77,10 @@ struct TranscriberAction: Identifiable {
     var highlightsQuery = false
     /// The person a row stands for. Their initials take the place of the symbol.
     var avatarName: String? = nil
+    /// The color an icon shows when the icon is a sample of it, such as in a list of text colors.
+    var sampleColor: Color? = nil
+    /// The row's tooltip, for a menu whose rows name their key or the sign that types them.
+    var help: String? = nil
     var perform: () -> Void = {}
 }
 
@@ -453,6 +454,16 @@ enum TranscriberActionPanelLogic {
         return min(metrics.rem(maximum), room) / metrics.rem(1)
     }
 
+    /// The room a scroll bar takes beside the rows of a list cut at `cap`: the bar's own width
+    /// where the system shows it always, a small step where it floats over the content.
+    @MainActor
+    static func scrollRoom(of sections: [TranscriberActionSection], cap: CGFloat,
+                           style: NSScroller.Style = NSScroller.preferredScrollerStyle) -> CGFloat {
+        guard listFit(edges: edges(of: sections, measured: []), cap: cap).continues else { return 0 }
+        return style == .legacy ? NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy)
+            : TranscriberStep.space6
+    }
+
     /// A list of everyone in People can run to many hundreds of rows. Past a hundred only the rows in
     /// view are built, and such a list always fills the panel, so its height needs no exact count.
     static func drawsLazily(_ sections: [TranscriberActionSection]) -> Bool {
@@ -526,11 +537,6 @@ enum TranscriberActionPanelLogic {
         action.mark == .none && action.isChosen ? .on : action.mark
     }
 
-    /// Whether a row draws its symbol in the mark column. A row that carries a mark keeps it, and
-    /// a panel without the column draws the symbol as any other row does.
-    static func drawsSymbolInMarkColumn(_ action: TranscriberAction, showsMarkColumn: Bool) -> Bool {
-        showsMarkColumn && action.symbolInMarkColumn && !action.symbol.isEmpty && mark(of: action) == .none
-    }
 
     /// Whether a panel draws its mark column: as soon as one row in it can carry a mark.
     static func showsMarkColumn(_ sections: [TranscriberActionSection]) -> Bool {
@@ -882,6 +888,8 @@ struct TranscriberActionPanel: View {
     var roomCap: CGFloat? = nil
     /// Called when the pointer enters a row, so the pointer and the keyboard share one highlight.
     var onHover: ((String) -> Void)? = nil
+    /// The room beside the rows for the scroll bar of a list that scrolls, in unzoomed points.
+    var scrollRoom: CGFloat = 0
     /// The rows before the typed filter, for a host that filters `sections` itself. Nil takes `sections`.
     var listedSections: [TranscriberActionSection]? = nil
     let onRun: (TranscriberAction) -> Void
@@ -1009,7 +1017,8 @@ struct TranscriberActionPanel: View {
                                  accessibilityLabel: pageTitle.map { pageQueryLabel ?? $0 } ?? queryLabel, chrome: .bare,
                                  // The field scales its own height by the window, which the line below sets.
                                  minHeight: exempt ? 0 : nil)
-                    .padding(.horizontal, m.spacing10)
+                    // On the left edge of the rows, which stand inside the list's own padding.
+                    .padding(.horizontal, m.rem(TranscriberListMetrics.actionPanelPadding) + m.spacing16)
                     .frame(height: m.rem(TranscriberListMetrics.actionPanelSearchHeight))
                     .accessibilityIdentifier("actionPanel.query")
                 Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberListMetrics.actionPanelHairline)
@@ -1066,6 +1075,7 @@ struct TranscriberActionPanel: View {
                             }
                         }
                         .padding(m.rem(TranscriberListMetrics.actionPanelPadding))
+                        .padding(.trailing, m.rem(fit.continues ? scrollRoom : 0))
                         .measuresActionPanelList()
                         .id(Self.listContentID)
                     } else {
@@ -1078,6 +1088,7 @@ struct TranscriberActionPanel: View {
                             }
                         }
                         .padding(m.rem(TranscriberListMetrics.actionPanelPadding))
+                        .padding(.trailing, m.rem(fit.continues ? scrollRoom : 0))
                         .measuresActionPanelList()
                         .id(Self.listContentID)
                     }
@@ -1153,9 +1164,8 @@ struct TranscriberActionPanel: View {
                 Text(keyHint(footer))
                     .font(m.metadata())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .padding(.horizontal, m.spacing10)
+                    .transcriberCut(keyHint(footer))
+                    .padding(.horizontal, m.spacing16)
                     .frame(maxWidth: .infinity, minHeight: m.rem(TranscriberListMetrics.actionPanelFooterHeight), alignment: .leading)
             }
         }
@@ -1232,6 +1242,36 @@ private extension View {
     }
 }
 
+/// The rows of one page at their ideal size, which is how wide its menu has to be.
+struct TranscriberMenuWidthProbe: View {
+    let sections: [TranscriberActionSection]
+    var pageTitle: String? = nil
+    var footerActions: AnyView? = nil
+    @Environment(\.transcriberZoomExempt) private var exempt
+    private var m: TranscriberMetrics { exempt ? .fixed : .live }
+
+    var body: some View {
+        let showsMark = TranscriberActionPanelLogic.showsMarkColumn(sections)
+        VStack(alignment: .leading, spacing: 0) {
+            if let pageTitle { TranscriberActionPanelBackRow(title: pageTitle, onBack: {}) }
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(sections) { section in
+                    if let title = section.title, !title.isEmpty {
+                        TranscriberActionSectionHeader(title: title, note: section.note)
+                    }
+                    ForEach(section.actions) { action in
+                        TranscriberActionRow(action: action, isSelected: false, showsMarkColumn: showsMark,
+                                             showsReturnHint: false) {}
+                    }
+                }
+            }
+            .padding(.horizontal, m.rem(TranscriberListMetrics.actionPanelPadding))
+            footerActions
+        }
+        .fixedSize()
+    }
+}
+
 /// The top row of a page inside the Menu panel: a back chevron and the page title.
 struct TranscriberActionPanelBackRow: View {
     let title: String
@@ -1250,22 +1290,34 @@ struct TranscriberActionPanelBackRow: View {
                 Text(title)
                     .font(m.metadata())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .transcriberCut(title)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, m.spacing10)
+            .padding(.horizontal, m.rem(TranscriberListMetrics.actionPanelPadding) + m.spacing16)
             .frame(maxWidth: .infinity, minHeight: m.rem(TranscriberListMetrics.actionPanelBackRowHeight), alignment: .leading)
             .background(isHovering ? TranscriberTheme.backgroundHover : Color.clear)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
         .onHover { isHovering = $0 }
         .accessibilityLabel("Back to \(title)")
     }
 }
 
 // MARK: - 7a. MENU PANEL PARTS
+/// A row's own tooltip. A row without one keeps the tooltip its cut title gives it.
+private struct TranscriberActionRowHelp: ViewModifier {
+    let text: String?
+
+    func body(content: Content) -> some View {
+        if let text {
+            content.transcriberHelp(text)
+        } else {
+            content
+        }
+    }
+}
+
 /// One row of the Menu panel: the mark column, the icon slot, the title with its badges, an
 /// optional description line under it, the current value and the trailing key, return key or
 /// chevron. Lists that show Menu panel rows outside the panel, such as the chat's "/"
@@ -1305,7 +1357,7 @@ struct TranscriberActionRow: View {
             // A one-line row competes with its key cap as a whole. A described row only does so
             // on its title line, since its description wraps under it.
             keyCapFitting(when: action.subtitle == nil, line(ink: ink, iconInk: iconInk))
-            .padding(.horizontal, m.spacing10)
+            .padding(.horizontal, m.rem(TranscriberListMetrics.menuRowSidePadding))
             .padding(.vertical, action.subtitle == nil ? 0 : m.spacing6)
             .frame(maxWidth: .infinity,
                    minHeight: m.rem(action.subtitle == nil ? TranscriberListMetrics.actionPanelRowHeight : TranscriberListMetrics.actionPanelTwoLineRowHeight),
@@ -1324,6 +1376,8 @@ struct TranscriberActionRow: View {
         .transcriberChosenValue(effectiveMark == .on)
         .accessibilityHint(action.badges.map(\.text).joined(separator: ", "))
         .chatAccessibilityIdentifier(action.identifier)
+        .transcriberCutArea()
+        .modifier(TranscriberActionRowHelp(text: action.help))
     }
 
     /// The row's content. A described row with a step stands the step after both lines, centred
@@ -1340,25 +1394,10 @@ struct TranscriberActionRow: View {
         }
     }
 
-    /// The mark column, icon, title, description and what trails them.
+    /// The icon, title, description and what trails them. The tick of a chosen row stands at the
+    /// end, so no row holds empty room at its start.
     private func leadAndText(ink: Color, iconInk: Color) -> some View {
-        let symbolIsMark = TranscriberActionPanelLogic.drawsSymbolInMarkColumn(action, showsMarkColumn: showsMarkColumn)
-        return HStack(alignment: action.subtitle == nil ? .center : .top, spacing: m.spacing10) {
-            if showsMarkColumn {
-                Group {
-                    if symbolIsMark {
-                        TranscriberStoredIcon(symbol: action.symbol, size: m.glyphMicro)
-                            .foregroundStyle(iconInk)
-                            .accessibilityHidden(true)
-                    } else {
-                        markView
-                    }
-                }
-                    .frame(width: m.rem(TranscriberActionPanelMetrics.markColumnWidth))
-                    .padding(.trailing, -m.spacing4)
-                    .padding(.top, action.subtitle == nil ? 0 : m.spacing6)
-            }
-            // The mark column carries the choice, so a chosen row keeps its own icon.
+        HStack(alignment: action.subtitle == nil ? .center : .top, spacing: m.spacing10) {
             if let person = action.avatarName {
                 // Wider than the icon slot on both sides, so the titles stay in one line with
                 // the rows that carry an icon.
@@ -1366,9 +1405,9 @@ struct TranscriberActionRow: View {
                                   fontSize: TranscriberListMetrics.actionPanelAvatarFontSize)
                     .opacity(action.isEnabled ? 1 : TranscriberTheme.disabledGraphic)
                     .frame(width: m.rem(TranscriberActionPanelMetrics.iconColumnWidth))
-            } else if !action.symbol.isEmpty, !symbolIsMark {
+            } else if !action.symbol.isEmpty {
                 TranscriberStoredIcon(symbol: action.symbol, size: m.glyphSmall)
-                    .foregroundStyle(iconInk)
+                    .foregroundStyle(action.sampleColor ?? iconInk)
                     .frame(width: m.rem(TranscriberActionPanelMetrics.iconColumnWidth))
                     .padding(.top, action.subtitle == nil ? 0 : m.spacing2)
                     .accessibilityHidden(true)
@@ -1378,8 +1417,7 @@ struct TranscriberActionRow: View {
                 if let subtitle = action.subtitle {
                     styledText(subtitle, font: m.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(2)
-                        .truncationMode(.tail)
+                        .transcriberCut(subtitle, lines: 2)
                 }
             }
             // The name is asked for its width first, and the badges take what it leaves.
@@ -1393,6 +1431,7 @@ struct TranscriberActionRow: View {
                         fittingBadges
                         valueLabel
                         accessory
+                        trailingMark
                     }
                 }
             }
@@ -1405,11 +1444,8 @@ struct TranscriberActionRow: View {
         HStack(spacing: m.spacing10) {
             styledText(action.title, font: m.calloutMedium())
                 .foregroundStyle(ink)
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .transcriberCut(action.title)
                 .layoutPriority(2)
-                // A name cut to an ellipsis keeps its whole text on hover.
-                .help(action.title)
             if action.subtitle != nil {
                 ForEach(action.badges, id: \.self) { badge in
                     TranscriberBadge(text: badge.text, tone: .neutral, symbol: badge.symbol, neutralInk: TranscriberTheme.textSecondary)
@@ -1420,7 +1456,16 @@ struct TranscriberActionRow: View {
                     valueLabel
                 }
                 accessory
+                trailingMark
             }
+        }
+    }
+
+    /// The slot of the tick, kept on every row of a list that has one so the values line up.
+    @ViewBuilder
+    private var trailingMark: some View {
+        if showsMarkColumn {
+            markView.frame(width: m.rem(TranscriberActionPanelMetrics.markColumnWidth))
         }
     }
 
@@ -1504,8 +1549,7 @@ struct TranscriberActionRow: View {
                 Text(valueText)
                     .font(m.callout())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .transcriberCut(valueText)
                     .modifier(TranscriberActionRowValueWidth(isShort: TranscriberActionPanelLogic.keepsValueWhole(valueText)))
                     .accessibilityHidden(true)
             }
@@ -1583,7 +1627,8 @@ struct TranscriberActionPanelEmpty: View {
         Text(message)
             .font(m.callout())
             .foregroundStyle(TranscriberTheme.textTertiary)
-            .padding(m.spacing10)
+            .padding(.vertical, m.spacing10)
+            .padding(.horizontal, m.rem(TranscriberListMetrics.menuRowSidePadding))
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("actionPanel.empty")
     }
@@ -1645,7 +1690,8 @@ struct TranscriberActionPanelMore: View {
             TranscriberIcon(edge == .top ? .caretUp : .caretDown, size: m.glyphSmall)
         }
         .foregroundStyle(TranscriberTheme.textTertiary)
-        .frame(maxWidth: .infinity)
+        .padding(.horizontal, m.rem(TranscriberListMetrics.actionPanelPadding + TranscriberListMetrics.menuRowSidePadding))
+        .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: m.rem(TranscriberListMetrics.actionPanelMoreHeight))
         // The hairline stands between the line and the list.
         .overlay(alignment: edge == .top ? .bottom : .top) {
@@ -1680,7 +1726,7 @@ struct TranscriberActionSectionHeader: View {
         }
         .lineLimit(1)
         .truncationMode(.tail)
-        .padding(.horizontal, m.spacing10)
+        .padding(.horizontal, m.rem(TranscriberListMetrics.menuRowSidePadding))
         .padding(.top, m.spacing6)
         .padding(.bottom, m.spacing3)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1712,8 +1758,8 @@ struct TranscriberActionPanelNoticeView: View {
                            height: m.rem(TranscriberActionPanelMetrics.dismissBoxSide))
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .help("Dismiss tip")
+            .buttonStyle(.transcriberPlain)
+            .transcriberHelp("Dismiss tip")
             .accessibilityLabel("Dismiss tip")
         }
         .padding(m.spacing10)
@@ -1740,7 +1786,7 @@ struct TranscriberActionPanelPreview: View {
             Text(text)
                 .font(m.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(3)
+                .transcriberCut(text, lines: 3)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, m.spacing14)
                 .padding(.vertical, m.spacing10)
@@ -1910,6 +1956,8 @@ enum TranscriberBlockActionMenu {
     static let deleteID = "block.delete"
     static let askID = "block.ask"
     static let improveID = "block.improve"
+    static let proofreadID = "block.proofread"
+    static let shortenID = "block.shorten"
     static let moreTypesID = "block.moreTypes"
 
     static func turnIntoSection(perform: @escaping (String) -> Void = { _ in }) -> TranscriberActionSection {
@@ -1935,13 +1983,34 @@ enum TranscriberBlockActionMenu {
         return TranscriberActionSection(id: "turn-into-page", actions: rows)
     }
 
-    static func colorSection(colors: [NotesTextColor] = NotesTextColor.allCases,
+    static let defaultColorID = "color-default"
+
+    /// The one list of text colors, shared by the bar over selected text, the block menu, the slash
+    /// menu and the Actions panel. `current` marks its row, and none over words of two colors.
+    /// `grayNote` says where the words are already gray, so the reader knows why "Default" is.
+    static func colorSection(current: NotesColorChoice? = nil, grayNote: String? = nil,
                              perform: @escaping (String) -> Void = { _ in }) -> TranscriberActionSection {
-        let rows = colors.map { color in
-            TranscriberAction(id: "color-\(color.rawValue)", title: color.title, symbol: "circle.fill",
-                         searchTerms: "color \(color.rawValue)") { perform("color-\(color.rawValue)") }
+        func row(_ choice: NotesColorChoice, id: String, title: String, sample: Color) -> TranscriberAction {
+            var action = TranscriberAction(id: id, title: title, symbol: "circle.fill",
+                                           searchTerms: "color \(id.dropFirst("color-".count))") { perform(id) }
+            action.sampleColor = sample
+            action.mark = current == choice ? .on : .none
+            return action
         }
-        return TranscriberActionSection(id: "color-page", actions: rows)
+        let standard = row(.standard, id: defaultColorID,
+                           title: grayNote.map { "Default, gray \($0)" } ?? "Default",
+                           sample: grayNote == nil ? TranscriberTheme.textRow : TranscriberTheme.textSecondary)
+        let colors = NotesTextColor.allCases.map {
+            row(.color($0), id: "color-\($0.rawValue)", title: $0.title, sample: $0.ink)
+        }
+        return TranscriberActionSection(id: "color-page", title: "Text color", actions: [standard] + colors, kind: .radio)
+    }
+
+    /// The color a row of the list asks for, or nil for any other row.
+    static func colorChoice(forActionID id: String) -> NotesColorChoice? {
+        if id == defaultColorID { return .standard }
+        guard id.hasPrefix("color-") else { return nil }
+        return NotesTextColor(rawValue: String(id.dropFirst("color-".count))).map(NotesColorChoice.color)
     }
 
     static func moveToSection(targets: [NotesBlockInteractions.MoveTarget],
@@ -1996,8 +2065,23 @@ enum TranscriberBlockActionMenu {
             // that runs nothing outside this open menu.
             TranscriberAction(id: improveID, title: "Improve writing", symbol: "sparkle",
                          isEnabled: canImprove) { perform(improveID) },
+            TranscriberAction(id: proofreadID, title: "Proofread", symbol: "checkmark.circle",
+                         isEnabled: canImprove) { perform(proofreadID) },
+            TranscriberAction(id: shortenID, title: "Shorten", symbol: "scissors",
+                         isEnabled: canImprove) { perform(shortenID) },
         ])
         return [first, second, third]
+    }
+}
+
+/// One answer of the color list: the ordinary ink of the words, or a color.
+enum NotesColorChoice: Equatable, Sendable {
+    case standard
+    case color(NotesTextColor)
+
+    var textColor: NotesTextColor? {
+        if case .color(let color) = self { return color }
+        return nil
     }
 }
 

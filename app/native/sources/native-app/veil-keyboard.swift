@@ -52,16 +52,21 @@ enum VeilKeyboardRule {
     /// first: the focused element, then a click that still counts, then the focused window of the
     /// app in front, then its frontmost document and only then one of its floating windows.
     static func frame(focus: VeilKeyboardFocus?, click: VeilOutsideClick?, front: pid_t?,
-                      windows: [VeilScreenWindow], veil: CGRect) -> CGRect? {
-        if let window = focus?.window, tells(window, veil: veil) { return window }
-        if let element = focus?.element, tells(element, veil: veil) { return element }
+                      windows: [VeilScreenWindow], veils: [CGRect]) -> CGRect? {
+        if let window = focus?.window, tells(window, veils: veils) { return window }
+        if let element = focus?.element, tells(element, veils: veils) { return element }
         if let click, counts(click, front: front, windows: windows) {
             return CGRect(origin: click.point, size: .zero)
         }
-        if let window = focus?.appWindow, tells(window, veil: veil) { return window }
+        if let window = focus?.appWindow, tells(window, veils: veils) { return window }
         guard let front else { return nil }
         return (document(of: front, in: windows)
             ?? windows.first { $0.owner == front && (1..<MeetingDisplayPanel.veilLevel.rawValue).contains($0.level) })?.frame
+    }
+
+    static func frame(focus: VeilKeyboardFocus?, click: VeilOutsideClick?, front: pid_t?,
+                      windows: [VeilScreenWindow], veil: CGRect) -> CGRect? {
+        frame(focus: focus, click: click, front: front, windows: windows, veils: [veil])
     }
 
     /// The reading of a click on `number`. The window order already follows a click on a document,
@@ -92,10 +97,13 @@ enum VeilKeyboardRule {
         windows.first { $0.owner == app && $0.level == 0 }
     }
 
-    /// A frame that holds the whole veil and more, such as a desktop drawn across all displays,
-    /// does not tell which display has the keyboard.
-    private static func tells(_ frame: CGRect, veil: CGRect) -> Bool {
-        !frame.isEmpty && (frame == veil || !frame.contains(veil))
+    /// A frame that holds every veil and more, such as a desktop drawn across all displays, does
+    /// not tell which display has the keyboard. A frame equal to one veil, or that does not hold
+    /// every veil, tells.
+    private static func tells(_ frame: CGRect, veils: [CGRect]) -> Bool {
+        guard !frame.isEmpty, !veils.isEmpty else { return false }
+        if veils.contains(frame) { return true }
+        return !veils.allSatisfy { frame.contains($0) }
     }
 }
 

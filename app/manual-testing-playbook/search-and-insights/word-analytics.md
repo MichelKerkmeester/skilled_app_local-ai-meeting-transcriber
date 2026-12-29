@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - **Microphone** access is granted to Skilled Transcriber in the macOS privacy settings.
 - The fixture script is ready to read aloud as one dictation.
-- Before the new dictation, at least two saved non-deleted lifetime dictations have a source other than `quil` or `cua`.
+- Before the new dictation, at least two saved non-deleted lifetime dictations have a source other than `cua`.
 - An active 30-day range already contains an eligible saved dictation or a completed meeting, and the new dictation will fall inside that same range. Record `SKIP` and name the unmet range or history state otherwise.
 
 - Feature ID: MUE-144

@@ -26,7 +26,7 @@ struct DictationPasteSpacingTests {
 
     @Test("normal paste remains verbatim")
     func verbatimPaste() async {
-        #expect(await paste("Quill output.", dictation: false) == "Quill output.")
+        #expect(await paste("Generated output.", dictation: false) == "Generated output.")
     }
 
     @Test("dictation does not double existing spacing or pad CJK", arguments: ["Done. ", "Done.\n", "结束。", "終わり。"])

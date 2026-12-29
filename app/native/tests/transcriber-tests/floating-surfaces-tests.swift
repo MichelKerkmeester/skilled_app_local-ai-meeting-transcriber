@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Cross-surface copy, state, sizing, focus and boundary rules for the floating surfaces:
 // Call notices, the Meeting now overlay, the notch instruction and preview, the recording
-// indicator style picker and the Quill answer panel.
+// indicator style picker.
 import AppKit
 import Foundation
 import SwiftUI
@@ -25,7 +25,6 @@ struct FloatingSurfacesTests {
         "design-system/organisms/notch-instruction.swift",
         "recording-indicator-style-picker.swift",
         "design-system/organisms/recording-indicator-picker.swift",
-        "design-system/organisms/quill-answer-panel.swift",
     ]
 
     private func source(_ relative: String) throws -> String {
@@ -360,7 +359,7 @@ struct FloatingSurfacesTests {
 
     @Test("the review reason stays out when it repeats the lead or the request")
     func reviewReason() {
-        let reason = "Place the cursor in a text field or highlight text before starting Quill."
+        let reason = "Place the cursor in a text field or highlight text before starting."
         #expect(NotchInstructionLogic.reviewReason(status: reason, instruction: "Make this shorter") == reason)
         #expect(NotchInstructionLogic.reviewReason(status: "Review needed", instruction: "Make this shorter") == nil)
         #expect(NotchInstructionLogic.reviewReason(status: " ", instruction: "Make this shorter") == nil)
@@ -420,7 +419,7 @@ struct FloatingSurfacesTests {
         let short = NotchInstructionLayout.reviewHeight(instruction: "Make this shorter", status: "No text target.", width: 440)
         let long = NotchInstructionLayout.reviewHeight(
             instruction: "Make this shorter",
-            status: "Place the cursor in a text field or highlight text before starting Quill, then ask again.", width: 440)
+            status: "Place the cursor in a text field or highlight text before starting, then ask again.", width: 440)
         #expect(short > bare)
         #expect(long > short)
         #expect(long < 180)
@@ -521,27 +520,6 @@ struct FloatingSurfacesTests {
         #expect(RecordingIndicatorStyleMetrics.rowTitleFontSize == 14)
         #expect(RecordingIndicatorStyleMetrics.rowDetailFontSize == 12)
         #expect(RecordingIndicatorStyleMetrics.capsuleWidth == 52)
-    }
-
-    // MARK: - Quill answer panel
-
-    @MainActor
-    @Test("the answer panel labels New conversation apart from Follow up and keeps its sizing bounds")
-    func quillAnswerFooterAndSizing() {
-        #expect(QuillAssistantLayout.padding == 16)
-        #expect(QuillAssistantLayout.footerHeight == 26)
-        #expect(QuillAssistantLayout.spacing == 12)
-        #expect(QuillAssistantLayout.questionGap == 10)
-        #expect(QuillAssistantLayout.minimumHeight == 96)
-        #expect(QuillAssistantLayout.maximumHeight == 420)
-        #expect(QuillAssistantLayout.height(contentHeight: 20) == 96)
-        #expect(QuillAssistantLayout.height(contentHeight: 100) == 170)
-        #expect(QuillAssistantLayout.height(contentHeight: 1_000) == 420)
-        #expect(QuillAssistantLayout.height(contentHeight: 1_000, maximumHeight: 300) == 300)
-        #expect(QuillAssistantLayout.height(contentHeight: 1_000, maximumHeight: 1_000) == 420)
-        #expect(QuillAssistantLayout.footerActionGap == 12)
-        #expect(QuillAssistantLayout.height(contentHeight: 500, maximumHeight: 200) == 200)
-        #expect(QuillAssistantLayout.height(contentHeight: 20, maximumHeight: 50) == 96)
     }
 
     // MARK: - Cross-cutting

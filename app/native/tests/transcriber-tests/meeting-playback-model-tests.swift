@@ -155,6 +155,42 @@ struct MeetingPlaybackModelTests {
         #expect(announcements == 0)
     }
 
+    @Test("a paused player asks for no ticks, visible or hidden, on both player surfaces")
+    @MainActor
+    func pausedPlayersRequestNoTicks() async throws {
+        let file = try SilentRecording.write(seconds: 1)
+        defer { try? FileManager.default.removeItem(at: file) }
+        func pausedTicks(_ view: some View, model: MeetingPlaybackModel) async throws -> (visible: Int, hidden: Int) {
+            let probe = RenderedViewProbe(view, width: 720, height: 180)
+            defer { probe.close() }
+            probe.window.setFrameOrigin(NSPoint(x: -10_000, y: -10_000))
+            probe.window.makeKeyAndOrderFront(nil)
+            await probe.settle(2)
+            let visibleStart = model.tickCallCount
+            try await Task.sleep(for: .milliseconds(500))
+            let visible = model.tickCallCount - visibleStart
+            probe.window.orderOut(nil)
+            await probe.settle(1)
+            let hiddenStart = model.tickCallCount
+            try await Task.sleep(for: .milliseconds(500))
+            let hidden = model.tickCallCount - hiddenStart
+            return (visible, hidden)
+        }
+        let recordingModel = MeetingPlaybackModel()
+        try recordingModel.load(url: file)
+        let recording = try await pausedTicks(
+            MeetingRecordingPlayerView(recordingPath: file.path, playback: recordingModel), model: recordingModel)
+        #expect(recording.visible == 0)
+        #expect(recording.hidden == 0)
+
+        let transcriptModel = MeetingPlaybackModel()
+        try transcriptModel.load(url: file)
+        let transcript = try await pausedTicks(
+            MeetingTranscriptPlayerView(recordingPath: file.path, playback: transcriptModel), model: transcriptModel)
+        #expect(transcript.visible == 0)
+        #expect(transcript.hidden == 0)
+    }
+
     // Fails when the page is not told, and its times keep offering to play a file nothing can read.
     @Test("A file the player cannot read is reported to the page as not readable")
     func unreadableFileIsReported() async throws {

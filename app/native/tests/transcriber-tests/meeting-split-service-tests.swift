@@ -1515,6 +1515,31 @@ struct MeetingSplitServiceTests {
         #expect(try holdsText(fixture.meetingID))
     }
 
+    @Test("a failed database open closes every handle sqlite returned")
+    func failedOpenClosesReturnedHandles() throws {
+        let fixture = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let counter = OpenCloseCounter()
+        var service = MeetingSplitService(store: fixture.store, slicer: RecordingSlicer())
+        service.sqliteOpen = { _, handle in
+            let pointer = OpaquePointer(bitPattern: Int(counter.nextOpen()))
+            handle?.pointee = pointer
+            return 1
+        }
+        service.sqliteClose = { handle in
+            counter.recordClose(handle)
+            return 0
+        }
+        for _ in 0..<100 {
+            #expect(throws: MeetingSplitError.self) {
+                _ = try service.openDatabase(URL(fileURLWithPath: "/invented/library.db"))
+            }
+        }
+        #expect(counter.opened == 100)
+        #expect(counter.closedCount == counter.opened)
+        #expect(counter.everyHandleClosedOnce)
+    }
+
     // MARK: - Part files
 
     /// The slicer writes M4A for everything that is not WAV, and the system refuses that under `.mp3`.
@@ -1549,5 +1574,25 @@ struct MeetingSplitServiceTests {
             #expect(name == "part.mp3")
             #expect(!reason.isEmpty)
         }
+    }
+}
+
+private final class OpenCloseCounter {
+    private var openHandles: [UInt] = []
+    private var closeCounts: [UInt: Int] = [:]
+
+    var opened: Int { openHandles.count }
+    var closedCount: Int { closeCounts.values.reduce(0, +) }
+    var everyHandleClosedOnce: Bool { openHandles.allSatisfy { closeCounts[$0] == 1 } }
+
+    func nextOpen() -> UInt {
+        let value = UInt(0x1000 + openHandles.count)
+        openHandles.append(value)
+        return value
+    }
+
+    func recordClose(_ handle: OpaquePointer?) {
+        guard let handle else { return }
+        closeCounts[unsafeBitCast(handle, to: UInt.self), default: 0] += 1
     }
 }

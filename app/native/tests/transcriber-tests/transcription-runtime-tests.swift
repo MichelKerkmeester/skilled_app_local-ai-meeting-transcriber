@@ -808,15 +808,15 @@ struct Qwen3PostProcessingOutputCleanerTests {
     @Test("effective local generation configuration preserves the token budget")
     func effectiveConfigurationPreservesTokenBudget() {
         let configuration = Qwen3PostProcessor.Configuration(
-            modelURL: URL(fileURLWithPath: "/tmp/transcriber-quill-budget-test.gguf"),
-            systemPrompt: QuilTransformationPrompt.system,
+            modelURL: URL(fileURLWithPath: "/tmp/transcriber-writing-budget-test.gguf"),
+            systemPrompt: WritingTransformationPrompt.system,
             inputFormat: .configurable,
-            maxTokenCount: Qwen3PostProcessorConfig.quilMaxContextTokens
+            maxTokenCount: Qwen3PostProcessorConfig.writingMaxContextTokens
         )
 
         let effective = Qwen3PostProcessor.effectiveConfiguration(for: configuration)
 
-        #expect(effective.maxTokenCount == Qwen3PostProcessorConfig.quilMaxContextTokens)
+        #expect(effective.maxTokenCount == Qwen3PostProcessorConfig.writingMaxContextTokens)
     }
 
     @available(macOS 15, *)

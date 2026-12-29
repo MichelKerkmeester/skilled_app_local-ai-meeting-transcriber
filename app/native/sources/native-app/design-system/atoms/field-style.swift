@@ -266,8 +266,7 @@ extension View {
                         // over the disabled ink, so a disabled field keeps the words alone.
                         Text(looksEnabled ? restingText : AttributedString(String(restingText.characters)))
                             .foregroundStyle(TranscriberFieldStyle.ink(isPlaceholder: false, looksEnabled: looksEnabled))
-                            .lineLimit(1)
-                            .truncationMode(.tail)
+                            .transcriberCut(String(restingText.characters))
                             .allowsHitTesting(false)
                             .accessibilityHidden(true)
                     } else if !edits || value.isEmpty {
@@ -301,6 +300,7 @@ extension View {
                 if let trailingAccessory { trailingAccessory }
             }
             .font(font ?? m.body())
+            Group {
             if chrome == .bare {
                 // A bare field draws no face of its own; the bar's hairline is its boundary.
                 content
@@ -312,6 +312,11 @@ extension View {
                                              showsRing: chrome == .boxed,
                                              horizontalPadding: horizontalPadding, minHeight: minHeight, size: size)
             }
+            }
+            // The text cursor covers the whole field, its padding and icon too.
+            .transcriberCutArea()
+            .transcriberPointer(.text)
+            .preference(key: TranscriberTriggerSurfaceKey.self, value: chrome != .bare)
         }
     }
 
@@ -320,8 +325,7 @@ extension View {
     private func fieldRestingText(_ text: String, ink: Color) -> some View {
         Text(text)
             .foregroundStyle(ink)
-            .lineLimit(1)
-            .truncationMode(.tail)
+            .transcriberCut(text)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }

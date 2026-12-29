@@ -83,7 +83,6 @@ A determinate progress bar for work with a known fraction done.
 - Insights ranking screen: `insights-ranking-view.swift`
 - Models screen: `models-view.swift`
 - Onboarding screen: `onboarding-view.swift`
-- Settings screen: `settings-view.swift`
 - Speaker backfill review screen: `speaker-backfill-review-view.swift`
 
 ### Parts

@@ -424,19 +424,18 @@ private struct TerminalMeetingRow: View {
                 Text(item.title)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help(item.title)
+                    .transcriberCut(item.title)
+                    .transcriberHelp(item.title)
                 Text(item.dateTimeText)
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(item.dateTimeText)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Text("#\(item.id)")
                 .font(TranscriberTheme.metadataMonospaced())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
+                .transcriberCut("#\(item.id)")
                 .fixedSize()
         }
         .padding(.leading, TranscriberTheme.spacing10)
@@ -456,6 +455,7 @@ private struct TerminalMeetingRow: View {
             isHovering = hovering
         }
         .onTapGesture { onSelect() }
+        .transcriberPointer()
         .onKeyPress(.upArrow) { move(-1) }
         .onKeyPress(.downArrow) { move(1) }
         .onKeyPress(keys: [.return]) { press in

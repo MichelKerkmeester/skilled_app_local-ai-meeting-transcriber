@@ -472,9 +472,8 @@ struct AgentTerminalSetupView: View {
             Text((path as NSString).abbreviatingWithTildeInPath)
                 .font(TranscriberTheme.font(size: AgentTerminalScreenMetrics.pathFontSize, design: .monospaced))
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .help(path)
+                .transcriberCut((path as NSString).abbreviatingWithTildeInPath, truncation: .middle)
+                .transcriberHelp(path)
                 .accessibilityLabel(path)
                 .textSelection(.enabled)
                 .focusable()
@@ -837,7 +836,7 @@ struct TerminalPreviewView: View {
                 Text(line.isEmpty ? " " : line)
                     .font(TranscriberTheme.font(size: AgentTerminalScreenMetrics.pathFontSize, design: .monospaced))
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
+                    .transcriberCut(line.isEmpty ? " " : line)
             }
             Spacer(minLength: 0)
         }

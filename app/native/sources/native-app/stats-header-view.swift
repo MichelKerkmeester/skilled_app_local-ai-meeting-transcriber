@@ -96,7 +96,7 @@ private struct StatCard: View {
         .onHover { hovering in
             withAnimation(reduceMotion ? nil : TranscriberMotion.feedback) { isHovered = hovering }
         }
-        .help(accessibilityHint)
+        .transcriberHelp(accessibilityHint)
         .accessibilityLabel("\(value) \(label)")
         .accessibilityHint(accessibilityHint)
     }

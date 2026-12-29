@@ -17,7 +17,7 @@ struct MeetingPageScrollTests {
     func transcriptNeed() {
         func scrolls(_ need: CGFloat) -> Bool {
             MeetingPageLayout.pageScrolls(viewport: 800, documentTop: 323, factor: 2, stacksDetails: false,
-                                          hasWaitingCards: false, documentNeed: need)
+                                          documentNeed: need)
         }
         #expect(!scrolls(0))
         #expect(!scrolls(477))
@@ -29,39 +29,30 @@ struct MeetingPageScrollTests {
         for factor in [CGFloat(1), 1.5, 2] {
             let floor = MeetingPageMetrics.documentFloorHeight * factor
             #expect(!MeetingPageLayout.pageScrolls(viewport: 300 + floor, documentTop: 300, factor: factor,
-                                                   stacksDetails: false, hasWaitingCards: false))
+                                                   stacksDetails: false))
             #expect(MeetingPageLayout.pageScrolls(viewport: 299 + floor, documentTop: 300, factor: factor,
-                                                  stacksDetails: false, hasWaitingCards: false))
+                                                  stacksDetails: false))
         }
         // Nothing is measured yet, so nothing moves.
         #expect(!MeetingPageLayout.pageScrolls(viewport: 0, documentTop: 300, factor: 1,
-                                               stacksDetails: false, hasWaitingCards: false))
+                                               stacksDetails: false))
         #expect(!MeetingPageLayout.pageScrolls(viewport: 500, documentTop: 0, factor: 1,
-                                               stacksDetails: false, hasWaitingCards: false))
+                                               stacksDetails: false))
     }
 
-    @Test("A stacked details pane scrolls the page as a whole while a line waits, at any room and zoom")
-    func stackedWaitingRule() {
+    @Test("A page with its details under the note scrolls as a whole at any room and zoom")
+    func stackedRule() {
         for factor in [CGFloat(1), 1.5, 2] {
             let floor = MeetingPageMetrics.documentFloorHeight * factor
-            // Room at and past the floor still scrolls, because the pane below takes the height.
+            // Room past the floor still scrolls, so the note never shares the height with the pane.
             #expect(MeetingPageLayout.pageScrolls(viewport: 300 + floor, documentTop: 300, factor: factor,
-                                                  stacksDetails: true, hasWaitingCards: true))
+                                                  stacksDetails: true))
             #expect(MeetingPageLayout.pageScrolls(viewport: 300 + 4 * floor, documentTop: 300, factor: factor,
-                                                  stacksDetails: true, hasWaitingCards: true))
-            // Without a waiting line, or without the stack below, the floor alone decides.
-            #expect(!MeetingPageLayout.pageScrolls(viewport: 300 + floor, documentTop: 300, factor: factor,
-                                                   stacksDetails: true, hasWaitingCards: false))
-            #expect(!MeetingPageLayout.pageScrolls(viewport: 300 + floor, documentTop: 300, factor: factor,
-                                                   stacksDetails: false, hasWaitingCards: true))
-            #expect(MeetingPageLayout.pageScrolls(viewport: 299 + floor, documentTop: 300, factor: factor,
-                                                  stacksDetails: false, hasWaitingCards: true))
+                                                  stacksDetails: true))
         }
-        // Nothing is measured yet, so nothing moves, also with a waiting line.
-        #expect(!MeetingPageLayout.pageScrolls(viewport: 0, documentTop: 300, factor: 1,
-                                               stacksDetails: true, hasWaitingCards: true))
-        #expect(!MeetingPageLayout.pageScrolls(viewport: 500, documentTop: 0, factor: 1,
-                                               stacksDetails: true, hasWaitingCards: true))
+        // Nothing is measured yet, so nothing moves.
+        #expect(!MeetingPageLayout.pageScrolls(viewport: 0, documentTop: 300, factor: 1, stacksDetails: true))
+        #expect(!MeetingPageLayout.pageScrolls(viewport: 500, documentTop: 0, factor: 1, stacksDetails: true))
     }
 
     @Test("The wheel goes to the page only from a part with nothing of its own to scroll")
@@ -75,13 +66,15 @@ struct MeetingPageScrollTests {
 
     /// Under the head, the tabs and the floor of the document together, so the page has to scroll.
     private static let lowHeight: CGFloat = 280
+    /// Wide enough for Details to stand beside the note. Below the note they make every page scroll.
+    private static let besideWidth: CGFloat = 1_225
 
     @Test("The page starts to scroll as a whole where the room under its tabs falls below the floor")
     func floorIsTheTurningPoint() async throws {
         // A page that scrolls as a whole gives its document the whole height, so the turn is a jump.
         var rooms: [(scrolls: Bool, room: CGFloat)] = []
         for height in stride(from: CGFloat(300), through: 380, by: 10) {
-            let page = try await MeetingPageProbe.make(width: 520, height: height)
+            let page = try await MeetingPageProbe.make(width: Self.besideWidth, height: height)
             defer { page.close() }
             await page.settle(20)
             let whole = try #require(page.pageScroll)
@@ -131,7 +124,7 @@ struct MeetingPageScrollTests {
 
     @Test("A draft, the caret and undo survive a window that crosses the floor")
     func draftSurvivesCrossing() async throws {
-        let page = try await MeetingPageProbe.make(width: 520, height: 900)
+        let page = try await MeetingPageProbe.make(width: Self.besideWidth, height: 900)
         defer { page.close() }
         await page.show()
         let editor = try #require(page.editor as? NotesEditorTextView)

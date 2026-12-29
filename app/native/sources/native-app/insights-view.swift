@@ -56,7 +56,6 @@ enum InsightsPageMetrics {
     static var cardGap: CGFloat { TranscriberTheme.spacing12 }
     /// Both insets of a card, so a second column of figures starts where the All time strip,
     /// whose columns halve the whole card, starts its own.
-    static var typingColumnGap: CGFloat { cardPadding * 2 }
     static var subtitleTop: CGFloat { TranscriberTheme.spacing4 }
     static var chartTop: CGFloat { TranscriberTheme.spacing8 }
     static var footerGap: CGFloat { TranscriberTheme.spacing8 }
@@ -528,33 +527,6 @@ enum InsightsPageLogic {
         let sessions = snapshot.modelUsage.first { $0.id == "unknown" }?.sessions ?? 0
         guard sessions > 0 else { return nil }
         return InsightsCopy.Breakdown.unrecordedModelNote(sessions)
-    }
-
-    /// The figures of the accepted typing suggestions. Untaken suggestions are kept for a limited
-    /// time, so a longer period says how many days its share covers.
-    static func typingItems(_ totals: InsightsCotypistTotals, range: InsightsRange) -> [TranscriberStatStripItem] {
-        func item(_ id: String, _ value: String, _ label: String) -> TranscriberStatStripItem {
-            TranscriberStatStripItem(id: id, symbol: .cursorText, label: label, value: value, caption: label)
-        }
-        var items = [
-            item("typing-words", totals.wordsAccepted.formatted(), InsightsCopy.Breakdown.wordsWrittenForYou),
-            item("typing-accepted", totals.suggestionsAccepted.formatted(), InsightsCopy.Breakdown.suggestionsAccepted),
-        ]
-        if let rate = totals.acceptanceRate {
-            let days: Int
-            switch range {
-            case .sevenDays: days = 7
-            case .thirtyDays: days = 30
-            case .ninetyDays: days = 90
-            case .twelveMonths: days = 365
-            case .allTime: days = .max
-            }
-            let caption = days > totals.rateDays
-                ? InsightsCopy.Breakdown.takenLastDays(totals.rateDays)
-                : InsightsCopy.Breakdown.ofSuggestionsShown
-            items.append(item("typing-rate", rate.formatted(.percent.precision(.fractionLength(0))), caption))
-        }
-        return items
     }
 
     static func wordCount(_ words: Int) -> String {
@@ -1212,7 +1184,7 @@ struct InsightsView: View {
             .buttonStyle(.transcriber(.secondary))
             .fixedSize()
             .disabled(!canExport)
-            .help(InsightsCopy.Page.copySummaryHelp(InsightsShortcuts.copySummary.label))
+            .transcriberHelp(InsightsCopy.Page.copySummaryHelp(InsightsShortcuts.copySummary.label))
             .transcriberForcedFocus()
             cardsButton(glyphOnly: cardsGlyphOnly)
             Button { saveImage() } label: {
@@ -1221,7 +1193,7 @@ struct InsightsView: View {
             .buttonStyle(.transcriber(.secondary))
             .fixedSize()
             .disabled(!canExport)
-            .help(InsightsCopy.Page.saveImageHelp)
+            .transcriberHelp(InsightsCopy.Page.saveImageHelp)
             .transcriberForcedFocus()
         }
         .modifier(InsightsLayoutReport(id: "page-bar", report: onLayout))
@@ -1266,7 +1238,7 @@ struct InsightsView: View {
         }
         .buttonStyle(.transcriber(.secondary))
         .fixedSize()
-        .help(InsightsCopy.Page.cardsHelp)
+        .transcriberHelp(InsightsCopy.Page.cardsHelp)
         .accessibilityLabel(InsightsCopy.CardEditing.cards)
         .accessibilityIdentifier("insights.cards")
     }
@@ -1369,10 +1341,8 @@ struct InsightsView: View {
             if data.firstDictation == nil {
                 cards.formUnion([.ranking, .apps, .meetingTypes])
                 if !data.modelUsage.isEmpty { cards.insert(.models) }
-                if data.cotypist != nil { cards.insert(.typingSuggestions) }
             } else {
                 cards.insert(.apps)
-                if data.cotypist != nil { cards.insert(.typingSuggestions) }
             }
         }
         if !achievements.isEmpty { cards.insert(.achievements) }
@@ -1437,9 +1407,6 @@ struct InsightsView: View {
         case .models:
             modelBreakdownCard(data, inputs: inputs,
                                stretches: !inputs.openBreakdowns.contains(.models))
-        case .typingSuggestions:
-            typingCard(data, narrow: inputs.narrow,
-                       stretches: data.firstDictation == nil && !inputs.openBreakdowns.contains(.models))
         case .achievements:
             AchievementGallery(badges: inputs.achievements, narrow: inputs.narrow,
                                restingTile: inputs.restingInteraction?.tile) { detail = $0 }
@@ -1611,7 +1578,7 @@ struct InsightsView: View {
                         }
                         .buttonStyle(.transcriber(.secondary))
                         .fixedSize()
-                        .help(folded ? InsightsCopy.Page.showTheChart : InsightsCopy.Page.hideTheChart)
+                        .transcriberHelp(folded ? InsightsCopy.Page.showTheChart : InsightsCopy.Page.hideTheChart)
                         .transcriberForcedFocus()
                     }
                 }
@@ -1724,7 +1691,7 @@ struct InsightsView: View {
         Text(text)
             .font(TranscriberTheme.paneTitle())
             .foregroundStyle(TranscriberTheme.textPrimary)
-            .lineLimit(1)
+            .transcriberCut(text)
     }
 
     private func panelCaption(_ text: String) -> some View {
@@ -1820,8 +1787,8 @@ struct InsightsView: View {
                     .font(TranscriberTheme.captionSemibold())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .contentTransition(.numericText())
-                    .lineLimit(1)
-                    .help(footer.value)
+                    .transcriberCut(footer.value)
+                    .transcriberHelp(footer.value)
                     .padding(.leading, InsightsPageMetrics.footerTextInset)
             }
         }
@@ -2002,7 +1969,7 @@ struct InsightsView: View {
                     }
                 }
                 if let note = InsightsPageLogic.unrecordedModelNote(data) {
-                    // Beside the typing figures the note rests on the bottom inset, level with their last caption.
+                    // The note rests on the bottom inset when the card stretches.
                     if stretches && !narrow {
                         Spacer(minLength: 0)
                     }
@@ -2090,7 +2057,7 @@ struct InsightsView: View {
                 toggleBreakdown(card)
                 return .handled
             }
-            .help(isOpen ? InsightsCopy.Breakdown.showFewerRows : InsightsCopy.Breakdown.showEveryRow)
+            .transcriberHelp(isOpen ? InsightsCopy.Breakdown.showFewerRows : InsightsCopy.Breakdown.showEveryRow)
             .accessibilityLabel(row.name)
             .accessibilityValue(row.sessions == 0 ? "" : "\(InsightsPageLogic.sessionCaption(row.sessions)), \(row.percentage)")
         } else {
@@ -2227,48 +2194,6 @@ struct InsightsView: View {
             titleSymbol: .clock,
             accessibilityLabel: InsightsCopy.Totals.allTimeTotals
         )
-    }
-
-    /// Drawn only when a typing suggestion was accepted in the period. Beside the models its figures
-    /// stand under each other, so the two cards pair. Stacked, the card is as wide as the page, and
-    /// they take the columns of the All time strip so it is not mostly empty.
-    @ViewBuilder
-    private func typingCard(_ data: InsightsSnapshot, narrow: Bool, stretches: Bool = false) -> some View {
-        if let totals = data.cotypist {
-            TranscriberCard(style: .raised, inset: InsightsPageMetrics.cardPadding) {
-                VStack(alignment: .leading, spacing: InsightsPageMetrics.breakdownHeaderBottom) {
-                    panelTitle(InsightsCopy.Breakdown.typingSuggestions)
-                    typingFigures(InsightsPageLogic.typingItems(totals, range: data.range), narrow: narrow)
-                }
-                .frame(maxWidth: .infinity, maxHeight: stretches ? .infinity : nil, alignment: .topLeading)
-            }
-            .frame(maxWidth: .infinity)
-        }
-    }
-
-    @ViewBuilder
-    private func typingFigures(_ items: [TranscriberStatStripItem], narrow: Bool) -> some View {
-        if narrow {
-            // One column only where two cannot hold their words.
-            ViewThatFits(in: .horizontal) {
-                typingColumns(items, count: 2)
-                typingColumns(items, count: 1)
-            }
-        } else {
-            ForEach(items) { item in
-                streakValue(item.value, label: item.caption)
-            }
-        }
-    }
-
-    private func typingColumns(_ items: [TranscriberStatStripItem], count: Int) -> some View {
-        EqualCells(columns: count, columnSpacing: InsightsPageMetrics.typingColumnGap,
-                   rowSpacing: InsightsPageMetrics.breakdownHeaderBottom) {
-            ForEach(items) { item in
-                streakValue(item.value, label: item.caption)
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func curiosities(_ data: InsightsSnapshot,
@@ -2801,27 +2726,15 @@ private struct InsightsCuriositiesView: View {
         TranscriberCard(style: .raised, inset: InsightsPageMetrics.cardPadding) {
             // The card pads and fills each child on its own, so the row and its text share one stack.
             VStack(alignment: .leading, spacing: 0) {
-                // The native disclosure arrow and its gap have fixed sizes, so the row draws its own.
-                Button {
-                    isExpanded.toggle()
-                } label: {
-                    HStack(spacing: TranscriberTheme.spacing8) {
-                        TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
-                            .foregroundStyle(TranscriberTheme.textSecondary)
-                            .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                        Text(InsightsCopy.Curiosities.title)
-                            .font(TranscriberTheme.calloutSemibold())
-                            .foregroundStyle(TranscriberTheme.textPrimary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, TranscriberTheme.spacing8)
-                    .padding(.vertical, TranscriberTheme.spacing4)
-                    .insightsCardDrag(actions)
+                TranscriberDisclosureRow(isExpanded: isExpanded, metric: { rem($0) }, caret: .beforeLabel,
+                                         plateOutset: TranscriberStep.space8,
+                                         toggle: { isExpanded.toggle() }) {
+                    Text(InsightsCopy.Curiosities.title)
+                        .font(TranscriberTheme.calloutSemibold())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .insightsCardDrag(actions)
                 }
-                .buttonStyle(.transcriber(.quiet, compresses: false))
-                // The hover fill gets room around the label while the caret stays on the card's edge.
-                .padding(.horizontal, -TranscriberTheme.spacing8)
-                .padding(.vertical, -TranscriberTheme.spacing4)
                 .accessibilityLabel(InsightsCopy.Curiosities.title)
                 .accessibilityValue(isExpanded ? InsightsCopy.Curiosities.expanded : InsightsCopy.Curiosities.collapsed)
                 if isExpanded {
@@ -3013,7 +2926,7 @@ struct InsightsCardThumbnail: View {
 
     private var kind: Kind {
         switch card {
-        case .periodTotals, .typingSuggestions, .curiosities: return .line
+        case .periodTotals, .curiosities: return .line
         case .dailyActivity, .allTimeTotals: return .bars
         case .ranking, .apps, .models, .words: return .list
         case .meetingTypes: return .donut
@@ -3029,7 +2942,6 @@ struct InsightsCardThumbnail: View {
         case .achievements: return TranscriberTheme.chartCategory3
         case .curiosities: return TranscriberTheme.chartCategory4
         case .models, .words, .allTimeTotals: return TranscriberTheme.chartCategory5
-        case .typingSuggestions: return TranscriberTheme.chartCategory6
         }
     }
 

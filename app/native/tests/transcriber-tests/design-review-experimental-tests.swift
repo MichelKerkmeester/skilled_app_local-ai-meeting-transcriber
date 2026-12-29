@@ -71,7 +71,7 @@ struct DesignReviewExperimentalTests {
                                                     dictationCount: 8, dictionaryCount: 6)
         #expect(rest == .count(8))
         #expect(hovered == focused)
-        #expect(hovered == .shortcut(SidebarShortcuts.shortcut(for: .dictations, in: "")!))
+        #expect(hovered == .shortcut(SidebarShortcuts.shortcut(for: .dictations)!))
         #expect(SidebarRowAccessory.trailingColumnWidth == 28)
     }
 
@@ -132,9 +132,9 @@ struct DesignReviewExperimentalTests {
 
     @Test("rail symbols keep named tooltips, the 2 point focus ring and the Show sidebar Control-Command-S hint")
     func compactRailTooltipAndFocusRing() {
-        let help = SidebarShortcuts.help(for: .meetings, label: "Meetings", in: "")
+        let help = SidebarShortcuts.help(for: .meetings, label: "Meetings")
         #expect(help.hasPrefix("Meetings ("))
-        #expect(help.contains(SidebarShortcuts.shortcut(for: .meetings, in: "")!.label))
+        #expect(help.contains(SidebarShortcuts.shortcut(for: .meetings)!.label))
         #expect(DashboardSidebarCommand.helpText(isShown: true) == "Hide sidebar ⌃⌘S")
         #expect(DashboardSidebarCommand.helpText(isShown: false) == "Show sidebar ⌃⌘S")
         #expect(DashboardSidebarCommand.shortcut == TranscriberShortcut("s", [.control, .command]))

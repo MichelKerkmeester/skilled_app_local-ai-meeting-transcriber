@@ -125,8 +125,6 @@ private struct MeetingTranscriptPlayerContent: View {
     @State private var spaceMonitor: Any?
     @State private var didSeedChoices = false
 
-    private let timer = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
-
     /// A missing recording has no position to pin.
     private var preview: MeetingPlayerRenderPreview? { isMissing ? nil : pinned }
     private var shownIsPlaying: Bool { preview?.isPlaying ?? playback.isPlaying }
@@ -201,8 +199,13 @@ private struct MeetingTranscriptPlayerContent: View {
             }
             await loadRecording()
         }
-        .onReceive(timer) { _ in
-            playback.tick()
+        .task(id: playback.isPlaying) {
+            guard playback.isPlaying else { return }
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+                guard playback.isPlaying, !Task.isCancelled else { return }
+                playback.tick()
+            }
         }
         .onAppear {
             seedChoices()
@@ -334,7 +337,7 @@ private struct MeetingTranscriptPlayerContent: View {
             .font(TranscriberTheme.font(size: MeetingPageMetrics.playerTimeSize, weight: .medium))
             .monospacedDigit()
             .foregroundStyle(TranscriberTheme.textTertiary)
-            .lineLimit(1)
+            .transcriberCut(MeetingPlayerLayout.paddedTime(shownDuration))
             .fixedSize()
     }
 
@@ -344,15 +347,14 @@ private struct MeetingTranscriptPlayerContent: View {
             Text(MeetingPlayerCopy.TranscriptPlayer.unavailable)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
+                .transcriberCut(MeetingPlayerCopy.TranscriptPlayer.unavailable)
                 .fixedSize()
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else if lanesShown {
             Text(hintText)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .transcriberCut(hintText)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else if showsWaveform {
             RecordingWaveformView(
@@ -369,7 +371,7 @@ private struct MeetingTranscriptPlayerContent: View {
                 Text(MeetingPlayerCopy.TranscriptPlayer.loading)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(MeetingPlayerCopy.TranscriptPlayer.loading)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -435,7 +437,7 @@ private struct MeetingTranscriptPlayerContent: View {
                 .allowsHitTesting(false)
         }
         .disabled(!shownIsEnabled)
-        .help(MeetingPlayerCopy.TranscriptPlayer.skipSilenceHelp)
+        .transcriberHelp(MeetingPlayerCopy.TranscriptPlayer.skipSilenceHelp)
         .accessibilityLabel(MeetingPlayerCopy.TranscriptPlayer.skipSilence)
         .accessibilityValue(skipSilenceOn ? MeetingPlayerCopy.TranscriptPlayer.on
             : MeetingPlayerCopy.TranscriptPlayer.off)
@@ -468,7 +470,7 @@ private struct MeetingTranscriptPlayerContent: View {
                 .allowsHitTesting(false)
         }
         .disabled(!shownIsEnabled)
-        .help(lanesShown ? MeetingPlayerCopy.TranscriptPlayer.hideLanesHelp
+        .transcriberHelp(lanesShown ? MeetingPlayerCopy.TranscriptPlayer.hideLanesHelp
             : MeetingPlayerCopy.TranscriptPlayer.showLanesHelp)
         .accessibilityLabel(lanesShown ? MeetingPlayerCopy.TranscriptPlayer.hideLanes
             : MeetingPlayerCopy.TranscriptPlayer.showLanes)

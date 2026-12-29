@@ -65,8 +65,7 @@ The Phosphor glyph system, its sizes, weights and legacy SF names.
 - Those places are meeting template icons, chat skill icons, the `menu_bar_icon` setting and the menu-label helper.
 - An unknown name falls back to the system symbol and stored data is never rewritten.
 - The menu bar choices stay template images at 18 points.
-- Custom marks stay custom, such as the Quill mark.
-- System-owned art keeps its own drawing. It includes the app icon, the status bar mark and Cotypist template, App Shortcuts symbols, `apple.logo` and other apps' icons.
+- System-owned art keeps its own drawing. It includes the app icon, the status bar mark, App Shortcuts symbols, `apple.logo` and other apps' icons.
 - Brand logos and native controls also stay system-owned.
 
 ## Legacy SF Symbol names

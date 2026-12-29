@@ -1,0 +1,20 @@
+{
+  "specFolder": "system/010-app-fork-improvements/154-less-work-per-click",
+  "description": "Less work per click",
+  "keywords": [
+    "less",
+    "work",
+    "per",
+    "click"
+  ],
+  "lastUpdated": "2026-12-28T20:05:40.950Z",
+  "specId": "154",
+  "folderSlug": "less-work-per-click",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

@@ -75,7 +75,7 @@ interval); meetings use the existing scoped, revisioned passage retriever. Topic
 sampling. This is bounded partial evidence, not exhaustive history or a new search index.
 
 `TranscriberHistoryReader` provides read-only current text and content revisions for optional sources. The app and CLI share exclusion of deleted records, stale chat
-evidence, file-derived chats and unaccepted Cotypist suggestions. Selected-source read failures stop task generation with an error; they are not reported as an
+evidence and file-derived chats. Selected-source read failures stop task generation with an error; they are not reported as an
 empty day. Shared validation checks full optional-text revisions and meeting dependencies before publishing. No general filesystem, shell or network tool is granted.
 
 External agents discover compact task IDs with `transcriber-cli skills list`, then load instructions with `skills get <id>`. `skills get transcriber-history --markdown`
@@ -91,8 +91,8 @@ scope or inject new source types into persisted conversation memory.
 
 ## 4. SEARCHING SAVED USER HISTORY
 
-Fresh general chats can search all six classes of saved user content. Meetings use their existing citation and passage tools. For dictations, Computer Use
-command inputs, Quill conversations, accepted Cotypist text and saved Chat, the model uses three shared operations on native and compatibility transports:
+Fresh general chats can search all classes of saved user content. Meetings use their existing citation and passage tools. For dictations, Computer Use
+command inputs and saved Chat, the model uses three shared operations on native and compatibility transports:
 
 - `search_history(kind, query, from, until, app, cursor)` returns up to five recent, verified text previews. Null query browses the chosen class. The date
   interval uses inclusive start and exclusive end in local civil time. App filtering applies where app metadata exists. A continuation uses the same tool with

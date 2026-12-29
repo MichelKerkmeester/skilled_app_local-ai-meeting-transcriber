@@ -75,8 +75,6 @@ enum ModelsCategory: String, CaseIterable, Identifiable {
     case dictation
     case streaming
     case postProcessing
-    case quill
-    case cotypist
 
     var id: String { rawValue }
 
@@ -86,18 +84,14 @@ enum ModelsCategory: String, CaseIterable, Identifiable {
         case .dictation: return "Transcription"
         case .streaming: return "Live meetings"
         case .postProcessing: return "Cleanup"
-        case .quill: return "Quill"
-        case .cotypist: return "Cotypist"
         }
     }
 }
 
 // MARK: - 7. MODELS CATEGORY EXTENSION
 extension ModelsCategory {
-    /// Categories shown in Models: Cotypist only in builds that bundle it.
-    @MainActor static var visible: [ModelsCategory] {
-        allCases.filter { $0 != .cotypist || CotypistSetup.isAvailable }
-    }
+    /// Categories shown in Models.
+    @MainActor static var visible: [ModelsCategory] { allCases }
 }
 
 // MARK: - 8. MEETINGS NAVIGATION STATE
@@ -301,6 +295,8 @@ final class AppState {
 
     // Live status
     var isMeetingRecording: Bool = false
+    /// The recording window of the running meeting is the small dot.
+    var isMeetingWindowHidden = false
     var isMeetingRecordingPaused: Bool = false
     /// How long the live meeting has recorded without its pauses, nil when nothing records.
     var meetingRecordedTime: MeetingRecordedTime?
@@ -393,7 +389,7 @@ final class AppState {
     var hiddenCalendarEventIDs: Set<String> = []
     /// The meeting the full-window overlay shows right now, nil when none is due.
     var meetingNowOverlay: MeetingNowCandidate?
-    /// Whether the display it covers holds the dashboard, which stays in use on another display.
+    /// Whether any display the veil covers holds the dashboard, which stays in use on a display without a veil.
     var meetingNowCoversDashboard = true
     var dashboardIsBehindMeetingNow: Bool { meetingNowOverlay != nil && meetingNowCoversDashboard }
     /// Keep the complete cache for attendee reconciliation and hidden-event pruning.
@@ -467,7 +463,7 @@ final class AppState {
     var dictationOriginFilter: RecordOriginFilter = .all
     var dictationApplicationFilter: DictationTargetApplication?
     var dictationTargetApplications: [DictationTargetApplication] = []
-    /// Dictation apps plus apps with Cotypist sessions.
+    /// Apps with dictations, for the timeline filter.
     var timelineTargetApplications: [DictationTargetApplication] = []
     var hasMoreDictations: Bool = true
     var meetingOriginFilter: RecordOriginFilter = .all

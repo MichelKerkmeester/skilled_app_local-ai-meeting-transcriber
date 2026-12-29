@@ -40,7 +40,7 @@ Preconditions:
 7. Open an empty page, for example Search with no query result or an empty folder in the meetings browser.
 8. Press the configured global dictation shortcut to start a dictation and read the recording control. Stop the dictation with its configured shortcut or the stop control.
 9. Open the Meetings list and click the folder action, then look at the new-folder row.
-10. Open Quill from Settings and read the Quill header and its mark.
+10. Open Computer Use from Settings and read its header and glyph.
 11. Press Command-K and read the first row's icon on a row with a microphone action such as Attach a meeting.
 12. Close the panel and look at the date filter glyph at the right end of the Meetings search row.
 
@@ -55,7 +55,7 @@ Preconditions:
 - Step 7: the empty state glyph is 32 points in the Regular weight, lighter than the Bold line glyphs beside it.
 - Step 8: the recording control shows the filled play and pause state glyphs, and the stop control is the filled stop square.
 - Step 9: the new-folder action shows a folder with a small plus badge at its lower trailing corner, with a clear gap between the plus and the folder.
-- Step 10: the Quill mark is unchanged custom artwork, not a Phosphor glyph.
+- Step 10: the Computer Use glyph is a Phosphor cursor glyph, not custom artwork.
 - Step 11: a weak match such as the microphone with a plus badge draws the microphone with a small plus at its lower trailing corner, set off by a clear gap so the plus does not cross the microphone.
 - Step 12: the filter glyph reads clearly in the row's gray ink, as bright as the chevron beside it, not as a near-black mark.
 

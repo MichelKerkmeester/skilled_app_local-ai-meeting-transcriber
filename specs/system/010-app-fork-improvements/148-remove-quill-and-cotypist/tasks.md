@@ -30,8 +30,8 @@ contextType: "implementation"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Make the inventory before any code (lane inventory). Verify: it lists every file, setting, shortcut, menu item, notice, model, table, search kind, chat tool, CLI command, build step, onboarding page, picture, catalog entry, playbook entry and test with the verdict goes, stays because shared, or changes.
-- [ ] T002 Read the shared writing-model use of Computer Use and name the neutral replacement (lane notes). Verify: one symbol name without either feature name is chosen and `ComputerUseSettingsTests` is named as its guard.
+- [x] T001 Make the inventory before any code (lane inventory). Verify: it lists every file, setting, shortcut, menu item, notice, model, table, search kind, chat tool, CLI command, build step, onboarding page, picture, catalog entry, playbook entry and test with the verdict goes, stays because shared, or changes. [VERIFIED_AT:7e1b343eab5eab15e680e869f066c72f06d1d9a5:405d8f5648a3]
+- [x] T002 Read the shared writing-model use of Computer Use and name the neutral replacement (lane notes). Verify: one symbol name without either feature name is chosen and `ComputerUseSettingsTests` is named as its guard. [VERIFIED_AT:7e1b343eab5eab15e680e869f066c72f06d1d9a5:9656c225251e]
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -39,12 +39,12 @@ contextType: "implementation"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Commit step 1, search and texts (`app/native/sources/native-app/search-copy.swift`, `settings-copy.swift`). Verify: `git -C . grep -n -i -e quill -e cotypist -- app/native/sources/native-app/search-copy.swift app/native/sources/native-app/settings-copy.swift` prints nothing.
-- [ ] T004 Commit step 2, Cotypist sources, settings, shortcuts, guide, socket, analytics and tests (`app/native/sources/native-app/`). Verify: the compiler ends with exit 0 and no `cotypist` source file remains.
-- [ ] T005 Commit step 3, input method and build (`app/native/sources/cotypist-input-method/`, `app/native/Package.swift`). Verify: no target and no build, sign or packaging step names the input method.
-- [ ] T006 Commit step 4, Quill sources, answer panel, icons, sounds and tests (`app/native/sources/native-app/`). Verify: the compiler ends with exit 0 and no `quill` or `quil` source file remains.
-- [ ] T007 Commit step 5, models and settings shared names (`app/native/sources/native-app/settings-definitions.swift`, `models.swift`, `controller.swift`, `computer-use-settings.swift`). Verify: `ComputerUseSettingsTests` prints 0 issues and the settings list has no empty group.
-- [ ] T008 Commit step 6, docs, catalog, playbook, design system, README, skills and pictures (`app/`, `README.md`, skills). Verify: convention, catalog and playbook checkers print `violations=0`.
+- [x] T003 Commit step 1, search and texts (`app/native/sources/native-app/search-copy.swift`, `settings-copy.swift`). Verify: `git -C . grep -n -i -e quill -e cotypist -- app/native/sources/native-app/search-copy.swift app/native/sources/native-app/settings-copy.swift` prints nothing. [VERIFIED_AT:7e1b343eab5eab15e680e869f066c72f06d1d9a5:478fb0f0732c]
+- [x] T004 Commit step 2, Cotypist sources, settings, shortcuts, guide, socket, analytics and tests (`app/native/sources/native-app/`). Verify: the compiler ends with exit 0 and no `cotypist` source file remains. [VERIFIED_AT:7e1b343eab5eab15e680e869f066c72f06d1d9a5:ccb70eb34a3c]
+- [x] T005 Commit step 3, input method and build (`app/native/sources/cotypist-input-method/`, `app/native/Package.swift`). Verify: no target and no build, sign or packaging step names the input method. [VERIFIED_AT:7e1b343eab5eab15e680e869f066c72f06d1d9a5:1d15ee598f99]
+- [x] T006 Commit step 4, Quill sources, answer panel, icons, sounds and tests (`app/native/sources/native-app/`). Verify: the compiler ends with exit 0 and no `quill` or `quil` source file remains. [VERIFIED_AT:7e1b343eab5eab15e680e869f066c72f06d1d9a5:026b6d842a16]
+- [x] T007 Commit step 5, models and settings shared names (`app/native/sources/native-app/settings-definitions.swift`, `models.swift`, `controller.swift`, `computer-use-settings.swift`). Verify: `ComputerUseSettingsTests` prints 0 issues and the settings list has no empty group. [VERIFIED_AT:7e1b343eab5eab15e680e869f066c72f06d1d9a5:efbee230ee02]
+- [x] T008 Commit step 6, docs, catalog, playbook, design system, README, skills and pictures (`app/`, `README.md`, skills). Verify: convention, catalog and playbook checkers print `violations=0`. [VERIFIED_AT:7e1b343eab5eab15e680e869f066c72f06d1d9a5:40ada09075f1]
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -52,12 +52,12 @@ contextType: "implementation"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T009 Add the neutral preservation test (`app/native/tests/transcriber-tests/legacy-data-preservation-tests.swift`). Verify: `LegacyDataPreservationTests` opens an old-library fixture, searches, exports, backs up, restores with equal row counts, and opens a new library without the old tables.
-- [ ] T010 Add the Computer Use writing-model check (`app/native/tests/transcriber-tests/computer-use-settings-tests.swift`). Verify: `ComputerUseSettingsTests` passes with a saved writing model, or the report names the choice a person makes again.
-- [ ] T011 Run every suite of the changed files except the speed tests once at the end (`app/native/tests/transcriber-tests/`). Verify: the run prints `issues 0` and `receipt.py write removal <run folder>` records it.
-- [ ] T012 Draw every page that showed either feature, before beside after, at 100 and 150 percent (`app/assets/screenshots/`). Verify: each picture is named with what it shows and none shows either feature.
-- [ ] T013 Run the whole-tree check (`specs/system/010-app-fork-improvements/148-remove-quill-and-cotypist/scripts/check-removal.py`). Verify: it prints `removal violations=0` and lists each kept group with its reason.
-- [ ] T014 Validate this packet (`spec.md`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/148-remove-quill-and-cotypist --strict --quiet` prints `RESULT: PASSED`.
+- [x] T009 Add the neutral preservation test (`app/native/tests/transcriber-tests/legacy-data-preservation-tests.swift`). Verify: `LegacyDataPreservationTests` opens an old-library fixture, searches, exports, backs up, restores with equal row counts, and opens a new library without the old tables. [VERIFIED_AT:7e1b343eab5eab15e680e869f066c72f06d1d9a5:9f77e235e808]
+- [x] T010 Add the Computer Use writing-model check (`app/native/tests/transcriber-tests/computer-use-settings-tests.swift`). Verify: `ComputerUseSettingsTests` passes with a saved writing model, or the report names the choice a person makes again. [VERIFIED_AT:7e1b343eab5eab15e680e869f066c72f06d1d9a5:651262aa8f16]
+- [x] T011 Run every suite of the changed files except the speed tests once at the end (`app/native/tests/transcriber-tests/`). Verify: the run prints `issues 0` and `receipt.py write removal <run folder>` records it. [VERIFIED_AT:48ea1592def33c8a0eebc1b621ef7115a90de93e:76854bb94314]
+- [x] T012 Draw every page that showed either feature, before beside after, at 100 and 150 percent (`app/assets/screenshots/`). Verify: each picture is named with what it shows and none shows either feature. [VERIFIED_AT:7e1b343eab5eab15e680e869f066c72f06d1d9a5:68219aaa3427]
+- [x] T013 Run the whole-tree check (`specs/system/010-app-fork-improvements/148-remove-quill-and-cotypist/scripts/check-removal.py`). Verify: it prints `removal violations=0` and lists each kept group with its reason. [VERIFIED_AT:7e1b343eab5eab15e680e869f066c72f06d1d9a5:3b1f9024cf71]
+- [x] T014 Validate this packet (`spec.md`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/148-remove-quill-and-cotypist --strict --quiet` prints `RESULT: PASSED`. [VERIFIED_AT:7e1b343eab5eab15e680e869f066c72f06d1d9a5:c8f84a036e5c]
 <!-- /ANCHOR:phase-3 -->
 
 ---

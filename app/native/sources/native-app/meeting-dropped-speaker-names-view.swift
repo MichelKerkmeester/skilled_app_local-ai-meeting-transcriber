@@ -177,8 +177,7 @@ struct MeetingDroppedSpeakerNamesList: View {
             Text(name)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(2)
-                .truncationMode(.tail)
+                .transcriberCut(name, lines: 2)
             Spacer(minLength: 0)
             assignMenu(for: entry, name: name, labels: model.offeredLabels(using: speakerNames))
             Button {
@@ -187,7 +186,7 @@ struct MeetingDroppedSpeakerNamesList: View {
                 TranscriberIcon(.x, size: TranscriberTheme.glyphMedium)
             }
             .buttonStyle(.transcriberIcon())
-            .help(MeetingPeopleCopy.DroppedSpeakerNames.dismiss)
+            .transcriberHelp(MeetingPeopleCopy.DroppedSpeakerNames.dismiss)
             .accessibilityLabel(MeetingPeopleCopy.DroppedSpeakerNames.dismissLabel(name))
         }
         .frame(minHeight: TranscriberTheme.controlHeight)

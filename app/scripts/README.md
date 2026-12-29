@@ -38,6 +38,7 @@ scripts/
 +-- localvqe_runtime.sh       # LocalVQE runtime checks
 +-- assets/                   # DMG background images
 +-- fixtures/                 # termination probe source
++-- speed/                    # hidden release walk and memory readings
 `-- indic_mel_parity/         # mel spectrogram comparison
 ```
 
@@ -84,6 +85,8 @@ The code subfolders hold inputs that scripts in this folder compile or compare. 
 | `canary-reset-permissions.sh` | Resets TCC permissions for the Canary bundle with `tccutil`. |
 | `dev-dictation-fault.sh` | Launches Dev C with one dictation fault. Each fault fires once per launch. |
 | `monitor-memory.sh` | Samples footprint, float array totals, AttributeGraph nodes and tracking dictionaries. Writes a TSV log. |
+| `speed/run.sh` | Builds or takes `TranscriberSpeed.app` with its own bundle id and home, starts it hidden on an invented library, walks the ten marked actions 30 times, writes milliseconds and frame intervals to a table and JSON, reads `footprint` and `leaks` at checkpoints and compares two runs. |
+| `speed/README.md` | How to build, walk, compare and profile the hidden release app, and which action is driven through the panel width store instead of a pointer gesture. |
 | `test-meeting-hook.sh` | Reads a meeting hook payload on standard input and fetches the meeting with `transcriber-cli meetings get`. |
 | `generate_dmg_background.py` | Renders the DMG background images. Requires Pillow. |
 | `generate_gemma_audio_references.py` | Builds offline Gemma audio reference tensors for parity checks. |
@@ -164,6 +167,7 @@ The usage text of each script runs it from the app root, with the folder name in
 | `dev-dictation-fault.sh mic-startup` | `dev-dictation-fault.sh` | Launches Dev C with the microphone startup fault. |
 | `dev-reset-permissions.sh --dry-run` | `dev-reset-permissions.sh` | Prints the TCC reset command for the dev bundle. |
 | `monitor-memory.sh [duration_sec] [interval_sec]` | `monitor-memory.sh` | Samples memory counters for a running app. |
+| `speed/run.sh build\|walk\|compare\|profile` | `speed/README.md` | Builds the hidden release app, walks the ten marked actions on an invented library, reads memory, compares two runs and profiles one action. |
 | `build_localvqe.sh` | `build_native_app.sh` | Builds the LocalVQE runtime libraries. |
 | `sign_cleanup_model_catalog.sh` | `sign_cleanup_model_catalog.sh` | Signs the cleanup model catalog and verifies the signature. |
 

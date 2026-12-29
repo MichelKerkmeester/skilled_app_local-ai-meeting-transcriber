@@ -204,7 +204,7 @@ struct PasteControllerTests {
         #expect(pasteboard.string(forType: .string) == "original")
     }
 
-    @Test("Quill cancellation retains generated text for manual paste")
+    @Test("A cancelled rewrite retains generated text for manual paste")
     func pasteCancellationRetainsClipboardFallback() async {
         let pasteboard = makePasteboard()
         pasteboard.clearContents()
@@ -213,7 +213,7 @@ struct PasteControllerTests {
 
         let result = await withCheckedContinuation { continuation in
             PasteController.paste(
-                text: "Quill output",
+                text: "Generated output",
                 pasteboard: pasteboard,
                 shouldDispatchPaste: { false },
                 retainStagedTextOnFailure: true,
@@ -227,7 +227,7 @@ struct PasteControllerTests {
         #expect(result == nil)
         #expect(lifecycleEvents.contains(.pasteDispatchCancelled))
         #expect(lifecycleEvents.contains(.clipboardRetainedForManualPaste))
-        #expect(pasteboard.string(forType: .string) == "Quill output")
+        #expect(pasteboard.string(forType: .string) == "Generated output")
     }
 
     @Test("paste reports the application snapshotted at Cmd+V dispatch")
@@ -266,7 +266,7 @@ struct PasteControllerTests {
         let successfulEvents = await withCheckedContinuation { continuation in
             var events: [String] = []
             PasteController.paste(
-                text: "Quill replacement",
+                text: "Generated replacement",
                 pasteboard: successfulPasteboard,
                 simulatePasteAction: { _ in
                     events.append("command")
@@ -287,7 +287,7 @@ struct PasteControllerTests {
         let failedEvents = await withCheckedContinuation { continuation in
             var events: [String] = []
             PasteController.paste(
-                text: "Quill replacement",
+                text: "Generated replacement",
                 pasteboard: failedPasteboard,
                 simulatePasteAction: { _ in
                     events.append("command")
@@ -319,7 +319,7 @@ struct PasteControllerTests {
         let result = await withCheckedContinuation { continuation in
             var lifecycleEvents: [PasteController.LifecycleEvent] = []
             PasteController.paste(
-                text: "Quill output",
+                text: "Generated output",
                 pasteboard: pasteboard,
                 shortcut: .custom(PasteKeyChord(keyCode: 47, modifiers: .maskControl)!),
                 targetApplicationProvider: { expectedApplication },
@@ -370,7 +370,7 @@ struct PasteControllerTests {
         ) == nil)
     }
 
-    @Test("rejected target Paste command retains Quill output for manual paste")
+    @Test("rejected target Paste command retains Generated output for manual paste")
     func rejectedTargetPasteCommandRetainsClipboardFallback() async throws {
         let pasteboard = makePasteboard()
         pasteboard.clearContents()
@@ -380,7 +380,7 @@ struct PasteControllerTests {
         let result = await withCheckedContinuation { continuation in
             var lifecycleEvents: [PasteController.LifecycleEvent] = []
             PasteController.paste(
-                text: "Quill output",
+                text: "Generated output",
                 pasteboard: pasteboard,
                 targetApplicationProvider: { NSRunningApplication.current },
                 dispatchStrategy: .targetApplicationPasteCommand,
@@ -407,7 +407,7 @@ struct PasteControllerTests {
             .clipboardRetainedForManualPaste,
         ])
         try await Task.sleep(nanoseconds: 700_000_000)
-        #expect(pasteboard.string(forType: .string) == "Quill output")
+        #expect(pasteboard.string(forType: .string) == "Generated output")
     }
 
     @Test("paste arms restoration before completion bookkeeping and settles afterward")

@@ -399,7 +399,7 @@ struct NotesBlockDecorationView: View, Equatable {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet))
-            .help(checked ? "Mark as not done" : "Mark as done")
+            .transcriberHelp(checked ? "Mark as not done" : "Mark as done")
             .accessibilityLabel(checked ? "Mark as not done" : "Mark as done")
         case .taskChips:
             TranscriberTaskChips(owner: input.ownerDisplayName,

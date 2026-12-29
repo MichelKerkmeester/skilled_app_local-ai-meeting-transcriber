@@ -179,7 +179,7 @@ struct ModelsJobsTests {
             entry("Apple Speech", kind: .liveBackend(BackendOption.appleSpeechAnalyzer.model),
                   category: .streaming, option: .appleSpeechAnalyzer),
             entry("Cleanup", kind: .postProcessor("fixture-cleanup"), category: .postProcessing),
-            entry("Quill", kind: .gemma(Gemma4LiteRTModel.e2b.rawValue, forQuill: true), category: .quill),
+            entry("Gemma", kind: .gemma(Gemma4LiteRTModel.e2b.rawValue), category: .postProcessing),
             entry("Coming", kind: .comingSoon("fixture-soon")),
         ]
         let sections = ModelsListLogic.sections(entries, query: "", scope: nil)

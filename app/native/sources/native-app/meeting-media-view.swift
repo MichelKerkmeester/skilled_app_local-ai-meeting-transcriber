@@ -52,13 +52,13 @@ struct MeetingScreenVideoCard: View {
                     Text(MeetingPlayerCopy.Media.screenRecording)
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
+                        .transcriberCut(MeetingPlayerCopy.Media.screenRecording)
                     if let detail = MeetingScreenMedia.detail(clips) {
                         Text(detail)
                             .font(TranscriberTheme.caption())
                             .monospacedDigit()
                             .foregroundStyle(TranscriberTheme.textSecondary)
-                            .lineLimit(1)
+                            .transcriberCut(detail)
                             .fixedSize()
                     }
                     Spacer(minLength: TranscriberTheme.spacing8)
@@ -150,13 +150,13 @@ struct MeetingScreenVideoLine: View {
             Text(MeetingPlayerCopy.Media.screenRecording)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(MeetingPlayerCopy.Media.screenRecording)
             if let detail = MeetingScreenMedia.detail(clips) {
                 Text(detail)
                     .font(TranscriberTheme.caption())
                     .monospacedDigit()
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(detail)
             }
             Button(action: onShow) {
                 TranscriberButtonLabel(MeetingPlayerCopy.Media.showVideo)
@@ -227,13 +227,12 @@ struct MeetingScreenRecordingRow: View {
             Text(isPaused ? MeetingPlayerCopy.Media.screenPaused : MeetingPlayerCopy.Media.recordingScreen)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(isPaused ? TranscriberTheme.textSecondary : TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut(isPaused ? MeetingPlayerCopy.Media.screenPaused : MeetingPlayerCopy.Media.recordingScreen)
                 .fixedSize()
             Text(recording.sourceName)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .transcriberCut(recording.sourceName)
             Spacer(minLength: 0)
             Button { controller.toggleMeetingScreenPause() } label: {
                 TranscriberButtonLabel(
@@ -252,7 +251,7 @@ struct MeetingScreenRecordingRow: View {
                         .foregroundStyle(TranscriberTheme.destructiveText)
                         .accessibilityHidden(true)
                     Text(MeetingPlayerCopy.Media.stopScreen)
-                        .lineLimit(1)
+                        .transcriberCut(MeetingPlayerCopy.Media.stopScreen)
                 }
                 .font(MeetingPageMetrics.recordingControlSize.font())
                 .padding(.horizontal, rem(MeetingPageMetrics.recordingControlSize.sidePadding))

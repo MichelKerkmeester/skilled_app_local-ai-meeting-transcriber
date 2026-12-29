@@ -23,7 +23,7 @@ struct TranscriberCloseButton: View {
                             in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         }
         .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
-        .help(help)
+        .transcriberHelp(help)
         .accessibilityLabel(help)
     }
 }

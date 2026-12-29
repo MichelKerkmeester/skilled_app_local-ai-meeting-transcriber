@@ -150,8 +150,7 @@ struct DiagnosticIncidentReportView: View {
             Text(value)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(2)
-                .truncationMode(.middle)
+                .transcriberCut(value, lines: 2, truncation: .middle)
                 .textSelection(.enabled)
             Spacer(minLength: 0)
         }

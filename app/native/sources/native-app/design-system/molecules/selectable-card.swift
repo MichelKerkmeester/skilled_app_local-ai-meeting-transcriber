@@ -15,6 +15,7 @@ struct TranscriberSelectableCardStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         TranscriberSelectableCardFace(configuration: configuration, isSelected: isSelected)
+            .transcriberClickable()
     }
 }
 

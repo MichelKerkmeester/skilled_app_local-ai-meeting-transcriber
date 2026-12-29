@@ -239,21 +239,21 @@ struct ChatDockedColumnView: View {
             Text(ChatCopy.DockedColumn.ask)
                 .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut(ChatCopy.DockedColumn.ask)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: TranscriberTheme.spacing8)
             Button(action: onOpenInChat) {
                 TranscriberButtonLabel(ChatCopy.DockedColumn.openInChat, leading: .arrowUpRight)
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
-            .help(ChatCopy.DockedColumn.openInChat)
+            .transcriberHelp(ChatCopy.DockedColumn.openInChat)
             .accessibilityLabel(ChatCopy.DockedColumn.openInChat)
             Button(action: onClose) {
                 TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                     .accessibilityHidden(true)
             }
             .buttonStyle(.transcriberIcon(size: .regular))
-            .help(ChatCopy.DockedColumn.closeAsk)
+            .transcriberHelp(ChatCopy.DockedColumn.closeAsk)
             .accessibilityLabel(ChatCopy.DockedColumn.closeAsk)
         }
         .padding(.horizontal, TranscriberTheme.spacing12)
@@ -322,21 +322,20 @@ struct ChatDockedQuoteView: View {
                     Text(name)
                         .font(TranscriberTheme.calloutMedium())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .help(name)
+                        .transcriberCut(name)
+                        .transcriberHelp(name)
                 } else {
                     Text(citation.kind.label)
                         .font(TranscriberTheme.calloutMedium())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
+                        .transcriberCut(citation.kind.label)
                 }
                 if let timeLabel {
                     Text(ChatCopy.DockedColumn.at(timeLabel))
                         .font(TranscriberTheme.metadata())
                         .monospacedDigit()
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(ChatCopy.DockedColumn.at(timeLabel))
                 }
                 Spacer(minLength: TranscriberTheme.spacing8)
                 if showsPlay {
@@ -346,7 +345,7 @@ struct ChatDockedQuoteView: View {
                             .accessibilityHidden(true)
                     }
                     .buttonStyle(.transcriberIcon(size: .regular))
-                    .help(playback.isPlaying ? ChatCopy.DockedColumn.pause : ChatCopy.DockedColumn.playFromPassage)
+                    .transcriberHelp(playback.isPlaying ? ChatCopy.DockedColumn.pause : ChatCopy.DockedColumn.playFromPassage)
                     .accessibilityLabel(playback.isPlaying && loadedMeetingID == citation.meetingID ? ChatCopy.DockedColumn.pause : ChatCopy.DockedColumn.play)
                 }
             }

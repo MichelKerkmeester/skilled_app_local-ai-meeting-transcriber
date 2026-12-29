@@ -89,7 +89,7 @@ struct TranscriberKeyCap: View {
         Text(glyph)
             .font(m.callout())
             .foregroundStyle(isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
-            .lineLimit(1)
+            .transcriberCut(glyph)
             .padding(.horizontal, m.spacing10)
             .frame(minHeight: m.controlHeight)
             .background {
@@ -110,7 +110,7 @@ struct TranscriberKeyCap: View {
         Text(glyph)
             .font(m.metadata())
             .foregroundStyle(isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
-            .lineLimit(1)
+            .transcriberCut(glyph)
             .multilineTextAlignment(.center)
             .padding(.horizontal, m.spacing5)
             .frame(minWidth: fixedWidth.map { m.rem($0) } ?? m.rem(Metrics.inlineMinWidth),
@@ -136,7 +136,7 @@ struct TranscriberKeyCap: View {
         Text(glyph)
             .font(m.font(size: Metrics.chipSize))
             .foregroundStyle(isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
-            .lineLimit(1)
+            .transcriberCut(glyph)
             .padding(.horizontal, m.rem(Metrics.chipHorizontalPadding))
             .padding(.vertical, m.rem(Metrics.chipVerticalPadding))
             .frame(minHeight: m.rem(Metrics.chipMinHeight))

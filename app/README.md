@@ -18,7 +18,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-Skilled Transcriber is a native SwiftUI and AppKit app for on-device dictation and meeting transcription. Its source lives in `app/`, split into the Swift package `native`, the Cotypist input method, the Xcode project spec and the bundled resources. The app records your microphone and system audio, transcribes on-device by default, stores the library in SQLite and exposes the library to agents through `transcriber-cli`.
+Skilled Transcriber is a native SwiftUI and AppKit app for on-device dictation and meeting transcription. Its source lives in `app/`, split into the Swift package `native`, the Xcode project spec and the bundled resources. The app records your microphone and system audio, transcribes on-device by default, stores the library in SQLite and exposes the library to agents through `transcriber-cli`.
 
 First run opens the onboarding window at 800 by 560 on one checklist page. `SetupChecklistLogic` lists seven steps for a full setup in this order: Speech model, Microphone, Try your voice, Sound of the call, Dictation key, Write in other apps and Your calendar. A use case lists fewer steps where a step does not apply. Each step opens in a card under its row and can be opened again or skipped. The design system components it uses are documented in [design-system/DESIGN.md](design-system/DESIGN.md) and [design-system/README.md](design-system/README.md).
 
@@ -32,7 +32,6 @@ The public product page, feature screenshots and user-facing install steps live 
 | --- | --- |
 | `native/` | The `TranscriberApp` app target, the `TranscriberCore` store layer, the `TranscriberCLI` binary and their tests. |
 | `design-system/` | Design tokens, the component catalog, the Phosphor artwork and icon generator, and the design documents. The Markdown views live in the app target under `native/sources/native-app/design-system/organisms/`. The shared chat views `ChatHeaderBar`, `ChatMessageView` and `ChatComposerBar` live in `native/sources/native-app/chat-popover-chrome.swift` at the app-target root. |
-| `native/sources/cotypist-input-method/` | The optional Cotypist input method. |
 | `xcode/` | The Xcode project spec used by signed builds. |
 | `scripts/` | Build, signing, release and CI helper scripts. |
 | `docs/` | Kept cleanup model catalog data and the Dev C recovery testing note. |

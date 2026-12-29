@@ -971,6 +971,22 @@ Desired user-visible outcome: You lines hold only the local words and every line
 > **Feature File:** [MUE-250](meeting-recording/microphone-bleed-filter.md)
 > **Catalog:** [meeting-recording/microphone-bleed-filter.md](../feature-catalog/meeting-recording/microphone-bleed-filter.md)
 
+### MUE-275 | Hide the recording window
+
+#### Description
+The floating window becomes a small dot, the dot opens the card and returns, and the next meeting follows the setting.
+
+#### Scenario Contract
+Prompt: `The recording window is in my way. Can I hide it and still stop the meeting?`
+
+Needs: recording, model-download, permission
+
+Desired user-visible outcome: The window hides to a dot, the dot opens the card and returns to the dot, and a new meeting starts as the setting says.
+
+#### Test Execution
+> **Feature File:** [MUE-275](meeting-recording/hide-recording-window.md)
+> **Catalog:** [meeting-recording/hide-recording-window.md](../feature-catalog/meeting-recording/hide-recording-window.md)
+
 ### MUE-043 | Screen recording of a meeting
 
 #### Description
@@ -1602,7 +1618,7 @@ Desired user-visible outcome: The event leaves the **Up next** line and the menu
 ### MUE-252 | Meeting now overlay
 
 #### Description
-One minute before the fixture event starts, the Meeting now veil covers the whole active display above the app in front with the meeting card. A 60 second snooze brings it back while the event runs and Escape closes it.
+One minute before the fixture event starts, the Meeting now veil covers every display above the app in front with the meeting card, with one key panel and every panel closing together. A 60 second snooze brings it back while the event runs and Escape closes it.
 
 #### Scenario Contract
 Prompt: `I want Skilled Transcriber to stop me with a prompt over my whole screen when my meeting is about to start, whatever app I am in.`
@@ -3017,90 +3033,6 @@ Desired user-visible outcome: The Achievements card lists eight tracks with the 
 
 ---
 
-## 18. TYPING SUGGESTIONS (`MUE-147..MUE-151`)
-
-### MUE-147 | Inline typing suggestions
-
-#### Description
-A suggestion shows as grey text after the caret, Tab inserts all of it and Option-Right inserts one word.
-
-#### Scenario Contract
-Prompt: `I want the app to offer the rest of my sentence while I type and take it with one key.`
-
-Needs: model-download
-
-Desired user-visible outcome: Grey text follows the caret after a space, Tab inserts all of it, Option-Right inserts one word, a typed letter replaces what is left and the **Cotypist** feed in **Meetings** shows the accepted words in a row titled with the sentence, the app name in plain text on its right.
-
-#### Test Execution
-> **Feature File:** [MUE-147](typing-suggestions/cotypist-suggestions.md)
-> **Catalog:** [typing-suggestions/cotypist-suggestions.md](../feature-catalog/typing-suggestions/cotypist-suggestions.md)
-
-### MUE-148 | Suggestion model
-
-#### Description
-Choosing the second downloaded model moves the active state in the model list and in Settings and suggestions still arrive.
-
-#### Scenario Contract
-Prompt: `I want to try the other typeahead model and check that the app still suggests words with it.`
-
-Needs: model-download
-
-Desired user-visible outcome: The **Active** status in the **Qwen 3.5 2B** row and its pane, and the **Model** row, move to **Qwen 3.5 2B** and a suggestion still appears when you type.
-
-#### Test Execution
-> **Feature File:** [MUE-148](typing-suggestions/cotypist-engine.md)
-> **Catalog:** [typing-suggestions/cotypist-engine.md](../feature-catalog/typing-suggestions/cotypist-engine.md)
-
-### MUE-149 | Add the Cotypist input source
-
-#### Description
-Turning the switch on opens the setup guide and adding the input source finishes setup without another click.
-
-#### Scenario Contract
-Prompt: `I want to add the Cotypist input source so the suggestions start working on this Mac.`
-
-Needs: model-download
-
-Desired user-visible outcome: The switch opens the guide, adding the input source finishes setup without another click and typing afterwards shows grey text.
-
-#### Test Execution
-> **Feature File:** [MUE-149](typing-suggestions/cotypist-setup.md)
-> **Catalog:** [typing-suggestions/cotypist-setup.md](../feature-catalog/typing-suggestions/cotypist-setup.md)
-
-### MUE-150 | Keep suggestions quiet in apps
-
-#### Description
-An app on the quiet list gets no suggestion and gets suggestions again once its chip is removed.
-
-#### Scenario Contract
-Prompt: `I want to stop the suggestions in one app and get them back when I remove that app from the list.`
-
-Needs: model-download
-
-Desired user-visible outcome: No grey text shows in TextEdit while its chip is on the list and grey text returns once the chip is removed.
-
-#### Test Execution
-> **Feature File:** [MUE-150](typing-suggestions/cotypist-quiet-apps.md)
-> **Catalog:** [typing-suggestions/cotypist-quiet-apps.md](../feature-catalog/typing-suggestions/cotypist-quiet-apps.md)
-
-### MUE-151 | Suggestion length and frequency
-
-#### Description
-The length setting caps the ghost at one word or lets it grow past it and the pause switch stops suggestions inside a word.
-
-#### Scenario Contract
-Prompt: `I want to choose how long the suggestions are and how often they appear.`
-
-Needs: model-download, permission
-
-Desired user-visible outcome: The ghost is one word under **One word**, grows past the first word under **Up to a sentence**, the frequency row keeps the value you set and **Finish half-typed words** off removes **Pause before completing** and stops the ghost inside a word.
-
-#### Test Execution
-> **Feature File:** [MUE-151](typing-suggestions/cotypist-shaping.md)
-> **Catalog:** [typing-suggestions/cotypist-shaping.md](../feature-catalog/typing-suggestions/cotypist-shaping.md)
-
----
-
 ## 19. COMPUTER USE (`MUE-152..MUE-161`)
 
 ### MUE-152 | Computer use agent
@@ -3198,54 +3130,6 @@ Desired user-visible outcome: **Planner provider** stays on **On-device** after 
 #### Test Execution
 > **Feature File:** [MUE-157](computer-use/computer-use-local-planner.md)
 > **Catalog:** [computer-use/computer-use-local-planner.md](../feature-catalog/computer-use/computer-use-local-planner.md)
-
-### MUE-158 | Quill rewrites selected text
-
-#### Description
-A spoken instruction replaces one highlighted fixture sentence with a version that holds `varnished` while the untouched words `Kestrelite` and `glass` survive and a new row with the **Quill** tag records the rewrite.
-
-#### Scenario Contract
-Prompt: `I want to select a sentence in my document and tell Skilled Transcriber to swap one word in it.`
-
-Needs: model-download, permission
-
-Desired user-visible outcome: One highlighted sentence is replaced in place by a version that holds `varnished` and still holds `Kestrelite` and `glass` while a new row with the **Quill** tag shows the rewritten sentence.
-
-#### Test Execution
-> **Feature File:** [MUE-158](computer-use/quill-rewrite.md)
-> **Catalog:** [computer-use/quill-rewrite.md](../feature-catalog/computer-use/quill-rewrite.md)
-
-### MUE-159 | Quill assistant window
-
-#### Description
-One spoken question opens the **Quill** panel with the answer, **Copy** turns into **Copied**, **Follow up** starts a second turn whose answer replaces the earlier one and the pen button closes the panel.
-
-#### Scenario Contract
-Prompt: `I want to ask my Mac a question out loud and read the answer in a small window on screen.`
-
-Needs: model-download, permission
-
-Desired user-visible outcome: One spoken question opens the **Quill** panel with an answer, **Copy** changes to **Copied**, **Follow up** starts a second turn whose answer holds `lantern` and the pen button closes the panel.
-
-#### Test Execution
-> **Feature File:** [MUE-159](computer-use/quill-assistant.md)
-> **Catalog:** [computer-use/quill-assistant.md](../feature-catalog/computer-use/quill-assistant.md)
-
-### MUE-160 | Quill instruction preview
-
-#### Description
-The spoken instruction appears under the indicator before the result and the rewrite then lands in the highlighted sentence, so the display never blocks or replaces the edit.
-
-#### Scenario Contract
-Prompt: `I want to see what Skilled Transcriber heard while it is still working on my spoken request.`
-
-Needs: model-download, permission
-
-Desired user-visible outcome: The spoken instruction appears in the indicator while the request runs and the highlighted sentence is then replaced by the rewrite, with no instruction text left in the document.
-
-#### Test Execution
-> **Feature File:** [MUE-160](computer-use/quill-instruction-preview.md)
-> **Catalog:** [computer-use/quill-instruction-preview.md](../feature-catalog/computer-use/quill-instruction-preview.md)
 
 ### MUE-161 | Browser automation
 
@@ -3841,7 +3725,7 @@ Prompt: `I want to look up one word in my Skilled Transcriber dictionary from th
 
 Needs: none
 
-Desired user-visible outcome: `Caivex` comes back by its id and by `  CAIVEX `, `Zentrabox Arch` comes back by `zentrabox   arch`, `Quillmere` fails with `not_found` and a fix that names both list commands, and a temporary folder whose dictionary cannot be read refuses `Caivex` with `invalid_input` and still shows `Skilled Transcriber`.
+Desired user-visible outcome: `Caivex` comes back by its id and by `  CAIVEX `, `Zentrabox Arch` comes back by `zentrabox   arch`, `Falconmere` fails with `not_found` and a fix that names both list commands, and a temporary folder whose dictionary cannot be read refuses `Caivex` with `invalid_input` and still shows `Skilled Transcriber`.
 
 #### Test Execution
 > **Feature File:** [MUE-235](command-line/dictionary-show.md)
@@ -4213,7 +4097,7 @@ Prompt: `I want to give dictation a different key and see what happens when I ch
 
 Needs: none
 
-Desired user-visible outcome: The cell takes the captured chord. Escape leaves the key from step 2 in place. Command-J on Quill shows a conflict note. One conflict starts Replace shortcut and Escape keeps the old keys. Several conflicts are visited in table order and wrap. The search finds rows by key. The shipped meeting key has no common-key warning on the fresh default configuration, while a custom chord does.
+Desired user-visible outcome: The cell takes the captured chord. Escape leaves the key from step 2 in place. Command-J on the computer use row shows a conflict note. One conflict starts Replace shortcut and Escape keeps the old keys. Several conflicts are visited in table order and wrap. The search finds rows by key. The shipped meeting key has no common-key warning on the fresh default configuration, while a custom chord does.
 
 #### Test Execution
 > **Feature File:** [MUE-195](app-shell/shortcuts-screen.md)
@@ -4549,7 +4433,7 @@ Each [feature catalog](../feature-catalog/feature-catalog.md) entry names the au
 
 ## 24. FEATURE CATALOG CROSS-REFERENCE INDEX
 
-Retired ids, never given to another scenario: `MUE-251` duplicate repair scenario removed on 2026-12-25, `MUE-262` Widgets removed on 2026-12-25 and `MUE-263` the Board removed on 2026-12-22.
+Retired ids, never given to another scenario: `MUE-147`, `MUE-148`, `MUE-149`, `MUE-150` and `MUE-151` typing suggestions removed on 2026-12-28, `MUE-158`, `MUE-159` and `MUE-160` the voice assistant removed on 2026-12-28, `MUE-251` duplicate repair scenario removed on 2026-12-25, `MUE-262` Widgets removed on 2026-12-25 and `MUE-263` the Board removed on 2026-12-22.
 
 | Feature ID | Feature Name | Category | Feature File |
 |---|---|---|---|
@@ -4595,6 +4479,7 @@ Retired ids, never given to another scenario: `MUE-251` duplicate repair scenari
 | MUE-040 | Live transcript | Meeting recording | [MUE-040](meeting-recording/live-transcript.md) |
 | MUE-041 | Transcript beside the indicator | Meeting recording | [MUE-041](meeting-recording/floating-transcript.md) |
 | MUE-042 | Pause and resume a recording | Meeting recording | [MUE-042](meeting-recording/pause-resume-recording.md) |
+| MUE-275 | Hide the recording window | Meeting recording | [MUE-275](meeting-recording/hide-recording-window.md) |
 | MUE-043 | Screen recording of a meeting | Meeting recording | [MUE-043](meeting-recording/screen-recording.md) |
 | MUE-044 | Choose the screen to record | Meeting recording | [MUE-044](meeting-recording/screen-source-picker.md) |
 | MUE-045 | Echo cancellation | Meeting recording | [MUE-045](meeting-recording/echo-cancellation.md) |
@@ -4699,20 +4584,12 @@ Retired ids, never given to another scenario: `MUE-251` duplicate repair scenari
 | MUE-144 | Word analytics | Search and insights | [MUE-144](search-and-insights/word-analytics.md) |
 | MUE-145 | Insights word analysis | Search and insights | [MUE-145](search-and-insights/insights-word-analysis.md) |
 | MUE-146 | Achievements | Search and insights | [MUE-146](search-and-insights/contribution-milestone.md) |
-| MUE-147 | Inline typing suggestions | Typing suggestions | [MUE-147](typing-suggestions/cotypist-suggestions.md) |
-| MUE-148 | Suggestion model | Typing suggestions | [MUE-148](typing-suggestions/cotypist-engine.md) |
-| MUE-149 | Add the Cotypist input source | Typing suggestions | [MUE-149](typing-suggestions/cotypist-setup.md) |
-| MUE-150 | Keep suggestions quiet in apps | Typing suggestions | [MUE-150](typing-suggestions/cotypist-quiet-apps.md) |
-| MUE-151 | Suggestion length and frequency | Typing suggestions | [MUE-151](typing-suggestions/cotypist-shaping.md) |
 | MUE-152 | Computer use agent | Computer use | [MUE-152](computer-use/computer-use-agent.md) |
 | MUE-153 | Computer use actions | Computer use | [MUE-153](computer-use/computer-use-tools.md) |
 | MUE-154 | Cursor overlay | Computer use | [MUE-154](computer-use/computer-use-cursor.md) |
 | MUE-155 | Questions during a run | Computer use | [MUE-155](computer-use/computer-use-questions.md) |
 | MUE-156 | Computer use settings | Computer use | [MUE-156](computer-use/computer-use-settings.md) |
 | MUE-157 | On-device planner | Computer use | [MUE-157](computer-use/computer-use-local-planner.md) |
-| MUE-158 | Quill rewrites selected text | Computer use | [MUE-158](computer-use/quill-rewrite.md) |
-| MUE-159 | Quill assistant window | Computer use | [MUE-159](computer-use/quill-assistant.md) |
-| MUE-160 | Quill instruction preview | Computer use | [MUE-160](computer-use/quill-instruction-preview.md) |
 | MUE-161 | Browser automation | Computer use | [MUE-161](computer-use/computer-use-browser.md) |
 | MUE-162 | Export a meeting | Export and hooks | [MUE-162](export-and-hooks/meeting-export.md) |
 | MUE-163 | Automatic Markdown export | Export and hooks | [MUE-163](export-and-hooks/auto-export.md) |

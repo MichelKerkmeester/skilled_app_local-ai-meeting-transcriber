@@ -79,28 +79,28 @@ struct TranscriptCleanupBackendOption: Equatable, Identifiable {
     }
 }
 
-struct QuilModelSourceOption: Equatable, Identifiable {
+struct WritingModelSourceOption: Equatable, Identifiable {
     let id: String
     let label: String
     let hostedBackend: TranscriptCleanupBackendOption?
 
-    static let localModels = QuilModelSourceOption(
+    static let localModels = WritingModelSourceOption(
         id: "local-models",
         label: "Local models",
         hostedBackend: nil
     )
 
-    static let hosted: [QuilModelSourceOption] = LLMBackendOption.all.map { option in
-        QuilModelSourceOption(
+    static let hosted: [WritingModelSourceOption] = LLMBackendOption.all.map { option in
+        WritingModelSourceOption(
             id: option.backend,
             label: option.label,
             hostedBackend: .hosted(option)
         )
     }
 
-    static let all: [QuilModelSourceOption] = [.localModels] + hosted
+    static let all: [WritingModelSourceOption] = [.localModels] + hosted
 
-    static func resolved(for backend: TranscriptCleanupBackendOption) -> QuilModelSourceOption {
+    static func resolved(for backend: TranscriptCleanupBackendOption) -> WritingModelSourceOption {
         guard !backend.isOnDevice else { return .localModels }
         return hosted.first(where: { $0.hostedBackend == backend }) ?? .localModels
     }

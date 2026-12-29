@@ -1674,8 +1674,9 @@
    "model": [
     "DashboardSidebarPresentation",
     "DashboardSidebarCommand",
-    "SidebarOrder",
-    "SidebarSection",
+    "SidebarLayout",
+    "SidebarGroup",
+    "SidebarFixedRows",
     "SidebarShortcuts"
    ],
    "html": "design-system.html#sidebar",
@@ -2558,13 +2559,17 @@
     "block type",
     "marks",
     "ask",
-    "skills"
+    "text color"
    ],
-   "parts": [],
+   "parts": [
+    {
+     "slot": "text color",
+     "swiftType": "TranscriberTextColorGlyph"
+    }
+   ],
    "model": [
     "SelectionBubbleModel",
-    "SelectionBubbleMark",
-    "SelectionBubbleSkill"
+    "SelectionBubbleMark"
    ],
    "html": "design-system.html#selection-bubble",
    "page": "design-system/organisms/selection-bubble.md",
@@ -3105,32 +3110,6 @@
    "gallery": "notch-instruction"
   },
   {
-   "name": "Quill answer panel",
-   "tier": 2,
-   "swiftType": "QuillAssistantView",
-   "file": "design-system/organisms/quill-answer-panel.swift",
-   "axes": [],
-   "slots": [
-    "question",
-    "answer",
-    "scroll view",
-    "footer",
-    "copy action",
-    "copied feedback",
-    "new conversation action",
-    "follow up action"
-   ],
-   "parts": [],
-   "model": [
-    "QuillAssistantLayout",
-    "QuillAssistantContent",
-    "QuillAssistantFooter"
-   ],
-   "html": "design-system.html#quill-answer-panel",
-   "page": "design-system/organisms/quill-answer-panel.md",
-   "gallery": "quill-answer-panel"
-  },
-  {
    "name": "Recording indicator style picker",
    "tier": 2,
    "swiftType": "RecordingIndicatorStylePicker",
@@ -3359,7 +3338,12 @@
     "trigger",
     "content"
    ],
-   "parts": [],
+   "parts": [
+    {
+     "slot": "trigger",
+     "swiftType": "TranscriberDisclosureRow"
+    }
+   ],
    "model": [],
    "html": "design-system.html#disclosure",
    "page": "design-system/molecules/disclosure.md",
@@ -3565,6 +3549,21 @@
   }
  ],
  "internals": [
+    {
+      "swiftType": "TranscriberPlainButtonStyle",
+      "file": "design-system/atoms/pointer-and-cut.swift",
+      "reason": "The plain style of the system with the hand and the cut text, which draws nothing of its own."
+    },
+    {
+      "swiftType": "TranscriberTriggerCaret",
+      "file": "design-system/atoms/trigger-chrome.swift",
+      "reason": "The one caret of a control that opens a list, part of the trigger chrome and turned by the trigger's open state."
+    },
+    {
+      "swiftType": "TranscriberMenuWidthProbe",
+      "file": "design-system/organisms/action-panel.swift",
+      "reason": "The rows of one menu page laid out at their ideal size to measure its width, never drawn on screen."
+    },
   {
    "swiftType": "TranscriberOverlayScroller",
    "file": "design-system/organisms/sidebar-view.swift",

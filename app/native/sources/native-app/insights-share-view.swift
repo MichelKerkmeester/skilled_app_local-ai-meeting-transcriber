@@ -279,7 +279,7 @@ private struct InsightsShareCard: View {
                         Text(row.name)
                             .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.captionSize, weight: .medium))
                             .foregroundStyle(TranscriberTheme.textPrimary)
-                            .lineLimit(1)
+                            .transcriberCut(row.name)
                         Spacer()
                         Text(row.detail)
                             .font(TranscriberTheme.fixed.font(size: InsightsShareMetrics.captionSize, weight: .medium))

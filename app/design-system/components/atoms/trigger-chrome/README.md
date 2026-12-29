@@ -105,7 +105,6 @@ The one look of a control that opens a list of choices.
 - Meeting detail screen: `meeting-detail-view.swift`, through .transcriberTriggerChrome(...)
 - Meeting dropped speaker names screen: `meeting-dropped-speaker-names-view.swift`, through .transcriberTriggerChrome(...)
 - Meeting participants screen: `meeting-participants-view.swift`, through .transcriberTriggerChrome(...)
-- Models screen: `models-view.swift`, through .transcriberTriggerChrome(...)
 
 ### Parts
 

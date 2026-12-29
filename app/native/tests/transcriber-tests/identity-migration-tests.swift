@@ -377,7 +377,7 @@ struct IdentityMigrationTests {
         let plain = ["config-backup-20260101.json", "dictionary.json", "onboarding-progress.json", "analytics-word-count.json",
                      "meeting-recordings/videos/v.mp4", "meeting-recordings/audio/b.m4a", "waveform-cache/w.bin",
                      "meeting-markdown-export-index.json", "MeetingDiagnostics/.enabled", "capture-health.json",
-                     "dictation-latency.log", "profile.log", "meeting-diarization-failures.log", "quill-recovery/q.json",
+                     "dictation-latency.log", "profile.log", "meeting-diarization-failures.log", "recovery-notes/q.json",
                      "Models/m/weights.bin", "ModelLicenses/medasr.json", "litert-cache/c.bin", "unknown-file.xyz",
                      "chatgpt-auth.json", "google-calendar-auth.json", "Ünïcode/ñame.txt"]
         for path in plain { try home.put(path, "{\"value\":\"\(path)\"}") }
@@ -988,8 +988,6 @@ struct IdentityMigrationTests {
         for surface in ["Microphone", "Accessibility", "Screen Recording", "Calendars", "Contacts", "Automation", "opening at login", "input source", "Shortcuts"] {
             #expect(notice.access.contains { $0.rawValue.contains(surface) })
         }
-        #expect(CotypistSocketServer.pathProblem("/Users/a/Library/Application Support/Skilled Transcriber/cotypist.sock") == nil)
-        #expect(CotypistSocketServer.pathProblem("/Users/" + String(repeating: "a", count: 60) + "/Library/Application Support/Skilled Transcriber/cotypist.sock")?.contains("shorter home folder") == true)
     }
 
     @Test("rollback: the earlier library still opens after new work, and that work is kept apart")
@@ -1152,7 +1150,7 @@ struct IdentityMigrationTests {
         let map = Table.modelIDMap
         #expect(map.count > 20)
         let blocked = [ModelSourceTable.medASR, ModelSourceTable.cohereTranscribe, ModelSourceTable.bodhanCore, ModelSourceTable.lfm25CleanupGGUF]
-        for key in ["stt_model", "meeting_transcription_model", "quil_model", "post_processor_gemma_model"] {
+        for key in ["stt_model", "meeting_transcription_model", "computer_use_writing_model", "post_processor_gemma_model"] {
             for (old, current) in map {
                 try home.put("config.json", "{\"\(key)\":\"\(old)\"}")
                 let rewrite = IdentityRewrite(from: home.legacy, to: home.current, modelRoots: [])
@@ -1164,7 +1162,7 @@ struct IdentityMigrationTests {
             #expect(!ModelSourceTable.isMirrored(id))
             #expect(map[Table.modelOwners[1] + id.split(separator: "/")[1]] == id)
         }
-        for id in [ModelSourceTable.phonon25, ModelSourceTable.qwen3PostprocV2, ModelSourceTable.qwen08Cotypist] {
+        for id in [ModelSourceTable.phonon25, ModelSourceTable.qwen3PostprocV2, ModelSourceTable.qwen08CleanupV12GGUF] {
             #expect(map.values.contains(id))
         }
     }

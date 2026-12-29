@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/154-less-work-per-click/001-width-steps",
+  "description": "Phase 1: width-steps",
+  "keywords": [
+    "phase",
+    "width-steps"
+  ],
+  "lastUpdated": "2026-12-28T20:05:42.206Z",
+  "specId": "001",
+  "folderSlug": "width-steps",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "154-less-work-per-click"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

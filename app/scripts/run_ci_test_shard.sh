@@ -118,10 +118,6 @@ case "${shard}" in
       DictationBackendPreparationTests
       BufferedTranscriptionBackendIntegrationTests
       ContributionMilestoneTests
-      CotypistShaperTests
-      CotypistHistoryTests
-      CotypistSetupGuideLayoutTests
-      CotypistModelComparisonTests
       ForkBrandingTests
       ForkVisibleBrandTests
       ForkSponsorRemovalTests
@@ -205,11 +201,8 @@ case "${shard}" in
       DictationPasteSpacingPolicyTests
       DictationPasteSpacingTests
       DictationAppFormattingTests
-      QuillAnswerFooterStateTests
-      QuillAssistantTests
-      QuilTransformationTests
-      QuilAvailabilityGateTests
-      QuilDirectAudioTests
+      WritingTransformationTests
+      LegacyDataPreservationTests
       BackendOptionTests
       OpenAIDictationProviderTests
       HostedDictationPolicyTests
@@ -290,6 +283,7 @@ case "${shard}" in
       BufferedMeetingPartialEngineTests
       BufferedMicrophoneCaptureTests
       MeetingMicrophoneDeliveryTests
+      MemoryLastingCheckTests
       StreamingMicRecorderBufferTests
       AudioAttributionServiceTests
       CameraActivityMonitorTests
@@ -322,6 +316,7 @@ case "${shard}" in
       MeetingProcessingStageTests
       MeetingRecordingWriterTests
       MeetingRecordingTranscriberTests
+      SystemFallbackRecordingWindowTests
       MeetingResumePolicyTests
       MeetingPausesTests
       MeetingStreamingPartialSessionTests
@@ -501,6 +496,7 @@ case "${shard}" in
       MeetingNowOverlayTimerTests
       MeetingPageTests
       MeetingPlaybackModelTests
+      MeetingMemoryBookkeepingTests
       MeetingSpeakerLanesTests
       MeetingRecordingAACBitrateTests
       MeetingRecordingChannelTests
@@ -533,6 +529,8 @@ case "${shard}" in
       MeetingVocabularyTests
       MeetingsActivityActionTests
       MeetingsActivityScopeTests
+      ListSearchTests
+      SpeedWidthStepsTests
       MeetingsAreaDesignTests
       MeetingsComposerPanelTests
       MeetingsFiguresLineTests
@@ -587,9 +585,11 @@ case "${shard}" in
       PersonDetailsMigrationTests
       PersonDetailsPrivacyTests
       PersonDetailsStoreTests
+      PersonDetailsBackupOpenCleanupTests
       PersonDetailsViewTests
       PeopleViewModelTests
       PerformanceBudgetTests
+      SpeedSignpostTests
       PhosphorIconTests
       PlaceMemoryTests
       PlacesColumnHeadingTests
@@ -611,8 +611,9 @@ case "${shard}" in
       SettingsWindowTabsTests
       ShortcutsTableTests
       ShortcutsRowsTests
-      SidebarSectionOrderTests
-      SidebarSectionTests
+      SidebarGroupsDrawnTests
+      SidebarGroupsTests
+      SidebarRetiredRowTests
       SidebarShortcutTests
       SidebarToggleShortcutTests
       SidebarTreeAndRailTests

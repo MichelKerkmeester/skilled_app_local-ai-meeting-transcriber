@@ -92,14 +92,12 @@ enum ModelsStateShots {
     private static func conflicts(_ fixture: Fixture) {
         fixture.controller.updateConfig {
             $0.enableMeetingRecordingHotkey = true
-            $0.enableQuilMode = true
             $0.enableComputerUseHotkey = true
-            // Command-N belongs to Start meeting, Command-Space to Spotlight, and Quill and
-            // Computer use overlap.
+            // Command-N belongs to Start meeting, Command-Space to Spotlight, and
+            // computer use overlaps dictation.
             $0.meetingRecordingHotkey = .combination(modifiers: [.command], keyCode: 45)
             $0.dictationHotkey = .combination(modifiers: [.command], keyCode: 49)
-            $0.quilHotkey = .combination(modifiers: [.control, .option], keyCode: 15)
-            $0.computerUseHotkey = .combination(modifiers: [.control, .option], keyCode: 15)
+            $0.computerUseHotkey = .combination(modifiers: [.command], keyCode: 49)
         }
         fixture.shortcutsPreview = ShortcutsRenderPreview(selection: "global-\(ShortcutAssignment.meetingRecording.rawValue)")
         fixture.show(.shortcuts)
@@ -112,7 +110,6 @@ enum ModelsStateShots {
         window(name, state, size: size, zoom: zoom) { fixture in
             fixture.controller.updateConfig {
                 $0.enableMeetingRecordingHotkey = true
-                $0.enableQuilMode = true
                 $0.enableComputerUseHotkey = true
             }
             fixture.show(.shortcuts)

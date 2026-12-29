@@ -46,9 +46,9 @@ Preconditions:
 9. Read that line and the toast, then click **Undo** on the toast.
 10. Click the avatar or name that reads `Captain Teasel`, then click **Clear name**.
 11. Read the speaker column and the words of the line.
-12. Click the avatar or name of **Speaker 1**, choose **New person…**, type `Quillan Voss` in **Name** and click **Add**.
+12. Click the avatar or name of **Speaker 1**, choose **New person…**, type `Fennan Voss` in **Name** and click **Add**.
 13. Read the speaker column and open **Edit people…** with Shift-Command-P.
-14. Close the people panel. Click the avatar or name that reads `Quillan Voss`, choose **New person…**, type `captain teasel` and click **Add**. Open **Edit people…** again and read the list, then close it.
+14. Close the people panel. Click the avatar or name that reads `Fennan Voss`, choose **New person…**, type `captain teasel` and click **Add**. Open **Edit people…** again and read the list, then close it.
 15. Read the speaker column, then click the avatar or name and choose **Clear name**.
 
 ### Expected Signals
@@ -63,8 +63,8 @@ Preconditions:
 - Step 9: Undo puts the chosen line back under `Captain Teasel` without changing its words.
 - Step 10: the panel closes after **Clear name**.
 - Step 11: the speaker column reads **Speaker 1** again and the words stay unchanged.
-- Step 12: **New person…** opens the **New person** alert with a **Name** field and **Add** and **Cancel** buttons. After **Add**, the speaker column reads `Quillan Voss`.
-- Step 13: **Edit people…** lists `Quillan Voss` once.
+- Step 12: **New person…** opens the **New person** alert with a **Name** field and **Add** and **Cancel** buttons. After **Add**, the speaker column reads `Fennan Voss`.
+- Step 13: **Edit people…** lists `Fennan Voss` once.
 - Step 14: the existing typed name chooses `Captain Teasel` instead of creating a duplicate. The speaker column reads `Captain Teasel` and **Edit people…** still lists one `Captain Teasel`.
 - Step 15: **Clear name** returns the speaker column to **Speaker 1** and leaves the words unchanged.
 

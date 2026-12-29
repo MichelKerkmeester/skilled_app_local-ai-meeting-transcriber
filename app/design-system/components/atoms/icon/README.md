@@ -133,7 +133,6 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - Dictionary review screen: `dictionary-review-view.swift`
 - Dictionary screen: `dictionary-view.swift`
 - Dictionary word detail screen: `dictionary-word-detail-view.swift`
-- Failed dictations screen: `failed-dictations-view.swift`
 - Feature tour screen: `feature-tour-view.swift`
 - Folders screen: `folders-page.swift`
 - Granola import screen: `granola-import-view.swift`
@@ -187,18 +186,16 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - [Context rail](../../organisms/context-rail/README.md)
 - [Creation actions](../../molecules/creation-actions/README.md)
 - [Date field](../../organisms/date-field/README.md), [Calendar](../../organisms/calendar/README.md)
+- [Disclosure](../../molecules/disclosure/README.md)
 - [Drag plate](../../molecules/drag-plate/README.md), [Drop outline](../../molecules/drop-outline/README.md)
 - [Editable table](../../organisms/editable-table/README.md)
 - [Event card](../../molecules/event-card/README.md)
 - [Folder tile](../../organisms/folder-tile/README.md)
 - [Folder tree row](../../organisms/folder-tree-row/README.md)
 - [Form section header](../../molecules/form-section-header/README.md), [Callout](../../molecules/callout/README.md), [Tag group](../../molecules/tag-group/README.md), [Popover title](../../molecules/popover-title/README.md), [Text area](../../molecules/text-area/README.md)
-- [Meeting model control](../../organisms/meeting-model-control/README.md)
-- [Menu label](../../molecules/menu-label/README.md)
 - [Notch instruction](../../organisms/notch-instruction/README.md)
 - [Notes toolbar](../../organisms/notes-toolbar/README.md)
 - [Notice](../../molecules/notice/README.md)
-- [Page actions](../../molecules/page-actions/README.md)
 - [Page bar](../../molecules/page-bar/README.md)
 - [Pane divider](../../molecules/pane-divider/README.md)
 - [Pane header](../../molecules/pane-header/README.md)
@@ -206,13 +203,10 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - [Player controls](../../organisms/player-controls/README.md)
 - [Pop-up button](../../organisms/pop-up-button/README.md)
 - [Pull-down button](../../organisms/pull-down-button/README.md), [Menu trigger](../../organisms/menu-trigger/README.md), [Context menu](../../organisms/context-menu/README.md), [Panel button](../../organisms/panel-button/README.md)
-- [Quill answer panel](../../organisms/quill-answer-panel/README.md)
 - [Recording bar](../../organisms/recording-bar/README.md)
 - [Recording indicator style picker](../../organisms/recording-indicator-style-picker/README.md)
-- [Scope chip](../../molecules/scope-chip/README.md)
 - [Search field](../../molecules/search-field/README.md), [Search bar](../../molecules/search-bar/README.md)
 - [Selection bubble](../../organisms/selection-bubble/README.md)
-- [Selection plate](../../molecules/selection-plate/README.md), [List row](../../molecules/list-row/README.md)
 - [Setup steps](../../molecules/setup-steps/README.md)
 - [Sheet footer](../../molecules/sheet-footer/README.md)
 - [Sidebar](../../organisms/sidebar/README.md)
@@ -221,13 +215,13 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - [Stats line](../../molecules/stats-line/README.md)
 - [Time link](../time-link/README.md)
 - [Transcript turn](../../molecules/transcript-turn/README.md)
+- [Trigger chrome](../trigger-chrome/README.md)
 - [Underline tabs](../../molecules/underline-tabs/README.md)
 - [Zoomed checkbox](../zoomed-checkbox/README.md)
 
 ### Other files
 
 - Accessibility permission guide controller file: `accessibility-permission-guide-controller.swift`
-- Activity list components file: `activity-list-components.swift`
 - Activity list layout file: `activity-list-layout.swift`
 - Calendar detail pane file: `calendar-detail-pane.swift`
 - Calendar event editing file: `calendar-event-editing.swift`
@@ -238,7 +232,6 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - Chat popover chrome file: `chat-popover-chrome.swift`
 - Chat source pane file: `chat-source-pane.swift`
 - Computer use question file: `computer-use-question.swift`
-- Cotypist setup guide controller file: `cotypist-setup-guide-controller.swift`
 - Dictionary browser views file: `dictionary-browser-views.swift`
 - Dictionary suggestion prompt controller file: `dictionary-suggestion-prompt-controller.swift`
 - Floating meeting transcript panel file: `floating-meeting-transcript-panel.swift`
@@ -250,7 +243,6 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - Live recording transcript pane file: `live-recording-transcript-pane.swift`
 - Meeting audio warning notice file: `meeting-audio-warning-notice.swift`
 - Meeting chat scope picker file: `meeting-chat-scope-picker.swift`
-- Meeting links line file: `meeting-links-line.swift`
 - Meeting model surfaces file: `meeting-model-surfaces.swift`
 - Meeting screen source picker file: `meeting-screen-source-picker.swift`
 - Meetings today line file: `meetings-today-line.swift`
@@ -260,7 +252,6 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - Notch instruction preview file: `notch-instruction-preview.swift`
 - Notes ai suggestions file: `notes-ai-suggestions.swift`
 - Notes block editor file: `notes-block-editor.swift`
-- Paste shortcut control file: `paste-shortcut-control.swift`
 - People table file: `people-table.swift`
 - Recording confirmation file: `recording-confirmation.swift`
 - Recording island file: `recording-island.swift`
@@ -273,4 +264,3 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 ## Notes for engineers
 
 - `TranscriberIcon` sets `isDecorative` when `label` is nil.
-- `QuillIcon` draws a custom brand shape. `Image(systemName:)` is allowed only inside the allowlist.

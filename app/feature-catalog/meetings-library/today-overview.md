@@ -42,7 +42,7 @@ The Timeline button folds the strip to its header and live line. The fold stands
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meetings-week.swift` | Handler | line 44: MeetingsWeekLogic holds the week rules and the opening week choice |
+| `native/sources/native-app/meetings-week.swift` | Handler | line 74: MeetingsWeekLogic holds the week rules and the opening week choice |
 | `native/sources/native-app/meetings-week-view.swift` | View | The strip: header, picker, day columns, blocks and "+N" |
 | `native/sources/native-app/meetings-today-overview.swift` | Handler | TodayOverviewLogic builds a day's cards and TodayCardActionLogic resolves their actions |
 | `native/sources/native-app/design-system/molecules/event-card.swift` | Shared | line 351: TranscriberEventCard draws one event in its card form with its second line, its length bar and its trailing action, and in its grid and row line forms. The week blocks use its row form |

@@ -13,27 +13,15 @@ import TranscriberCore
 @Suite("Meeting templates page")
 struct MeetingTemplatesPageTests {
 
-    @Test("Templates sidebar destination sits under Library beside Meetings")
-    func sidebarDestinationSitsUnderLibrary() throws {
+    @Test("Templates sidebar destination stands between Dictionary and Dictations at the start")
+    func sidebarDestinationStandsInTheStartOrder() throws {
         #expect(DashboardTab(rawValue: "templates") == .templates)
         #expect(DashboardTab.templates.sidebarLabel == "Templates")
         #expect(!DashboardTab.templates.sidebarIcon.isEmpty)
-        #expect(SidebarSection.of(.templates) == .library)
-        let templates = try #require(SidebarOrder.defaults.firstIndex(of: .templates))
-        let meetings = try #require(SidebarOrder.defaults.firstIndex(of: .meetings))
-        let people = try #require(SidebarOrder.defaults.firstIndex(of: .people))
-        #expect(templates == meetings + 2)
-        #expect(people == templates + 1)
-
-        let sections = SidebarOrder.sections(from: "")
-        #expect(sections.map(\.section) == [.library, .capture])
-        #expect(sections[0].tabs == [.meetings, .calendar, .templates, .people, .dictionary])
-
-        // A saved order from before Templates existed gains it once and keeps the rest.
-        let restored = SidebarOrder.tabs(from: "meetingChat,dictations,meetings,dictionary")
-        #expect(restored.filter { $0 == .templates }.count == 1)
-        #expect(restored.count == SidebarOrder.defaults.count)
-        #expect(Array(restored.suffix(3)) == [.insights, .templates, .people])
+        let rows = SidebarLayout.start.menu
+        let templates = try #require(rows.firstIndex(of: .templates))
+        #expect(rows[templates - 1] == .dictionary && rows[templates + 1] == .dictations)
+        #expect(rows.filter { $0 == .templates }.count == 1)
     }
 
     @Test("The manager empty state leads with New template and defers Export until a custom template exists")

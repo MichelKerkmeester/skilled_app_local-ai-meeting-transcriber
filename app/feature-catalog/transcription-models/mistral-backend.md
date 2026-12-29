@@ -26,7 +26,7 @@ A user pastes a key in the "Mistral" section of Settings, Dictation, and presses
 
 One key serves every use. It lives in the app's Keychain item with the other provider keys, and `mistralAPIKey` has no coding key, so no path writes it to `config.json`. "Connect", or Return in the field, saves the key and asks Mistral which models it can use, which sends no audio. "Test connection" repeats that check. "Remove" deletes the key and the consent, and puts every default and every stored choice that used Mistral back on this Mac. Live text goes to a downloaded live model, or to "Off" when there is none. During a dictation the provider goes back at once, and the local model loads when that dictation is over. Emptying the key field does the same.
 
-Every row that offers a hosted model says that it sends audio to Mistral. The first choice opens the question "Send audio to Mistral?" with the answers "Send audio to Mistral" and "Keep audio on this Mac". Nothing changes until the first answer. A voice command cannot make that first choice. `MistralAccess` holds the one rule for every send from the app: a key, a yes and no Privacy mode. The command line tool reads the same three, and a flag can stand in for the yes. It refuses `transcribe` with the hosted model and `mistral-check` while Privacy mode is on. Turning Privacy mode on, or "Remove", stops what is being sent. The live text of a meeting moves to a model on this Mac, a running dictation or Quill question is written on this Mac from its recording and a final pass stops with a note that says so.
+Every row that offers a hosted model says that it sends audio to Mistral. The first choice opens the question "Send audio to Mistral?" with the answers "Send audio to Mistral" and "Keep audio on this Mac". Nothing changes until the first answer. A voice command cannot make that first choice. `MistralAccess` holds the one rule for every send from the app: a key, a yes and no Privacy mode. The command line tool reads the same three, and a flag can stand in for the yes. It refuses `transcribe` with the hosted model and `mistral-check` while Privacy mode is on. Turning Privacy mode on, or "Remove", stops what is being sent. The live text of a meeting moves to a model on this Mac, a running dictation is written on this Mac from its recording and a final pass stops with a note that says so.
 
 ### Finished recordings
 
@@ -36,7 +36,7 @@ The strip shows the share that was sent, then that Mistral is transcribing. Canc
 
 ### Live text and dictation
 
-`voxtral-mini-transcribe-realtime-3-1` streams text over a WebSocket. In dictation it stands beside OpenAI as a provider, and a Quill question uses it too. When the connection fails, a model on this Mac transcribes the saved audio of either one. When no local model can, the message says what went wrong with Mistral. In a meeting, each side has its own connection. When one drops, the recording continues, a model on this Mac takes over the live text and one quiet line says so. A session that the service ends by itself counts as dropped. After a change of live model, a piece of speech that the new model only half heard takes its text from the recording. The app calls the two models "Voxtral Small 3.1" and "Voxtral Realtime 3.1" everywhere.
+`voxtral-mini-transcribe-realtime-3-1` streams text over a WebSocket. In dictation it stands beside OpenAI as a provider. When the connection fails, a model on this Mac transcribes the saved audio. When no local model can, the message says what went wrong with Mistral. In a meeting, each side has its own connection. When one drops, the recording continues, a model on this Mac takes over the live text and one quiet line says so. A session that the service ends by itself counts as dropped. After a change of live model, a piece of speech that the new model only half heard takes its text from the recording. The app calls the two models "Voxtral Small 3.1" and "Voxtral Realtime 3.1" everywhere.
 
 ### Errors
 
@@ -69,7 +69,7 @@ A missing key, a refused key, no access, a payment that is needed, a rate limit,
 | File | Type | Role |
 |---|---|---|
 | `native/tests/transcriber-tests/mistral-transcription-tests.swift` | Automated test | Checks the form fields, languages, bias list, speakers, errors, retries, limits and that the key never shows, with a stand-in for the network |
-| `native/tests/transcriber-tests/mistral-realtime-tests.swift` | Automated test | Checks the messages, a dropped connection, the dictation session, a Quill question that has to stop or fails and the meeting live text with scripted sockets |
+| `native/tests/transcriber-tests/mistral-realtime-tests.swift` | Automated test | Checks the messages, a dropped connection, the dictation session and the meeting live text with scripted sockets |
 | `native/tests/transcriber-tests/mistral-cli-tests.swift` | Automated test | Checks the consent and key guards of the command line tool and the report of the live check |
 | `native/tests/transcriber-tests/meeting-model-controller-tests.swift` | Automated test | Checks the connection states, the consent and what Privacy mode stops |
 

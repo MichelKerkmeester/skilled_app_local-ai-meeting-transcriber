@@ -9,136 +9,28 @@ import Testing
 @testable import TranscriberApp
 import TranscriberCore
 
-// MARK: - 1. SECTIONS
-@Suite("Sidebar sections")
-struct SidebarSectionTests {
-    @Test("Every destination sits under Library or Capture once, Chat and the Settings row under App")
-    func grouping() {
-        let sections = SidebarOrder.sections(from: "")
-        #expect(sections.map(\.section) == [.library, .capture])
-        #expect(sections[0].tabs == [.meetings, .calendar, .templates, .people, .dictionary])
-        #expect(sections[1].tabs == [.dictations, .insights])
-        #expect(SidebarOrder.footer == [.meetingChat, .settings])
-        #expect(Set(SidebarOrder.displayOrder(from: "")) == Set(SidebarOrder.defaults).subtracting([.meetingChat]))
-        #expect(SidebarOrder.footer.allSatisfy { SidebarSection.of($0) == .app })
-        #expect(SidebarSection.allCases.map(\.title) == ["Library", "Capture", "App"])
-    }
-
-    @Test("Insights is a Capture destination with its label, icon and numbered shortcut")
-    func insightsIsCaptureDestination() throws {
-        #expect(SidebarSection.of(.insights) == .capture)
+// MARK: - 1. RETIRED ROWS
+@Suite("Sidebar retired rows")
+struct SidebarRetiredRowTests {
+    @Test("Insights keeps its label, icon and numbered shortcut")
+    func insightsRow() {
         #expect(DashboardTab.insights.sidebarLabel == "Insights")
         #expect(DashboardTab.insights.sidebarIcon == "chart.bar.xaxis")
-        #expect(SidebarOrder.defaults.filter { $0 == .insights }.count == 1)
-        #expect(SidebarOrder.defaults.firstIndex(of: .insights) == 1)
-        let destinations = SidebarShortcuts.destinations(in: "")
-        let shortcut = try #require(destinations.first { $0.tab == .insights }?.shortcut)
-        #expect(shortcut.label == "⌘6")
+        #expect(SidebarLayout.rows.filter { $0 == .insights }.count == 1)
+        #expect(SidebarShortcuts.shortcut(for: .insights)?.label == "⌘6")
     }
 
-    /// Fails when a saved order that names Widgets opens on nothing, loses a row or its place, or
+    /// Fails when a stored layout that names a retired page opens on nothing or loses a row, or
     /// when the stored name leads to no page.
-    @Test("A saved order and a stored name of Widgets work on without it", arguments: [
-        "widgets,dictations,insights,meetings,templates,people,meetingChat,dictionary",
-        "dictations,insights,meetings,templates,people,meetingChat,dictionary,widgets",
-        "people,widgets,dictionary,insights,meetingChat,meetings,dictations,templates",
-        "widgets",
-    ])
-    func savedWidgetsDropsOut(saved: String) {
-        #expect(DashboardTab(rawValue: "widgets") == nil)
-        #expect(DashboardTab.restored("widgets") == .meetings)
-        let restored = SidebarOrder.tabs(from: saved)
-        let named = saved.split(separator: ",").map(String.init).filter { $0 != "widgets" }
-        #expect(Array(restored.filter { $0 != .calendar }.map(\.rawValue).prefix(named.count)) == named)
-        #expect(restored.firstIndex(of: .calendar) == (restored.firstIndex(of: .meetings) ?? -1) + 1)
-        #expect(Set(restored) == Set(SidebarOrder.defaults) && restored.count == SidebarOrder.defaults.count)
-        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored,
-            sectionOrder: SidebarOrder.sectionOrder(from: saved))) == restored)
-        #expect(SidebarShortcuts.destinations(in: saved).map(\.shortcut.label) == (1...8).map { "⌘\($0)" })
-        let keys = Dictionary(uniqueKeysWithValues: SidebarShortcuts.destinations(in: "").map { ($0.tab, $0.shortcut.label) })
-        #expect(keys == [.meetings: "⌘1", .templates: "⌘2", .people: "⌘3", .dictionary: "⌘4",
-                         .dictations: "⌘5", .insights: "⌘6", .meetingChat: "⌘7", .calendar: "⌘8"])
-    }
-
-    /// Fails when a saved order that names the Board opens on nothing, loses a row or a place, or
-    /// when the stored name leads to no page.
-    @Test("A saved order and a stored name of the Board work on without it", arguments: [
-        "board,dictations,insights,meetings,templates,people,meetingChat,dictionary",
-        "dictations,insights,meetings,templates,people,meetingChat,dictionary,board",
-        "people,board,dictionary,insights,meetingChat,meetings,dictations,templates",
-        "board",
-    ])
-    func savedBoardDropsOut(saved: String) {
-        #expect(DashboardTab(rawValue: "board") == nil)
-        #expect(DashboardTab.restored("board") == .meetings)
-        let restored = SidebarOrder.tabs(from: saved)
-        let named = saved.split(separator: ",").map(String.init).filter { $0 != "board" }
-        #expect(Array(restored.filter { $0 != .calendar }.map(\.rawValue).prefix(named.count)) == named)
-        #expect(restored.firstIndex(of: .calendar) == (restored.firstIndex(of: .meetings) ?? -1) + 1)
-        #expect(Set(restored) == Set(SidebarOrder.defaults) && restored.count == SidebarOrder.defaults.count)
-        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored,
-            sectionOrder: SidebarOrder.sectionOrder(from: saved))) == restored)
-        #expect(SidebarShortcuts.destinations(in: saved).map(\.shortcut.label) == (1...8).map { "⌘\($0)" })
-    }
-
-    @Test("An older saved order gains missing defaults once and keeps its arrangement")
-    func oldSavedOrderGainsInsights() {
-        let saved = "dictionary,meetings,dictations"
-        let restored = SidebarOrder.tabs(from: saved)
-        #expect(restored.filter { $0 == .insights }.count == 1)
-        let sections = SidebarOrder.sections(from: saved)
-        #expect(sections[0].tabs == [.dictionary, .meetings, .calendar, .templates, .people])
-        #expect(sections[1].tabs == [.dictations, .insights])
-        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored,
-            sectionOrder: SidebarOrder.sectionOrder(from: saved))) == restored)
-    }
-
-    @Test("A saved order drops retired rows and keeps every other entry in order with missing defaults appended")
-    func savedSidebarOrderDropsRemovedRowsAndKeepsEveryOtherEntry() {
-        let retiredFirst = "time" + "Turner"
-        let retiredSecond = "vid" + "shots"
-        let saved = "dictionary,\(retiredSecond),meetings,\(retiredFirst),people,meetingChat,insights"
-        let restored = SidebarOrder.tabs(from: saved)
-        #expect(restored == [.dictionary, .meetings, .calendar, .people, .meetingChat, .insights, .dictations, .templates])
-        #expect(restored.filter { $0 == .insights }.count == 1)
-        let sections = SidebarOrder.sections(from: saved)
-        #expect(sections[1].section == .capture)
-        #expect(sections[1].tabs == [.insights, .dictations])
-        #expect(sections[0].tabs == [.dictionary, .meetings, .calendar, .people, .templates])
-        #expect(SidebarOrder.tabs(from: SidebarOrder.encode(restored,
-            sectionOrder: SidebarOrder.sectionOrder(from: saved))) == restored)
-    }
-
-    @Test("A saved order keeps its order inside each section")
-    func savedOrderWithinSections() {
-        let saved = "dictionary,meetings,dictations,people"
-        let sections = SidebarOrder.sections(from: saved)
-        #expect(sections[0].tabs.prefix(3) == [.dictionary, .meetings, .calendar])
-        #expect(sections[1].tabs.prefix(2) == [.dictations, .insights])
-    }
-
-    @Test("A drag lands only in its own section; a Move up keeps the row in its section")
-    func dropsStayInSection() {
-        #expect(SidebarOrder.acceptsDrop(of: .dictionary, onto: .meetings))
-        #expect(!SidebarOrder.acceptsDrop(of: .dictionary, onto: .dictations))
-        #expect(SidebarOrder.acceptsDrop(of: nil, onto: .dictations))
-        let up = SidebarOrder.neighbors(of: .dictionary, in: "").above
-        #expect(up == .people)
-        let moved = SidebarOrder.moving(.dictionary, to: .people, in: "")
-        #expect(SidebarOrder.sections(from: moved)[0].tabs == [.meetings, .calendar, .templates, .dictionary, .people])
-        #expect(SidebarOrder.sections(from: moved)[1].tabs == SidebarOrder.sections(from: "")[1].tabs)
-    }
-
-    @Test("Move up and Move down see the neighbours of the same section only")
-    func neighbours() {
-        let first = SidebarOrder.neighbors(of: .dictations, in: "")
-        #expect(first.above == nil && first.below == .insights)
-        let second = SidebarOrder.neighbors(of: .insights, in: "")
-        #expect(second.above == .dictations && second.below == nil)
-        let last = SidebarOrder.neighbors(of: .dictionary, in: "")
-        #expect(last.above == .people && last.below == nil)
-        let footer = SidebarOrder.neighbors(of: .settings, in: "")
-        #expect(footer.above == nil && footer.below == nil)
+    @Test("A stored layout and a stored name of a retired page work on without it",
+          arguments: ["widgets", "board"])
+    func retiredPageDropsOut(name: String) {
+        #expect(DashboardTab(rawValue: name) == nil)
+        #expect(DashboardTab.restored(name) == .meetings)
+        let value = "{\"menu\":[\"\(name)\",\"dictionary\"],\"groups\":[]}"
+        let layout = SidebarLayout(stored: value)
+        #expect(layout.menu.first == .dictionary)
+        #expect(Set(layout.allRows) == Set(SidebarLayout.rows) && layout.allRows.count == SidebarLayout.rows.count)
     }
 }
 
@@ -146,13 +38,11 @@ struct SidebarSectionTests {
 @Suite("Sidebar shortcuts")
 @MainActor
 struct SidebarShortcutTests {
-    @Test("Command-1 to Command-7 count the rows from the top, Calendar follows on Command-8, as the View menu binds them")
+    @Test("The View menu lists the numbered rows in the sidebar's order with the keys they show")
     func viewMenuBindsEveryHint() throws {
-        let destinations = SidebarShortcuts.destinations(in: "")
-        // Six pages and Chat counted from the top, then Calendar on its fixed key: Models and
-        // Shortcuts live in the Settings page.
-        #expect(destinations.map(\.shortcut.label) == (1...8).map { "⌘\($0)" })
-        #expect(destinations.map(\.tab) == Array((SidebarOrder.displayOrder(from: "") + [.meetingChat]).filter { $0 != .calendar }.prefix(9)) + [.calendar])
+        let destinations = SidebarShortcuts.destinations(in: .start)
+        #expect(destinations.map(\.tab) == SidebarLayout.rows + [.meetingChat])
+        #expect(Set(destinations.map(\.shortcut.label)) == Set((1...8).map { "⌘\($0)" }))
 
         let delegate = AppDelegate()
         delegate.sidebarOrderDefaults = try #require(UserDefaults(suiteName: "sidebar-keys-\(UUID())"))
@@ -173,77 +63,36 @@ struct SidebarShortcutTests {
         #expect(SidebarShortcuts.search.isOwned(by: mainMenu))
     }
 
-    @Test("Moving a row moves its number, and the View menu renumbers to match")
-    func movingRenumbers() throws {
-        let before = SidebarShortcuts.destinations(in: "")
-        let moved = SidebarOrder.moving(.dictionary, to: .meetings, in: "")
-        let after = SidebarShortcuts.destinations(in: moved)
-        #expect(after.map(\.tab) == Array((SidebarOrder.displayOrder(from: moved) + [.meetingChat]).filter { $0 != .calendar }.prefix(9)) + [.calendar])
-        #expect(SidebarShortcuts.shortcut(for: .dictionary, in: moved)?.label == "⌘1")
-        #expect(SidebarShortcuts.shortcut(for: .dictionary, in: "") != SidebarShortcuts.shortcut(for: .dictionary, in: moved))
-        #expect(Set(after.map(\.shortcut.label)) == Set(before.map(\.shortcut.label)))
-
+    @Test("Moving a row keeps its number, and the View menu lists it in its new place")
+    func movingKeepsNumbers() throws {
+        let moved = SidebarLayout.start.moving(.dictionary, toStartOf: nil)
         let defaults = try #require(UserDefaults(suiteName: "sidebar-renumber-\(UUID())"))
         let delegate = AppDelegate()
         delegate.sidebarOrderDefaults = defaults
         let mainMenu = delegate.standardMenus().mainMenu
-        defaults.set(moved, forKey: SidebarOrder.preferenceKey)
+        defaults.set(moved.storedValue, forKey: SidebarLayout.preferenceKey)
         delegate.refreshDestinationItems(in: mainMenu)
         let viewMenu = try #require(mainMenu.item(withTitle: "View")?.submenu)
-        #expect(viewMenu.item(withTitle: "Dictionary")?.keyEquivalent == "1")
+        #expect(viewMenu.item(withTitle: "Dictionary")?.keyEquivalent == "4")
         #expect(viewMenu.items.first?.title == "Dictionary")
         #expect(viewMenu.items.filter { $0.tag == AppDelegate.sidebarDestinationTag }.count == 8)
     }
 
-    @Test("Calendar keeps Command-8 and every present key stays, in the default, a reordered and a legacy sidebar")
+    @Test("Calendar keeps Command-8 and every present key stays")
     func calendarKeyKeepsEveryPresentKey() {
-        #expect(SidebarSection.of(.calendar) == .library)
         #expect(DashboardTab.calendar.sidebarLabel == "Calendar")
         #expect(DashboardTab.calendar.sidebarIcon == "calendar")
-        let present: [DashboardTab: String] = [.meetings: "⌘1", .templates: "⌘2", .people: "⌘3", .dictionary: "⌘4",
-                                                .dictations: "⌘5", .insights: "⌘6", .meetingChat: "⌘7"]
-        func keys(in saved: String) -> [DashboardTab: String] {
-            Dictionary(uniqueKeysWithValues: SidebarShortcuts.destinations(in: saved).map { ($0.tab, $0.shortcut.label) })
-        }
-        #expect(keys(in: "") == present.merging([.calendar: "⌘8"]) { _, new in new })
-        #expect(SidebarOrder.displayOrder(from: "").prefix(2) == [.meetings, .calendar])
-
-        let movedCalendar = SidebarOrder.moving(.calendar, to: .dictionary, in: "")
-        #expect(SidebarShortcuts.shortcut(for: .calendar, in: movedCalendar)?.label == "⌘8")
-        #expect(keys(in: movedCalendar).filter { $0.key != .calendar } == present)
-
-        let legacy = "dictionary,meetings,dictations,people,templates,insights,meetingChat"
-        #expect(SidebarOrder.tabs(from: legacy).firstIndex(of: .calendar)
-            == (SidebarOrder.tabs(from: legacy).firstIndex(of: .meetings) ?? -1) + 1)
-        #expect(SidebarShortcuts.shortcut(for: .calendar, in: legacy)?.label == "⌘8")
-        #expect(SidebarShortcuts.shortcut(for: .dictionary, in: legacy)?.label == "⌘1")
-        #expect(SidebarShortcuts.shortcut(for: .meetings, in: legacy)?.label == "⌘2")
-        #expect(SidebarShortcuts.shortcut(for: .people, in: legacy)?.label == "⌘3")
-        #expect(SidebarShortcuts.shortcut(for: .templates, in: legacy)?.label == "⌘4")
-        #expect(SidebarShortcuts.shortcut(for: .meetingChat, in: legacy)?.label == "⌘7")
-        #expect(SidebarShortcuts.destinations(in: legacy).last?.tab == .calendar)
-        let movedOnce = SidebarOrder.moving(.calendar, to: .templates, in: legacy)
-        #expect(SidebarOrder.tabs(from: movedOnce).firstIndex(of: .calendar)
-            != SidebarOrder.tabs(from: legacy).firstIndex(of: .calendar))
+        #expect(SidebarShortcuts.shortcut(for: .calendar)?.label == "⌘8")
     }
 
     @Test("A destination without a key has none, and its tooltip is its name")
     func noKey() {
-        #expect(SidebarShortcuts.shortcut(for: .settings, in: "") == nil)
-        #expect(SidebarShortcuts.shortcut(for: .about, in: "") == nil)
-        #expect(SidebarShortcuts.shortcut(for: .models, in: "") == nil)
-        #expect(SidebarShortcuts.shortcut(for: .shortcuts, in: "") == nil)
+        for tab in [DashboardTab.settings, .about, .models, .shortcuts, .terminal] {
+            #expect(SidebarShortcuts.shortcut(for: tab) == nil, "\(tab)")
+        }
         #expect(SidebarShortcuts.settings.label == "⌘,")
-        #expect(SidebarShortcuts.help(for: .settings, label: "Settings", in: "") == "Settings")
-        let first = SidebarOrder.displayOrder(from: "")[0]
-        #expect(SidebarShortcuts.help(for: first, label: "Row", in: "") == "Row (⌘1)")
-    }
-
-    @Test("A saved order from before Chat moved to App drops Chat from the saved sections")
-    func savedOrderWithChat() {
-        let sections = SidebarOrder.sections(from: "timeline,meetingChat,meetings")
-        #expect(!sections.flatMap(\.tabs).contains(.meetingChat))
-        #expect(sections[0].tabs.first == .meetings)
+        #expect(SidebarShortcuts.help(for: .settings, label: "Settings") == "Settings")
+        #expect(SidebarShortcuts.help(for: .meetings, label: "Row") == "Row (⌘1)")
     }
 
     @Test("Rows are Raycast's 28 points")
@@ -255,14 +104,14 @@ struct SidebarShortcutTests {
     func accessories() {
         #expect(SidebarRowAccessory.accessory(for: .dictations, isHovered: false, dictationCount: 312) == .count(312))
         #expect(SidebarRowAccessory.accessory(for: .dictations, isHovered: true, dictationCount: 312)
-            == SidebarShortcuts.shortcut(for: .dictations, in: "").map(SidebarRowAccessory.shortcut))
+            == SidebarShortcuts.shortcut(for: .dictations).map(SidebarRowAccessory.shortcut))
         #expect(SidebarRowAccessory.accessory(for: .dictations, isHovered: false, dictationCount: 0) == .none)
         #expect(SidebarRowAccessory.accessory(for: .about, isHovered: true, dictationCount: 5) == .none)
         #expect(SidebarRowAccessory.accessory(for: .dictionary, isHovered: false, dictationCount: 0, dictionaryCount: 35) == .count(35))
         #expect(SidebarRowAccessory.accessory(for: .dictionary, isHovered: false, dictationCount: 0, dictionaryCount: 0) == .none)
         #expect(SidebarRowAccessory.accessory(for: .calendar, isHovered: false, dictationCount: 0, calendarCount: 3) == .count(3))
         #expect(SidebarRowAccessory.accessory(for: .calendar, isHovered: true, dictationCount: 0, calendarCount: 3)
-            == SidebarShortcuts.shortcut(for: .calendar, in: "").map(SidebarRowAccessory.shortcut))
+            == SidebarShortcuts.shortcut(for: .calendar).map(SidebarRowAccessory.shortcut))
         #expect(SidebarRowAccessory.accessory(for: .calendar, isHovered: false, dictationCount: 0, calendarCount: 0) == .none)
     }
 
@@ -673,7 +522,7 @@ struct SidebarTreeAndRailTests {
         func standsInList(_ probe: RenderedViewProbe<AnyView>) throws -> Bool {
             let scroll = try #require(probe.scrollViews.first)
             let list = probe.window.convertToScreen(scroll.convert(scroll.bounds, to: nil))
-            let row = try #require(probe.node(containing: DashboardTab.insights.sidebarLabel)).frame
+            let row = try #require(probe.node(containing: DashboardTab.dictations.sidebarLabel)).frame
             return row.minY >= list.minY - 1 && row.maxY <= list.maxY + 1
         }
         // Tall enough to pin Settings, and too short for every row under Search.
@@ -683,7 +532,7 @@ struct SidebarTreeAndRailTests {
                               width: 208, height: 400)
         }
 
-        controller.appState.selectedTab = .insights
+        controller.appState.selectedTab = .dictations
         let fresh = column()
         await fresh.settle(16)
         #expect(try standsInList(fresh))
@@ -695,7 +544,7 @@ struct SidebarTreeAndRailTests {
         await changed.settle(16)
         // The Meetings row already stands whole, so the list has not moved.
         #expect(try #require(changed.scrollViews.first).contentView.bounds.origin.y == 0)
-        controller.appState.selectedTab = .insights
+        controller.appState.selectedTab = .dictations
         await changed.settle(16)
         #expect(try standsInList(changed))
     }
@@ -729,19 +578,13 @@ struct SidebarTreeAndRailTests {
         }
     }
 
-    @Test("The rail draws the groups of the full sidebar in order, with Chat and Terminal after them and Settings pinned")
+    @Test("The rail scrolls the rows in the order of the full sidebar, without the fixed rows")
     func railFollowsTheSidebarGroups() {
-        let saved = "dictionary,meetings,dictations"
-        let tabs = SidebarRailLogic.scrollingTabs(from: saved)
-        #expect(tabs == SidebarOrder.sections(from: saved).flatMap(\.tabs) + [.meetingChat, .terminal])
-        #expect(tabs.first == .dictionary)
-        #expect(!tabs.contains(.settings))
-        #expect(!SidebarOrder.defaults.contains(.terminal))
-        #expect(!SidebarOrder.numberedDisplayOrder(from: saved).contains(.terminal))
-        #expect(SidebarShortcuts.shortcut(for: .terminal, in: saved) == nil)
-        #expect(SidebarRailLogic.scrollTarget(selected: .meetingChat, in: tabs) == .meetingChat)
-        #expect(SidebarRailLogic.scrollTarget(selected: .terminal, in: tabs) == .terminal)
-        #expect(SidebarRailLogic.scrollTarget(selected: .terminal, in: SidebarRailLogic.scrollingTabs(from: "")) == .terminal)
+        let layout = SidebarLayout.start.addingGroup(named: "Writing", with: .dictionary)
+        let tabs = SidebarRailLogic.scrollingTabs(in: layout)
+        #expect(tabs == layout.menu + [.dictionary])
+        for tab in [DashboardTab.settings, .meetingChat, .terminal] { #expect(!tabs.contains(tab)) }
+        #expect(SidebarRailLogic.scrollTarget(selected: .dictionary, in: tabs) == .dictionary)
     }
 
     @Test("Meetings has the one speaking person glyph the full sidebar draws")
@@ -1063,9 +906,9 @@ struct SidebarTreeAndRailTests {
         #expect(try sourceOfSidebar().contains(".scrollIndicators(.never)\n                .onAppear { scrollRail(proxy) }"))
     }
 
-    @Test("The compact rail scrolls the selected Terminal row into view")
+    @Test("The compact rail keeps the selected Terminal row in view without scrolling to it")
     @MainActor
-    func railScrollsToTerminal() async throws {
+    func railKeepsTerminalInView() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("sidebar-rail-terminal-\(UUID())")
         defer { try? FileManager.default.removeItem(at: directory) }
         let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
@@ -1081,9 +924,9 @@ struct SidebarTreeAndRailTests {
         await probe.settle(20, milliseconds: 25)
         let scroll = try #require(probe.scrollViews.first)
         let terminal = try #require(probe.node(label: DashboardTab.terminal.sidebarLabel))
-        let viewport = scroll.convert(scroll.bounds, to: nil)
-        #expect(viewport.contains(CGPoint(x: terminal.frame.midX, y: terminal.frame.midY)),
-                "Terminal frame: \(terminal.frame), viewport: \(viewport)")
+        let middle = CGPoint(x: terminal.frame.midX, y: terminal.frame.midY)
+        #expect(probe.window.frame.contains(middle), "Terminal frame: \(terminal.frame)")
+        #expect(!scroll.convert(scroll.bounds, to: nil).contains(middle))
     }
 
     /// Fails when the list centres a row that is too wide for it, as a deeply nested folder can be:

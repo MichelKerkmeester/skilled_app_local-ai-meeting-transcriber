@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/154-less-work-per-click/002-list-search",
+  "spec_folder": "system/010-app-fork-improvements/154-less-work-per-click/002-list-search",
+  "parent_id": "system/010-app-fork-improvements/154-less-work-per-click",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "list search spec",
+      "list search plan",
+      "list search tasks",
+      "list search acceptance criteria",
+      "list search implementation summary"
+    ],
+    "key_topics": [
+      "list",
+      "search",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "typing",
+      "hold",
+      "feature"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "entities": [],
+    "causal_summary": "Typing can hold up the list",
+    "created_at": "2026-12-28T20:05:42Z",
+    "last_save_at": "2026-12-28T23:10:28.270Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b68ef6624308ff63d02a84510067b7a8a61f2cfecbe2eb8fc66e8db7f936bb34",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a55b2ccb3b19b57754645bb851a4b477de3638dc740deae7d7bbd890a229ca9f",
+      "plan.md": "fae02d33942d8e23eb95bbc226e125400b056645944ae675940365565c23f584",
+      "tasks.md": "403caf1dcb277111e84938e94200bdbe21d81e7db024c4da3e1e166a598e669b",
+      "implementation-summary.md": "2664d3b85b8ca672ca555e4a78458d683f0da16dcce88746e25bf53de9514ae7"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

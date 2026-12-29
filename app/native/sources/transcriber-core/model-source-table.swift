@@ -43,8 +43,6 @@ public enum ModelSourceTable {
     public static let qwen2BCleanupV12MLX = "skilled-transcriber/qwen35-2b-cleanup-v12-mlx-8bit"
     public static let qwen08CleanupV14MLX = "skilled-transcriber/qwen35-0.8b-cleanup-v14-mlx-8bit"
     public static let qwen2BCleanupV14MLX = "skilled-transcriber/qwen35-2b-cleanup-v14-mlx-8bit"
-    public static let qwen08Cotypist = "skilled-transcriber/qwen35-0.8b-base-cotypist-mlx-4bit"
-    public static let qwen2BCotypist = "skilled-transcriber/qwen35-2b-base-cotypist-mlx-4bit"
     public static let qwen3PostprocV2 = "skilled-transcriber/qwen3-postproc-v2"
     public static let qwen35PostprocV3 = "skilled-transcriber/qwen35-postproc-v3-gguf"
 

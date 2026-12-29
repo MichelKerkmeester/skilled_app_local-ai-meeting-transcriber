@@ -9,7 +9,6 @@ enum FloatingCopy {
     /// Words that more than one floating surface says with one meaning.
     enum Shared {
         static let computerUse = "Computer use"
-        static let quill = "Quill"
         static let done = "Done"
         static let dismiss = "Dismiss"
         static let paused = "Paused"
@@ -60,7 +59,6 @@ enum FloatingCopy {
         static let notice = "Notice"
         static let ready = "Ready"
         static let stillRecording = "Still recording"
-        static let quillResponse = "Response"
         static let finishInstructionRecording = "Finish instruction recording"
         static let dismissResult = "Dismiss result"
         static let cancelActivity = "Cancel activity"
@@ -69,13 +67,10 @@ enum FloatingCopy {
         /// The words of the notch instruction preview.
         enum Preview {
             static let title = "Expanded instruction panel"
-            static let mode = "Mode"
             static let listening = "Listening"
             static let processing = "Processing"
             static let caption = "The panel stays centered beneath the visible bar. Collapsing it keeps the instruction."
-            static let sampleQuillInstruction = "Make this shorter and more conversational."
             static let sampleComputerUseInstruction = "Find a time for the design review tomorrow."
-            static let replaceSelectedText = "Replace selected text?"
             static let createEvent = "Create this event?"
             static let reviewOpened = "Preview review opened"
             static let cancelled = "Preview cancelled"

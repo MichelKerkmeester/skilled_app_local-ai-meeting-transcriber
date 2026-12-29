@@ -129,7 +129,7 @@ struct MeetingLinksLine: View {
                     Text(count)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(count)
                         .fixedSize()
                 }
                 if let related, related.relatedCount > 0 {
@@ -158,7 +158,7 @@ struct MeetingLinksLine: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.transcriber(.quiet, size: .compact))
-        .help(MeetingCopy.Links.openHelp(title: target.title, countText: isLive ? nil : links.countText))
+        .transcriberHelp(MeetingCopy.Links.openHelp(title: target.title, countText: isLive ? nil : links.countText))
         .accessibilityLabel(MeetingCopy.Links.linkLabel(words: words, title: target.title))
     }
 
@@ -172,8 +172,8 @@ struct MeetingLinksLine: View {
                 Text(title)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                    .transcriberCut(title)
+                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
             }
             // The side padding sits inside the open plate, so the plate never touches the word or the caret.

@@ -1105,7 +1105,7 @@ struct MeetingDetailView: View {
                         Text(job.preview)
                             .font(TranscriberTheme.callout())
                             .foregroundStyle(TranscriberTheme.textSecondary)
-                            .lineLimit(3)
+                            .transcriberCut(job.preview, lines: 3)
                     }
                 } else {
                     // A second try would write over the text that is being corrected, so it waits for Done.
@@ -1298,7 +1298,7 @@ struct MeetingDetailView: View {
                 TranscriberStoredIcon(symbol: systemImage, size: TranscriberTheme.glyphSmall)
                 Text(label)
                     .font(TranscriberTheme.captionMedium())
-                    .lineLimit(1)
+                    .transcriberCut(label)
                     .fixedSize(horizontal: true, vertical: false)
             }
             .fixedSize(horizontal: true, vertical: false)
@@ -1438,6 +1438,7 @@ struct MeetingDetailView: View {
         case .transcript:
             body = editedText ?? SpeakerNameLayer.resolve(transcript: meeting.rawTranscript, names: speakerNames)
         }
+        body = NotesColorMarkup.removing(from: body)
         let wordCount = body.split(whereSeparator: { $0.isWhitespace }).count
         return MeetingExporter.metadataHeader(for: meeting, wordCount: wordCount) + "\n" + body
     }
@@ -2002,6 +2003,12 @@ extension MeetingDetailView {
                    command == .shortcut(.leftArrow) || command == .shortcut(.rightArrow) {
                     return false
                 }
+                // While the sidebar holds the keyboard these two move its focused row instead.
+                if controller.appState.sidebarHoldsKeys,
+                   command == .shortcut(MeetingDetailShortcuts.previousMeeting)
+                       || command == .shortcut(MeetingDetailShortcuts.nextMeeting) {
+                    return false
+                }
                 return handlePageKey(command, focus: focus, meeting: meeting)
             }
             .onChange(of: barContent(for: meeting), initial: true) { _, content in
@@ -2082,6 +2089,7 @@ extension MeetingDetailView {
             isCapturing: appState.isMeetingRecording && !recordsAnotherMeeting(meeting),
             isPaused: appState.isMeetingRecordingPaused,
             isPreparing: isPreparingThisMeeting(meeting),
+            isWindowHidden: appState.isMeetingWindowHidden,
             captureMode: liveCaptureMode(for: meeting)?.mode,
             isSwitchingCaptureMode: liveCaptureMode(for: meeting)?.isSwitching ?? false,
             canRecordScreen: meeting.status == .recording && memory.recordingMeetingID != meeting.id
@@ -2129,8 +2137,16 @@ extension MeetingDetailView {
 
     private func actionSections(for meeting: MeetingRecord) -> [TranscriberActionSection] {
         let extra = extraActions.isEmpty ? [] : [TranscriberActionSection(id: "view", title: MeetingCopy.Detail.viewSection, actions: extraActions)]
-        return pageActionSections(for: meeting) + extra
+        return pageActionSections(for: meeting) + textColorSections(for: meeting) + extra
             + DashboardSidebarCommand.panelSections(dashboardSidebar, setUpAgain: { controller.showOnboardingAgain() })
+    }
+
+    /// "Text color" over the note in view, for the selected words or the line with the caret.
+    private func textColorSections(for meeting: MeetingRecord) -> [TranscriberActionSection] {
+        guard documentMode == .notes, let historySession, historySession.canColorText() else { return [] }
+        let row = TranscriberAction(id: "notes-text-color", title: NotesCopy.Editor.textColor, symbol: "paintbrush",
+                                    children: [historySession.textColorSection()], filtersPage: false)
+        return [TranscriberActionSection(id: "notes-format", title: NotesCopy.Editor.formatting, actions: [row])]
     }
 
     private func pageActionSections(for meeting: MeetingRecord) -> [TranscriberActionSection] {
@@ -2163,6 +2179,7 @@ extension MeetingDetailView {
         case .resume: controller.resumeFinishedMeeting(meetingID: meeting.id)
         case .followUp: controller.startFollowUpMeeting(fromMeetingID: meeting.id)
         case .pauseRecording: controller.toggleMeetingRecordingPause()
+        case .recordingWindow: controller.toggleMeetingWindowHidden()
         case .switchCaptureMode: controller.toggleActiveMeetingCaptureMode()
         case .stopRecording:
             flushTitleSave(meetingID: meeting.id)
@@ -2370,7 +2387,7 @@ extension MeetingDetailView {
         }
         .buttonStyle(.transcriberIcon(disabledPlate: false))
         .disabled(!isEnabled)
-        .help("\(title) (\(shortcut.label))")
+        .transcriberHelp("\(title) (\(shortcut.label))")
         .accessibilityLabel(title)
     }
 
@@ -2623,17 +2640,14 @@ extension MeetingDetailView {
                               factor: TranscriberTheme.zoom.factor,
                               stacksDetails: meeting.status == .completed && documentMode == .notes
                                   && pageIsNarrow,
-                              hasWaitingCards: !noteSuggestions.isEmpty,
                               documentNeed: documentMode == .transcript ? transcriptNeed : 0)
     }
 
     private func scrollsAsWhole(for meeting: MeetingRecord, viewport: CGFloat, documentTop: CGFloat,
-                                factor: CGFloat, stacksDetails: Bool, hasWaitingCards: Bool,
-                                documentNeed: CGFloat) -> Bool {
+                                factor: CGFloat, stacksDetails: Bool, documentNeed: CGFloat) -> Bool {
         guard !showsManualNotesEditor(for: meeting) else { return false }
         return MeetingPageLayout.pageScrolls(viewport: viewport, documentTop: documentTop, factor: factor,
-                                             stacksDetails: stacksDetails, hasWaitingCards: hasWaitingCards,
-                                             documentNeed: documentNeed)
+                                             stacksDetails: stacksDetails, documentNeed: documentNeed)
     }
 
     private var playerTopMargin: CGFloat {
@@ -2928,7 +2942,7 @@ extension MeetingDetailView {
                 Text(part)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(part)
                     .layoutPriority(1)
             }
             factsDot
@@ -2938,8 +2952,8 @@ extension MeetingDetailView {
                 Text(tail)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
-                    .help(MeetingCopy.Detail.transcribedWith(tail))
+                    .transcriberCut(tail)
+                    .transcriberHelp(MeetingCopy.Detail.transcribedWith(tail))
             }
         }
     }
@@ -2959,8 +2973,7 @@ extension MeetingDetailView {
             Text(folderName)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .transcriberCut(folderName)
                 .contentShape(Rectangle())
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -2986,7 +2999,7 @@ extension MeetingDetailView {
             } else if peopleLoaded {
                 Button { showsPeopleSheet = true } label: { TranscriberButtonLabel(MeetingPeopleSheet.addTitle) }
                     .buttonStyle(.transcriber(.quiet))
-                    .help("\(MeetingPeopleSheet.addTitle) (\(MeetingDetailShortcuts.people.label))")
+                    .transcriberHelp("\(MeetingPeopleSheet.addTitle) (\(MeetingDetailShortcuts.people.label))")
                     .fixedSize()
             }
         }
@@ -3077,7 +3090,7 @@ extension MeetingDetailView {
                 Text(inputs.editableTitle.isEmpty ? MeetingCopy.Detail.meetingTitlePlaceholder : inputs.editableTitle)
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.titleSize, weight: .medium))
                     .tracking(MeetingPageMetrics.titleTracking)
-                    .lineLimit(1)
+                    .transcriberCut(inputs.editableTitle.isEmpty ? MeetingCopy.Detail.meetingTitlePlaceholder : inputs.editableTitle)
                     .fixedSize()
                     .hidden()
                     .accessibilityHidden(true)
@@ -3239,14 +3252,14 @@ extension MeetingDetailView {
         }
         if meeting.status != .recording, let madeBy = MeetingFinalModel.madeByText(storedIDs: meeting.transcriptionModel) {
             headerMetaItem(symbol: "waveform", text: madeBy)
-                .help(MeetingCopy.Detail.transcribedWith(madeBy))
+                .transcriberHelp(MeetingCopy.Detail.transcribedWith(madeBy))
                 .layoutPriority(-1)
         }
         if let captureMode = captureModeText(meeting) {
             Text(captureMode)
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.metadataSize))
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .help(captureMode)
+                .transcriberHelp(captureMode)
                 .layoutPriority(-2)
         }
         if let related {
@@ -3272,7 +3285,7 @@ extension MeetingDetailView {
                     .buttonStyle(.transcriber(.quiet))
                     // The word ends on the page margin and the plate hangs one side padding outside it.
                     .padding(.trailing, -rem(TranscriberControlSize.regular.sidePadding))
-                    .help("\(MeetingPeopleSheet.addTitle) (\(MeetingDetailShortcuts.people.label))")
+                    .transcriberHelp("\(MeetingPeopleSheet.addTitle) (\(MeetingDetailShortcuts.people.label))")
                     .fixedSize()
             }
         }
@@ -3362,8 +3375,7 @@ extension MeetingDetailView {
                            size: rem(MeetingPageMetrics.metadataIconSize))
                 Text(current?.name ?? MeetingCopy.Detail.addToFolder)
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.folderChipFontSize, weight: .medium))
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .transcriberCut(current?.name ?? MeetingCopy.Detail.addToFolder)
             }
             .foregroundStyle(TranscriberTheme.textSecondary)
             .padding(.horizontal, rem(MeetingPageMetrics.folderChipPaddingX))
@@ -3847,8 +3859,8 @@ extension MeetingDetailView {
                     Text(title)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
-                    TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                        .transcriberCut(title)
+                    TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                         .foregroundStyle(TranscriberTheme.textTertiary)
                 }
                 .padding(.horizontal, TranscriberTheme.spacing8)
@@ -4381,7 +4393,6 @@ extension MeetingDetailView {
                                             documentTop: inputs.documentTop, factor: factor,
                                             stacksDetails: meeting.status == .completed
                                                 && inputs.documentMode == .notes && widths.isNarrow,
-                                            hasWaitingCards: !inputs.noteSuggestions.isEmpty,
                                             documentNeed: inputs.documentMode == .transcript ? inputs.transcriptNeed : 0)
         let short = inputs.pageContentHeight > 0
             && MeetingPageLayout.isShort(height: inputs.pageContentHeight, factor: factor)
@@ -5019,7 +5030,7 @@ extension MeetingDetailView {
                 TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
                 Text(MeetingCopy.Detail.addNotes)
                     .font(TranscriberTheme.callout())
-                    .lineLimit(1)
+                    .transcriberCut(MeetingCopy.Detail.addNotes)
             }
             .padding(.horizontal, TranscriberTheme.spacing12)
         }
@@ -5615,7 +5626,7 @@ private struct HeaderPeopleControl: View {
                     Text(countText)
                         .font(TranscriberTheme.font(size: MeetingPageMetrics.headerCountSize))
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                    TranscriberIcon(.caretDown, size: rem(MeetingPageMetrics.metadataIconSize))
+                    TranscriberTriggerCaret(size: rem(MeetingPageMetrics.metadataIconSize))
                         .foregroundStyle(TranscriberTheme.textTertiary)
                 }
                 // The room inside the plate, given back outside it, so the words end on the page
@@ -5627,7 +5638,7 @@ private struct HeaderPeopleControl: View {
             .buttonStyle(.transcriber(.quiet))
             .padding(.horizontal, -TranscriberTheme.spacing8)
             .transcriberPictureState(ringsCount ? .focused : nil)
-            .help(MeetingCopy.Detail.peopleHelp)
+            .transcriberHelp(MeetingCopy.Detail.peopleHelp)
             .accessibilityLabel(MeetingCopy.Detail.peopleListLabel(countText: countText))
             .fixedSize()
         }
@@ -5657,9 +5668,8 @@ private struct HeaderPeopleControl: View {
         guard let window = anchor.window else { return }
         presented = true
         let request = TranscriberMenuPanelRequest(title: countText, sections: peopleSections, variant: .list,
-                                                  width: MeetingPageMetrics.personCardWidth,
                                                   onClose: { presented = false })
-        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: anchor.screenFrame), parent: window)
+        TranscriberMenuPanelHost.shared.present(request, anchor: anchor.listAnchor(), parent: window)
     }
 
     private func present(link: TranscriberPersonLink, in window: NSWindow) {
@@ -5667,7 +5677,7 @@ private struct HeaderPeopleControl: View {
         let request = TranscriberMenuPanelRequest(title: link.person.displayName, sections: link.actions,
                                              variant: .list, width: MeetingPageMetrics.personCardWidth,
                                              header: AnyView(link.card()), onClose: { presented = false })
-        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: anchor.screenFrame), parent: window)
+        TranscriberMenuPanelHost.shared.present(request, anchor: anchor.listAnchor(), parent: window)
     }
 }
 
@@ -5685,7 +5695,7 @@ struct MeetingKeepAudioButton: View {
         }
         .buttonStyle(.transcriber(.secondary, size: .regular))
         .accessibilityValue(keepsAudio ? MeetingCopy.Detail.keptValue : MeetingCopy.Detail.notKeptValue)
-        .help(MeetingCopy.Detail.keepAudioHelp)
+        .transcriberHelp(MeetingCopy.Detail.keepAudioHelp)
         .fixedSize(horizontal: true, vertical: false)
         .layoutPriority(1)
     }
@@ -5813,7 +5823,7 @@ struct MarqueeTitleTextField: View {
                     .font(titleFont)
                     .tracking(titleTracking)
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
+                    .transcriberCut(text.isEmpty ? MeetingCopy.Detail.meetingTitlePlaceholder : text)
                     .fixedSize(horizontal: shouldShowMarquee, vertical: true)
                     .offset(x: marqueeOffset)
                     .opacity(isTitleFocused ? 0 : 1)
@@ -5832,7 +5842,7 @@ struct MarqueeTitleTextField: View {
                 .font(titleFont)
                 .fontWeight(titleWeight)
                 .tracking(titleTracking)
-                .lineLimit(1)
+                .transcriberCut(text.isEmpty ? MeetingCopy.Detail.meetingTitlePlaceholder : text)
                 .fixedSize(horizontal: true, vertical: false)
                 .hidden()
                 .background(
@@ -5845,6 +5855,7 @@ struct MarqueeTitleTextField: View {
         .onTapGesture {
             isTitleFocused = true
         }
+        .transcriberPointer(.text)
         .onPreferenceChange(TitleContainerWidthPreferenceKey.self) { width in
             guard abs(containerWidth - width) > 0.5 else { return }
             containerWidth = width

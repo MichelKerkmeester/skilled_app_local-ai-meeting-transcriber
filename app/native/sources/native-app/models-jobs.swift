@@ -210,7 +210,7 @@ enum ModelsJobRow: Identifiable, Equatable {
                 return model
             case .hosted(let model): return model.modelID
             case .liveCaption: return MeetingLiveCaptionModelStore.modelID
-            case .family, .gemma, .postProcessor, .cotypist: return nil
+            case .family, .gemma, .postProcessor: return nil
             }
         }
     }

@@ -38,7 +38,7 @@ Preconditions:
 2. Wait for **Connected** in the same section.
 3. Type `nl, en` in **Languages you speak**, or the languages of your recording, and press Return.
 4. In Terminal, run `transcriber-cli mistral-check ~/Desktop/lantern-orchard.m4a --realtime`.
-5. Set **Provider** to **Mistral** and answer the question with **Send audio to Mistral**. Dictate the first line of the fixture script into a new TextEdit document. Then turn Wi-Fi off, ask Quill a short question and turn Wi-Fi on again.
+5. Set **Provider** to **Mistral** and answer the question with **Send audio to Mistral**. Dictate the first line of the fixture script into a new TextEdit document. Then turn Wi-Fi off, dictate another line and turn Wi-Fi on again.
 6. Start a meeting. In the date line under the meeting title, open the model control, choose **Live text** and then **Voxtral Realtime 3.1**. Read three lines of the fixture script aloud.
 7. Turn Wi-Fi off, read two more lines aloud and turn Wi-Fi on again.
 8. In the same control, choose **Final transcript** and then **Voxtral Small 3.1**. Click **Stop** and open the meeting.
@@ -47,7 +47,7 @@ Preconditions:
 
 - Step 2: the row reads **Connected**.
 - Step 4: exit status 0. The first block names `voxtral-small-transcribe-3-1`, a time and two speakers, and each line has a start and an end. The second block names `voxtral-mini-transcribe-realtime-3-1` and the time until its first text. The key is nowhere in the output.
-- Step 5: the question shows once. The dictated line is typed into TextEdit. The Quill question shows as text, because a model on this Mac wrote it. An answer that needs the network can still fail.
+- Step 5: the question shows once. The dictated line is typed into TextEdit. The second dictated line shows as text, because the local fallback model wrote it.
 - Step 6: live text shows while you speak and the line says that audio goes to Mistral while the meeting runs.
 - Step 7: one quiet line says that Voxtral Realtime 3.1 dropped out and that the recording continues. New text keeps showing, and the timer never stops.
 - Step 8: the strip shows the share of the audio that was sent and ends with **Re-transcription complete**. The transcript holds the lines read while Wi-Fi was off, and the header names **Voxtral Small 3.1**.

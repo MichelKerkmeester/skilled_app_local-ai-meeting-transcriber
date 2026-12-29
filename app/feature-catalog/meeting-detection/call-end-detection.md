@@ -60,7 +60,7 @@ The settings are `meeting_auto_stop` (on by default for a new configuration, whi
 | `native/sources/native-app/meeting-call-end-policy.swift` | Shared | line 64: MeetingEndRule names the primary and corroborating signal for one source |
 | `native/sources/native-app/meeting-call-end-policy.swift` | Shared | line 234: MeetingCallEndPolicy builds the rule and decides the end |
 | `native/sources/native-app/meeting-call-boundary-policy.swift` | Shared | line 12: MeetingCallBoundaryPolicy decides merge, new meeting or too short to know |
-| `native/sources/native-app/meeting-silence-scanner.swift` | Shared | line 190: MeetingSilenceAutoStopTracker schedules one stop after both streams stay quiet |
+| `native/sources/native-app/meeting-silence-scanner.swift` | Shared | line 206: MeetingSilenceAutoStopTracker schedules one stop after both streams stay quiet |
 | `native/sources/native-app/meeting-signal-probe.swift` | Shared | line 36: MeetingSignalProbe prints the signal groups without meeting content |
 | `native/sources/native-app/meeting-signal-probe.swift` | Shared | line 183: MeetingCallSignalLogState emits the call_signal line once per two seconds |
 | `native/sources/native-app/meeting-monitor.swift` | Shared | `MeetingDetectionService` runs the end reader in source liveness and logs call_signal |

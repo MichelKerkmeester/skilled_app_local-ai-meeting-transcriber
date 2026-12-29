@@ -107,37 +107,31 @@ private enum DictationAudioRouteTiming {
 enum InteractiveAudioSessionOwner {
     case dictation
     case computerUse
-    case quil
 }
 
 struct InteractiveAudioSessionOwnership: Equatable {
     let dictationIsActive: Bool
     let computerUseIsActive: Bool
-    var quilIsActive: Bool = false
 
     var hasActiveOwner: Bool {
-        dictationIsActive || computerUseIsActive || quilIsActive
+        dictationIsActive || computerUseIsActive
     }
 
     func canStart(_ owner: InteractiveAudioSessionOwner) -> Bool {
         switch owner {
         case .dictation:
-            return !computerUseIsActive && !quilIsActive
+            return !computerUseIsActive
         case .computerUse:
-            return !dictationIsActive && !quilIsActive
-        case .quil:
-            return !dictationIsActive && !computerUseIsActive
+            return !dictationIsActive
         }
     }
 
     func shouldIgnoreCleanup(for owner: InteractiveAudioSessionOwner) -> Bool {
         switch owner {
         case .dictation:
-            return !dictationIsActive && (computerUseIsActive || quilIsActive)
+            return !dictationIsActive && computerUseIsActive
         case .computerUse:
-            return !computerUseIsActive && (dictationIsActive || quilIsActive)
-        case .quil:
-            return !quilIsActive && (dictationIsActive || computerUseIsActive)
+            return !computerUseIsActive && dictationIsActive
         }
     }
 }
@@ -470,11 +464,9 @@ public final class TranscriberController: NSObject {
     }
 
     private var dictationPrivacy = ContentPrivacy.shared.capture()
-    private var quillPrivacy = ContentPrivacy.shared.capture()
     private var computerUsePrivacy = ContentPrivacy.shared.capture()
 
     private(set) var storedMeetingChatCoordinator: MeetingChatCoordinator?
-    private var cotypistTimelineRefresh: Task<Void, Never>?
     var meetingChatCoordinator: MeetingChatCoordinator {
         get {
             if let existing = storedMeetingChatCoordinator { return existing }
@@ -506,16 +498,16 @@ public final class TranscriberController: NSObject {
         },
         gemmaNamedByGesture: { [weak self] in
             guard let self else { return false }
-            return self.nativePreparationPlan().namesGemma || self.nativePreparationPlan(forQuill: true).namesGemma
+            return self.nativePreparationPlan().namesGemma
         },
         gemmaIdleReleased: { [weak self] in
             guard let self, self.nativeRecordingGate.forgetGemmaPlans() else { return }
             self.indicator.hideLoading()
-        }
+        },
+        modelUseHub: .shared
     )
     private var hotkeyMonitor: HotkeyMonitor
     private let computerUseHotkeyMonitor = HotkeyMonitor()
-    private let quilHotkeyMonitor = HotkeyMonitor()
     private let meetingRecordingHotkeyMonitor = HotkeyMonitor()
     private(set) var isCapturingShortcut = false
     /// Ends the running shortcut recording, set by the recorder that owns it.
@@ -524,7 +516,6 @@ public final class TranscriberController: NSObject {
     /// switch neither loses it nor lets a second save start beside it.
     let shortcutCommits = ShortcutCommitStore()
     private let computerUseRecorder = RouteAwareDictationRecorder()
-    private let quilRecorder = RouteAwareDictationRecorder()
     private let dictationRecorder = RouteAwareDictationRecorder()
     private let dictationCorrectionMonitor = DictationCorrectionMonitor()
     private let dictionarySuggestionPrompt = DictionarySuggestionPromptController()
@@ -556,14 +547,6 @@ public final class TranscriberController: NSObject {
         routingController: dictationAudioRoutingController,
         inputObserver: CoreAudioDictationInputObserver(),
         startupOwner: .computerUse,
-        startupTelemetry: DictationStartupTelemetry.send
-    )
-    private lazy var quilAudioSessionManager = DictationAudioSessionManager(
-        recorder: quilRecorder,
-        duckingController: audioDuckingController,
-        routingController: dictationAudioRoutingController,
-        inputObserver: CoreAudioDictationInputObserver(),
-        startupOwner: .quill,
         startupTelemetry: DictationStartupTelemetry.send
     )
     private let dictationLatencyLogWriter = DictationLatencyLogWriter(
@@ -603,7 +586,7 @@ public final class TranscriberController: NSObject {
     private var calendarMonitoringStarted = false
     private var meetingStartingNowTimers = [String: Timer]()
     private var meetingNowTimer: Timer?
-    private var meetingNowPanel: MeetingDisplayPanel?
+    var meetingNowDisplays: VeilDisplays?
     private var meetingFeatureMonitorsAllowed = false
     private var meetingDetectionMonitorStarted = false
     private let pushToTalkEnablementIntentStore = PushToTalkEnablementIntentStore()
@@ -795,34 +778,10 @@ public final class TranscriberController: NSObject {
     private var computerUseCommandTaskID: UUID?
     private var hasRequestedComputerUseScreenRecordingAccess = false
     private var activeComputerUseTrace: ComputerUseRunTrace?
-    private var activeQuilAudioSessionID: UUID?
-    private var quilStartedAt: Date?
-    private var pendingQuilStopStartedAt: Date?
-    private var pendingQuilStopSessionID: UUID?
-    private let quilInstructionPreview = QuilInstructionPreview()
-    private var quilTask: Task<Void, Never>?
-    private var quilTaskID: UUID?
-    private(set) var quillConversation = QuillAssistantConversation()
-    private var quillCapturedTarget = false
-    private var quillQuestionRecognition: QuillQuestionRecognition?
-    /// The question that can still be sending. A preview outlives its turn, so this follows the
-    /// recognition itself and not the turn.
-    private weak var hostedQuillQuestion: QuillQuestionRecognition?
-    private var quillAnswerRequestID: UUID?
-    private var quillHistoryWriteTask: Task<Void, Never>?
     private var dictationAnalytics: AnalyticsAttempt?
-    private var quillAnalytics: AnalyticsAttempt?
     private var computerUseAnalytics: AnalyticsAttempt?
     private var meetingAnalytics: [Int64: AnalyticsAttempt] = [:]
 
-    private var quillPendingHistoryBackend = ""
-    private var quillPendingHistoryModel = ""
-    private var quillPendingHistoryTimestamp = ""
-    private var quillPendingInstruction = ""
-    private var quillPendingOutput = ""
-    private var quilSelectionSnapshot: QuilSelectionSnapshot?
-    private var quilTargetCaptureError: Error?
-    private var quilContextCaptureTask: Task<DictationContext?, Never>?
     private var computerUseFloatingStatusWorkItem: DispatchWorkItem?
     private var computerUseLastFloatingStatusAt = Date.distantPast
     private var computerUseLastFloatingStatus = ""
@@ -1072,11 +1031,6 @@ public final class TranscriberController: NSObject {
                 self?.handleComputerUseAudioSessionEvent(event)
             }
         }
-        quilAudioSessionManager.onEvent = { [weak self] event in
-            Task { @MainActor [weak self] in
-                self?.handleQuilAudioSessionEvent(event)
-            }
-        }
         dictationAudioRoutingController.onPreferredInputDeviceChanged = { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self else { return }
@@ -1108,15 +1062,6 @@ public final class TranscriberController: NSObject {
         installPageHistoryMonitor()
         Task { await medASRTerms.refresh() }
         TranscriberController.current = self
-        // Cotypist (experimental): serve the embedded typeahead input method when the build has one.
-        if CotypistSetup.isAvailable {
-            CotypistService.shared.isScreenCaptureAllowed = { [weak self] in self?.meetingCapture == nil }
-            CotypistService.shared.config = { [weak self] in self?.config ?? AppConfig() }
-            CotypistSetup.shared.selectedModel = { [weak self] in self?.config.cotypistModel ?? .defaultModel }
-            CotypistService.shared.store = dictationStore
-            CotypistService.shared.onAccepted = { [weak self] in self?.scheduleCotypistTimelineRefresh() }
-            CotypistService.shared.start()
-        }
         do {
             try LaunchProfiling.measure("database") {
                 try dictationStore.migrateIfNeeded()
@@ -1190,16 +1135,6 @@ public final class TranscriberController: NSObject {
         computerUseHotkeyMonitor.onToggleStop = { [weak self] in self?.handleComputerUseToggleStop() }
         computerUseHotkeyMonitor.doubleTapEnabled = config.enableDoubleTapDictation
 
-        quilHotkeyMonitor.onPrepare = { [weak self] in self?.handleQuilPrepare() }
-        quilHotkeyMonitor.onStart = { [weak self] in self?.handleQuilStart() }
-        quilHotkeyMonitor.onStop = { [weak self] in self?.handleQuilStop() }
-        quilHotkeyMonitor.onCancel = { [weak self] in self?.handleQuilCancel() }
-        quilHotkeyMonitor.onToggleStart = { [weak self] in self?.handleQuilToggleStart() }
-        quilHotkeyMonitor.onToggleStop = { [weak self] in self?.handleQuilToggleStop() }
-        quilHotkeyMonitor.doubleTapEnabled = config.enableDoubleTapDictation
-        quilHotkeyMonitor.combinationActivation = .pushToTalk
-        quilHotkeyMonitor.registersCombinationGlobally = true
-
         meetingRecordingHotkeyMonitor.onStart = { [weak self] in
             DispatchQueue.main.async { self?.toggleMeetingRecording() }
         }
@@ -1233,7 +1168,7 @@ public final class TranscriberController: NSObject {
         ) {
             startDictationHotkeyMonitorIfNeeded(permissions: pushToTalkPermissionSnapshot)
         }
-        // Quill and Computer Use own their runtime permission checks. Their
+        // Computer Use owns its runtime permission checks. Its
         // availability must not inherit the startup requirements of whichever
         // use case happened to be selected during onboarding.
         startIndependentDictationFeatureHotkeyMonitorsIfNeeded()
@@ -1243,6 +1178,10 @@ public final class TranscriberController: NSObject {
         LaunchProfiling.measure("recorder") { syncDictationRecorderWarmup(intent: .idlePrewarm(.startup)) }
         indicator.onStopMeeting = { [weak self] in self?.requestStopMeetingRecording() }
         indicator.onDiscardMeeting = { [weak self] in self?.discardMeetingWithConfirmation() }
+        indicator.onRecorderHiddenChanged = { [weak self] hidden in
+            self?.appState.isMeetingWindowHidden = hidden
+            self?.statusBarController?.refresh()
+        }
         indicator.onToggleMeetingPause = { [weak self] in self?.toggleMeetingRecordingPause() }
         indicator.recordedTime = { [weak self] in self?.appState.meetingRecordedTime }
         indicator.meetingContext = { [weak self] in
@@ -1279,12 +1218,8 @@ public final class TranscriberController: NSObject {
                 self.hotkeyMonitor.stopToggleMode()
             } else if self.computerUseHotkeyMonitor.isToggleRecording {
                 self.computerUseHotkeyMonitor.stopToggleMode()
-            } else if self.quilHotkeyMonitor.isToggleRecording {
-                self.quilHotkeyMonitor.stopToggleMode()
             } else if self.computerUseCommandStartedAt != nil {
                 self.handleComputerUseStop()
-            } else if self.quilStartedAt != nil {
-                self.handleQuilStop()
             } else {
                 self.handleStop()
             }
@@ -1294,9 +1229,6 @@ public final class TranscriberController: NSObject {
             if self.interactiveAudioSessionOwnership.computerUseIsActive {
                 self.computerUseHotkeyMonitor.cancelCurrentSession()
                 self.handleComputerUseCancel()
-            } else if self.interactiveAudioSessionOwnership.quilIsActive {
-                self.quilHotkeyMonitor.cancelCurrentSession()
-                self.handleQuilCancel()
             } else {
                 self.hotkeyMonitor.cancelCurrentSession()
                 self.handleCancel()
@@ -1568,6 +1500,7 @@ public final class TranscriberController: NSObject {
         systemPermissionGuideController.dismiss()
         if let dataDidChangeObserver {
             DistributedNotificationCenter.default().removeObserver(dataDidChangeObserver)
+            if let pageHistoryMonitor { NSEvent.removeMonitor(pageHistoryMonitor); self.pageHistoryMonitor = nil }
             self.dataDidChangeObserver = nil
         }
         speakerNameChangeRelay?.stop()
@@ -1597,7 +1530,6 @@ public final class TranscriberController: NSObject {
         let syncEngineCancellationTask = retireCKSyncEngine()
         hotkeyMonitor.stop()
         computerUseHotkeyMonitor.stop()
-        quilHotkeyMonitor.stop()
         meetingRecordingHotkeyMonitor.stop()
         computerUseCommandTask?.cancel()
         activeComputerUseTrace?.finish(status: "interrupted", message: "The app stopped.")
@@ -1607,8 +1539,6 @@ public final class TranscriberController: NSObject {
         computerUseCommandTaskID = nil
         cancelHostedDictation()
         cancelInFlightDictationTranscription()
-        clearQuilSession(cancelAudioReason: "shutdown")
-        await quillHistoryWriteTask?.value
         activeComputerUseAudioSessionID = nil
         pendingComputerUseStopSessionID = nil
         pendingComputerUseStopStartedAt = nil
@@ -2450,7 +2380,6 @@ public final class TranscriberController: NSObject {
             && config.resolvedMeetingLiveCaptionBackend == .appleSpeech
         let previousMeetingInputDeviceUID = config.meetingInputDeviceUID
         let previousHotkeyTriggerThresholdMS = config.hotkeyTriggerThresholdMS
-        let previousQuilHotkeyTriggerThresholdMS = config.quilHotkeyTriggerThresholdMS
         let previousComputerUseHotkeyTriggerThresholdMS = config.computerUseHotkeyTriggerThresholdMS
         let previousMeetingRecordingHotkeyTriggerThresholdMS = config.meetingRecordingHotkeyTriggerThresholdMS
         let previousCustomWordCount = config.customWords.count
@@ -2482,11 +2411,9 @@ public final class TranscriberController: NSObject {
             dictionarySuggestionPrompt.dismissWithoutNotification()
         }
         config.hotkeyTriggerThresholdMS = HotkeyTriggerTiming.clampedMilliseconds(config.hotkeyTriggerThresholdMS)
-        config.quilHotkeyTriggerThresholdMS = HotkeyTriggerTiming.clampedMilliseconds(config.quilHotkeyTriggerThresholdMS)
         config.computerUseHotkeyTriggerThresholdMS = HotkeyTriggerTiming.clampedMilliseconds(config.computerUseHotkeyTriggerThresholdMS)
         config.meetingRecordingHotkeyTriggerThresholdMS = HotkeyTriggerTiming.clampedMilliseconds(config.meetingRecordingHotkeyTriggerThresholdMS)
         let hotkeyTriggerThresholdChanged = config.hotkeyTriggerThresholdMS != previousHotkeyTriggerThresholdMS
-            || config.quilHotkeyTriggerThresholdMS != previousQuilHotkeyTriggerThresholdMS
             || config.computerUseHotkeyTriggerThresholdMS != previousComputerUseHotkeyTriggerThresholdMS
             || config.meetingRecordingHotkeyTriggerThresholdMS != previousMeetingRecordingHotkeyTriggerThresholdMS
         selectedBackend = BackendOption.all.first(where: {
@@ -2598,7 +2525,6 @@ public final class TranscriberController: NSObject {
         hotkeyMonitor.doubleTapEnabled = config.enableDoubleTapDictation
         computerUseHotkeyMonitor.doubleTapEnabled = config.enableDoubleTapDictation
         hotkeyMonitor.combinationActivation = config.dictationCombinationActivation
-        quilHotkeyMonitor.doubleTapEnabled = config.enableDoubleTapDictation
         if hotkeyTriggerThresholdChanged {
             configureHotkeyMonitorTiming()
         }
@@ -4213,7 +4139,7 @@ public final class TranscriberController: NSObject {
         if config.enablePostProcessor, selectedPostProcessorBackend == .local,
            !selectedDictationProvider.isHosted, cachedCleanupOption() == nil,
            cleanupDownloadNoticeIDs.insert(config.activePostProcessorId).inserted {
-            presentLocalModelSetupPrompt(forQuill: false)
+            presentLocalModelSetupPrompt()
         }
         await transcriptionCoordinator.configurePostProcessor(
             backend: selectedPostProcessorBackend,
@@ -4232,7 +4158,7 @@ public final class TranscriberController: NSObject {
             guard let option = normalizePostProcessorSelectionForAvailability(),
                   option.isCompatible(with: selectedBackend) else {
                 updateConfig { $0.enablePostProcessor = false }
-                presentLocalModelSetupPrompt(forQuill: false)
+                presentLocalModelSetupPrompt()
                 return
             }
         }
@@ -4241,82 +4167,22 @@ public final class TranscriberController: NSObject {
                model: Gemma4LiteRTModel.resolved(config.postProcessorGemmaModel)
            ) {
             updateConfig { $0.enablePostProcessor = false }
-            presentLocalModelSetupPrompt(forQuill: false)
+            presentLocalModelSetupPrompt()
             return
         }
         updateConfig { $0.enablePostProcessor = enabled }
         preloadExperimentalTranscriptionFeatures()
     }
 
-    private func presentLocalModelSetupPrompt(forQuill: Bool) {
-        let feature = forQuill ? "Quill" : "Local cleanup"
+    private func presentLocalModelSetupPrompt() {
         let alert = NSAlert()
-        alert.messageText = "\(feature) needs a model"
-        alert.informativeText = forQuill
-            ? "Choose a Quill-compatible model in Models and download it if needed. Then choose Use for Quill and enable Quill in Settings. Download sizes and progress are shown in Models."
-            : "Choose a compatible cleanup model in Models and download it if needed. Then return to Settings and enable AI transcript cleanup. Download sizes and progress are shown in Models."
+        alert.messageText = "Local cleanup needs a model"
+        alert.informativeText = "Choose a compatible cleanup model in Models and download it if needed. Then return to Settings and enable AI transcript cleanup. Download sizes and progress are shown in Models."
         alert.addButton(withTitle: "Choose Model…")
         alert.addButton(withTitle: "Cancel")
         presentAlert(alert, fallbackLogContext: "local model setup") { [weak self] response in
             guard response == .alertFirstButtonReturn else { return }
-            self?.showModels(category: forQuill ? .quill : .postProcessing)
-        }
-    }
-
-    func ensureQuilModelIsAvailable(forEnablement: Bool = false) -> Bool {
-        guard forEnablement || config.enableQuilMode else { return false }
-        let backend = TranscriptCleanupBackendOption.resolved(config.quilBackend)
-        let available: Bool
-        switch backend {
-        case .local:
-            // Legacy GGUF selections must choose a native Gemma model before recording.
-            available = false
-        case .gemma4LiteRT:
-            let model = Gemma4LiteRTModel.resolved(config.quilModel)
-            available = !model.isCleanupOnly && Gemma4LiteRTModelStore.isAvailableLocally(model: model)
-        default:
-            available = !config.quilModel.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                && TranscriptCleanupClient.hasRequiredSettings(
-                    for: backend, config: config,
-                    isChatGPTAuthenticated: chatGPTAuth.isAuthenticated,
-                    modelOverride: config.quilModel
-                )
-        }
-        return QuilAvailabilityGate.allow(
-            isEnabled: forEnablement || config.enableQuilMode,
-            isAvailable: { available },
-            onUnavailable: {
-                updateConfig { $0.enableQuilMode = false }
-                configureQuilHotkeyMonitor()
-                if backend.isOnDevice {
-                    presentLocalModelSetupPrompt(forQuill: true)
-                } else {
-                    presentQuilAccountSetupPrompt(backend: backend)
-                }
-            }
-        )
-    }
-
-    private func presentQuilAccountSetupPrompt(backend: TranscriptCleanupBackendOption) {
-        let needsChatGPTSignIn = backend == .hosted(.chatGPT) && !chatGPTAuth.isAuthenticated
-        let action = needsChatGPTSignIn ? "Sign in with ChatGPT" : "Open Quill Settings"
-        let alert = NSAlert()
-        alert.messageText = "Set up \(backend.label) for Quill"
-        alert.informativeText = needsChatGPTSignIn
-            ? "Sign in with ChatGPT before enabling Quill. After signing in, enable Quill again."
-            : "Complete the model and connection settings for \(backend.label) before enabling Quill."
-        alert.addButton(withTitle: action)
-        alert.addButton(withTitle: "Cancel")
-        presentAlert(alert, fallbackLogContext: "Quill account setup") { [weak self] response in
-            guard response == .alertFirstButtonReturn, let self else { return }
-            self.openSettings(.pane(.experimental))
-            guard needsChatGPTSignIn else { return }
-            Task { @MainActor in
-                let error = await self.signInWithChatGPT(selectMeetingSummaryBackend: false)
-                if let error {
-                    self.presentErrorAlert(title: "Quill connection failed", message: error)
-                }
-            }
+            self?.showModels(category: .postProcessing)
         }
     }
 
@@ -4365,7 +4231,7 @@ public final class TranscriberController: NSObject {
         if option == .local, config.enablePostProcessor {
             guard normalizePostProcessorSelectionForAvailability() != nil else {
                 updateConfig { $0.enablePostProcessor = false }
-                presentLocalModelSetupPrompt(forQuill: false)
+                presentLocalModelSetupPrompt()
                 return
             }
         }
@@ -4374,7 +4240,7 @@ public final class TranscriberController: NSObject {
                model: Gemma4LiteRTModel.resolved(config.postProcessorGemmaModel)
            ) {
             updateConfig { $0.enablePostProcessor = false }
-            presentLocalModelSetupPrompt(forQuill: false)
+            presentLocalModelSetupPrompt()
             return
         }
         preloadExperimentalTranscriptionFeatures()
@@ -4397,7 +4263,7 @@ public final class TranscriberController: NSObject {
         if config.enablePostProcessor,
            !Gemma4LiteRTModelStore.isAvailableLocally(model: model) {
             updateConfig { $0.enablePostProcessor = false }
-            presentLocalModelSetupPrompt(forQuill: false)
+            presentLocalModelSetupPrompt()
             return
         }
         preloadExperimentalTranscriptionFeatures()
@@ -5251,26 +5117,26 @@ public final class TranscriberController: NSObject {
     }
 
     /// An app alert already owns the input, and a panel over it would take the screen without
-    /// receiving a click. So does a sheet, on the display the veil covers.
+    /// receiving a click. So does a sheet on a dashboard that any current veil covers.
     private var meetingNowPresentationBlockedByDialog: Bool {
         #if DEBUG
         if let meetingNowDialogForTesting { return meetingNowDialogForTesting() }
         #endif
         if NSApplication.shared.modalWindow != nil { return true }
-        guard let dashboard = meetingNowDashboard, dashboard.attachedSheet != nil,
-              let display = meetingNowPanel?.frame ?? MeetingDisplayPanel.activeDisplay?.frame else { return false }
-        return MeetingDisplayPanel.covers(dashboard.frame, veil: display)
+        guard let dashboard = meetingNowDashboard, dashboard.attachedSheet != nil else { return false }
+        let frames = meetingNowDisplays?.frames ?? VeilDisplay.system().map(\.frame)
+        return !frames.isEmpty && MeetingDisplayPanel.covers(dashboard.frame, veils: frames)
     }
 
     /// Nothing reports the end of an alert or a sheet, so a veil that waits for one looks again
     /// at this pace.
     private static let meetingNowDialogRecheck: TimeInterval = 0.5
 
-    /// Dictation, Quill and Computer Use deliver to the app in front through system key events,
+    /// Dictation and Computer Use deliver to the app in front through system key events,
     /// which go to whichever window holds the keyboard. The veil holds it, so it waits until
     /// that work ends and its last keys have arrived.
     private var isDeliveringToFrontApp: Bool {
-        dictationState != .idle || isNemotron35Streaming || quilTask != nil || computerUseCommandTask != nil
+        dictationState != .idle || isNemotron35Streaming || computerUseCommandTask != nil
             || (deliverySettlesAt.map { Date() < $0 } ?? false)
     }
 
@@ -5309,42 +5175,42 @@ public final class TranscriberController: NSObject {
     }
 
     private func updateMeetingNowDashboardCoverage() {
-        guard let veil = meetingNowPanel else { return }
-        let covers = MeetingDisplayPanel.covers(meetingNowDashboard?.frame, veil: veil.frame)
+        guard let displays = meetingNowDisplays else { return }
+        let frames = displays.frames
+        let covers = !frames.isEmpty && MeetingDisplayPanel.covers(meetingNowDashboard?.frame, veils: frames)
         if appState.meetingNowCoversDashboard != covers { appState.meetingNowCoversDashboard = covers }
     }
 
     private func hideMeetingDisplay() {
-        meetingNowPanel?.orderOut(nil)
-        meetingNowPanel?.contentView = nil
-        meetingNowPanel = nil
+        meetingNowDisplays?.hide()
+        meetingNowDisplays = nil
         appState.meetingNowOverlay = nil
     }
 
-    /// Keep a running occurrence on its display even if the pointer moves.
+    /// Keeps a running occurrence on every display of the set even if the pointer moves.
     @discardableResult
     func presentMeetingNowOverlay(_ candidate: MeetingNowCandidate) -> Bool {
         guard config.hasCompletedOnboarding, !isShuttingDown,
-              !meetingNowPresentationBlockedByDialog,
-              let screen = MeetingDisplayPanel.activeDisplay else { return false }
-        let changed = appState.meetingNowOverlay?.occurrenceKey != candidate.occurrenceKey
+              !meetingNowPresentationBlockedByDialog else { return false }
         if appState.meetingNowOverlay != candidate { appState.meetingNowOverlay = candidate }
-        if meetingNowPanel == nil {
-            let veil = MeetingDisplayPanel(screen: screen, appState: appState, controller: self)
-            veil.onAlert = { [weak self] in self?.checkMeetingNowOverlay() }
-            veil.onKeyboardCheck = { [weak self] in self?.updateMeetingNowDashboardCoverage() }
-            meetingNowPanel = veil
-        }
-        let appears = changed || meetingNowPanel?.isVisible != true
-        if appears { meetingNowPanel?.setFrame(screen.frame, display: true) }
+        let veil = meetingNowDisplays ?? VeilDisplays()
+        meetingNowDisplays = veil
+        veil.onAlert = { [weak self] in self?.checkMeetingNowOverlay() }
+        veil.onKeyboardCheck = { [weak self] in self?.updateMeetingNowDashboardCoverage() }
+        #if DEBUG
+        let canOrder = presentMeetingNowPanelForTesting == nil
+        #else
+        let canOrder = true
+        #endif
+        let shown = veil.show(
+            appState: appState, controller: self, orderFront: canOrder)
         updateMeetingNowDashboardCoverage()
         // Search on a dashboard the veil leaves in sight stays open.
         if appState.meetingNowCoversDashboard { appState.globalSearchPresented = false }
         #if DEBUG
         if let presentMeetingNowPanelForTesting { return presentMeetingNowPanelForTesting() }
         #endif
-        if appears { meetingNowPanel?.makeKeyAndOrderFront(nil) }
-        return meetingNowPanel?.isVisible == true
+        return shown && veil.isShown
     }
 
     func dismissMeetingNowOverlay() {
@@ -6390,9 +6256,6 @@ public final class TranscriberController: NSObject {
     }
 
     private func validateDictationHotkey(_ hotkey: HotkeyConfig) -> ShortcutHotkeyUpdateResult {
-        if config.enableQuilMode, ShortcutHotkeyPolicy.hotkeysConflict(hotkey, config.quilHotkey) {
-            return .conflict(message: ShortcutHotkeyPolicy.conflictMessage(with: "Quill", hotkey: config.quilHotkey))
-        }
         let result = ShortcutHotkeyPolicy.validateDictationHotkey(
             hotkey,
             computerUseHotkey: config.computerUseHotkey,
@@ -6451,9 +6314,6 @@ public final class TranscriberController: NSObject {
 
     @discardableResult
     func updateComputerUseHotkey(_ hotkey: HotkeyConfig) -> ShortcutHotkeyUpdateResult {
-        if config.enableQuilMode, ShortcutHotkeyPolicy.hotkeysConflict(hotkey, config.quilHotkey) {
-            return .conflict(message: ShortcutHotkeyPolicy.conflictMessage(with: "Quill", hotkey: config.quilHotkey))
-        }
         let result = ShortcutHotkeyPolicy.validateComputerUseHotkey(
             hotkey,
             dictationHotkey: config.dictationHotkey,
@@ -6474,10 +6334,6 @@ public final class TranscriberController: NSObject {
     func updateComputerUseHotkeyEnabled(_ enabled: Bool) -> ShortcutHotkeyUpdateResult {
         let wasEnabled = config.enableComputerUseHotkey
         if enabled {
-            if config.enableQuilMode,
-               ShortcutHotkeyPolicy.hotkeysConflict(config.computerUseHotkey, config.quilHotkey) {
-                return .conflict(message: ShortcutHotkeyPolicy.conflictMessage(with: "Quill", hotkey: config.quilHotkey))
-            }
             let resolution = ShortcutHotkeyPolicy.resolvedComputerUseHotkeyWhenEnabling(
                 currentHotkey: config.computerUseHotkey,
                 dictationHotkey: config.dictationHotkey,
@@ -6526,9 +6382,6 @@ public final class TranscriberController: NSObject {
 
     @discardableResult
     func updateMeetingRecordingHotkey(_ hotkey: HotkeyConfig) -> ShortcutHotkeyUpdateResult {
-        if config.enableQuilMode, ShortcutHotkeyPolicy.hotkeysConflict(hotkey, config.quilHotkey) {
-            return .conflict(message: ShortcutHotkeyPolicy.conflictMessage(with: "Quill", hotkey: config.quilHotkey))
-        }
         let result = ShortcutHotkeyPolicy.validateMeetingRecordingHotkey(
             hotkey,
             dictationHotkey: config.dictationHotkey,
@@ -6547,10 +6400,6 @@ public final class TranscriberController: NSObject {
     @discardableResult
     func updateMeetingRecordingHotkeyEnabled(_ enabled: Bool) -> ShortcutHotkeyUpdateResult {
         if enabled {
-            if config.enableQuilMode,
-               ShortcutHotkeyPolicy.hotkeysConflict(config.meetingRecordingHotkey, config.quilHotkey) {
-                return .conflict(message: ShortcutHotkeyPolicy.conflictMessage(with: "Quill", hotkey: config.quilHotkey))
-            }
             let result = ShortcutHotkeyPolicy.validateMeetingRecordingHotkey(
                 config.meetingRecordingHotkey,
                 dictationHotkey: config.dictationHotkey,
@@ -6568,79 +6417,20 @@ public final class TranscriberController: NSObject {
         }
     }
 
-    @discardableResult
-    func updateQuilHotkey(_ hotkey: HotkeyConfig) -> ShortcutHotkeyUpdateResult {
-        let result = ShortcutHotkeyPolicy.validateQuilHotkey(
-            hotkey,
-            dictationHotkey: config.dictationHotkey,
-            computerUseHotkey: config.computerUseHotkey,
-            isComputerUseEnabled: config.enableComputerUseHotkey,
-            meetingRecordingHotkey: config.meetingRecordingHotkey,
-            isMeetingRecordingEnabled: config.enableMeetingRecordingHotkey
-        )
-        guard result.didUpdate else { return result }
-        updateConfig { $0.quilHotkey = hotkey }
-        configureQuilHotkeyMonitor()
-        return result
-    }
-
-    @discardableResult
-    func updateQuilModeEnabled(_ enabled: Bool) -> ShortcutHotkeyUpdateResult {
-        let wasEnabled = config.enableQuilMode
-        var validationResult: ShortcutHotkeyUpdateResult = .updated
-        if enabled {
-            let result = ShortcutHotkeyPolicy.validateQuilHotkey(
-                config.quilHotkey,
-                dictationHotkey: config.dictationHotkey,
-                computerUseHotkey: config.computerUseHotkey,
-                isComputerUseEnabled: config.enableComputerUseHotkey,
-                meetingRecordingHotkey: config.meetingRecordingHotkey,
-                isMeetingRecordingEnabled: config.enableMeetingRecordingHotkey
-            )
-            guard result.didUpdate else { return result }
-            validationResult = result
-        }
-        if enabled, !ensureQuilModelIsAvailable(forEnablement: true) {
-            return .unavailable(message: "Complete Quill setup before enabling it.")
-        }
-        updateConfig { $0.enableQuilMode = enabled }
-        configureQuilHotkeyMonitor()
-        let permissions = currentOnboardingPermissionSnapshot()
-        let hasRequiredPermissions = ShortcutFeatureEnablementPolicy.hasRequiredPermissions(permissions)
-        if enabled, !hasRequiredPermissions {
-            requestMissingShortcutPermissions(permissions, requiresAccessibility: true)
-        }
-        if wasEnabled != enabled {
-            signalIndependentShortcutEnablementChanged(
-                feature: "quill",
-                enabled: enabled,
-                hasRequiredPermissions: hasRequiredPermissions
-            )
-        }
-        return enabled && !hasRequiredPermissions
-            ? .updated(notice: ShortcutFeatureEnablementPolicy.missingPermissionsMessage(for: permissions)
-                ?? ShortcutFeatureEnablementPolicy.missingPermissionsMessage)
-            : validationResult
-    }
-
     func resetShortcutDefaults() {
         updateConfig { config in
             config.dictationHotkey = .default
             config.dictationCombinationActivation = .pushToTalk
-            config.quilHotkey = .quilDefault
-            config.enableQuilMode = false
             config.computerUseHotkey = .computerUseDefault
             config.enableComputerUseHotkey = false
             config.meetingRecordingHotkey = .meetingRecordingDefault
             config.enableMeetingRecordingHotkey = false
             config.hotkeyTriggerThresholdMS = HotkeyTriggerTiming.defaultThresholdMilliseconds
-            config.quilHotkeyTriggerThresholdMS = HotkeyTriggerTiming.defaultThresholdMilliseconds
             config.computerUseHotkeyTriggerThresholdMS = HotkeyTriggerTiming.defaultThresholdMilliseconds
             config.meetingRecordingHotkeyTriggerThresholdMS = HotkeyTriggerTiming.defaultMeetingThresholdMilliseconds
         }
         hotkeyMonitor.combinationActivation = .pushToTalk
         hotkeyMonitor.configure(.default)
-        quilHotkeyMonitor.stop()
         configureComputerUseHotkeyMonitor()
         meetingRecordingHotkeyMonitor.stop()
     }
@@ -6799,7 +6589,7 @@ public final class TranscriberController: NSObject {
                 || backgroundMeetingProcessingCount > 0 || importTask != nil
                 || appState.activeAudioImportCount > 0 || appState.modelFileMutationCount > 0
                 || dictationRecoveryTask != nil,
-            assistant: activeMeetingResummaryCount > 0 || computerUseCommandTask != nil || quilTask != nil
+            assistant: activeMeetingResummaryCount > 0 || computerUseCommandTask != nil
                 || chat?.isBusy == true || chat?.isUpdatingChat == true
                 || chat?.isPreparingFiles == true,
             unsentChat: chat?.hasUnsentComposerContent == true
@@ -6895,7 +6685,6 @@ public final class TranscriberController: NSObject {
         do {
             try ApplicationRelaunch.schedule(restorePermissions: config.hasCompletedOnboarding)
             stopHotkeyMonitor()
-            quilHotkeyMonitor.stop()
             isShuttingDown = true
             return true
         } catch {
@@ -6948,7 +6737,7 @@ public final class TranscriberController: NSObject {
         stopVoiceTestForMicrophoneUse()
     }
 
-    /// A starting dictation, computer use command or Quil turn takes the microphone from the voice test.
+    /// A starting dictation or computer use command takes the microphone from the voice test.
     func stopVoiceTestForMicrophoneUse() {
         let handler = voiceTestStopHandler
         voiceTestStopHandler = nil
@@ -6969,9 +6758,6 @@ public final class TranscriberController: NSObject {
         }
         if ownership.computerUseIsActive {
             return "A computer use command is using the microphone. Stop it to try your voice."
-        }
-        if ownership.quilIsActive {
-            return "Quil is using the microphone. Stop it to try your voice."
         }
         return nil
     }
@@ -7000,10 +6786,10 @@ public final class TranscriberController: NSObject {
     /// Recorder owns a temporary pause, never changes feature enablement/config.
     /// `onCancel` lets another control end the recording when it needs the keyboard.
     func beginShortcutCapture(onCancel: @escaping () -> Void = {}) -> Bool {
-        let monitors = [hotkeyMonitor, computerUseHotkeyMonitor, quilHotkeyMonitor, meetingRecordingHotkeyMonitor]
+        let monitors = [hotkeyMonitor, computerUseHotkeyMonitor, meetingRecordingHotkeyMonitor]
         guard !isCapturingShortcut, dictationState == .idle,
               !isMeetingRecording(), !isStartingMeetingRecording, !isMeetingAudioProcessing,
-              !isDictationTestMode, quilTask == nil, computerUseCommandTask == nil,
+              !isDictationTestMode, computerUseCommandTask == nil,
               interactiveAudioSessionOwnership.canStart(.dictation),
               monitors.allSatisfy({ !$0.hasPendingOrActiveSession }) else { return false }
         isCapturingShortcut = true
@@ -7016,7 +6802,7 @@ public final class TranscriberController: NSObject {
         guard isCapturingShortcut else { return }
         isCapturingShortcut = false
         shortcutCaptureCancel = nil
-        [hotkeyMonitor, computerUseHotkeyMonitor, quilHotkeyMonitor, meetingRecordingHotkeyMonitor]
+        [hotkeyMonitor, computerUseHotkeyMonitor, meetingRecordingHotkeyMonitor]
             .forEach { $0.resumeAfterShortcutCapture() }
     }
 
@@ -7034,7 +6820,7 @@ public final class TranscriberController: NSObject {
     /// chord, and a registered chord would intercept Transcriber's own paste.
     func pasteShortcutConflict(_ chord: PasteKeyChord) -> Bool {
         let candidate = Self.hotkey(for: chord)
-        return [config.dictationHotkey, config.computerUseHotkey, config.quilHotkey, config.meetingRecordingHotkey]
+        return [config.dictationHotkey, config.computerUseHotkey, config.meetingRecordingHotkey]
             .contains { $0.isCombination && ShortcutHotkeyPolicy.hotkeysConflict(candidate, $0) }
     }
 
@@ -7570,7 +7356,6 @@ public final class TranscriberController: NSObject {
         permissions: OnboardingPermissionSnapshot? = nil
     ) {
         configureComputerUseHotkeyMonitor(permissions: permissions)
-        configureQuilHotkeyMonitor(permissions: permissions)
     }
 
     private func signalIndependentShortcutEnablementChanged(
@@ -7784,8 +7569,13 @@ public final class TranscriberController: NSObject {
         // The sidebar row and the View menu key open the Chat page in the main window.
         // The separate window stays reachable from the page's Actions and its old entries.
         appState.meetingChatDocumentTarget = nil
+        meetingChatCoordinator.showIndex()
+        // The start page opens on the scope of the last chat, prepared before it mounts so
+        // its one appearance does not describe the page a second time.
+        meetingChatCoordinator.preparePageDraft(scope: ChatPageScopeLogic.startingScope(
+            lastUsed: appState.config.chatLastScope, now: Date()))
         appState.selectedTab = .meetingChat; appState.chatPageMode = .chat
-        meetingChatCoordinator.prepareSearch(); meetingChatCoordinator.showIndex()
+        meetingChatCoordinator.prepareSearch()
         syncAppState()
     }
 
@@ -8080,7 +7870,7 @@ public final class TranscriberController: NSObject {
     }
 
     /// Whether Find goes to the settings search: on the Settings page, unless a panel that takes
-    /// the keyboard covers it. A Meeting now overlay on another display leaves the page in use.
+    /// the keyboard covers it. A Meeting now overlay on a display without the page leaves it in use.
     var findsInSettings: Bool {
         SidebarShortcuts.findsInSettings(on: appState.selectedTab)
             && !appState.globalSearchPresented && !appState.dashboardIsBehindMeetingNow
@@ -8182,6 +7972,10 @@ public final class TranscriberController: NSObject {
     func toggleDashboardSidebar() {
         guard let presentation = keyDashboardSidebarPresentation else { return }
         DashboardSidebarCommand.perform(presentation)
+    }
+
+    func newSidebarGroup() {
+        keyDashboardSidebarPresentation?.requestNewGroup()
     }
 
     @objc func checkForUpdates() {
@@ -10071,29 +9865,6 @@ public final class TranscriberController: NSObject {
         syncAppState()
     }
 
-    /// Accepted suggestions arrive a few per sentence: refresh the timeline once they settle.
-    private func scheduleCotypistTimelineRefresh() {
-        cotypistTimelineRefresh?.cancel()
-        cotypistTimelineRefresh = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(2))
-            guard !Task.isCancelled else { return }
-            self?.syncAppState()
-        }
-    }
-
-    @discardableResult
-    func deleteCotypistSession(id: Int64) -> Bool {
-        do {
-            try dictationStore.deleteCotypistSession(id: id)
-        } catch {
-            presentErrorAlert(title: DictationsCopy.Activity.activityRemoveFailedTitle,
-                              message: error.localizedDescription)
-            return false
-        }
-        syncAppState()
-        return true
-    }
-
     @discardableResult
     func deleteDictation(id: Int64) -> Bool {
         do {
@@ -10129,6 +9900,7 @@ public final class TranscriberController: NSObject {
             return false
         }
 
+        meetingScreenRecording.scheduleMaintenance()
         globalSearchRecents.removeMeeting(id)
         if appState.hasMobileOriginHistory { refreshMobileHistoryEvidence() }
         let recordingCleanupError = drainPendingMeetingRecordingCleanup()
@@ -10450,6 +10222,13 @@ public final class TranscriberController: NSObject {
     @objc func stopMeetingScreenRecording() {
         activeMeetingSession?.flushScreenRecordingAudio()
         Task { await meetingScreenRecording.stopRecording() }
+    }
+
+    /// Whether the recording window of this meeting is the small dot.
+    var isMeetingWindowHidden: Bool { indicator.isRecorderHidden }
+
+    @objc func toggleMeetingWindowHidden() {
+        indicator.setRecorderHidden(!indicator.isRecorderHidden)
     }
 
     @objc func toggleMeetingRecordingPause() {
@@ -12404,6 +12183,7 @@ public final class TranscriberController: NSObject {
     private func deleteMeetingDraftAndScheduleSync(id: Int64, releasingRecordingPaths: [String] = []) -> Bool {
         do {
             try dictationStore.deleteMeeting(id: id, releasingRecordingPaths: releasingRecordingPaths)
+            meetingScreenRecording.scheduleMaintenance()
             globalSearchRecents.removeMeeting(id)
             scheduleICloudSyncAfterLocalChange()
             return true
@@ -12830,6 +12610,7 @@ public final class TranscriberController: NSObject {
 
                 // A discarded stop skips the success tail: no completion notice and no full pass.
                 if !discardedDuringProcessing {
+                    self.meetingScreenRecording.completeSession(sessionToStop.screenRecordingSessionID)
                     self.enqueueOrShowMeetingCompletionNotification(
                         meetingID: completedMeetingID,
                         title: meetingTitle
@@ -14088,7 +13869,7 @@ public final class TranscriberController: NSObject {
 
     private var isInteractiveAudioActivityInProgress: Bool {
         dictationState != .idle || dictationStartedAt != nil || computerUseCommandStartedAt != nil
-            || quilStartedAt != nil || quilTask != nil || isNemotron35Streaming
+            || isNemotron35Streaming
     }
 
     private enum WaitingDictationKey { case held, released }
@@ -14182,21 +13963,9 @@ public final class TranscriberController: NSObject {
         startComputerUseHotkeyMonitorIfNeeded(permissions: permissions)
     }
 
-    private func configureQuilHotkeyMonitor(
-        permissions: OnboardingPermissionSnapshot? = nil
-    ) {
-        guard config.enableQuilMode else {
-            quilHotkeyMonitor.stop()
-            return
-        }
-        quilHotkeyMonitor.configure(config.quilHotkey)
-        startQuilHotkeyMonitorIfNeeded(permissions: permissions)
-    }
-
     private func configureHotkeyMonitorTiming() {
         hotkeyMonitor.configureTriggerThreshold(milliseconds: config.hotkeyTriggerThresholdMS)
         computerUseHotkeyMonitor.configureTriggerThreshold(milliseconds: config.computerUseHotkeyTriggerThresholdMS)
-        quilHotkeyMonitor.configureTriggerThreshold(milliseconds: config.quilHotkeyTriggerThresholdMS)
         meetingRecordingHotkeyMonitor.configureTriggerThreshold(milliseconds: config.meetingRecordingHotkeyTriggerThresholdMS)
     }
 
@@ -14223,7 +13992,6 @@ public final class TranscriberController: NSObject {
 
     func startIndependentDictationFeatureHotkeyMonitorsIfNeeded() {
         startComputerUseHotkeyMonitorIfNeeded()
-        startQuilHotkeyMonitorIfNeeded()
     }
 
     private func startComputerUseHotkeyMonitorIfNeeded(
@@ -14255,30 +14023,6 @@ public final class TranscriberController: NSObject {
         computerUseHotkeyMonitor.doubleTapEnabled = config.enableDoubleTapDictation
         computerUseHotkeyMonitor.configure(config.computerUseHotkey)
         computerUseHotkeyMonitor.start()
-    }
-
-    private func startQuilHotkeyMonitorIfNeeded(
-        permissions: OnboardingPermissionSnapshot? = nil
-    ) {
-        guard ShortcutFeatureEnablementPolicy.outcome(
-            hasCompletedOnboarding: config.hasCompletedOnboarding,
-            isEnabled: config.enableQuilMode,
-            permissions: permissions ?? currentOnboardingPermissionSnapshot()
-        ) == .ready else {
-            quilHotkeyMonitor.stop()
-            return
-        }
-        let conflicts = ShortcutHotkeyPolicy.hotkeysConflict(config.quilHotkey, config.dictationHotkey)
-            || (config.enableComputerUseHotkey && ShortcutHotkeyPolicy.hotkeysConflict(config.quilHotkey, config.computerUseHotkey))
-            || (config.enableMeetingRecordingHotkey && ShortcutHotkeyPolicy.hotkeysConflict(config.quilHotkey, config.meetingRecordingHotkey))
-        guard !conflicts else {
-            quilHotkeyMonitor.stop()
-            fputs("[quil] shortcut disabled because it conflicts with another shortcut\n", stderr)
-            return
-        }
-        quilHotkeyMonitor.configure(config.quilHotkey)
-        quilHotkeyMonitor.doubleTapEnabled = config.enableDoubleTapDictation
-        quilHotkeyMonitor.start()
     }
 
     private func startMeetingRecordingHotkeyMonitorIfNeeded() {
@@ -14907,663 +14651,6 @@ public final class TranscriberController: NSObject {
         activeComputerUseAudioSessionID = computerUseAudioSessionManager.currentSessionID
     }
 
-    private func handleQuilPrepare() {
-        guard canPrepareQuil else { return }
-        quillAnswerRequestID = nil
-        quilInstructionPreview.stop()
-        indicator.beginQuillTurn()
-        guard ensureQuilModelIsAvailable() else { return }
-        guard ensureDictationBackendReady(forQuill: true) else { return }
-        indicator.instructionMode = .quill
-        quilSelectionSnapshot = nil
-        quillCapturedTarget = false
-        quilTargetCaptureError = nil
-        captureQuilTargetIfNeeded()
-        meetingMonitor.suppressWhileActive()
-        meetingMonitor.refreshState()
-        setState(.preparing)
-        quilAudioSessionManager.arm(source: "quil_hotkey_prepare")
-        activeQuilAudioSessionID = quilAudioSessionManager.currentSessionID
-    }
-
-    private func handleQuilStart() {
-        guard canStartQuil else { return }
-        if quillConversation.turns.isEmpty { quillPrivacy = ContentPrivacy.shared.capture() }
-        quillAnalytics = AnalyticsAttempt(.quill)
-        quillAnswerRequestID = nil
-        quilInstructionPreview.stop()
-        indicator.beginQuillTurn()
-        guard ensureQuilModelIsAvailable(), ensureDictationBackendReady(forQuill: true) else {
-            quillAnalytics?.finish(.blocked, fields: [.stage: .setup])
-            quillAnalytics = nil
-            quilHotkeyMonitor.cancelToggleMode()
-            return
-        }
-        stopVoiceTestForMicrophoneUse()
-        captureQuilTargetIfNeeded()
-        indicator.instructionMode = .quill
-        quilStartedAt = Date()
-        indicator.powerProvider = { [weak self] in
-            self?.quilAudioSessionManager.currentPower() ?? -160
-        }
-        beginQuillQuestionRecognition()
-        setState(.preparing)
-        quilAudioSessionManager.beginRecording(
-            mode: "quil",
-            duckingEnabled: false,
-            mediaPauseEnabled: false
-        )
-        activeQuilAudioSessionID = quilAudioSessionManager.currentSessionID
-    }
-
-    private func beginQuillQuestionRecognition() {
-        quillQuestionRecognition?.cancel()
-        quilAudioSessionManager.onAudioBuffer = nil
-        if let hosted = makeSelectedHostedDictationSession() {
-            let recognition = QuillQuestionRecognition(hostedSession: hosted, transcribeFile: localQuillQuestionWriter())
-            quillQuestionRecognition = recognition
-            hostedQuillQuestion = recognition
-            quilAudioSessionManager.onAudioBuffer = { [weak recognition] samples in recognition?.append(samples) }
-            return
-        }
-        do {
-            let recognition = try transcriptionCoordinator.makeQuillQuestionRecognition(
-                backend: selectedBackend, config: config, directAudio: quillUsesDirectAudio,
-                // Decode while recording for latency, but publish only the finalized
-                // question after stop. Partial ASR revisions are not conversation UI.
-                onUpdate: { _ in }, onFailure: { error in
-                    Gemma4LiteRTLogging.profile("quill live_question_failed domain=\((error as NSError).domain) code=\((error as NSError).code)")
-                })
-            quillQuestionRecognition = recognition
-            quilAudioSessionManager.onAudioBuffer = { [weak recognition] samples in recognition?.append(samples) }
-        } catch {
-            quillQuestionRecognition = nil
-            Gemma4LiteRTLogging.profile("quill live_question_start_failed code=\((error as NSError).code)")
-        }
-    }
-
-    /// Writes a recorded question with a model on this Mac, for a hosted one that had to stop or failed.
-    private func localQuillQuestionWriter() -> @Sendable (URL) async throws -> String {
-        let downloaded = downloadedBackendOptions()
-        let backend = downloaded.contains(selectedBackend) ? selectedBackend
-            : BackendOption.resolveHostedDictationFallback(selected: selectedBackend, available: downloaded) ?? selectedBackend
-        let coordinator = transcriptionCoordinator
-        let snapshot = config
-        let directAudio = quillUsesDirectAudio
-        return { url in
-            try await coordinator.makeQuillQuestionRecognition(
-                backend: backend, config: snapshot, directAudio: directAudio, onUpdate: { _ in }, onFailure: { _ in }
-            ).finish(recordedURL: url)
-        }
-    }
-
-    private func captureQuilTargetIfNeeded() {
-        if !quillCapturedTarget {
-            quillCapturedTarget = true
-            // Reading a browser selection copies it with system keys, which must reach that app.
-            holdMeetingNowForDelivery()
-            do {
-                let snapshot = try QuilSelectionSnapshot.capture()
-                quilSelectionSnapshot = snapshot
-                indicator.updateInstructionApp(name: snapshot.application.localizedName ?? "",
-                    bundleID: snapshot.application.bundleIdentifier ?? "")
-                quilTargetCaptureError = nil
-                startQuilContextCapture(for: snapshot)
-            } catch {
-                quilTargetCaptureError = error
-                fputs("[quil] target capture deferred failure: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
-            }
-        }
-    }
-
-    private func handleQuilToggleStart() {
-        guard canStartQuil else {
-            quilHotkeyMonitor.cancelToggleMode()
-            return
-        }
-        guard ensureQuilModelIsAvailable() else {
-            quilHotkeyMonitor.cancelToggleMode()
-            return
-        }
-        indicator.isToggleDictation = true
-        handleQuilStart()
-    }
-
-    private func handleQuilToggleStop() {
-        indicator.isToggleDictation = false
-        handleQuilStop()
-    }
-
-    private func handleQuilCancel() {
-        if nativeRecordingGate.pendingKey != nil,
-           !quilAudioSessionManager.hasActiveSession, quilStartedAt == nil,
-           quilTask == nil, pendingQuilStopSessionID == nil { return }
-        guard !interactiveAudioSessionOwnership.shouldIgnoreCleanup(for: .quil) else { return }
-        clearQuilSession(cancelAudioReason: "quil_cancel")
-        resumeAfterQuil()
-    }
-
-    private func handleQuilStop() {
-        if let id = activeQuilAudioSessionID, quilAudioSessionManager.isStartupPending(id) {
-            handleQuilCancel()
-            return
-        }
-        if nativeRecordingGate.pendingKey != nil,
-           !quilAudioSessionManager.hasActiveSession, quilStartedAt == nil,
-           quilTask == nil, pendingQuilStopSessionID == nil {
-            quilHotkeyMonitor.cancelToggleMode()
-            return
-        }
-        guard pendingQuilStopSessionID == nil,
-              let sessionID = activeQuilAudioSessionID,
-              quilAudioSessionManager.currentSessionID == sessionID else { return }
-        SoundController.playQuillRelease(
-            enabled: shouldPlayQuilLifecycleSounds && !isDictationTestMode
-        )
-        let startedAt = quilStartedAt ?? Date()
-        quilStartedAt = nil
-        activeQuilAudioSessionID = nil
-        pendingQuilStopSessionID = sessionID
-        pendingQuilStopStartedAt = startedAt
-        quilAudioSessionManager.stop()
-    }
-
-    private func finishQuilAudioStop(wavURL: URL?, startedAt: Date) {
-        // The recorder has drained all PCM into both the WAV and the live decoder.
-        quilAudioSessionManager.onAudioBuffer = nil
-        let questionRecognition = quillQuestionRecognition
-        guard let wavURL else {
-            handleQuilCancel()
-            return
-        }
-        let duration = max(Date().timeIntervalSince(startedAt), 0)
-        guard duration >= 0.3 else {
-            try? FileManager.default.removeItem(at: wavURL)
-            presentQuilFailure(QuilTransformationError.emptyInstruction)
-            return
-        }
-        let snapshot = quilSelectionSnapshot
-        let capturedTargetID = snapshot?.isEditable == true ? UUID().uuidString : nil
-        let conversation = quillConversation.turns
-        indicator.setTranscribingTitle("Parsing instruction", config: config)
-        setState(.transcribing)
-        let taskID = UUID()
-        quilTaskID = taskID
-        let backend = TranscriptCleanupBackendOption.resolved(config.quilBackend)
-        let configuredModel = config.quilModel.trimmingCharacters(in: .whitespacesAndNewlines)
-        let model = configuredModel.isEmpty ? TranscriptCleanupClient.defaultModel(for: backend) : configuredModel
-        quillPendingHistoryBackend = backend.backend
-        quillPendingHistoryModel = model
-        quillPendingHistoryTimestamp = ISO8601DateFormatter().string(from: startedAt)
-        let dictationBackend = selectedBackend
-        let audioEligible = QuilModelPolicy.usesDirectAudio(backend: backend, model: model)
-        let configSnapshot = config
-        let contextCaptureTask = quilContextCaptureTask
-        let audio = QuilRecordedAudio(url: wavURL)
-        let processingStartedAt = Date()
-        quilTask = privateContentTask(session: quillPrivacy) { [weak self] in
-            guard let self else { return }
-            // Both consumers retain the recording until their actual work finishes,
-            // including a preview that takes time to observe cancellation.
-            defer {
-                withExtendedLifetime(audio) {}
-                self.quilInstructionPreview.stopUnlessOwned(requestID: taskID, activeRequestID: self.quilTaskID, answerRequestID: self.quillAnswerRequestID)
-            }
-            var longAudioFallback = false
-            do {
-                if audioEligible { longAudioFallback = try QuilModelPolicy.requiresLongAudioFallback(wavURL: audio.url) }
-                let directAudio = audioEligible && !longAudioFallback
-                Gemma4LiteRTLogging.profile("quill request=\(taskID) route=\(directAudio ? "direct_audio" : "asr_text") long_audio_fallback=\(longAudioFallback) model=\(model) started")
-                let instruction: String
-                if directAudio {
-                    instruction = "Audio instruction"
-                    await MainActor.run {
-                        guard self.quilTaskID == taskID else { return }
-                        self.indicator.showQuilInstruction("Transcribing your question…", config: self.config)
-                    }
-                    try Task.checkCancellation()
-                    guard self.quilTaskID == taskID else { throw CancellationError() }
-                    let coordinator = self.transcriptionCoordinator
-                    self.quilInstructionPreview.start(audio: audio, requestID: taskID,
-                        transcribe: { url in
-                            if let questionRecognition { return try await questionRecognition.finish(recordedURL: url) }
-                            return try await coordinator.transcribeQuilDisplayAudio(at: url, previewOnly: true)
-                        },
-                        display: { [weak self] text in
-                            guard let self else { return }
-                            if self.quilTaskID == taskID {
-                                self.indicator.showQuilInstruction(text, config: self.config)
-                            } else if self.quillAnswerRequestID == taskID {
-                                self.quillConversation.updateLatestInstruction(text)
-                                self.queueQuillHistoryWrite { try $0.updateQuillQuestion(turnID: taskID, question: text) }
-                                self.indicator.updateQuillQuestion(text)
-                            }
-                        })
-                } else if longAudioFallback {
-                    // Required full-recording ASR, with no display-preview deadline.
-                    // Reuse the completed selected-ASR session; a Gemma ASR
-                    // selection retains the separate long-audio fallback.
-                    let text: String
-                    if let questionRecognition { text = try await questionRecognition.finish(recordedURL: audio.url) }
-                    else { text = try await self.transcriptionCoordinator.transcribeQuilDisplayAudio(at: audio.url) }
-                    try Task.checkCancellation()
-                    guard self.quilTaskID == taskID else { throw CancellationError() }
-                    instruction = text.trimmingCharacters(in: .whitespacesAndNewlines)
-                    guard !instruction.isEmpty else { throw QuilTransformationError.emptyInstruction }
-                    self.statusBarController?.setStatus("Quill is responding")
-                    self.indicator.showQuilInstruction(instruction, config: self.config)
-                } else {
-
-                    if let questionRecognition {
-                        instruction = try await questionRecognition.finish(recordedURL: audio.url)
-                            .trimmingCharacters(in: .whitespacesAndNewlines)
-                    } else {
-                        let result = try await self.transcriptionCoordinator.transcribeDictation(
-                            at: wavURL,
-                            backend: dictationBackend,
-                            cohereLanguage: configSnapshot.resolvedCohereLanguage,
-                            bodhanLanguage: configSnapshot.resolvedBodhanLanguage,
-                            bodhanOutputMode: configSnapshot.resolvedBodhanOutputMode,
-                            whisperLanguage: configSnapshot.resolvedWhisperLanguage,
-                            qwen3AsrLanguage: configSnapshot.resolvedQwen3AsrLanguage,
-                            parakeetLanguage: configSnapshot.resolvedParakeetLanguage,
-                            appleSpeechLanguage: configSnapshot.resolvedAppleSpeechLanguage,
-                            enablePostProcessor: false,
-                            customWords: self.serializedCustomWords(),
-                            appContext: nil
-                        )
-                        try Task.checkCancellation()
-                        instruction = result.text.trimmingCharacters(in: .whitespacesAndNewlines)
-                    }
-                    try Task.checkCancellation()
-                    guard !instruction.isEmpty else { throw QuilTransformationError.emptyInstruction }
-                    await MainActor.run {
-                        guard self.quilTaskID == taskID else { return }
-                        self.statusBarController?.setStatus("Quill is responding")
-                        self.indicator.showQuilInstruction(instruction, config: self.config)
-                    }
-                }
-                let capturedContext: DictationContext?
-                if let contextCaptureTask {
-                    capturedContext = await contextCaptureTask.value
-                } else {
-                    capturedContext = nil
-                }
-                try Task.checkCancellation()
-                let contextIsCurrent = snapshot.map { $0.isStillCurrent() && $0.matches(context: capturedContext) } ?? false
-                let promptContext = contextIsCurrent ? capturedContext.map { DictationContextCapture.formatForPrompt($0) } : nil
-                let request = QuillAssistantRequest(instruction: instruction,
-                    selectedText: contextIsCurrent ? (snapshot?.text ?? "") : "",
-                    targetID: contextIsCurrent ? capturedTargetID : nil, context: promptContext, history: conversation)
-                let generationStartedAt = Date()
-                let action = try await self.transcriptionCoordinator.respondToQuill(request,
-                    audioURL: directAudio ? audio.url : nil, model: model, config: configSnapshot)
-                let replacement = action.text
-                try Task.checkCancellation()
-                let previewText = self.quilInstructionPreview.availableText
-                let displayInstruction = directAudio ? (previewText ?? instruction) : instruction
-                Gemma4LiteRTLogging.profile("quill request=\(taskID) generation_completed seconds=\(Date().timeIntervalSince(generationStartedAt)) stop_to_generation_seconds=\(Date().timeIntervalSince(processingStartedAt)) preview_available=\(previewText != nil)")
-                guard self.quilTaskID == taskID else { throw CancellationError() }
-                self.quillPendingInstruction = displayInstruction
-                self.quillPendingOutput = replacement
-                if case .reply = action {
-                    self.completeQuillAssistant(taskID: taskID, response: replacement)
-                    return
-                }
-                guard let snapshot, snapshot.isEditable, snapshot.isStillCurrentForReplacement() else {
-                    throw QuillAssistantError.unavailableTarget
-                }
-                await MainActor.run {
-                    guard self.quilTaskID == taskID else { return }
-                    guard replacement != snapshot.text else {
-                        let saved = self.persistQuilTransformation(
-                            outputText: replacement,
-                            originalText: snapshot.text,
-                            instruction: displayInstruction,
-                            backend: backend,
-                            model: model,
-                            duration: duration,
-                            startedAt: startedAt,
-                            application: snapshot.application
-                        )
-                        self.finishQuilTask(
-                            taskID: taskID,
-                            message: saved ? "No changes needed" : "No changes needed; Quill history was not saved",
-                            outcome: saved ? .success : .needsInput
-                        )
-                        return
-                    }
-                    var pasteLifecycleEvents: [PasteController.LifecycleEvent] = []
-                    PasteController.paste(
-                        text: replacement,
-                        shortcut: configSnapshot.pasteShortcut,
-                        targetApplicationProvider: { snapshot.application },
-                        shouldDispatchPaste: { self.quilTaskID == taskID && snapshot.isStillCurrent() },
-                        dispatchStrategy: DictationContextCapture.isBrowserApplication(snapshot.application)
-                            ? .targetApplicationPasteCommand
-                            : .keyboardShortcut,
-                        retainStagedTextOnFailure: true,
-                        onPasteDispatched: {
-                            Gemma4LiteRTLogging.profile("quill request=\(taskID) paste_dispatched stop_to_paste_seconds=\(Date().timeIntervalSince(processingStartedAt))")
-                            // The post-dictation correction monitor cannot distinguish a
-                            // user edit from Quill's deliberate rewrite. Once Quill actually
-                            // replaces the selection, the original dictation is no longer a
-                            // valid correction baseline, so end that monitoring session.
-                            self.dictationCorrectionMonitor.cancel()
-                        },
-                        onPasteFinished: { target in
-                            guard self.quilTaskID == taskID else { return }
-                            let usedTargetPasteCommand = pasteLifecycleEvents.contains(
-                                .targetPasteCommandDispatched
-                            )
-                            let retainedForManualPaste = pasteLifecycleEvents.contains(
-                                .clipboardRetainedForManualPaste
-                            )
-                            let deliveryStatus: String
-                            let deliveryMessage: String?
-                            let deliveryTraceBody: String
-                            let userMessage: String?
-                            if target != nil {
-                                deliveryStatus = "done"
-                                deliveryMessage = nil
-                                deliveryTraceBody = usedTargetPasteCommand
-                                    ? "Pasted through the target application's standard Paste command"
-                                    : "Paste keyboard command dispatched to the target application"
-                                userMessage = nil
-                            } else if retainedForManualPaste {
-                                deliveryStatus = "needs_attention"
-                                deliveryMessage = "Generated text is ready for manual paste"
-                                deliveryTraceBody = "Automatic paste was not accepted; generated text was retained on the clipboard"
-                                userMessage = "Generated — press \(configSnapshot.pasteShortcut.chordLabel) to paste"
-                            } else {
-                                deliveryStatus = "needs_attention"
-                                deliveryMessage = "Automatic paste could not be completed"
-                                deliveryTraceBody = "Automatic paste was not completed and the clipboard changed before fallback could be retained"
-                                userMessage = ContentPrivacy.shared.permits(self.quillPrivacy)
-                                    ? "Generated, but automatic paste failed; output saved in history"
-                                    : "Generated, but automatic paste failed; output is available here until dismissed"
-                            }
-                            let saved = self.persistQuilTransformation(
-                                outputText: replacement,
-                                originalText: snapshot.text,
-                                instruction: displayInstruction,
-                                backend: backend,
-                                model: model,
-                                duration: duration,
-                                startedAt: startedAt,
-                                application: snapshot.application,
-                                deliveryStatus: deliveryStatus,
-                                deliveryMessage: deliveryMessage,
-                                deliveryTraceBody: deliveryTraceBody
-                            )
-                            if target != nil {
-                                self.finishQuilTask(
-                                    taskID: taskID,
-                                    message: saved ? nil : "Reformatted, but could not save Quill history",
-                                    outcome: saved ? .success : .needsInput
-                                )
-                            } else {
-                                let message = saved
-                                    ? userMessage
-                                    : "Generated, but paste and Quill history both failed"
-                                self.finishQuilTask(taskID: taskID, message: message,
-                                    outcome: retainedForManualPaste ? .needsInput : .failure)
-                            }
-                        },
-                        onLifecycleEvent: { event in
-                            pasteLifecycleEvents.append(event)
-                        }
-                    )
-                }
-            } catch is CancellationError {
-                return
-            } catch {
-                await MainActor.run {
-                    guard self.quilTaskID == taskID else { return }
-                    if longAudioFallback && ContentPrivacy.shared.permits(self.quillPrivacy) {
-                        do {
-                            let saved = try audio.copyForRecovery(to: AppIdentity.supportDirectoryURL.appendingPathComponent("quill-recovery", isDirectory: true))
-                            self.presentQuilFailure(NSError(domain: "QuillAudioFallback", code: 1, userInfo: [NSLocalizedDescriptionKey:
-                                "Long Quill instructions require a working local Parakeet Unified model. \(error.localizedDescription) Recording saved at \(saved.path). Retry after resolving the error."]))
-                        } catch {
-                            self.presentQuilFailure(error)
-                        }
-                    } else {
-                        self.presentQuilFailure(error)
-                    }
-
-                }
-            }
-        }
-    }
-
-    private func startQuilContextCapture(for snapshot: QuilSelectionSnapshot) {
-        quilContextCaptureTask?.cancel()
-        quilContextCaptureTask = nil
-        guard config.enableScreenContext,
-              let expectedDocumentIdentifier = snapshot.contextDocumentIdentifier else { return }
-
-        let expectedBundleID = snapshot.application.bundleIdentifier ?? ""
-        let includeScreenOCR = config.enableDictationOCRContext
-            && !isMeetingRecording()
-            && CGPreflightScreenCaptureAccess()
-        quilContextCaptureTask = Task.detached(priority: .utility) {
-            guard AXIsProcessTrusted(), !Task.isCancelled else { return nil }
-            let context = await DictationContextCapture.capture(
-                includeScreenOCR: includeScreenOCR,
-                shouldCaptureScreenOCR: { !Task.isCancelled },
-                allowTitleFallback: false
-            )
-            guard !Task.isCancelled,
-                  DictationContextCapture.matchesQuilSelection(
-                    context,
-                    bundleID: expectedBundleID,
-                    documentIdentifier: expectedDocumentIdentifier
-                  ) else { return nil }
-            return context
-        }
-    }
-
-    @MainActor
-    @discardableResult
-    private func persistQuilTransformation(
-        outputText: String,
-        originalText: String,
-        instruction: String,
-        backend: TranscriptCleanupBackendOption,
-        model: String,
-        duration: TimeInterval,
-        startedAt: Date,
-        application: NSRunningApplication,
-        deliveryStatus: String = "done",
-        deliveryMessage: String? = nil,
-        deliveryTraceBody: String? = nil
-    ) -> Bool {
-        guard ContentPrivacy.shared.permits(quillPrivacy) else { return true }
-        do {
-            let additionalTraceEvents = deliveryTraceBody.map {
-                [ComputerUseTraceEvent(
-                    kind: "quil_delivery",
-                    title: "Delivery",
-                    body: $0
-                )]
-            } ?? []
-            _ = try dictationStore.insertQuilDictation(
-                outputText: outputText,
-                originalText: originalText,
-                instruction: instruction,
-                backend: backend.backend,
-                model: model,
-                durationSeconds: duration,
-                targetAppName: application.localizedName,
-                targetAppBundleID: application.bundleIdentifier,
-                finalStatus: deliveryStatus,
-                finalMessage: deliveryMessage,
-                additionalTraceEvents: additionalTraceEvents,
-                startedAt: startedAt,
-                endedAt: Date()
-            )
-            scheduleICloudSyncAfterLocalChange()
-            statusBarController?.refresh()
-            refreshLibrary()
-            return true
-        } catch {
-            fputs("[quil] failed to persist transformation: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
-            return false
-        }
-    }
-
-    @MainActor
-    private func finishQuilTask(taskID: UUID, message: String?, outcome: NotchOutcome) {
-        guard quilTaskID == taskID else { return }
-        quillAnalytics?.finish(outcome == .success ? .success : .partial,
-            fields: [.mode: .rewrite, .delivery: outcome == .success ? .success : .failed],
-            model: .catalog(provider: quillPendingHistoryBackend, model: quillPendingHistoryModel))
-        let result = message ?? "Paste dispatched to the captured field."
-        let response = outcome == .success ? result : result + "\n\n" + quillPendingOutput
-        completeQuillAssistant(taskID: taskID, response: response,
-            memory: result + "\nGenerated text:\n" + quillPendingOutput)
-    }
-
-    private func completeQuillAssistant(taskID: UUID, response: String, memory: String? = nil) {
-        guard quilTaskID == taskID else { return }
-        quillAnalytics?.finish(.success, fields: [.mode: .question],
-            model: .catalog(provider: quillPendingHistoryBackend, model: quillPendingHistoryModel))
-        quillAnalytics = nil
-        quillConversation.append(instruction: quillPendingInstruction, response: memory ?? response)
-        let question = quilInstructionPreview.availableText
-            ?? (quillPendingInstruction == "Audio instruction" ? nil : quillPendingInstruction)
-        let sessionID = quillConversation.id
-        let turn = QuillHistoryTurn(id: taskID, question: question, answer: memory ?? response,
-            timestamp: quillPendingHistoryTimestamp, backend: quillPendingHistoryBackend, model: quillPendingHistoryModel)
-        queueQuillHistoryWrite { try $0.appendQuillTurn(sessionID: sessionID, turn: turn) }
-        clearQuilSession(preservePreview: true)
-        quillAnswerRequestID = taskID
-        indicator.showQuillAnswer(response, question: question, config: config, onDismiss: { [weak self] in
-            self?.endQuillConversation()
-        }, onNewConversation: { [weak self] in
-            self?.startNewQuillConversation()
-        }, onFollowUp: { [weak self] in
-            ProductAnalytics.event(.quill, .result_action, fields: [.action: .follow_up])
-            self?.quilHotkeyMonitor.startToggleMode()
-        })
-        resumeAfterQuil()
-    }
-
-    /// Closing the answer forgets the conversation and starts nothing.
-    func endQuillConversation() {
-        quillAnswerRequestID = nil
-        quilInstructionPreview.stop()
-        quillConversation.reset()
-    }
-
-    /// New conversation forgets the last one first, then listens as Follow up does.
-    func startNewQuillConversation() {
-        endQuillConversation()
-        quilHotkeyMonitor.startToggleMode()
-    }
-
-    @MainActor
-    private func presentQuilFailure(_ error: Error) {
-        quillAnalytics?.finish(error is CancellationError ? .cancelled : .failed)
-        quillAnalytics = nil
-        let instruction = indicator.notchInstruction
-        clearQuilSession(cancelAudioReason: "quil_failure")
-        resumeAfterQuil()
-        let message = error.localizedDescription
-        statusBarController?.setStatus(message)
-        if indicator.showInstructionOutcome(.quillFailure(error), mode: .quill, instruction: instruction,
-                                            message: message, config: config) { return }
-        indicator.showWarning(message, icon: "!", duration: 3.0)
-    }
-
-    private func clearQuilSession(cancelAudioReason: String? = nil, preservePreview: Bool = false) {
-        quillAnalytics?.finish(.cancelled)
-        quillAnalytics = nil
-        quilAudioSessionManager.onAudioBuffer = nil
-        if !preservePreview { quillQuestionRecognition?.cancel() }
-        quillQuestionRecognition = nil
-        if !preservePreview {
-            quillAnswerRequestID = nil
-            quilInstructionPreview.stop()
-        }
-        quilTask?.cancel()
-        quilTask = nil
-        quilTaskID = nil
-        if let cancelAudioReason { quilAudioSessionManager.cancel(reason: cancelAudioReason) }
-        activeQuilAudioSessionID = nil
-        quilStartedAt = nil
-        pendingQuilStopSessionID = nil
-        pendingQuilStopStartedAt = nil
-        quilSelectionSnapshot = nil
-        quillCapturedTarget = false
-        quillPendingInstruction = ""
-        quillPendingOutput = ""
-        quilTargetCaptureError = nil
-        quilContextCaptureTask?.cancel()
-        quilContextCaptureTask = nil
-        quilHotkeyMonitor.cancelToggleMode()
-        indicator.isToggleDictation = false
-    }
-
-    /// Serialize answer, late-preview and deletion writes without blocking the UI.
-    private func queueQuillHistoryWrite(deleting: Bool = false, _ operation: @escaping @Sendable (DictationStore) throws -> Void) {
-        let privacy = quillPrivacy
-        guard deleting || ContentPrivacy.shared.permits(privacy) else { return }
-        let previous = quillHistoryWriteTask
-        let databaseURL = dictationStore.resolvedDatabaseURL
-        quillHistoryWriteTask = Task { [weak self] in
-            await previous?.value
-            do {
-                try await Task.detached(priority: .utility) {
-                    try ContentPrivacy.$session.withValue(privacy) {
-                        try operation(DictationStore(databaseURL: databaseURL))
-                    }
-                }.value
-                guard let self, !self.isShuttingDown else { return }
-                let from = self.appState.timelineFromDate
-                let to = self.appState.timelineToDate
-                let origin = self.appState.timelineOriginFilter
-                let application = self.appState.timelineApplicationFilter
-                let limit = max(self.appState.timelinePageSize, self.appState.timelineRows.count)
-                let rows = try await Task.detached(priority: .utility) {
-                    try DictationStore(databaseURL: databaseURL).timelineEntries(limit: limit,
-                        fromDate: from, toDate: to, origin: origin, targetApplication: application)
-                }.value
-                guard self.appState.timelineFromDate == from, self.appState.timelineToDate == to,
-                      self.appState.timelineOriginFilter == origin,
-                      self.appState.timelineApplicationFilter == application else { return }
-                self.appState.timelineRows = rows
-                self.appState.hasMoreTimelineEntries = rows.count >= limit
-            } catch {
-                self?.presentErrorAlert(title: "Couldn't update Quill history",
-                    message: "Activity could not be updated. " + error.localizedDescription)
-            }
-        }
-    }
-
-    func loadQuillConversation(id: Int64) async -> QuillConversationRecord? {
-        let databaseURL = dictationStore.resolvedDatabaseURL
-        return await Task.detached(priority: .userInitiated) {
-            try? DictationStore(databaseURL: databaseURL).quillConversation(id: id)
-        }.value
-    }
-
-    func deleteQuillConversation(_ record: QuillConversationRecord) {
-        if quillConversation.id == record.sessionID {
-            handleQuilCancel()
-            indicator.beginQuillTurn()
-            quillConversation.reset()
-        }
-        queueQuillHistoryWrite(deleting: true) { try $0.deleteQuillConversation(id: record.id) }
-    }
-
-    private func resumeAfterQuil() {
-        setState(.idle)
-        meetingMonitor.resumeAfterCooldown()
-        meetingMonitor.refreshState()
-    }
-
     private func requestDesktopComputerUseScreenAccess() -> Bool {
         guard CGPreflightScreenCaptureAccess() else {
             if !hasRequestedComputerUseScreenRecordingAccess {
@@ -15827,10 +14914,6 @@ public final class TranscriberController: NSObject {
     }
 
     private var interactiveAudioSessionOwnership: InteractiveAudioSessionOwnership {
-        let quilIsActive = quilAudioSessionManager.hasActiveSession
-            || quilStartedAt != nil
-            || pendingQuilStopSessionID != nil
-            || quilTask != nil
         let computerUseIsActive = computerUseAudioSessionManager.hasActiveSession
             || computerUseCommandStartedAt != nil
             || pendingComputerUseStopSessionID != nil
@@ -15839,34 +14922,11 @@ public final class TranscriberController: NSObject {
             || dictationStartedAt != nil
             || pendingDictationStopSessionID != nil
             || isNemotron35Streaming
-            || (!computerUseIsActive && !quilIsActive && dictationState != .idle)
+            || (!computerUseIsActive && dictationState != .idle)
         return InteractiveAudioSessionOwnership(
             dictationIsActive: dictationIsActive,
-            computerUseIsActive: computerUseIsActive,
-            quilIsActive: quilIsActive
+            computerUseIsActive: computerUseIsActive
         )
-    }
-
-    private var canPrepareQuil: Bool {
-        !isClearingDictationHistory && config.enableQuilMode
-            && !isMeetingRecording()
-            && !isDictationTestMode
-            && !isMeetingAudioProcessing
-            && pendingQuilStopSessionID == nil
-            && quilTask == nil
-            && interactiveAudioSessionOwnership.canStart(.quil)
-            && dictationState == .idle
-    }
-
-    private var canStartQuil: Bool {
-        !isClearingDictationHistory && config.enableQuilMode
-            && !isMeetingRecording()
-            && !isDictationTestMode
-            && !isMeetingAudioProcessing
-            && pendingQuilStopSessionID == nil
-            && quilTask == nil
-            && interactiveAudioSessionOwnership.canStart(.quil)
-            && (dictationState == .idle || dictationState == .preparing)
     }
 
     private func shouldRejectDictationForComputerUseActivity() -> Bool {
@@ -16177,54 +15237,43 @@ public final class TranscriberController: NSObject {
         selectedDictationProvider.usesStreamingBackend(selectedBackend)
     }
 
-    private var quillUsesDirectAudio: Bool {
-        let backend = TranscriptCleanupBackendOption.resolved(config.quilBackend)
-        let model = config.quilModel.trimmingCharacters(in: .whitespacesAndNewlines)
-        return QuilModelPolicy.usesDirectAudio(backend: backend,
-            model: model.isEmpty ? TranscriptCleanupClient.defaultModel(for: backend) : model)
-    }
-
-    private func nativePreparationPlan(forQuill: Bool = false) -> GemmaPreparationPlan {
+    private func nativePreparationPlan() -> GemmaPreparationPlan {
         #if DEBUG
         if let testingPreparationPlan { return testingPreparationPlan }
         #endif
         guard GemmaNativeAudioPolicy.isEnabled(for: .e2b) else {
-            return GemmaPreparationPlan(dictation: nil, cleanup: nil, quill: nil)
+            return GemmaPreparationPlan(dictation: nil, cleanup: nil, writing: nil)
         }
-        let directQuill = forQuill && quillUsesDirectAudio
-        let dictation: Gemma4LiteRTModel? = !directQuill && !selectedDictationProvider.isHosted && selectedBackend.backend == "gemma4-litert"
+        let dictation: Gemma4LiteRTModel? = !selectedDictationProvider.isHosted && selectedBackend.backend == "gemma4-litert"
             ? Gemma4LiteRTModel.resolved(selectedBackend.model) : nil
-        let cleanup: Gemma4LiteRTModel? = !forQuill && !selectedDictationProvider.isHosted && config.enablePostProcessor && selectedPostProcessorBackend.isCompatible(with: selectedBackend) && config.postProcessorBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend
+        let cleanup: Gemma4LiteRTModel? = !selectedDictationProvider.isHosted && config.enablePostProcessor && selectedPostProcessorBackend.isCompatible(with: selectedBackend) && config.postProcessorBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend
             ? Gemma4LiteRTModel.resolved(config.postProcessorGemmaModel) : nil
-        let quill: Gemma4LiteRTModel? = config.enableQuilMode && config.quilBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend
-            ? Gemma4LiteRTModel.resolved(config.quilModel) : nil
-        // Cloud ASR does not require a local recognizer to be loaded.
-        let localASRKey = forQuill && !selectedDictationProvider.isHosted && !directQuill && selectedBackend.backend != "gemma4-litert"
-            ? "quill-asr:\(selectedBackend.backend):\(selectedBackend.model):\(config.resolvedAppleSpeechLanguage)" : nil
         let localCleanup = LocalCleanupPreparationPolicy.option(
             enabled: config.enablePostProcessor && selectedPostProcessorBackend == .local,
-            forQuill: forQuill, isHosted: selectedDictationProvider.isHosted,
+            isHosted: selectedDictationProvider.isHosted,
             backend: selectedBackend, available: cachedCleanupOption())
         let cleanupKey = localCleanup.flatMap { option in
             option.isCompatible(with: selectedBackend)
                 ? option.id + ":" + option.effectiveSystemPrompt(configuredSystemPrompt: config.postProcessorSystemPrompt) : nil
         }
-        return GemmaPreparationPlan(dictation: dictation, cleanup: cleanup, quill: quill,
-            requireQuill: forQuill, additionalPreparationKey: localASRKey, localCleanupKey: cleanupKey)
+        let writing: Gemma4LiteRTModel? = config.computerUseWritingBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend
+            ? Gemma4LiteRTModel.resolved(config.computerUseWritingModel) : nil
+        return GemmaPreparationPlan(dictation: dictation, cleanup: cleanup, writing: writing,
+            localCleanupKey: cleanupKey)
     }
 
     /// No audio session is armed or started when this returns false.
-    private func ensureNativeModelsReady(forQuill: Bool = false) -> Bool {
+    private func ensureNativeModelsReady() -> Bool {
         guard !isDictationTestMode else { return true }
-        let plan = nativePreparationPlan(forQuill: forQuill)
-        if plan.isEmpty { indicator.hideLoading(restoreIdlePresentation: !forQuill) }
+        let plan = nativePreparationPlan()
+        if plan.isEmpty { indicator.hideLoading(restoreIdlePresentation: true) }
         let localBackend = selectedBackend
         let appleSpeechLanguage = config.resolvedAppleSpeechLanguage
         let cleanupOption = cachedCleanupOption()
         let cleanupConfig = config
         let activity = indicator.activityRevision
         func ownsFeedback() -> Bool {
-            nativePreparationPlan(forQuill: forQuill).key == plan.key && dictationState == .idle && indicator.activityRevision == activity
+            nativePreparationPlan().key == plan.key && dictationState == .idle && indicator.activityRevision == activity
         }
         var cleanupPreparationFailed = false
         let allowed = nativeRecordingGate.request(plan, prepare: { [weak self] in
@@ -16239,10 +15288,10 @@ public final class TranscriberController: NSObject {
                 try Task.checkCancellation()
             }
             if plan.localCleanupKey != nil, let cleanupOption {
-                guard self.nativePreparationPlan(forQuill: forQuill).key == plan.key else { throw CancellationError() }
+                guard self.nativePreparationPlan().key == plan.key else { throw CancellationError() }
                 let message = "Preparing \(cleanupOption.label)… Dictation mic off"
                 if ownsFeedback() {
-                    self.indicator.showLoading(message, preferNotch: forQuill)
+                    self.indicator.showLoading(message)
                     self.statusBarController?.setStatus(message)
                 }
                 cleanupPreparationFailed = try await !LocalCleanupPreparationPolicy.prepare {
@@ -16258,57 +15307,56 @@ public final class TranscriberController: NSObject {
                 Task { @MainActor in
                     guard let self, self.nativeRecordingGate.pendingKey == plan.key,
                           ownsFeedback() else { return }
-                    self.indicator.showLoading(message, preferNotch: forQuill)
+                    self.indicator.showLoading(message)
                     self.statusBarController?.setStatus(message)
                 }
             }
         }, ready: { [weak self] in
             guard let self else { return }
-            guard self.nativePreparationPlan(forQuill: forQuill).key == plan.key else {
+            guard self.nativePreparationPlan().key == plan.key else {
                 self.nativeRecordingGate.invalidate()
-                if self.indicator.activityRevision == activity { self.indicator.hideLoading(restoreIdlePresentation: !forQuill) }
+                if self.indicator.activityRevision == activity { self.indicator.hideLoading(restoreIdlePresentation: true) }
                 return
             }
             guard ownsFeedback() else { return }
-            guard (forQuill && self.quillUsesDirectAudio) || self.dictationBackendReadiness.allowsDictation else {
+            guard self.dictationBackendReadiness.allowsDictation else {
                 if let message = self.dictationBackendReadiness.blockingMessage(backendLabel: self.selectedBackend.label) {
                     self.statusBarController?.setStatus(message)
                     switch self.dictationBackendReadiness {
-                    case .preparing: self.indicator.showLoading(message, preferNotch: forQuill)
-                    case .failed: self.indicator.showWarning(message, icon: "!", preferNotch: forQuill)
+                    case .preparing: self.indicator.showLoading(message)
+                    case .failed: self.indicator.showWarning(message, icon: "!")
                     case .ready: break
                     }
                 }
                 return
             }
-            self.indicator.hideLoading(restoreIdlePresentation: !forQuill)
+            self.indicator.hideLoading(restoreIdlePresentation: true)
             if cleanupPreparationFailed {
                 self.statusBarController?.setStatus("Dictation ready; cleanup unavailable")
-                self.indicator.showWarning("Dictation ready. Cleanup unavailable.", icon: "!", duration: 4, preferNotch: forQuill)
+                self.indicator.showWarning("Dictation ready. Cleanup unavailable.", icon: "!", duration: 4)
             } else {
                 self.statusBarController?.setStatus("Models ready")
-                self.indicator.showSuccess("Ready to record", duration: 3, preferNotch: forQuill)
+                self.indicator.showSuccess("Ready to record", duration: 3)
             }
         }, failed: { [weak self] error in
             guard let self, ownsFeedback() else { return }
-            self.indicator.hideLoading(restoreIdlePresentation: !forQuill)
+            self.indicator.hideLoading(restoreIdlePresentation: true)
             self.statusBarController?.setStatus("Model preparation failed")
-            self.indicator.showWarning("Model preparation failed. Try again.", icon: "!", duration: 4, preferNotch: forQuill)
+            self.indicator.showWarning("Model preparation failed. Try again.", icon: "!", duration: 4)
             fputs("[gemma-preparation] failed: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
         })
         if !allowed, !isInteractiveAudioActivityInProgress,
-           !dictationAudioSessionManager.hasActiveSession, !quilAudioSessionManager.hasActiveSession {
+           !dictationAudioSessionManager.hasActiveSession {
             indicator.isToggleDictation = false
-            quilHotkeyMonitor.cancelToggleMode()
             hotkeyMonitor.cancelToggleMode()
             if ownsFeedback() {
-                indicator.showLoading("Preparing models… Dictation mic off", preferNotch: forQuill)
+                indicator.showLoading("Preparing models… Dictation mic off")
             }
         }
         return allowed
     }
 
-    private func ensureDictationBackendReady(forQuill: Bool = false) -> Bool {
+    private func ensureDictationBackendReady() -> Bool {
         if dictationAudioSessionManager.isRetiringStartup {
             // Also prevent switching to an external streaming backend while an
             // earlier CoreAudio call still owns this microphone lifecycle.
@@ -16322,18 +15370,15 @@ public final class TranscriberController: NSObject {
             openAIAPIKey: resolvedOpenAIAPIKey(),
             mistralAPIKey: config.mistralAPIKey,
             isPrivateMode: appState.privateMode,
-            requiresTranscript: !(forQuill && quillUsesDirectAudio)
+            requiresTranscript: true
         ) {
             return blockHostedDictationStart(
                 status: message,
                 warning: "\(selectedDictationProvider.label) not configured",
-                forQuill: forQuill
             )
         }
-        // Transcript-based requests require cloud credentials. Direct-audio Quill
-        // only requires its answer model; local and cloud previews are best-effort.
-        if selectedDictationProvider.isHosted || (forQuill && quillUsesDirectAudio) {
-            return ensureNativeModelsReady(forQuill: forQuill)
+        if selectedDictationProvider.isHosted {
+            return ensureNativeModelsReady()
         }
         if dictationBackendReadiness.allowsDictation, idleModelsReleasedNotice {
             // A dictation key went down after an idle release: start loading at once, so
@@ -16342,7 +15387,7 @@ public final class TranscriberController: NSObject {
             idleModelsReleasedNotice = false
             beginDictationKeyDownPreload()
         }
-        guard !dictationBackendReadiness.allowsDictation else { return ensureNativeModelsReady(forQuill: forQuill) }
+        guard !dictationBackendReadiness.allowsDictation else { return ensureNativeModelsReady() }
         guard let message = dictationBackendReadiness.blockingMessage(
             backendLabel: selectedBackend.label
         ) else { return true }
@@ -16351,9 +15396,9 @@ public final class TranscriberController: NSObject {
         statusBarController?.refresh()
         switch dictationBackendReadiness {
         case .preparing:
-            indicator.showLoading(message, preferNotch: forQuill)
+            indicator.showLoading(message)
         case .failed:
-            indicator.showWarning(message, icon: "!", preferNotch: forQuill)
+            indicator.showWarning(message, icon: "!")
         case .ready:
             break
         }
@@ -16376,10 +15421,10 @@ public final class TranscriberController: NSObject {
         }
     }
 
-    private func blockHostedDictationStart(status: String, warning: String, forQuill: Bool = false) -> Bool {
+    private func blockHostedDictationStart(status: String, warning: String) -> Bool {
         statusBarController?.setStatus(status)
         statusBarController?.refresh()
-        indicator.showWarning(warning, icon: "!", duration: 3, preferNotch: forQuill)
+        indicator.showWarning(warning, icon: "!", duration: 3)
         return false
     }
 
@@ -16586,10 +15631,6 @@ public final class TranscriberController: NSObject {
             && shouldPlayLifecycleSounds(enabled: config.soundEnabled)
     }
 
-    private var shouldPlayQuilLifecycleSounds: Bool {
-        shouldPlayLifecycleSounds(enabled: config.quilSoundEnabled)
-    }
-
     private func shouldPlayLifecycleSounds(enabled: Bool) -> Bool {
         enabled && !dictationAudioRoutingController.isDefaultOutputHeadphoneLike()
     }
@@ -16665,60 +15706,8 @@ public final class TranscriberController: NSObject {
         }
     }
 
-    private func handleQuilAudioSessionEvent(_ event: DictationAudioSessionEvent) {
-        dismissFinishedMicrophoneStartupWarning()
-        switch event {
-        case .startupWarning(let id):
-            guard activeQuilAudioSessionID == id else { break }
-            presentMicrophoneStartupWarning(id, owner: .quill, manager: quilAudioSessionManager)
-        case .armed(let sessionID, _):
-            guard activeQuilAudioSessionID == sessionID else { break }
-        case .acquiringAudio(let sessionID):
-            guard activeQuilAudioSessionID == sessionID else { break }
-            indicator.microphoneStartupPending = true
-            setState(.preparing)
-        case .streamActive(let sessionID, _):
-            guard activeQuilAudioSessionID == sessionID, quilStartedAt != nil else { break }
-            setState(.recording)
-            SoundController.playQuillStart(
-                enabled: shouldPlayQuilLifecycleSounds && !isDictationTestMode
-            )
-        case .speechDetected(let sessionID, _):
-            guard activeQuilAudioSessionID == sessionID else { break }
-        case .noAudioTimeout(let sessionID, _):
-            guard activeQuilAudioSessionID == sessionID else { break }
-            statusBarController?.setStatus("Mic waiting for instruction")
-        case .stopped(let sessionID, let wavURL):
-            guard pendingQuilStopSessionID == sessionID else {
-                if let wavURL { try? FileManager.default.removeItem(at: wavURL) }
-                break
-            }
-            guard quilAudioSessionManager.currentSessionID == nil else {
-                if let wavURL { try? FileManager.default.removeItem(at: wavURL) }
-                break
-            }
-            let startedAt = pendingQuilStopStartedAt ?? Date()
-            pendingQuilStopSessionID = nil
-            pendingQuilStopStartedAt = nil
-            finishQuilAudioStop(wavURL: wavURL, startedAt: startedAt)
-        case .audioRestored, .cancelled:
-            break
-        case .failed(let sessionID, let error):
-            guard let sessionID,
-                  activeQuilAudioSessionID == sessionID || pendingQuilStopSessionID == sessionID else { break }
-            presentQuilFailure(error)
-            if let startupError = error as? DictationMicrophoneStartupError {
-                presentMicrophoneStartupFailure(startupError)
-            }
-        case .interrupted(_, let take):
-            keepInterruptedTake(take)
-        case .latency(let event, _):
-            fputs("[quil-audio] \(event)\n", stderr)
-        }
-    }
-
     /// The microphone failed in the middle of a take: what was said goes to the recordings to
-    /// recover, for a dictation as well as for Quill and Computer Use.
+    /// recover, for a dictation as well as for Computer Use.
     /// `quietly` leaves out the alert when text is about to be pasted, because it would take the focus.
     private func keepInterruptedTake(_ take: DictationInterruptedTake, quietly: Bool = false) {
         guard !isDictationTestMode, !isClearingDictationHistory else {
@@ -16802,7 +15791,7 @@ public final class TranscriberController: NSObject {
             endMeetingDictationExclusion(sessionID: eventSessionID)
             // A later take may already be transcribing when this event arrives.
             guard let eventSessionID, activeDictationAudioSessionID == eventSessionID,
-                  computerUseCommandStartedAt == nil, quilStartedAt == nil,
+                  computerUseCommandStartedAt == nil,
                   !isNemotron35Streaming else { break }
             if let current = dictationAudioSessionManager.currentSessionID,
                current != eventSessionID { break }
@@ -16867,7 +15856,6 @@ public final class TranscriberController: NSObject {
                   !manager.isRetiringStartup else { return }
             switch owner {
             case .dictation: self.handleCancel()
-            case .quill: self.handleQuilCancel()
             case .computerUse: self.handleComputerUseCancel()
             }
         }
@@ -17034,7 +16022,7 @@ public final class TranscriberController: NSObject {
         return true
     }
 
-    /// Shared provider/model snapshot for ordinary dictation and Quill.
+    /// Shared provider/model snapshot for ordinary dictation.
     private func makeSelectedHostedDictationSession() -> (any HostedDictationSession)? {
         switch selectedDictationProvider {
         case .local:
@@ -17057,10 +16045,9 @@ public final class TranscriberController: NSObject {
         return hostedDictationSession
     }
 
-    /// Ends a dictation or a Quill question that is being sent to Mistral. The recording stays, so
+    /// Ends a dictation that is being sent to Mistral. The recording stays, so
     /// a model on this Mac writes it when the person stops, or right away when they already did.
     func stopMistralSpeech() {
-        hostedQuillQuestion?.stopSendingToMistral()
         if hostedDictationSession is MistralHostedDictationSession { detachHostedDictation()?.cancel() }
         (finalizingHostedDictationSession?.session as? MistralHostedDictationSession)?.cancelForLocalFallback()
     }
@@ -17240,7 +16227,6 @@ public final class TranscriberController: NSObject {
     var testingPreparationPlan: GemmaPreparationPlan?
     var testingPrepareModels: (() async throws -> Bool)?
     var testingIndicator: FloatingIndicatorController { indicator }
-    var testingQuillHotkey: HotkeyMonitor { quilHotkeyMonitor }
     var testingMeetingNotification: MeetingNotificationController { meetingNotification }
     var testingMeetingMonitor: MeetingMonitor { meetingMonitor }
     var testingCallEndRecordingActive = false
@@ -17262,9 +16248,6 @@ public final class TranscriberController: NSObject {
     }
     func testingAssertionLoss() {
         noteAssertionLoss()
-    }
-    func testingAppendQuillTurn(instruction: String, response: String) {
-        quillConversation.append(instruction: instruction, response: response)
     }
     var testingMeetingExclusionCount: Int { meetingDictationExclusions.count }
     func testingCacheMeetingCandidate(_ candidate: MeetingCandidate) {
@@ -17352,7 +16335,6 @@ public final class TranscriberController: NSObject {
         return chat
     }
 
-    func installHostedQuillQuestionForTesting(_ recognition: QuillQuestionRecognition) { hostedQuillQuestion = recognition }
 
     func installHostedDictationSessionsForTesting(
         recording: (any HostedDictationSession)? = nil,
@@ -17877,21 +16859,16 @@ public final class TranscriberController: NSObject {
 
     private func cancelDictationAudioSessionForMeetingRecordingIfNeeded() {
         let hasComputerUseActivity = interactiveAudioSessionOwnership.computerUseIsActive
-        let hasQuilActivity = interactiveAudioSessionOwnership.quilIsActive
         guard dictationAudioSessionManager.hasActiveSession
             || isNemotron35Streaming
             || hasComputerUseActivity
-            || hasQuilActivity else { return }
+            else { return }
         fputs("[transcriber-native] cancelling dictation audio session because meeting is active\n", stderr)
         cancelHostedDictation()
 
         if hasComputerUseActivity {
             handleComputerUseCancel()
         }
-        if hasQuilActivity {
-            clearQuilSession(cancelAudioReason: "meeting-active")
-        }
-
         if isNemotron35Streaming {
             isNemotron35Streaming = false
             if #available(macOS 15, *), let controller = _streamingDictationController as? StreamingDictationController {

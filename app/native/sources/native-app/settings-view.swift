@@ -72,7 +72,7 @@ private struct ICloudLinkedDeviceRow: View {
                 Text(device.name)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
+                    .transcriberCut(device.name)
                 Text("\(device.platformLabel) · Linked")
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textSecondary)
@@ -137,7 +137,6 @@ struct SettingsJumpPanelFit<Panel: View>: View {
 
 struct SettingsView: View {
     private enum Metrics {
-        static let jumpPanelWidth: CGFloat = 260
         /// Clears the jump chip in the page bar and its gap, so the panel opens under the trigger.
         static let jumpPanelOffset: CGFloat = 36
         /// The space the jump panel's room is measured to: the pane under the page bar.
@@ -146,7 +145,6 @@ struct SettingsView: View {
 
     let appState: AppState
     let controller: TranscriberController
-    @ObservedObject private var cotypist = CotypistSetup.shared
     /// Keeps the count of one test's page apart from pages other tests draw at the same time.
     private let counterScope: String
     /// A pane counts as shown while the Settings page is the main window's open page.
@@ -308,35 +306,22 @@ struct SettingsView: View {
         TranscriptCleanupBackendOption.all.filter { !$0.isGemma4LiteRT }
     }
 
-    private var selectedQuilBackend: TranscriptCleanupBackendOption {
-        TranscriptCleanupBackendOption.resolved(appState.config.quilBackend)
+    private var selectedCleanupBackendLabel: String {
+        appState.selectedPostProcessorBackend.isOnDevice
+            ? TranscriptCleanupBackendOption.local.label
+            : appState.selectedPostProcessorBackend.label
     }
 
-    private var selectedQuilModelSource: QuilModelSourceOption {
-        QuilModelSourceOption.resolved(for: selectedQuilBackend)
+    private var selectedWritingBackend: TranscriptCleanupBackendOption {
+        TranscriptCleanupBackendOption.resolved(appState.config.computerUseWritingBackend)
     }
 
-    private var quilLocalModels: [OnDeviceCleanupModel] {
+    private var writingLocalModels: [OnDeviceCleanupModel] {
         var models: [OnDeviceCleanupModel] = []
         for model in Gemma4LiteRTModel.generalPurpose where appState.settingsModelAvailability.gemmaIDs.contains(model.rawValue) {
             models.append(.gemma4(model))
         }
         return models
-    }
-
-    private var selectedQuilLocalModelLabel: String {
-        if selectedQuilBackend == .gemma4LiteRT {
-            return Gemma4LiteRTModel.resolved(appState.config.quilModel).label
-        }
-        return quilLocalModels.first(where: { $0.id == appState.config.quilModel })?.quilLabel
-            ?? quilLocalModels.first?.quilLabel
-            ?? SettingsCopy.Experimental.noCompatibleModel
-    }
-
-    private var selectedCleanupBackendLabel: String {
-        appState.selectedPostProcessorBackend.isOnDevice
-            ? TranscriptCleanupBackendOption.local.label
-            : appState.selectedPostProcessorBackend.label
     }
 
     private var onDeviceCleanupModels: [OnDeviceCleanupModel] {
@@ -732,20 +717,6 @@ struct SettingsView: View {
     /// being described again. What the pane reads from an observed object, such as the config or
     /// the zoom, stays out and reaches the shell directly.
     private var paneInputs: SettingsPaneInputs {
-        let cotypistState: SettingsCotypistState
-        switch cotypist.state {
-        case .off: cotypistState = .off
-        case .on: cotypistState = .on
-        case .addingInputSource: cotypistState = .addingInputSource
-        }
-        let cotypistModelState: SettingsCotypistModelState
-        switch cotypist.modelState {
-        case .ready: cotypistModelState = .ready
-        case .missing: cotypistModelState = .missing
-        case .unavailable: cotypistModelState = .unavailable
-        case .downloading(let fraction): cotypistModelState = .downloading(fraction)
-        case .failed(let message): cotypistModelState = .failed(message)
-        }
         let calendarInputs = calendarRender.map { state in
             SettingsCalendarRenderInputs(macAccess: state.macAccess,
                                          setupExpanded: state.setupExpanded,
@@ -783,9 +754,6 @@ struct SettingsView: View {
             openAITestState: openAITestState,
             presentationCatalog: ObjectIdentifier(presentationCatalog),
             anthropicWorkspaceIDDescription: anthropicWorkspaceIDDescription,
-            cotypistState: cotypistState,
-            cotypistModelState: cotypistModelState,
-            cotypistSuggestsRelogin: cotypist.suggestsRelogin
         )
     }
 
@@ -866,7 +834,7 @@ struct SettingsView: View {
             formButton(SettingsCopy.Common.open) {
                 controller.openLaunchAtLoginSettings()
             }
-            .help(SettingsCopy.General.openLoginItemsHelp)
+            .transcriberHelp(SettingsCopy.General.openLoginItemsHelp)
         }
         .padding(.horizontal, rem(SettingsFormMetrics.formRowInset))
         .padding(.bottom, TranscriberTheme.spacing12)
@@ -1446,7 +1414,7 @@ struct SettingsView: View {
                 controlWidth: meetingControlWidth
             ) {
                 PasteShortcutControl(controller: controller, appState: appState)
-                    .help(SettingsCopy.Dictation.pasteShortcutHelp)
+                    .transcriberHelp(SettingsCopy.Dictation.pasteShortcutHelp)
             }
             SettingsDivider()
             settingsCompactRow(
@@ -1463,125 +1431,6 @@ struct SettingsView: View {
             .id(FeatureTourTarget.appFormatting.rawValue)
             .featureTourTarget(.appFormatting)
             .id(SettingsSearchIndex.anchor("App formatting"))
-        }
-    }
-
-    private var quilSettingsSection: some View {
-        settingsSection(SettingsCopy.Experimental.quill, icon: QuillIcon.image(), menuIDs: ["quill_source", "quill_local_model"]) {
-            settingsCompactRow(
-                SettingsCopy.Experimental.rewriteSelectedText,
-                description: SettingsCopy.Experimental.rewriteSelectedTextDetail,
-                availability: settingAvailability("quill")
-            ) {
-                settingsControl("quill", showsUnavailableReason: false)
-            }
-            Group {
-                SettingsDivider()
-                settingsCompactRow(SettingsCopy.Experimental.playQuillSounds) {
-                    settingsControl("quill_sound")
-                }
-                SettingsDivider()
-                settingsRow(SettingsCopy.Experimental.writingModelSource, description: quillWritingModelSourceDescription, controlWidth: meetingControlWidth) {
-                    settingsControl("quill_source", showsUnavailableReason: false)
-                }
-                if selectedQuilBackend.isOnDevice {
-                    SettingsDivider()
-                    settingsRow(SettingsCopy.Fields.writingModel, controlWidth: meetingControlWidth) {
-                        if quilLocalModels.isEmpty {
-                            formButton(SettingsCopy.Experimental.viewLocalModels) {
-                                controller.showModels(category: .quill)
-                            }
-                        } else {
-                            settingsControl("quill_local_model")
-                            .frame(height: TranscriberTheme.controlHeight)
-                        }
-                    }
-                } else {
-                    hostedQuilSettings(for: selectedQuilBackend)
-                }
-            }
-            .padding(.leading, TranscriberTheme.spacing24)
-            .disabled(!appState.config.enableQuilMode)
-        }
-        .id(FeatureTourTarget.quillSettings.rawValue)
-        .featureTourTarget(.quillSettings)
-    }
-
-    @ViewBuilder
-    private func hostedQuilSettings(for backend: TranscriptCleanupBackendOption) -> some View {
-        if backend == .hosted(.chatGPT) {
-            SettingsDivider()
-            settingsRow(SettingsCopy.Fields.account, controlWidth: meetingControlWidth) {
-                chatGPTAccountControl(selectMeetingSummaryBackend: false)
-            }
-        } else if backend == .hosted(.openAI) {
-            SettingsDivider()
-            settingsRow(SettingsCopy.Fields.apiKey, controlWidth: meetingControlWidth) {
-                PastableSecureField(
-                    text: appState.config.openAIAPIKey,
-                    placeholder: SettingsCopy.Fields.skPlaceholder,
-                    commitsOnEndEditing: true,
-                    onChange: { value in controller.updateConfig { $0.openAIAPIKey = value } },
-                    drawsBezel: false
-                ).settingsFieldChrome()
-            }
-        } else if backend == .hosted(.anthropic) {
-            SettingsDivider()
-            settingsRow(SettingsCopy.Fields.apiKey, controlWidth: meetingControlWidth) {
-                PastableSecureField(
-                    text: appState.config.anthropicAPIKey,
-                    placeholder: SettingsCopy.Fields.skAntPlaceholder,
-                    commitsOnEndEditing: true,
-                    onChange: { value in controller.updateConfig { $0.anthropicAPIKey = value } },
-                    drawsBezel: false
-                ).settingsFieldChrome()
-            }
-            SettingsDivider()
-            settingsRow(SettingsCopy.Fields.workspaceID, description: anthropicWorkspaceIDDescription, controlWidth: meetingControlWidth) {
-                PastableTextField(
-                    text: appState.config.anthropicWorkspaceID,
-                    placeholder: SettingsCopy.Fields.optionalWorkspaceID,
-                    commitsOnEndEditing: true,
-                    onChange: { value in controller.updateConfig { $0.anthropicWorkspaceID = value } },
-                    drawsBezel: false
-                ).settingsFieldChrome()
-            }
-        } else if backend == .hosted(.ollama) {
-            SettingsDivider()
-            settingsRow(SettingsCopy.Fields.ollamaURL, controlWidth: meetingControlWidth) {
-                PastableTextField(
-                    text: appState.config.ollamaURL,
-                    placeholder: SettingsCopy.Fields.localhostOllama,
-                    commitsOnEndEditing: true,
-                    onChange: { value in controller.updateConfig { $0.ollamaURL = value } },
-                    drawsBezel: false
-                ).settingsFieldChrome()
-            }
-        } else if backend == .hosted(.lmStudio) {
-            SettingsDivider()
-            settingsRow(SettingsCopy.Fields.lmStudioURL, controlWidth: meetingControlWidth) {
-                PastableTextField(
-                    text: appState.config.lmStudioURL,
-                    placeholder: SettingsCopy.Fields.localhostLMStudio,
-                    commitsOnEndEditing: true,
-                    onChange: { value in controller.updateConfig { $0.lmStudioURL = value } },
-                    drawsBezel: false
-                ).settingsFieldChrome()
-            }
-        } else if backend == .hosted(.customLLM) {
-            SettingsDivider()
-            customLLMSettingsRows(model: appState.config.quilModel) { value in
-                controller.updateConfig { $0.quilModel = value }
-            }
-        }
-        if backend != .hosted(.customLLM) {
-            SettingsDivider()
-            settingsRow(SettingsCopy.Fields.writingModel, controlWidth: meetingControlWidth) {
-                settingsModelTextField(
-                    currentModel: appState.config.quilModel,
-                    placeholder: TranscriptCleanupClient.defaultModel(for: backend)
-                ) { value in controller.updateConfig { $0.quilModel = value } }
-            }
         }
     }
 
@@ -1755,7 +1604,7 @@ struct SettingsView: View {
             Text(appState.config.postProcessorSystemPrompt)
                 .font(TranscriberTheme.font(size: SettingsViewMetrics.codeSampleSize, design: .monospaced))
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(4)
+                .transcriberCut(appState.config.postProcessorSystemPrompt, lines: 4)
                 .padding(SettingsViewMetrics.promptPreviewInset)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(TranscriberTheme.surfacePrimary.opacity(TranscriberTheme.promptPreviewWellAlpha))
@@ -1836,8 +1685,7 @@ struct SettingsView: View {
                     Text(ChatCopy.ChatDefaultSettingsCopy.label(config: appState.config))
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                        .transcriberCut(ChatCopy.ChatDefaultSettingsCopy.label(config: appState.config))
                     if appState.config.chatDefault != nil {
                         Button(ChatCopy.ChatDefaultSettingsCopy.resetLabel) { controller.updateConfig { $0.chatDefault = nil } }
                             .buttonStyle(.transcriber(.quiet))
@@ -2117,7 +1965,7 @@ struct SettingsView: View {
                         }
                         .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
                         .accessibilityLabel(SettingsCopy.Meetings.removeHeader)
-                        .help(SettingsCopy.Meetings.removeHeader)
+                        .transcriberHelp(SettingsCopy.Meetings.removeHeader)
                     }
                 }
                 formButton(SettingsCopy.Meetings.addHeader) {
@@ -2125,7 +1973,7 @@ struct SettingsView: View {
                         $0.customLLMHeaders.append(CustomLLMRequestHeader())
                     }
                 }
-                .help(SettingsCopy.Meetings.addHeaderHelp)
+                .transcriberHelp(SettingsCopy.Meetings.addHeaderHelp)
                 .disabled(appState.config.customLLMHeaders.count >= CustomLLMRequestHeaders.maximumCount)
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }
@@ -2214,342 +2062,15 @@ struct SettingsView: View {
         }
     }
 
-    /// Cotypist (experimental, dev builds): on means its input source is active. Turning it on
-    /// selects it, or opens Keyboard settings with a guide until the user has added it.
-    private var cotypistSettingsSection: some View {
-        settingsSection(SettingsCopy.Experimental.cotypist, newFeature: .cotypist, menuIDs: ["cotypist_length", "cotypist_frequency", "cotypist_word_pause"]) {
-            settingsCompactRow(SettingsCopy.Experimental.typeaheadSuggestions, description: cotypistStatus) {
-                settingsControl("cotypist_enabled")
-            }
-            if cotypist.state == .addingInputSource {
-                formButton(SettingsCopy.Experimental.showSetupGuide) {
-                    cotypist.showGuide()
-                }
-                .padding(.bottom, TranscriberTheme.spacing12)
-            }
-            if cotypist.modelState != .ready {
-                cotypistModelRow
-                    .padding(.bottom, TranscriberTheme.spacing12)
-            }
-            if cotypist.state == .on {
-                cotypistKeyHints
-                    .padding(.bottom, TranscriberTheme.spacing12)
-            }
-            cotypistOptions
-                .padding(.leading, TranscriberTheme.spacing24)
-                .disabled(cotypist.state != .on)
-        }
-        .id(FeatureTourTarget.cotypistSettings.rawValue)
-        .featureTourTarget(.cotypistSettings)
-    }
-
-    /// Shown only while Cotypist is on: off, none of them do anything.
-    @ViewBuilder
-    private var cotypistOptions: some View {
-        SettingsDivider()
-        cotypistModelLine
-        SettingsDivider()
-        settingsRow(SettingsCopy.Experimental.suggestionLength) {
-            settingsControl("cotypist_length")
-        }
-        SettingsDivider()
-        settingsRow(SettingsCopy.Experimental.howOftenToSuggest, description: SettingsCopy.Experimental.howOftenToSuggestDetail) {
-            settingsControl("cotypist_frequency")
-        }
-        SettingsDivider()
-        settingsCompactRow(SettingsCopy.Experimental.finishHalfTypedWords, description: appState.config.cotypistCompleteWords
-            ? SettingsCopy.Experimental.finishHalfTypedWordsOnDetail
-            : SettingsCopy.Experimental.finishHalfTypedWordsOffDetail) {
-            settingsControl("cotypist_complete_words")
-        }
-        cotypistSubRow(SettingsCopy.Experimental.pauseBeforeCompleting) {
-            settingsControl("cotypist_word_pause")
-        }
-        .disabled(!appState.config.cotypistCompleteWords)
-        SettingsDivider()
-        settingsCompactRow(SettingsCopy.Experimental.useOnScreenText, description: SettingsCopy.Experimental.useOnScreenTextDetail) {
-            settingsControl("cotypist_screen_context")
-        }
-        SettingsDivider()
-        cotypistQuietApps
-            .padding(.top, TranscriberTheme.spacing4)
-    }
-
-    private var cotypistStatus: String {
-        switch cotypist.state {
-        case .on:
-            SettingsCopy.Experimental.cotypistStatusOn
-        case .addingInputSource:
-            cotypist.suggestsRelogin
-                ? "\(CotypistSetup.displayName) isn't listed yet. Log out and back in, then turn this on again."
-                : "Add \(CotypistSetup.displayName) in Keyboard settings. It turns on as soon as it's added."
-        case .off:
-            SettingsCopy.Experimental.cotypistStatusOff
-        }
-    }
-
-    /// The selected typeahead model, until it's on this Mac: its size, download progress, or what
-    /// went wrong. Models › Cotypist has the full choice.
-    private var cotypistModelRow: some View {
-        let model = appState.config.cotypistModel
-        return HStack(spacing: TranscriberTheme.spacing12) {
-            TranscriberIcon(.cpu, size: TranscriberTheme.glyphMedium)
-                .foregroundStyle(TranscriberTheme.accentText)
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                Text("Typeahead model: \(model.label)")
-                    .font(TranscriberTheme.calloutMedium())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                switch cotypist.modelState {
-                case .downloading(let fraction):
-                    TranscriberProgressBar(fraction: fraction, label: SettingsCopy.Common.download)
-                    SettingsNote("Downloading… \(Int(fraction * 100))% of \(model.sizeLabel)")
-                case .failed(let message):
-                    SettingsNote("Download failed: \(message)", tone: .error)
-                case .unavailable:
-                    SettingsNote(SettingsCopy.Experimental.comingSoonChooseModel)
-                default:
-                    SettingsNote("\(model.sizeLabel). Runs on this Mac. Downloads when you turn Cotypist on.")
-                }
-            }
-            Spacer(minLength: 0)
-            switch cotypist.modelState {
-            case .missing, .failed:
-                formButton(SettingsCopy.Common.download) { cotypist.downloadModelIfNeeded() }
-            default:
-                formButton(SettingsCopy.Experimental.modelsButton) { controller.showModels(category: .cotypist) }
-            }
-        }
-        .padding(TranscriberTheme.spacing12)
-        .background(TranscriberTheme.surfacePrimary.opacity(TranscriberTheme.opacityMedium))
-        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-    }
-
-    /// The model in use, with a way to change it, once Cotypist is set up.
-    private var cotypistModelLine: some View {
-        settingsCompactRow(SettingsCopy.Fields.model) {
-            HStack(spacing: TranscriberTheme.spacing8) {
-                Text(appState.config.cotypistModel.label)
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textSecondary)
-                formButton(SettingsCopy.Experimental.change) { controller.showModels(category: .cotypist) }
-            }
-        }
-    }
-
-    /// The keys, shown once Cotypist is on.
-    private var cotypistKeyHints: some View {
-        HStack(spacing: TranscriberTheme.spacing16) {
-            cotypistKeyHint(["Tab"], SettingsCopy.Experimental.accept)
-            cotypistKeyHint(["⌥", "→"], SettingsCopy.Experimental.acceptOneWord)
-            Text(SettingsCopy.Experimental.keepTypingToIgnore)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-            Spacer(minLength: 0)
-        }
-    }
-
-    private func cotypistKeyHint(_ keys: [String], _ action: String) -> some View {
-        HStack(spacing: TranscriberTheme.spacing6) {
-            HStack(spacing: SettingsViewMetrics.keycapGroupSpacing) {
-                ForEach(keys, id: \.self) { key in
-                    Text(key)
-                        .font(TranscriberTheme.metadata())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                        .padding(.horizontal, TranscriberTheme.spacing6)
-                        .frame(minWidth: SettingsViewMetrics.keycapSide, minHeight: SettingsViewMetrics.keycapSide)
-                        .background(TranscriberTheme.surfacePrimary)
-                        .clipShape(RoundedRectangle(cornerRadius: SettingsViewMetrics.keycapCorner))
-                        .overlay(RoundedRectangle(cornerRadius: SettingsViewMetrics.keycapCorner).strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline))
-                }
-            }
-            Text(action)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textSecondary)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    /// A setting that refines the row above it: indented, without its own divider.
-    private func cotypistSubRow(_ label: String, @ViewBuilder control: () -> some View) -> some View {
-        settingsRow(label, control: control)
-            .padding(.leading, TranscriberTheme.spacing16)
-            .padding(.bottom, TranscriberTheme.spacing4)
-    }
-
-    // MARK: - 1. COTYPIST QUIET APPS
-
-    private var cotypistQuietApps: some View {
-        let quiet = appState.config.cotypistDisabledApps
-        let recommended = CotypistQuietApps.recommended(excluding: quiet)
-        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-            settingsCompactRow(SettingsCopy.Experimental.quietInTheseApps, description: SettingsCopy.Experimental.quietInTheseAppsDetail) {
-                cotypistAddAppMenu(excluding: quiet)
-            }
-            if quiet.isEmpty {
-                cotypistQuietAppsEmptyState
-            } else {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: SettingsViewMetrics.quietAppColumn), spacing: TranscriberTheme.spacing8)],
-                          alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                    ForEach(quiet, id: \.self) { bundleID in
-                        cotypistQuietAppChip(bundleID)
-                    }
-                }
-            }
-            if !recommended.isEmpty {
-                HStack(spacing: TranscriberTheme.spacing8) {
-                    Text(SettingsCopy.Experimental.suggested)
-                        .font(TranscriberTheme.caption())
-                        .foregroundStyle(TranscriberTheme.textSecondary)
-                    ForEach(recommended, id: \.self) { bundleID in
-                        cotypistRecommendedAppButton(bundleID)
-                    }
-                    Spacer(minLength: 0)
-                }
-            }
-        }
-        .padding(.bottom, TranscriberTheme.spacing4)
-    }
-
-    private var cotypistQuietAppsEmptyState: some View {
-        HStack(spacing: TranscriberTheme.spacing12) {
-            TranscriberIcon(.checkCircle, size: TranscriberTheme.glyphLarge, weight: .state)
-                .foregroundStyle(TranscriberTheme.accentText)
-            VStack(alignment: .leading, spacing: SettingsViewMetrics.emptyStateTextSpacing) {
-                Text(SettingsCopy.Experimental.onInEveryApp)
-                    .font(TranscriberTheme.calloutMedium())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                SettingsNote(SettingsCopy.Experimental.onInEveryAppDetail)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(TranscriberTheme.spacing12)
-        .background(TranscriberTheme.surfacePrimary.opacity(TranscriberTheme.opacityMedium))
-        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-        .overlay(
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                // The dash pattern belongs to the unscaled hairline stroke, so it stays fixed too.
-                .strokeBorder(TranscriberTheme.surfaceBorder, style: StrokeStyle(lineWidth: TranscriberTheme.hairline, dash: [4, 3]))
-        )
-    }
-
-    private func cotypistQuietAppChip(_ bundleID: String) -> some View {
-        let name = CotypistQuietApps.name(of: bundleID)
-        return HStack(spacing: TranscriberTheme.spacing8) {
-            cotypistAppIcon(bundleID, size: TranscriberTheme.glyphLarge)
-            Text(name)
-                .font(TranscriberTheme.callout())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
-            Spacer(minLength: TranscriberTheme.spacing4)
-            Button {
-                controller.setSettingFromUI(CotypistQuietApps.settingID(bundleID), value: "off")
-            } label: {
-                TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
-                    .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
-            }
-            .buttonStyle(.transcriber(.secondary, shape: .circle))
-            .help("Turn Cotypist back on in \(name)")
-            .accessibilityLabel("Remove \(name)")
-        }
-        .padding(.leading, SettingsViewMetrics.quietAppChipLeadingInset)
-        .padding(.trailing, TranscriberTheme.spacing8)
-        .frame(height: TranscriberTheme.largeControlHeight)
-        .background(TranscriberTheme.surfacePrimary)
-        .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-        .overlay(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall).strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline))
-    }
-
-    private func cotypistRecommendedAppButton(_ bundleID: String) -> some View {
-        let name = CotypistQuietApps.name(of: bundleID)
-        return Button {
-            controller.setSettingFromUI(CotypistQuietApps.settingID(bundleID), value: "on")
-        } label: {
-            HStack(spacing: SettingsViewMetrics.recommendedAppButtonSpacing) {
-                cotypistAppIcon(bundleID, size: TranscriberTheme.glyphSmall)
-                Text(name).lineLimit(1)
-                TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
-            }
-            .font(TranscriberTheme.captionMedium())
-            .padding(.horizontal, TranscriberTheme.spacing8)
-            .frame(minHeight: TranscriberTheme.controlHeight)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.transcriber(.secondary))
-        .help("Keep Cotypist quiet in \(name)")
-    }
-
-    /// Open apps first, A to Z, then any app from the Applications folder. A List with field,
-    /// because the running apps can be many.
-    private func cotypistAddAppMenu(excluding quiet: [String]) -> some View {
-        let running = CotypistQuietApps.running(excluding: quiet)
-            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-        var sections: [TranscriberActionSection] = []
-        if !running.isEmpty {
-            sections.append(TranscriberActionSection(id: "cotypist-open-apps", title: SettingsCopy.Experimental.openApps,
-                                                actions: running.map { app in
-                TranscriberAction(id: "cotypist-add-" + app.bundleID, title: app.name, symbol: "app-window") {
-                    controller.setSettingFromUI(CotypistQuietApps.settingID(app.bundleID), value: "on")
-                }
-            }))
-        }
-        sections.append(TranscriberActionSection(id: "cotypist-choose-app", actions: [
-            TranscriberAction(id: "cotypist-choose-app-row", title: SettingsCopy.Experimental.chooseFromApplications, symbol: "folder") {
-                chooseCotypistQuietApp(excluding: quiet)
-            },
-        ]))
-        return TranscriberMenuTrigger(itemID: "cotypist.add-app", title: SettingsCopy.Dictation.addAppTitle, sections: sections,
-                                 keepsSectionTitles: true, placeholder: SettingsCopy.Fields.searchApps, variant: .listWithField,
-                                 kind: .secondary) {
-            HStack(spacing: TranscriberTheme.spacing6) {
-                TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
-                Text(SettingsCopy.Dictation.addAppTitle)
-            }
-            .font(TranscriberTheme.captionMedium())
-            .padding(.horizontal, SettingsViewMetrics.addAppTriggerHorizontalInset)
-            .frame(minHeight: TranscriberTheme.controlHeight)
-        }
-        .fixedSize()
-    }
-
-    private func chooseCotypistQuietApp(excluding quiet: [String]) {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.applicationBundle]
-        panel.directoryURL = URL(fileURLWithPath: "/Applications")
-        panel.allowsMultipleSelection = true
-        panel.prompt = SettingsCopy.Panels.addPrompt
-        panel.message = SettingsCopy.Panels.cotypistChooseAppMessage
-        panel.begin { response in
-            guard response == .OK else { return }
-            let chosen = panel.urls.compactMap { Bundle(url: $0)?.bundleIdentifier }.filter { !quiet.contains($0) }
-            CotypistQuietApps.chosen.append(contentsOf: chosen)
-            for bundleID in chosen { controller.setSettingFromUI(CotypistQuietApps.settingID(bundleID), value: "on") }
-        }
-    }
-
-    @ViewBuilder
-    private func cotypistAppIcon(_ bundleID: String, size: CGFloat) -> some View {
-        if let icon = CotypistQuietApps.icon(of: bundleID) {
-            Image(nsImage: icon).resizable().scaledToFit().frame(width: size, height: size)
-        } else {
-            TranscriberIcon(.selection, size: size)
-                .foregroundStyle(TranscriberTheme.textTertiary)
-        }
-    }
-
-
     private var experimentalSettingsPane: some View {
         VStack(alignment: .leading, spacing: 0) {
             computerUseSettingsPane
-            quilSettingsSection
-            if appState.settingsModelAvailability.cotypistAvailable {
-                cotypistSettingsSection
-            }
         }
     }
 
     private var computerUseSettingsPane: some View {
         VStack(alignment: .leading, spacing: 0) {
-            settingsSection(SettingsCopy.Experimental.computerUse, menuIDs: ["cua_backend", "cua_model", "cua_thinking"]) {
+            settingsSection(SettingsCopy.Experimental.computerUse, menuIDs: ["cua_backend", "cua_model", "cua_thinking", "computer_use_writing_source", "computer_use_writing_local_model"]) {
                 settingsCompactRow(SettingsCopy.Experimental.enablePlanner) {
                     settingsControl("cua_planner")
                 }
@@ -2599,7 +2120,7 @@ struct SettingsView: View {
                             ? appState.settingsModelAvailability.localPlannerIDs
                             : Set(SummaryModelPreset.computerUsePlannerModels.map(\.id)))
                             .union([plannerModel]))
-                        .help(plannerModel)
+                        .transcriberHelp(plannerModel)
                 }
                 .disabled(!appState.config.enableComputerUsePlanner)
                 if !isLocalPlanner, !ReasoningEffortPolicy.selectableEfforts(for: plannerModel).isEmpty {
@@ -2629,7 +2150,113 @@ struct SettingsView: View {
                     )
                 }
                 .disabled(!appState.config.enableComputerUsePlanner)
+                SettingsDivider()
+                settingsRow(SettingsCopy.Experimental.writingModelSource, description: SettingsCopy.Experimental.writingModelSourceDetail, controlWidth: meetingControlWidth, isIndented: true, dependsOn: SettingsCopy.Experimental.enablePlanner) {
+                    settingsControl("computer_use_writing_source", showsUnavailableReason: false)
+                }
+                .disabled(!appState.config.enableComputerUsePlanner)
+                if selectedWritingBackend.isOnDevice {
+                    SettingsDivider()
+                    settingsRow(SettingsCopy.Fields.writingModel, controlWidth: meetingControlWidth, isIndented: true, dependsOn: SettingsCopy.Experimental.enablePlanner) {
+                        if writingLocalModels.isEmpty {
+                            formButton(SettingsCopy.Experimental.viewLocalModels) {
+                                controller.showModels(category: .postProcessing)
+                            }
+                        } else {
+                            settingsControl("computer_use_writing_local_model")
+                            .frame(height: TranscriberTheme.controlHeight)
+                        }
+                    }
+                    .disabled(!appState.config.enableComputerUsePlanner)
+                } else {
+                    hostedWritingSettings(for: selectedWritingBackend)
+                }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func hostedWritingSettings(for backend: TranscriptCleanupBackendOption) -> some View {
+        if backend == .hosted(.chatGPT) {
+            SettingsDivider()
+            settingsRow(SettingsCopy.Fields.account, controlWidth: meetingControlWidth, isIndented: true, dependsOn: SettingsCopy.Experimental.enablePlanner) {
+                chatGPTAccountControl(selectMeetingSummaryBackend: false)
+            }
+            .disabled(!appState.config.enableComputerUsePlanner)
+        } else if backend == .hosted(.openAI) {
+            SettingsDivider()
+            settingsRow(SettingsCopy.Fields.apiKey, controlWidth: meetingControlWidth, isIndented: true, dependsOn: SettingsCopy.Experimental.enablePlanner) {
+                PastableSecureField(
+                    text: appState.config.openAIAPIKey,
+                    placeholder: SettingsCopy.Fields.skPlaceholder,
+                    commitsOnEndEditing: true,
+                    onChange: { value in controller.updateConfig { $0.openAIAPIKey = value } },
+                    drawsBezel: false
+                ).settingsFieldChrome()
+            }
+            .disabled(!appState.config.enableComputerUsePlanner)
+        } else if backend == .hosted(.anthropic) {
+            SettingsDivider()
+            settingsRow(SettingsCopy.Fields.apiKey, controlWidth: meetingControlWidth, isIndented: true, dependsOn: SettingsCopy.Experimental.enablePlanner) {
+                PastableSecureField(
+                    text: appState.config.anthropicAPIKey,
+                    placeholder: SettingsCopy.Fields.skAntPlaceholder,
+                    commitsOnEndEditing: true,
+                    onChange: { value in controller.updateConfig { $0.anthropicAPIKey = value } },
+                    drawsBezel: false
+                ).settingsFieldChrome()
+            }
+            .disabled(!appState.config.enableComputerUsePlanner)
+            SettingsDivider()
+            settingsRow(SettingsCopy.Fields.workspaceID, description: anthropicWorkspaceIDDescription, controlWidth: meetingControlWidth, isIndented: true, dependsOn: SettingsCopy.Experimental.enablePlanner) {
+                PastableTextField(
+                    text: appState.config.anthropicWorkspaceID,
+                    placeholder: SettingsCopy.Fields.optionalWorkspaceID,
+                    commitsOnEndEditing: true,
+                    onChange: { value in controller.updateConfig { $0.anthropicWorkspaceID = value } },
+                    drawsBezel: false
+                ).settingsFieldChrome()
+            }
+            .disabled(!appState.config.enableComputerUsePlanner)
+        } else if backend == .hosted(.ollama) {
+            SettingsDivider()
+            settingsRow(SettingsCopy.Fields.ollamaURL, controlWidth: meetingControlWidth, isIndented: true, dependsOn: SettingsCopy.Experimental.enablePlanner) {
+                PastableTextField(
+                    text: appState.config.ollamaURL,
+                    placeholder: SettingsCopy.Fields.localhostOllama,
+                    commitsOnEndEditing: true,
+                    onChange: { value in controller.updateConfig { $0.ollamaURL = value } },
+                    drawsBezel: false
+                ).settingsFieldChrome()
+            }
+            .disabled(!appState.config.enableComputerUsePlanner)
+        } else if backend == .hosted(.lmStudio) {
+            SettingsDivider()
+            settingsRow(SettingsCopy.Fields.lmStudioURL, controlWidth: meetingControlWidth, isIndented: true, dependsOn: SettingsCopy.Experimental.enablePlanner) {
+                PastableTextField(
+                    text: appState.config.lmStudioURL,
+                    placeholder: SettingsCopy.Fields.localhostLMStudio,
+                    commitsOnEndEditing: true,
+                    onChange: { value in controller.updateConfig { $0.lmStudioURL = value } },
+                    drawsBezel: false
+                ).settingsFieldChrome()
+            }
+            .disabled(!appState.config.enableComputerUsePlanner)
+        } else if backend == .hosted(.customLLM) {
+            SettingsDivider()
+            customLLMSettingsRows(model: appState.config.computerUseWritingModel) { value in
+                controller.updateConfig { $0.computerUseWritingModel = value }
+            }
+        }
+        if backend != .hosted(.customLLM) {
+            SettingsDivider()
+            settingsRow(SettingsCopy.Fields.writingModel, controlWidth: meetingControlWidth, isIndented: true, dependsOn: SettingsCopy.Experimental.enablePlanner) {
+                settingsModelTextField(
+                    currentModel: appState.config.computerUseWritingModel,
+                    placeholder: TranscriptCleanupClient.defaultModel(for: backend)
+                ) { value in controller.updateConfig { $0.computerUseWritingModel = value } }
+            }
+            .disabled(!appState.config.enableComputerUsePlanner)
         }
     }
 
@@ -3042,7 +2669,7 @@ struct SettingsView: View {
         .fixedSize()
         .disabled(SettingsCopy.Meetings.jumpSections.isEmpty)
         .focused($meetingsJumpTriggerFocused)
-        .help(SettingsCopy.Meetings.jumpHelp)
+        .transcriberHelp(SettingsCopy.Meetings.jumpHelp)
         .accessibilityIdentifier("settings.meetings.jump")
         return jumpButton
         .onAppear {
@@ -3059,7 +2686,9 @@ struct SettingsView: View {
                         sections: [SettingsCopy.Meetings.sectionActions(current: meetingsJumpCurrent)],
                         selectedID: meetingsJumpSelectedID,
                         query: .constant(""),
-                        width: Metrics.jumpPanelWidth,
+                        showsRowReturnHint: false,
+                        width: TranscriberMenuPanelLayout.listWidth(
+                            sections: [SettingsCopy.Meetings.sectionActions(current: meetingsJumpCurrent)]),
                         showsFilterField: false,
                         maximumHeight: maximumHeight,
                         onHover: { id in
@@ -3174,6 +2803,11 @@ struct SettingsView: View {
                                 .padding(.top, TranscriberTheme.spacing8)
                         }
                     }
+                    SettingsDivider()
+                    settingsRow(SettingsCopy.Appearance.duringMeeting,
+                                description: SettingsCopy.Appearance.duringMeetingDetail) {
+                        settingsControl("during_meeting")
+                    }
                     if appState.config.recordingIndicatorStyle == .notch {
                         SettingsDivider()
                         settingsRow(SettingsCopy.Appearance.notchStyle,
@@ -3269,7 +2903,7 @@ struct SettingsView: View {
                     )
                 }
                 .buttonStyle(.transcriber(isSelected ? .tinted : .quiet, shape: .rounded(SettingsViewMetrics.menuBarIconCorner)))
-                .help(option.label)
+                .transcriberHelp(option.label)
                 .accessibilityLabel(option.label)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
@@ -3359,7 +2993,7 @@ struct SettingsView: View {
                 Spacer(minLength: TranscriberTheme.spacing8)
                 TranscriberTextButton(SettingsCopy.Account.signOut) { controller.signOutChatGPT() }
                     .padding(.trailing, -TranscriberTheme.spacing8)
-                    .help(SettingsCopy.Account.signOutOfChatGPT)
+                    .transcriberHelp(SettingsCopy.Account.signOutOfChatGPT)
             }
             .frame(minHeight: TranscriberTheme.controlHeight)
         } else if isSigningInChatGPT {
@@ -3390,7 +3024,7 @@ struct SettingsView: View {
                             .frame(width: TranscriberTheme.glyphMicro, height: TranscriberTheme.glyphMicro)
                         Text(SettingsCopy.Account.signInWithChatGPT)
                             .font(TranscriberTheme.captionMedium())
-                            .lineLimit(1)
+                            .transcriberCut(SettingsCopy.Account.signInWithChatGPT)
                     }
                     .padding(.horizontal, SettingsViewMetrics.buttonHorizontalInset)
                 }
@@ -3427,7 +3061,7 @@ struct SettingsView: View {
                     .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
             }
             .buttonStyle(.transcriber(.quiet))
-            .help(isPreviewingClip ? SettingsCopy.Appearance.stopPreview : SettingsCopy.Appearance.previewSound)
+            .transcriberHelp(isPreviewingClip ? SettingsCopy.Appearance.stopPreview : SettingsCopy.Appearance.previewSound)
             .accessibilityLabel(isPreviewingClip ? SettingsCopy.Appearance.stopPreview : SettingsCopy.Appearance.previewSound)
         }
     }
@@ -3661,7 +3295,7 @@ struct SettingsView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.transcriber(.quiet))
-                .help(SettingsCopy.Privacy.openInSystemSettings)
+                .transcriberHelp(SettingsCopy.Privacy.openInSystemSettings)
                 .accessibilityLabel("Open \(name) in System Settings")
                 permissionStatusControl(granted: granted, actionTitle: actionTitle, isBusy: isBusy, action: action)
             }
@@ -3854,16 +3488,6 @@ struct SettingsView: View {
             config: appState.config)
     }
 
-    /// The writing model source row's label copy, with the Quill prerequisite beside the label.
-    private var quillWritingModelSourceDescription: String {
-        var parts = [SettingsCopy.Experimental.writingModelSourceDetail]
-        if let prerequisite = SettingsCopy.Experimental.prerequisiteReason(
-            feature: "Quill", isAvailable: !quilLocalModels.isEmpty) {
-            parts.append(prerequisite)
-        }
-        return parts.joined(separator: " ")
-    }
-
     /// Optional setup reference, kept out of the way but available without hovering. As a row
     /// it wears the row name style at the plain row's height, as the rows beside it do.
     private func settingsDetails(_ title: String, isIndented: Bool = false, showsAsRow: Bool = false,
@@ -3962,7 +3586,7 @@ struct SettingsView: View {
                 Text(app.name)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
+                    .transcriberCut(app.name)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, TranscriberTheme.spacing8)
@@ -4081,11 +3705,11 @@ struct SettingsView: View {
             Text(group.title)
                 .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut(group.title)
             Text(group.subtitle)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(group.subtitle)
         }
     }
 
@@ -4144,13 +3768,12 @@ struct SettingsView: View {
                     Text(SettingsCopy.Meetings.chooseFolderPlaceholder)
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(SettingsCopy.Meetings.chooseFolderPlaceholder)
                 } else {
                     Text(appState.config.autoExportMarkdownFolderPath)
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+                        .transcriberCut(appState.config.autoExportMarkdownFolderPath, truncation: .middle)
                 }
 
                 Spacer(minLength: 0)
@@ -4163,7 +3786,7 @@ struct SettingsView: View {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
                     .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
             )
-            .help(appState.config.autoExportMarkdownFolderPath.isEmpty ? SettingsCopy.Meetings.noDestinationFolderSelected : appState.config.autoExportMarkdownFolderPath)
+            .transcriberHelp(appState.config.autoExportMarkdownFolderPath.isEmpty ? SettingsCopy.Meetings.noDestinationFolderSelected : appState.config.autoExportMarkdownFolderPath)
 
             if !appState.config.autoExportMarkdownFolderPath.isEmpty {
                 Button {
@@ -4174,7 +3797,7 @@ struct SettingsView: View {
                 }
                 .buttonStyle(.transcriber(.secondary))
                 .accessibilityLabel(SettingsCopy.Meetings.clearDestinationFolder)
-                .help(SettingsCopy.Meetings.clearDestinationFolder)
+                .transcriberHelp(SettingsCopy.Meetings.clearDestinationFolder)
             }
 
             Button {
@@ -4185,7 +3808,7 @@ struct SettingsView: View {
             }
             .buttonStyle(.transcriber(.secondary))
             .accessibilityLabel(SettingsCopy.Meetings.chooseDestinationFolder)
-            .help(SettingsCopy.Meetings.chooseDestinationFolder)
+            .transcriberHelp(SettingsCopy.Meetings.chooseDestinationFolder)
         }
     }
 
@@ -4200,13 +3823,12 @@ struct SettingsView: View {
                     Text(SettingsCopy.Meetings.chooseScriptPlaceholder)
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(SettingsCopy.Meetings.chooseScriptPlaceholder)
                 } else {
                     Text(appState.config.meetingHookPath)
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+                        .transcriberCut(appState.config.meetingHookPath, truncation: .middle)
                 }
 
                 Spacer(minLength: 0)
@@ -4220,7 +3842,7 @@ struct SettingsView: View {
                     .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
             )
             .frame(maxWidth: .infinity)
-            .help(appState.config.meetingHookPath.isEmpty ? SettingsCopy.Meetings.noHookScriptSelected : appState.config.meetingHookPath)
+            .transcriberHelp(appState.config.meetingHookPath.isEmpty ? SettingsCopy.Meetings.noHookScriptSelected : appState.config.meetingHookPath)
 
             if !appState.config.meetingHookPath.isEmpty {
                 Button {
@@ -4231,7 +3853,7 @@ struct SettingsView: View {
                 }
                 .buttonStyle(.transcriber(.secondary))
                 .accessibilityLabel(SettingsCopy.Meetings.clearHookScript)
-                .help(SettingsCopy.Meetings.clearHookScript)
+                .transcriberHelp(SettingsCopy.Meetings.clearHookScript)
             }
 
             Button {
@@ -4242,7 +3864,7 @@ struct SettingsView: View {
             }
             .buttonStyle(.transcriber(.secondary))
             .accessibilityLabel(SettingsCopy.Meetings.chooseHookScript)
-            .help(SettingsCopy.Meetings.chooseHookScript)
+            .transcriberHelp(SettingsCopy.Meetings.chooseHookScript)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
@@ -4311,7 +3933,7 @@ struct SettingsView: View {
         .buttonStyle(.transcriberIcon(size: .regular, tone: .secondary))
         .disabled(!enabled)
         .accessibilityLabel(label)
-        .help(label)
+        .transcriberHelp(label)
     }
 
     @ViewBuilder
@@ -4838,23 +4460,6 @@ private extension SettingsView {
 
 // MARK: - 9. SETTINGS PANE SHELL
 
-/// The typeahead state the Experimental pane reads, kept apart from the shared observable object
-/// so the shell compares its value.
-private enum SettingsCotypistState: Equatable {
-    case off
-    case on
-    case addingInputSource
-}
-
-/// The typeahead model state the Cotypist rows draw, as a value the shell compares.
-private enum SettingsCotypistModelState: Equatable {
-    case ready
-    case missing
-    case unavailable
-    case downloading(Double)
-    case failed(String)
-}
-
 /// What the Calendars setting reads from the render fixture, compared by value so a change of
 /// the fixture describes the Meetings pane again.
 private struct SettingsCalendarRenderInputs: Equatable {
@@ -4905,9 +4510,6 @@ private struct SettingsPaneInputs: Equatable {
     let openAITestState: SettingsView.OpenAIConnectionTestState
     let presentationCatalog: ObjectIdentifier
     let anthropicWorkspaceIDDescription: String
-    let cotypistState: SettingsCotypistState
-    let cotypistModelState: SettingsCotypistModelState
-    let cotypistSuggestsRelogin: Bool
 
     static func == (left: Self, right: Self) -> Bool {
         left.selectedPane.rawValue == right.selectedPane.rawValue
@@ -4938,9 +4540,6 @@ private struct SettingsPaneInputs: Equatable {
             && left.openAITestState == right.openAITestState
             && left.presentationCatalog == right.presentationCatalog
             && left.anthropicWorkspaceIDDescription == right.anthropicWorkspaceIDDescription
-            && left.cotypistState == right.cotypistState
-            && left.cotypistModelState == right.cotypistModelState
-            && left.cotypistSuggestsRelogin == right.cotypistSuggestsRelogin
     }
 }
 

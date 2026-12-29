@@ -48,7 +48,7 @@ Preconditions:
 
 - Step 1: the main window shows the Settings page in its content area beside the sidebar, under the Settings header with **Find**, **Ask** and **Actions**. In a window of 1024 points or more the sections **General**, **Meetings**, **Dictation**, **Models**, **Shortcuts**, **Notifications**, **Calendar**, **Privacy**, **Appearance**, **Experimental** and **About** form a side list beside the section's title and its groups in cards, with the **Search settings…** field at the top of the list. The sidebar Settings row sits on the selected fill. No separate window opens.
 - Step 2: the **Appearance** row sits on the selected fill and the page shows the **Menu bar and sounds**, **Recording indicator** and **Themes** sections.
-- Step 3: **Experimental** opens at once with its Computer Use, Quill and Cotypist groups.
+- Step 3: **Experimental** opens at once with its Computer Use group.
 - Step 4: back steps to **Appearance**.
 - Step 5: forward returns to **Experimental**.
 - Step 6: the page shows the Models list and the header field reads **Search settings and models…**. Choosing **Dictations** opens the Dictations page, and clicking the Settings row opens the Settings page again on the last section it showed.

@@ -108,7 +108,7 @@ struct MeetingModelControl: View {
                 .foregroundStyle(isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
                 .lineLimit(1)
                 .truncationMode(.tail)
-            TranscriberIcon(.caretDown, size: m.glyphSmall)
+            TranscriberTriggerCaret(size: m.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
         }

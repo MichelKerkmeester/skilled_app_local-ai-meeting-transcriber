@@ -34,7 +34,7 @@ sampling beyond that budget, flushing pending text and closing both streams.
 EOS/stop-sequence handling remains in place. Zero/negative budgets emit no
 new tokens. Nil preserves the existing behavior. Input tokens are excluded.
 Every cleanup call sets a budget: 1024 for v12, and twice the dictation for
-S1-mini and Qwen Basic Cleanup. A Quill rewrite sets none and may fill the context.
+S1-mini and Qwen Basic Cleanup. A writing rewrite sets none and may fill the context.
 
 Task cancellation sets a thread-safe stop flag that the generation loop checks
 before each token. A stopped loop flushes pending text, reports `.interrupted`
@@ -46,7 +46,7 @@ within one step. `LLM.stop()` sets the same flag without waiting for the actor.
 ## 3. COMPLETION RESULT AND FAILURE HANDLING
 
 `getCompletionResult` pairs text with its stop reason before releasing the
-request gate. All cleanup and Quill calls use it, because `respond` hides both
+request gate. All cleanup and writing calls use it, because `respond` hides both
 a cut reply and a refused input. Cleanup preserves the original transcript when generation hits
 the token/context limit or otherwise fails to complete normally. A cancelled
 request returns `.interrupted` promptly, and the caller's cancellation check

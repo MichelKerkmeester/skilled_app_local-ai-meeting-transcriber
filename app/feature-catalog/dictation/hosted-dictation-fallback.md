@@ -27,11 +27,9 @@ In the "Settings" screen the "Provider" row chooses `DictationProvider`: "Local"
 
 Before capture, `beginHostedDictationIfNeeded` builds an `OpenAIHostedDictationSession` or a `MistralHostedDictationSession`, which both accept live audio. Missing credentials stop the start through `HostedDictationActivationPolicy` and its `blockingMessage` result.
 
-### Fallback and Quill
+### Fallback
 
 On stop `finishStandardDictationStop` calls `finish` on the hosted session. When the hosted call throws and `HostedDictationFallbackPolicy` allows it through `shouldFallback`, the app transcribes the WAV with `transcribeDictation` on the local model that `resolveHostedDictationFallback` picked before the hosted call. When no installed model qualifies, the hosted error stands. The policy refuses fallback for a cancelled task, a session that is no longer current and a cancellation error. The transcript then follows the normal history and output path with the fallback model recorded. If the local transcription also fails, the app keeps the recording for recovery when privacy mode allows it and `DictationRecoveryPolicy` approves through `shouldPreserve`.
-
-A spoken Quill question follows the same policy with either provider. `QuillQuestionRecognition` writes the question from its recording with a model on this Mac when the hosted call fails. When that fails too, the hosted error is shown.
 
 ---
 

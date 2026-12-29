@@ -52,7 +52,7 @@ Frozen choices. Changing one is an amendment.
 | D4 | The loop repairs broken rules by itself. Changes of look or place, and removing a function, come to the owner as before and after pictures, one page per round. |
 | D5 | The loop covers all of Transcriber. The present Calendar gets only P0 repairs, because it is replaced. |
 | D6 | Packet 146 keeps its pinned loop and closes separately. Packet 148 removes Quill and Cotypist, packet 150 rebuilds the parts, packet 151 measures speed and memory. |
-| D7 | Limits: no meeting, recording, template or setting deleted; tests never touch the real library; no push beyond version 1 without a new yes; no install while recording; private pictures stay off workers; no language switch; no page kept open without a limit; no large change before its measurement; at a cap the loop stops and shows what is left. |
+| D7 | Limits: no meeting, recording, template or setting deleted; tests never touch the real library; a push after version 1 only for joined and tested parts (owner, 2026-12-28); no install while recording; private pictures stay off workers; no language switch; no page kept open without a limit; no large change before its measurement; at a cap the loop stops and shows what is left. |
 | D8 | Every verify fails today and passes only when the work is there, read from raw logs, repository files and held-out pictures, never a typed verdict. The scripts and the finder file are protected. The main session holds the hidden eight fault list and runs it itself; the repository carries only its count and sha256, and `verify_item.py finder` reads it from `FINDER_HIDDEN`. |
 | D9 | One full round without a P0 or P1 finding ends the sweep, and the finder then stays in the full test. |
 <!-- /ANCHOR:directive -->
@@ -74,7 +74,7 @@ Each child document binds for its phase: 001/002/003/004/005/006/008/009/010 use
 - [ ] Every graph item passes `verify_item.py <item>` and parent `loop.cjs status` prints `"stop":"done"`
 - [ ] `007-sweep` status prints `"stop":"done"` after one full clean rotation; the finder stays in the full test
 - [ ] Every child passes `validate.sh --recursive --strict` with `RESULT: PASSED`
-- [ ] Final full test 0 issues, speed test inside limits, install while no recording; the push is asked separately
+- [ ] Final full test 0 issues, speed test inside limits, install while no recording; the push follows the owner's yes of 2026-12-28
 - [ ] `DESIGN.md` and the code skill name the seven rules; catalog, README, playbook and pictures are current
 <!-- /ANCHOR:completion -->
 
@@ -98,6 +98,7 @@ Everything below is VOLATILE. It is not part of the directive, it is not copied 
 
 | Item | Note |
 |------|------|
+| Push | D7 and the last criterion changed on 28 December 2026 after the owner wrote "Commit push remote when possible" |
 | Hide node | The approved plan graph names no node for 009-hide-recording-window, an owner order of 28 December written later. It has its own node after menus and gates version-2. This choice is recorded in the lane report |
 | Veil node | The approved plan graph names no node for 010-veil-every-monitor, an owner order of 28 December written later. It has its own node `veil`, waits for nothing and stands before version-2. This choice is recorded in the lane report |
 | Rule 7 | The owner added rule 7 on 28 December: gray is for what you may skip; names, tasks, values and labels are white or off white. All packets name seven rules and the finder and sweep check the inks per kind |

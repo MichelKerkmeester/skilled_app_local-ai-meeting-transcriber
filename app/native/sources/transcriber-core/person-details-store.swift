@@ -561,10 +561,14 @@ extension DictationStore {
             suffix += 1
         }
         var output: OpaquePointer?
-        guard sqlite3_open_v2(destination.path, &output, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nil) == SQLITE_OK else {
+        let open = personDetailsBackupOpen ?? { path, handle in
+            sqlite3_open_v2(path, handle, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nil)
+        }
+        let close = personDetailsBackupClose ?? { sqlite3_close($0) }
+        defer { _ = close(output) }
+        guard open(destination.path, &output) == SQLITE_OK else {
             throw lastError(output)
         }
-        defer { sqlite3_close(output) }
         guard let backup = sqlite3_backup_init(output, "main", db, "main") else { throw lastError(output) }
         let step = sqlite3_backup_step(backup, -1)
         let finished = sqlite3_backup_finish(backup)

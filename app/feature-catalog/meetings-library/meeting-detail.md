@@ -50,27 +50,27 @@ The details rail has a draggable leading edge between 240 and 560 points. A pull
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | line 368: MeetingDetailView builds the approved page, its header and its actions |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2661: meetingPageContent composes the path bar, header, body and action bar |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2803: pageHeader draws the title, people control, metadata, duration and folder chip |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 3513: finishedPage lays out the player card, tabs, document and context rail |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4813: recordingPage draws the recording bar, layout chooser and the notes and live transcript panes |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 5148: processingPage draws the progress banner and editable My notes |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2675: meetingPageContent composes the path bar, header, body and action bar |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2817: pageHeader draws the title, people control, metadata, duration and folder chip |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 3525: finishedPage lays out the player card, tabs, document and context rail |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4824: recordingPage draws the recording bar, layout chooser and the notes and live transcript panes |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 5159: processingPage draws the progress banner and editable My notes |
 | `native/sources/native-app/meeting-transcript-view.swift` | Handler | line 313: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
 | `native/sources/native-app/meeting-transcript-view.swift` | Shared | line 210: TranscriptPlayback places transcript times in the saved recording |
 | `native/sources/native-app/meeting-notes-view.swift` | Handler | line 8: MeetingNotesView draws read-only list previews and imported manual notes |
-| `native/sources/native-app/notes-block-editor.swift` | Handler | line 3290: NotesBlockEditor hosts the always-editable meeting notes surface |
+| `native/sources/native-app/notes-block-editor.swift` | Handler | line 3419: NotesBlockEditor hosts the always-editable meeting notes surface |
 | `native/sources/native-app/meeting-page-models.swift` | Shared | line 14: MeetingPageLayout holds the breakpoints and narrow rules |
 | `native/sources/native-app/design-system/molecules/underline-tabs.swift` | Shared | line 220: TranscriberUnderlineTabs draws the document tabs with their Mist rule, key caps, tooltips and focus ring |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | line 368: MeetingDetailView builds the header, the content modes and the actions |
-| `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 120: MeetingDetailPrimaryAction picks what Shift-Command-C and the bar's Copy button copy. Return runs nothing. |
-| `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 182: MeetingDetailActionLogic lists the panel actions for each state |
+| `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 122: MeetingDetailPrimaryAction picks what Shift-Command-C and the bar's Copy button copy. Return runs nothing. |
+| `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 184: MeetingDetailActionLogic lists the panel actions for each state |
 | `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 15: MeetingDetailShortcuts names every key of the page |
 | `native/sources/native-app/design-system/atoms/time-link.swift` | Shared | line 40: TranscriberTimeLink draws the shared source-time control |
 | `native/sources/native-app/design-system/molecules/decision-row.swift` | Shared | line 11: TranscriberDecisionRow draws a numbered decision with its time link |
 | `native/sources/native-app/design-system/molecules/action-item-row.swift` | Shared | line 135: TranscriberActionItemRow draws an action item with owner and due columns |
 | `native/sources/native-app/design-system/molecules/transcript-turn.swift` | Shared | line 17: TranscriberTranscriptTurn draws a saved gutter turn or live turn |
 | `native/sources/native-app/design-system/organisms/recording-bar.swift` | Shared | line 183: TranscriberRecordingBar draws the recording state row and controls |
-| `native/sources/native-app/design-system/organisms/context-rail.swift` | Shared | line 272: TranscriberContextRail draws People, Chapters and In folder sections, with the details people, fact and related rows beside it |
+| `native/sources/native-app/design-system/organisms/context-rail.swift` | Shared | line 273: TranscriberContextRail draws People, Chapters and In folder sections, with the details people, fact and related rows beside it |
 | `native/sources/native-app/meeting-notes-outline.swift` | Handler | MeetingNotesOutlinePane and MeetingNotesProofPane draw the outline and the lines behind a pressed time |
 | `native/sources/native-app/design-system/molecules/notice.swift` | Shared | line 139: TranscriberNotice draws the progress banner and status rows |
 | `native/sources/native-app/design-system/tokens/meeting-page-metrics.swift` | Shared | line 17: MeetingPageMetrics holds the shared meeting page sizes |

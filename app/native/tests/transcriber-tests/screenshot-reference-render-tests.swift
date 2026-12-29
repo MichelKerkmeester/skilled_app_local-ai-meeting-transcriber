@@ -2165,7 +2165,7 @@ final class Fixture {
                     participantIdentifier: "drawing-\(name)", displayName: name, emailAddress: nil))
             }
         }
-        let aq = "Aiko Quill", jv = "Jonas Vale", so = "Sami Orr"
+        let aq = "Aiko Mercer", jv = "Jonas Vale", so = "Sami Orr"
         let ids = appState.meetingRows.filter { seededTodayMeetingIDs.contains($0.id) }
         if let zorvane = ids.first(where: { $0.title == "Zorvane quarterly planning" })?.id {
             fill(zorvane, notes(
@@ -2173,7 +2173,7 @@ final class Fixture {
                 decisions: ["Ship to the design partners first.", "Keep the old export path until the migration finishes."],
                 tasks: ["- [ ] Draft the release note {owner=Sami Orr, due=2026-12-11}",
                         "- [x] Check the dictionary import {owner=Jonas Vale}",
-                        "- [ ] Final check of the partner list {owner=Aiko Quill}"]), people: [aq, jv, so])
+                        "- [ ] Final check of the partner list {owner=Aiko Mercer}"]), people: [aq, jv, so])
             try? store.moveMeeting(id: zorvane, toFolder: folder)
         }
         if let halvik = ids.first(where: { $0.title == "Halvik launch standup" })?.id {
@@ -2332,14 +2332,14 @@ final class Fixture {
                     participantIdentifier: "drawing-\(name)", displayName: name, emailAddress: nil))
             }
         }
-        let aq = "Aiko Quill", jv = "Jonas Vale", so = "Sami Orr"
+        let aq = "Aiko Mercer", jv = "Jonas Vale", so = "Sami Orr"
         let seeded = appState.meetingRows.filter { seededTodayMeetingIDs.contains($0.id) }
         if let zorvane = seeded.first(where: { $0.title == "Zorvane quarterly planning" })?.id {
             fill(zorvane, notes(
                 "The team ships the beta on Friday and collects feedback for two weeks.",
                 decisions: ["Ship to the design partners first.", "Keep the old export path until migration ends."],
                 tasks: ["- [ ] Draft the release note {owner=Sami Orr}",
-                        "- [ ] Final check of the partner list {owner=Aiko Quill}"]), people: [aq, jv, so])
+                        "- [ ] Final check of the partner list {owner=Aiko Mercer}"]), people: [aq, jv, so])
             try? store.moveMeeting(id: zorvane, toFolder: folder)
         }
         if let halvik = seeded.first(where: { $0.title == "Halvik launch standup" })?.id {
@@ -2357,7 +2357,7 @@ final class Fixture {
             ("Fen-Karu launch retro", 4, 15, 15, 45, "The launch went smoothly. The handover came too late.",
              ["Hand over one week before a launch."],
              ["- [x] Write the handover list {owner=Jonas Vale}",
-              "- [x] Name one owner per page {owner=Aiko Quill}"], [aq, jv, so], true),
+              "- [x] Name one owner per page {owner=Aiko Mercer}"], [aq, jv, so], true),
             ("Silparth hiring loop", 3, 11, 0, 50, "Two people go on to the next round.",
              [], [], [jv], false),
             ("Quillet weekly sync", 1, 13, 0, 30, "The beta list is complete, one bug moves to next week.",
@@ -2929,6 +2929,17 @@ final class Fixture {
     - [ ] Test both exporters with the workshop file @owner(jordan-vale) @due(2025-10-10) [08:56](#t=536)
     - [x] Confirm the six partner teams @owner(riley-park) @due(2025-10-08) [03:45](#t=225)
     - [ ] Send beta invitations @owner(riley-park) @due(2025-10-10) [26:52](#t=1612)
+    """
+
+    static let textColorNotes = """
+    ## Summary
+
+    Plain words, <span data-color="gray">gray words</span>, <span data-color="amber">amber</span>, <span data-color="coral">coral</span>, <span data-color="green">green</span>, <span data-color="blue">blue</span> and <span data-color="violet">violet words</span> stand here.
+
+    > A quote is gray by its kind.
+
+    - [x] A finished task is gray too
+    - [ ] An open task keeps the ink of a row
     """
 
     static let slashBoardNotes = """
@@ -4478,7 +4489,6 @@ enum ScreenCatalog {
             page("02k-meetings-today-not-asked", "The Today band before Calendar access was asked: today's finished and processing meetings, and one row with Allow access and a close button") { $0.showCalendarAccess(.notDetermined) },
             page("02l-meetings-today-access-off", "The Today band with Calendar access off: today's meetings, and one row with Open System Settings and a close button") { $0.showCalendarAccess(.denied) },
             page("02m-meetings-today-add-only", "The Today band with add-only Calendar access: the row names it, with Open System Settings") { $0.showCalendarAccess(.writeOnly) },
-            page("02n-meetings-today-nothing-left", "The Today band with Calendar access and no event left: the header says that no more meetings follow today") { $0.showCalendarAccess(.fullAccess) },
             page("02o-meetings-today-next-day", "The Today band with no event left today: the header names the first meeting of tomorrow") { $0.showCalendarAccess(.fullAccess, tomorrow: true) },
             page("02q-meetings-today-folded", "The week folded with a recording running: the week header alone, the Recording line with its capture mode menu and Stop, and the caret that shows the day columns again") { $0.showLiveDay(folded: true) },
             page("02r-meetings-today-many", "A day with sixteen more blocks coming up: Thursday shows its live block and a +16, and the folders below") {
@@ -4596,7 +4606,7 @@ enum ScreenCatalog {
                 render.toolbarBlockType = .text
                 fixture.meetingNotesEditorRender = render
             },
-            page("04t-notes-select-1440", "Approved notes Select board at 1440 by 900: selected text on the dictionary import task with the neutral selection plate and the bar of two rows above it: block type, marks, lists, More and Ask, then the four writing skills",
+            page("04t-notes-select-1440", "Approved notes Select board at 1440 by 900: selected text on the dictionary import task with the neutral selection plate and the one row bubble above it: block type, marks, text color, lists, More and Ask",
                  size: NSSize(width: 1440, height: 900)) { fixture in
                 _ = try? fixture.prepareBoardNotesMeeting(notes: Fixture.decisionsAndTasksNotes)
                 fixture.meetingPlayerPreview = MeetingPlayerRenderPreview(duration: 1_920, currentTime: 507, rate: 1, isPlaying: false, peaks: SampleLibrary.waveformPeaks)
@@ -4627,13 +4637,43 @@ enum ScreenCatalog {
                 fixture.meetingPlayerPreview = MeetingPlayerRenderPreview(duration: 1_920, currentTime: 507, rate: 1, isPlaying: false, peaks: SampleLibrary.waveformPeaks)
                 fixture.meetingNotesEditorRender = NotesEditorRenderState(grouped: true, selectedBlockIndex: 2, hoveredBlockIndex: 2, toolbarBlockType: .todo)
             },
-            page("04w-notes-narrow-740", "Approved notes Narrow board at 740 by 900: 68 point rail, 584 point content with no fixed toolbar, a selected phrase in Summary with the floating bar of two rows beside it, the shortened Regenerate tab action and right-aligned decision time links",
+            page("04w-notes-narrow-740", "Approved notes Narrow board at 740 by 900: 68 point rail, 584 point content with no fixed toolbar, a selected phrase in Summary with the floating one row bubble beside it, the shortened Regenerate tab action and right-aligned decision time links",
                  size: NSSize(width: 740, height: 900)) { fixture in
                 _ = try? fixture.prepareBoardNotesMeeting()
                 fixture.meetingPlayerPreview = MeetingPlayerRenderPreview(duration: 1_920, currentTime: 507, rate: 1, isPlaying: false, peaks: SampleLibrary.waveformPeaks)
                 var render = NotesEditorRenderState(selectedBlockIndex: 1)
                 render.selectionBubbleIndex = 1
                 render.selectionBubbleRange = NSRange(location: 4, length: 20)
+                fixture.meetingNotesEditorRender = render
+            },
+            page("04y1-notes-colors-1440", "A note with every text color in one line, beside a quote and a finished task that are gray by their kind",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                _ = try? fixture.prepareBoardNotesMeeting(notes: Fixture.textColorNotes)
+                fixture.meetingNotesEditorRender = NotesEditorRenderState()
+            },
+            page("04y2-notes-color-menu-1440", "The text color list open over selected words: Default, Gray and five colors, each with a sample, and the check mark at the present one",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                _ = try? fixture.prepareBoardNotesMeeting(notes: Fixture.textColorNotes)
+                var render = NotesEditorRenderState()
+                render.selectionBubbleIndex = 1
+                render.selectionBubbleRange = NSRange(location: 0, length: 11)
+                render.textColorOpen = true
+                fixture.meetingNotesEditorRender = render
+            },
+            page("04y3-notes-block-color-1440", "The color page of the menu of a quote: Default says it is gray in a quote",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                _ = try? fixture.prepareBoardNotesMeeting(notes: Fixture.textColorNotes)
+                var render = NotesEditorRenderState()
+                render.activeBlockMenuIndex = 2
+                render.textColorOpen = true
+                fixture.meetingNotesEditorRender = render
+            },
+            page("04y4-notes-bubble-edge-840", "The bubble over words at the right edge of the text: it stays inside the column",
+                 size: NSSize(width: 1120, height: 660)) { fixture in
+                _ = try? fixture.prepareBoardNotesMeeting(notes: Fixture.textColorNotes)
+                var render = NotesEditorRenderState()
+                render.selectionBubbleIndex = 1
+                render.selectionBubbleRange = NSRange(location: 62, length: 12)
                 fixture.meetingNotesEditorRender = render
             },
             sheet("04x-notes-actions-840", "Approved notes Actions board at 840 by 540: the 792 point Transcript and All meetings cards with 48 point headers, each led by its 38 point header action bar, page actions, find and search rows and 42 point rows",
@@ -5396,9 +5436,9 @@ enum ScreenCatalog {
             fixture.listSearch = "floating"
             fixture.show(.settings)
         })
-        shots.append(settings("26f-settings-search-shortcuts", "Settings page searched for \"quill\": the named header with the total and Return and Clear hints, source group headings with tab paths and counts, the first hit with its Review access recovery and readable model value, then the shortcut results with scope, availability and key caps") { fixture in
+        shots.append(settings("26f-settings-search-shortcuts", "Settings page searched for \"planner\": the named header with the total and Return and Clear hints, source group headings with tab paths and counts, the first hit with its Review access recovery and readable model value, then the shortcut results with scope, availability and key caps") { fixture in
             fixture.appState.selectedSettingsPane = .general
-            fixture.listSearch = "quill"
+            fixture.listSearch = "planner"
             fixture.show(.settings)
         })
         shots.append(settings("26e-settings-window-zoom", "Settings page at 125 percent zoom, its section navigation and content grown with the main window's zoom",
@@ -5409,7 +5449,6 @@ enum ScreenCatalog {
         })
         let categories: [(ModelsCategory, String)] = [
             (.dictation, "Dictation"), (.streaming, "Live meetings"), (.postProcessing, "Cleanup"),
-            (.quill, "Quill"), (.cotypist, "Cotypist"),
         ]
         for (index, entry) in categories.enumerated() {
             let number = String(format: "%02d", 31 + index)
@@ -5420,8 +5459,6 @@ enum ScreenCatalog {
             case .dictation: selection = .family(.parakeet)
             case .streaming: selection = .liveCaption
             case .postProcessing: selection = .postProcessor(Fixture.updatableCleanupID)
-            case .quill: selection = .gemma(Gemma4LiteRTModel.e2b.rawValue, forQuill: true)
-            case .cotypist: selection = nil
             }
             shots.append(modelsPage("\(number)-models-\(entry.0.rawValue.lowercased())",
                               "Models in the main window with its sidebar: every model in one list by category, the first \(entry.1) model in the pane",
@@ -5783,7 +5820,7 @@ enum ScreenCatalog {
                 ))
             },
             // The panel is a sheet of 620 points that grows with the zoom, and its canvas grows with it.
-            sheet("46-panel-global-search", "Global search panel, nothing typed: the search field with its scope chip and the ways to start, Dictations, Meetings, People, Commands, Quill, Cotypist and Chats", width: 620) { fixture in
+            sheet("46-panel-global-search", "Global search panel, nothing typed: the search field with its scope chip and the ways to start, Dictations, Meetings, People, Commands and Chats", width: 620) { fixture in
                 AnyView(GlobalSearchPanel(controller: fixture.controller, appState: fixture.appState)
                     .environment(\.meetingsTodayNow, SampleLibrary.base))
             },
@@ -6690,7 +6727,7 @@ enum ScreenCatalog {
                                         activeDaysInRange: base.activeDaysInRange, dictationWords: base.dictationWords,
                                         meetingWords: base.meetingWords, modelUsage: base.modelUsage,
                                         appUsage: base.appUsage, meetingTypeUsage: base.meetingTypeUsage,
-                                        firstDictation: base.firstDictation, cotypist: base.cotypist,
+                                        firstDictation: base.firstDictation,
                                         earlierMeetingSeconds: base.earlierMeetingSeconds)
         return sheet("readme-insights", "README insights: the story of thirty days with its chart, the four period figures, Daily activity and Who you meet with filled with Jordan, Avery and Sam",
                      width: 960, size: NSSize(width: 960, height: 720)) { _ in
@@ -6727,7 +6764,7 @@ enum NotchCatalog {
 
     static func shots() -> [ScreenshotReferenceRenderTests.Shot] {
         [
-            surface("48-notch-quill-listening", "Notch instruction preview from Settings, Quill listening: the Preview state trigger in the action panel beside Mode, the sample-only caption, the stage top anchor and Selected text", width: 732, actualSize: true) {
+            surface("48-notch-computer-use-listening", "Notch instruction preview from Settings, Computer use listening: the Preview state trigger in the action panel, the sample-only caption, the stage top anchor and Selected text", width: 732, actualSize: true) {
                 AnyView(NotchInstructionPreview(accent: TranscriberTheme.accent))
             },
             surface("49-notch-live-instruction", "Notch, a spoken instruction in progress: the textSecondary spinner, the latest operation summary and the pinned Cancel, at the instruction width the controller gives the panel", width: 472, actualSize: true) {
@@ -6770,29 +6807,6 @@ enum NotchCatalog {
                 AnyView(RecordingIndicatorStylePicker(selection: .classic, onSelect: { _ in })
                     .frame(width: rem(528), height: rem(606), alignment: .topLeading))
             },
-            .init(name: "52-quill-answer",
-                  state: "Quill answer panel, 368 points wide on the page ground with its lower corners clear: the question, the content-fitted answer, Copy with inline Copied feedback on the left and the labelled New conversation control apart from the bordered Follow up capsule",
-                  size: NSSize(width: 500, height: 290),
-                  view: { _ in
-                let answer = "The beta ships on Friday to the design partners, and the old export path stays until the migration finishes."
-                let question = "What did we decide about the beta?"
-                let natural = QuillAssistantLayout.contentHeight(answer: answer, question: question, width: 368)
-                let panelHeight = QuillAssistantLayout.height(contentHeight: natural)
-                return AnyView(
-                    ZStack(alignment: .top) {
-                        TranscriberTheme.backgroundBase
-                        QuillAssistantView(
-                            answer: answer,
-                            question: question,
-                            contentHeight: max(1, panelHeight - QuillAssistantLayout.chromeHeight),
-                            onFollowUp: {},
-                            onDismiss: {}
-                        )
-                        .frame(width: 368)
-                    }
-                    .frame(width: 500, height: 290)
-                )
-            }, canvas: .actualSize),
         ]
     }
 }
@@ -9311,7 +9325,7 @@ enum ComponentCatalog {
                 return AnyView(HStack(alignment: .top, spacing: rem(16)) {
                     TranscriberContextRail(model: model, activeChapterID: chapters[2].id,
                                            onSeekChapter: { _ in }, onOpenRelated: { _ in }, onOpenFolder: {})
-                        .frame(width: rem(344), height: rem(640))
+                        .frame(width: rem(344), height: rem(760))
                     VStack(alignment: .leading, spacing: rem(20)) {
                         TranscriberDetailSection(title: "People", facts: "Talk time") {
                             TranscriberDetailsPeopleRows(model: model)
@@ -9320,6 +9334,12 @@ enum ComponentCatalog {
                             TranscriberDetailsFactsRows(facts: [("Date", "10.12.2026"), ("Started", "9:53"),
                                                                 ("Length", "25:04"), ("Folder", "Client projects")])
                         }
+                        TranscriberDetailsRelatedRows(
+                            model: ContextRailModel(folderTitle: "Product launch", related: (1...7).map {
+                                ContextRailModel.Related(meetingID: Int64($0), title: "Launch check-in \($0)",
+                                                         whenLabel: "\($0) Oct", durationLabel: "24 min")
+                            }),
+                            onOpenFolder: {})
                     }
                     .padding(TranscriberTheme.spacing20)
                     .frame(width: rem(344), alignment: .leading)
@@ -9451,9 +9471,9 @@ enum ComponentCatalog {
                     TranscriberNotesToolbar(model: NotesToolbarModel(activeMarks: [.bold], isCompact: true), onCommand: { _ in })
                 })
             },
-            gallery("selection-bubble", "Selection bubble: block type, active mark, Ask and the four writing skills", width: 520) { _ in
+            gallery("selection-bubble", "Selection bubble: block type, active mark, text color and Ask in one row", width: 520) { _ in
                 AnyView(TranscriberSelectionBubble(model: SelectionBubbleModel(blockType: .todo, activeMarks: [.bold], isVisible: true),
-                                              onBlockType: {}, onMark: { _ in }, onAsk: {}, onSkill: { _ in }))
+                                              onBlockType: {}, onMark: { _ in }, onAsk: {}))
             },
             gallery("block-handle", "Block handle: rest, active, the quiet form beside the block with the caret, the grip alone under 44 points of margin, and the grip dots alone as a template row draws them", width: 320) { _ in
                 AnyView(HStack(spacing: rem(24)) {
@@ -9600,26 +9620,13 @@ enum ComponentCatalog {
                     }
                 })
             },
-            gallery("quill-answer-panel", "Quill answer panel: the question, a content-fitted answer, Copy with inline Copied feedback, the labelled New conversation control and the bordered Follow up capsule", width: 500, actualSize: true) { _ in
-                let answer = "The beta ships on Friday to the design partners, and the old export path stays until the migration finishes."
-                let question = "What did we decide about the beta?"
-                let natural = QuillAssistantLayout.contentHeight(answer: answer, question: question, width: 368)
-                let panelHeight = QuillAssistantLayout.height(contentHeight: natural)
-                return AnyView(
-                    QuillAssistantView(answer: answer, question: question,
-                                      contentHeight: max(1, panelHeight - QuillAssistantLayout.chromeHeight),
-                                      onFollowUp: {}, onDismiss: {})
-                        .frame(width: 368)
-                )
-            },
             gallery("recording-indicator-style-picker", "Recording indicator style picker: the Recording indicator title, the shared Style, At rest and Recording headers and three full-width radio rows with dark preview fields and Classic selected", width: 592) { _ in
                 AnyView(RecordingIndicatorStylePicker(selection: .classic, onSelect: { _ in }))
             },
-            gallery("model-uses", "Model use list for one shared download: an active feature and two downloaded features, and a not downloaded use", width: 520) { _ in
+            gallery("model-uses", "Model use list for one shared download: two downloaded features, and a not downloaded use", width: 520) { _ in
                 AnyView(VStack(alignment: .leading, spacing: rem(10)) {
                     row("shared uses") {
                         TranscriberModelUseList(uses: [
-                            .init(id: "quill", title: "Quill", symbol: "pencil.line", state: .active),
                             .init(id: "dictation", title: "Dictation", symbol: "mic", state: .downloaded),
                             .init(id: "cleanup", title: "Cleanup", symbol: "sparkles", state: .downloaded),
                         ])

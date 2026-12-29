@@ -35,9 +35,9 @@ The row uses the `summary_output_limit` control, declared with the title "Meetin
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/settings-view.swift` | Handler | line 3907: settingsControl draws the "Output token limit" row in the "Advanced" disclosure of "Summaries" |
-| `native/sources/native-app/settings-definitions.swift` | Shared | line 927: summary_output_limit declares the choices and the ChatGPT and Claude Code unavailability reason |
-| `native/sources/native-app/models.swift` | Shared | line 2400: meetingSummaryMaxOutputTokens declares the key and its decoding |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3531: settingsControl draws the "Output token limit" row in the "Advanced" disclosure of "Summaries" |
+| `native/sources/native-app/settings-definitions.swift` | Shared | line 869: summary_output_limit declares the choices and the ChatGPT and Claude Code unavailability reason |
+| `native/sources/native-app/models.swift` | Shared | line 2352: meetingSummaryMaxOutputTokens declares the key and its decoding |
 | `native/sources/transcriber-core/meeting-summary-output-policy.swift` | Shared | line 8: MeetingSummaryOutputPolicy holds the presets, the normalization and the refusal of a cut reply |
 | `native/sources/native-app/meeting-summary-client.swift` | Shared | Passes the limit to each backend request and refuses a reply that stopped early |
 

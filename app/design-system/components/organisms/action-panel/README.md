@@ -37,7 +37,7 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 | Sections | An optional title and note, a divider and rows | No |
 | Rows | Mark, icon or avatar, title, badges, subtitle, value, key cap and chevron | No |
 | Empty message | One line when nothing matches the filter | Yes |
-| More line | A centred More below or More above line with a caret | Yes |
+| More line | A More below or More above line with a caret, on the left edge of the rows | Yes |
 | Preview | The title and text of the highlighted row | Yes |
 | Footer | A key hint line or fixed footer actions | Yes |
 
@@ -71,9 +71,9 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 | Value | Looks like | Use it for |
 |---|---|---|
 | `none` | No mark | A plain command |
-| `on` | A check mark in the mark column | A chosen radio or ticked box |
+| `on` | A check mark at the right of the row | A chosen radio or ticked box |
 | `off` | An empty mark cell | An unticked box |
-| `mixed` | A dash in the mark column | A partly on set |
+| `mixed` | A dash at the right of the row | A partly on set |
 
 ### Panel variant
 
@@ -87,7 +87,8 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 ## Sizes
 
 - A regular row is at least 32 points high and a described row at least 46.
-- The panel is `actionPanelWidth` wide by default. A hosted list fits between 220 and 330 points and grows to 440 for a long name.
+- The panel is `actionPanelWidth` wide by default. A hosted list is as wide as its longest row.
+- A name stops at 440 and a description wraps at 330.
 
 ## States
 
@@ -109,7 +110,7 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 
 ### Lists and height
 
-- A list longer than its cap stops on a whole row through `listFit`. It names what continues with a 24 point centred More below line and caret in `textTertiary` under a hairline.
+- A list longer than its cap stops on a whole row through `listFit`. It names what continues with a 24 point More below line and caret in `textTertiary` under a hairline.
 - At the end the list starts on a row's top edge and takes the line's place as far as whole rows fit. No row is cut and no empty band shows.
 - The More line and the fade at a cut edge go once the end is in view. A list cut at its top reads More above through `TranscriberActionPanelMore(edge: .top)`.
 - A list that opens on a row far down puts that row's top edge at its own through `openingRowID`. The row then stands near the middle or among the last rows.
@@ -120,8 +121,6 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 
 ### Rows and marks
 
-- With `symbolInMarkColumn` a command under a list of switches draws its symbol small in the mark column. Add tag under the tags panel ticks is one such command, and it has no icon slot.
-- A panel without a mark column draws that row with its icon.
 - The column is decided from every listed row, not the rows a typed filter leaves, so typing never moves rows sideways.
 - A host that filters the sections itself passes the unfiltered ones as `listedSections`.
 
@@ -184,7 +183,7 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 25 properties</b></summary>
+<summary><b>All 26 properties</b></summary>
 
 | Property | Type | Default | Meaning |
 |---|---|---|---|
@@ -211,6 +210,7 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 | `maximumHeight` | `CGFloat?` | `nil` | The most height the whole panel may take in unzoomed points, or nil for the shared list cap. A bounded panel keeps its filter field and footer and scrolls only its command list. |
 | `roomCap` | `CGFloat?` | `nil` | The height the whole panel may take where its host has the room, in unzoomed points. The list grows into it up to 560 points, and `maximumHeight` still wins. Nil takes the room that `transcriberActionPanelInset` measured. |
 | `onHover` | `((String) -> Void)?` | `nil` | Called when the pointer enters a row, so the pointer and the keyboard share one highlight. |
+| `scrollRoom` | `CGFloat` | `0` | The room beside the rows for the scroll bar of a list that scrolls, in unzoomed points. |
 | `listedSections` | `[TranscriberActionSection]?` | `nil` | The rows before the typed filter, for a host that filters `sections` itself. Nil takes `sections`. |
 | `onRun` | `(TranscriberAction) -> Void` | - | Called with the action the reader runs. |
 
@@ -221,7 +221,7 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 59 tokens</b></summary>
+<summary><b>All 62 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -246,7 +246,7 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 | `TranscriberListMetrics.actionPanelNoticeHeight` | `76` | The notice part above the list before it is measured: a two-line callout and its margins. |
 | `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
-| `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
+| `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 | `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
@@ -257,9 +257,9 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 | `spacing12` | `12 px` | A gap or inset of 12 points on the shared spacing scale. |
 | `glyphMicro` | `10 px` | A glyph inside a chip or a metadata mark. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
+| `TranscriberListMetrics.menuRowSidePadding` | `TranscriberStep.space16` | The side padding of every row, title and foot of a dropdown, and the back row height. |
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
-| `TranscriberActionPanelMetrics.markColumnWidth` | `14` | The width of the mark column in panel rows. |
-| `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
+| `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
 | `TranscriberListMetrics.actionPanelAvatarSize` | `TranscriberAvatarSize.row.side` | The initials of a person row in a panel, inside its 32 points. |
 | `TranscriberListMetrics.actionPanelAvatarFontSize` | `TranscriberAvatarSize.row.initialsSize` | The font size of a person avatar in an action panel row. |
 | `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
@@ -268,6 +268,8 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 | `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
 | `calloutMedium` | `fontSize 13 px, fontWeight 500` | The calloutMedium type role at 13 points with medium weight. |
+| `TranscriberActionPanelMetrics.markColumnWidth` | `14` | The width of the mark column in panel rows. |
+| `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
@@ -283,6 +285,7 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 | `spacing14` | `14 px` | A gap or inset of 14 points on the shared spacing scale. |
 | `NotesEditorMetrics.blockMenuWidth` | `268` | The width of the block menu panel. |
 | `NotesEditorMetrics.turnIntoPanelWidth` | `224` | The width of the Turn into panel. |
+| `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `NotesEditorMetrics.slashPanelWidth` | `486` | The width of the slash inserter panel. |
 
 </details>

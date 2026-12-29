@@ -239,14 +239,14 @@ struct ChatAnswerActionsView: View {
                 TranscriberButtonLabel(ChatCopy.AnswerParts.copy, leading: .copy)
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
-            .help(ChatCopy.AnswerParts.copyAnswer)
+            .transcriberHelp(ChatCopy.AnswerParts.copyAnswer)
             .accessibilityLabel(ChatCopy.AnswerParts.copyAnswer)
             Button(action: retry) {
                 TranscriberButtonLabel(ChatCopy.ChatPopoverCopy.tryAgain, leading: .arrowClockwise)
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
             .disabled(!isEnabled)
-            .help(ChatCopy.ChatPopoverCopy.tryAgain)
+            .transcriberHelp(ChatCopy.ChatPopoverCopy.tryAgain)
             .accessibilityLabel(ChatCopy.ChatPopoverCopy.tryAgain)
         }
         .alert(ChatCopy.AnswerParts.tryAgainQuestion, isPresented: $confirmingRetry) {
@@ -283,12 +283,12 @@ struct ChatFollowUpsView: View {
                         Text(question)
                             .font(TranscriberTheme.caption())
                             .multilineTextAlignment(.leading)
-                            .lineLimit(2)
+                            .transcriberCut(question, lines: 2)
                             .padding(.horizontal, TranscriberTheme.spacing10)
                             .padding(.vertical, TranscriberTheme.spacing4)
                     }
                     .buttonStyle(.transcriber(.secondary, size: .regular))
-                    .help(question)
+                    .transcriberHelp(question)
                     .accessibilityLabel(question)
                     .accessibilityHint(ChatCopy.AnswerParts.followUpHint)
                 }

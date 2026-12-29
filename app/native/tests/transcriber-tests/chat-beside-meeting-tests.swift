@@ -249,12 +249,12 @@ struct ChatBesideMeetingTests {
     @MainActor
     func editorWriteBackShapes() throws {
         let shapes: [(text: String, phrase: String)] = [
-            ("First para holds the zephyr plan.\n\nSecond para holds the quill plan.", "First para holds the zephyr plan."),
-            ("- First item holds the zephyr plan.\n- Second item holds the quill plan.", "First item holds the zephyr plan."),
-            ("## Heading holds the zephyr plan.\nBody words hold the quill plan.", "Heading holds the zephyr plan."),
+            ("First para holds the zephyr plan.\n\nSecond para holds the falcon plan.", "First para holds the zephyr plan."),
+            ("- First item holds the zephyr plan.\n- Second item holds the falcon plan.", "First item holds the zephyr plan."),
+            ("## Heading holds the zephyr plan.\nBody words hold the falcon plan.", "Heading holds the zephyr plan."),
             ("[ ] Call the zephyr desk on Friday.", "Call the zephyr desk on Friday."),
             ("> Quoted zephyr words stay quoted.", "Quoted zephyr words stay quoted."),
-            ("Left zephyr | right quill | holds the plan.", "Left zephyr | right quill | holds the plan."),
+            ("Left zephyr | right falcon | holds the plan.", "Left zephyr | right falcon | holds the plan."),
         ]
         for shape in shapes {
             let suggestion = MeetingChatSuggestion(turnID: UUID(), meetingID: 7, text: shape.text, state: .pending)
@@ -459,12 +459,12 @@ struct ChatBesideMeetingTests {
     @MainActor
     func copyNeverHoldsTheWaitingLine() throws {
         let (meetings, chat, id) = try fixture()
-        let (_, turn) = try finishedTurn(chat, meetingID: id, answer: "The zephyrquill risk loses the weekly file. [[S1]]")
+        let (_, turn) = try finishedTurn(chat, meetingID: id, answer: "The zephyrfalcon risk loses the weekly file. [[S1]]")
         let suggestion = try #require(ChatNoteSuggestionLogic.suggestion(for: turn, meetingID: id))
         #expect(try chat.setSuggestion(suggestion, turnID: turn.id))
         let session = NotesBlockEditorSession(markdown: try #require(try meetings.meeting(id: id)?.formattedNotes),
                                               width: 720, hidesChapterLines: false)
-        #expect(!session.controller.document.serialized().contains("zephyrquill"))
+        #expect(!session.controller.document.serialized().contains("zephyrfalcon"))
         #expect(session.controller.document.serialized().contains("## Decisions"))
         #expect(session.controller.document.serialized().contains("Ship Friday."))
     }
@@ -472,7 +472,7 @@ struct ChatBesideMeetingTests {
     @Test("Export of the notes never holds the waiting line")
     func exportNeverHoldsTheWaitingLine() throws {
         let (meetings, chat, id) = try fixture()
-        let (_, turn) = try finishedTurn(chat, meetingID: id, answer: "The zephyrquill risk loses the weekly file. [[S1]]")
+        let (_, turn) = try finishedTurn(chat, meetingID: id, answer: "The zephyrfalcon risk loses the weekly file. [[S1]]")
         let suggestion = try #require(ChatNoteSuggestionLogic.suggestion(for: turn, meetingID: id))
         #expect(try chat.setSuggestion(suggestion, turnID: turn.id))
         #expect(try chat.pendingSuggestions(meetingID: id).count == 1)
@@ -483,14 +483,14 @@ struct ChatBesideMeetingTests {
     @Test("Search never finds the waiting line")
     func searchNeverFindsTheWaitingLine() throws {
         let (meetings, chat, id) = try fixture()
-        let (_, turn) = try finishedTurn(chat, meetingID: id, answer: "The zephyrquill risk loses the weekly file. [[S1]]")
+        let (_, turn) = try finishedTurn(chat, meetingID: id, answer: "The zephyrfalcon risk loses the weekly file. [[S1]]")
         let suggestion = try #require(ChatNoteSuggestionLogic.suggestion(for: turn, meetingID: id))
         #expect(try chat.setSuggestion(suggestion, turnID: turn.id))
-        #expect(try meetings.searchMeetings(query: "zephyrquill").isEmpty)
+        #expect(try meetings.searchMeetings(query: "zephyrfalcon").isEmpty)
         // Once kept into My notes the same words are found there.
         let line = ChatNoteSuggestionLogic.noteLine(suggestion)
         try meetings.updateMeetingManualNotes(id: id, manualNotes: ChatNoteSuggestionLogic.appending(line: line, to: ""))
-        #expect(try meetings.searchMeetings(query: "zephyrquill").map(\.id) == [id])
+        #expect(try meetings.searchMeetings(query: "zephyrfalcon").map(\.id) == [id])
     }
 
     // MARK: - Sources

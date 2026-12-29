@@ -286,16 +286,15 @@ struct ChatSourcePane: View {
                     Text(group.title)
                         .font(TranscriberTheme.font(size: ChatPageSourceLogic.cardTitleSize, weight: .medium))
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .help(group.title)
+                        .transcriberCut(group.title)
+                        .transcriberHelp(group.title)
                     // Date and place in the recording only. The length stands in the
                     // chosen passage under the cards, where it has room.
                     HStack(alignment: .center, spacing: TranscriberTheme.spacing4) {
                         Text(TranscriberDateFormatting.listDate(group.startDate))
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textTertiary)
-                            .lineLimit(1)
+                            .transcriberCut(TranscriberDateFormatting.listDate(group.startDate))
                             .fixedSize(horizontal: true, vertical: false)
                         if let time {
                             TranscriberIcon(.play, size: TranscriberTheme.glyphSmall)
@@ -305,7 +304,7 @@ struct ChatSourcePane: View {
                                 .font(TranscriberTheme.caption())
                                 .foregroundStyle(TranscriberTheme.textTertiary)
                                 .monospacedDigit()
-                                .lineLimit(1)
+                                .transcriberCut(time)
                         }
                     }
                 }
@@ -352,14 +351,13 @@ struct ChatSourcePane: View {
                 Text(group.title)
                     .font(TranscriberTheme.font(size: ChatPageSourceLogic.cardTitleSize, weight: .medium))
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help(group.title)
+                    .transcriberCut(group.title)
+                    .transcriberHelp(group.title)
                 HStack(alignment: .center, spacing: TranscriberTheme.spacing4) {
                     Text(TranscriberDateFormatting.listDate(group.startDate))
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(TranscriberDateFormatting.listDate(group.startDate))
                         .fixedSize(horizontal: true, vertical: false)
                     if let time {
                         TranscriberIcon(.play, size: TranscriberTheme.glyphSmall)
@@ -369,7 +367,7 @@ struct ChatSourcePane: View {
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textTertiary)
                             .monospacedDigit()
-                            .lineLimit(1)
+                            .transcriberCut(time)
                     }
                 }
             }
@@ -420,9 +418,8 @@ struct ChatSourcePane: View {
                 Text(citation.title)
                     .font(TranscriberTheme.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help(citation.title)
+                    .transcriberCut(citation.title)
+                    .transcriberHelp(citation.title)
                 Spacer(minLength: 0)
             }
             .accessibilityElement(children: .ignore)
@@ -431,7 +428,7 @@ struct ChatSourcePane: View {
             Text(headerLine)
                 .font(TranscriberTheme.metadata())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
+                .transcriberCut(headerLine)
                 .padding(.leading, number != nil ? TranscriberTheme.spacing20 + TranscriberTheme.spacing8 : 0)
             // One framed card holds the face, the name with its time at the right edge and
             // the quote under them, in the callout size the answer itself is drawn at.
@@ -442,9 +439,8 @@ struct ChatSourcePane: View {
                         Text(name)
                             .font(TranscriberTheme.calloutMedium())
                             .foregroundStyle(TranscriberTheme.textPrimary)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                            .help(name)
+                            .transcriberCut(name)
+                            .transcriberHelp(name)
                     } else {
                         Text(citation.kind.label)
                             .font(TranscriberTheme.calloutMedium())
@@ -485,7 +481,7 @@ struct ChatSourcePane: View {
                     }
                     .buttonStyle(.transcriber(.secondary, size: .regular))
                     .disabled(!available)
-                    .help(isPlaying(citation) ? ChatCopy.SourcePane.pauseRecording : ChatCopy.SourcePane.playRecording)
+                    .transcriberHelp(isPlaying(citation) ? ChatCopy.SourcePane.pauseRecording : ChatCopy.SourcePane.playRecording)
                     .accessibilityLabel(isPlaying(citation) ? ChatCopy.SourcePane.pause : ChatCopy.SourcePane.play)
                     .accessibilityHint(ChatCopy.SourcePane.playHint(time))
                 }
@@ -494,7 +490,7 @@ struct ChatSourcePane: View {
                 }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
                 .disabled(!available)
-                .help(ChatCopy.Common.openInMeeting)
+                .transcriberHelp(ChatCopy.Common.openInMeeting)
                 .accessibilityLabel(ChatCopy.Common.openInMeeting)
             }
         }

@@ -58,17 +58,6 @@ enum NotchOutcome: Equatable {
         }
     }
 
-    static func quillFailure(_ error: Error) -> Self {
-        guard let error = error as? QuilTransformationError else { return .failure }
-        switch error {
-        case .noTextTarget, .accessibilityPermissionRequired, .selectionTooLong,
-             .emptyInstruction, .selectionChanged, .unsupportedModel, .modelUnavailable:
-            return .needsInput
-        case .emptyResponse, .responseTooLong, .nonReplacementResponse:
-            return .failure
-        }
-    }
-
     static func computerUse(_ status: ComputerUsePlannerRuntimeResult.Status) -> Self? {
         switch status {
         case .done: return .success
@@ -353,11 +342,6 @@ final class NotchIndicatorController {
     private var expanded = true
     private var screenBounds = CGRect.zero
     private var requiresReview = false
-    private(set) var quillAnswer: String?
-    private(set) var quillQuestion: String?
-    private var onQuillDismiss: (() -> Void)?
-    private var onQuillNewConversation: (() -> Void)?
-    private var onQuillFollowUp: (() -> Void)?
     private(set) var outcome: NotchOutcome?
     private(set) var status: NotchStatus?
     private(set) var statusDismissAt: Date?
@@ -415,11 +399,6 @@ final class NotchIndicatorController {
               renderImmediately: Bool = true) -> Bool {
         guard let geometry = resolveGeometry(screen) else { hide(); return false }
         let continuesStatus = status != nil && self.status == status && isVisible
-        quillAnswer = nil
-        quillQuestion = nil
-        onQuillDismiss = nil
-        onQuillNewConversation = nil
-        onQuillFollowUp = nil
         requiresReview = false
         self.status = status
         statusDismissAt = nil
@@ -517,11 +496,6 @@ final class NotchIndicatorController {
         closeMeetingTranscript()
         transcriptDismissed = false
         logPresentation("hide from \(reason)")
-        quillAnswer = nil
-        quillQuestion = nil
-        onQuillDismiss = nil
-        onQuillNewConversation = nil
-        onQuillFollowUp = nil
         status = nil
         cursorInsertionStopped = false
         statusDismissAt = nil
@@ -545,7 +519,7 @@ final class NotchIndicatorController {
     /// pending review; show that existing result below the external menu bar.
     @discardableResult
     func refreshOutcomePlacement(on screen: NSScreen?) -> Bool {
-        guard outcome != nil || status != nil || quillAnswer != nil else { return false }
+        guard outcome != nil || status != nil else { return false }
         guard let screen else { return true }
         let resolved = resolveGeometry(screen)
         if status != nil && resolved == nil { return false }
@@ -614,45 +588,6 @@ final class NotchIndicatorController {
         return true
     }
 
-    @discardableResult
-    func showQuillAnswer(_ answer: String, question: String? = nil, on screen: NSScreen, onDismiss: @escaping () -> Void,
-                         onNewConversation: @escaping () -> Void = {}, onFollowUp: @escaping () -> Void) -> Bool {
-        guard show(on: screen, title: FloatingCopy.Shared.quill, detail: FloatingCopy.Notch.quillResponse, recording: false, paused: false,
-            meeting: false, handsFree: false, active: true, icon: QuillIcon.image(), accent: .white,
-            instruction: answer, renderImmediately: false) else { return false }
-        quillAnswer = answer
-        quillQuestion = question
-        onQuillDismiss = onDismiss
-        onQuillNewConversation = onNewConversation
-        onQuillFollowUp = onFollowUp
-        expanded = true
-        render()
-        panel?.orderFrontRegardless()
-        return true
-    }
-
-    func updateQuillQuestion(_ question: String) {
-        guard quillAnswer != nil else { return }
-        quillQuestion = question
-        render()
-    }
-
-    private func dismissQuillAnswer() {
-        guard quillAnswer != nil else { return }
-        let callback = onQuillDismiss
-        hide()
-        callback?()
-    }
-
-    /// Ends the shown conversation and hands over to the owner, which starts listening at once. The
-    /// close button only ends it.
-    func startNewQuillConversation() {
-        guard quillAnswer != nil else { return }
-        let callback = onQuillNewConversation
-        hide()
-        callback?()
-    }
-
     func toggleInstructionExpansion() {
         expanded.toggle()
         render()
@@ -684,7 +619,7 @@ final class NotchIndicatorController {
             onStopMeeting: { [weak self] in self?.onStopMeeting?() },
             onStopRecording: { [weak self] in self?.onStopRecording?() },
             onOpenHome: { [weak self] in self?.onOpenHome?() },
-            hasInstruction: instruction != nil || question != nil, expanded: expanded, requiresReview: requiresReview, outcome: outcome, isStatus: status != nil || quillAnswer != nil, isQuillAnswer: quillAnswer != nil,
+            hasInstruction: instruction != nil || question != nil, expanded: expanded, requiresReview: requiresReview, outcome: outcome, isStatus: status != nil,
             onToggleInstruction: { [weak self] in self?.toggleInstructionExpansion() },
             power: { [weak self] in self?.powerProvider?() ?? -160 },
             onHover: { [weak self] in self?.setMeetingTranscriptHovered($0) },
@@ -720,7 +655,7 @@ final class NotchIndicatorController {
         }
         if showsTranscript, let instructionPanel {
             let size = FloatingMeetingTranscriptLayout.panelSize()
-            // The panel takes the bar's width and joins it flush, as the Quill answer does. It
+            // The panel takes the bar's width and joins it flush below the bar. It
             // never narrows below the floating panel's own width.
             let width = max(size.width, min(geometry.frame().width, screenBounds.width))
             let frame = CGRect(x: geometry.expandedOriginX(width: width, in: screenBounds),
@@ -741,27 +676,6 @@ final class NotchIndicatorController {
         }
         meetingTranscript.hide()
         (instructionPanel as? NotchIndicatorPanel)?.acceptsKeyboardInput = question != nil
-        if let quillAnswer {
-            let width = min(geometry.frame().width, screenBounds.width)
-            let naturalHeight = QuillAssistantLayout.contentHeight(answer: quillAnswer, question: quillQuestion, width: width)
-            let height = QuillAssistantLayout.height(contentHeight: naturalHeight,
-                maximumHeight: min(420, screenBounds.height))
-            let frame = CGRect(x: geometry.expandedOriginX(width: width, in: screenBounds),
-                y: max(screenBounds.minY, geometry.cutout.minY - height), width: width, height: height)
-            let view = QuillAssistantView(answer: quillAnswer, question: quillQuestion,
-                contentHeight: max(1, height - QuillAssistantLayout.chromeHeight), accent: Color(nsColor: accent),
-                onFollowUp: { [weak self] in
-                    guard let self, self.quillAnswer != nil else { return }
-                    self.onQuillFollowUp?()
-                },
-                onDismiss: { [weak self] in self?.startNewQuillConversation() })
-            if let hosting = instructionPanel?.contentView as? NSHostingView<QuillAssistantView> {
-                hosting.rootView = view
-            } else { instructionPanel?.contentView = NSHostingView(rootView: view) }
-            instructionPanel?.setFrame(frame, display: true)
-            instructionPanel?.orderFrontRegardless()
-            return
-        }
         if status != nil {
             let width = min(CGFloat(380), screenBounds.width)
             let frame = CGRect(x: geometry.expandedOriginX(width: width, in: screenBounds),
@@ -817,8 +731,7 @@ final class NotchIndicatorController {
     }
 
     private func cancelOrDismiss() {
-        if quillAnswer != nil { dismissQuillAnswer() }
-        else if outcome != nil || status != nil { hide() } else { onCancel?() }
+        if outcome != nil || status != nil { hide() } else { onCancel?() }
     }
 }
 
@@ -832,8 +745,8 @@ struct NotchStatusView: View {
         Text(message)
             .font(TranscriberTheme.fixed.font(size: NotchInstructionMetrics.instructionSize, weight: .medium))
             .foregroundStyle(TranscriberTheme.textPrimary)
-            .lineLimit(2)
-            .help(message)
+            .transcriberCut(message, lines: 2)
+            .transcriberHelp(message)
             .padding(.horizontal, NotchInstructionMetrics.horizontalPadding)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(TranscriberTheme.hardwareBlack)
@@ -867,7 +780,6 @@ private struct NotchIndicatorView: View {
     let requiresReview: Bool
     let outcome: NotchOutcome?
     var isStatus = false
-    var isQuillAnswer = false
     let onToggleInstruction: () -> Void
     let power: () -> Float
     var onHover: (Bool) -> Void = { _ in }
@@ -919,7 +831,7 @@ private struct NotchIndicatorView: View {
                             .contentShape(Rectangle())
                     }
                     .accessibilityLabel(MeetingCopy.Discard.accessibilityLabel)
-                    .help(MeetingCopy.Discard.help)
+                    .transcriberHelp(MeetingCopy.Discard.help)
                 }
                 Button(action: onOpenHome) {
                     HStack(spacing: TranscriberTheme.fixed.spacing6) {
@@ -944,7 +856,7 @@ private struct NotchIndicatorView: View {
                     .contentShape(Rectangle())
                 }
                 .accessibilityLabel("\(cursorInsertionStopped ? detail : title). \(meetingStatus.map { $0 + ". " } ?? "")Open \(AppIdentity.displayName) home")
-                .help(cursorInsertionStopped ? detail : "Open \(AppIdentity.displayName) home")
+                .transcriberHelp(cursorInsertionStopped ? detail : "Open \(AppIdentity.displayName) home")
                 if hasInstruction {
                     Button(action: onToggleInstruction) {
                         TranscriberIcon(expanded ? .caretUp : .caretDown, size: TranscriberTheme.fixed.glyphSmall)
@@ -971,8 +883,6 @@ private struct NotchIndicatorView: View {
                         TranscriberIcon(.pause, size: TranscriberTheme.fixed.glyphSmall, weight: .state)
                     } else if let outcome {
                         TranscriberIcon(outcome == .success ? .circle : .warning, size: TranscriberTheme.fixed.glyphSmall, weight: .state)
-                    } else if isQuillAnswer {
-                        TranscriberIcon(.chatCenteredText, size: TranscriberTheme.fixed.glyphSmall)
                     } else if active {
                         ProgressView().transcriberSpinner().tint(TranscriberTheme.textSecondary)
                     } else {
@@ -989,7 +899,7 @@ private struct NotchIndicatorView: View {
                             .contentShape(Rectangle())
                     }
                     .accessibilityLabel(paused ? FloatingCopy.Shared.resumeMeeting : FloatingCopy.Shared.pauseMeeting)
-                    .help(paused ? FloatingCopy.Shared.resumeMeeting : FloatingCopy.Shared.pauseMeeting)
+                    .transcriberHelp(paused ? FloatingCopy.Shared.resumeMeeting : FloatingCopy.Shared.pauseMeeting)
                     Button(action: onStopMeeting) {
                         TranscriberIcon(.stop, size: TranscriberTheme.fixed.glyphSmall, weight: .state)
                             .foregroundStyle(Color(nsColor: accent))
@@ -998,7 +908,7 @@ private struct NotchIndicatorView: View {
                             .contentShape(Rectangle())
                     }
                     .accessibilityLabel(FloatingCopy.Shared.stopMeetingRecording)
-                    .help(FloatingCopy.Shared.stopAndSaveMeeting)
+                    .transcriberHelp(FloatingCopy.Shared.stopAndSaveMeeting)
                 } else if active {
                     if recording && handsFree {
                         Button(action: onStopRecording) {
@@ -1021,7 +931,7 @@ private struct NotchIndicatorView: View {
                             .contentShape(Circle())
                     }
                     .accessibilityLabel((outcome != nil || isStatus) ? FloatingCopy.Notch.dismissResult : (meeting ? MeetingCopy.Discard.accessibilityLabel : (meetingStatus == nil ? FloatingCopy.Notch.cancelActivity : FloatingCopy.Shared.cancelDictation)))
-                    .help((outcome != nil || isStatus) ? FloatingCopy.Notch.dismissResult : (meeting ? MeetingCopy.Discard.help : (meetingStatus == nil ? FloatingCopy.Notch.cancelEsc : FloatingCopy.Shared.cancelDictation)))
+                    .transcriberHelp((outcome != nil || isStatus) ? FloatingCopy.Notch.dismissResult : (meeting ? MeetingCopy.Discard.help : (meetingStatus == nil ? FloatingCopy.Notch.cancelEsc : FloatingCopy.Shared.cancelDictation)))
                 }
             }
             .padding(.horizontal, TranscriberTheme.fixed.spacing4)

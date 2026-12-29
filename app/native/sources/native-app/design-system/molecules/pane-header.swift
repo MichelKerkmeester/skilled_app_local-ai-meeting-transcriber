@@ -296,7 +296,7 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
                         if !crumb.isCurrentPage, let open = crumb.open {
                             Button(action: open) { crumbLabel(crumb) }
                                 .buttonStyle(.transcriber(.quiet))
-                                .help("Open \(crumb.title)")
+                                .transcriberHelp("Open \(crumb.title)")
                                 .accessibilityAddTraits(.isLink)
                         } else {
                             crumbLabel(crumb)
@@ -330,7 +330,7 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
                 .font(TranscriberTheme.font(size: crumb.isCurrentPage ? TranscriberPaneHeaderMetrics.currentCrumbSize : TranscriberPaneHeaderMetrics.crumbSize,
                                       weight: crumb.isCurrentPage ? .semibold : .medium))
                 .foregroundStyle(crumb.isCurrentPage ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(crumb.title)
         }
     }
 
@@ -343,6 +343,7 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
         }
         .buttonStyle(.transcriber(.quiet, disabledPlate: false))
         .disabled(!enabled)
+        .transcriberHelp(label)
         .accessibilityLabel(label)
     }
 
@@ -391,7 +392,7 @@ struct TranscriberPaneHeader<Leading: View, Accessory: View>: View {
     private var titleMeasure: some View {
         Text(title)
             .font(titleFont ?? TranscriberTheme.paneTitle())
-            .lineLimit(1)
+            .transcriberCut(title)
             .fixedSize(horizontal: true, vertical: false)
     }
 

@@ -23,7 +23,7 @@ Preconditions:
 - In one Terminal window, `S` holds the path of that lane folder. Type `S=`, drag the lane folder from Finder into the window and press Return. Every `transcriber-cli` step carries `--support-dir "$S"`, and no step runs without it.
 - `transcriber-cli dictionary --help` lists `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply`, so the installed tool has the dictionary commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
-- In the lane app, the **Dictionary** page lists none of the words `Caivex`, `Plinthwick`, `Plinthwick Glass` and `Quillmere`, and no word carries the tag `lantern` or `orchard`.
+- In the lane app, the **Dictionary** page lists none of the words `Caivex`, `Plinthwick`, `Plinthwick Glass` and `Falconmere`, and no word carries the tag `lantern` or `orchard`.
 - The lane app is open on its **Dictionary** page, with no text in the search field at the top of the page.
 
 - Feature ID: MUE-237
@@ -41,12 +41,12 @@ Preconditions:
 6. Run `transcriber-cli dictionary edit Caivex --threshold 90 --add-tag orchard --support-dir "$S"`, then look at the **Dictionary** page of the lane app without clicking anything.
 7. Run `transcriber-cli dictionary edit Caivex --threshold 90 --dry-run --support-dir "$S"`.
 8. Run `transcriber-cli dictionary edit Caivex --threshold 99 --dry-run --support-dir "$S"`.
-9. Run `transcriber-cli dictionary edit Caivex Plinthwick --rename Quillmere --dry-run --support-dir "$S"`.
+9. Run `transcriber-cli dictionary edit Caivex Plinthwick --rename Falconmere --dry-run --support-dir "$S"`.
 10. Run `transcriber-cli dictionary edit Caivex --rename plinthwick --dry-run --support-dir "$S"`.
 11. Run `transcriber-cli dictionary edit Caivex --dry-run --support-dir "$S"`.
 12. Run `transcriber-cli dictionary edit Plinthwick --replacement Plinth --clear-replacement --dry-run --support-dir "$S"`.
-13. Run `transcriber-cli dictionary edit Quillmere --threshold 90 --dry-run --support-dir "$S"`.
-14. Run `transcriber-cli dictionary edit Caivex <id> --rename Quillmere --dry-run --support-dir "$S"`, with the id of `Caivex` from step 3.
+13. Run `transcriber-cli dictionary edit Falconmere --threshold 90 --dry-run --support-dir "$S"`.
+14. Run `transcriber-cli dictionary edit Caivex <id> --rename Falconmere --dry-run --support-dir "$S"`, with the id of `Caivex` from step 3.
 15. Run `transcriber-cli dictionary edit Caivex --remove-tag "  ORCHARD  " --dry-run --support-dir "$S"`.
 16. Run `transcriber-cli dictionary edit Caivex --remove-tag "   " --dry-run --support-dir "$S"`.
 17. Run `transcriber-cli dictionary edit Caivex --add-tag "" --dry-run --support-dir "$S"`.
@@ -69,7 +69,7 @@ Preconditions:
 - Step 11: exit status 4, `error.code` is `invalid_input` and the message says nothing to change was given.
 - Step 12: exit status 4, `error.code` is `invalid_input` and the message says `--replacement` and `--clear-replacement` cannot be used together.
 - Step 13: exit status 3, `error.code` is `not_found` and `error.fix` names `transcriber-cli dictionary list` to see every word with its id.
-- Step 14: exit status 0, `dryRun` is `true` and `updated` holds one entry, `before.word` `Caivex` and `after.word` `Quillmere`, with the id of `Caivex` from step 3, because the text and the id name one word.
+- Step 14: exit status 0, `dryRun` is `true` and `updated` holds one entry, `before.word` `Caivex` and `after.word` `Falconmere`, with the id of `Caivex` from step 3, because the text and the id name one word.
 - Step 15: exit status 0, `dryRun` is `true` and `updated` holds `Caivex` with `before.tags` `lantern` and `orchard` and `after.tags` `lantern` alone.
 - Step 16: exit status 4, `error.code` is `invalid_input` and the message says a tag cannot be blank.
 - Step 17: exit status 4, `error.code` is `invalid_input` and the message says a tag cannot be blank.

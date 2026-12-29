@@ -59,6 +59,7 @@ final class TranscriberCustomPanelHost {
     private var scrollMonitor: Any?
     private var onDismiss: (() -> Void)?
     /// Where the open panel stands and what it hangs from, so a new height keeps the edge there.
+    private var openSource: TranscriberMenuAnchorModel?
     private var placement: (frame: TranscriberMenuPanelFrame, anchor: TranscriberMenuPanelAnchor,
                             visibleFrame: CGRect, factor: CGFloat)?
     private var isClosing = false
@@ -112,7 +113,7 @@ final class TranscriberCustomPanelHost {
         let isListAnchor: Bool
         switch anchor {
         case .list, .listCentered: isListAnchor = true
-        case .popUp, .pointer, .statusButton: isListAnchor = false
+        case .pointer, .statusButton: isListAnchor = false
         }
         if isListAnchor, let windowBounds,
            metrics.rem(TranscriberMenuPanelLayout.room(for: anchor, visibleFrame: windowBounds, parentFrame: nil,
@@ -129,6 +130,8 @@ final class TranscriberCustomPanelHost {
         panelWindow.contentView = hosting
         self.window = panelWindow
         self.hostingView = hosting
+        openSource = anchor.source
+        openSource?.isOpen = true
         if let parent { parent.addChildWindow(panelWindow, ordered: .above) }
         if ProcessInfo.processInfo.environment["TRANSCRIBER_SCREENSHOT_RENDER"] != "1" {
             panelWindow.makeKeyAndOrderFront(nil)
@@ -155,7 +158,7 @@ final class TranscriberCustomPanelHost {
                                onScroll: @escaping @MainActor () -> Void) -> [NSObjectProtocol] {
         let point: CGPoint
         switch anchor {
-        case .list(let trigger, _), .listCentered(let trigger), .popUp(let trigger, _, _): point = CGPoint(x: trigger.midX, y: trigger.midY)
+        case .list(let trigger, _, _, _), .listCentered(let trigger, _, _): point = CGPoint(x: trigger.midX, y: trigger.midY)
         case .pointer(let pointer): point = pointer
         case .statusButton(let button): point = CGPoint(x: button.midX, y: button.midY)
         }
@@ -244,6 +247,8 @@ final class TranscriberCustomPanelHost {
 
     func close(notify: Bool) {
         guard let panelWindow = window, !isClosing else { return }
+        openSource?.isOpen = false
+        openSource = nil
         isClosing = true
         defer { isClosing = false }
         if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
@@ -518,7 +523,7 @@ struct TranscriberPageMenu: View {
                     TranscriberActionPanel(
                         pageTitle: state.pageTitle, sections: state.visibleSections(root: sections),
                         selectedID: state.selectedID(root: sections), query: $state.query, placeholder: placeholder,
-                        width: min(width, pageWidth), header: header, queryLabel: queryLabel, emptyMessage: emptyMessage,
+                        showsRowReturnHint: false, width: min(width, pageWidth), header: header, queryLabel: queryLabel, emptyMessage: emptyMessage,
                         showsFilterField: showsField, onBack: { state.back() }, maximumHeight: maximumHeight,
                         onHover: { state.selection = $0 }, listedSections: state.currentSections(root: sections),
                         onRun: { choose($0) })

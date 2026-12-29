@@ -310,13 +310,13 @@ struct GlobalSearchRowTests {
     }
 
     /// Guards one kind alone on a second row, and a sentence that says everything once a kind is chosen.
-    @Test("The start names the chosen kind and stands in rows of four and three")
+    @Test("The start names the chosen kind and stands in rows of four and one")
     func startFollowsTheKind() {
-        #expect(GlobalSearchRowLogic.startRows.map(\.count) == [4, 3])
+        #expect(GlobalSearchRowLogic.startRows.map(\.count) == [4, 1])
         #expect(GlobalSearchRowLogic.startRows.flatMap { $0 } == GlobalSearchRowLogic.startScopes)
         #expect(GlobalSearchRowLogic.preSearchMessage(for: .all) == GlobalSearchRowLogic.preSearchMessage)
         #expect(GlobalSearchRowLogic.preSearchMessage(for: .kind(.meeting)) == SearchCopy.Scope.preSearch("meetings"))
-        #expect(GlobalSearchRowLogic.preSearchMessage(for: .kind(.quill)) == SearchCopy.Scope.preSearch("Quill"))
+        #expect(GlobalSearchRowLogic.preSearchMessage(for: .kind(.chat)) == SearchCopy.Scope.preSearch("chats"))
         #expect(GlobalSearchScope.kind(.chat).label == SearchCopy.Kind.chats)
         #expect(GlobalSearchRowLogic.searchPlaceholder(for: .all) == SearchCopy.Scope.placeholderAll)
         #expect(GlobalSearchRowLogic.searchPlaceholder(for: .kind(.meeting)) == SearchCopy.Scope.placeholder("meetings"))
@@ -389,8 +389,8 @@ struct GlobalSearchRowTests {
         #expect(GlobalSearchRowLogic.groupedByKind(results).map(\.title) == ["M1", "M2", "D1", "D2", "C1"])
         #expect(GlobalSearchRowLogic.sections(results).map(\.kind) == [.meeting, .dictation, .chat])
         #expect(GlobalSearchRowLogic.sections([]).isEmpty)
-        let chatFirst = [SearchFixture.result(.chat, title: "C1"), SearchFixture.result(.quill, title: "Q1")]
-        #expect(GlobalSearchRowLogic.sections(chatFirst).map(\.kind) == [.quill, .chat])
+        let chatFirst = [SearchFixture.result(.chat, title: "C1"), SearchFixture.result(.dictation, title: "D1")]
+        #expect(GlobalSearchRowLogic.sections(chatFirst).map(\.kind) == [.dictation, .chat])
     }
 }
 

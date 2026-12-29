@@ -47,7 +47,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the row reads **Double-tap dictation, Quill or Computer Use to start, and tap again to stop** and the switch is on.
+- Step 2: the row reads **Double-tap dictation or Computer Use to start, and tap again to stop** and the switch is on.
 - Step 4: the recording indicator appears and keeps a moving waveform with no key held.
 - Step 6: the indicator leaves the recording state and the take is transcribed.
 - Step 7: the spoken sentence appears in the document once.

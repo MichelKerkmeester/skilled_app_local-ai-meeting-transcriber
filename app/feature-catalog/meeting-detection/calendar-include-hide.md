@@ -35,7 +35,7 @@ When every calendar is hidden, the upcoming list can be empty. The settings list
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/models.swift` | Shared | line 2450: disabledCalendarIDs stores hidden calendar IDs in the app config |
+| `native/sources/native-app/models.swift` | Shared | line 2401: disabledCalendarIDs stores hidden calendar IDs in the app config |
 | `native/sources/native-app/settings-view.swift` | Handler | `calendarSourcesControl` draws the calendar buttons and sends each change |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Defines a per-calendar setting with "Included" and "Hidden" choices |
 | `native/sources/native-app/calendar-monitor.swift` | Shared | `upcomingEvents` filters events from hidden calendars |

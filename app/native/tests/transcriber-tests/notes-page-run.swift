@@ -716,12 +716,11 @@ struct NotesPageRun {
             selected().union(selected().isEmpty ? page.block(at: selection.location).map { [$0.id] } ?? [] : [])
         }
         switch command {
-        case .mark: return (.keepsText, selected())
+        case .mark, .textColor: return (.keepsText, selected())
         case .link(let url):
             return (.link(url.replacingOccurrences(of: "(", with: "%28").replacingOccurrences(of: ")", with: "%29")), selected())
         case .turnInto(let id, _): return (.keepsLetters, [id])
         case .turnSelectionInto: return (.keepsLetters, touched())
-        case .makeActionItem(let owner): return (.becomesTask(owner: owner), touched())
         case .insertTimestamp(let id, let time, _): return (.adds(time.markdown), [id])
         case .insertBlock(let slash, let id, let seconds, let letters):
             let time = "[\(NotesTimestampLink.format(seconds: seconds))](#t=\(seconds))"
@@ -883,7 +882,7 @@ extension NotesPageRun {
         case 2:
             let kind = NotesBlockTypeTarget.allCases.randomElement(using: &random)!
             return random.chance(2) ? .turnInto(id, kind) : .turnSelectionInto(kind)
-        case 3: return .makeActionItem(inheritedOwnerSlug: owner)
+        case 3: return .textColor(([nil] + NotesTextColor.allCases.map { $0 }).randomElement(using: &random)!)
         case 4:
             return .insertTimestamp(id, NotesTimestampLink(seconds: 720, display: "12:00"),
                                     caret: Int.random(in: 0...block.renderedText.utf16.count, using: &random))
@@ -955,7 +954,7 @@ struct NotesPageRandomRun {
     /// The name of the undo step of every command. A run that never made one of them proves nothing
     /// about it.
     static let knownActions: Set<String> = [
-        "Typing", "Bold", "Italic", "Underline", "Strikethrough", "Inline code", "Link", "Turn Into", "Make Action Item",
+        "Typing", "Bold", "Italic", "Underline", "Strikethrough", "Inline code", "Link", "Turn Into",
         "Insert Timestamp", "Insert Block", "Toggle Task", "Change Owner", "Change Due Date", "Duplicate Block", "Delete Block",
         "Move Block", "Move Task", "Color", "Copy Link to Block", "Add Action Item", "Accept Suggestion", "Add Line",
     ]

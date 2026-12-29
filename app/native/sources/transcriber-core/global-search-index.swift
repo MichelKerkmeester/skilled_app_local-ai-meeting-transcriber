@@ -12,7 +12,7 @@ public enum GlobalSearchError: Error { case changedSources, unavailableSources(S
 // MARK: - 3. GLOBAL SEARCH KIND
 /// Source identities remain owned by their stores. Search never becomes a second history store.
 public enum GlobalSearchKind: String, CaseIterable, Codable, Sendable {
-    case dictation, meeting, command, quill, cotypist, chat
+    case dictation, meeting, command, chat
 }
 
 /// Stable keyset position for paged history reads; the referenced item may already be gone.
@@ -456,12 +456,12 @@ public final class GlobalSearchIndex: @unchecked Sendable {
         let tables: [String]
         let watches: [(String, String)]
         let select: String
-        var version: Int { ["meeting", "quill", "chat"].contains(prefix) ? 2 : 1 }
+        var version: Int { ["meeting", "chat"].contains(prefix) ? 2 : 1 }
         var view: String { "global_search_\(prefix)_v\(version)" }
         var triggerNames: [String] {
             watches.flatMap { table, _ in ["INSERT", "UPDATE", "DELETE"].map { "\(view)_\(table)_\($0)" } }
         }
-        var primaryKey: String { prefix == "meeting" ? "m.id" : ["quill", "cotypist", "chat"].contains(prefix) ? "c.id" : "id" }
+        var primaryKey: String { prefix == "meeting" ? "m.id" : prefix == "chat" ? "c.id" : "id" }
     }
     private static func sourceTrigger(_ source: Source, table: String, key: String, event: String) -> String {
         let rows = event == "INSERT" ? ["NEW"] : event == "DELETE" ? ["OLD"] : ["OLD", "NEW"]
@@ -493,21 +493,6 @@ public final class GlobalSearchIndex: @unchecked Sendable {
                 coalesce((SELECT group_concat(p.display_name || ' ' || coalesce(p.email_address,''),char(10))
                           FROM meeting_participants p WHERE p.meeting_id=m.id AND p.is_suppressed=0),'') AS text,
                 '' AS app_name,'' AS bundle_id FROM meetings m WHERE m.deleted_at IS NULL
-            """),
-        .init(prefix: "quill", tables: ["quill_conversations","quill_conversation_turns"],
-              watches: [("quill_conversations","id"),("quill_conversation_turns","conversation_id")], select: """
-            SELECT 'quill:' || c.id AS identity,'quill' AS kind,CAST(c.id AS TEXT) AS source_id,
-                \(unix("c.timestamp")) AS timestamp,'Quill conversation' AS title,
-                coalesce((SELECT group_concat(coalesce(CASE WHEN json_valid(body) THEN json_extract(body,'$.question') END,'') || char(10) ||
-                    coalesce(CASE WHEN json_valid(body) THEN json_extract(body,'$.answer') END,''),char(10)) FROM quill_conversation_turns WHERE conversation_id=c.id),'') AS text,
-                '' AS app_name,'' AS bundle_id FROM quill_conversations c WHERE deleted_at IS NULL
-            """),
-        .init(prefix: "cotypist", tables: ["cotypist_sessions","cotypist_suggestions"],
-              watches: [("cotypist_sessions","id"),("cotypist_suggestions","session_id")], select: """
-            SELECT 'cotypist:' || c.id AS identity,'cotypist' AS kind,CAST(c.id AS TEXT) AS source_id,
-                \(unix("c.timestamp")) AS timestamp,'Cotypist writing' AS title,
-                coalesce((SELECT group_concat(accepted_text,char(10)) FROM cotypist_suggestions WHERE session_id=c.id AND accepted_text!=''),'') AS text,
-                c.target_app_name AS app_name,c.target_app_bundle_id AS bundle_id FROM cotypist_sessions c WHERE deleted_at IS NULL
             """),
         .init(prefix: "chat", tables: ["meeting_chat_sessions","meeting_chat_turns"],
               watches: [("meeting_chat_sessions","id"),("meeting_chat_turns","session_id")], select: """

@@ -70,7 +70,7 @@ struct FolderBrowserCrumbLabel: View {
         Text(crumb.title)
             .font(TranscriberTheme.captionMedium())
             .foregroundStyle(isLit ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
-            .lineLimit(1)
+            .transcriberCut(crumb.title)
     }
 
     @ViewBuilder
@@ -83,7 +83,7 @@ struct FolderBrowserCrumbLabel: View {
                                 slack: rem(1)) {
                 Text(Self.floorName(crumb.title))
                     .font(TranscriberTheme.captionMedium())
-                    .lineLimit(1)
+                    .transcriberCut(Self.floorName(crumb.title))
                     .fixedSize()
                     .hidden()
                     .accessibilityHidden(true)
@@ -142,27 +142,17 @@ private struct PathCaretLabel: View {
     }
 
     var body: some View {
-        TranscriberIcon(isTrailing || isLit ? .caretDown : .caretRight, size: TranscriberTheme.glyphSmall)
+        Group {
+            if isTrailing || isLit {
+                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
+            } else {
+                TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
+            }
+        }
             .foregroundStyle(isLit ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
             .frame(width: TranscriberPathBarMetrics.pathTarget, height: TranscriberPathBarMetrics.pathTarget)
             .contentShape(Rectangle())
             .onHover { isHovered = $0 }
-    }
-}
-
-/// The pointing hand over a part that opens a place, as over any link.
-private struct PathLinkPointer: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(macOS 15.0, *) {
-            content.pointerStyle(.link)
-        } else {
-            content.onContinuousHover { phase in
-                switch phase {
-                case .active: NSCursor.pointingHand.set()
-                case .ended: NSCursor.arrow.set()
-                }
-            }
-        }
     }
 }
 
@@ -347,7 +337,7 @@ struct TranscriberPathBar<Controls: View>: View {
                     trailView(crumbs.map(FolderBrowserTrailPart.crumb), crumbSections: crumbSections)
                     Spacer(minLength: 0)
                     Text(meta).font(TranscriberTheme.metadata()).foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1).fixedSize()
+                        .transcriberCut(meta).fixedSize()
                         // With the row's own gap the figure stands 12 points from the controls.
                         .padding(.trailing, TranscriberTheme.spacing8)
                 }
@@ -444,8 +434,8 @@ struct TranscriberPathBar<Controls: View>: View {
             .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
             // A focused button takes Space alone, and a link opens on Return as well.
             .onKeyPress(.return) { onOpen(place); return .handled }
-            .modifier(PathLinkPointer())
-            .help("Open \(crumb.title)")
+            .transcriberPointer()
+            .transcriberHelp("Open \(crumb.title)")
             .accessibilityLabel("Open \(crumb.title)")
             .accessibilityRemoveTraits(.isButton)
             .accessibilityAddTraits(.isLink)
@@ -455,7 +445,7 @@ struct TranscriberPathBar<Controls: View>: View {
         } else {
             FolderBrowserCrumbLabel(crumb: crumb, isCurrent: isLast, shrinks: shrinks,
                                     isAlone: isAlone, isBare: isBare)
-                .help(crumb.title)
+                .transcriberHelp(crumb.title)
                 .transcriberItemContextMenu(itemID: "path-part-\(crumb.id)", title: crumb.title, sections: sections,
                                             keepsSectionTitles: true)
         }
@@ -511,7 +501,7 @@ struct TranscriberPathBar<Controls: View>: View {
         }
         .buttonStyle(.transcriber(.quiet, disabledPlate: false))
         .disabled(!enabled)
-        .help("\(label) (\(shortcut.label))")
+        .transcriberHelp("\(label) (\(shortcut.label))")
         .accessibilityLabel(label)
         .accessibilityHint(shortcut.label)
     }

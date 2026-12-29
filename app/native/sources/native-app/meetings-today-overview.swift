@@ -276,7 +276,7 @@ enum TodayOverflowLogic {
     private static func prefixed(_ action: TranscriberAction, _ prefix: String) -> TranscriberAction {
         TranscriberAction(
             id: prefix + action.id, title: action.title, symbol: action.symbol,
-            symbolInMarkColumn: action.symbolInMarkColumn, shortcut: action.shortcut, role: action.role,
+            shortcut: action.shortcut, role: action.role,
             isEnabled: action.isEnabled, shortcutIsMenuOwned: action.shortcutIsMenuOwned,
             children: action.children.map { $0.map { prefixed($0, prefix) } },
             filtersPage: action.filtersPage, isChosen: action.isChosen, badges: action.badges,

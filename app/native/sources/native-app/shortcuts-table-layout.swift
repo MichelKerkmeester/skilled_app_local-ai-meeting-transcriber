@@ -13,7 +13,7 @@ import AppKit
 enum ShortcutsArea: String, CaseIterable, Identifiable {
     case recording = "Recording"
     case dictation = "Dictation"
-    case quillAndComputerUse = "Quill and Computer Use"
+    case computerUse = "Computer Use"
     case chat = "Chat"
     case meetings = "Meetings"
     case meetingPage = "Meeting page"
@@ -89,7 +89,6 @@ extension ShortcutAssignment {
         switch self {
         case .meetingRecording: "Start or stop meeting recording"
         case .dictation: dictationToggles ? "Start or stop dictation" : "Hold to dictate"
-        case .quil: "Hold to edit with Quill"
         case .computerUse: "Hold for a computer use command"
         }
     }
@@ -98,7 +97,7 @@ extension ShortcutAssignment {
         switch self {
         case .meetingRecording: .recording
         case .dictation: .dictation
-        case .quil, .computerUse: .quillAndComputerUse
+        case .computerUse: .computerUse
         }
     }
 
@@ -107,7 +106,6 @@ extension ShortcutAssignment {
         switch self {
         case .meetingRecording: "Meeting recording shortcut"
         case .dictation: "Push to talk dictation"
-        case .quil: "Quill shortcut"
         case .computerUse: "Computer use shortcut"
         }
     }
@@ -117,7 +115,6 @@ extension ShortcutAssignment {
         switch self {
         case .dictation: "push_to_talk"
         case .computerUse: "cua_shortcut"
-        case .quil: "quill"
         case .meetingRecording: "meeting_shortcut"
         }
     }
@@ -126,7 +123,6 @@ extension ShortcutAssignment {
         switch self {
         case .dictation: \.enablePushToTalk
         case .computerUse: \.enableComputerUseHotkey
-        case .quil: \.enableQuilMode
         case .meetingRecording: \.enableMeetingRecordingHotkey
         }
     }
@@ -135,7 +131,7 @@ extension ShortcutAssignment {
     var defaultEnabled: Bool {
         switch self {
         case .dictation: true
-        case .computerUse, .quil, .meetingRecording: false
+        case .computerUse, .meetingRecording: false
         }
     }
 
@@ -144,7 +140,6 @@ extension ShortcutAssignment {
         switch self {
         case .meetingRecording: "Start or stop recording from any app."
         case .dictation: "Speak and insert text where you type."
-        case .quil: "Rewrite the text you selected."
         case .computerUse: "Say a task for the computer to carry out."
         }
     }
@@ -154,13 +149,12 @@ extension ShortcutAssignment {
         switch self {
         case .dictation: .default
         case .computerUse: .computerUseDefault
-        case .quil: .quilDefault
         case .meetingRecording: .meetingRecordingDefault
         }
     }
 
-    /// The page's table order of the four global shortcuts.
-    static let tableOrder: [ShortcutAssignment] = [.meetingRecording, .dictation, .quil, .computerUse]
+    /// The page's table order of the three global shortcuts.
+    static let tableOrder: [ShortcutAssignment] = [.meetingRecording, .dictation, .computerUse]
 }
 
 // MARK: - 5. KEY CAP TEXT
@@ -266,13 +260,10 @@ enum ShortcutsTableLogic {
                 && config.dictationCombinationActivation == .pushToTalk
                 && config.computerUseHotkey == .computerUseDefault
                 && !config.enableComputerUseHotkey
-                && config.quilHotkey == .quilDefault
-                && !config.enableQuilMode
                 && config.meetingRecordingHotkey == .meetingRecordingDefault
                 && !config.enableMeetingRecordingHotkey
                 && config.hotkeyTriggerThresholdMS == HotkeyTriggerTiming.defaultThresholdMilliseconds
                 && config.computerUseHotkeyTriggerThresholdMS == HotkeyTriggerTiming.defaultThresholdMilliseconds
-                && config.quilHotkeyTriggerThresholdMS == HotkeyTriggerTiming.defaultThresholdMilliseconds
                 && config.meetingRecordingHotkeyTriggerThresholdMS == HotkeyTriggerTiming.defaultMeetingThresholdMilliseconds
     }
 
@@ -373,11 +364,12 @@ enum ShortcutsTableLogic {
 
     // MARK: Page numbers
 
-    /// The line under the Navigation heading, which tells a person why a page number moved.
-    static let pageNumberNote = "Page numbers follow the order of the sidebar."
+    /// The line under the Navigation heading. The rows follow the sidebar, so their numbers can
+    /// stand out of order, and this says why.
+    static let pageNumberNote = "Each page keeps its number when you move it in the sidebar."
 
     /// Whether a row opens a sidebar page by its number, Command-1 to Command-8. The View menu
-    /// lists these together and in number order.
+    /// lists these together, in the sidebar's order.
     static func isPageRow(_ entry: ShortcutsTableEntry) -> Bool {
         guard entry.area == .navigation, case .fixed(let shortcut) = entry.binding,
               shortcut.modifiers == .command, case .character(let key) = shortcut.key else { return false }

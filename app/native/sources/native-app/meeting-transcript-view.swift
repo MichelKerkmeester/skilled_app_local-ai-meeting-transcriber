@@ -885,7 +885,7 @@ struct MeetingTranscriptView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet, disabledPlate: false))
-            .help(MeetingCopy.Transcript.previousMatch)
+            .transcriberHelp(MeetingCopy.Transcript.previousMatch)
             .accessibilityLabel(MeetingCopy.Transcript.previousMatch)
             .disabled(matchIDs.isEmpty)
 
@@ -898,7 +898,7 @@ struct MeetingTranscriptView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet, disabledPlate: false))
-            .help(MeetingCopy.Transcript.nextMatch)
+            .transcriberHelp(MeetingCopy.Transcript.nextMatch)
             .accessibilityLabel(MeetingCopy.Transcript.nextMatch)
             .disabled(matchIDs.isEmpty)
         }
@@ -928,9 +928,9 @@ struct MeetingTranscriptView: View {
                     Text(findSpeaker.map { speakerNames?.displayName(for: $0) ?? $0 } ?? MeetingCopy.Transcript.allSpeakers)
                         .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptFindCounterSize, weight: .medium))
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
+                        .transcriberCut(findSpeaker.map { speakerNames?.displayName(for: $0) ?? $0 } ?? MeetingCopy.Transcript.allSpeakers)
                     if findSpeaker == nil {
-                        TranscriberIcon(.caretDown, size: rem(MeetingPageMetrics.metadataIconSize))
+                        TranscriberTriggerCaret(size: rem(MeetingPageMetrics.metadataIconSize))
                             .foregroundStyle(TranscriberTheme.textTertiary)
                     }
                 }
@@ -946,7 +946,7 @@ struct MeetingTranscriptView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.transcriber(.quiet, disabledPlate: false))
-                .help(MeetingCopy.Transcript.showAllSpeakers)
+                .transcriberHelp(MeetingCopy.Transcript.showAllSpeakers)
                 .accessibilityLabel(MeetingCopy.Transcript.showAllSpeakers)
             }
         }
@@ -976,7 +976,7 @@ struct MeetingTranscriptView: View {
             }
             .buttonStyle(.transcriber(.quiet, size: .regular))
             .fixedSize()
-            .help(MeetingCopy.Transcript.resumeFollowing)
+            .transcriberHelp(MeetingCopy.Transcript.resumeFollowing)
             .accessibilityLabel(TranscriptFollowingState.resumeLabel)
         }
     }

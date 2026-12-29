@@ -369,8 +369,7 @@ struct MeetingSpeakerAssignmentView: View {
                 Text(MeetingPeopleCopy.SpeakerAssignment.whoIs(label))
                     .font(TranscriberTheme.paneTitle())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                    .transcriberCut(MeetingPeopleCopy.SpeakerAssignment.whoIs(label), truncation: .middle)
                     .accessibilityAddTraits(.isHeader)
                 TranscriberSearchField(
                     MeetingPeopleCopy.SpeakerAssignment.searchOrAddName,
@@ -708,7 +707,7 @@ struct MeetingSpeakerAssignmentView: View {
             onSelect: { choosePerson(row) },
             onActivate: { choosePerson(row) }
         )
-        .help(row.contextText)
+        .transcriberHelp(row.contextText)
         .onHover { inside in
             if inside { highlightedID = row.personID }
         }
@@ -817,9 +816,9 @@ struct MeetingSpeakerChip: View {
                 )
             }
             // The chip draws its own fill, so the button adds no second plate around it.
-            .buttonStyle(.plain)
+            .buttonStyle(.transcriberPlain)
             .onHover { isHovered = $0 }
-            .help(model.assignedPersonID(for: label) == nil
+            .transcriberHelp(model.assignedPersonID(for: label) == nil
                 ? MeetingPeopleCopy.SpeakerChip.whoIsThis
                 : MeetingPeopleCopy.SpeakerChip.changeWhoThisIs)
             .accessibilityLabel(MeetingPeopleCopy.SpeakerChip.changeNameLabel(model.displayName(for: label)))
@@ -848,14 +847,14 @@ struct MeetingSpeakerChip: View {
                 isVoiceName: false,
                 isAssignable: false
             )
-            .help(label == nil ? MeetingPeopleCopy.SpeakerChip.noSpeaker : "")
+            .transcriberHelp(label == nil ? MeetingPeopleCopy.SpeakerChip.noSpeaker : "")
             .accessibilityLabel(MeetingPeopleCopy.SpeakerChip.speakerLabel(Self.title(label: label, model: model)))
         }
     }
 
     /// Shows the speaker picker on the floating Menu panel surface, a list with its field.
     private func presentPicker(label: String, model: MeetingSpeakerNamesModel) {
-        TranscriberCustomPanelHost.shared.present(width: 300, anchor: .list(trigger: pickerAnchor.screenFrame),
+        TranscriberCustomPanelHost.shared.present(width: 300, anchor: pickerAnchor.listAnchor(),
                                              parent: pickerAnchor.window,
                                              onDismiss: { showPicker = false }) {
             VStack(alignment: .leading, spacing: 0) {
@@ -912,15 +911,15 @@ struct MeetingSpeakerChipLabel: View {
             Text(title)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(isNamed ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(title)
             if isVoiceName {
                 TranscriberIcon(.waveform, size: TranscriberTheme.glyphSmall,
                                 label: MeetingPeopleCopy.SpeakerChip.namedFromStoredVoice)
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .help(MeetingPeopleCopy.SpeakerChip.namedFromStoredVoice)
+                    .transcriberHelp(MeetingPeopleCopy.SpeakerChip.namedFromStoredVoice)
             }
             if isAssignable {
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -992,7 +991,7 @@ struct MeetingSpeakerSuggestionChips: View {
             }
             .buttonStyle(.transcriber(.secondary))
             .fixedSize()
-            .help(MeetingPeopleCopy.SpeakerSuggestions.useThisName)
+            .transcriberHelp(MeetingPeopleCopy.SpeakerSuggestions.useThisName)
             .accessibilityLabel(MeetingPeopleCopy.SpeakerSuggestions.useFor(name, label: row.speakerLabel))
             Button {
                 Task { await model.reject(label: row.speakerLabel, personID: row.personID, route: row.route) }
@@ -1006,7 +1005,7 @@ struct MeetingSpeakerSuggestionChips: View {
             }
             .buttonStyle(.transcriber(.quiet))
             .fixedSize()
-            .help(MeetingPeopleCopy.SpeakerSuggestions.notThisPerson)
+            .transcriberHelp(MeetingPeopleCopy.SpeakerSuggestions.notThisPerson)
             .accessibilityLabel(MeetingPeopleCopy.SpeakerSuggestions.isNot(row.speakerLabel, name: name))
         }
     }

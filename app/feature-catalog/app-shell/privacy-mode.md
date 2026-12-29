@@ -21,9 +21,9 @@ The user meets the control at the end of the search row of the meetings list and
 
 ## 2. HOW IT WORKS
 
-Turning the control on calls `setPrivateMode`. That updates `ContentPrivacy`, stores `transcriber.privateMode` in UserDefaults, clears temporary chat state and tells the Cotypist service that the privacy state changed.
+Turning the control on calls `setPrivateMode`. That updates `ContentPrivacy`, stores `transcriber.privateMode` in UserDefaults, and clears temporary chat state.
 
-While `ContentPrivacy` is enabled, `beginWrite` rejects new writes from captured sessions with `Failure.ephemeralContent`. `mayLogContent` turns false, so log descriptions drop content. The notice under it says only meetings and their recordings are saved. It adds that Cotypist is paused. On the Meetings list the same note stands as the first quiet line inside the scrolling list, above the top folder, and scrolls away with the rows. No audio goes to Mistral while Privacy mode is on, from the app or from the command line tool. A meeting that was using it continues with a model on this Mac.
+While `ContentPrivacy` is enabled, `beginWrite` rejects new writes from captured sessions with `Failure.ephemeralContent`. `mayLogContent` turns false, so log descriptions drop content. The notice under it says only meetings and their recordings are saved. On the Meetings list the same note stands as the first quiet line inside the scrolling list, above the top folder, and scrolls away with the rows. No audio goes to Mistral while Privacy mode is on, from the app or from the command line tool. A meeting that was using it continues with a model on this Mac.
 
 The text on hover and keyboard focus says the same and adds what the control does not stop. Switching clears temporary chats, history from other devices still syncs, and cloud providers still receive the audio and text they are used for. Dictation through OpenAI is one of those, so it keeps sending audio in Privacy mode. Skilled Transcriber sends no usage analytics, so there is no separate analytics preference.
 
@@ -36,10 +36,9 @@ The text on hover and keyboard focus says the same and adds what the control doe
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/transcriber-core/content-privacy.swift` | Shared | line 8: ContentPrivacy enforces local content retention |
-| `native/sources/native-app/settings-definitions.swift` | Shared | line 24: privateModeDefinition defines the Privacy mode control |
+| `native/sources/native-app/settings-definitions.swift` | Shared | line 23: privateModeDefinition defines the Privacy mode control |
 | `native/sources/native-app/design-system/molecules/stats-line.swift` | Handler | line 85: TranscriberPrivacyControl renders the Privacy control of the Meetings search row and the gray line of the activity feed |
 | `native/sources/native-app/design-system/molecules/stats-line.swift` | Handler | line 193: TranscriberPrivacyNote renders the notice under the switch |
-| `native/sources/native-app/cotypist-service.swift` | Shared | line 48: privacyChanged clears captured text and cancels suggestion work |
 | `native/sources/transcriber-core/content-privacy.swift` | Shared | line 69: ServiceAnswerError keeps what a service wrote back out of the log, also with the mode off |
 
 ### Validation And Tests

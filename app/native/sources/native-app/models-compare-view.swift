@@ -557,14 +557,14 @@ struct ModelsCompareView: View {
             Text(ModelsCopy.Compare.heading)
                 .font(TranscriberTheme.paneTitle())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut(ModelsCopy.Compare.heading)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Compare for meetings. \(ranOnThisMacText)")
             Spacer(minLength: TranscriberTheme.spacing12)
             Text(ranOnThisMacText)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(ranOnThisMacText)
                 .accessibilityHidden(true)
         }
     }
@@ -657,12 +657,12 @@ struct ModelsCompareView: View {
             Text(subtitle)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
+                .transcriberCut(subtitle)
             if let words = progressWords {
                 Text(words)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(words)
             }
         }
         .frame(maxWidth: rem(ModelsCompareMetrics.titleWidth), alignment: .leading)
@@ -699,8 +699,8 @@ struct ModelsCompareView: View {
                 Text(selectedMeeting?.title ?? ModelsCopy.Compare.noMeeting)
                     .font(TranscriberTheme.bodyMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                    .transcriberCut(selectedMeeting?.title ?? ModelsCopy.Compare.noMeeting)
+                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -802,14 +802,14 @@ struct ModelsCompareView: View {
                     Text(ModelsCopy.Compare.inUseForMeetings)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
+                        .transcriberCut(ModelsCopy.Compare.inUseForMeetings)
                 }
             }
             if let maker = model.maker, !maker.isEmpty {
                 Text(maker)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(maker)
             }
         }
     }
@@ -836,8 +836,8 @@ struct ModelsCompareView: View {
                 Text(model.name)
                     .font(TranscriberTheme.paneTitle())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                    .transcriberCut(model.name)
+                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -967,12 +967,12 @@ struct ModelsCompareView: View {
                 Text("\(secondsText(seconds)) for this minute")
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
+                    .transcriberCut("\(secondsText(seconds)) for this minute")
                 Spacer(minLength: TranscriberTheme.spacing8)
                 Text(evidenceText(count: count))
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
+                    .transcriberCut(evidenceText(count: count))
             }
             // The line stands in both columns whether a dictionary name
             // differs or not, so the seconds and buttons keep one line.

@@ -122,7 +122,6 @@ The one hairline rule between sections, rows and columns.
 ### Other files
 
 - About acknowledgements file: `about-acknowledgements.swift`
-- Activity list components file: `activity-list-components.swift`
 - Chat docked column file: `chat-docked-column.swift`
 - Chat source pane file: `chat-source-pane.swift`
 - Iphone bridge card file: `iphone-bridge-card.swift`

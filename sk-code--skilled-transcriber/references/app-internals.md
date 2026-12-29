@@ -27,7 +27,7 @@ Hold the app-internal rules that are too specific for the shared hub: database o
 
 - Changing `DictationStore`, `MeetingChatSQL`, `MeetingVideoStore` or schema serialization.
 - Changing meeting chat tools, retrieval, memory or citations.
-- Changing recording notices, indicators or Quill previews.
+- Changing recording notices or indicators.
 - Running or changing the native Gemma evaluation build.
 
 ### Source
@@ -83,7 +83,6 @@ The full contract is in `sk-cli--skilled-transcriber/references/app/meeting-chat
 
 - Keep notch and floating indicators consistent with the same recording or request state.
 - Dismissing UI or pressing Escape must not stop an established meeting. Meeting stop actions remain explicit.
-- Quill's instruction transcription preview is best-effort display. It must not block edit generation or paste, and it must not delete audio still used by another task.
 - Suppress late preview updates after cancellation.
 - Use manual native checks for focus, hit testing, dictation and undo. Unit tests alone do not establish those interactions.
 - For affected behaviour, run the relevant navigation, presentation, storage, transport or recording lifecycle regressions and maintain CI shard registration.

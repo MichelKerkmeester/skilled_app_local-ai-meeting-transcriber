@@ -230,7 +230,7 @@ private final class PageWidthFixture {
         var values = previousDefaults ?? [:]
         values[TranscriberZoom.preferenceKey] = TranscriberZoomStep.actualSize.rawValue
         values[MeetingsFolderBrowserMemory.storageKey] = ""
-        values[SidebarOrder.preferenceKey] = ""
+        values[SidebarLayout.preferenceKey] = ""
         defaults.setVolatileDomain(values, forName: UserDefaults.argumentDomain)
         // The accessibility tree of a window that is never shown, read the way the rendered view
         // probe reads it.

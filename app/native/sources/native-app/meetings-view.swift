@@ -6,6 +6,11 @@ import AppKit
 import SwiftUI
 import TranscriberCore
 
+extension PerformanceCounters.Name {
+    /// The Meetings view body was described again.
+    static let meetingsViewBodyRuns = PerformanceCounters.Name(rawValue: "meetingsViewBodyRuns")
+}
+
 enum MeetingBrowserFilter: Hashable {
     case all, last2Days, lastWeek, last2Weeks, lastMonth, last3Months
 
@@ -410,9 +415,6 @@ struct MeetingsView: View {
     @State var titleQuery = ""
     @State var selectedSort: MeetingBrowserSort = .newestFirst
     @FocusState var titleQueryFocused: Bool
-    /// How often the search matches in each listed meeting, read from the search index once
-    /// the typing settles, keyed by meeting id.
-    @State var matchCounts: [Int64: Int] = [:]
     // Bumped when the system locale changes so cached start-time labels redraw.
     @State var localeChangeVersion = 0
     /// The selected stop of the Today band; nil while the browser below holds the selection.
@@ -485,8 +487,14 @@ struct MeetingsView: View {
                 ? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.meetingsPreview)
                 : nil)
     }
+    /// The search of the Folders page. Owned here with the browser across document visits, read
+    /// in the search field and the results alone.
+    @State var browserSearch = BrowserSearch()
     /// The words typed on the Folders page, apart from the search of the list of meetings.
-    @State var foldersQuery = ""
+    var foldersQuery: String {
+        get { browserSearch.query }
+        nonmutating set { browserSearch.query = newValue }
+    }
     @FocusState var foldersQueryFocused: Bool
     /// The week the person picked on the strip, or nil while it stands on the week the
     /// opening rule chooses.
@@ -523,7 +531,8 @@ struct MeetingsView: View {
     }
 
     var body: some View {
-        Group {
+        let _ = PerformanceCounters.count(.meetingsViewBodyRuns)
+        return Group {
             if let meeting = currentDocumentMeeting {
                 let onBack = {
                     if appState.meetingChatDocumentTarget != nil { controller.returnToMeetingChat() }
@@ -617,16 +626,24 @@ struct MeetingsView: View {
     var matchCountRequest: MatchCountRequest { matchCountRequest(for: titleQuery) }
 
     /// The meetings the Folders page shows: the full folders list narrowed by
-    /// the person filter and the date range. The scope narrowing stands apart,
-    /// so the page facts keep the meetings of every folder.
+    /// the person filter and the date range, kept until one of its inputs moves.
+    /// The scope narrowing stands apart, so the page facts keep the meetings of every folder.
     func foldersFilteredMeetings(now: Date) -> [FolderMeetingRow] {
-        foldersFilteredMeetings(now: now, personID: personFilter?.personID,
-                                filter: selectedFilter)
+        let personID = personFilter?.personID
+        let input = FoldersFilterInput(
+            folderBrowserMeetings: appState.folderBrowserMeetings,
+            browserPeople: appState.browserPeople,
+            personID: personID, filter: selectedFilter, nowMinute: now,
+            timeZoneIdentifier: TimeZone.current.identifier)
+        return foldersContentBox.filtered(for: input) {
+            foldersFilteredMeetings(now: now, personID: personID, filter: selectedFilter)
+        }
     }
 
     /// The full folders list narrowed by one person and one date range.
     func foldersFilteredMeetings(now: Date, personID: String?,
                                  filter: MeetingBrowserFilter) -> [FolderMeetingRow] {
+        PerformanceCounters.count(.foldersFilterRuns)
         let filtered = FolderBrowserLogic.filtered(
             appState.folderBrowserMeetings, people: appState.browserPeople,
             personID: personID)
@@ -681,27 +698,6 @@ struct MeetingsView: View {
                     String(describing: scope)] + ids)
             .joined(separator: "|")
         return MatchCountRequest(query: query, key: key, ids: ids)
-    }
-
-    /// Counts the matches of the typed words in the listed meetings with one read of the search
-    /// index, never per row as the list draws. The last counts stay up until the new read lands,
-    /// so they do not blink on each keystroke. Counts only decorate the rows, so a failed read
-    /// leaves the rows without them.
-    func refreshMatchCounts(_ request: MatchCountRequest) async {
-        guard !request.query.isEmpty else {
-            matchCounts = [:]
-            return
-        }
-        do {
-            try await Task.sleep(for: .milliseconds(150))
-            let summaries = try await controller.globalSearchWorker.matchSummaries(text: request.query, resultIDs: request.ids)
-            try Task.checkCancellation()
-            matchCounts = MeetingsListLogic.matchCounts(summaries)
-        } catch is CancellationError {
-            return
-        } catch {
-            matchCounts = [:]
-        }
     }
 
     /// The scope chip: the whole library or a folder, a source, an activity feed, or People.
@@ -884,7 +880,8 @@ struct MeetingsView: View {
         let canDiscardProcessing = meeting.status == .processing
             && appState.discardableStopMeetingIDs.contains(meeting.id)
         let layout = MeetingsMeetingActionLayout.sections(isLive: isLive, hasCaptureMode: isLive && liveCaptureMode != nil,
-                                                          canDiscardProcessing: canDiscardProcessing)
+                                                          canDiscardProcessing: canDiscardProcessing,
+                                                          canHideWindow: isLive)
         let actions = meetingActions(meeting)
         var sections = layout.map { section in
             TranscriberActionSection(id: section.id,
@@ -938,6 +935,11 @@ struct MeetingsView: View {
             actions.append(TranscriberAction(id: "pause", title: paused ? "Resume recording" : "Pause recording",
                                         symbol: paused ? "play.fill" : "pause.fill",
                                         isEnabled: appState.isMeetingRecording) { controller.toggleMeetingRecordingPause() })
+            let hidden = appState.isMeetingWindowHidden
+            actions.append(TranscriberAction(id: "recording-window",
+                                        title: hidden ? LiveTranscriptCopy.Recorder.showWindow : LiveTranscriptCopy.Recorder.hideWindow,
+                                        symbol: hidden ? "eye" : "eye.slash",
+                                        isEnabled: appState.isMeetingRecording) { controller.toggleMeetingWindowHidden() })
             if let live = liveCaptureMode {
                 actions.append(TranscriberAction(id: "capture-mode", title: MeetingCaptureModeControl.switchTitle(from: live.mode),
                                             symbol: MeetingCaptureModeControl.symbol(for: live.mode.toggled),
@@ -1001,8 +1003,8 @@ struct MeetingsView: View {
     }
 
     func copyNotes(_ meeting: MeetingRecord) {
-        controller.copyToClipboard(MeetingDetailView.notesCopyContent(
-            for: meeting, speakerNames: controller.speakerDisplayNames(meetingID: meeting.id)))
+        controller.copyToClipboard(NotesColorMarkup.removing(from: MeetingDetailView.notesCopyContent(
+            for: meeting, speakerNames: controller.speakerDisplayNames(meetingID: meeting.id))))
         showToast("Copied the notes")
     }
 
@@ -1903,8 +1905,8 @@ extension MeetingsView {
     }
 
 
-    func personLinks(_ id: Int64) -> [TranscriberPersonLink] {
-        (appState.browserPeople[id] ?? []).map { person in
+    func personLinks(_ id: Int64, people: [MeetingParticipantDraft]? = nil) -> [TranscriberPersonLink] {
+        (people ?? appState.browserPeople[id] ?? []).map { person in
             let show: @MainActor (Bool) -> Void = { rename in
                 appState.peopleDestination = (person, rename)
                 appState.selectedTab = .people
@@ -2004,11 +2006,11 @@ extension MeetingsView {
 
 
     func readingMarks(_ meeting: MeetingRecord, now: Date) -> [TranscriberListAccessory] {
-        MeetingsListLogic.accessories(for: meeting, folderName: nil,
-                                      recordingIsLive: MeetingsRecordingOwnership.isLive(meeting, liveMeetingID: sessionMeetingID),
-                                      isStarting: appState.isMeetingStarting,
-                                      isPaused: appState.isMeetingRecordingPaused,
-                                      fixedColumns: true)
+        MeetingsListLogic.readingAccessories(
+            for: meeting,
+            recordingIsLive: MeetingsRecordingOwnership.isLive(meeting, liveMeetingID: sessionMeetingID),
+            isStarting: appState.isMeetingStarting,
+            isPaused: appState.isMeetingRecordingPaused)
     }
 
 

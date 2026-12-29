@@ -1232,8 +1232,7 @@ struct SettingsPageView: View {
     // MARK: Search
     private func windowSearch(definitions: [TranscriberSetting]) -> SettingsWindowSearch {
         guard !trimmedQuery.isEmpty else { return .empty }
-        let cotypistAvailable = appState.settingsModelAvailability.cotypistAvailable
-        return SettingsWindowSearch(query: trimmedQuery, hiding: cotypistAvailable ? [] : ["Cotypist"],
+        return SettingsWindowSearch(query: trimmedQuery, hiding: [],
                                     settingLabels: Self.labels(definitions),
                                     shortcutEntries: ShortcutsTableLogic.entries(config: appState.config,
                                                                                  menu: ShortcutsMenuSource.mainMenu),
@@ -1508,7 +1507,7 @@ struct SettingsWindowResults: View {
                 Text(header.quotedQuery)
                     .font(TranscriberTheme.title2())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
+                    .transcriberCut(header.quotedQuery)
                 Text(header.countLabel)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)

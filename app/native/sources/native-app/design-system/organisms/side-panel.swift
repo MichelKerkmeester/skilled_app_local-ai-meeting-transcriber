@@ -71,8 +71,8 @@ struct TranscriberSidePanel<Content: View, Footer: View>: View {
             Button(action: onClose) {
                 TranscriberMenuIconLabel(size: TranscriberTheme.spacing32, icon: .x)
             }
-            .buttonStyle(.plain)
-            .help(closeLabel + " (esc)")
+            .buttonStyle(.transcriberPlain)
+            .transcriberHelp(closeLabel + " (esc)")
             .accessibilityLabel(closeLabel)
         }
         .padding(.leading, TranscriberTheme.spacing16)

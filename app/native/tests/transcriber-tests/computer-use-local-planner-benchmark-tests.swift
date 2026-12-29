@@ -112,8 +112,8 @@ struct ComputerUseLocalPlannerBenchmarkTests {
         let model = try #require(ComputerUseLocalPlanner.models.first { $0.available && (selected == nil || selected == $0.id) },
             "No supported local model found. \(TranscriberTestHostModelsHint)")
         var config = AppConfig()
-        config.quilBackend = TranscriptCleanupBackendOption.gemma4LiteRT.backend
-        config.quilModel = String(model.id.dropFirst("local:gemma4-litert:".count))
+        config.computerUseWritingBackend = TranscriptCleanupBackendOption.gemma4LiteRT.backend
+        config.computerUseWritingModel = String(model.id.dropFirst("local:gemma4-litert:".count))
         let original = "Please send the report when you have time."
         var output = original
         let target = ComputerUseTextEditing.Target(text: original, isCurrent: { output == original }, write: { output = $0; return .executed("verified test target") })

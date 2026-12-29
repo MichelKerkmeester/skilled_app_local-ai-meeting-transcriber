@@ -19,6 +19,9 @@ enum MenusStateShots {
             gallery("menu-lists", "Hosted menus at rest: a pop-up of languages opened on its ticked row far down the list, the Move to page through the one host with its back row, its field and long folder names whole on one line, a described choice with a dimmed row that says why, and people with their initials", width: 1_520) {
                 AnyView(lists)
             },
+            gallery("menu-widths", "Menus as wide as their longest row: a filter with its tick at the right, a submenu page of long names with its own width, and triggers with the caret at rest and turned up", width: 900) {
+                AnyView(widths)
+            },
             gallery("menu-keyboard", "A menu while a filter is typed with the matches marked, the page a row opened with its own name once, and an empty search", width: 1_320) {
                 AnyView(keyboard)
             },
@@ -107,6 +110,27 @@ enum MenusStateShots {
     }
 
     // MARK: - 2. LISTS
+
+    private static var widths: some View {
+        let filter = [TranscriberActionSection(id: "filter", title: "Show", actions: [
+            TranscriberAction(id: "all", title: "All meetings", symbol: "tray", mark: .on),
+            TranscriberAction(id: "open", title: "With open tasks", symbol: "checklist", mark: .off),
+            TranscriberAction(id: "mine", title: "Recorded by me", symbol: "person", mark: .off),
+        ], kind: .radio)]
+        return HStack(alignment: .top, spacing: 0) {
+            cell("filter") { hosted(filter, variant: .list) }
+            cell("context") { hosted(joinOptions, variant: .context) }
+            cell("triggers") {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
+                    Button {} label: { TranscriberButtonLabel("Template", trailing: .caretDown) }
+                        .buttonStyle(.transcriber(.secondary))
+                    Button {} label: { TranscriberButtonLabel("Template", trailing: .caretDown) }
+                        .buttonStyle(.transcriber(.secondary))
+                        .environment(\.transcriberTriggerIsOpen, true)
+                }
+            }
+        }
+    }
 
     private static var lists: some View {
         HStack(alignment: .top, spacing: 0) {

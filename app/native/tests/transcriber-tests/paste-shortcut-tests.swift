@@ -105,7 +105,6 @@ struct PasteShortcutTests {
         let keyPath: WritableKeyPath<AppConfig, HotkeyConfig>
         switch target {
         case .dictation: keyPath = \.dictationHotkey
-        case .quil: keyPath = \.quilHotkey
         case .computerUse: keyPath = \.computerUseHotkey
         case .meetingRecording: keyPath = \.meetingRecordingHotkey
         }
@@ -119,7 +118,6 @@ struct PasteShortcutTests {
         let configStore = makeTestConfigStore(supportDirectory: directory)
         var initial = AppConfig()
         initial.enableComputerUseHotkey = false
-        initial.enableQuilMode = false
         initial.enableMeetingRecordingHotkey = false
         initial.pasteShortcut = .custom(try #require(PasteKeyChord(keyCode: 90, modifiers: .maskControl)))
         let overlapping = HotkeyConfig.combination(modifiers: [.command, .shift], keyCode: automatic.keyCode)

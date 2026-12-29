@@ -36,7 +36,7 @@ For a prompt-only template, `summaryInstructions` ends with "Follow this note te
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-summary-client.swift` | Shared | line 251: templateSnapshot appends the language sentence to the template prompt |
-| `native/sources/native-app/models.swift` | Shared | line 2424: meetingSummaryOutputLanguage declares the key and its decoding |
+| `native/sources/native-app/models.swift` | Shared | line 2376: meetingSummaryOutputLanguage declares the key and its decoding |
 | `native/sources/native-app/config-store.swift` | Shared | Reads and writes `config.json` |
 
 ### Validation And Tests

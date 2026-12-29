@@ -67,7 +67,7 @@ struct InsightsRankingRowLabel: View {
                 .font(TranscriberTheme.captionSemibold())
                 .monospacedDigit()
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut(row.time)
                 .frame(minWidth: InsightsRankingMetrics.timeWidth, alignment: .trailing)
                 .fixedSize()
         }
@@ -77,8 +77,7 @@ struct InsightsRankingRowLabel: View {
         Text(row.name)
             .font(TranscriberTheme.captionSemibold())
             .foregroundStyle(TranscriberTheme.textPrimary)
-            .lineLimit(1)
-            .truncationMode(.tail)
+            .transcriberCut(row.name)
     }
 
     /// Rank, name and time, as a row is read out.
@@ -101,14 +100,14 @@ struct InsightsRankingCard: View {
                     Text(InsightsCard.ranking.title)
                         .font(TranscriberTheme.paneTitle())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
+                        .transcriberCut(InsightsCard.ranking.title)
                     Spacer(minLength: TranscriberTheme.spacing8)
                     Button { open(nil) } label: {
                         TranscriberButtonLabel(InsightsCopy.Ranking.open, trailing: .caretRight)
                     }
                     .buttonStyle(.transcriber(.quiet))
                     .fixedSize()
-                    .help(InsightsCopy.Ranking.openWholeRankingHelp)
+                    .transcriberHelp(InsightsCopy.Ranking.openWholeRankingHelp)
                     .accessibilityLabel(InsightsCopy.Ranking.openWhoYouMeetWithLabel)
                     .transcriberForcedFocus()
                 }
@@ -116,7 +115,7 @@ struct InsightsRankingCard: View {
                 content
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .help(InsightsCopy.Ranking.timeCountsHelp)
+            .transcriberHelp(InsightsCopy.Ranking.timeCountsHelp)
         }
     }
 
@@ -131,7 +130,7 @@ struct InsightsRankingCard: View {
                     label.frame(minHeight: InsightsRankingMetrics.cardRowHeight)
                 }
                 .buttonStyle(.transcriber(.quiet, compresses: false))
-                .help(row.name)
+                .transcriberHelp(row.name)
                 .accessibilityLabel(label.spoken)
                 .transcriberForcedFocus()
                 if index + 1 < min(rows.count, InsightsRanking.cardRows) {
@@ -240,7 +239,7 @@ struct InsightsRankingView<RangePicker: View>: View {
                 Text(dates)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(dates)
                     .fixedSize()
             }
             TranscriberSegmentedControl(
@@ -328,7 +327,7 @@ struct InsightsRankingView<RangePicker: View>: View {
                             in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
         }
         .buttonStyle(.transcriber(.quiet, compresses: false))
-        .help(row.name)
+        .transcriberHelp(row.name)
         .accessibilityLabel(label.spoken)
         .accessibilityAddTraits(isChosen ? .isSelected : [])
         .transcriberForcedFocus()
@@ -363,14 +362,13 @@ struct InsightsRankingView<RangePicker: View>: View {
                 Text(figures.row.name)
                     .font(TranscriberTheme.title3())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help(figures.row.name)
+                    .transcriberCut(figures.row.name)
+                    .transcriberHelp(figures.row.name)
                     .accessibilityAddTraits(.isHeader)
                 Text(InsightsRankingDetail.meetingsLine(figures.row.meetings, range: range))
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
+                    .transcriberCut(InsightsRankingDetail.meetingsLine(figures.row.meetings, range: range))
             }
             Spacer(minLength: TranscriberTheme.spacing8)
             if let target = figures.row.target {
@@ -417,7 +415,7 @@ struct InsightsRankingView<RangePicker: View>: View {
                     .font(TranscriberTheme.title2())
                     .monospacedDigit()
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
+                    .transcriberCut(value)
                     .minimumScaleFactor(0.6)
             }
             .frame(minWidth: InsightsRankingMetrics.figureMinimum, maxWidth: .infinity, alignment: .leading)
@@ -464,11 +462,11 @@ struct InsightsRankingView<RangePicker: View>: View {
                             Text(meeting.title)
                                 .font(TranscriberTheme.captionSemibold())
                                 .foregroundStyle(TranscriberTheme.textPrimary)
-                                .lineLimit(1)
+                                .transcriberCut(meeting.title)
                             Text(folder)
                                 .font(TranscriberTheme.caption())
                                 .foregroundStyle(TranscriberTheme.textTertiary)
-                                .lineLimit(1)
+                                .transcriberCut(folder)
                         }
                         Spacer(minLength: TranscriberTheme.spacing8)
                         Text(date)
@@ -481,7 +479,7 @@ struct InsightsRankingView<RangePicker: View>: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.transcriber(.quiet, compresses: false))
-                .help(meeting.title)
+                .transcriberHelp(meeting.title)
                 .accessibilityLabel("\(meeting.title), \(folder), \(date)")
                 .transcriberForcedFocus()
             }

@@ -32,7 +32,7 @@ The stacking order of views and windows in the app.
 | `guide` | A guide one step above a floating panel. |
 | `status` | A surface that stands with the menu bar surfaces. |
 | `menu` | A menu panel over every other window. |
-| `veil` | The veil over the main window for a full screen notice. |
+| `veil` | The veil over every display for a full-screen notice. |
 | `notice` | A notice that stands over system windows. |
 
 ## Rules

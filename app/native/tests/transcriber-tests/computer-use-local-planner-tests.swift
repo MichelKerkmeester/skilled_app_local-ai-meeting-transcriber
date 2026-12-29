@@ -221,10 +221,10 @@ struct ComputerUseLocalPlannerTests {
     @Test func localWritingRejectsHostedBackends() throws {
         var config = AppConfig()
         for backend in LLMBackendOption.all {
-            config.quilBackend = backend.backend
+            config.computerUseWritingBackend = backend.backend
             #expect(throws: (any Error).self) { try WritingService.validatePolicy(config: config, localOnly: true) }
         }
-        config.quilBackend = TranscriptCleanupBackendOption.gemma4LiteRT.backend
+        config.computerUseWritingBackend = TranscriptCleanupBackendOption.gemma4LiteRT.backend
         try WritingService.validatePolicy(config: config, localOnly: true)
     }
 
@@ -261,7 +261,7 @@ struct ComputerUseLocalPlannerTests {
         var current = true
         var writes = 0
         let target = ComputerUseTextEditing.Target(text: "Before", isCurrent: { current }, write: { _ in writes += 1; return .executed("written") })
-        await #expect(throws: QuilTransformationError.selectionChanged) {
+        await #expect(throws: WritingTransformationError.selectionChanged) {
             try await ComputerUseTextEditing.prepare(target: target, instruction: "Rewrite") { _, _ in
                 current = false
                 return "After"

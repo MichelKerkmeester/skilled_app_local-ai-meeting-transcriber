@@ -9,13 +9,13 @@ import TranscriberCore
 
 @Suite("ChatGPT Responses transport")
 struct ChatGPTResponsesTransportTests {
-    @Test("Quill token limits are omitted from Codex requests but retained for WHAM")
-    func quillTokenLimitRespectsTransport() throws {
+    @Test("Writing token limits are omitted from Codex requests but retained for WHAM")
+    func writingTokenLimitRespectsTransport() throws {
         let body = ChatGPTResponsesClient.requestBody(
             systemPrompt: "Rewrite the selected text",
             userPrompt: "Make this concise",
             model: "gpt-5.6-sol",
-            maxOutputTokens: QuilModelPolicy.remoteMaximumOutputTokens
+            maxOutputTokens: WritingModelPolicy.remoteMaximumOutputTokens
         )
         for backend in ["codex", "wham"] {
             let request = try ChatGPTResponsesTransport.makeRequest(
@@ -29,7 +29,7 @@ struct ChatGPTResponsesTransportTests {
             if backend == "codex" {
                 #expect(json["max_output_tokens"] == nil)
             } else {
-                #expect(json["max_output_tokens"] as? Int == QuilModelPolicy.remoteMaximumOutputTokens)
+                #expect(json["max_output_tokens"] as? Int == WritingModelPolicy.remoteMaximumOutputTokens)
             }
             #expect(json["instructions"] as? String == "Rewrite the selected text")
             #expect(json["stream"] as? Bool == true)

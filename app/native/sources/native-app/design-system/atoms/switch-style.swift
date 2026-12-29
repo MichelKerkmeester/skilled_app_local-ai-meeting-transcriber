@@ -94,6 +94,7 @@ struct TranscriberSwitchStyle: ToggleStyle {
 
         func makeBody(configuration: ButtonStyleConfiguration) -> some View {
             SwitchShape(isOn: isOn, size: size, metrics: metrics, isPressed: configuration.isPressed)
+                .transcriberClickable()
         }
     }
 

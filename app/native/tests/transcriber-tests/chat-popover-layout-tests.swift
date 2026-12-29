@@ -842,8 +842,9 @@ struct ChatPopoverNavigationTests {
         #expect(controller.contains("func showMeetingChatWindow"))
         let sidebar = sources.first { $0.name.hasSuffix("sidebar-view.swift") }?.text ?? ""
         #expect(sidebar.contains("controller.showMeetingChatIndex()"))
-        #expect(sidebar.contains("sidebarItem(tab: .terminal"))
-        #expect(sidebar.contains("DashboardTab.terminal.sidebarLabel"))
+        #expect(sidebar.contains("sidebarItem(tab: tab, icon: tab.sidebarIcon, label: tab.sidebarLabel)"))
+        let order = sources.first { $0.name == "sidebar-order.swift" }?.text ?? ""
+        #expect(order.contains("[.meetingChat, .terminal]"))
         #expect(!sidebar.contains("sidebarWindowItem(mode: .terminal"))
     }
 

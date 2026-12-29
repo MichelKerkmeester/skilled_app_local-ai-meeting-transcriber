@@ -6,6 +6,7 @@
 // the same columns at every depth, and the chosen row beside it. It is part of the Meetings view,
 // so a meeting keeps the menu, the keys and the dialogs it has on the other pages.
 import AppKit
+import Observation
 import SwiftUI
 import TranscriberCore
 
@@ -30,8 +31,14 @@ enum FoldersPageMetrics {
     /// The widest day and time values the region can show, at the hours that can carry the
     /// widest hour or day period.
     static var dateTimeSamples: [String] {
-        [12, 23].compactMap { Calendar.current.date(bySettingHour: $0, minute: 59, second: 0, of: Date()) }
-            .map(FoldersPageText.dateTime)
+        samples(locale: .current, timeZone: .current)
+    }
+
+    static func samples(locale: Locale, timeZone: TimeZone) -> [String] {
+        var calendar = Calendar.current
+        calendar.timeZone = timeZone
+        return [12, 23].compactMap { calendar.date(bySettingHour: $0, minute: 59, second: 0, of: Date()) }
+            .map { FoldersPageText.dateTime($0, locale: locale, timeZone: timeZone) }
     }
 
     /// The room of the faces and the count beside them, in points on screen.
@@ -44,15 +51,60 @@ enum FoldersPageMetrics {
 enum FoldersPageText {
     /// A day and its clock time in one value, such as "13.11.2026 16:45". The clock follows
     /// the region of the Mac.
-    static func dateTime(_ date: Date) -> String {
-        TranscriberDateFormatting.listDateTime(date)
+    static func dateTime(_ date: Date, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+        TranscriberDateFormatting.listDateTime(date, locale: locale, timeZone: timeZone)
+    }
+}
+
+/// The regional choices a prepared page reads: the locale and calendar identity, the first
+/// weekday and zone, together with the revision of the region itself.
+enum FoldersFormatting {
+    static func calendar(for input: FoldersContentInput) -> Calendar {
+        calendar(calendarIdentifier: input.calendarIdentifier, firstWeekday: input.firstWeekday,
+                 timeZoneIdentifier: input.timeZoneIdentifier)
+    }
+
+    static func calendar(calendarIdentifier: Calendar.Identifier, firstWeekday: Int,
+                         timeZoneIdentifier: String) -> Calendar {
+        var calendar = Calendar(identifier: calendarIdentifier)
+        if let zone = TimeZone(identifier: timeZoneIdentifier) { calendar.timeZone = zone }
+        if (1...7).contains(firstWeekday) { calendar.firstWeekday = firstWeekday }
+        return calendar
+    }
+
+    static func locale(for input: FoldersContentInput) -> Locale {
+        input.localeIdentifier == Locale.current.identifier
+            ? Locale.current : Locale(identifier: input.localeIdentifier)
+    }
+}
+
+/// The revision of the regional choices, advanced when the system reports a locale change even
+/// while the identifier stays the same, such as a switch between a 12 and a 24 hour clock.
+@MainActor
+@Observable
+final class FoldersFormattingRevision {
+    static let shared = FoldersFormattingRevision()
+    private(set) var revision = 0
+    @ObservationIgnored private var observer: NSObjectProtocol?
+
+    init() {
+        observer = NotificationCenter.default.addObserver(
+            forName: NSLocale.currentLocaleDidChangeNotification, object: nil, queue: nil
+        ) { [weak self] _ in
+            Task { @MainActor in self?.bump() }
+        }
+    }
+
+    func bump() {
+        revision &+= 1
+        PerformanceCounters.count(.foldersFormattingRevisionChanges)
     }
 }
 
 /// The width of each column beside Name: the wider of its head and its longest value. The
 /// cells draw flush, so the columns stand close and leave the room to Name and the preview.
 enum FoldersPageColumns {
-    static func widths() -> [FoldersColumn: CGFloat] {
+    static func widths(locale: Locale = .current, timeZone: TimeZone = .current) -> [FoldersColumn: CGFloat] {
         func words(_ values: [String]) -> CGFloat {
             values.map {
                 TranscriberTableMeasurement.textWidth($0, size: TranscriberInlineTableMetrics.headerLabelSize,
@@ -68,7 +120,7 @@ enum FoldersPageColumns {
             // The faces keep a full gap before the date values begin.
             .people: width(.people, FoldersPageMetrics.facesWidth + TranscriberTheme.spacing16
                 + TranscriberTheme.spacing32),
-            .dateTime: width(.dateTime, words(FoldersPageMetrics.dateTimeSamples)
+            .dateTime: width(.dateTime, words(FoldersPageMetrics.samples(locale: locale, timeZone: timeZone))
                 + TranscriberTheme.spacing32 * 2 + TranscriberTheme.spacing16),
             .length: width(.length, words(FoldersPageMetrics.lengthSamples)),
         ]
@@ -89,6 +141,30 @@ extension PerformanceCounters.Name {
     static let foldersContentBuild = PerformanceCounters.Name(rawValue: "foldersContentBuild")
     /// The cache key of a folder panel read was built.
     static let folderStatsKeyBuild = PerformanceCounters.Name(rawValue: "folderStatsKeyBuild")
+    /// The Folders page content view was described again.
+    static let foldersPageBodyRuns = PerformanceCounters.Name(rawValue: "foldersPageBodyRuns")
+    /// The context of the Folders page was built for one draw.
+    static let foldersContextRuns = PerformanceCounters.Name(rawValue: "foldersContextRuns")
+    /// The column widths of the Folders page were measured again.
+    static let foldersColumnWidthsMeasured = PerformanceCounters.Name(rawValue: "foldersColumnWidthsMeasured")
+    /// The meetings of the Folders page were filtered again.
+    static let foldersFilterRuns = PerformanceCounters.Name(rawValue: "foldersFilterRuns")
+    /// The folder summaries of the Folders page were built again.
+    static let foldersSummariesBuilds = PerformanceCounters.Name(rawValue: "foldersSummariesBuilds")
+    /// The week blocks of the Folders page were prepared again.
+    static let foldersWeekEventsBuilds = PerformanceCounters.Name(rawValue: "foldersWeekEventsBuilds")
+    /// The day columns of the shown week were prepared again.
+    static let foldersWeekDaysBuilds = PerformanceCounters.Name(rawValue: "foldersWeekDaysBuilds")
+    /// A meeting row of the Folders page prepared its content again.
+    static let foldersMeetingRowRuns = PerformanceCounters.Name(rawValue: "foldersMeetingRowRuns")
+    /// A folder row of the Folders page prepared its content again.
+    static let foldersPlaceRowRuns = PerformanceCounters.Name(rawValue: "foldersPlaceRowRuns")
+    /// The regional formatting revision advanced by a locale or clock report.
+    static let foldersFormattingRevisionChanges = PerformanceCounters.Name(rawValue: "foldersFormattingRevisionChanges")
+    /// The tree index of the Folders page was built again.
+    static let foldersTreeIndexBuilds = PerformanceCounters.Name(rawValue: "foldersTreeIndexBuilds")
+    /// The list search projected a query into rows and scoped match ids.
+    static let foldersSearchProjections = PerformanceCounters.Name(rawValue: "foldersSearchProjections")
 }
 
 /// Everything the content of the Folders page reads, as one value. The page
@@ -106,7 +182,6 @@ struct FoldersContentInput: Equatable {
     var storedSort: FolderSort? = nil
     var selectedFilter: MeetingBrowserFilter = .all
     var personFilterID: String? = nil
-    var query = ""
     var state = FoldersPageState()
     var nowMinute = Date(timeIntervalSinceReferenceDate: 800_000_000)
     var calendarAccessNotice: CalendarAccessNotice? = nil
@@ -114,11 +189,15 @@ struct FoldersContentInput: Equatable {
     var readingRevision = 0
     var libraryAnnouncements = 0
     var timeZoneIdentifier = TimeZone.current.identifier
+    var localeIdentifier = Locale.current.identifier
+    var calendarIdentifier = Calendar.current.identifier
+    var firstWeekday = Calendar.current.firstWeekday
+    var formattingRevision = 0
 
     /// Equality over the values the content reads. Loaded records compare by
     /// the fields the content uses, never by their transcript or notes:
     /// those words are megabytes, and a changed note lands through the
-    /// reading revision and the library announcements instead.
+    /// reading memory on the rows, not through a rebuild of the page content.
     static func == (lhs: FoldersContentInput, rhs: FoldersContentInput) -> Bool {
         guard lhs.folders == rhs.folders,
               lhs.folderBrowserMeetings == rhs.folderBrowserMeetings,
@@ -130,19 +209,38 @@ struct FoldersContentInput: Equatable {
               lhs.storedSort == rhs.storedSort,
               lhs.selectedFilter == rhs.selectedFilter,
               lhs.personFilterID == rhs.personFilterID,
-              lhs.query == rhs.query,
               lhs.state == rhs.state,
               lhs.nowMinute == rhs.nowMinute,
               lhs.calendarAccessNotice == rhs.calendarAccessNotice,
               lhs.totalMeetingCount == rhs.totalMeetingCount,
               lhs.readingRevision == rhs.readingRevision,
               lhs.libraryAnnouncements == rhs.libraryAnnouncements,
-              lhs.timeZoneIdentifier == rhs.timeZoneIdentifier
+              lhs.timeZoneIdentifier == rhs.timeZoneIdentifier,
+              lhs.localeIdentifier == rhs.localeIdentifier,
+              lhs.calendarIdentifier == rhs.calendarIdentifier,
+              lhs.firstWeekday == rhs.firstWeekday,
+              lhs.formattingRevision == rhs.formattingRevision,
+              lhs.meetingRows.count == rhs.meetingRows.count
         else { return false }
-        return lhs.meetingRows.map(Self.lightRecord) == rhs.meetingRows.map(Self.lightRecord)
+        for (left, right) in zip(lhs.meetingRows, rhs.meetingRows)
+        where !FoldersContentInput.sameLight(left, right) {
+            return false
+        }
+        return true
     }
 
-    private struct LightRecord: Equatable {
+    private static func sameLight(_ left: MeetingRecord, _ right: MeetingRecord) -> Bool {
+        left.id == right.id && left.title == right.title
+            && left.startTime == right.startTime
+            && left.durationSeconds == right.durationSeconds
+            && left.folderID == right.folderID
+            && left.calendarEventID == right.calendarEventID
+            && left.calendarOccurrence == right.calendarOccurrence
+            && left.status == right.status && left.source == right.source
+            && left.pauses == right.pauses
+    }
+
+    struct LightRecord: Equatable {
         let id: Int64
         let title: String
         let startTime: String
@@ -153,14 +251,19 @@ struct FoldersContentInput: Equatable {
         let status: MeetingStatus
         let source: MeetingSource
         let pauses: MeetingPauses
-    }
 
-    private static func lightRecord(_ record: MeetingRecord) -> LightRecord {
-        LightRecord(id: record.id, title: record.title, startTime: record.startTime,
-                    durationSeconds: record.durationSeconds, folderID: record.folderID,
-                    calendarEventID: record.calendarEventID,
-                    calendarOccurrence: record.calendarOccurrence,
-                    status: record.status, source: record.source, pauses: record.pauses)
+        init(_ record: MeetingRecord) {
+            id = record.id
+            title = record.title
+            startTime = record.startTime
+            durationSeconds = record.durationSeconds
+            folderID = record.folderID
+            calendarEventID = record.calendarEventID
+            calendarOccurrence = record.calendarOccurrence
+            status = record.status
+            source = record.source
+            pauses = record.pauses
+        }
     }
 }
 
@@ -189,6 +292,198 @@ struct FoldersContent {
     var showsLibraryWelcome = false
     var calendarAccessNotice: CalendarAccessNotice? = nil
     var seriesRecords: [MeetingRecord] = []
+    /// The meeting rows of the list in their shown order, for the previous and next keys.
+    var meetingOrder: [Int64] = []
+    /// The row words prepared once per change of the library.
+    var preparedRows = FoldersPreparedRows()
+    /// The shown meetings' count and total length, for the tools row facts.
+    var meetingCount = 0
+    var totalDuration: TimeInterval = 0
+    /// The light identities of the effective series records the panel key reads.
+    var seriesKeys: [FoldersSeriesKey] = []
+    /// The immutable tree index the search projects every query from.
+    var index = FoldersTreeIndex(folders: [], summaries: [], meetings: [], sort: nil, revision: 0)
+}
+
+/// The week part of the Folders page, made from the library alone. A search, a filter, a width
+/// step or a note landing keeps it.
+struct FoldersWeekContent {
+    var events: [TodayCard] = []
+    var busyDays: Set<Date> = []
+    var opening: MeetingsWeekChoice = MeetingsWeekChoice(
+        weekStart: Date(timeIntervalSinceReferenceDate: 0),
+        firstBusyDay: nil, hasComing: false)
+    var folderColours: [TodayCardID: CalendarFolderColour] = [:]
+    var folderNames: [TodayCardID: String] = [:]
+    var liveWeekCard: TodayCard? = nil
+    var seriesRecords: [MeetingRecord] = []
+}
+
+/// A meeting row of the Folders page with its words already made: title, date and time, length
+/// and people. It follows a change of the library, never a width or a search letter.
+struct FoldersPreparedMeetingContent: Equatable {
+    let id: Int64
+    let title: String
+    let dateTime: String
+    let length: String
+    let people: [MeetingParticipantDraft]
+    let peopleNames: [String]
+}
+
+/// A folder row of the Folders page with its name, count, newest date and length already made.
+struct FoldersPreparedPlaceContent: Equatable {
+    let name: String
+    let count: Int
+    let dateTime: String?
+    let length: String
+}
+
+/// The prepared row content of the Folders page.
+struct FoldersPreparedRows: Equatable {
+    var meetings: [Int64: FoldersPreparedMeetingContent] = [:]
+    var places: [FoldersTree.Item: FoldersPreparedPlaceContent] = [:]
+}
+
+/// The input of the prepared rows: the library, the filtered meetings and their summaries.
+struct FoldersRowsInput: Equatable {
+    let folders: [MeetingFolder]
+    let meetings: [FolderMeetingRow]
+    let browserPeople: [Int64: [MeetingParticipantDraft]]
+    let summaries: [FolderSummary]
+    let localeIdentifier: String
+    let timeZoneIdentifier: String
+    let calendarIdentifier: Calendar.Identifier
+    let firstWeekday: Int
+    let formattingRevision: Int
+}
+
+/// The input of the week part, narrow so a letter in the search or a note landing keeps it.
+struct FoldersWeekInput: Equatable {
+    let folders: [MeetingFolder]
+    let folderBrowserMeetings: [FolderMeetingRow]
+    let meetingRowKeys: [FoldersContentInput.LightRecord]
+    let recordingID: Int64?
+    let todayBandEvents: [UnifiedCalendarEvent]
+    let calendarMeetingNames: [String: Set<String>]
+    let nowMinute: Date
+    let timeZoneIdentifier: String
+    let localeIdentifier: String
+    let calendarIdentifier: Calendar.Identifier
+    let firstWeekday: Int
+    let formattingRevision: Int
+
+    init(_ input: FoldersContentInput) {
+        folders = input.folders
+        folderBrowserMeetings = input.folderBrowserMeetings
+        meetingRowKeys = input.meetingRows.map(FoldersContentInput.LightRecord.init)
+        recordingID = input.recordingID
+        todayBandEvents = input.todayBandEvents
+        calendarMeetingNames = input.calendarMeetingNames
+        nowMinute = input.nowMinute
+        timeZoneIdentifier = input.timeZoneIdentifier
+        localeIdentifier = input.localeIdentifier
+        calendarIdentifier = input.calendarIdentifier
+        firstWeekday = input.firstWeekday
+        formattingRevision = input.formattingRevision
+    }
+}
+
+/// The input of the tree index: the filtered library, summaries, sort and regional formatting.
+struct FoldersTreeIndexInput: Equatable {
+    let folders: [MeetingFolder]
+    let summaries: [FolderSummary]
+    let meetings: [FolderMeetingRow]
+    let sort: FolderSort?
+    let localeIdentifier: String
+    let calendarIdentifier: Calendar.Identifier
+    let firstWeekday: Int
+    let timeZoneIdentifier: String
+    let formattingRevision: Int
+}
+
+/// The input of the filter step, narrow so a letter or a note landing keeps the filtered rows.
+struct FoldersFilterInput: Equatable {
+    let folderBrowserMeetings: [FolderMeetingRow]
+    let browserPeople: [Int64: [MeetingParticipantDraft]]
+    let personID: String?
+    let filter: MeetingBrowserFilter
+    let nowMinute: Date
+    let timeZoneIdentifier: String
+}
+
+/// The widths of the columns beside Name depend on the zoom and the region alone.
+struct FoldersColumnWidthsInput: Equatable {
+    let zoom: CGFloat
+    let localeIdentifier: String
+    let timeZoneIdentifier: String
+    let calendarIdentifier: Calendar.Identifier
+    let firstWeekday: Int
+    let formattingRevision: Int
+}
+
+/// The light fields of one series record that the folder statistics key reads.
+struct FoldersSeriesKey: Equatable, Hashable {
+    let id: Int64
+    let folderID: Int64?
+    let calendarEventID: String?
+    let occurrence: String?
+    let startTime: String
+
+    init(_ record: MeetingRecord) {
+        id = record.id
+        folderID = record.folderID
+        calendarEventID = record.calendarEventID
+        occurrence = record.calendarOccurrence?.identityKey
+        startTime = record.startTime
+    }
+}
+
+/// The effective series meetings of the page: the browser rows overridden by any loaded records,
+/// in a stable id order so the week and the panel read the same list.
+enum FoldersSeriesLogic {
+    static func effective(folderBrowserMeetings: [FolderMeetingRow],
+                          loaded: [MeetingRecord]) -> [MeetingRecord] {
+        var byID: [Int64: MeetingRecord] = [:]
+        byID.reserveCapacity(folderBrowserMeetings.count + loaded.count)
+        for row in folderBrowserMeetings { byID[row.id] = row.asRecord }
+        for record in loaded { byID[record.id] = record }
+        return byID.values.sorted { $0.id < $1.id }
+    }
+
+    static func keys(_ records: [MeetingRecord]) -> [FoldersSeriesKey] {
+        records.map(FoldersSeriesKey.init)
+    }
+}
+
+/// The input of the folder panel's stats key. The work behind the key walks every meeting in
+/// the subtree, so it runs only while the panel shows that folder and nothing it reads moved.
+struct FoldersStatsKeyInput: Equatable {
+    let root: Int64?
+    let meetings: [FolderMeetingRow]
+    let folders: [MeetingFolder]
+    let peopleByMeeting: [Int64: [String]]
+    let todayBandEvents: [UnifiedCalendarEvent]
+    let calendarMeetingNames: [String: Set<String>]
+    let folderBrowserMeetings: [FolderMeetingRow]
+    let personFilterID: String?
+    let readingRevision: Int
+    let libraryAnnouncements: Int
+    let nowMinute: Date
+    let timeZoneIdentifier: String
+    let series: [FoldersSeriesKey]
+}
+
+/// The input of the list search's match count read.
+struct FoldersMatchRequestInput: Equatable {
+    let folders: [MeetingFolder]
+    let folderBrowserMeetings: [FolderMeetingRow]
+    let browserPeople: [Int64: [MeetingParticipantDraft]]
+    let query: String
+    let scope: FoldersScope
+    let selectedFilter: MeetingBrowserFilter
+    let personID: String?
+    let nowMinute: Date
+    let timeZoneIdentifier: String
 }
 
 /// The content kept between draws, keyed by its input. A width step hands
@@ -197,6 +492,36 @@ struct FoldersContent {
 final class FoldersContentCacheBox {
     private(set) var input: FoldersContentInput?
     private(set) var content: FoldersContent?
+    private var filterInput: FoldersFilterInput?
+    private var filteredMeetings: [FolderMeetingRow]?
+    private var weekInput: FoldersWeekInput?
+    private var weekContent: FoldersWeekContent?
+    private var preparedWeeks: [Date: MeetingsWeekPrepared] = [:]
+    /// How many prepared weeks the cache keeps, at most the viewed week and its two neighbours.
+    var preparedWeekCount: Int { preparedWeeks.count }
+    private var widthsInput: FoldersColumnWidthsInput?
+    private var widths: [FoldersColumn: CGFloat]?
+    private var statsInput: FoldersStatsKeyInput?
+    private var statsKeyValue: String?
+    private var matchInput: FoldersMatchRequestInput?
+    private var matchRequestValue: MeetingsView.MatchCountRequest?
+    private var rowsInput: FoldersRowsInput?
+    private var rowsValue: FoldersPreparedRows?
+    private var indexInput: FoldersTreeIndexInput?
+    private var indexValue: FoldersTreeIndex?
+    private var indexRevision = 0
+
+    /// The tree index, built once per library, summaries, sort and regional formatting change.
+    func index(for input: FoldersTreeIndexInput,
+               build: (Int) -> FoldersTreeIndex) -> FoldersTreeIndex {
+        if indexInput == input, let indexValue { return indexValue }
+        PerformanceCounters.count(.foldersTreeIndexBuilds)
+        indexRevision += 1
+        let built = build(indexRevision)
+        indexInput = input
+        indexValue = built
+        return built
+    }
 
     func content(for input: FoldersContentInput,
                  build: () -> FoldersContent) -> FoldersContent {
@@ -204,6 +529,92 @@ final class FoldersContentCacheBox {
         let built = build()
         self.input = input
         self.content = built
+        return built
+    }
+
+    /// The filtered rows, built once per filter and person choice.
+    func filtered(for input: FoldersFilterInput,
+                  build: () -> [FolderMeetingRow]) -> [FolderMeetingRow] {
+        if filterInput == input, let filteredMeetings { return filteredMeetings }
+        let built = build()
+        filterInput = input
+        filteredMeetings = built
+        return built
+    }
+
+    /// The week blocks and their folders, built once per library change.
+    func weekContent(for input: FoldersContentInput,
+                     build: () -> FoldersWeekContent) -> FoldersWeekContent {
+        let key = FoldersWeekInput(input)
+        if weekInput == key, let weekContent { return weekContent }
+        PerformanceCounters.count(.foldersWeekEventsBuilds)
+        let built = build()
+        weekInput = key
+        weekContent = built
+        preparedWeeks.removeAll(keepingCapacity: true)
+        return built
+    }
+
+    /// One week prepared from the kept events, reused across widths and search letters. The cache
+    /// keeps the viewed week and two neighbours each side, so stepping through the calendar never
+    /// keeps more than five weeks.
+    func preparedWeek(for weekStart: Date, events: [TodayCard],
+                      calendar: Calendar = .current,
+                      locale: Locale = .current) -> MeetingsWeekPrepared {
+        retainWeeks(around: weekStart, calendar: calendar)
+        if let kept = preparedWeeks[weekStart] { return kept }
+        PerformanceCounters.count(.foldersWeekDaysBuilds)
+        let made = MeetingsWeekLogic.prepareWeek(events: events, weekStart: weekStart,
+                                                 calendar: calendar, locale: locale)
+        preparedWeeks[weekStart] = made
+        return made
+    }
+
+    private func retainWeeks(around weekStart: Date, calendar: Calendar) {
+        let allowed = Set((-2...2).compactMap {
+            calendar.date(byAdding: .day, value: $0 * 7, to: weekStart)
+        })
+        preparedWeeks = preparedWeeks.filter { allowed.contains($0.key) }
+    }
+
+    /// The widths of the columns beside Name, measured once per zoom and region.
+    func columnWidths(for input: FoldersColumnWidthsInput,
+                      build: () -> [FoldersColumn: CGFloat]) -> [FoldersColumn: CGFloat] {
+        if widthsInput == input, let widths { return widths }
+        PerformanceCounters.count(.foldersColumnWidthsMeasured)
+        let built = build()
+        widthsInput = input
+        widths = built
+        return built
+    }
+
+    /// The key of a folder panel read, made only while the panel shows a folder and kept until
+    /// one of its inputs moves.
+    func statsKey(for input: FoldersStatsKeyInput, build: () -> String) -> String {
+        if statsInput == input, let statsKeyValue { return statsKeyValue }
+        let made = build()
+        statsInput = input
+        statsKeyValue = made
+        return made
+    }
+
+    /// The list search's request, built once per query and kept across width steps.
+    func matchRequest(for input: FoldersMatchRequestInput,
+                      build: () -> MeetingsView.MatchCountRequest) -> MeetingsView.MatchCountRequest {
+        if matchInput == input, let matchRequestValue { return matchRequestValue }
+        let built = build()
+        matchInput = input
+        matchRequestValue = built
+        return built
+    }
+
+    /// The row words, prepared once per change of the library.
+    func rowContent(for input: FoldersRowsInput,
+                    build: () -> FoldersPreparedRows) -> FoldersPreparedRows {
+        if rowsInput == input, let rowsValue { return rowsValue }
+        let built = build()
+        rowsInput = input
+        rowsValue = built
         return built
     }
 }
@@ -232,9 +643,9 @@ struct FoldersContext {
     /// The least width beside the preview and its hairline: the list least width and the room
     /// the shown columns need, whichever is wider.
     let previewMainLeast: CGFloat
-    /// The week strip: its choice, its day columns and its live card.
+    /// The week strip: its choice, its prepared week and its live card.
     let weekChoice: MeetingsWeekChoice
-    let weekDays: [MeetingsWeekDay]
+    let week: MeetingsWeekPrepared
     let weekEvents: [TodayCard]
     let weekFolderColours: [TodayCardID: CalendarFolderColour]
     let weekFolderNames: [TodayCardID: String]
@@ -259,6 +670,41 @@ struct FoldersContext {
     let hidesEmptyDays: Bool
     /// The cache key of the chosen folder's panel read, nil without one.
     let panelStatsKey: String?
+    /// The meeting rows of the list in their shown order.
+    let meetingOrder: [Int64]
+    /// The row words prepared once per change of the library.
+    let preparedRows: FoldersPreparedRows
+    /// The shown meetings' count and total length, for the tools row facts.
+    let meetingCount: Int
+    let totalDuration: TimeInterval
+    /// The content input the panel stats key and loaded overrides read.
+    let contentInput: FoldersContentInput
+    /// The light identities of the effective series records the panel key reads.
+    let seriesKeys: [FoldersSeriesKey]
+}
+
+extension FoldersContext {
+    /// The base context with the current search selection and its derived reads applied.
+    func resolving(rows newRows: [FoldersTree.Row]? = nil, selection state: BrowserSelection,
+                   selectedMeeting: MeetingRecord?, panelStatsKey: String?) -> FoldersContext {
+        FoldersContext(
+            now: now, rows: newRows ?? rows, meetings: meetings, summaries: summaries,
+            sort: sort, storedSort: storedSort, scope: scope,
+            chosen: state.chosen, selection: state.selection,
+            selectedMeeting: selectedMeeting, selectedFolder: state.selection?.folder,
+            plan: plan, layout: layout, previewWidth: previewWidth,
+            previewStandardWidth: previewStandardWidth, previewMainLeast: previewMainLeast,
+            weekChoice: weekChoice, week: week, weekEvents: weekEvents,
+            weekFolderColours: weekFolderColours, weekFolderNames: weekFolderNames,
+            liveWeekCard: liveWeekCard, chosenWeekCard: chosenWeekCard,
+            widthUnzoomed: widthUnzoomed, panelCovers: panelCovers,
+            panelCloseHovered: panelCloseHovered, showsLibraryWelcome: showsLibraryWelcome,
+            calendarAccessNotice: calendarAccessNotice, seriesRecords: seriesRecords,
+            hidesEmptyDays: hidesEmptyDays, panelStatsKey: panelStatsKey,
+            meetingOrder: state.meetingOrder, preparedRows: preparedRows,
+            meetingCount: meetingCount, totalDuration: totalDuration,
+            contentInput: contentInput, seriesKeys: seriesKeys)
+    }
 }
 
 // MARK: - 3. PAGE
@@ -266,18 +712,17 @@ extension MeetingsView {
     var showsFoldersPage: Bool { appState.meetingsNavigationState == .folders }
 
     var foldersPage: some View {
-        let request = matchCountRequest(for: foldersQuery)
-        return pageAlerts(GeometryReader { proxy in
+        pageAlerts(GeometryReader { proxy in
             foldersContent(size: proxy.size)
         }, importsInto: appState.selectedFolderID)
         .onDisappear { chrome.chatPanelOpen = false }
-        .task(id: request.key) { await refreshMatchCounts(request) }
     }
 
     private func foldersContent(size: CGSize) -> some View {
+        let _ = PerformanceCounters.count(.foldersPageBodyRuns)
         let width = size.width
         let context = makeFoldersContext(width: width)
-        return TranscriberListScreen(search: {
+        let base = TranscriberListScreen(search: {
             EmptyView()
         }) {
             FilingNoticeBar(appState: appState)
@@ -285,23 +730,42 @@ extension MeetingsView {
             // The week timeline keeps the whole page width. The panel stands under it,
             // beside the search row and the list.
             VStack(spacing: 0) {
-                meetingsWeekTimeline(context)
+                FoldersObserved(search: browserSearch) { search in
+                    meetingsWeekTimeline(
+                        resolvedFoldersContext(context, selection: search.selectionState))
+                }
                 calendarAccessLine(context)
                 HStack(spacing: 0) {
                     VStack(spacing: 0) {
                         if context.showsLibraryWelcome {
-                            foldersLibraryWelcome()
+                            FoldersWelcomeHost(
+                                search: browserSearch, baseShowsWelcome: context.showsLibraryWelcome,
+                                welcome: { foldersLibraryWelcome() },
+                                tools: { foldersToolsRow(context, width: width) },
+                                list: {
+                                    FoldersObserved(search: browserSearch) { search in
+                                        foldersList(context, search: search)
+                                    }
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity,
+                                           alignment: .topLeading)
+                                })
                         } else {
                             foldersToolsRow(context, width: width)
-                            foldersList(context)
-                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                            FoldersObserved(search: browserSearch) { search in
+                                foldersList(context, search: search)
+                            }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     if appState.foldersPage.panelOpen && !context.panelCovers {
                         TranscriberDivider(orientation: .vertical, tone: .list)
                         FolderDragPreview(session: appState.folderDrag) { held in
-                            foldersPreview(context, held: held)
+                            FoldersObserved(search: browserSearch) { search in
+                                foldersPreview(
+                                    resolvedFoldersContext(context, selection: search.selectionState),
+                                    held: held)
+                            }
                         }
                             .frame(width: context.previewWidth)
                             .frame(maxHeight: .infinity, alignment: .top)
@@ -315,7 +779,11 @@ extension MeetingsView {
                 .overlay(alignment: .topTrailing) {
                     if appState.foldersPage.panelOpen && context.panelCovers {
                         FolderDragPreview(session: appState.folderDrag) { held in
-                            foldersPreview(context, held: held)
+                            FoldersObserved(search: browserSearch) { search in
+                                foldersPreview(
+                                    resolvedFoldersContext(context, selection: search.selectionState),
+                                    held: held)
+                            }
                         }
                             .frame(width: width)
                             .frame(maxHeight: .infinity, alignment: .top)
@@ -326,77 +794,114 @@ extension MeetingsView {
             }
         }
         .overlay(alignment: .bottomTrailing) {
-            if panel.isOpen { foldersPanelOverlay(context, paneWidth: width) }
+            if panel.isOpen {
+                FoldersObserved(search: browserSearch) { search in
+                    foldersPanelOverlay(
+                        resolvedFoldersContext(
+                            context, rows: search.result.rows, selection: search.selectionState),
+                        paneWidth: width)
+                }
+            }
         }
-        .transcriberKeyMonitor(
-            isActive: true,
-            editorShortcuts: [MeetingsBottomEdge.askShortcut],
-            takesSideArrows: foldersQuery.isEmpty && !panel.isOpen && !chrome.panelResizeFocused,
+        return foldersPageFocus(
+            foldersPageRequests(
+                foldersPageMonitor(base, context: context), context: context),
+            context: context)
+    }
+
+    private func foldersPageMonitor<Content: View>(_ content: Content,
+                                                  context: FoldersContext) -> some View {
+        FoldersKeyScope(
+            search: browserSearch,
+            panelOpen: panel.isOpen,
+            panelResizeFocused: chrome.panelResizeFocused,
+            content: content,
             onTypeSelect: { characters in
                 guard !panel.isOpen else { return false }
-                return foldersTypeSelect(characters, context: context)
+                return foldersTypeSelect(characters, context: resolvedFoldersContext(context))
+            },
+            handler: { command, focus in
+                if chrome.panelResizeFocused,
+                   command == .shortcut(.leftArrow) || command == .shortcut(.rightArrow) {
+                    return false
+                }
+                return handleFoldersKey(command, focus: focus,
+                                        context: resolvedFoldersContext(context))
+            })
+    }
+
+    private func foldersPageRequests<Content: View>(_ content: Content,
+                                                   context: FoldersContext) -> some View {
+        FoldersChromeSync(
+            search: browserSearch, chrome: chrome,
+            barContent: { selection in
+                foldersBarContent(resolvedFoldersContext(context, selection: selection))
+            },
+            content: content)
+            .onChange(of: chrome.backRequest) { _, _ in leaveFoldersPage() }
+            .onChange(of: chrome.primaryRequest) { _, _ in
+                foldersPagePrimary(resolvedFoldersContext(context))
             }
-        ) { command, focus in
-            if chrome.panelResizeFocused, command == .shortcut(.leftArrow) || command == .shortcut(.rightArrow) {
-                return false
+            .onChange(of: chrome.secondaryRequest) { _, _ in
+                foldersPageSecondary(resolvedFoldersContext(context))
             }
-            return handleFoldersKey(command, focus: focus, context: context)
-        }
-        .onChange(of: foldersBarContent(context), initial: true) { _, content in chrome.bar = content }
-        .onChange(of: chrome.backRequest) { _, _ in leaveFoldersPage() }
-        .onChange(of: chrome.primaryRequest) { _, _ in
-            // The welcome holds no row to open, so the bar primary has no answer there.
-            if context.showsLibraryWelcome, context.chosenWeekCard == nil { return }
-            if let card = context.chosenWeekCard {
-                runTodayAction(todayRowAction(card).action, for: card)
-            } else if appState.foldersPage.panelOpen,
-                      let key = context.selection?.item.folderKey {
-                scopeToFolder(key)
-            } else if appState.foldersPage.chosen == nil,
-               let first = context.rows.first(where: { $0.meeting != nil }) {
-                activateFolders(first.item, context: context)
-            } else if let item = context.selection?.item {
-                activateFolders(item, context: context)
-            }
-        }
-        .onChange(of: chrome.secondaryRequest) { _, _ in
-            if context.chosenWeekCard != nil {
-                runBarAction(id: "add-folder", in: foldersActionSections(context))
-                return
-            }
-            if movableFolder(in: context) != nil {
-                runBarAction(id: "folder-move", in: foldersActionSections(context))
-                return
-            }
-            let targeted = context.selectedMeeting
-                ?? context.rows.first(where: { $0.meeting != nil })?.meeting
-                    .flatMap { row in appState.meetingRows.first { $0.id == row.id } }
-            guard targeted != nil else {
-                showToast("Select a meeting to move it")
-                return
-            }
-            runBarMove(in: foldersActionSections(context))
-        }
-        .onChange(of: chrome.actionsRequest) { _, _ in toggleActionPanel() }
-        .onChange(of: context.rows.compactMap { $0.meeting?.id }, initial: true) { _, order in
-            chrome.meetingOrder = order
-        }
-        .onChange(of: folderFocus) { previous, current in
-            if previous != nil && current == nil { endFolderEdit() }
-        }
-        .onChange(of: chrome.chatPanelOpen) { _, open in
-            if !open && !panel.isOpen { foldersQueryFocused = true }
-        }
-        .onAppear {
-            chrome.showsPeople = false
-            foldersQueryFocused = !chrome.chatPanelOpen
-            if let presetSearch { foldersQuery = presetSearch }
-            openPresetPanel()
-            seedFirstUse()
-            applyRenderPreset()
-            chrome.bar = foldersBarContent(context)
+            .onChange(of: chrome.actionsRequest) { _, _ in toggleActionPanel() }
+    }
+
+    private func foldersPagePrimary(_ context: FoldersContext) {
+        // The welcome holds no row to open, so the bar primary has no answer there.
+        if context.showsLibraryWelcome, context.chosenWeekCard == nil { return }
+        if let card = context.chosenWeekCard {
+            runTodayAction(todayRowAction(card).action, for: card)
+        } else if appState.foldersPage.panelOpen,
+                  let key = context.selection?.item.folderKey {
+            scopeToFolder(key)
+        } else if appState.foldersPage.chosen == nil,
+                  let first = context.rows.first(where: { $0.meeting != nil }) {
+            activateFolders(first.item, context: context)
+        } else if let item = context.selection?.item {
+            activateFolders(item, context: context)
         }
     }
+
+    private func foldersPageSecondary(_ context: FoldersContext) {
+        if context.chosenWeekCard != nil {
+            runBarAction(id: "add-folder", in: foldersActionSections(context))
+            return
+        }
+        if movableFolder(in: context) != nil {
+            runBarAction(id: "folder-move", in: foldersActionSections(context))
+            return
+        }
+        guard targetMeetingForBar(context) != nil else {
+            showToast("Select a meeting to move it")
+            return
+        }
+        runBarMove(in: foldersActionSections(context))
+    }
+
+    private func foldersPageFocus<Content: View>(_ content: Content,
+                                                 context: FoldersContext) -> some View {
+        content
+            .onChange(of: folderFocus) { (previous: Int64?, current: Int64?) in
+                if previous != nil, current == nil { endFolderEdit() }
+            }
+            .onChange(of: chrome.chatPanelOpen) { _, open in
+                if !open && !panel.isOpen { foldersQueryFocused = true }
+            }
+            .onAppear {
+                if chrome.showsPeople { chrome.showsPeople = false }
+                let focusSearch = !chrome.chatPanelOpen
+                foldersQueryFocused = focusSearch
+                if let presetSearch, foldersQuery != presetSearch { foldersQuery = presetSearch }
+                openPresetPanel()
+                seedFirstUse()
+                applyRenderPreset()
+                let bar = foldersBarContent(resolvedFoldersContext(context))
+                if chrome.bar != bar { chrome.bar = bar }
+            }
+    }
+
 
     // MARK: CONTEXT
 
@@ -467,44 +972,69 @@ extension MeetingsView {
             storedSort: folderBrowserStore.foldersSort,
             selectedFilter: selectedFilter,
             personFilterID: personFilter?.personID,
-            query: foldersQuery,
             state: appState.foldersPage,
             nowMinute: now,
             calendarAccessNotice: appState.calendarAccessNotice,
             totalMeetingCount: appState.totalMeetingCount,
             readingRevision: readingRevision,
             libraryAnnouncements: appState.libraryAnnouncements,
-            timeZoneIdentifier: TimeZone.current.identifier)
+            timeZoneIdentifier: TimeZone.current.identifier,
+            localeIdentifier: Locale.current.identifier,
+            calendarIdentifier: Calendar.current.identifier,
+            firstWeekday: Calendar.current.firstWeekday,
+            formattingRevision: FoldersFormattingRevision.shared.revision)
     }
 
-    /// The content of the page from one input: the filtered meetings, their
-    /// summaries and rows, the week blocks with their folder colours and
-    /// names, and every meeting as a record for the series matching.
-    private func buildFoldersContent(_ input: FoldersContentInput) -> FoldersContent {
-        PerformanceCounters.count(.foldersContentBuild)
-        let now = input.nowMinute
-        let state = input.state
-        let sort = input.storedSort ?? FolderSort(key: .name, ascending: true)
-        let meetings = foldersFilteredMeetings(now: now)
-        let (summaries, _) = folderSummaries.summaries(
-            meetings: meetings, folders: input.folders,
-            participants: input.meetingPeopleByMeeting, now: now)
-        let rows = FoldersTree.rows(
-            folders: input.folders, summaries: summaries, meetings: meetings,
-            state: state, sort: sort, query: input.query, scope: state.scope)
-        var chosen = state.chosen.flatMap { item in rows.first { $0.item == item } }
-        if chosen == nil, !input.query.trimmingCharacters(in: .whitespaces).isEmpty {
-            chosen = rows.first { $0.meeting != nil } ?? rows.first
+    /// The row words of the page, made once from the library, the filtered meetings and their
+    /// summaries. A width step, a search letter and a return to the list reuse them.
+    private func buildFoldersPreparedRows(_ input: FoldersRowsInput) -> FoldersPreparedRows {
+        var prepared = FoldersPreparedRows()
+        let calendar = FoldersFormatting.calendar(
+            calendarIdentifier: input.calendarIdentifier, firstWeekday: input.firstWeekday,
+            timeZoneIdentifier: input.timeZoneIdentifier)
+        let timeZone = calendar.timeZone
+        let locale = input.localeIdentifier == Locale.current.identifier
+            ? Locale.current : Locale(identifier: input.localeIdentifier)
+        for meeting in input.meetings {
+            PerformanceCounters.count(.foldersMeetingRowRuns)
+            let start = MeetingBrowserLogic.parseDate(meeting.startTime, timeZone: timeZone)
+            let people = input.browserPeople[meeting.id] ?? []
+            prepared.meetings[meeting.id] = FoldersPreparedMeetingContent(
+                id: meeting.id, title: meeting.title,
+                dateTime: start.map { FoldersPageText.dateTime($0, locale: locale, timeZone: timeZone) } ?? "",
+                length: MeetingsListFormatting.recordingLength(meeting.durationSeconds) ?? "",
+                people: people, peopleNames: people.map(\.displayName))
         }
-        let selection = chosen ?? rows.first
+        var summaries: [Int64?: FolderSummary] = [:]
+        for summary in input.summaries { summaries[summary.id] = summary }
+        func preparePlace(_ item: FoldersTree.Item, name: String, summary: FolderSummary?) {
+            PerformanceCounters.count(.foldersPlaceRowRuns)
+            let newest = summary?.newestDate
+            prepared.places[item] = FoldersPreparedPlaceContent(
+                name: name, count: summary?.count ?? 0,
+                dateTime: newest.map { FoldersPageText.dateTime($0, locale: locale, timeZone: timeZone) },
+                length: summary.flatMap { FolderBrowserLogic.recordedLabel($0.totalDuration) } ?? "")
+        }
+        preparePlace(.unfiled, name: FoldersCopy.List.unfiled, summary: summaries[nil])
+        for folder in input.folders {
+            preparePlace(.folder(folder.id), name: folder.name, summary: summaries[folder.id])
+        }
+        return prepared
+    }
+
+    /// The week part of the page from the library alone: the blocks, their folder colours and
+    /// names, and every meeting as a record for the series matching.
+    private func buildFoldersWeekContent(_ input: FoldersContentInput) -> FoldersWeekContent {
+        let now = input.nowMinute
+        let calendar = FoldersFormatting.calendar(for: input)
         let weekEvents = MeetingsWeekLogic.events(
             meetings: input.meetingRows,
             lightRows: input.folderBrowserMeetings,
             recordingID: input.recordingID,
             upcoming: input.todayBandEvents,
-            knownAs: input.calendarMeetingNames, now: now)
-        let busyDays = MeetingsWeekLogic.busyDays(weekEvents)
-        let opening = MeetingsWeekLogic.openingWeek(now: now, busyDays: busyDays)
+            knownAs: input.calendarMeetingNames, now: now, calendar: calendar)
+        let busyDays = MeetingsWeekLogic.busyDays(weekEvents, calendar: calendar)
+        let opening = MeetingsWeekLogic.openingWeek(now: now, busyDays: busyDays, calendar: calendar)
         let folderTree = input.folders.map { (id: $0.id, parentID: $0.parentID) }
         let folderByMeeting = Dictionary(
             input.folderBrowserMeetings.map { ($0.id, $0.folderID) },
@@ -515,12 +1045,8 @@ extension MeetingsView {
         let folderByID = Dictionary(
             input.folders.map { ($0.id, $0) },
             uniquingKeysWith: { first, _ in first })
-        var seriesByID: [Int64: MeetingRecord] = [:]
-        seriesByID.reserveCapacity(
-            input.folderBrowserMeetings.count + input.meetingRows.count)
-        for row in input.folderBrowserMeetings { seriesByID[row.id] = row.asRecord }
-        for record in input.meetingRows { seriesByID[record.id] = record }
-        let seriesRecords = Array(seriesByID.values)
+        let seriesRecords = FoldersSeriesLogic.effective(
+            folderBrowserMeetings: input.folderBrowserMeetings, loaded: input.meetingRows)
         var weekFolderColours: [TodayCardID: CalendarFolderColour] = [:]
         var weekFolderNames: [TodayCardID: String] = [:]
         for card in weekEvents {
@@ -541,52 +1067,89 @@ extension MeetingsView {
                 weekFolderNames[card.id] = name
             }
         }
+        return FoldersWeekContent(
+            events: weekEvents, busyDays: busyDays, opening: opening,
+            folderColours: weekFolderColours, folderNames: weekFolderNames,
+            liveWeekCard: weekEvents.first { $0.kind == .live },
+            seriesRecords: seriesRecords)
+    }
+
+    /// The content of the page from one input: the filtered meetings, their
+    /// summaries and rows, and the week blocks it keeps from the week cache.
+    private func buildFoldersContent(_ input: FoldersContentInput) -> FoldersContent {
+        PerformanceCounters.count(.foldersContentBuild)
+        let now = input.nowMinute
+        let state = input.state
+        let sort = input.storedSort ?? FolderSort(key: .name, ascending: true)
+        let meetings = foldersFilteredMeetings(now: now)
+        let calendar = FoldersFormatting.calendar(for: input)
+        let locale = FoldersFormatting.locale(for: input)
+        let (summaries, _) = folderSummaries.summaries(
+            meetings: meetings, folders: input.folders,
+            participants: input.meetingPeopleByMeeting, now: now, calendar: calendar, locale: locale)
+        let indexInput = FoldersTreeIndexInput(
+            folders: input.folders, summaries: summaries, meetings: meetings, sort: sort,
+            localeIdentifier: input.localeIdentifier, calendarIdentifier: input.calendarIdentifier,
+            firstWeekday: input.firstWeekday, timeZoneIdentifier: input.timeZoneIdentifier,
+            formattingRevision: input.formattingRevision)
+        let index = foldersContentBox.index(for: indexInput) { revision in
+            FoldersTreeIndex(
+                folders: input.folders, summaries: summaries, meetings: meetings, sort: sort,
+                revision: revision, localeIdentifier: input.localeIdentifier,
+                calendarIdentifier: input.calendarIdentifier, firstWeekday: input.firstWeekday,
+                timeZoneIdentifier: input.timeZoneIdentifier,
+                formattingRevision: input.formattingRevision)
+        }
+        let base = index.project(query: "", state: state, scope: state.scope)
+        let rows = base.rows
+        let chosen = base.chosen
+        let selection = base.selection
+        let week = foldersContentBox.weekContent(for: input) {
+            self.buildFoldersWeekContent(input)
+        }
+        let rowsInput = FoldersRowsInput(
+            folders: input.folders, meetings: meetings,
+            browserPeople: input.browserPeople, summaries: summaries,
+            localeIdentifier: input.localeIdentifier,
+            timeZoneIdentifier: input.timeZoneIdentifier,
+            calendarIdentifier: input.calendarIdentifier,
+            firstWeekday: input.firstWeekday,
+            formattingRevision: input.formattingRevision)
+        let preparedRows = foldersContentBox.rowContent(for: rowsInput) {
+            self.buildFoldersPreparedRows(rowsInput)
+        }
         let chosenWeekCard = state.chosenWeekEvent.flatMap { key in
-            weekEvents.first { card in
+            week.events.first { card in
                 if case .event(let eventKey) = card.id { return eventKey == key }
                 return false
             }
         }
-        // The key of the folder panel read walks every meeting, so it is made here
-        // with the content and never on a width step.
-        var panelStatsKey: String?
-        if selection?.folder != nil {
-            let root = selection?.item.folderKey ?? nil
-            panelStatsKey = FolderPanelLogic.statsKey(
-                root: root,
-                subtree: FolderPanelLogic.subtreeMeetings(
-                    root: root, folders: input.folders, meetings: meetings),
-                folders: input.folders,
-                peopleByMeeting: input.meetingPeopleByMeeting,
-                upcoming: input.todayBandEvents,
-                seriesMeetings: seriesRecords,
-                knownAs: input.calendarMeetingNames,
-                personFilterID: input.personFilterID,
-                readingRevision: input.readingRevision,
-                libraryAnnouncements: input.libraryAnnouncements,
-                day: now)
-        }
         return FoldersContent(
             meetings: meetings, summaries: summaries, rows: rows,
-            chosen: chosen, selection: selection, panelStatsKey: panelStatsKey,
+            chosen: chosen, selection: selection, panelStatsKey: nil,
             selectedFolder: selection?.folder, sort: sort,
             storedSort: input.storedSort, scope: state.scope,
-            weekEvents: weekEvents, busyDays: busyDays, opening: opening,
-            weekFolderColours: weekFolderColours,
-            weekFolderNames: weekFolderNames,
-            liveWeekCard: weekEvents.first { $0.kind == .live },
+            weekEvents: week.events, busyDays: week.busyDays, opening: week.opening,
+            weekFolderColours: week.folderColours,
+            weekFolderNames: week.folderNames,
+            liveWeekCard: week.liveWeekCard,
             chosenWeekCard: chosenWeekCard,
             showsLibraryWelcome: FoldersLibraryWelcomeLogic.shows(
                 totalMeetingCount: input.totalMeetingCount,
                 folderCount: input.folders.count,
-                scope: state.scope, query: input.query),
+                scope: state.scope, query: ""),
             calendarAccessNotice: input.calendarAccessNotice,
-            seriesRecords: seriesRecords)
+            seriesRecords: week.seriesRecords,
+            meetingOrder: rows.compactMap { $0.meeting?.id },
+            preparedRows: preparedRows,
+            meetingCount: meetings.count,
+            totalDuration: meetings.reduce(0) { $0 + $1.durationSeconds },
+            seriesKeys: FoldersSeriesLogic.keys(week.seriesRecords),
+            index: index)
     }
 
     private func makeFoldersContext(width: CGFloat) -> FoldersContext {
-        // Read here, so a landed batch redraws the counts and the preview with it.
-        let _ = readingMemory.revision
+        let _ = PerformanceCounters.count(.foldersContextRuns)
         // Rows past the loaded list take their record through the loader, which reads off the
         // main thread in the memory's batch.
         if readingMemory.recordLoader == nil {
@@ -624,13 +1187,13 @@ extension MeetingsView {
         let previewMainLeast = max(MeetingsPaneMetrics.mainLeastWidth(factor: factor),
                                    FoldersPagePlan.needed(columns: plan.columns, widths: widths,
                                                           nameLeast: nameLeast, gap: gap, insets: insets))
-        let previewWidth = MeetingsPaneMetrics.previewWidth(page: width, factor: factor,
-                                                            chosenWidth: chosenMeetingsPreviewWidth,
-                                                            mainLeast: previewMainLeast)
+        let previewWidth = state.panelOpen
+            ? MeetingsPaneMetrics.previewWidth(page: width, factor: factor,
+                 chosenWidth: chosenMeetingsPreviewWidth, mainLeast: previewMainLeast)
+            : standardPreviewWidth
         let table = width - (state.panelOpen && !panelCovers
             ? previewWidth + TranscriberTheme.hairline : 0) - 2 * plate
-        // The week choice stands outside the content: an arrow step rebuilds
-        // only the day columns of the content it already holds.
+        // The week choice stands outside the content: an arrow step picks another prepared week.
         let shownWeek = weekRenderState?.weekStart ?? weekStartOverride
             ?? content.opening.weekStart
         let thisWeekStart = MeetingsWeekLogic.weekStart(of: now)
@@ -642,6 +1205,11 @@ extension MeetingsView {
             firstBusyDay: ringDay
                 ?? (shownWeek == content.opening.weekStart ? content.opening.firstBusyDay : nil),
             hasComing: content.opening.hasComing)
+        let formattingCalendar = FoldersFormatting.calendar(for: input)
+        let formattingLocale = FoldersFormatting.locale(for: input)
+        let preparedWeek = foldersContentBox.preparedWeek(
+            for: shownWeek, events: content.weekEvents, calendar: formattingCalendar,
+            locale: formattingLocale)
         // Read on each draw and never kept: a record past the loaded list lands
         // through the memory after the content was built, and a loaded one changes
         // its notes without changing the content.
@@ -650,7 +1218,7 @@ extension MeetingsView {
             selectedMeeting = appState.meetingRows.first { $0.id == id }
                 ?? readingMemory.record(id: id)
         }
-        return FoldersContext(
+        let base = FoldersContext(
             now: now, rows: content.rows, meetings: content.meetings,
             summaries: content.summaries, sort: content.sort,
             storedSort: content.storedSort, scope: content.scope,
@@ -662,7 +1230,7 @@ extension MeetingsView {
             previewStandardWidth: standardPreviewWidth,
             previewMainLeast: previewMainLeast,
             weekChoice: choice,
-            weekDays: MeetingsWeekLogic.days(content.weekEvents, of: shownWeek),
+            week: preparedWeek,
             weekEvents: content.weekEvents,
             weekFolderColours: content.weekFolderColours,
             weekFolderNames: content.weekFolderNames,
@@ -674,11 +1242,95 @@ extension MeetingsView {
             calendarAccessNotice: content.calendarAccessNotice,
             seriesRecords: content.seriesRecords,
             hidesEmptyDays: weekRenderState?.hideEmptyDays ?? hideEmptyDays,
-            panelStatsKey: content.panelStatsKey)
+            panelStatsKey: nil,
+            meetingOrder: content.meetingOrder,
+            preparedRows: content.preparedRows,
+            meetingCount: content.meetingCount,
+            totalDuration: content.totalDuration,
+            contentInput: input,
+            seriesKeys: content.seriesKeys)
+        let worker = controller.globalSearchWorker
+        browserSearch.update(
+            input: BrowserSearchInput(
+                index: content.index, state: state,
+                filterKey: "\(input.selectedFilter)|\(input.personFilterID ?? "-")|\(state.scope)"),
+            decorate: { query, ids in
+                try await worker.matchSummaries(text: query, resultIDs: ids)
+            })
+        return base
+    }
+
+    /// The base context with the current search selection and its derived reads applied.
+    /// Call from a child view body or an event, never from the page body itself.
+    func resolvedFoldersContext(_ base: FoldersContext) -> FoldersContext {
+        let result = browserSearch.result
+        return resolvedFoldersContext(base, rows: result.rows, selection: browserSearch.selectionState)
+    }
+
+    func resolvedFoldersContext(_ base: FoldersContext, rows: [FoldersTree.Row]? = nil,
+                                selection state: BrowserSelection) -> FoldersContext {
+        var selectedMeeting: MeetingRecord?
+        if case .meeting(let id)? = state.selection?.item {
+            selectedMeeting = appState.meetingRows.first { $0.id == id }
+                ?? readingMemory.record(id: id)
+        }
+        return base.resolving(
+            rows: rows, selection: state, selectedMeeting: selectedMeeting,
+            panelStatsKey: foldersPanelStatsKey(base, selection: state.selection))
+    }
+
+    /// The cache key of the shown folder panel, made from the current selection and the same
+    /// effective series records the panel result reads.
+    func foldersPanelStatsKey(_ base: FoldersContext, selection: FoldersTree.Row?) -> String? {
+        guard appState.foldersPage.panelOpen, let selection, selection.folder != nil else {
+            return nil
+        }
+        let root = selection.item.folderKey ?? nil
+        let input = base.contentInput
+        let statsInput = FoldersStatsKeyInput(
+            root: root, meetings: base.meetings, folders: input.folders,
+            peopleByMeeting: input.meetingPeopleByMeeting,
+            todayBandEvents: input.todayBandEvents,
+            calendarMeetingNames: input.calendarMeetingNames,
+            folderBrowserMeetings: input.folderBrowserMeetings,
+            personFilterID: input.personFilterID,
+            readingRevision: input.readingRevision,
+            libraryAnnouncements: input.libraryAnnouncements,
+            nowMinute: input.nowMinute,
+            timeZoneIdentifier: input.timeZoneIdentifier,
+            series: base.seriesKeys)
+        return foldersContentBox.statsKey(for: statsInput) {
+            FolderPanelLogic.statsKey(
+                root: root,
+                subtree: FolderPanelLogic.subtreeMeetings(
+                    root: root, folders: input.folders, meetings: base.meetings),
+                folders: input.folders,
+                peopleByMeeting: input.meetingPeopleByMeeting,
+                upcoming: input.todayBandEvents,
+                seriesMeetings: base.seriesRecords,
+                knownAs: input.calendarMeetingNames,
+                personFilterID: input.personFilterID,
+                readingRevision: input.readingRevision,
+                libraryAnnouncements: input.libraryAnnouncements,
+                day: input.nowMinute)
+        }
     }
 
     private func foldersColumnWidths() -> [FoldersColumn: CGFloat] {
-        FoldersPageColumns.widths()
+        let key = FoldersColumnWidthsInput(
+            zoom: TranscriberTheme.zoom.factor,
+            localeIdentifier: Locale.current.identifier,
+            timeZoneIdentifier: TimeZone.current.identifier,
+            calendarIdentifier: Calendar.current.identifier,
+            firstWeekday: Calendar.current.firstWeekday,
+            formattingRevision: FoldersFormattingRevision.shared.revision)
+        return foldersContentBox.columnWidths(for: key) {
+            let locale = key.localeIdentifier == Locale.current.identifier
+                ? Locale.current : Locale(identifier: key.localeIdentifier)
+            return FoldersPageColumns.widths(
+                locale: locale,
+                timeZone: TimeZone(identifier: key.timeZoneIdentifier) ?? .current)
+        }
     }
 
     /// Name takes what the other columns leave.
@@ -701,17 +1353,40 @@ extension MeetingsView {
     // MARK: WEEK TIMELINE
 
     private func meetingsWeekTimeline(_ context: FoldersContext) -> some View {
-        MeetingsWeekTimeline<AnyView>(
-            days: context.weekDays, weekStart: context.weekChoice.weekStart, now: context.now,
-            today: Calendar.current.startOfDay(for: context.now),
+        let today = Calendar.current.startOfDay(for: context.now)
+        let chosenMeetingID: Int64? = context.chosen.flatMap { row in
+            if case .meeting(let id) = row.item { return id }
+            return nil
+        }
+        // Only a block standing in this week wears the chosen plate, so a choice elsewhere
+        // changes nothing the strip draws.
+        func weekShows(_ id: TodayCardID) -> Bool {
+            context.week.days.contains { $0.shown.contains { $0.id == id } }
+        }
+        let chosenCardID: TodayCardID? = if let card = context.chosenWeekCard?.id, weekShows(card) {
+            card
+        } else if let id = chosenMeetingID, weekShows(.meeting(id)) {
+            .meeting(id)
+        } else {
+            nil
+        }
+        let key = MeetingsWeekTimelineKey(
+            week: context.week, now: context.now, today: today,
+            firstBusyDay: context.weekChoice.firstBusyDay,
+            pageWidth: context.widthUnzoomed, folderColours: context.weekFolderColours,
+            folderNames: context.weekFolderNames, chosenCardID: chosenCardID,
+            hasComing: context.weekChoice.hasComing,
+            isFolded: appState.config.meetingsTodayFolded,
+            hidesEmptyDays: context.hidesEmptyDays,
+            liveWeekCard: context.liveWeekCard,
+            calendarAccessNotice: context.calendarAccessNotice)
+        return EquatableMeetingsWeekTimeline(content: MeetingsWeekTimeline<AnyView>(
+            week: context.week, now: context.now,
+            today: today,
             firstBusyDay: context.weekChoice.firstBusyDay,
             pageWidth: context.widthUnzoomed, folderColours: context.weekFolderColours,
             folderNames: context.weekFolderNames,
-            chosenCardID: context.chosenWeekCard?.id
-                ?? (context.chosen.flatMap { row in
-                    if case .meeting(let id) = row.item { return TodayCardID.meeting(id) }
-                    return nil
-                }),
+            chosenCardID: chosenCardID,
             hasComing: context.weekChoice.hasComing,
             isFolded: appState.config.meetingsTodayFolded,
             hidesEmptyDays: context.hidesEmptyDays,
@@ -740,7 +1415,8 @@ extension MeetingsView {
             menuItemID: { card in TodayOverflowLogic.menuItemID(card.id) },
             menuSections: { card in todayMenuSections(card) },
             nextLine: { AnyView(weekNextLine(context)) }
-        )
+        ), key: key)
+        .equatable()
     }
 
     /// The live recording under the week header, with its capture mode and Stop. It stands
@@ -758,7 +1434,7 @@ extension MeetingsView {
                 Text(live.title)
                     .font(TranscriberTheme.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
+                    .transcriberCut(live.title)
                 FoldersLiveClock(recorded: appState.meetingRecordedTime, start: live.start,
                                  isPaused: appState.isMeetingRecordingPaused, pinnedNow: fixedNow)
                 Spacer(minLength: TranscriberTheme.spacing12)
@@ -779,7 +1455,7 @@ extension MeetingsView {
                             Text(mode.mode.label)
                                 .font(TranscriberTheme.captionMedium())
                                 .foregroundStyle(TranscriberTheme.textPrimary)
-                            TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                            TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                                 .foregroundStyle(TranscriberTheme.textTertiary)
                                 .accessibilityHidden(true)
                         }
@@ -879,10 +1555,8 @@ extension MeetingsView {
         }
         return VStack(spacing: 0) {
             HStack(spacing: TranscriberTheme.spacing12) {
-                TranscriberSearchField(placeholder, text: $foldersQuery,
-                                       isFocused: $foldersQueryFocused, accessibilityIdentifier: "folders.search",
-                                       chrome: .search,
-                                       trailingText: TranscriberMatchCount.total(matchCounts.values))
+                FoldersSearchFieldHost(
+                    search: browserSearch, placeholder: placeholder, isFocused: $foldersQueryFocused)
                     .frame(maxWidth: .infinity)
                 if (context.widthUnzoomed - (appState.foldersPage.panelOpen
                         ? (context.previewWidth + TranscriberTheme.hairline) / TranscriberTheme.zoom.factor : 0))
@@ -891,7 +1565,7 @@ extension MeetingsView {
                         .font(TranscriberTheme.callout())
                         .monospacedDigit()
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(facts)
                         .fixedSize()
                 }
                 if let person = personFilter {
@@ -901,7 +1575,8 @@ extension MeetingsView {
                     MeetingsFilterChip(title: selectedFilter.label) { selectedFilter = .all }
                 }
                 TranscriberMenuTrigger(itemID: "meetings.filter", title: MeetingsCopy.Controls.filterMeetings,
-                                       sections: foldersFilterSections(context),
+                                       sections: [],
+                                       sectionsProvider: { foldersFilterSections(context) },
                                        keepsSectionTitles: true,
                                        help: MeetingsCopy.Controls.filterMeetingsHelp, variant: .list) {
                     TranscriberScopeChipLabel(title: MeetingsCopy.Controls.filter).transcriberScopeChip()
@@ -914,7 +1589,7 @@ extension MeetingsView {
                 }
                 .buttonStyle(.transcriber(.secondary))
                 .fixedSize()
-                .help(FoldersCopy.Header.createFolderHelp)
+                .transcriberHelp(FoldersCopy.Header.createFolderHelp)
                 .accessibilityIdentifier("folders.newFolder")
             }
             .padding(.horizontal, TranscriberTheme.spacing20)
@@ -934,8 +1609,8 @@ extension MeetingsView {
         case .folder(let id):
             summary = context.summaries.first { $0.id == id }
         }
-        let count = summary?.count ?? context.meetings.count
-        let total = summary?.totalDuration ?? context.meetings.reduce(0) { $0 + $1.durationSeconds }
+        let count = summary?.count ?? context.meetingCount
+        let total = summary?.totalDuration ?? context.totalDuration
         let length = FolderBrowserLogic.recordedLabel(total) ?? FoldersCopy.Header.zeroLength
         return FoldersCopy.Header.facts(meetings: FolderBrowserLogic.countLabel(count), length: length)
     }
@@ -992,7 +1667,9 @@ extension MeetingsView {
     }
 
     @ViewBuilder
-    private func foldersList(_ context: FoldersContext) -> some View {
+    private func foldersList(_ base: FoldersContext, search: BrowserSearch) -> some View {
+        let result = search.result
+        let context = resolvedFoldersContext(base, rows: result.rows, selection: search.selectionState)
         VStack(spacing: 0) {
             TranscriberTableHeader(
                 layout: context.layout,
@@ -1114,15 +1791,15 @@ extension MeetingsView {
     @ViewBuilder
     private func foldersPlaceRow(_ row: FoldersTree.Row, context: FoldersContext) -> some View {
         let id: Int64? = if case .folder(let value) = row.item { value } else { nil }
-        let name = id.flatMap { key in appState.folders.first { $0.id == key }?.name } ?? FoldersCopy.List.unfiled
-        let summary = row.folder
-        let newest = summary?.newestDate
-        let stamp = newest.map(FoldersPageText.dateTime)
+        let prepared = context.preparedRows.places[row.item]
+        let name = prepared?.name ?? id.flatMap { key in appState.folders.first { $0.id == key }?.name } ?? FoldersCopy.List.unfiled
+        let count = prepared?.count ?? row.folder?.count ?? 0
+        let stamp = prepared?.dateTime
         let content = TranscriberFolderTreeRowContent(
             kind: .folder(isOpen: row.isOpen, symbol: id == nil ? .tray : .folderSimple), depth: row.depth, name: name,
-            count: summary?.count ?? 0, dateTime: stamp ?? "",
-            length: summary.flatMap { FolderBrowserLogic.recordedLabel($0.totalDuration) } ?? "",
-            spoken: FoldersTree.spoken(folder: name, count: summary?.count ?? 0, newest: stamp, isOpen: row.isOpen,
+            count: count, dateTime: stamp ?? "",
+            length: prepared?.length ?? "",
+            spoken: FoldersTree.spoken(folder: name, count: count, newest: stamp, isOpen: row.isOpen,
                                        depth: row.depth))
         let editor = id.flatMap { key in
             folderEdit?.cell == key ? folderNameField(key, height: TranscriberInlineTableMetrics.cellHeight) : nil
@@ -1146,18 +1823,20 @@ extension MeetingsView {
     @ViewBuilder
     private func foldersMeetingRow(_ row: FoldersTree.Row, meeting: FolderMeetingRow,
                                    context: FoldersContext) -> some View {
-        // Read here, so a tick draws the counts again.
+        // Read here, so a tick or a landed batch draws the counts again.
         let _ = readingRevision
+        let _ = readingMemory.revision
+        let prepared = context.preparedRows.meetings[meeting.id]
         let entry = readingMemory.loadedEntry(
             id: meeting.id, known: appState.meetingRows.first { $0.id == meeting.id },
             announcements: appState.libraryAnnouncements)
         let marks = entry.map { readingMarks($0.record, now: context.now) } ?? []
-        let links = personLinks(meeting.id)
-        let start = MeetingBrowserLogic.parseDate(meeting.startTime)
-        let stamp = start.map(FoldersPageText.dateTime) ?? ""
-        let length = MeetingsListFormatting.recordingLength(meeting.durationSeconds)
+        let links = personLinks(meeting.id, people: prepared?.people)
+        let stamp = prepared?.dateTime ?? ""
+        let lengthText = prepared?.length ?? ""
+        let length = lengthText.isEmpty ? nil : lengthText
         let open = entry?.notes.openCount ?? 0
-        let matches = matchCounts[meeting.id] ?? 0
+        let matches = browserSearch.matchCounts[meeting.id] ?? 0
         let glyph: TranscriberListIcon = entry.map {
             MeetingsListLogic.namedGlyph(for: $0.record,
                                          recordingIsLive: MeetingsRecordingOwnership.isLive(
@@ -1166,10 +1845,13 @@ extension MeetingsView {
                                          isPaused: appState.isMeetingRecordingPaused)
         } ?? .symbol("waveform")
         let content = TranscriberFolderTreeRowContent(
-            kind: .meeting(glyph: glyph), depth: row.depth, name: meeting.title,
-            dateTime: stamp, length: length ?? "", openTasks: open,
-            spoken: FoldersTree.spoken(meeting: meeting.title, marks: MeetingsReadingMarks.spoken(marks), open: open,
-                                       people: links.map(\.person.displayName), dateTime: stamp, length: length,
+            kind: .meeting(glyph: glyph), depth: row.depth,
+            name: prepared?.title ?? meeting.title,
+            dateTime: stamp, length: lengthText, openTasks: open,
+            spoken: FoldersTree.spoken(meeting: prepared?.title ?? meeting.title,
+                                       marks: MeetingsReadingMarks.spoken(marks), open: open,
+                                       people: prepared?.peopleNames ?? links.map(\.person.displayName),
+                                       dateTime: stamp, length: length,
                                        depth: row.depth))
         TranscriberFolderTreeRow(
             content: content, layout: context.layout, isSelected: context.chosen?.item == row.item,
@@ -1253,6 +1935,7 @@ extension MeetingsView {
 
     @ViewBuilder
     private func foldersPreview(_ context: FoldersContext, held: Int64?) -> some View {
+        let _ = readingMemory.revision
         // A dragged meeting is the one in question, so the preview shows it until the drag ends.
         let dragged = held.flatMap { id in appState.folderBrowserMeetings.first { $0.id == id } }
         if dragged == nil, let card = context.chosenWeekCard, let event = card.event {
@@ -1338,7 +2021,7 @@ extension MeetingsView {
                             .padding(.horizontal, TranscriberTheme.spacing14)
                     }
                     .buttonStyle(.transcriber(.secondary, size: .regular))
-                    .help(rowAction.label)
+                    .transcriberHelp(rowAction.label)
                     .accessibilityIdentifier("folders.weekJoin")
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                         if FolderBrowserTodayLine.offersCaptureChoice(card) {
@@ -1358,7 +2041,7 @@ extension MeetingsView {
                                     Text(mode.label)
                                         .font(TranscriberTheme.captionMedium())
                                         .foregroundStyle(TranscriberTheme.textPrimary)
-                                    TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                                    TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                                         .foregroundStyle(TranscriberTheme.textTertiary)
                                         .accessibilityHidden(true)
                                 }
@@ -1387,7 +2070,7 @@ extension MeetingsView {
                             .font(TranscriberTheme.callout())
                             .foregroundStyle(TranscriberTheme.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
-                            .help(lastSummary)
+                            .transcriberHelp(lastSummary)
                     }
                 }
                 if !lastTasks.isEmpty, let last {
@@ -1402,14 +2085,13 @@ extension MeetingsView {
                                             .contentShape(Rectangle())
                                     }
                                     .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
-                                    .help(task.isDone ? CalendarCopy.Shared.markNotDone : CalendarCopy.Shared.markDone)
+                                    .transcriberHelp(task.isDone ? CalendarCopy.Shared.markNotDone : CalendarCopy.Shared.markDone)
                                     .accessibilityLabel(CalendarCopy.Shared.taskToggleLabel(isDone: task.isDone, title: task.title))
                                     Text(task.title)
                                         .font(TranscriberTheme.caption())
                                         .foregroundStyle(task.isDone ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
-                                        .lineLimit(2)
-                                        .truncationMode(.tail)
-                                        .help(task.title)
+                                        .transcriberCut(task.title, lines: 2)
+                                        .transcriberHelp(task.title)
                                     Spacer(minLength: 0)
                                 }
                             }
@@ -1436,9 +2118,8 @@ extension MeetingsView {
             Text(text)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .help(text)
+                .transcriberCut(text)
+                .transcriberHelp(text)
             Spacer(minLength: 0)
         }
     }
@@ -1720,6 +2401,14 @@ extension MeetingsView {
         return folder
     }
 
+    /// The meeting the bar's Move acts on: the selected one, else the first listed meeting.
+    private func targetMeetingForBar(_ context: FoldersContext) -> MeetingRecord? {
+        if let selected = context.selectedMeeting { return selected }
+        guard let meeting = context.rows.first(where: { $0.meeting != nil })?.meeting else { return nil }
+        let id = meeting.id
+        return appState.meetingRows.first { $0.id == id }
+    }
+
     private func foldersBarContent(_ context: FoldersContext) -> MeetingsActionBarContent {
         let primary: String?
         if let card = context.chosenWeekCard {
@@ -1769,7 +2458,7 @@ extension MeetingsView {
         // With no meeting to open and nothing chosen, the bar actions have no answer. The
         // welcome stands in place of the tree, so it holds no answer either.
         if context.selection == nil || context.showsLibraryWelcome, context.chosenWeekCard == nil,
-           !context.rows.contains(where: { $0.meeting != nil }) {
+           context.meetingOrder.isEmpty {
             content.primaryEnabled = false
             content.secondaryEnabled = false
         }
@@ -1917,6 +2606,90 @@ extension MeetingsView {
     }
 }
 
+// MARK: - 3b. SEARCH OBSERVATION HOSTS
+/// Runs a part of the page body with the search object in hand, so only this part follows the
+/// properties it reads and a letter leaves the page shell and the week strip still.
+private struct FoldersObserved<Content: View>: View {
+    let search: BrowserSearch
+    let content: (BrowserSearch) -> Content
+
+    var body: some View { content(search) }
+}
+
+/// The search field with its match total, the only control that reads the query.
+private struct FoldersSearchFieldHost: View {
+    let search: BrowserSearch
+    let placeholder: String
+    var isFocused: FocusState<Bool>.Binding
+
+    var body: some View {
+        let _ = search.query
+        let text = Binding(get: { search.query }, set: { search.query = $0 })
+        return TranscriberSearchField(placeholder, text: text,
+                                      isFocused: isFocused, accessibilityIdentifier: "folders.search",
+                                      chrome: .search,
+                                      trailingText: TranscriberMatchCount.total(search.matchCounts.values))
+    }
+}
+
+/// The key monitor of the page. Only its own body reads the query to tell whether the arrows
+/// belong to the list or to the field.
+private struct FoldersKeyScope<Content: View>: View {
+    let search: BrowserSearch
+    let panelOpen: Bool
+    let panelResizeFocused: Bool
+    let content: Content
+    let onTypeSelect: (String) -> Bool
+    let handler: (TranscriberListCommand, TranscriberKeyRouting.Focus) -> Bool
+
+    var body: some View {
+        content.transcriberKeyMonitor(
+            isActive: true,
+            editorShortcuts: [MeetingsBottomEdge.askShortcut],
+            takesSideArrows: search.query.isEmpty && !panelOpen && !panelResizeFocused,
+            onTypeSelect: onTypeSelect,
+            handler: handler)
+    }
+}
+
+/// Keeps the action bar and the page's meeting order in step with the search selection.
+private struct FoldersChromeSync<Content: View>: View {
+    let search: BrowserSearch
+    let chrome: MeetingsListChrome
+    let barContent: (BrowserSelection) -> MeetingsActionBarContent
+    let content: Content
+
+    var body: some View {
+        return content
+            .onChange(of: barContent(search.selectionState), initial: true) { _, value in
+                if chrome.bar != value { chrome.bar = value }
+            }
+            .onChange(of: search.selectionState.meetingOrder, initial: true) { _, order in
+                if chrome.meetingOrder != order { chrome.meetingOrder = order }
+            }
+    }
+}
+
+/// Puts the welcome in place of the tools and list while an empty library stands unscoped and
+/// unsearched, and brings them back once words are typed.
+private struct FoldersWelcomeHost<Welcome: View, Tools: View, List: View>: View {
+    let search: BrowserSearch
+    let baseShowsWelcome: Bool
+    @ViewBuilder let welcome: () -> Welcome
+    @ViewBuilder let tools: () -> Tools
+    @ViewBuilder let list: () -> List
+
+    var body: some View {
+        if baseShowsWelcome,
+           search.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            welcome()
+        } else {
+            tools()
+            list()
+        }
+    }
+}
+
 // MARK: - 4. LIVE CLOCK
 /// The clock of the live line under the week header. It reads its own one second
 /// timeline, so only this text redraws while the recording runs and the page stands.
@@ -1967,7 +2740,7 @@ struct MeetingsFilterChip: View {
             .fixedSize()
         }
         .transcriberTriggerPress()
-        .help(MeetingsCopy.Controls.removeFilter(title))
+        .transcriberHelp(MeetingsCopy.Controls.removeFilter(title))
         .accessibilityLabel(MeetingsCopy.Controls.removeFilter(title))
     }
 }

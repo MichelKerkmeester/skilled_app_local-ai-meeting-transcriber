@@ -32,7 +32,7 @@ public struct TranscriberSourcePassage: View {
                     .overlay(RoundedRectangle(cornerRadius: theme.cornerTiny).stroke(theme.border, lineWidth: TranscriberTheme.hairline))
                 VStack(alignment: .leading, spacing: theme.spacing4) {
                     Text(metadata).font(theme.metadata(.medium)).foregroundStyle(theme.muted)
-                    Text(preview).font(theme.caption()).lineLimit(3)
+                    Text(preview).font(theme.caption()).transcriberCut(preview, lines: 3)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 TranscriberPhosphorIcon(.arrowUpRight, size: theme.metric(Self.openGlyph)).foregroundStyle(theme.muted).accessibilityHidden(true)

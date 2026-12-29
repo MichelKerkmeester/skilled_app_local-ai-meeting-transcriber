@@ -214,7 +214,7 @@ struct TranscriberTranscriptTurn: View {
             // Centred on the first line: the row's top inset and half its box, less half the button.
             .padding(.top, TranscriberTheme.spacing2)
             .padding(.trailing, TranscriberTheme.spacing6)
-            .help(Self.addToNotesTitle)
+            .transcriberHelp(Self.addToNotesTitle)
             .accessibilityLabel(Self.addToNotesTitle)
         }
     }
@@ -232,7 +232,7 @@ struct TranscriberTranscriptTurn: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.transcriber(.quiet, disabledPlate: false))
-        .help(label)
+        .transcriberHelp(label)
         .accessibilityLabel(label)
     }
 
@@ -253,7 +253,7 @@ struct TranscriberTranscriptTurn: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.transcriber(.quiet, disabledPlate: false))
-                .help(TranscriberTimeLinkLogic.help(time: trimmed, verb: timeVerb))
+                .transcriberHelp(TranscriberTimeLinkLogic.help(time: trimmed, verb: timeVerb))
                 .accessibilityLabel(TranscriberTimeLinkLogic.accessibilityLabel(time: trimmed, verb: timeVerb))
             } else {
                 plainTime(trimmed)
@@ -269,7 +269,7 @@ struct TranscriberTranscriptTurn: View {
             .font(TranscriberTheme.font(size: MeetingPageMetrics.transcriptTimeSize, weight: .medium))
             .monospacedDigit()
             .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
-            .lineLimit(1)
+            .transcriberCut(trimmed)
     }
 
     private var timeGutterWidth: CGFloat {
@@ -321,7 +321,7 @@ struct TranscriberTranscriptTurn: View {
                                 .font(liveNameFont)
                                 .foregroundStyle(TranscriberTheme.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
-                                .help(speakerHelp ?? "")
+                                .transcriberHelp(speakerHelp ?? "")
                         }
                     }
                 }

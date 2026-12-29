@@ -602,7 +602,7 @@ struct PersonDetailsView: View {
             .contentShape(Rectangle())
             .modifier(SidebarRowFeedback(isSelected: false))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
         .padding(.horizontal, -TranscriberTheme.spacing12)
         .accessibilityLabel(PeopleCopy.addField)
     }
@@ -630,9 +630,8 @@ struct PersonDetailsView: View {
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: PersonDetailsMetrics.labelWidth, alignment: .leading)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help(label)
+                    .transcriberCut(label)
+                    .transcriberHelp(label)
                 value()
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -643,7 +642,7 @@ struct PersonDetailsView: View {
             .contentShape(Rectangle())
             .modifier(SidebarRowFeedback(isSelected: false))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
         .padding(.horizontal, -TranscriberTheme.spacing12)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(spoken)
@@ -672,9 +671,8 @@ struct PersonDetailsView: View {
                 Text(value)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .help(value)
+                    .transcriberCut(value, truncation: .middle)
+                    .transcriberHelp(value)
                     .textSelection(.enabled)
             } else {
                 Text(value)
@@ -767,9 +765,8 @@ private struct PersonDetailsCustomReadRow: View {
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .frame(width: PersonDetailsMetrics.labelWidth, alignment: .leading)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .help(label)
+                        .transcriberCut(label)
+                        .transcriberHelp(label)
                     Text(value)
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textPrimary)
@@ -783,7 +780,7 @@ private struct PersonDetailsCustomReadRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.transcriberPlain)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(spoken)
             .accessibilityHint(PeopleCopy.DetailsTab.editDetails)
@@ -795,7 +792,7 @@ private struct PersonDetailsCustomReadRow: View {
                 .opacity(showsTrash ? 1 : 0)
                 .allowsHitTesting(showsTrash)
                 .padding(.trailing, TranscriberTheme.spacing12)
-                .help(PeopleCopy.DetailsTab.removeField)
+                .transcriberHelp(PeopleCopy.DetailsTab.removeField)
                 .accessibilityLabel(PeopleCopy.DetailsTab.removeFieldLabel(label))
             }
         }
@@ -1045,14 +1042,14 @@ private struct PersonDetailsEditor: View {
             }
             .buttonStyle(.transcriber(.secondary, size: .compact))
             .fixedSize(horizontal: true, vertical: false)
-            .help(PeopleCopy.cancel)
+            .transcriberHelp(PeopleCopy.cancel)
             Button(action: onSave) {
                 TranscriberButtonLabel(PeopleCopy.save)
             }
             .buttonStyle(.transcriber(.secondary, size: .compact))
             .fixedSize(horizontal: true, vertical: false)
             .disabled(!saveReady)
-            .help(PeopleCopy.save)
+            .transcriberHelp(PeopleCopy.save)
         }
     }
 
@@ -1067,7 +1064,7 @@ private struct PersonDetailsEditor: View {
                     Text(PeopleCopy.DetailsTab.fieldLabel)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(PeopleCopy.DetailsTab.fieldLabel)
                     TextField("", text: customBinding(custom.id, \.label))
                         .textFieldStyle(.plain)
                         .font(TranscriberTheme.caption())
@@ -1083,7 +1080,7 @@ private struct PersonDetailsEditor: View {
                     Text(PeopleCopy.DetailsTab.value)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(PeopleCopy.DetailsTab.value)
                     TextField("", text: customBinding(custom.id, \.value))
                         .textFieldStyle(.plain)
                         .font(TranscriberTheme.caption())
@@ -1111,7 +1108,7 @@ private struct PersonDetailsEditor: View {
                     }
                     .buttonStyle(.transcriberIcon(size: .compact))
                     .padding(.top, TranscriberTheme.spacing16)
-                    .help(PeopleCopy.DetailsTab.removeField)
+                    .transcriberHelp(PeopleCopy.DetailsTab.removeField)
                     .accessibilityLabel(PeopleCopy.DetailsTab.removeFieldLabel(removedName(custom)))
                 }
             }
@@ -1164,13 +1161,13 @@ private struct PersonDetailsEditor: View {
                 Text(PeopleCopy.DetailsTab.removedField(removedName(removed.field)))
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(PeopleCopy.DetailsTab.removedField(removedName(removed.field)))
                 Spacer(minLength: 0)
                 Button(action: undoRemoval) {
                     Text(PeopleCopy.DetailsTab.undoRemove)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(PeopleCopy.DetailsTab.undoRemove)
                 }
                 .buttonStyle(.transcriber(.quiet, size: .compact))
                 .accessibilityLabel(PeopleCopy.DetailsTab.undoRemove)
@@ -1263,9 +1260,8 @@ private struct PersonDetailsEditor: View {
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .frame(width: PersonDetailsMetrics.labelWidth, alignment: .leading)
                     .padding(.leading, PersonDetailsMetrics.labelInset)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help(label)
+                    .transcriberCut(label)
+                    .transcriberHelp(label)
                 editor()
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -1326,7 +1322,7 @@ private struct PersonDetailsEditor: View {
             .contentShape(Rectangle())
             .modifier(SidebarRowFeedback(isSelected: false))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
         .accessibilityLabel(PeopleCopy.addField)
     }
 
@@ -1368,7 +1364,7 @@ private struct PersonDetailsEditor: View {
             }
             .buttonStyle(.transcriberIcon(size: .compact))
             .padding(.trailing, PersonDetailsMetrics.labelInset)
-            .help(PeopleCopy.DetailsTab.removeField)
+            .transcriberHelp(PeopleCopy.DetailsTab.removeField)
             .accessibilityLabel(PeopleCopy.DetailsTab.removeFieldLabel(
                 custom.label.isEmpty ? PeopleCopy.DetailsTab.newField : custom.label))
         }
@@ -1397,7 +1393,7 @@ private struct PersonDetailsEditor: View {
                                keepsSectionTitles: true, placeholder: placeholder ?? PeopleCopy.DetailsTab.searchActions,
                                help: title, variant: placeholder == nil ? .list : nil,
                                onOpen: onOpen, onClose: onClose, alignsTrailing: true) {
-            TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+            TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                 .contentShape(Rectangle())
@@ -1561,9 +1557,9 @@ private struct PersonDetailsEditor: View {
             Text(text)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(isSet ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
-                .lineLimit(1)
+                .transcriberCut(text)
             Spacer(minLength: TranscriberTheme.spacing4)
-            TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall, weight: .line)
+            TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall, weight: .line)
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .accessibilityHidden(true)
         }
@@ -1581,7 +1577,7 @@ private struct PersonDetailsEditor: View {
         .buttonStyle(.transcriberIcon(size: .compact))
         .padding(.trailing, PersonDetailsMetrics.labelInset)
         .transcriberMenuAnchor(anchorModel)
-        .help(PeopleCopy.DetailsTab.chooseBirthdayHelp)
+        .transcriberHelp(PeopleCopy.DetailsTab.chooseBirthdayHelp)
         .accessibilityLabel(PeopleCopy.DetailsTab.chooseBirthdayLabel)
     }
 
@@ -1596,7 +1592,7 @@ private struct PersonDetailsEditor: View {
         }
         TranscriberDatePanelHost.shared.present(
             selection: selection, range: nil, locale: .autoupdatingCurrent,
-            anchor: .list(trigger: anchorModel.screenFrame, alignsTrailing: true), parent: anchorModel.window) { date in
+            anchor: anchorModel.listAnchor(alignsTrailing: true), parent: anchorModel.window) { date in
             let parts = calendar.dateComponents([.year, .month, .day], from: date)
             if let year = parts.year, let month = parts.month, let day = parts.day {
                 draft.ageText = String(format: "%02d.%02d.%04d", day, month, year)

@@ -276,7 +276,7 @@ struct GemmaMTPEvaluationTests {
     init() {
         if let path = ProcessInfo.processInfo.environment["TRANSCRIBER_MLX_EVAL_METALLIB"] { GPU.metallib = URL(fileURLWithPath: path) }
     }
-    struct QuillCase: Codable {
+    struct WritingCase: Codable {
         let id: String; let selected: String; let instruction: String; let context: String?; let expected: String?
     }
     struct Record: Codable {
@@ -309,10 +309,10 @@ struct GemmaMTPEvaluationTests {
             } : Array(all.prefix(count))
             rows = selected.map { ($0.id, CleanupMLXEvaluation.Model.gemma.prompt($0.input_text, context: $0.context?.formatted), $0.input_text, $0.target_text, $0.context?.formatted) }
         } else {
-            let cases = try JSONDecoder().decode([QuillCase].self, from: Data(contentsOf: URL(fileURLWithPath: env["TRANSCRIBER_QUILL_CASES"]!)))
+            let cases = try JSONDecoder().decode([WritingCase].self, from: Data(contentsOf: URL(fileURLWithPath: env["TRANSCRIBER_WRITING_CASES"]!)))
             rows = cases.prefix(count).map { item in
-                let prompt = litert ? QuilTransformationPrompt.userPrompt(selectedText: item.selected, instruction: item.instruction, appContext: item.context)
-                    : GemmaMTPEvaluation.quillPrompt(selected: item.selected, instruction: item.instruction, appContext: item.context)
+                let prompt = litert ? WritingTransformationPrompt.userPrompt(selectedText: item.selected, instruction: item.instruction, appContext: item.context)
+                    : GemmaMTPEvaluation.writingPrompt(selected: item.selected, instruction: item.instruction, appContext: item.context)
                 return (item.id, prompt, item.selected, item.expected, item.context)
             }
         }
@@ -321,7 +321,7 @@ struct GemmaMTPEvaluationTests {
         func save(_ row: (id: String, prompt: String, input: String, target: String?, appContext: String?), raw: String, seconds: Double, load: Double, round: Int, details: GemmaMTPEvaluation.Result?, outputOverride: String? = nil, blockOverride: Int? = nil) throws {
             var output = raw, error: String?
             if cleanup { output = TranscriberCleanupV2Prompt.guardedOutput(raw, input: row.input, generationCompleted: details?.stopReason == "stop") }
-            else { do { output = try QuilTransformationOutput.validated(raw) } catch let e { error = String(describing: e) } }
+            else { do { output = try WritingTransformationOutput.validated(raw) } catch let e { error = String(describing: e) } }
             if let outputOverride { output = outputOverride }
             let record = Record(id: row.id, mode: mode, block: blockOverride ?? block, round: round, prompt: row.prompt, target: row.target, raw: raw, output: output, validationError: error, seconds: seconds, loadSeconds: load, details: details)
             try handle.write(contentsOf: JSONEncoder().encode(record) + Data([10]))
@@ -347,7 +347,7 @@ struct GemmaMTPEvaluationTests {
                 target = .gemmaMLXEvaluation
                 directory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".cache/transcriber/models/mlx-evaluation/" + target.revision)
             } else {
-                let artifact = try JSONDecoder().decode(GemmaMTPEvaluation.Artifact.self, from: Data(contentsOf: URL(fileURLWithPath: env["TRANSCRIBER_MTP_TARGET_MANIFEST"] ?? "/tmp/gemma-quill-e4b-manifest.json")))
+                let artifact = try JSONDecoder().decode(GemmaMTPEvaluation.Artifact.self, from: Data(contentsOf: URL(fileURLWithPath: env["TRANSCRIBER_MTP_TARGET_MANIFEST"] ?? "/tmp/gemma-writing-e4b-manifest.json")))
                 target = artifact.descriptor; directory = URL(fileURLWithPath: artifact.directory)
             }
             try requireLastingModelHome(directory)

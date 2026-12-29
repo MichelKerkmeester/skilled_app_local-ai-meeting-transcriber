@@ -382,6 +382,7 @@ struct TranscriberCallNotice: View {
         content
             .contentShape(Rectangle())
             .onTapGesture { onBody?() }
+            .transcriberPointer()
     }
 
     private var words: some View {
@@ -394,7 +395,7 @@ struct TranscriberCallNotice: View {
                 .lineLimit(isPrompt ? 1 : nil)
                 .truncationMode(.tail)
                 .fixedSize(horizontal: false, vertical: true)
-                .help(isPrompt ? model.title : "")
+                .transcriberHelp(isPrompt ? model.title : "")
                 .accessibilityAddTraits(.isHeader)
             secondLine
                 .font(m.font(size: TranscriberCallNoticeMetrics.messageSize))
@@ -441,7 +442,6 @@ struct TranscriberCallNotice: View {
                 TranscriberSplitButton(
                     title: primary, symbol: splitSymbol, sections: splitSections,
                     menuID: "meeting-prompt.alternatives", menuTitle: splitMenuTitle, help: splitHelp,
-                    menuWidth: TranscriberCallNoticeMetrics.promptMenuWidth,
                     face: .neutral, size: .large, image: image, tintsImage: tintsImage
                 ) { onPrimary?() }
             } else {
@@ -477,7 +477,7 @@ struct TranscriberCallNotice: View {
                 base: .transcriber(.secondary, shape: .circle, usesDefaultHeight: false), isVisible: isDrawn))
             .focused($closeHasKeyboard)
             .accessibilityLabel("Close notice")
-            .help("Close notice")
+            .transcriberHelp("Close notice")
             .padding(m.spacing2)
         }
     }

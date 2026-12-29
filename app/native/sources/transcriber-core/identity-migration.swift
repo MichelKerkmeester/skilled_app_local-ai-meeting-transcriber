@@ -72,7 +72,7 @@ struct IdentityMigration {
         for name in try manager.contentsOfDirectory(atPath: root.path) {
             let url = root.appendingPathComponent(name)
             if ["config.json", "dictionary.json"].contains(name) { return true }
-            if ["meeting-recordings", "Models", "ModelLicenses", "quill-recovery"].contains(name), !isEmptyFolder(url) { return true }
+            if ["meeting-recordings", "Models", "ModelLicenses"].contains(name), !isEmptyFolder(url) { return true }
             if name.hasSuffix("-auth.json") { return true }
             if isDatabase(name) {
                 // Unreadable is not empty.
@@ -483,7 +483,7 @@ struct IdentityMigration {
     static let unchangedDefaults: Set<String> = [
         "dashboard.sidebar.order.v1", "dashboard.zoom.v1", "meetings_column_hidden", "meetings_column_width",
         "meetings.folderBrowser.v1", "meetings.folderBrowser.v1.responsive", "chat.window.frame.v1",
-        "cotypistPreviousInputSourceID", "post_install_checker_kept_dmg_paths", "settings.window.tab.v1",
+        "post_install_checker_kept_dmg_paths", "settings.window.tab.v1",
         "featureTour.lastLaunchedVersion", "calendarAccounts.v1", "microsoftCalendarClientID",
         "dictationFormatting.dismissedSuggestions", "overlayArtworkQuality", "overlayTheme", "overlayThemeLibrary",
         "sound", "soundVolume", "pauseMusic", "customSoundPath", "customSoundName", "spotifyLink",

@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
+import Darwin
 import Foundation
 import SwiftUI
 import Testing
@@ -465,39 +466,367 @@ struct MeetingNowOverlayLifecycleTests {
         controller.checkMeetingNowOverlay()
     }
 
-    @Test("a dashboard on another display keeps its search and its sheet while the veil is up, and one behind the veil gives way")
+    @Test("a dashboard on a display with a veil gives way, and one on a display without a veil keeps its search and sheet")
     @MainActor
     func dashboardOnAnotherDisplay() throws {
-        let (controller, directory) = try makeVeilController()
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let display = try #require(MeetingDisplayPanel.activeDisplay).frame
+        let (controller, directory) = try makeVeilController(requiringScreen: false)
+        let first = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let second = CGRect(x: 1512, y: 0, width: 1512, height: 982)
+        var displays = [VeilDisplay(id: 1, frame: first)]
+        let veil = VeilDisplays(displayProvider: { displays }, pointerProvider: { CGPoint(x: 100, y: 100) },
+                                panelFactory: { HiddenVeilPanel(frame: $0, content: $1) },
+                                soundOpen: { _, _, _ in }, soundClose: {})
+        controller.meetingNowDisplays = veil
         let dashboard = SheetWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: true)
         dashboard.isReleasedWhenClosed = false
         controller.meetingNowDashboardForTesting = dashboard
         controller.presentMeetingNowPanelForTesting = { true }
         listMeetings([overlayEvent(id: "due", start: Date().addingTimeInterval(30))], in: controller)
         defer {
+            controller.meetingNowDisplays?.hide()
+            controller.meetingNowDisplays = nil
+            controller.appState.meetingNowOverlay = nil
             listMeetings([], in: controller)
             controller.checkMeetingNowOverlay()
+            try? FileManager.default.removeItem(at: directory)
         }
 
-        dashboard.place = display.offsetBy(dx: display.width * 2, dy: 0)
-        controller.appState.globalSearchPresented = true
+        dashboard.place = second
         dashboard.openSheet = NSWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: true)
         dashboard.openSheet?.isReleasedWhenClosed = false
+        controller.appState.globalSearchPresented = true
         controller.checkMeetingNowOverlay()
         #expect(controller.appState.meetingNowOverlay != nil)
         #expect(!controller.appState.meetingNowCoversDashboard)
         #expect(controller.appState.globalSearchPresented)
 
-        dashboard.place = display
-        controller.checkMeetingNowOverlay()
-        #expect(controller.appState.meetingNowOverlay == nil)
         dashboard.openSheet = nil
+        displays = [VeilDisplay(id: 1, frame: first), VeilDisplay(id: 2, frame: second)]
+        veil.updateDisplays(displays)
+        controller.appState.globalSearchPresented = true
         controller.checkMeetingNowOverlay()
         #expect(controller.appState.meetingNowOverlay != nil)
         #expect(controller.appState.meetingNowCoversDashboard)
         #expect(!controller.appState.globalSearchPresented)
+
+        dashboard.openSheet = NSWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: true)
+        dashboard.openSheet?.isReleasedWhenClosed = false
+        controller.checkMeetingNowOverlay()
+        #expect(controller.appState.meetingNowOverlay == nil)
+    }
+
+    @Test("six display frames give six panels, mirrored frames count once, and only the panel under the pointer is key")
+    @MainActor
+    func sixDisplaysGiveSixPanelsOneKey() throws {
+        let (controller, directory) = try makeVeilController(requiringScreen: false)
+        defer { cleanupVeilSet(controller, directory: directory) }
+        let displays = sixVeilDisplays()
+        let mirrored = displays + [VeilDisplay(id: 99, frame: displays[2].frame, scale: 1)]
+        let pointer = CGPoint(x: displays[2].frame.midX, y: displays[2].frame.midY)
+        let veil = VeilDisplays(displayProvider: { mirrored }, pointerProvider: { pointer },
+                                panelFactory: { HiddenVeilPanel(frame: $0, content: $1) },
+                                soundOpen: { _, _, _ in }, soundClose: {})
+        controller.meetingNowDisplays = veil
+        listMeetings([overlayEvent(id: "multi", start: Date().addingTimeInterval(30))], in: controller)
+        controller.checkMeetingNowOverlay()
+        #expect(controller.appState.meetingNowOverlay != nil)
+        #expect(veil.panels.count == 6)
+        #expect(Set(veil.panels.keys) == Set(displays.map(\.id)))
+        #expect(veil.frames == displays.map(\.frame))
+        for display in displays { #expect(veil.panels[display.id]?.frame == display.frame) }
+        #expect(veil.keyDisplayID == displays[2].id)
+        #expect(veil.panelStates.values.filter(\.isKey).count == 1)
+        #expect(veil.panelStates[displays[2].id]?.isKey == true)
+        #expect(veil.resourceCounts.panels == 6)
+        #expect(veil.resourceCounts.views == 6)
+        #expect(veil.resourceCounts.observers == 2)
+        #expect(veil.resourceCounts.timers == 1)
+        #expect(veil.resourceCounts.clickMonitors == 1)
+        let hidden = displays.compactMap { veil.panels[$0.id] as? HiddenVeilPanel }
+        #expect(hidden.filter(\.holdsKey).count == 1)
+        #expect((veil.panels[displays[2].id] as? HiddenVeilPanel)?.holdsKey == true)
+        #expect(hidden.filter(\.presented).count == hidden.count)
+    }
+
+    @Test("an action on the third panel closes every panel of the set")
+    @MainActor
+    func actionOnThirdPanelClosesAllSix() async throws {
+        let (controller, directory) = try makeVeilController(requiringScreen: false)
+        defer { cleanupVeilSet(controller, directory: directory) }
+        let displays = sixVeilDisplays()
+        let pointer = CGPoint(x: displays[2].frame.midX, y: displays[2].frame.midY)
+        let veil = VeilDisplays(displayProvider: { displays }, pointerProvider: { pointer },
+                                panelFactory: { HiddenVeilPanel(frame: $0, content: $1) },
+                                soundOpen: { _, _, _ in }, soundClose: {})
+        controller.meetingNowDisplays = veil
+        listMeetings([overlayEvent(id: "multi", start: Date().addingTimeInterval(30))], in: controller)
+        controller.checkMeetingNowOverlay()
+        #expect(veil.panels.count == 6)
+        let third = try #require(veil.panels[displays[2].id])
+        let dismiss = try #require(await renderedNode(labeled: "Dismiss", in: third))
+        #expect(dismiss.press())
+        await Task.yield()
+        #expect(veil.panels.isEmpty)
+        #expect(controller.meetingNowDisplays == nil)
+        #expect(controller.appState.meetingNowOverlay == nil)
+        #expect(veil.frames.isEmpty)
+        #expect(veil.resourceCounts == VeilDisplays.ResourceCounts())
+    }
+
+    @Test("the clicked panel holds the keyboard alone and the set never fights over it")
+    @MainActor
+    func oneKeyPanelAtATime() async throws {
+        let (controller, directory) = try makeVeilController(requiringScreen: false)
+        defer { cleanupVeilSet(controller, directory: directory) }
+        let displays = sixVeilDisplays()
+        let pointer = CGPoint(x: displays[2].frame.midX, y: displays[2].frame.midY)
+        let veil = VeilDisplays(displayProvider: { displays }, pointerProvider: { pointer },
+                                panelFactory: { HiddenVeilPanel(frame: $0, content: $1) },
+                                soundOpen: { _, _, _ in }, soundClose: {})
+        controller.meetingNowDisplays = veil
+        listMeetings([overlayEvent(id: "multi", start: Date().addingTimeInterval(30))], in: controller)
+        controller.checkMeetingNowOverlay()
+        let oldKey = try #require(veil.panels[displays[2].id] as? HiddenVeilPanel)
+        let clicked = try #require(veil.panels[displays[4].id] as? HiddenVeilPanel)
+        let oldRequests = oldKey.keyRequests
+        oldKey.holdsKey = false
+        oldKey.resignKey()
+        clicked.becomeKey()
+        #expect(veil.keyDisplayID == displays[4].id)
+        #expect(veil.panelStates.values.filter(\.isKey).count == 1)
+        #expect(veil.panelStates[displays[4].id]?.isKey == true)
+        #expect(veil.panelStates[displays[2].id]?.isKey == false)
+        #expect(clicked.holdsKey)
+        try? await Task.sleep(for: .seconds(MeetingDisplayPanel.reclaimDelay * 2))
+        #expect(oldKey.keyRequests == oldRequests)
+        #expect(veil.keyDisplayID == displays[4].id)
+
+        let gates = try await gatesForSet(veil)
+        let keyGate = try #require(gates[displays[4].id])
+        let otherGate = try #require(gates[displays[2].id])
+        let event = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+            windowNumber: clicked.windowNumber, context: nil, characters: "\u{1B}",
+            charactersIgnoringModifiers: "\u{1B}", isARepeat: false, keyCode: 53))
+        #expect(otherGate.admits(event))
+        #expect(controller.appState.meetingNowOverlay != nil)
+        #expect(!keyGate.admits(event))
+        #expect(controller.appState.meetingNowOverlay == nil)
+        #expect(veil.panels.isEmpty)
+        let allStopped = gates.values.allSatisfy { !$0.isMonitoring }
+        #expect(allStopped)
+    }
+
+    @Test("a display added while shown gets a veil, a removed one loses it, and no screens comes back")
+    @MainActor
+    func displaysChangeWhileShown() throws {
+        let (controller, directory) = try makeVeilController(requiringScreen: false)
+        defer { cleanupVeilSet(controller, directory: directory) }
+        var displays = sixVeilDisplays()
+        let pointer = CGPoint(x: displays[2].frame.midX, y: displays[2].frame.midY)
+        let veil = VeilDisplays(displayProvider: { displays }, pointerProvider: { pointer },
+                                panelFactory: { HiddenVeilPanel(frame: $0, content: $1) },
+                                soundOpen: { _, _, _ in }, soundClose: {})
+        controller.meetingNowDisplays = veil
+        listMeetings([overlayEvent(id: "multi", start: Date().addingTimeInterval(30))], in: controller)
+        controller.checkMeetingNowOverlay()
+        #expect(veil.panels.count == 6)
+        let firstPanel = try #require(veil.panels[displays[0].id])
+        let secondPanel = try #require(veil.panels[displays[1].id])
+
+        displays[0] = VeilDisplay(id: 1, frame: CGRect(x: -1200, y: 100, width: 1200, height: 800), scale: 1)
+        displays.append(VeilDisplay(id: 7, frame: CGRect(x: 4032, y: 0, width: 1280, height: 720), scale: 2))
+        veil.updateDisplays(displays, pointer: pointer)
+        #expect(veil.panels.count == 7)
+        #expect(veil.keyDisplayID == 3)
+        #expect(veil.panels[1] === firstPanel)
+        #expect(firstPanel.frame == displays[0].frame)
+        #expect(veil.panels[2] === secondPanel)
+        #expect(veil.panels[7]?.frame == displays.last?.frame)
+        #expect((veil.panels[7] as? HiddenVeilPanel)?.presented == true)
+        #expect(veil.frames.contains(displays[6].frame))
+
+        let removed = try #require(veil.panels[3] as? HiddenVeilPanel)
+        displays.removeAll { $0.id == 3 }
+        veil.updateDisplays(displays, pointer: pointer)
+        #expect(veil.panels.count == 6)
+        #expect(veil.panels[3] == nil)
+        #expect(removed.contentView == nil)
+        #expect(removed.owner == nil)
+        #expect(!removed.isVisible)
+        #expect(veil.keyDisplayID != nil && veil.keyDisplayID != 3)
+        let replacement = try #require(veil.keyDisplayID)
+        #expect(veil.panels[replacement] != nil)
+        #expect(veil.panelStates.values.filter(\.isKey).count == 1)
+        #expect(veil.panelStates[replacement]?.isKey == true)
+        #expect((veil.panels[replacement] as? HiddenVeilPanel)?.holdsKey == true)
+
+        veil.updateDisplays([], pointer: pointer)
+        #expect(veil.panels.isEmpty)
+        #expect(veil.frames.isEmpty)
+        #expect(!veil.clock.isRunning)
+        #expect(veil.keyDisplayID == nil)
+        #expect(controller.appState.meetingNowOverlay != nil)
+
+        let back = sixVeilDisplays()
+        let backPointer = CGPoint(x: back[2].frame.midX, y: back[2].frame.midY)
+        displays = back
+        veil.updateDisplays(back, pointer: backPointer)
+        #expect(veil.panels.count == 6)
+        #expect(veil.clock.isRunning)
+        #expect(veil.keyDisplayID == 3)
+        #expect(veil.panelStates.values.filter(\.isKey).count == 1)
+        let allShown = veil.panels.values.compactMap { ($0 as? HiddenVeilPanel)?.presented }.allSatisfy { $0 }
+        #expect(allShown)
+    }
+
+    @Test("an alert keeps the keyboard over the set and asks the set aside")
+    @MainActor
+    func alertKeepsTheKeyboardOverASet() async throws {
+        let (controller, directory) = try makeVeilController(requiringScreen: false)
+        defer { cleanupVeilSet(controller, directory: directory) }
+        let displays = sixVeilDisplays()
+        let pointer = CGPoint(x: displays[2].frame.midX, y: displays[2].frame.midY)
+        let veil = VeilDisplays(displayProvider: { displays }, pointerProvider: { pointer },
+                                panelFactory: { HiddenVeilPanel(frame: $0, content: $1) },
+                                soundOpen: { _, _, _ in }, soundClose: {})
+        controller.meetingNowDisplays = veil
+        listMeetings([overlayEvent(id: "multi", start: Date().addingTimeInterval(30))], in: controller)
+        controller.checkMeetingNowOverlay()
+        var alerts = 0
+        veil.onAlert = { alerts += 1 }
+        let key = try #require(veil.panels[3] as? HiddenVeilPanel)
+        let requests = key.keyRequests
+        key.alert = true
+        key.holdsKey = false
+        key.resignKey()
+        try? await Task.sleep(for: .seconds(MeetingDisplayPanel.reclaimDelay * 2))
+        #expect(key.keyRequests == requests)
+        #expect(alerts == 1)
+        #expect(!MeetingDisplayPanel.reclaims(isPresented: true, isKey: false, menuIsOpen: false,
+                                             alertIsRunning: true, frontmostBundleID: nil))
+        #expect(!MeetingDisplayPanel.reclaims(isPresented: true, isKey: false, menuIsOpen: false,
+                                             alertIsRunning: false, frontmostBundleID: "com.apple.SecurityAgent"))
+    }
+
+    @Test("a dashboard on any display with a veil counts as covered")
+    @MainActor
+    func dashboardCoveredOnAnyVeilFrame() throws {
+        let displays = sixVeilDisplays()
+        let frames = displays.map(\.frame)
+        let third = displays[2].frame
+        let dashboard = CGRect(x: third.midX - 200, y: third.midY - 100, width: 400, height: 200)
+        #expect(MeetingDisplayPanel.covers(dashboard, veils: frames))
+        #expect(!MeetingDisplayPanel.covers(dashboard, veils: [displays[0].frame]))
+        #expect(!MeetingDisplayPanel.covers(CGRect(x: 6000, y: 6000, width: 400, height: 200), veils: frames))
+        let veil = VeilDisplays(displayProvider: { displays }, pointerProvider: { CGPoint(x: 10, y: 10) },
+                                panelFactory: { HiddenVeilPanel(frame: $0, content: $1) },
+                                soundOpen: { _, _, _ in }, soundClose: {})
+        #expect(veil.frames.isEmpty)
+        let (controller, directory) = try makeVeilController(requiringScreen: false)
+        defer { cleanupVeilSet(controller, directory: directory) }
+        controller.meetingNowDisplays = veil
+        listMeetings([overlayEvent(id: "multi", start: Date().addingTimeInterval(30))], in: controller)
+        controller.checkMeetingNowOverlay()
+        #expect(veil.covers(dashboard))
+        #expect(!veil.covers(CGRect(x: 6000, y: 6000, width: 400, height: 200)))
+    }
+
+    @Test("a set of six panels opened and closed two hundred times leaves nothing behind")
+    @MainActor
+    func sixPanelSetLeavesNothingBehind() async throws {
+        let (controller, directory) = try makeVeilController(requiringScreen: false)
+        defer { cleanupVeilSet(controller, directory: directory) }
+        let displays = sixVeilDisplays()
+        let pointer = CGPoint(x: displays[2].frame.midX, y: displays[2].frame.midY)
+        let start = Date().addingTimeInterval(30)
+        let candidate = try #require(MeetingNowLogic.candidate(
+            events: [overlayEvent(id: "cycle", start: start)], now: Date(), leadTime: 60))
+        controller.appState.meetingNowOverlay = candidate
+        var weakPanels: [WeakBox<MeetingDisplayPanel>] = []
+        var weakViews: [WeakBox<NSView>] = []
+        var leakedKeyMonitors = 0
+        for round in 0..<200 {
+            let veil = VeilDisplays(displayProvider: { displays }, pointerProvider: { pointer },
+                                    panelFactory: { HiddenVeilPanel(frame: $0, content: $1) },
+                                soundOpen: { _, _, _ in }, soundClose: {})
+            veil.show(appState: controller.appState, controller: controller, orderFront: true)
+            #expect(veil.panels.count == 6)
+            if round == 0 {
+                let gates = try await gatesForSet(veil)
+                #expect(gates.count == 6)
+            }
+            var gates: [MeetingNowEscapeMonitor.KeyGate] = []
+            for panel in veil.panels.values {
+                panel.contentView?.layoutSubtreeIfNeeded()
+                if let gate = findKeyGate(in: panel.contentView) { gates.append(gate) }
+                weakPanels.append(WeakBox(panel))
+                if let view = panel.contentView { weakViews.append(WeakBox(view)) }
+            }
+            let counts = veil.resourceCounts
+            #expect(counts.panels == 6)
+            #expect(counts.views == 6)
+            #expect(counts.observers == 2)
+            #expect(counts.timers == 1)
+            #expect(counts.clickMonitors == 1)
+            if round == 0 { #expect(counts.keyMonitors == 6) }
+            veil.hide()
+            for gate in gates where gate.isMonitoring { leakedKeyMonitors += 1 }
+            #expect(veil.resourceCounts == VeilDisplays.ResourceCounts())
+            gates.removeAll()
+        }
+        await Task.yield()
+        try? await Task.sleep(for: .milliseconds(100))
+        let leakedPanels = weakPanels.filter { $0.value != nil }.count
+        let leakedViews = weakViews.filter { $0.value != nil }.count
+        #expect(leakedKeyMonitors == 0)
+        #expect(leakedPanels == 0)
+        #expect(leakedViews == 0)
+    }
+
+    @Test("one key panel animates while six panels draw still and one clock and one sound serve the set")
+    @MainActor
+    func costOfOneAndSixPanels() async throws {
+        let (controller, directory) = try makeVeilController(requiringScreen: false)
+        defer { cleanupVeilSet(controller, directory: directory) }
+        let displays = sixVeilDisplays()
+        let pointer = CGPoint(x: displays[2].frame.midX, y: displays[2].frame.midY)
+        let decorator: (AnyView) -> AnyView = { view in
+            AnyView(view
+                .environment(\.overlayArtworkThemeOverride, OverlayThemeCatalog.named("aurora"))
+                .environment(\.overlayArtworkQualityOverride, .full))
+        }
+        let sound = SoundLog()
+        let veil = VeilDisplays(displayProvider: { displays }, pointerProvider: { pointer },
+                                panelFactory: { HiddenVeilPanel(frame: $0, content: $1) },
+                                contentDecorator: decorator,
+                                soundOpen: { key, _, _ in sound.opens.append(key) },
+                                soundClose: { sound.closes += 1 })
+        controller.meetingNowDisplays = veil
+        listMeetings([overlayEvent(id: "cost", start: Date().addingTimeInterval(30))], in: controller)
+        controller.checkMeetingNowOverlay()
+        #expect(veil.panels.count == 6)
+        #expect(veil.panelStates.values.filter(\.isKey).count == 1)
+        #expect(veil.resourceCounts.timers == 1)
+        #expect(sound.opens.count == 1)
+        _ = try await gatesForSet(veil)
+
+        let allPanels = Array(veil.panels.values)
+        let keyPanel = veil.keyPanel.map { [$0] } ?? Array(allPanels.prefix(1))
+        // The first drawing of a panel costs more, so every panel draws once before the comparison.
+        _ = drawCost(allPanels)
+        let oneCost = drawCost(keyPanel)
+        let sixCost = drawCost(allPanels)
+        print(String(format: "MEETING-NOW-COST panels=1 cpu_ms=%.2f draw_ms=%.2f", oneCost.cpu, oneCost.wall))
+        print(String(format: "MEETING-NOW-COST panels=6 cpu_ms=%.2f draw_ms=%.2f per_panel_draw_ms=%.2f",
+                     sixCost.cpu, sixCost.wall, sixCost.wall / 6))
+        #expect(oneCost.cpu > 0)
+        #expect(oneCost.wall > 0)
+        #expect(sixCost.cpu > 0)
+        #expect(sixCost.wall > 0)
+        veil.hide()
+        #expect(sound.opens.count == 1)
+        #expect(sound.closes == 1)
     }
     #endif
 
@@ -523,6 +852,36 @@ struct MeetingNowOverlayLifecycleTests {
         // A window across both displays belongs to the one that shows most of it.
         #expect(!MeetingDisplayPanel.covers(CGRect(x: 1400, y: 0, width: 800, height: 600), veil: veil.panel.frame))
         #expect(MeetingDisplayPanel.covers(CGRect(x: 1000, y: 0, width: 800, height: 600), veil: veil.panel.frame))
+    }
+
+    @Test("covered windows and clicks are judged against every veil frame")
+    func keyboardRuleCoversEveryVeilFrame() {
+        let first = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let second = CGRect(x: 1512, y: 0, width: 1512, height: 982)
+        let there = CGRect(x: 1700, y: 100, width: 800, height: 600)
+        let editor: pid_t = 10
+        let windows = [VeilScreenWindow(number: 1, owner: editor, level: 0, frame: there)]
+        let one = VeilKeyboardRule.frame(focus: nil, click: nil, front: editor, windows: windows, veils: [first])
+        #expect(!MeetingDisplayPanel.covers(one, veils: [first]))
+        let both = VeilKeyboardRule.frame(focus: nil, click: nil, front: editor, windows: windows,
+                                          veils: [first, second])
+        #expect(MeetingDisplayPanel.covers(both, veils: [first, second]))
+        // A desktop spanning every display tells nothing, so the document still answers.
+        let desktop = windows + [VeilScreenWindow(number: 2, owner: 50, level: -2_147_483_624,
+                                                  frame: first.union(second))]
+        let throughDesktop = VeilKeyboardRule.frame(focus: VeilKeyboardFocus(appWindow: first.union(second)),
+                                                    click: nil, front: editor, windows: desktop,
+                                                    veils: [first, second])
+        #expect(MeetingDisplayPanel.covers(throughDesktop, veils: [first, second]))
+        // An outside click on a display with a veil counts against the whole set.
+        let finder: pid_t = 20
+        let clickedWindows = windows + [VeilScreenWindow(number: 3, owner: finder, level: 0, frame: there)]
+        let clicked = VeilKeyboardRule.frame(focus: nil,
+                                             click: VeilOutsideClick(point: CGPoint(x: 1700, y: 200), window: 3,
+                                                                     app: finder, documents: [editor: 1]),
+                                             front: editor, windows: clickedWindows, veils: [first, second])
+        #expect(MeetingDisplayPanel.covers(clicked, veils: [first, second]))
+        #expect(!MeetingDisplayPanel.covers(clicked, veils: [first]))
     }
 
     @Test("the keyboard is found by its focus, then the last click, then the front app's document before its floating window")
@@ -926,9 +1285,9 @@ private func overlayAttendee(_ name: String) -> CalendarAttendee {
 /// A controller with its own store and settings, ready to raise the veil. The caller removes the
 /// folder.
 @MainActor
-private func makeVeilController() throws -> (controller: TranscriberController, directory: URL) {
+private func makeVeilController(requiringScreen: Bool = true) throws -> (controller: TranscriberController, directory: URL) {
     _ = NSApplication.shared
-    _ = try #require(NSScreen.main)
+    if requiringScreen { _ = try #require(NSScreen.main) }
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     let database = DictationStore(databaseURL: directory.appendingPathComponent("transcriber.db"))
@@ -964,6 +1323,148 @@ private final class SheetWindow: NSWindow {
 
 private final class OpenMenuWindow: NSWindow {
     override var isVisible: Bool { true }
+}
+
+/// A panel of a veil set that records ordering and key requests without ever meeting the screen.
+private final class HiddenVeilPanel: MeetingDisplayPanel {
+    var presented = false
+    var holdsKey = false
+    var keyRequests = 0
+    var alert = false
+    var keyboardFrame: CGRect?
+    var clicks: [VeilOutsideClick?] = []
+    var menus: [NSWindow] = []
+    var hearsActivations = true
+    override var alertIsRunning: Bool { alert }
+    override var isVisible: Bool { presented }
+    override var isKeyWindow: Bool { holdsKey }
+    override var childWindows: [NSWindow]? { menus }
+    override func orderFrontRegardless() { presented = true }
+    override func makeKeyAndOrderFront(_ sender: Any?) { presented = true; makeKey() }
+    override func orderOut(_ sender: Any?) {
+        presented = false
+        holdsKey = false
+        super.orderOut(sender)
+    }
+    override func makeKey() {
+        keyRequests += 1
+        holdsKey = true
+    }
+    override func becomeKey() {
+        super.becomeKey()
+        holdsKey = true
+    }
+    override func resignKey() {
+        super.resignKey()
+        holdsKey = false
+    }
+    override func applicationActivated(_ notification: Notification) {
+        if hearsActivations { super.applicationActivated(notification) }
+    }
+    override func keyboardWindowFrame(after click: VeilOutsideClick?) async -> CGRect? {
+        clicks.append(click)
+        return keyboardFrame
+    }
+}
+
+private final class WeakBox<Value: AnyObject> {
+    weak var value: Value?
+    init(_ value: Value) { self.value = value }
+}
+
+private final class SoundLog {
+    var opens: [String] = []
+    var closes = 0
+}
+
+/// The six invented displays of the set tests: side by side, one above, one portrait, one with a
+/// negative origin and two backing scales.
+private func sixVeilDisplays() -> [VeilDisplay] {
+    [
+        VeilDisplay(id: 1, frame: CGRect(x: -1024, y: 0, width: 1024, height: 768), scale: 1),
+        VeilDisplay(id: 2, frame: CGRect(x: 0, y: 0, width: 1512, height: 982), scale: 2),
+        VeilDisplay(id: 3, frame: CGRect(x: 1512, y: 0, width: 1440, height: 900), scale: 2),
+        VeilDisplay(id: 4, frame: CGRect(x: 2952, y: 0, width: 1080, height: 1920), scale: 1),
+        VeilDisplay(id: 5, frame: CGRect(x: 0, y: 982, width: 1280, height: 800), scale: 1),
+        VeilDisplay(id: 6, frame: CGRect(x: 1280, y: 982, width: 760, height: 560), scale: 1),
+    ]
+}
+
+@MainActor
+private func cleanupVeilSet(_ controller: TranscriberController, directory: URL) {
+    controller.meetingNowDisplays?.hide()
+    controller.meetingNowDisplays = nil
+    controller.appState.meetingNowOverlay = nil
+    listMeetings([], in: controller)
+    controller.checkMeetingNowOverlay()
+    try? FileManager.default.removeItem(at: directory)
+}
+
+private func findKeyGate(in view: NSView?) -> MeetingNowEscapeMonitor.KeyGate? {
+    guard let view else { return nil }
+    if let gate = view as? MeetingNowEscapeMonitor.KeyGate { return gate }
+    for subview in view.subviews {
+        if let gate = findKeyGate(in: subview) { return gate }
+    }
+    return nil
+}
+
+@MainActor
+private func gatesForSet(_ veil: VeilDisplays) async throws -> [Int: MeetingNowEscapeMonitor.KeyGate] {
+    for _ in 0..<200 {
+        var gates: [Int: MeetingNowEscapeMonitor.KeyGate] = [:]
+        for (id, panel) in veil.panels {
+            if let gate = findKeyGate(in: panel.contentView) { gates[id] = gate }
+        }
+        if gates.count == veil.panels.count, gates.values.allSatisfy({ $0.window != nil }) {
+            return gates
+        }
+        for panel in veil.panels.values { panel.contentView?.layoutSubtreeIfNeeded() }
+        await Task.yield()
+        try? await Task.sleep(for: .milliseconds(10))
+    }
+    return [:]
+}
+
+@MainActor
+private func renderedNode(labeled label: String, in panel: MeetingDisplayPanel) async -> RenderedAccessibilityNode? {
+    for _ in 0..<200 {
+        if let view = panel.contentView {
+            view.layoutSubtreeIfNeeded()
+            _ = renderedText(view)
+            if let node = RenderedAccessibilityNode.all(view).first(where: { $0.label == label || $0.value == label }) {
+                return node
+            }
+        }
+        await Task.yield()
+        try? await Task.sleep(for: .milliseconds(10))
+    }
+    return nil
+}
+
+private func processCPUSeconds() -> Double {
+    var usage = rusage()
+    getrusage(RUSAGE_SELF, &usage)
+    return Double(usage.ru_utime.tv_sec) + Double(usage.ru_utime.tv_usec) / 1_000_000
+        + Double(usage.ru_stime.tv_sec) + Double(usage.ru_stime.tv_usec) / 1_000_000
+}
+
+@MainActor
+private func drawCost(_ panels: [MeetingDisplayPanel], rounds: Int = 4) -> (cpu: Double, wall: Double) {
+    let views = panels.compactMap(\.contentView)
+    for view in views { view.layoutSubtreeIfNeeded() }
+    let bitmaps = views.map { $0.bitmapImageRepForCachingDisplay(in: $0.bounds) }
+    for (view, bitmap) in zip(views, bitmaps) {
+        if let bitmap { view.cacheDisplay(in: view.bounds, to: bitmap) }
+    }
+    let cpu = processCPUSeconds()
+    let wall = Date()
+    for _ in 0..<rounds {
+        for (view, bitmap) in zip(views, bitmaps) {
+            if let bitmap { view.cacheDisplay(in: view.bounds, to: bitmap) } else { view.layoutSubtreeIfNeeded() }
+        }
+    }
+    return ((processCPUSeconds() - cpu) * 1_000, Date().timeIntervalSince(wall) * 1_000)
 }
 
 /// The veil's own window class, which counts how often it asks for the keyboard and acts as

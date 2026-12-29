@@ -361,11 +361,11 @@ enum NotesBlockCommand: Equatable, Sendable {
     /// Marks and links work on the selected text, in every block it reaches.
     case mark(NotesInlineStyle)
     case link(String)
+    /// Colors exactly the selected text. Nil takes its color away.
+    case textColor(NotesTextColor?)
     /// Turns the lines the selection touches into another kind, and leaves the other lines of their
     /// block as they are.
     case turnSelectionInto(NotesBlockTypeTarget)
-    /// Makes an action item of every line the selection touches.
-    case makeActionItem(inheritedOwnerSlug: String?)
     /// Turns one whole block into another kind, from the menu beside it.
     case turnInto(UUID, NotesBlockTypeTarget)
     /// A time at the end of the line with the caret, which counts in the text shown for the block.
@@ -392,7 +392,6 @@ enum NotesBlockCommand: Equatable, Sendable {
     var lineTarget: NotesBlockTypeTarget? {
         switch self {
         case .turnSelectionInto(let target): return target
-        case .makeActionItem: return .todo
         default: return nil
         }
     }
@@ -403,7 +402,6 @@ enum NotesBlockCommand: Equatable, Sendable {
         case .mark(let style): return style.title
         case .link: return "Link"
         case .turnInto, .turnSelectionInto: return "Turn Into"
-        case .makeActionItem: return "Make Action Item"
         case .insertTimestamp: return "Insert Timestamp"
         case .insertBlock: return "Insert Block"
         case .addLine: return "Add Line"
@@ -414,7 +412,7 @@ enum NotesBlockCommand: Equatable, Sendable {
         case .delete: return "Delete Block"
         case .move: return "Move Block"
         case .dropTask: return "Move Task"
-        case .color: return "Color"
+        case .color, .textColor: return "Color"
         case .addAnchor: return "Copy Link to Block"
         case .addTask: return "Add Action Item"
         case .acceptSuggestion: return "Accept Suggestion"
@@ -431,10 +429,10 @@ enum NotesBlockCommand: Equatable, Sendable {
             return Edits.togglingMark(in: document, parts: selectedParts, mark: style)
         case .link(let url):
             return selectedParts.reduce(document) { Edits.wrappingLink(in: $0, blockID: $1.id, range: $1.range, url: url) }
+        case .textColor(let color):
+            return selectedParts.reduce(document) { Edits.settingColor(in: $0, blockID: $1.id, range: $1.range, color: color) }
         case .turnInto(let id, let target): return Edits.convertingBlock(in: document, blockID: id, to: target)
         case .turnSelectionInto(let target): return Edits.convertingBlocks(selectedParts.map(\.id), in: document, to: target)
-        case .makeActionItem(let owner):
-            return selectedParts.reduce(document) { Edits.makingActionItem(in: $0, blockID: $1.id, inheritedOwnerSlug: owner) }
         case .insertTimestamp(let id, let time, let caret): return Edits.insertingTime(time, in: document, blockID: id, caret: caret)
         case .insertBlock(let slash, let id, let seconds, let letters):
             return Edits.insertingSlashCommand(slash, in: document, blockID: id, letters: letters, playheadSeconds: seconds)
@@ -545,6 +543,31 @@ extension NotesBlockInteractions {
         guard let index = document.blockIndex(id: blockID) else { return document }
         let length = document.blocks[index].fullInline.plainUTF16Length
         return changingRuns(in: document, blockID: blockID, range: NSRange(location: 0, length: length)) { $0.color = color?.rawValue }
+    }
+
+    static func settingColor(in document: NotesBlockDocument, blockID: UUID, range: NSRange,
+                             color: NotesTextColor?) -> NotesBlockDocument {
+        changingRuns(in: document, blockID: blockID, range: range) { $0.color = color?.rawValue }
+    }
+
+    /// The colors of the words in the given parts, with nil for words in the ordinary ink. Spaces
+    /// and blocks that take no color do not count, because a color never shows on them.
+    static func textColors(in document: NotesBlockDocument, parts: [(id: UUID, range: NSRange)]) -> Set<String?> {
+        var colors: Set<String?> = []
+        for part in parts {
+            guard let block = document.blocks.first(where: { $0.id == part.id }), block.takesMarks else { continue }
+            var location = 0
+            for run in block.fullInline.runs {
+                let text = run.text as NSString
+                let inside = NSIntersectionRange(NSRange(location: location, length: text.length), part.range)
+                let start = inside.location - location
+                location += text.length
+                guard inside.length > 0,
+                      !text.substring(with: NSRange(location: start, length: inside.length)).isBlankText else { continue }
+                colors.insert(run.color)
+            }
+        }
+        return colors
     }
 
     // MARK: Marks and links
@@ -722,18 +745,6 @@ extension NotesBlockInteractions {
 
     // MARK: Action items and timestamps
 
-    /// Converts a block into a task block in one edit, inheriting the owner of an owner group when it
-    /// names none itself. The whole block keeps its text, so nothing of it is deleted.
-    static func makingActionItem(in document: NotesBlockDocument, blockID: UUID,
-                                 inheritedOwnerSlug: String? = nil) -> NotesBlockDocument {
-        guard document.blockIndex(id: blockID) != nil else { return document }
-        let updated = convertingBlock(in: document, blockID: blockID, to: .todo)
-        guard let inheritedOwnerSlug, let index = updated.blockIndex(id: blockID), updated.blocks[index].task?.ownerSlug == nil else {
-            return updated
-        }
-        return settingOwner(in: updated, blockID: blockID, ownerSlug: inheritedOwnerSlug)
-    }
-
     /// Puts a time at the end of the line that holds the caret, given in the text the page shows for the
     /// block. A task without a time takes it as its time, and one that has a time keeps both. Below a
     /// block that holds no times it gets a line of its own.
@@ -851,6 +862,9 @@ extension NotesBlock {
     /// it. A slash that is a link is not.
     func showsSlash(letters: String = "") -> Bool { renderedText == "/" + letters && !drawnInline.runs.contains { $0.link != nil } }
 
+    /// The parsed text with everything the marks apply to, the time of a numbered line included.
+    var fullInline: NotesInlineContent { inline ?? drawnInline }
+
     /// Whether the block is lines of text, where a time can stand as a link.
     var isText: Bool {
         switch kind {
@@ -875,9 +889,6 @@ private extension NotesBlock {
         let loaded = NotesBlockDocument.parse(serializedSource(lineEnding: lineEnding)).blocks
         return lines(loaded.map(\.renderedText).joined(separator: "\n")) == lines(block.renderedText)
     }
-
-    /// The parsed text with everything the marks apply to, the time of a numbered line included.
-    var fullInline: NotesInlineContent { inline ?? drawnInline }
 
     /// Whether the line is one a slash command replaces, because nothing on it would be lost.
     func isSlashLine(letters: String) -> Bool {

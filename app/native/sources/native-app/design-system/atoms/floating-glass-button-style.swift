@@ -12,6 +12,7 @@ struct TranscriberFloatingGlassButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         TranscriberFloatingGlassChrome(configuration: configuration, shape: shape)
+            .transcriberClickable()
     }
 
     /// The wash strength behind the glass for one moment. A press takes the pressed step,

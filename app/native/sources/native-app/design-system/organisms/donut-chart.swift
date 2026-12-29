@@ -210,7 +210,7 @@ struct TranscriberDonutChart<Footer: View>: View {
             Text(slice?.label ?? caption)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(slice?.label ?? caption)
         }
         .frame(maxWidth: size - (TranscriberChartMetrics.donutThickness + TranscriberChartMetrics.donutHoverGrowth) * 2 - TranscriberTheme.spacing16)
         .animation(TranscriberChartMotion.morphAnimation(reduceMotion: reduceMotion), value: highlighted)
@@ -228,8 +228,7 @@ struct TranscriberDonutChart<Footer: View>: View {
                     Text(slice.label)
                         .font(TranscriberTheme.calloutMedium())
                         .foregroundStyle(TranscriberDonutLogic.legendInk(id: slice.id, highlighted: highlighted))
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                        .transcriberCut(slice.label)
                     Spacer(minLength: TranscriberTheme.spacing8)
                     Text(slice.value.formatted())
                         .font(TranscriberTheme.calloutMedium())

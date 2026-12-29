@@ -139,8 +139,7 @@ struct VoiceTestCard: View {
                 Text(selectedMicrophoneLabel)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                    .transcriberCut(selectedMicrophoneLabel, truncation: .middle)
             }
             .frame(width: rem(Metrics.microphoneMenuWidth), alignment: .leading)
         }

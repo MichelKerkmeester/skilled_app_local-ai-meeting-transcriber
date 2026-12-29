@@ -234,7 +234,7 @@ struct MeetingsReadingMarks: View {
             case .symbol(let symbol, let label):
                 TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphSmall, label: label)
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .help(label)
+                    .transcriberHelp(label)
             case .spoken:
                 EmptyView()
             default: EmptyView()
@@ -288,7 +288,7 @@ struct MeetingsCopySummaryButton: View {
         }
         .buttonStyle(.transcriber(.quiet, disabledPlate: false))
         .disabled(!MeetingsPreviewCopy.hasText(meeting))
-        .help(MeetingsCopy.Reading.copySummaryHelp(title, shortcut: MeetingsBottomEdge.copySummaryShortcut.label))
+        .transcriberHelp(MeetingsCopy.Reading.copySummaryHelp(title, shortcut: MeetingsBottomEdge.copySummaryShortcut.label))
         .accessibilityLabel(copied ? MeetingsCopy.Reading.copied : title)
     }
 }

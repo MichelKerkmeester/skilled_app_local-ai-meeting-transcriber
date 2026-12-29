@@ -132,7 +132,7 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
                                   titleFont: titleFont, titleSize: titleSize, titleField: titleField,
                                   leading: leading,
                                   accessory: { if let badge { TranscriberBadge(text: badge) } })
-                .help(title)
+                .transcriberHelp(title)
             Group {
                 if topHeight > 0 {
                     top().padding(.top, TranscriberTheme.spacing4)
@@ -153,7 +153,7 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
                         }
                         .buttonStyle(.transcriber(action.kind, size: .regular))
                         .disabled(!action.isEnabled)
-                        .help(action.title)
+                        .transcriberHelp(action.title)
                     }
                     Spacer(minLength: 0)
                 }
@@ -176,7 +176,7 @@ struct TranscriberDetailPane<Leading: View, Top: View, Content: View, Empty: Vie
                 }
                 .buttonStyle(.transcriber(action.kind, size: .regular))
                 .disabled(!action.isEnabled)
-                .help(action.title)
+                .transcriberHelp(action.title)
             }
         }
         .padding(TranscriberTheme.spacing20)
@@ -216,14 +216,14 @@ struct TranscriberDetailSection<Content: View>: View {
                 Text(title)
                     .font(quietHeading ? TranscriberTheme.metadata() : TranscriberTheme.calloutMedium())
                     .foregroundStyle(quietHeading ? TranscriberTheme.textLabel : TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .help(title)
+                    .transcriberCut(title)
+                    .transcriberHelp(title)
                 if let count {
                     Text("\(count)").monospacedDigit().fixedSize()
                 }
                 if let facts, !facts.isEmpty {
                     Spacer(minLength: TranscriberTheme.spacing8)
-                    Text(facts).lineLimit(1).fixedSize()
+                    Text(facts).transcriberCut(facts).fixedSize()
                 }
             }
             .font(TranscriberTheme.caption())

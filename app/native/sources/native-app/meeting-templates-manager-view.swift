@@ -261,7 +261,7 @@ struct MeetingTemplatesManagerView: View {
             }
             .disabled(isEditingTemplateInProgress)
             .keyboardShortcut(.cancelAction)
-            .help(isEditingTemplateInProgress ? TemplatesCopy.Manager.closeEditingHelp : TemplatesCopy.Manager.closeManagerHelp)
+            .transcriberHelp(isEditingTemplateInProgress ? TemplatesCopy.Manager.closeEditingHelp : TemplatesCopy.Manager.closeManagerHelp)
         }
         .padding(.horizontal, TranscriberTheme.spacing24)
         .frame(height: rem(MeetingTemplatesManagerMetrics.headerHeight))
@@ -366,7 +366,7 @@ struct MeetingTemplatesManagerView: View {
                     Text(template.prompt)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(2)
+                        .transcriberCut(template.prompt, lines: 2)
                 }
                 Spacer()
                 HStack(spacing: TranscriberTheme.spacing8) {
@@ -606,7 +606,7 @@ struct MeetingTemplatesManagerView: View {
                     }
                     .buttonStyle(.transcriber(draftTemplateIcon == icon.symbolName ? .tinted : .raised, size: .regular,
                                               bordered: true))
-                    .help(icon.label)
+                    .transcriberHelp(icon.label)
                     .accessibilityLabel(icon.label)
                     .accessibilityAddTraits(draftTemplateIcon == icon.symbolName ? .isSelected : [])
                 }
@@ -674,7 +674,7 @@ struct MeetingTemplatesManagerView: View {
             }
             Text(title)
                 .font(TranscriberControlSize.regular.font())
-                .lineLimit(1)
+                .transcriberCut(title)
         }
         .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
         .frame(minHeight: rem(TranscriberControlSize.regular.height))

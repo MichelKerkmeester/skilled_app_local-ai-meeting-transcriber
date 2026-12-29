@@ -41,7 +41,6 @@ struct DictationDetailView: View {
     var soundPlayer: DictationAudioPlayer? = nil
     var onSoundMissing: (() -> Void)? = nil
 
-    private var isQuill: Bool { record.source == "quil" }
     private var isPlaying: Bool { soundPlayer?.playingID == record.id }
 
     var body: some View {
@@ -79,13 +78,11 @@ struct DictationDetailView: View {
                     ForEach(trace.events) { event in
                         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                             HStack(spacing: TranscriberTheme.spacing8) {
-                                if !isQuill {
-                                    Text(event.step.map { "Step \($0)" } ?? "Run")
-                                        .font(TranscriberTheme.metadata())
-                                        .monospacedDigit()
-                                        .foregroundStyle(TranscriberTheme.textTertiary)
-                                        .frame(width: rem(DictationDetailMetrics.stepColumnWidth), alignment: .leading)
-                                }
+                                Text(event.step.map { "Step \($0)" } ?? "Run")
+                                    .font(TranscriberTheme.metadata())
+                                    .monospacedDigit()
+                                    .foregroundStyle(TranscriberTheme.textTertiary)
+                                    .frame(width: rem(DictationDetailMetrics.stepColumnWidth), alignment: .leading)
                                 Text(event.title)
                                     .font(TranscriberTheme.captionMedium())
                                     .foregroundStyle(TranscriberTheme.textSecondary)
@@ -96,7 +93,7 @@ struct DictationDetailView: View {
                                 }
                             }
                             Text(event.body)
-                                .font(["model_output", "quil_model"].contains(event.kind)
+                                .font(["model_output"].contains(event.kind)
                                       ? TranscriberTheme.font(size: DictationDetailMetrics.monoSize, design: .monospaced)
                                       : TranscriberTheme.caption())
                                 .foregroundStyle(TranscriberTheme.textPrimary)
@@ -104,7 +101,7 @@ struct DictationDetailView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 // A step's text starts past the step column.
-                                .padding(.leading, isQuill ? 0 : rem(DictationDetailMetrics.stepColumnWidth)
+                                .padding(.leading, rem(DictationDetailMetrics.stepColumnWidth)
                                          + TranscriberTheme.spacing8)
                         }
                     }

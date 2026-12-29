@@ -302,11 +302,12 @@ struct SettingsWindowRoutingTests {
     func storageCaretTrails() throws {
         let view = try SettingsWindowTestSources.source("local-storage-usage-view.swift")
         let total = try #require(view.range(of: "Text(totalText)"))
-        let refresh = try #require(view.range(of: ".help(SettingsCopy.LocalStorage.refreshUsage)"))
-        let caret = try #require(view.range(of: "TranscriberIcon(showDetails ? .caretDown : .caretRight"))
+        let refresh = try #require(view.range(of: ".transcriberHelp(SettingsCopy.LocalStorage.refreshUsage)"))
         #expect(SettingsCopy.LocalStorage.refreshUsage == "Refresh storage usage")
         #expect(total.lowerBound < refresh.lowerBound)
-        #expect(refresh.lowerBound < caret.lowerBound)
+        // The shared row draws the caret at its end, and refresh stands clear before it.
+        #expect(view.contains("caret: .atEnd"))
+        #expect(view.contains(".padding(.trailing, rem(TranscriberStep.glyph14 + TranscriberStep.space8))"))
     }
 
     // Fails when the keychain warning goes back inside the form, where rows pass under it.
@@ -513,7 +514,7 @@ struct SettingsWindowSearchTests {
 
     @Test("Up and Down step through every result in display order, settings first, and stop at the ends")
     func resultTargets() throws {
-        let found = search("quill")
+        let found = search("computer")
         let targets = found.targets
         #expect(targets.count == found.totalCount)
         #expect(Set(targets.map(\.id)).count == targets.count)
@@ -829,7 +830,10 @@ struct SettingsPageRenderedTests {
                                       width: 1240, height: height)
         defer { probe.close() }
         await probe.settle(20)
-        let list = try #require(probe.scrollViews.first { abs($0.frame.width - rem(260)) < 1 }, "no jump list")
+        let width = TranscriberMenuPanelLayout.listWidth(
+            sections: [SettingsCopy.Meetings.sectionActions(current: "Recording")])
+        let list = try #require(probe.scrollViews.first { $0.frame.width < rem(width) * 1.5 },
+                                "no jump list \(rem(width)): \(probe.scrollViews.map(\.frame.width))")
         let cut = try #require(list.documentView).frame.height > list.contentView.bounds.height + rem(6) + 1
         // The margin stays clear under the list, and under its More below line while rows remain.
         let kept = rem(12) + (cut ? rem(TranscriberListMetrics.actionPanelMoreHeight) : 0)
@@ -1245,9 +1249,9 @@ struct SettingsPageRenderedTests {
         defer { probe.close() }
         await probe.settle()
         #expect(editableFields(in: probe.window).count == 1)
-        try type("quill", in: probe.window)
+        try type("computer", in: probe.window)
         await probe.settle(20)
-        let found = matchedShortcuts("quill", library)
+        let found = matchedShortcuts("computer", library)
         #expect(probe.strings.contains { $0.contains("\(found) of ") && $0.contains("shortcuts") })
         #expect(!probe.strings.contains { $0.contains("Go to setting") })
     }
@@ -1261,9 +1265,9 @@ struct SettingsPageRenderedTests {
         let probe = RenderedViewProbe(page(library), width: 1225, height: 800)
         defer { probe.close() }
         await probe.settle()
-        try type("quill", in: probe.window)
+        try type("computer", in: probe.window)
         await probe.settle(20)
-        for _ in 0..<matchedShortcuts("quill", library) {
+        for _ in 0..<matchedShortcuts("computer", library) {
             try pressDown(in: probe.window)
             await probe.settle(6)
         }

@@ -95,6 +95,11 @@ enum LiveTranscriptCopy {
         static let openLabel = LiveTranscriptCopy.Shared.openMeetingNotes
         static let discardTitle = "Stop and discard recording…"
         static let defaultTitle = "Meeting"
+        static let hideWindow = "Hide recording window"
+        static let showWindow = "Show recording window"
+        static let keepShown = "Keep shown"
+        static let showTranscript = "Show transcript"
+        static let hiddenLabel = "Recording window, hidden"
 
         static func spokenLine(time: String) -> String {
             time.isEmpty ? lineLabel : "\(lineLabel), \(time)"

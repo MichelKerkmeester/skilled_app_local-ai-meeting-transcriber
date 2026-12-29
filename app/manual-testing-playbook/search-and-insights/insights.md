@@ -23,7 +23,7 @@ Preconditions:
 - The fixture recording exists in the library and its meeting shows **Completed**.
 - A dictation exists that holds the word `lantern`.
 - The fixture meeting and the lantern dictation fall inside the selected 30-day range.
-- At least two saved non-deleted lifetime dictations have a source other than `quil` or `cua`, so FirstDictation is nil and the lifetime cards can draw.
+- At least two saved non-deleted lifetime dictations have a source other than `cua`, so FirstDictation is nil and the lifetime cards can draw.
 - The saved card layout can be reset. Record `SKIP` and name the unmet range, layout or history state when any of these preconditions is missing.
 
 - Feature ID: MUE-142

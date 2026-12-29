@@ -290,34 +290,32 @@ struct DragPartsResizeTests {
     @Test("drop geometry keeps the first height and decides both halves")
     func dropGeometryKeepsBothHalves() throws {
         let source = try appSource("sidebar-order.swift")
-        let row = try block(in: source, from: "struct SidebarDropModifier: ViewModifier {",
-                            to: "// MARK: - 6a. SHARED DROP FEEDBACK")
-        let section = try block(in: source, from: "struct SidebarSectionDropModifier: ViewModifier {",
-                                to: "// MARK: - 7. SIDEBAR TAB DROP DELEGATE")
-        for content in [row, section] {
+        let row = try block(in: source, from: "struct SidebarRowDropModifier: ViewModifier {",
+                            to: "/// A place with one answer for a dragged row")
+        let group = try block(in: source, from: "struct SidebarGroupDropModifier: ViewModifier {",
+                              to: "// MARK: - 6b. DROP DELEGATE")
+        for content in [row, group] {
             #expect(content.contains(".onGeometryChange(for: CGFloat.self) { $0.size.height }"))
             #expect(!content.contains("GeometryReader"))
             #expect(!content.contains(".background {"))
         }
         #expect(row.contains("@State private var rowHeight: CGFloat = 36"))
         #expect(row.contains("action: { rowHeight = $0 }"))
-        #expect(row.contains("target: tab, rowHeight: rowHeight"))
-        #expect(section.contains("@State private var sectionHeight: CGFloat = SidebarMetrics.rowHeight"))
-        #expect(section.contains("action: { sectionHeight = $0 }"))
-        #expect(section.contains("target: section, sectionHeight: sectionHeight"))
-        #expect(source.contains("info.location.y >= rowHeight / 2"))
-        #expect(source.contains("info.location.y >= sectionHeight / 2"))
+        #expect(row.contains("height: rowHeight"))
+        #expect(group.contains("@State private var height: CGFloat = SidebarMetrics.rowHeight"))
+        #expect(group.contains("action: { height = $0 }"))
+        #expect(group.contains("height: height"))
+        #expect(source.contains("info.location.y >= height / 2"))
 
         let height: CGFloat = 120
         func after(_ y: CGFloat) -> Bool { y >= height / 2 }
         #expect(!after(30))
         #expect(after(90))
-        let upper = SidebarOrder.inserting(.app, relativeTo: .library, after: after(30), in: "")
-        let lower = SidebarOrder.inserting(.app, relativeTo: .library, after: after(90), in: "")
-        #expect(SidebarOrder.sectionOrder(from: upper).firstIndex(of: .app)!
-            < SidebarOrder.sectionOrder(from: upper).firstIndex(of: .library)!)
-        #expect(SidebarOrder.sectionOrder(from: lower).firstIndex(of: .app)!
-            > SidebarOrder.sectionOrder(from: lower).firstIndex(of: .library)!)
+        let two = SidebarLayout.start.addingGroup(named: "A").addingGroup(named: "B")
+        let upper = two.movingGroup(2, relativeTo: 1, after: after(30))
+        let lower = two.movingGroup(1, relativeTo: 2, after: after(90))
+        #expect(upper.groups.map(\.name) == ["B", "A"])
+        #expect(lower.groups.map(\.name) == ["B", "A"])
     }
 
     @Test("a layout report installs no geometry tracking without a listener")

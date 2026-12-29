@@ -278,6 +278,10 @@ public struct MeetingSplitService {
     let slicer: MeetingAudioSlicing
     let scanner: MeetingSilenceScanner
     let now: () -> Date
+    var sqliteOpen: (String, UnsafeMutablePointer<OpaquePointer?>?) -> Int32 = {
+        sqlite3_open_v2($0, $1, SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX, nil)
+    }
+    var sqliteClose: (OpaquePointer?) -> Int32 = { sqlite3_close($0) }
 
     public init(
         store: DictationStore,
@@ -609,6 +613,15 @@ public struct MeetingSplitService {
     /// Writes every part in one transaction. `recordUndo` runs just before the commit, so the
     /// library never holds a split without the record that reverts it, and a record that cannot
     /// be written leaves the meeting whole.
+    func openDatabase(_ url: URL) throws -> OpaquePointer? {
+        var db: OpaquePointer?
+        guard sqliteOpen(url.path, &db) == SQLITE_OK else {
+            _ = sqliteClose(db)
+            throw MeetingSplitError.writeFailed(url.lastPathComponent)
+        }
+        return db
+    }
+
     private func persist(
         plan: MeetingSplitPlan,
         segments: [MeetingSplitSegment],
@@ -616,11 +629,8 @@ public struct MeetingSplitService {
         recordUndo: ([Int64], MeetingSplitSpeakers) throws -> Void
     ) throws -> [Int64] {
         let dbURL = store.resolvedDatabaseURL
-        var db: OpaquePointer?
-        guard sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else {
-            throw MeetingSplitError.writeFailed(dbURL.lastPathComponent)
-        }
-        defer { sqlite3_close(db) }
+        let db = try openDatabase(dbURL)
+        defer { _ = sqliteClose(db) }
         sqlite3_busy_timeout(db, 5_000)
         guard sqlite3_exec(db, "PRAGMA foreign_keys=ON", nil, nil, nil) == SQLITE_OK,
               sqlite3_exec(db, "BEGIN IMMEDIATE", nil, nil, nil) == SQLITE_OK else {
@@ -809,11 +819,8 @@ public struct MeetingSplitService {
             if try withDatabase({ try Self.isPart(index, of: record, db: $0) }) { _ = try undo(meetingID: id) }
         }
         let dbURL = store.resolvedDatabaseURL
-        var db: OpaquePointer?
-        guard sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else {
-            throw MeetingSplitError.writeFailed(dbURL.lastPathComponent)
-        }
-        defer { sqlite3_close(db) }
+        let db = try openDatabase(dbURL)
+        defer { _ = sqliteClose(db) }
         sqlite3_busy_timeout(db, 5_000)
         guard sqlite3_exec(db, "PRAGMA foreign_keys=ON", nil, nil, nil) == SQLITE_OK,
               sqlite3_exec(db, "BEGIN IMMEDIATE", nil, nil, nil) == SQLITE_OK else {
@@ -1124,11 +1131,8 @@ public struct MeetingSplitService {
 
     private func withDatabase<T>(_ body: (OpaquePointer?) throws -> T) throws -> T {
         let url = store.resolvedDatabaseURL
-        var db: OpaquePointer?
-        defer { sqlite3_close(db) }
-        guard sqlite3_open_v2(url.path, &db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else {
-            throw MeetingSplitError.writeFailed(url.lastPathComponent)
-        }
+        let db = try openDatabase(url)
+        defer { _ = sqliteClose(db) }
         sqlite3_busy_timeout(db, 5_000)
         return try body(db)
     }

@@ -5,7 +5,7 @@ This guide explains what Insights counts as a session and how rankings group and
 ## In short
 
 - One saved, non-deleted dictation counts as one session in the chosen range.
-- Quill and computer-use records never count in session rankings.
+- Computer-use records never count in session rankings.
 - Meetings count separately from dictations.
 - App rankings group by bundle ID and fall back to app name.
 - Model rankings group by backend, model and endpoint.

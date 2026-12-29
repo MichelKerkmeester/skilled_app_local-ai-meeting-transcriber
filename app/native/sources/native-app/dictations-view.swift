@@ -708,7 +708,7 @@ struct DictationsView: View {
                 .foregroundStyle(TranscriberTheme.textTertiary)
         }
         .buttonStyle(.transcriber(.quiet))
-        .help(DictationsCopy.Actions.wordActivityHelp)
+        .transcriberHelp(DictationsCopy.Actions.wordActivityHelp)
         .accessibilityLabel(text)
         .accessibilityHint(DictationsCopy.Actions.wordActivityHint)
         .padding(.bottom, TranscriberListSectionHeader.prominentBottomInset)
@@ -997,7 +997,7 @@ struct DictationsView: View {
         if let application = appState.dictationApplicationFilter { parts.append(application.name) }
         let pastes = !(row?.text ?? "").isEmpty
         // The whole text already stands in the feed. Command Y only opens a computer use trace.
-        let showsTrace = entry.flatMap { record(of: $0) }.map { $0.computerUseTrace != nil && $0.source != "quil" } ?? false
+        let showsTrace = entry.flatMap { record(of: $0) }.map { $0.computerUseTrace != nil } ?? false
         let details = showsTrace ? ActivityActionLogic.detailsHint(for: row, expanded: list.expanded) : nil
         return MeetingsActionBarContent(title: DictationsEmptyStateLogic.pageTitle,
                                         detail: nil,

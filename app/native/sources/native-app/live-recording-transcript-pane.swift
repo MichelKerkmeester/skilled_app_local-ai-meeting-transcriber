@@ -203,7 +203,7 @@ struct LiveRecordingTranscriptPane: View {
             partialYou: appState.liveMeetingPartialYou,
             partialOthers: appState.liveMeetingPartialOthers
         ))
-        .help(showsCopied ? LiveTranscriptCopy.Shared.copied : LiveTranscriptCopy.Shared.copyTranscript)
+        .transcriberHelp(showsCopied ? LiveTranscriptCopy.Shared.copied : LiveTranscriptCopy.Shared.copyTranscript)
         .accessibilityLabel(showsCopied ? LiveTranscriptCopy.Shared.copied : LiveTranscriptCopy.Shared.copyTranscript)
     }
 
@@ -248,7 +248,7 @@ struct LiveRecordingTranscriptPane: View {
                         Text(stateText)
                             .font(TranscriberTheme.font(size: MeetingPageMetrics.railLabelSize, weight: .semibold))
                             .foregroundStyle(isPaused ? TranscriberTheme.warningText : TranscriberTheme.destructiveText)
-                            .lineLimit(1)
+                            .transcriberCut(stateText)
                             .fixedSize()
                     }
                     .opacity(isStarting ? 0 : 1)
@@ -277,7 +277,7 @@ struct LiveRecordingTranscriptPane: View {
             Text(LiveTranscriptCopy.Pane.followingLive)
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.railLabelSize, weight: .medium))
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(LiveTranscriptCopy.Pane.followingLive)
                 .fixedSize()
         }
     }

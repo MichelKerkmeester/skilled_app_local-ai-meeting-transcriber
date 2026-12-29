@@ -11,8 +11,9 @@ struct TranscriberEmptyState<Action: View>: View {
 
     /// Stacked fills an empty screen. Inline is one quiet row for an empty part of a page that
     /// still has content around it, such as a meeting with no notes, so it never claims the page.
+    /// Leading stands a short block at the top and the start edge of a panel as high as its content.
     enum Layout: Equatable {
-        case stacked, inline
+        case stacked, leading, inline
     }
 
     let symbol: String
@@ -35,7 +36,7 @@ struct TranscriberEmptyState<Action: View>: View {
     @ViewBuilder
     var body: some View {
         switch layout {
-        case .stacked: stacked
+        case .stacked, .leading: stacked
         case .inline: inline
         }
     }
@@ -50,8 +51,7 @@ struct TranscriberEmptyState<Action: View>: View {
             Text(title)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .transcriberCut(title)
             action
                 .fixedSize()
         }
@@ -60,8 +60,10 @@ struct TranscriberEmptyState<Action: View>: View {
     }
 
     private var stacked: some View {
-        VStack(spacing: TranscriberTheme.spacing12) {
-            if showsGlyph {
+        let isLeading = layout == .leading
+        let alignment: HorizontalAlignment = isLeading ? .leading : .center
+        return VStack(alignment: alignment, spacing: TranscriberTheme.spacing12) {
+            if showsGlyph, !isLeading {
                 TranscriberStoredIcon(symbol: symbol, size: TranscriberTheme.glyphDisplay, weight: .display)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
@@ -70,15 +72,15 @@ struct TranscriberEmptyState<Action: View>: View {
             Text(title)
                 .font(TranscriberTheme.title3())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .multilineTextAlignment(.center)
+                .multilineTextAlignment(isLeading ? .leading : .center)
                 .fixedSize(horizontal: false, vertical: true)
 
             if let detail {
                 Text(detail)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: rem(Self.detailMaximumWidth))
+                    .multilineTextAlignment(isLeading ? .leading : .center)
+                    .frame(maxWidth: rem(Self.detailMaximumWidth), alignment: isLeading ? .leading : .center)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -86,11 +88,11 @@ struct TranscriberEmptyState<Action: View>: View {
             if Action.self != EmptyView.self {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: TranscriberTheme.spacing8) { action }
-                    VStack(spacing: TranscriberTheme.spacing8) { action }
+                    VStack(alignment: alignment, spacing: TranscriberTheme.spacing8) { action }
                 }
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: isLeading ? .leading : .center)
         .accessibilityElement(children: .contain)
     }
 }

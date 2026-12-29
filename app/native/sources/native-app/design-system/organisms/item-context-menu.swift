@@ -951,11 +951,10 @@ struct TranscriberMenuButton: View {
     private func open() {
         let triggerFrame = anchorModel.screenFrame
         let request = TranscriberMenuPanelRequest(title: title, sections: sections, variant: .list,
-                                             triggerWidth: TranscriberMenuTriggerLayout.unzoomedWidth(of: triggerFrame, zoom: (exempt ? TranscriberMetrics.fixed : .live).factor),
                                              keepsSectionTitles: keepsSectionTitles,
                                              staysActualSize: exempt,
                                              onClose: { isOpen = false })
-        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: triggerFrame),
+        TranscriberMenuPanelHost.shared.present(request, anchor: anchorModel.listAnchor(),
                                            parent: anchorModel.window)
         isOpen = true
     }
@@ -1024,7 +1023,7 @@ struct TranscriberMenuTrigger<Label: View>: View {
         // Down, Return and Space open a pull-down, as on the native control.
         .onKeyPress(.downArrow) { open(); return .handled }
         .onKeyPress(keys: [.return, .space]) { _ in open(); return .handled }
-        .help(help ?? title)
+        .transcriberHelp(help ?? title)
         .accessibilityLabel(title)
         .accessibilityHint(spokenHint)
     }
@@ -1042,7 +1041,6 @@ struct TranscriberMenuTrigger<Label: View>: View {
         var request = TranscriberMenuPanelRequest(title: title, sections: sectionsProvider?() ?? sections, variant: variant,
                                              selectedID: selectedID,
                                              placeholder: placeholder, footer: footer, width: width,
-                                             triggerWidth: TranscriberMenuTriggerLayout.unzoomedWidth(of: triggerFrame, zoom: (exempt ? TranscriberMetrics.fixed : .live).factor),
                                              queryLabel: queryLabel, emptyMessage: emptyMessage,
                                              notice: notice, footerActions: footerActions,
                                              keepsSectionTitles: keepsSectionTitles,
@@ -1054,8 +1052,8 @@ struct TranscriberMenuTrigger<Label: View>: View {
                                              })
         if let width { request.width = width }
         let panelAnchor: TranscriberMenuPanelAnchor = centersPanel
-            ? .listCentered(trigger: triggerFrame)
-            : .list(trigger: triggerFrame, alignsTrailing: alignsTrailing)
+            ? anchorModel.centeredAnchor()
+            : anchorModel.listAnchor(alignsTrailing: alignsTrailing)
         TranscriberMenuPanelHost.shared.present(request, anchor: panelAnchor,
                                            parent: anchorModel.window)
         onPresent?(request.id)
@@ -1096,10 +1094,9 @@ struct TranscriberMenuFieldLabel: View {
             Text(text)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .transcriberCut(text)
             Spacer(minLength: TranscriberTheme.spacing4)
-            TranscriberIcon(.caretUpDown, size: TranscriberTheme.glyphSmall)
+            TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
         }
@@ -1121,9 +1118,8 @@ struct TranscriberMenuChipLabel: View {
                 .accessibilityHidden(true)
             Text(text)
                 .font(TranscriberTheme.metadata())
-                .lineLimit(1)
-                .truncationMode(.tail)
-            TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                .transcriberCut(text)
+            TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
         }

@@ -50,13 +50,12 @@ struct TranscriberDragPlate: View {
                 Text(title)
                     .font(TranscriberTheme.calloutSemibold())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .transcriberCut(title)
                 if let detail {
                     Text(detail)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
+                        .transcriberCut(detail)
                 }
             }
         }

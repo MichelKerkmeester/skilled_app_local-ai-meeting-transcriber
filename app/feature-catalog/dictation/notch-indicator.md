@@ -47,7 +47,7 @@ Settings lists "Recording indicator style" and writes the `notch` case of `Recor
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/notch-indicator-controller.swift` | Handler | line 237: NotchIndicatorController owns the notch panel, its geometry, its statuses and its outcomes; line 139: recordingIsland sizes the meeting island beside a housing or as a floating capsule |
+| `native/sources/native-app/notch-indicator-controller.swift` | Handler | line 226: NotchIndicatorController owns the notch panel, its geometry, its statuses and its outcomes; line 139: recordingIsland sizes the meeting island beside a housing or as a floating capsule |
 | `native/sources/native-app/recording-island.swift` | Handler | line 18: RecordingIslandLayout holds the island's even slots, wing widths and bar frames; line 121: RecordingIslandView draws close, the recorded time, the live waveform, pause and stop |
 | `native/sources/native-app/floating-indicator-controller.swift` | Handler | Feeds the notch surface from the dictation state and takes messages back through `refreshNotchFeedbackPlacement` |
 | `native/sources/native-app/settings-definitions.swift` | Handler | The `indicator_style` definition selects the notch presentation |

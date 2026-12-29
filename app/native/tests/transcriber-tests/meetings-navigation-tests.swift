@@ -1182,25 +1182,16 @@ struct MeetingsNavigationTests {
         #expect(!FileManager.default.fileExists(atPath: soundURL.path))
     }
 
-    @Test("failed dictation and Cotypist deletes show no success toast and keep their rows")
+    @Test("failed dictation deletes show no success toast and keep their rows")
     func failedActivityDeletesShowNoToast() throws {
         let store = try makeStore()
         let controller = makeController(dictationStore: store)
         let now = Date()
         let dictationID = try store.insertDictation(
             text: "synthetic line", durationSeconds: 1, startedAt: now, endedAt: now)
-        let sessionID = try #require(try store.recordCotypistSuggestion(CotypistSuggestionEvent(
-            date: now, appBundleID: "com.synthetic.app", appName: "Synthetic", trigger: "boundary",
-            suggestionText: "synthetic suggestion", acceptedText: "synthetic suggestion",
-            outcome: .accepted, firstWordLogProb: nil, firstMs: nil, fullMs: nil,
-            contextSource: "test", model: "synthetic")))
         let entries = try store.timelineEntries(limit: 10)
         let dictationEntry = try #require(entries.first {
             if case .dictation(let record) = $0 { return record.id == dictationID }
-            return false
-        })
-        let cotypistEntry = try #require(entries.first {
-            if case .cotypist(let record) = $0 { return record.id == sessionID }
             return false
         })
         func run(_ sql: String) throws {
@@ -1209,33 +1200,19 @@ struct MeetingsNavigationTests {
             try #require(sqlite3_open(store.resolvedDatabaseURL.path, &db) == SQLITE_OK)
             try #require(sqlite3_exec(db, sql, nil, nil, nil) == SQLITE_OK)
         }
-        try run("""
-            CREATE TRIGGER refuse_dictation_delete BEFORE UPDATE ON dictations BEGIN SELECT RAISE(FAIL,'busy'); END;
-            CREATE TRIGGER refuse_cotypist_delete BEFORE DELETE ON cotypist_sessions BEGIN SELECT RAISE(FAIL,'busy'); END;
-            """)
+        try run("CREATE TRIGGER refuse_dictation_delete BEFORE UPDATE ON dictations BEGIN SELECT RAISE(FAIL,'busy'); END;")
 
         let model = ActivityListModel()
         model.deleteTarget = dictationEntry
         model.confirmDelete(controller: controller)
         #expect(model.toast == nil)
         #expect(try store.dictation(id: dictationID) != nil)
-        model.deleteTarget = cotypistEntry
-        model.confirmDelete(controller: controller)
-        #expect(model.toast == nil)
-        #expect(try store.cotypistSession(id: sessionID) != nil)
 
-        try run("""
-            DROP TRIGGER refuse_dictation_delete;
-            DROP TRIGGER refuse_cotypist_delete;
-            """)
+        try run("DROP TRIGGER refuse_dictation_delete;")
         model.deleteTarget = dictationEntry
         model.confirmDelete(controller: controller)
         #expect(model.toast == DictationsCopy.Activity.dictationDeleted)
-        model.deleteTarget = cotypistEntry
-        model.confirmDelete(controller: controller)
-        #expect(model.toast == DictationsCopy.Activity.removedFromActivity)
         #expect(try store.dictation(id: dictationID) == nil)
-        #expect(try store.cotypistSession(id: sessionID) == nil)
     }
 
     @Test("a failed folder move says so in a filing notice and leaves the folder in place")

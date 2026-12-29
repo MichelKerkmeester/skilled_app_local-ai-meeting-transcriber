@@ -71,10 +71,10 @@ A press on a row of the word pane opens that row ready to use. Heard as takes th
 | `native/sources/transcriber-core/dictionary-sentences.swift` | Shared | line 119: dictionarySentences reads the sentences of one word from the stored transcripts |
 | `native/sources/transcriber-core/custom-word-matcher.swift` | Shared | line 17: CustomWord carries its optional category |
 | `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | line 16: CustomWordDictionaryCodec keeps the category in import and export |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 146: migrateIfNeeded runs the migration of the correction table in its chain |
-| `native/sources/native-app/controller.swift` | Handler | line 8904: DictionaryCorrectionWriter records the corrections of saved meetings and dictations |
-| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1116: DictionaryView takes the `dictionary` destination |
-| `native/sources/native-app/sidebar-order.swift` | Shared | line 770: Dictionary names the destination and gives it a sidebar icon |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 144: migrateIfNeeded runs the migration of the correction table in its chain |
+| `native/sources/native-app/controller.swift` | Handler | line 8698: DictionaryCorrectionWriter records the corrections of saved meetings and dictations |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1122: DictionaryView takes the `dictionary` destination |
+| `native/sources/native-app/sidebar-order.swift` | Shared | line 138: Dictionary names the destination and gives it a sidebar icon |
 
 ### Validation And Tests
 

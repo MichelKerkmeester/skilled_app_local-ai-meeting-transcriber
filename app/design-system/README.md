@@ -233,7 +233,6 @@ Open [design-system.html](design-system.html) in a browser. For a local preview,
 - [Call notice](components/organisms/call-notice/README.md) (`TranscriberCallNotice`)
 - [Meeting now overlay](components/organisms/meeting-now-overlay/README.md) (`MeetingNowOverlay`)
 - [Notch instruction](components/organisms/notch-instruction/README.md) (`NotchLiveInstructionView`)
-- [Quill answer panel](components/organisms/quill-answer-panel/README.md) (`QuillAssistantView`)
 - [Recording indicator style picker](components/organisms/recording-indicator-style-picker/README.md) (`RecordingIndicatorStylePicker`)
 - [Reasoning](components/organisms/reasoning/README.md) (`TranscriberReasoning`)
 - [Markdown box](components/organisms/markdown-box/README.md) (`TranscriberMarkdownBox`)

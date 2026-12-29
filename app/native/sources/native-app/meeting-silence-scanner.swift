@@ -156,18 +156,34 @@ public struct MeetingSilenceScanner {
 actor MeetingSilencePlaybackCache {
     static let shared = MeetingSilencePlaybackCache()
 
+    private static let maximumCachedRecordings = 64
     private var memory: [String: [MeetingSilenceGap]] = [:]
+    private var cacheOrder: [String] = []
+
+    var cachedRecordingCount: Int { memory.count }
+
+    private func keep(_ gaps: [MeetingSilenceGap], for key: String) {
+        memory[key] = gaps
+        cacheOrder.removeAll { $0 == key }
+        cacheOrder.append(key)
+        while cacheOrder.count > Self.maximumCachedRecordings {
+            memory.removeValue(forKey: cacheOrder.removeFirst())
+        }
+    }
 
     func gaps(for url: URL) throws -> [MeetingSilenceGap] {
         let key = try Self.key(for: url)
-        if let cached = memory[key] { return cached }
+        if let cached = memory[key] {
+            keep(cached, for: key)
+            return cached
+        }
         let scanner = MeetingSilenceScanner()
         let result = try scanner.scan(
             url: url,
             minimumSilence: MeetingSpeakerLanes.playbackSilenceFloor,
             minimumSegment: 0
         )
-        memory[key] = result.gaps
+        keep(result.gaps, for: key)
         return result.gaps
     }
 

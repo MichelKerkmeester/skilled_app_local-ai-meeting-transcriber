@@ -313,7 +313,7 @@ struct TranscriberConfirmationCard: View {
                     Text(meetingName)
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(2)
+                        .transcriberCut(meetingName, lines: 2)
                 }
             }
         }

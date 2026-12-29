@@ -127,7 +127,8 @@ struct ContextRailModel: Equatable {
     var relatedCount: Int { shared.count + related.count }
 
     /// The groups inside one limit: the shared people come first and the folder fills what is
-    /// left. The folder keeps its heading without rows, because the heading opens the folder.
+    /// left. The folder keeps its heading without rows, because the way into the folder folds
+    /// out under it.
     func relatedGroups(limit: Int) -> [RelatedGroup] {
         let first = Array(shared.prefix(max(limit, 0)))
         var groups: [RelatedGroup] = []
@@ -283,6 +284,7 @@ struct TranscriberContextRail: View {
     /// The speaker picker of an unnamed row, empty when the page cannot name it.
     var speakerSections: (ContextRailModel.Person) -> [TranscriberActionSection] = { _ in [] }
     @State private var relatedLimit = ContextRailModel.relatedFirstPage
+    @State private var isFolderFolded = false
 
     var body: some View {
         // The window cuts a long rail, so it rests on whole rows and says that more follow.
@@ -330,8 +332,7 @@ struct TranscriberContextRail: View {
             Text(title)
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.railHeadingSize, weight: .semibold))
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .transcriberCut(title)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             accessory()
@@ -394,7 +395,7 @@ struct TranscriberContextRail: View {
             Text(person.name)
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.railPersonNameSize))
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(person.name)
             Spacer(minLength: TranscriberTheme.spacing8)
             if let fraction = model.talkFraction(for: person) {
                 talkMeter(fraction)
@@ -404,7 +405,7 @@ struct TranscriberContextRail: View {
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.railTalkTimeSize, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
+                    .transcriberCut(person.timeLabel)
             }
         }
         .padding(.horizontal, rem(MeetingPageMetrics.railPlateOutset))
@@ -467,7 +468,7 @@ struct TranscriberContextRail: View {
                 Text(chapter.title)
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.railChapterNameSize))
                     .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
-                    .lineLimit(1)
+                    .transcriberCut(chapter.title)
                 Spacer(minLength: TranscriberTheme.spacing8)
                 // The time stays without a recording: it still says where in the meeting the chapter was.
                 Text(chapter.timeLabel)
@@ -483,7 +484,7 @@ struct TranscriberContextRail: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.transcriber(.quiet))
-        .help(playsChapters ? "Seek to \(chapter.timeLabel) \(chapter.title)" : "Show \(chapter.title) in the transcript")
+        .transcriberHelp(playsChapters ? "Seek to \(chapter.timeLabel) \(chapter.title)" : "Show \(chapter.title) in the transcript")
         .accessibilityLabel("\(chapter.title), \(chapter.timeLabel)")
         .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
     }
@@ -493,50 +494,110 @@ struct TranscriberContextRail: View {
     private var relatedSection: some View {
         VStack(alignment: .leading, spacing: rem(MeetingPageMetrics.railSectionSpacing)) {
             ForEach(model.relatedGroups(limit: relatedLimit)) { relatedGroup($0) }
-            if model.relatedCount > relatedLimit {
+            if model.relatedCount > relatedLimit, !isFolderFolded || model.shared.count > relatedLimit {
                 Button { relatedLimit += ContextRailModel.relatedPageStep } label: {
                     TranscriberButtonLabel("Show more", size: .compact)
                 }
                 .buttonStyle(.transcriber(.quiet, size: .compact))
-                .help("Show more related meetings")
+                .transcriberHelp("Show more related meetings")
                 .modifier(SidebarWholeRow())
             }
         }
     }
 
     private func relatedGroup(_ group: ContextRailModel.RelatedGroup) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            heading(group.title) {
-                if group.kind == .folder, model.showsFolderLink, let onOpenFolder {
-                    Button(action: onOpenFolder) {
-                        TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
-                            .frame(width: TranscriberTheme.spacing24, height: TranscriberTheme.spacing24)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.transcriber(.quiet))
-                    .help("Open \(model.folderTitle ?? "folder")")
-                    .accessibilityLabel("Open \(model.folderTitle ?? "folder")")
+        let folds = group.kind == .folder
+        let isShown = !folds || !isFolderFolded
+        return VStack(alignment: .leading, spacing: 0) {
+            Group {
+                if folds {
+                    TranscriberRelatedFolderHead(
+                        title: group.title, isExpanded: isShown,
+                        font: TranscriberTheme.font(size: MeetingPageMetrics.railHeadingSize, weight: .semibold),
+                        toggle: { isFolderFolded.toggle() })
+                } else {
+                    heading(group.title) { EmptyView() }
                 }
             }
-            .padding(.bottom, group.rows.isEmpty ? 0 : rem(MeetingPageMetrics.railHeadingGap))
+            .padding(.bottom, isShown && !group.rows.isEmpty ? rem(MeetingPageMetrics.railHeadingGap) : 0)
             .modifier(SidebarWholeRow(room: group.rows.isEmpty ? 0 : rem(MeetingPageMetrics.railRelatedRowHeight)))
-            ForEach(group.rows) { related in
-                TranscriberListRow(
-                    icon: .symbol("waveform"),
-                    title: related.title,
-                    accessories: [related.whenLabel, related.durationLabel].filter { !$0.isEmpty }.map { .text($0) },
-                    titleInk: TranscriberTheme.textPrimary,
-                    isSelected: false,
-                    accessibilityHint: "Open meeting",
-                    horizontalInset: MeetingPageMetrics.railPlateOutset,
-                    onSelect: { onOpenRelated(related) },
-                    onActivate: { onOpenRelated(related) }
-                )
-                .frame(minHeight: rem(MeetingPageMetrics.railRelatedRowHeight))
-                .padding(.horizontal, -rem(MeetingPageMetrics.railPlateOutset))
-                .modifier(SidebarWholeRow())
+            if isShown {
+                ForEach(group.rows) { related in
+                    relatedRow(related)
+                        .modifier(SidebarWholeRow())
+                }
+                if folds, model.showsFolderLink, let onOpenFolder {
+                    TranscriberRelatedFolderLink(folder: model.folderTitle ?? "folder", action: onOpenFolder)
+                        .modifier(SidebarWholeRow())
+                }
             }
         }
+    }
+
+    private func relatedRow(_ related: ContextRailModel.Related) -> some View {
+        TranscriberRelatedMeetingRow(related: related, onOpen: onOpenRelated)
+    }
+}
+
+// MARK: - RELATED ROWS
+/// The head of the folder's meetings: the whole row folds them, and the caret only says which way.
+private struct TranscriberRelatedFolderHead: View {
+    let title: String
+    let isExpanded: Bool
+    let font: Font
+    let toggle: () -> Void
+
+    var body: some View {
+        TranscriberDisclosureRow(isExpanded: isExpanded, metric: { rem($0) }, caret: .atEnd,
+                                 plateOutset: MeetingPageMetrics.railPlateOutset, toggle: toggle) {
+            Text(title)
+                .font(font)
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .transcriberCut(title)
+        }
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+private struct TranscriberRelatedMeetingRow: View {
+    let related: ContextRailModel.Related
+    let onOpen: (ContextRailModel.Related) -> Void
+
+    var body: some View {
+        TranscriberListRow(
+            icon: .symbol("waveform"),
+            title: related.title,
+            accessories: [related.whenLabel, related.durationLabel].filter { !$0.isEmpty }.map { .text($0) },
+            titleInk: TranscriberTheme.textPrimary,
+            isSelected: false,
+            accessibilityHint: "Open meeting",
+            horizontalInset: MeetingPageMetrics.railPlateOutset,
+            onSelect: { onOpen(related) },
+            onActivate: { onOpen(related) }
+        )
+        .frame(minHeight: rem(MeetingPageMetrics.railRelatedRowHeight))
+        .padding(.horizontal, -rem(MeetingPageMetrics.railPlateOutset))
+    }
+}
+
+/// The way into the folder, as the last row of its meetings.
+private struct TranscriberRelatedFolderLink: View {
+    let folder: String
+    let action: () -> Void
+
+    var body: some View {
+        TranscriberListRow(
+            icon: .symbol("folder"),
+            title: "Open \(folder)",
+            titleInk: TranscriberTheme.textPrimary,
+            isSelected: false,
+            accessibilityHint: "Open folder",
+            horizontalInset: MeetingPageMetrics.railPlateOutset,
+            onSelect: action,
+            onActivate: action
+        )
+        .frame(minHeight: rem(MeetingPageMetrics.railRelatedRowHeight))
+        .padding(.horizontal, -rem(MeetingPageMetrics.railPlateOutset))
     }
 }
 
@@ -600,16 +661,15 @@ struct TranscriberDetailsPeopleRows: View {
                     Text(person.name)
                         .font(TranscriberTheme.font(size: MeetingPageMetrics.railPersonNameSize))
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .help(person.name)
+                        .transcriberCut(person.name)
+                        .transcriberHelp(person.name)
                     Spacer(minLength: TranscriberTheme.spacing8)
                     if measured {
                         Text(person.talkLabel)
                             .font(TranscriberTheme.font(size: MeetingPageMetrics.railLabelSize, weight: .medium))
                             .monospacedDigit()
                             .foregroundStyle(TranscriberTheme.textSecondary)
-                            .lineLimit(1)
+                            .transcriberCut(person.talkLabel)
                     }
                 }
                 if measured, let fraction = model.talkShare(for: person, totalSeconds: totalSeconds) {
@@ -649,15 +709,14 @@ struct TranscriberDetailsFactsRows: View {
                     Text(fact.label)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(fact.label)
                     Spacer(minLength: TranscriberTheme.spacing8)
                     Text(fact.value)
                         .font(TranscriberTheme.calloutMedium())
                         .monospacedDigit()
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .help(fact.value)
+                        .transcriberCut(fact.value)
+                        .transcriberHelp(fact.value)
                 }
                 .frame(height: rem(MeetingPageMetrics.detailsFactRowHeight))
                 .accessibilityElement(children: .ignore)
@@ -673,51 +732,37 @@ struct TranscriberDetailsRelatedRows: View {
     var onOpenRelated: (ContextRailModel.Related) -> Void = { _ in }
     var onOpenFolder: (() -> Void)? = nil
     @State private var relatedLimit = ContextRailModel.relatedFirstPage
+    @State private var isFolderFolded = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
             ForEach(model.relatedGroups(limit: relatedLimit)) { group in
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack(spacing: TranscriberTheme.spacing8) {
+                    if group.kind == .folder {
+                        TranscriberRelatedFolderHead(title: group.title, isExpanded: !isFolderFolded,
+                                                     font: TranscriberTheme.calloutMedium(),
+                                                     toggle: { isFolderFolded.toggle() })
+                    } else {
                         Text(group.title)
                             .font(TranscriberTheme.calloutMedium())
                             .foregroundStyle(TranscriberTheme.textPrimary)
-                            .lineLimit(1)
+                            .transcriberCut(group.title)
                             .accessibilityAddTraits(.isHeader)
-                        Spacer(minLength: 0)
-                        if group.kind == .folder, model.showsFolderLink, let onOpenFolder {
-                            Button(action: onOpenFolder) {
-                                TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
-                                    .frame(width: TranscriberTheme.spacing24, height: TranscriberTheme.spacing24)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.transcriber(.quiet))
-                            .help("Open \(model.folderTitle ?? "folder")")
-                            .accessibilityLabel("Open \(model.folderTitle ?? "folder")")
-                        }
                     }
-                    ForEach(group.rows) { related in
-                        TranscriberListRow(
-                            icon: .symbol("waveform"),
-                            title: related.title,
-                            accessories: [related.whenLabel, related.durationLabel].filter { !$0.isEmpty }.map { .text($0) },
-                            titleInk: TranscriberTheme.textPrimary,
-                            isSelected: false,
-                            accessibilityHint: "Open meeting",
-                            horizontalInset: MeetingPageMetrics.railPlateOutset,
-                            onSelect: { onOpenRelated(related) },
-                            onActivate: { onOpenRelated(related) }
-                        )
-                        .frame(minHeight: rem(MeetingPageMetrics.railRelatedRowHeight))
+                    if group.kind != .folder || !isFolderFolded {
+                        ForEach(group.rows) { TranscriberRelatedMeetingRow(related: $0, onOpen: onOpenRelated) }
+                        if group.kind == .folder, model.showsFolderLink, let onOpenFolder {
+                            TranscriberRelatedFolderLink(folder: model.folderTitle ?? "folder", action: onOpenFolder)
+                        }
                     }
                 }
             }
-            if model.relatedCount > relatedLimit {
+            if model.relatedCount > relatedLimit, !isFolderFolded || model.shared.count > relatedLimit {
                 Button { relatedLimit += ContextRailModel.relatedPageStep } label: {
                     TranscriberButtonLabel("Show more", size: .compact)
                 }
-                .buttonStyle(.transcriber(.quiet, size: .compact))
-                .help("Show more related meetings")
+                .buttonStyle(.transcriber(.quiet, size: .compact, hangs: .leading))
+                .transcriberHelp("Show more related meetings")
             }
         }
         .onChange(of: model.shared + model.related) { _, _ in relatedLimit = ContextRailModel.relatedFirstPage }

@@ -28,10 +28,11 @@ struct TranscriberChoiceChip: View {
                 }
                 if !title.isEmpty {
                     Text(title)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                        .transcriberCut(title)
                 }
-                if let symbol {
+                if symbol == .caretDown {
+                    TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
+                } else if let symbol {
                     TranscriberIcon(symbol, size: TranscriberTheme.glyphSmall)
                         .accessibilityHidden(true)
                 }
@@ -51,12 +52,13 @@ struct TranscriberChoiceChip: View {
             }
             .contentShape(TranscriberControlShape.capsule)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
         .focused($isFocused)
         .focusEffectDisabled()
         .transcriberFocusRing(TranscriberControlShape.capsule, isFocused: isFocused)
         .onHover { isHovered = $0 }
-        .help(spokenTitle ?? title)
+        .preference(key: TranscriberTriggerSurfaceKey.self, value: true)
+        .transcriberHelp(spokenTitle ?? title)
         .accessibilityLabel(spokenTitle ?? title)
         .accessibilityAddTraits(isChosen ? .isSelected : [])
     }

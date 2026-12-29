@@ -31,7 +31,7 @@ The closed value control that opens the Menu panel's List variant with the chose
 | Slot | Holds | Optional |
 |---|---|---|
 | Label | The current choice in `callout` (13 points regular) `textPrimary` | No |
-| Indicator | `caretUpDown` at 12 points in `textSecondary`, or `textTertiary` while disabled | No |
+| Indicator | `TranscriberTriggerCaret` at 12 points, down at rest and up while open, in `textSecondary`, or `textTertiary` while disabled | No |
 | Mark column | A check mark on the current row in the open panel | No |
 | Row | A choice in the open list | No |
 | Scroll indicator | A line under a long language list that names the rows on show | Yes |
@@ -40,7 +40,7 @@ The closed value control that opens the Menu panel's List variant with the chose
 - A closed face may stand in place of the label and indicator, such as a shortcut's key caps and caret. The open list, the chosen title and VoiceOver keep the chosen choice.
 - The closed control is 28 points high at `cornerMedium` on `surfacePrimary`, with a 1 point edge.
 - The edge is `surfaceBorder` at rest, `borderStrong` as a form field and `listBorder` while disabled.
-- The opened standard list fits between 220 and 330 points wide and is never narrower than the trigger as drawn.
+- The list is as wide as its longest row, and at least as wide as the field.
 
 ## States
 
@@ -68,7 +68,7 @@ The closed value control that opens the Menu panel's List variant with the chose
 
 ### Standard contract
 
-- The list opens on the chosen row over the trigger and keeps its title and mark column aligned.
+- The list opens 8 points under the field, above it when there is no room, and scrolls to the chosen row. The tick stands at the right.
 - A long list also adjusts for the `shownRowOffset` offset.
 - `dividerBeforeIndex` starts a second radio section before that row when `0 < index < choices.count`.
 - `opensBelow: true` anchors the list below the trigger instead.
@@ -100,9 +100,6 @@ The closed value control that opens the Menu panel's List variant with the chose
 ## Properties
 
 <!-- component-pages:properties:start -->
-<details>
-<summary><b>All 13 properties</b></summary>
-
 | Property | Type | Default | Meaning |
 |---|---|---|---|
 | `itemID` | `String` | - | The id of the item the part stands for. |
@@ -115,25 +112,21 @@ The closed value control that opens the Menu panel's List variant with the chose
 | `isEnabled` | `Bool` | `true` | Whether the part can be used. |
 | `dividerBeforeIndex` | `Int?` | `nil` | The index of the first row of a second section, so a separator sits after the neutral row. |
 | `menuContract` | `TranscriberPopUpButton.MenuContract` | `.standard` | Whether the rows open in the floating Menu panel or in the shared language contract. |
-| `opensBelow` | `Bool` | `false` | Opens the list under the control instead of over it, for one in a page header where the rows above the chosen one would cover the title and path. |
 | `isFormField` | `Bool` | `false` | Wears the edge of a form field, for a pop-up in one column with fields. |
 | `onSelect` | `(Int) -> Void` | - | Called when the reader chooses. |
-
-</details>
 <!-- component-pages:properties:end -->
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 23 tokens</b></summary>
+<summary><b>All 20 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
-| `TranscriberListMetrics.actionPanelWidth` | `330` | The action panel's own numbers, shared by the panel and the anchored menu placement so the measured panel and its placement cannot drift apart. |
-| `TranscriberListMetrics.menuListMaxWidth` | `TranscriberMenuPanelLayout.listMaxWidth` | The widest width of a menu panel list. |
-| `TranscriberListMetrics.menuListWithFieldWidth` | `TranscriberMenuPanelLayout.listWithFieldWidth` | The width of a menu panel list with a filter field. |
 | `TranscriberListMetrics.describedPanelWidth` | `440` | The panel of a list whose rows carry a description line, such as Chat's skills menu. |
+| `TranscriberListMetrics.actionPanelPadding` | `TranscriberStep.space6` | The padding inside an action panel. |
+| `TranscriberListMetrics.menuRowSidePadding` | `TranscriberStep.space16` | The side padding of every row, title and foot of a dropdown, and the back row height. |
 | `TranscriberListMetrics.actionPanelNoticeHeight` | `76` | The notice part above the list before it is measured: a two-line callout and its margins. |
 | `TranscriberListMetrics.actionPanelSearchHeight` | `34` | The height of the action panel search field. |
 | `TranscriberListMetrics.actionPanelHairline` | `1` | The hairline width in an action panel. |
@@ -141,9 +134,7 @@ The closed value control that opens the Menu panel's List variant with the chose
 | `TranscriberListMetrics.actionPanelPreviewHeight` | `58` | The preview part under the list before it is measured: two lines of text and padding. |
 | `TranscriberListMetrics.actionPanelBackRowHeight` | `28` | The back row of a panel child page, matching its 28 point minimum height. |
 | `TranscriberListMetrics.actionPanelScrollCap` | `340` | The scroll list cap of an action panel before it grows into available room. |
-| `TranscriberListMetrics.actionPanelPadding` | `TranscriberStep.space6` | The padding inside an action panel. |
-| `TranscriberListMetrics.actionPanelRowHeight` | `TranscriberRowHeight.menu.height` | The height of an action panel row. |
-| `TranscriberListMetrics.actionPanelTwoLineRowHeight` | `46` | A row with a description line under its title, as a skill or a template lists. |
+| `TranscriberListMetrics.actionPanelWidth` | `330` | The action panel's own numbers, shared by the panel and the anchored menu placement so the measured panel and its placement cannot drift apart. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |

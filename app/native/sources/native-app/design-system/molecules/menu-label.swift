@@ -40,7 +40,7 @@ struct TranscriberMenuLabel: ViewModifier {
                 .font(TranscriberTheme.font(size: textSize, weight: .medium))
                 .lineLimit(1)
             if showsChevron {
-                TranscriberIcon(.caretDown, size: rem(variant == .chip ? Self.chipIndicatorSize : Self.pullDownIndicatorSize))
+                TranscriberTriggerCaret(size: rem(variant == .chip ? Self.chipIndicatorSize : Self.pullDownIndicatorSize))
                     .foregroundStyle(variant == .chip && isEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }

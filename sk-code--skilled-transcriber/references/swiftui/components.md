@@ -282,6 +282,14 @@ Insights composes its existing `TranscriberCard` content with the page-local `In
 - `InsightsPageMetrics.cardGap` is the one gap between cards. A chart over two lines of text takes `TranscriberChartMetrics.plotHeightStory`.
 - A page inside a page steps back with `TranscriberPageBar(back:title:onBack:controls:)`.
 
+### Menus, pointers and cut text
+
+- A dropdown is as wide as the longest row of the page it shows, measured from the drawn rows, with 16 points at each side. A submenu takes its own width. A name stops at 440 and a description wraps at 330. Never guess a width from a letter count and never fix one without a reason.
+- Open a dropdown from `TranscriberMenuAnchorModel.listAnchor()`. It gives 8 points under a filled or edged control and 0 under a clear one, as the trigger's style reports, and it turns `TranscriberTriggerCaret` up while the panel is open.
+- A tick stands at the right of its row. No dropdown row shows a Return key cap.
+- A clickable part takes `transcriberClickable()` from its shared style, or `.buttonStyle(.transcriberPlain)`. A tap gesture that opens or picks takes `transcriberPointer()`. A field takes the text cursor over all of itself. Drag grips keep `DragHandCursorOwner`.
+- A text that may be cut uses `transcriberCut(_:lines:)` in place of `lineLimit` and `truncationMode`. A control with an explanation uses `transcriberHelp(_:)`, so the whole text comes first.
+
 ### Drag hand cursor
 
 `TranscriberDragHandCursorModifier` and `DragHandCursorOwner` in `design-system/atoms/drag-hand-cursor.swift` own the open hand, closed hand and arrow for dedicated drag grips and headings. Apply `.dragHandCursor(isDragging:)` only where dragging is the direct action. Click-first rows, the notes plus and the Curiosities disclosure keep the arrow. Hover stays inside the modifier and its hit-test-transparent AppKit tracking view, so it does not redraw the page or change focus, help or VoiceOver.
@@ -300,6 +308,5 @@ Notes blocks and Insights cards own their drag gestures. Their tracking view rea
 - Native text inputs must accept dictation, paste, IME composition, selection and undo. Test pointer clicks as well as accessibility actions. Decorative borders and overlays must not intercept controls, and clipped content must not cover adjacent headers.
 - Verify composer focus after mounting, collapse and reopen, New chat and index navigation. Copy copies the answer with visible confirmation. Full provenance and model metadata belong in export, not the ordinary clipboard.
 - Keep notch and floating indicators consistent with the same recording or request state. Dismissing UI or pressing Escape must not stop an established meeting. Meeting stop actions remain explicit.
-- Quill's instruction transcription preview is best-effort display. It must not block edit generation or paste, and it must not delete audio still used by another task. Suppress late preview updates after cancellation.
 - For affected behaviour, run the relevant navigation, presentation, storage, transport or recording lifecycle regressions and maintain CI shard registration. Use manual native checks for focus, hit testing, dictation and undo. Unit tests alone do not establish those interactions.
 - Documentation-only changes do not require an app rebuild. Report validation against the actual tested commit and app lane, and distinguish pending or skipped review checks from approvals.

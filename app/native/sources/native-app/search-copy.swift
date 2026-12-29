@@ -25,8 +25,6 @@ enum SearchCopy {
         static let dictations = "Dictations"
         static let meetings = "Meetings"
         static let commands = "Commands"
-        static let quill = "Quill"
-        static let cotypist = "Cotypist"
         static let chats = "Chats"
     }
 

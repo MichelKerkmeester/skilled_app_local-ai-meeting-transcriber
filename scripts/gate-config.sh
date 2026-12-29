@@ -74,8 +74,8 @@ GATE_TEST_FILTERS=(
   FloatingRecorderTests
   FloatingContrastTests
   RecordingIndicatorStyleTests
-  QuillAnswerFooterStateTests
-  QuillAssistantTests
+  WritingTransformationTests
+  LegacyDataPreservationTests
   GoogleCalendarTests
   MeetingSummaryClientTests
   HostedDictationPolicyTests
@@ -135,6 +135,7 @@ GATE_TEST_FILTERS=(
   MeetingCaptureLifecycleTests
   MeetingTranscriptHealthMonitorTests
   SystemRepairRangeReaderTests
+  SystemFallbackRecordingWindowTests
   SystemRepairSpeechWalkTests
   MeetingModeSwitchClockTests
   DictationAudioSessionManagerTests
@@ -314,6 +315,7 @@ GATE_TEST_FILTERS=(
   WhileRecordingPerformanceTests
   LaunchAtLoginManagerTests
   MeetingMicrophoneDeliveryTests
+  MemoryLastingCheckTests
   MLXSpeechBackendTests
   MLXSpeechWiringTests
   UIPolishConventionTests
@@ -323,8 +325,10 @@ GATE_TEST_FILTERS=(
   MeetingEditGuardTests
   MeetingRegenerateUndoTests
   MeetingPlaybackModelTests
+  MeetingMemoryBookkeepingTests
   MeetingSpeakerLanesTests
   PerformanceBudgetTests
+  SpeedSignpostTests
   WindowResizeTests
   WindowResizeRepairTests
   WindowResizeBodyRunsTests
@@ -406,8 +410,9 @@ GATE_TEST_FILTERS=(
   GlobalSearchActionTests
   GlobalSearchMatchTextTests
   TranscriberSearchBarTests
-  SidebarSectionOrderTests
-  SidebarSectionTests
+  SidebarGroupsDrawnTests
+  SidebarGroupsTests
+  SidebarRetiredRowTests
   SidebarShortcutTests
   SidebarTreeAndRailTests
   PeopleListLayoutTests
@@ -418,6 +423,7 @@ GATE_TEST_FILTERS=(
   PeoplePanelWidthTests
   PeoplePanelSpeedTests
   PersonDetailsStoreTests
+  PersonDetailsBackupOpenCleanupTests
   PersonDetailsMigrationTests
   PersonDetailsMergeRemovalTests
   PersonDetailsPrivacyTests

@@ -41,7 +41,7 @@ struct TranscriberPersonCard: View {
             ForEach(folders.prefix(Self.folderLimit), id: \.self) { folder in
                 HStack(spacing: TranscriberTheme.spacing8) {
                     TranscriberIcon(.folderSimple, size: TranscriberTheme.glyphSmall)
-                    Text(folder).lineLimit(1).truncationMode(.middle)
+                    Text(folder).transcriberCut(folder, truncation: .middle)
                 }
             }
             if folders.count > Self.folderLimit { Text("+\(folders.count - Self.folderLimit) more") }
@@ -128,7 +128,7 @@ struct TranscriberAvatarStack: View {
             if extra > 0 {
                 countBadge(text: "+\(extra)")
                     .accessibilityLabel("\(extra) more people")
-                    .help(links.dropFirst(shown).map { $0.person.displayName }.joined(separator: ", "))
+                    .transcriberHelp(links.dropFirst(shown).map { $0.person.displayName }.joined(separator: ", "))
             }
         }
     }
@@ -310,8 +310,8 @@ struct TranscriberAvatarFaces: View {
     private func choose() {
         guard let window = anchor.window else { return }
         let request = TranscriberMenuPanelRequest(title: "People", sections: TranscriberAvatarStackLogic.chooserSections(links),
-                                             variant: .list, width: TranscriberBrowserMetrics.card)
-        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: anchor.screenFrame), parent: window)
+                                             variant: .list)
+        TranscriberMenuPanelHost.shared.present(request, anchor: anchor.listAnchor(), parent: window)
     }
 
     private func present(_ index: Int) {
@@ -338,7 +338,7 @@ struct TranscriberAvatarFaces: View {
                                              variant: .list, width: TranscriberBrowserMetrics.card,
                                              header: AnyView(link.card()), onClose: { presented = nil })
         let trigger = TranscriberAvatarStackLogic.faceFrame(index, in: anchor.screenFrame, face: face, overlap: overlap)
-        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: trigger), parent: window)
+        TranscriberMenuPanelHost.shared.present(request, anchor: anchor.listAnchor(part: trigger), parent: window)
         // After the call: presenting first closes the open panel, whose close clears this mark.
         presented = index
     }
@@ -392,11 +392,11 @@ private struct TranscriberAvatarCount<Badge: View>: View {
     var body: some View {
         transcriberPersonHitArea(Button(action: activate) { badge.contentShape(Circle()) })
             .accessibilityLabel(label)
-            .help(help)
+            .transcriberHelp(help)
             .focused($isFocused)
             .transcriberFocusRing(Circle(), isFocused: isFocused)
             .background(TranscriberMenuAnchorReader(model: anchor, triggerItemID: triggerID, onOpen: activate))
-            .modifier(TranscriberCountPointer())
+            .transcriberPointer()
     }
 
     private func activate() {
@@ -415,8 +415,8 @@ private struct TranscriberAvatarCount<Badge: View>: View {
             DispatchQueue.main.async { showCard(link) }
         }
         let request = TranscriberMenuPanelRequest(title: "People", sections: sections,
-                                             variant: .list, width: TranscriberBrowserMetrics.card)
-        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: anchor.screenFrame), parent: window)
+                                             variant: .list)
+        TranscriberMenuPanelHost.shared.present(request, anchor: anchor.listAnchor(), parent: window)
     }
 
     private func showCard(_ link: TranscriberPersonLink) {
@@ -424,23 +424,7 @@ private struct TranscriberAvatarCount<Badge: View>: View {
         let request = TranscriberMenuPanelRequest(title: link.person.displayName, sections: link.actions,
                                              variant: .list, width: TranscriberBrowserMetrics.card,
                                              header: AnyView(link.card()))
-        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: anchor.screenFrame), parent: window)
-    }
-}
-
-/// The pointing hand over the count, which a bare number does not otherwise promise.
-private struct TranscriberCountPointer: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(macOS 15.0, *) {
-            content.pointerStyle(.link)
-        } else {
-            content.onContinuousHover { phase in
-                switch phase {
-                case .active: NSCursor.pointingHand.set()
-                case .ended: NSCursor.arrow.set()
-                }
-            }
-        }
+        TranscriberMenuPanelHost.shared.present(request, anchor: anchor.listAnchor(), parent: window)
     }
 }
 
@@ -448,7 +432,7 @@ private struct TranscriberCountPointer: ViewModifier {
 /// style and no system focus effect doubles the shared ring.
 @MainActor
 private func transcriberPersonHitArea(_ button: some View) -> some View {
-    button.buttonStyle(.plain).focusEffectDisabled()
+    button.buttonStyle(.transcriberPlain).focusEffectDisabled()
 }
 
 /// The edge of a face: a hairline, or the heavier mark while that person's card is open.
@@ -492,7 +476,7 @@ struct TranscriberPersonTrigger: View {
                 TranscriberAvatar(name: name, size: chip ? TranscriberBrowserMetrics.chip : TranscriberBrowserMetrics.avatar)
                     .overlay(transcriberFaceRing(ringInk, isOpen: presented))
                 if chip {
-                    Text(name).font(TranscriberTheme.metadata()).lineLimit(1)
+                    Text(name).font(TranscriberTheme.metadata()).transcriberCut(name)
                         .foregroundStyle(TranscriberTheme.textPrimary).padding(.trailing, TranscriberTheme.spacing8)
                 }
             }
@@ -519,6 +503,6 @@ struct TranscriberPersonTrigger: View {
         let request = TranscriberMenuPanelRequest(title: link.person.displayName, sections: link.actions,
                                              variant: .list, width: TranscriberBrowserMetrics.card,
                                              header: AnyView(link.card()), onClose: { presented = false })
-        TranscriberMenuPanelHost.shared.present(request, anchor: .list(trigger: anchor.screenFrame), parent: window)
+        TranscriberMenuPanelHost.shared.present(request, anchor: anchor.listAnchor(), parent: window)
     }
 }

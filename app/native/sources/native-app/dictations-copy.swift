@@ -174,17 +174,10 @@ enum DictationsCopy {
     }
 
     enum Activity {
-        static let conversationCaret = "conversation"
         static let fullDictationCaret = "full dictation"
-        static let conversationUnavailable = "Conversation unavailable"
-        static let loadingConversation = "Loading conversation…"
-        static let questionUnavailable = "Question transcript unavailable"
-        static let copyAnswer = "Copy answer"
         static let traceCopied = "Trace copied"
         static let dictationDeleted = "Dictation deleted"
         static let dictationDeleteFailedTitle = "Couldn't Delete Dictation"
-        static let removedFromActivity = "Removed from activity"
         static let activityRemoveFailedTitle = "Couldn't Remove from Activity"
-        static let conversationDeleted = "Conversation deleted"
     }
 }

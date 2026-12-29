@@ -82,7 +82,7 @@ struct TranscriberBlockHandle: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.transcriber(.quiet))
-        .help(NotesBlockHandleLogic.insertLabel)
+        .transcriberHelp(NotesBlockHandleLogic.insertLabel)
         .accessibilityLabel(NotesBlockHandleLogic.accessibilityLabel(
             for: NotesBlockHandleLogic.insertLabel, blockName: blockName))
     }
@@ -98,7 +98,7 @@ struct TranscriberBlockHandle: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.transcriber(.quiet))
-        .help(NotesBlockHandleLogic.actionsLabel)
+        .transcriberHelp(NotesBlockHandleLogic.actionsLabel)
         .accessibilityLabel(NotesBlockHandleLogic.accessibilityLabel(
             for: NotesBlockHandleLogic.actionsLabel, blockName: blockName))
         .highPriorityGesture(

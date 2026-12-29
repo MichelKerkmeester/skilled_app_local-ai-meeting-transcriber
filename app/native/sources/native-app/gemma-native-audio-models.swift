@@ -152,14 +152,14 @@ struct GemmaPreparationPlan: Equatable, Sendable {
         var required: Bool
     }
     let entries: [Entry]
-    /// A local non-Gemma ASR dependency used by Quill, prepared by the coordinator.
+    /// A local non-Gemma ASR dependency, prepared by the coordinator.
     let additionalPreparationKey: String?
     let localCleanupKey: String?
     /// True when a gesture with this plan waits for a Gemma model.
     var namesGemma: Bool { !entries.isEmpty }
     var isEmpty: Bool { entries.isEmpty && additionalPreparationKey == nil && localCleanupKey == nil }
     var key: String { (localCleanupKey.map { "cleanup:\($0)|" } ?? "") + (additionalPreparationKey.map { $0 + "|" } ?? "") + entries.map { "\($0.model.rawValue):\($0.audio):\($0.text):\($0.required)" }.joined(separator: "|") }
-    init(dictation: Gemma4LiteRTModel?, cleanup: Gemma4LiteRTModel?, quill: Gemma4LiteRTModel?, requireQuill: Bool = false, additionalPreparationKey: String? = nil, localCleanupKey: String? = nil) {
+    init(dictation: Gemma4LiteRTModel?, cleanup: Gemma4LiteRTModel?, writing: Gemma4LiteRTModel?, requireWriting: Bool = false, additionalPreparationKey: String? = nil, localCleanupKey: String? = nil) {
         self.additionalPreparationKey = additionalPreparationKey
         self.localCleanupKey = localCleanupKey
         var result: [Entry] = []
@@ -173,7 +173,7 @@ struct GemmaPreparationPlan: Equatable, Sendable {
         }
         add(dictation, audio: true, text: false, required: true)
         add(cleanup, audio: false, text: true, required: false)
-        add(quill, audio: true, text: true, required: requireQuill)
+        add(writing, audio: true, text: true, required: requireWriting)
         entries = result
     }
     /// Optional feature failures do not prevent ordinary dictation. Each feature
@@ -271,9 +271,9 @@ final class GemmaRecordingPreparationGate {
 // MARK: - 6. LOCAL CLEANUP PREPARATION POLICY
 /// Optional cleanup must not prevent ASR when weights are missing or fail to load.
 enum LocalCleanupPreparationPolicy {
-    static func option(enabled: Bool, forQuill: Bool, isHosted: Bool,
+    static func option(enabled: Bool, isHosted: Bool,
                        backend: BackendOption, available: PostProcessorOption?) -> PostProcessorOption? {
-        guard enabled, !forQuill, !isHosted,
+        guard enabled, !isHosted,
               let available, available.isCompatible(with: backend) else { return nil }
         return available
     }

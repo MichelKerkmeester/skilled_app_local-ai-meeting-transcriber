@@ -54,7 +54,7 @@ struct TranscriberSheetActionLabel: View {
                     .accessibilityHidden(true)
             }
             Text(title)
-                .lineLimit(1)
+                .transcriberCut(title)
         }
         .font(TranscriberTheme.captionMedium())
         .padding(.horizontal, TranscriberTheme.spacing10)

@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/154-less-work-per-click/003-chat-and-page-bar-measuring",
+  "description": "Phase 3: chat-and-page-bar-measuring",
+  "keywords": [
+    "phase",
+    "chat-and-page-bar-measuring"
+  ],
+  "lastUpdated": "2026-12-28T20:05:44.925Z",
+  "specId": "003",
+  "folderSlug": "chat-and-page-bar-measuring",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "154-less-work-per-click"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

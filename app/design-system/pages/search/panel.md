@@ -12,7 +12,7 @@ The question this guide answers: what the global search panel draws in its row, 
 ## Search line and chip
 
 - The scope chip reads `All kinds · By date` and opens the kind, date range and sort choices.
-- It picks All or one kind: Meetings, Dictations, People, Commands, Quill, Cotypist or Chats.
+- It picks All or one kind: Meetings, Dictations, People, Commands or Chats.
 - Results sort by Date or Matches. With Matches the chip reads `All kinds · By matches`.
 - The chip replaces a row of kind chips, so nothing wraps or scrolls sideways.
 - The field is a native text field, so composition, paste, dictation and undo work.

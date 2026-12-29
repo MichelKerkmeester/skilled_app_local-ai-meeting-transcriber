@@ -10,7 +10,7 @@ version: 1.1.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the **Appearance** pane and the one Dark theme: the Themes section with its overlay theme tiles, warm off-black backgrounds, neutral gray and white controls with no blue, switches that turn green when on, Inter text, and a window that stays dark when macOS is set to Light. Overlay themes change only overlay artwork while the chrome keeps the design roles, and the Meeting now overlay draws the selected theme artwork and composition across the whole display. It matters because a theme that repaints wrongly can hide a control or make a label unreadable on every screen of the app. The Raycast Style Reference gives the color, text and shape.
+This scenario checks the **Appearance** pane and the one Dark theme: the Themes section with its overlay theme tiles, warm off-black backgrounds, neutral gray and white controls with no blue, switches that turn green when on, Inter text, and a window that stays dark when macOS is set to Light. Overlay themes change only overlay artwork while the chrome keeps the design roles, and the Meeting now overlay draws the selected theme artwork and composition across every display, with moving artwork on the key panel only. It matters because a theme that repaints wrongly can hide a control or make a label unreadable on every screen of the app. The Raycast Style Reference gives the color, text and shape.
 
 ---
 

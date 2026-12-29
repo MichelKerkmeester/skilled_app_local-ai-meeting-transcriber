@@ -184,7 +184,7 @@ private func expectLivePageStaysInItsPanes(_ window: MeetingPageWindowCase, paus
                 "\(tool.id) at \(tool.frame) leaves the notes pane of \(notesPane)")
     }
     let shown = Set(tools.map(\.id))
-    #expect((shown.contains("notes-toolbar-more-formatting") || shown.contains("selection-bubble-skill-improveWriting"))
+    #expect((shown.contains("notes-toolbar-more-formatting") || shown.contains("selection-bubble-more"))
             && (shown.contains("notes-toolbar-ask") || shown.contains("selection-bubble-ask")))
 
     for editor in page.textViews {

@@ -21,19 +21,19 @@ struct TranscriberStartingBar: View {
             Text(MeetingCopy.Start.startingTitle)
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.recordingLabelSize, weight: .semibold))
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut(MeetingCopy.Start.startingTitle)
                 .fixedSize()
             Text(message)
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.recordingModeSize, weight: .medium))
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(2)
+                .transcriberCut(message, lines: 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onCancel) {
                 TranscriberButtonLabel("Cancel", size: MeetingPageMetrics.recordingControlSize)
                     .foregroundStyle(TranscriberTheme.textPrimary)
             }
             .buttonStyle(.transcriber(.secondary, size: MeetingPageMetrics.recordingControlSize, extendsHitArea: true))
-            .help("Cancel this start")
+            .transcriberHelp("Cancel this start")
             .fixedSize()
         }
         .transcriberPageGutter()

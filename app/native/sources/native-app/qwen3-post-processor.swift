@@ -216,7 +216,7 @@ enum Qwen3PostProcessorConfig {
     static let legacyDirectoryEnvOverride = "TRANSCRIBER_QWEN3_POSTPROC_DIR"
     // Prompt, dictation and reply share this window. A dictation that does not fit keeps its raw words.
     static let maxContextTokens: Int32 = 4096
-    static let quilMaxContextTokens: Int32 = 4096
+    static let writingMaxContextTokens: Int32 = 4096
     static let defaultAppContextCharacterLimit = 1_200
 
     /// Longer replies are refused as invented text, so more room only makes the
@@ -625,7 +625,7 @@ actor Qwen3PostProcessor {
         let effectiveConfiguration = Self.effectiveConfiguration(for: configuration)
         let manager = try await loadManager(for: effectiveConfiguration)
         defer {
-            // Quill uses a distinct system prompt. Do not retain a second LLM
+            // A distinct system prompt must not retain a second LLM
             // instance after the one-shot rewrite completes.
             if effectiveConfiguration != activeConfiguration {
                 managers[effectiveConfiguration] = nil

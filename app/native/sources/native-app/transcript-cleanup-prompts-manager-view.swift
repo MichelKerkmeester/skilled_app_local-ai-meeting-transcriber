@@ -275,7 +275,7 @@ struct TranscriptCleanupPromptsManagerView: View {
                 Button { onClose() } label: { TranscriberSheetActionLabel(MeetingCopy.Shared.done) }
                     .buttonStyle(.transcriber(.primary))
                     .keyboardShortcut(.defaultAction)
-                    .help(MeetingCopy.CleanupPrompts.closeHelp)
+                    .transcriberHelp(MeetingCopy.CleanupPrompts.closeHelp)
             }
         }
     }

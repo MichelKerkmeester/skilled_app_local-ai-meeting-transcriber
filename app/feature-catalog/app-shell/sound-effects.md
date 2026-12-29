@@ -1,10 +1,9 @@
 ---
 title: "Sound effects"
-description: "The app plays cue sounds for dictation, Quill and model preparation events, and the meeting overlay plays synthesized chimes, Mac system sounds, custom audio files or a Spotify song with an optional music pause and Spotify start."
+description: "The app plays cue sounds for dictation and model preparation events, and the meeting overlay plays synthesized chimes, Mac system sounds, custom audio files or a Spotify song with an optional music pause and Spotify start."
 trigger_phrases:
   - "sound effects"
   - "dictation sounds"
-  - "quill sounds"
   - "model ready sound"
   - "overlay sounds"
   - "music pause"
@@ -15,9 +14,9 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The app plays cue sounds for dictation, Quill and model preparation events.
+The app plays cue sounds for dictation and model preparation events.
 
-The user meets the cues during dictation, Quill and onboarding. The "Play sound effects" toggle sits in the **Menu bar and sounds** section of the Appearance pane and the "Play Quill sounds" toggle sits in the Quill section of the Experimental pane.
+The user meets the cues during dictation and onboarding. The "Play sound effects" toggle sits in the **Menu bar and sounds** section of the Appearance pane.
 
 The fork adds Veil's overlay sound system beside the recording cues. Opening the meeting overlay can play a choice from None, the theme's own sound, fourteen synthesized chimes, nine Mac system sounds, a custom audio file or a Spotify song. The setting lives in UserDefaults under `sound`, `soundVolume` (default 0.8), `pauseMusic` (default off), `customSoundPath`, `customSoundName` and `spotifyLink`. Nothing plays at launch.
 
@@ -27,9 +26,9 @@ With pause music on, opening the overlay pauses Spotify and Music only when they
 
 ## 2. HOW IT WORKS
 
-`SoundController` plays the system sounds `Tink` for dictation start, `Purr` for the dictation release cue and `Glass` when a model becomes ready. It plays the bundled clips `quill-activate` and `quill-release` for Quill. The app calls `prewarmLifecycleSounds` at launch.
+`SoundController` plays the system sounds `Tink` for dictation start, `Purr` for the dictation release cue and `Glass` when a model becomes ready. The app calls `prewarmLifecycleSounds` at launch.
 
-`soundEnabled` defaults to true and controls the "Play sound effects" toggle. `quilSoundEnabled` controls the "Play Quill sounds" toggle separately. The controller skips dictation and Quill cues when the default output is headphone-like. Dictation cues also wait until no meeting is recording.
+`soundEnabled` defaults to true and controls the "Play sound effects" toggle. The controller skips dictation cues when the default output is headphone-like. Dictation cues also wait until no meeting is recording.
 
 The model-ready cue plays through `playModelReady` when an onboarding model finishes preparing. The call passes `soundEnabled` as the gate.
 
@@ -48,21 +47,22 @@ The model-ready cue plays through `playModelReady` when an onboarding model fini
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/sound-controller.swift` | Handler | line 48: SoundController plays lifecycle cues and prewarms their sounds |
-| `native/sources/native-app/controller.swift` | Handler | line 16584: shouldPlayDictationLifecycleSounds gates dictation cues on meeting state and output device |
-| `native/sources/native-app/settings-definitions.swift` | Shared | line 149: settingsDefinitions registers the sound toggles |
-| `native/sources/native-app/models.swift` | Shared | line 2438: soundEnabled declares the sound setting and its default |
-| `native/sources/native-app/settings-view.swift` | Handler | Renders the sound toggles in the Appearance and Quill settings sections |
+| `native/sources/native-app/controller.swift` | Handler | line 15629: shouldPlayDictationLifecycleSounds gates dictation cues on meeting state and output device |
+| `native/sources/native-app/settings-definitions.swift` | Shared | line 148: settingsDefinitions registers the sound toggles |
+| `native/sources/native-app/models.swift` | Shared | line 2390: soundEnabled declares the sound setting and its default |
+| `native/sources/native-app/settings-view.swift` | Handler | Renders the sound toggle in the Appearance settings section |
 | `native/sources/native-app/chime-synth.swift` | Shared | line 9: ChimeSynth synthesizes the chime presets and theme start sounds into WAV data |
 | `native/sources/native-app/overlay-sounds.swift` | Handler | line 77: OverlaySounds names the choices, line 28: OverlaySoundSettings reads and stores them, line 220: OverlaySoundPlayer resolves and plays a choice, line 387: OverlaySoundSession hooks the overlay open and close edges |
 | `native/sources/native-app/music-control.swift` | Handler | MusicControl pauses and resumes Spotify and Music and starts the Spotify link chosen for the overlay |
 | `native/sources/native-app/overlay-theme.swift` | Shared | line 337: ThemeStyle carries the theme sound name in its sound property |
-| `native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 941: MeetingNowOverlay opens the overlay sound session and closes it when the overlay leaves |
+| `native/sources/native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 947: MeetingNowOverlay opens the overlay sound session for a single card and closes it when the card leaves |
+| `native/sources/native-app/veil-displays.swift` | Shared | VeilDisplays opens one sound for the whole panel set and closes it when the set hides |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `native/tests/transcriber-tests/appearance-effects-tests.swift` | Automated test | Covers disabled cues and the bundled Quill sound assets |
+| `native/tests/transcriber-tests/appearance-effects-tests.swift` | Automated test | Covers disabled cues |
 | `native/tests/transcriber-tests/overlay-sounds-tests.swift` | Automated test | Checks every chime preset renders audio, the sound choices and custom file persist and play, the theme sound lookup and the overlay music pause flag |
 | `native/tests/transcriber-tests/music-control-tests.swift` | Automated test | Checks the Spotify start and the pause and resume state machine through the controller seam |
 

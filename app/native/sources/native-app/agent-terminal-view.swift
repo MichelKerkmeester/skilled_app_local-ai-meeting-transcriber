@@ -36,6 +36,8 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
     @ObservationIgnored private var baseFont: NSFont?
     /// The policy whose private mode ends this session. Passing one in keeps a test off the shared policy.
     @ObservationIgnored private let privacyPolicy: ContentPrivacy
+    @ObservationIgnored private let notificationCenter: NotificationCenter
+    @ObservationIgnored private var observerTokens: [NSObjectProtocol] = []
     /// The delayed kill that follows SIGHUP when a shell ignores it.
     @ObservationIgnored private var privateModeKillTask: Task<Void, Never>?
     @ObservationIgnored private var privateModeForegroundGroup: pid_t?
@@ -43,19 +45,20 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
     /// How long private mode waits after SIGHUP before force-ending a shell.
     static let privateModeHangupGraceMilliseconds = 500
 
-    init(privacyPolicy: ContentPrivacy = .shared) {
+    init(privacyPolicy: ContentPrivacy = .shared, notificationCenter: NotificationCenter = .default) {
         self.privacyPolicy = privacyPolicy
+        self.notificationCenter = notificationCenter
         super.init()
         // Quitting the app hangs the shell up, so an agent never outlives the window that showed it.
-        NotificationCenter.default.addObserver(
+        observerTokens.append(notificationCenter.addObserver(
             forName: NSApplication.willTerminateNotification, object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.hangUp() }
-        }
+        })
         // Private mode turns the terminal off, so a running shell ends in the same turn the
         // mode changes, wherever its window is. The session observes the policy itself, so
         // the end does not depend on the terminal screen being visible.
-        NotificationCenter.default.addObserver(
+        observerTokens.append(notificationCenter.addObserver(
             forName: ContentPrivacy.didChangeNotification, object: nil, queue: .main
         ) { [weak self] notification in
             MainActor.assumeIsolated {
@@ -63,7 +66,18 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
                       let self, policy === self.privacyPolicy else { return }
                 self.endForPrivateMode(privateMode: policy.isEnabled)
             }
-        }
+        })
+    }
+
+    isolated deinit {
+        for token in observerTokens { notificationCenter.removeObserver(token) }
+    }
+
+    func dispose() {
+        for token in observerTokens { notificationCenter.removeObserver(token) }
+        observerTokens.removeAll()
+        privateModeKillTask?.cancel()
+        privateModeKillTask = nil
     }
 
     /// Starts the shell of the plan in a new terminal view, replacing one that has exited.

@@ -12,6 +12,10 @@ import TranscriberCore
 @MainActor
 public enum TranscriberAppEntry {
     public static func run() {
+        if SpeedWalk.isRequested {
+            SpeedWalk.run()
+            return
+        }
         #if DEBUG
         // Exercise the actual actor preparation path, including scheduled warmup.
         if #available(macOS 15, *), ProcessInfo.processInfo.environment["TRANSCRIBER_BODHAN_PREPARE_BENCH"] == "1",

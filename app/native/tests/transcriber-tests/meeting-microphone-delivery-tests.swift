@@ -96,7 +96,7 @@ struct MeetingMicrophoneDeliveryTests {
             controller.dictationTestCallback = nil
             let entered = AsyncStream<Void>.makeStream()
             defer { entered.continuation.finish() }
-            controller.testingPreparationPlan = .init(dictation: nil, cleanup: nil, quill: nil, localCleanupKey: "synthetic")
+            controller.testingPreparationPlan = .init(dictation: nil, cleanup: nil, writing: nil, localCleanupKey: "synthetic")
             controller.testingPrepareModels = {
                 entered.continuation.yield(())
                 for await _ in loading.stream { break }
@@ -108,7 +108,7 @@ struct MeetingMicrophoneDeliveryTests {
             _ = await arrivals.next()
             #expect(controller.testingIndicator.isShowingLoading)
             #expect(controller.testingIndicator.overlapMeetingStatus == (activeMeeting ? "Meeting recording" : nil))
-            if ending == "stale-ready" { controller.testingPreparationPlan = .init(dictation: nil, cleanup: nil, quill: nil) }
+            if ending == "stale-ready" { controller.testingPreparationPlan = .init(dictation: nil, cleanup: nil, writing: nil) }
             if ending == "activity-ready" { controller.testingIndicator.setDictationState(.recording, config: config) }
             loading.continuation.finish()
             await controller.testingWaitForModels()

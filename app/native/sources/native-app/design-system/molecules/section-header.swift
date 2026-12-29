@@ -54,7 +54,7 @@ struct TranscriberListSectionHeader: View {
                 Button(action: onToggle) {
                     content(chevron: isCollapsed ? "chevron.right" : "chevron.down")
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.transcriberPlain)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(accessibilityTitle)
                 .accessibilityValue(isCollapsed ? "Collapsed" : "Expanded")
@@ -84,20 +84,19 @@ struct TranscriberListSectionHeader: View {
                     .frame(width: rem(Self.chevronSlotWidth), height: 0)
             }
             Text(title)
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .help(title)
+                .transcriberCut(title, truncation: .middle)
+                .transcriberHelp(title)
             if let count {
                 Text("\(count)")
                     .monospacedDigit()
-                    .lineLimit(1)
+                    .transcriberCut("\(count)")
                     .fixedSize()
             }
             if let facts, !facts.isEmpty {
                 Spacer(minLength: TranscriberTheme.spacing6)
                 Text(facts)
                     .monospacedDigit()
-                    .lineLimit(1)
+                    .transcriberCut(facts)
                     .fixedSize()
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textLabel)

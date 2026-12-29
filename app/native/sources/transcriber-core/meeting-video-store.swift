@@ -61,10 +61,15 @@ public final class MeetingVideoStore: @unchecked Sendable {
 
     public init(databaseURL: URL, root: URL) throws {
         self.root = root
-        guard sqlite3_open_v2(databaseURL.path, &db,
+        var opened: OpaquePointer?
+        guard sqlite3_open_v2(databaseURL.path, &opened,
                              SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else {
-            throw failure()
+            // The error text belongs to the connection, so it is read before the connection closes.
+            let error = failure(opened)
+            if let opened { sqlite3_close(opened) }
+            throw error
         }
+        db = opened
         sqlite3_busy_timeout(db, 5_000)
         try execute("PRAGMA foreign_keys=ON")
 
@@ -91,9 +96,14 @@ public final class MeetingVideoStore: @unchecked Sendable {
         }
     }
     deinit { sqlite3_close(db) }
-    private func failure() -> NSError {
-        NSError(domain: "MeetingVideoStore", code: Int(sqlite3_errcode(db)),
-                userInfo: [NSLocalizedDescriptionKey: String(cString: sqlite3_errmsg(db))])
+    private func failure(_ handle: OpaquePointer? = nil) -> NSError {
+        let connection = handle ?? db
+        guard let connection else {
+            return NSError(domain: "MeetingVideoStore", code: 1,
+                           userInfo: [NSLocalizedDescriptionKey: "Video storage could not be opened."])
+        }
+        return NSError(domain: "MeetingVideoStore", code: Int(sqlite3_errcode(connection)),
+                       userInfo: [NSLocalizedDescriptionKey: String(cString: sqlite3_errmsg(connection))])
     }
     private func execute(_ sql: String) throws {
         guard sqlite3_exec(db, sql, nil, nil, nil) == SQLITE_OK else { throw failure() }

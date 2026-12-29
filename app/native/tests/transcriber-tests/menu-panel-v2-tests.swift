@@ -169,24 +169,6 @@ struct MenuPanelV2Tests {
         #expect(TranscriberMenuPanelKeyboard.interpret(shortcut: TranscriberShortcut("o"), variant: field, fieldFocused: true, queryIsEmpty: true) == nil)
     }
 
-    @Test("A list panel fits content between 220 and 330, never narrower than a short trigger, and only a long name takes it to 440")
-    func listWidth() {
-        let tiny = [TranscriberActionSection(id: "a", actions: [TranscriberAction(id: "x", title: "X", symbol: "x")])]
-        #expect(TranscriberMenuPanelLayout.listWidth(sections: tiny, width: nil, triggerWidth: 0) == 220)
-        #expect(TranscriberMenuPanelLayout.listWidth(sections: tiny, width: nil, triggerWidth: 260) == 260)
-        let long = [TranscriberActionSection(id: "a", actions: [TranscriberAction(id: "x", title: String(repeating: "Wide ", count: 20), symbol: "x")])]
-        #expect(TranscriberMenuPanelLayout.listWidth(sections: long, width: nil, triggerWidth: 0) == 440)
-        #expect(TranscriberMenuPanelLayout.listWidth(sections: long, width: 280, triggerWidth: 0) == 280)
-        // A row with a second line keeps its whole name beside the step that fixes it.
-        func model(_ subtitle: String?) -> [TranscriberActionSection] {
-            [TranscriberActionSection(id: "m", actions: [TranscriberAction(id: "m", title: "Nemotron 3.5 Multilingual", symbol: "",
-                                                                           subtitle: subtitle, mark: .on, valueText: "Download")])]
-        }
-        let plain = TranscriberMenuPanelLayout.listWidth(sections: model(nil), width: nil, triggerWidth: 0)
-        #expect(TranscriberMenuPanelLayout.listWidth(sections: model("Not downloaded"), width: nil, triggerWidth: 0) == min(plain + 28, 330))
-        #expect(TranscriberMenuPanelLayout.listWidth(sections: model(String(repeating: "word ", count: 20)), width: nil, triggerWidth: 0) == 330)
-    }
-
     @Test("List placement sits below its trigger and above when there is no room, clamped to the screen")
     func listPlacement() {
         let screen = CGRect(x: 0, y: 0, width: 1000, height: 800)
@@ -226,20 +208,6 @@ struct MenuPanelV2Tests {
         #expect(centeredEdge.flippedLeft)
     }
 
-    @Test("A pop-up lines its chosen row over the trigger and its title up with the trigger title")
-    func popUpPlacement() {
-        let screen = CGRect(x: 0, y: 0, width: 1000, height: 800)
-        let trigger = CGRect(x: 200, y: 400, width: 180, height: 28)
-        let offset = TranscriberMenuPanelLayout.chosenRowOffsetFromTop(rowIndex: 2, showsMarkColumn: true)
-        let titleInset = TranscriberMenuPanelLayout.popUpTitleOffset(showsMarkColumn: true)
-        let size = CGSize(width: 240, height: 180)
-        let placed = TranscriberMenuPanelLayout.place(anchor: .popUp(trigger: trigger, chosenRowOffsetFromTop: offset, titleInset: titleInset),
-                                                  panelSize: size, visibleFrame: screen)
-        let rowCenter = placed.origin.y + size.height - offset
-        #expect(abs(rowCenter - trigger.midY) < 0.001)
-        #expect(placed.origin.x + titleInset == trigger.minX + TranscriberMenuPanelLayout.popUpTriggerTitleInset)
-    }
-
     @Test("A context panel opens its top-left at the pointer and flips inside the screen edges")
     func contextPlacement() {
         let screen = CGRect(x: 0, y: 0, width: 1000, height: 800)
@@ -269,20 +237,9 @@ struct MenuPanelV2Tests {
         #expect(placed.flippedLeft)
     }
 
-    @Test("Placement scales its gap, margin and pop-up row offsets with the zoom")
+    @Test("Placement scales its gap and margin with the zoom")
     func zoomedPlacement() {
         let screen = CGRect(x: 0, y: 0, width: 1000, height: 800)
-        let trigger = CGRect(x: 200, y: 400, width: 180, height: 35)
-        let size = CGSize(width: 240, height: 225)
-        let offset = TranscriberMenuPanelLayout.chosenRowOffsetFromTop(rowIndex: 2, showsMarkColumn: true)
-        let titleInset = TranscriberMenuPanelLayout.popUpTitleOffset(showsMarkColumn: true)
-        let placed = TranscriberMenuPanelLayout.place(
-            anchor: .popUp(trigger: trigger, chosenRowOffsetFromTop: offset, titleInset: titleInset),
-            panelSize: size, visibleFrame: screen, zoom: 1.25)
-        let rowCenter = placed.origin.y + size.height - offset * 1.25
-        #expect(abs(rowCenter - trigger.midY) < 0.001)
-        #expect(placed.origin.x + titleInset * 1.25 == trigger.minX + TranscriberMenuPanelLayout.popUpTriggerTitleInset * 1.25)
-
         let listTrigger = CGRect(x: 100, y: 300, width: 120, height: 28)
         let below = TranscriberMenuPanelLayout.place(anchor: .list(trigger: listTrigger),
                                                 panelSize: CGSize(width: 220, height: 200),
@@ -702,20 +659,6 @@ struct MenuPanelV2Tests {
         }, kind: .radio)]
     }
 
-    @Test("The width of a panel counts the names of the pages under its rows")
-    @MainActor func widthCountsPages() {
-        let page = TranscriberActionSection(id: "p", actions: [
-            TranscriberAction(id: "long", title: "Client projects and the northern region", symbol: "folder"),
-        ])
-        let root = [TranscriberActionSection(id: "a", actions: [
-            TranscriberAction(id: "move", title: "Move", symbol: "folder", children: [page]),
-        ])]
-        #expect(TranscriberMenuPanelLayout.withPages(root).map(\.id) == ["a", "p"])
-        let model = TranscriberMenuPanelModel(request: TranscriberMenuPanelRequest(title: "Move", sections: root, variant: .list))
-        #expect(model.panelWidth == TranscriberMenuPanelLayout.listWidth(sections: [page], width: nil, triggerWidth: 0))
-        #expect(model.panelWidth > TranscriberMenuPanelLayout.listWidth(sections: root, width: nil, triggerWidth: 0))
-    }
-
     @Test("A panel that changes height keeps its edge at the trigger and stays on the screen")
     func resizedPanel() {
         let screen = CGRect(x: 0, y: 0, width: 1000, height: 800)
@@ -731,27 +674,6 @@ struct MenuPanelV2Tests {
         #expect(above.flippedAbove)
         #expect(TranscriberMenuPanelLayout.resized(above, to: 80, anchor: low, visibleFrame: screen).origin.y == above.origin.y)
         #expect(above.windowFrame(shadowMargin: 32) == CGRect(x: 68, y: above.origin.y - 32, width: 284, height: 264))
-    }
-
-    @Test("The chosen row of a long pop-up is placed where the scrolled list shows it")
-    func shownRowOffset() {
-        let sections = rows(40)
-        let cap = TranscriberListMetrics.actionPanelScrollCap
-        let fit = TranscriberActionPanelLogic.listFit(edges: TranscriberActionPanelLogic.rowEdges(of: sections), cap: cap)
-        func shown(_ row: Int) -> CGFloat {
-            let offset = TranscriberMenuPanelLayout.chosenRowOffsetFromTop(rowIndex: row, showsMarkColumn: true)
-            return TranscriberMenuPanelLayout.shownRowOffset(offset, sections: sections, cap: cap)
-        }
-        #expect(shown(2) == TranscriberMenuPanelLayout.chosenRowOffsetFromTop(rowIndex: 2, showsMarkColumn: true))
-        // A row far down stands near the middle. The list opens on a row's edge, so it is off by less
-        // than a row.
-        #expect(abs(shown(20) - fit.rowsHeight / 2) < TranscriberListMetrics.actionPanelRowHeight)
-        // The last row stands at the end of the list, above its padding, in a viewport that
-        // starts on a row's edge.
-        let atEnd = TranscriberActionPanelLogic.viewportHeight(
-            fit, showsListEnd: true, spans: TranscriberActionPanelLogic.rowSpans(of: sections))
-        #expect(atEnd <= fit.rowsHeight + TranscriberListMetrics.actionPanelMoreHeight)
-        #expect(shown(39) == atEnd - TranscriberListMetrics.actionPanelPadding - TranscriberListMetrics.actionPanelRowHeight / 2)
     }
 
     @Test("Delete runs the row that shows it, but edits text once a field has the keyboard")
@@ -1053,7 +975,7 @@ struct MenuPanelV2Tests {
         let title = ceil((action.title as NSString).size(withAttributes: [.font: font]).width)
         let trailing = idealWidth(TranscriberShortcutHint(shortcut: shortcut)) + m.spacing4 + m.glyphSmall
         // The row's two sides, the icon slot, one gap after the icon and one before what trails the name.
-        let parts = 2 * m.spacing10 + m.rem(15) + title + trailing + 2 * m.spacing10
+        let parts = 2 * m.rem(TranscriberListMetrics.menuRowSidePadding) + m.rem(15) + title + trailing + 2 * m.spacing10
         let row = idealWidth(TranscriberActionRow(action: action, isSelected: false) {})
         #expect(row <= parts + m.spacing4, "\(row) against \(parts)")
     }

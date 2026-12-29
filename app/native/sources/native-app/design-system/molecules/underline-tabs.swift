@@ -351,7 +351,7 @@ struct TranscriberUnderlineTab: View {
         Button(action: action) {
             HStack(spacing: TranscriberTheme.spacing8) {
                 Text(name)
-                    .lineLimit(1)
+                    .transcriberCut(name)
                     .fixedSize()
                     // One weight in both states, so selecting a tab never shifts its neighbours.
                     .font(TranscriberTheme.font(size: TranscriberUnderlineTabMetrics.labelSize, weight: .medium))
@@ -362,14 +362,14 @@ struct TranscriberUnderlineTab: View {
                             .font(TranscriberTheme.font(.caption))
                             .monospacedDigit()
                             .foregroundStyle(TranscriberTheme.textTertiary)
-                            .lineLimit(1)
+                            .transcriberCut(badge)
                             .accessibilityHidden(true)
                     } else {
                         Text(badge)
                             .font(TranscriberTheme.metadata())
                             .monospacedDigit()
                             .foregroundStyle(ink)
-                            .lineLimit(1)
+                            .transcriberCut(badge)
                             .padding(.horizontal, TranscriberTheme.spacing4)
                             .padding(.vertical, TranscriberTheme.spacing2)
                             .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerTiny))
@@ -396,7 +396,7 @@ struct TranscriberUnderlineTab: View {
         }
         .buttonStyle(TranscriberUnderlineTabButtonStyle(showsFocus: showsFocus))
         .onHover { isHovering = $0 }
-        .help(shortcut.map { "\(name) (\($0.label))" } ?? spokenName)
+        .transcriberHelp(shortcut.map { "\(name) (\($0.label))" } ?? spokenName)
         .accessibilityLabel(accessibilityName ?? spokenName)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }

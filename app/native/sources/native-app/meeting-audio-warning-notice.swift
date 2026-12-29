@@ -79,7 +79,7 @@ struct MeetingAudioWarningSidebarNotice: View {
                     .foregroundStyle(TranscriberTheme.warningText)
                     .frame(maxWidth: .infinity, minHeight: TranscriberTheme.controlHeight)
                     .contentShape(Rectangle())
-                    .help(message)
+                    .transcriberHelp(message)
             } else {
                 TranscriberNotice(style: .warning, presentation: .compact, message: message)
                     .padding(.horizontal, TranscriberTheme.spacing8)

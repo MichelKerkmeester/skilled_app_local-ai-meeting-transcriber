@@ -112,16 +112,16 @@ struct RecordingIndicatorStyleTests {
     }
 
     @MainActor
-    @Test("Expanded instruction previews render in both modes", arguments: ["Quill", "Computer use"])
-    func expandedPreview(mode: String) throws {
-        let renderer = ImageRenderer(content: NotchInstructionPreview(accent: .purple, mode: mode, phase: "Needs approval")
+    @Test("Expanded instruction preview renders")
+    func expandedPreview() throws {
+        let renderer = ImageRenderer(content: NotchInstructionPreview(accent: .purple, phase: "Needs approval")
             .environment(\.colorScheme, .dark))
         renderer.scale = 2
         let image = try #require(renderer.nsImage)
         let tiff = try #require(image.tiffRepresentation)
         let bitmap = try #require(NSBitmapImageRep(data: tiff))
         let png = try #require(bitmap.representation(using: .png, properties: [:]))
-        try png.write(to: TranscriberTestHostKeptFolder().appendingPathComponent("transcriber-expanded-\(mode).png"))
+        try png.write(to: TranscriberTestHostKeptFolder().appendingPathComponent("transcriber-expanded.png"))
         #expect(bitmap.pixelsWide == 1400)
     }
 

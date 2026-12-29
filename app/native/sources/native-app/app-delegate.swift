@@ -200,6 +200,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         controller?.toggleDashboardSidebar()
     }
 
+    @objc func newSidebarGroup(_ sender: Any?) {
+        controller?.newSidebarGroup()
+    }
+
     @objc func showWhatsNew(_ sender: Any?) {
         controller?.showWhatsNew()
     }
@@ -222,6 +226,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
             let presentation = controller?.keyDashboardSidebarPresentation
             menuItem.title = DashboardSidebarCommand.menuTitle(isShown: presentation?.isShown ?? true)
             return presentation?.canToggle == true
+        }
+        if menuItem.action == #selector(AppDelegate.newSidebarGroup(_:)) {
+            return controller?.keyDashboardSidebarPresentation?.canToggle == true
         }
         if menuItem.action == #selector(AppDelegate.focusSearch(_:)) {
             return controller.map { $0.findOwner(of: keyWindow()) != .nobody } ?? true
@@ -305,7 +312,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         let menus = standardMenus()
         NSApp.windowsMenu = menus.windowMenu
         NSApp.mainMenu = menus.mainMenu
-        // A drag in the sidebar saves a new order; the View menu keys follow it.
+        // A move in the sidebar saves a new layout, and the View menu lists the rows in its order.
         sidebarOrderObserver = NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -313,7 +320,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         }
     }
 
-    /// Renumbers the View menu's destination items when the saved sidebar order changed.
+    /// Lists the View menu's destination items again when the saved sidebar layout changed.
     func refreshDestinationItems(in mainMenu: NSMenu? = NSApp.mainMenu) {
         guard currentSidebarOrder != menuSidebarOrder,
               let viewMenu = mainMenu?.item(withTitle: "View")?.submenu else { return }
@@ -321,7 +328,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
     }
 
     private var currentSidebarOrder: String {
-        sidebarOrderDefaults.string(forKey: SidebarOrder.preferenceKey) ?? ""
+        sidebarOrderDefaults.string(forKey: SidebarLayout.preferenceKey) ?? ""
     }
 
     func standardMenus() -> (mainMenu: NSMenu, windowMenu: NSMenu) {
@@ -485,14 +492,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         return (mainMenu, windowMenu)
     }
 
-    /// One item per numbered sidebar row, in sidebar order, with the key the row shows on hover.
+    /// One item per numbered destination, in sidebar order, with the key its row shows on hover.
     /// Dictations and Meetings keep their own commands; the rest open their destination as the
     /// row does. A rebuild replaces the earlier items in place, at the top of the menu.
     private func addDestinationItems(to viewMenu: NSMenu) {
         let saved = currentSidebarOrder
         menuSidebarOrder = saved
         viewMenu.items.filter { $0.tag == Self.sidebarDestinationTag }.forEach(viewMenu.removeItem)
-        for (index, (tab, shortcut)) in SidebarShortcuts.destinations(in: saved).enumerated() {
+        for (index, (tab, shortcut)) in SidebarShortcuts.destinations(in: SidebarLayout(stored: saved)).enumerated() {
             guard case .character(let key) = shortcut.key else { continue }
             let action: Selector
             switch tab {
@@ -521,6 +528,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         item.keyEquivalentModifierMask = DashboardSidebarCommand.menuModifierMask
         item.target = self
         viewMenu.addItem(item)
+        let newGroup = NSMenuItem(title: DashboardSidebarCommand.newGroupMenuTitle,
+                                  action: #selector(AppDelegate.newSidebarGroup(_:)), keyEquivalent: "")
+        newGroup.target = self
+        viewMenu.addItem(newGroup)
     }
 
     /// Browser zoom commands. None is titled "Zoom", which stays the Window menu's resize command.

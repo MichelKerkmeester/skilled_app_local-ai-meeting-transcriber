@@ -31,7 +31,7 @@ struct ProductAnalyticsTests {
         let attempt = AnalyticsAttempt(.chat, emitter: emitter)
         emitter.drain()
         recorder.setConsent(nil)
-        let disabledAttempt = AnalyticsAttempt(.quill, emitter: emitter)
+        let disabledAttempt = AnalyticsAttempt(.search, emitter: emitter)
         recorder.setConsent("new")
         attempt.finish(.success)
         disabledAttempt.finish(.success)

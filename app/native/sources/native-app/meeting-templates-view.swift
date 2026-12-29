@@ -1634,13 +1634,13 @@ struct TemplatesPage: View {
                     Text(TemplatesCopy.Page.readOnly)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(TemplatesCopy.Page.readOnly)
                 }
                 if let madeWithAI = madeWithAILabel {
                     Text(madeWithAI)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(madeWithAI)
                 }
             }
             .transcriberMenuAnchor(iconAnchor)
@@ -1657,7 +1657,7 @@ struct TemplatesPage: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.transcriberIcon(size: .regular))
-                    .help(blocksState.showsFoldedExample ? TemplatesCopy.Page.showEditorHelp : TemplatesCopy.Page.showExampleHelp)
+                    .transcriberHelp(blocksState.showsFoldedExample ? TemplatesCopy.Page.showEditorHelp : TemplatesCopy.Page.showExampleHelp)
                     .accessibilityLabel(TemplatesCopy.Page.example)
                     .accessibilityValue(blocksState.showsFoldedExample ? TemplatesCopy.Page.shown : TemplatesCopy.Page.hidden)
                 } else {
@@ -1667,7 +1667,7 @@ struct TemplatesPage: View {
                         TranscriberButtonLabel(TemplatesCopy.Page.example)
                     }
                     .buttonStyle(.transcriber(.secondary, size: .regular))
-                    .help(blocksState.showsFoldedExample ? TemplatesCopy.Page.showEditorHelp : TemplatesCopy.Page.showExampleHelp)
+                    .transcriberHelp(blocksState.showsFoldedExample ? TemplatesCopy.Page.showEditorHelp : TemplatesCopy.Page.showExampleHelp)
                     .accessibilityLabel(TemplatesCopy.Page.example)
                     .accessibilityValue(blocksState.showsFoldedExample ? TemplatesCopy.Page.shown : TemplatesCopy.Page.hidden)
                 }
@@ -1739,9 +1739,8 @@ struct TemplatesPage: View {
                     Text(displayName)
                         .font(TranscriberTheme.title2Semibold())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .help(displayName)
+                        .transcriberCut(displayName)
+                        .transcriberHelp(displayName)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.transcriber(.quiet, size: .compact, usesDefaultHeight: false))
@@ -1752,9 +1751,8 @@ struct TemplatesPage: View {
             Text(displayName)
                 .font(TranscriberTheme.title2Semibold())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .help(displayName)
+                .transcriberCut(displayName)
+                .transcriberHelp(displayName)
                 .accessibilityLabel(displayName)
                 .accessibilityAddTraits(.isHeader)
         }
@@ -1767,13 +1765,13 @@ struct TemplatesPage: View {
             sections: nameMenuSections(),
             kind: .quiet
         ) {
-            TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+            TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .frame(width: rem(TranscriberControlSize.compact.height),
                        height: rem(TranscriberControlSize.compact.height))
                 .contentShape(Rectangle())
         }
-        .help(title)
+        .transcriberHelp(title)
         .accessibilityLabel(TemplatesCopy.Page.chooseTemplate)
     }
 
@@ -1867,7 +1865,7 @@ struct TemplatesPage: View {
                     Text(MeetingTemplatesPageLogic.defaultSwitchTitle)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
+                        .transcriberCut(MeetingTemplatesPageLogic.defaultSwitchTitle)
                 }
                 Toggle(MeetingTemplatesPageLogic.defaultSwitchTitle, isOn: Binding(
                     get: { defaultID == starter.id },
@@ -1879,7 +1877,7 @@ struct TemplatesPage: View {
                     .toggleStyle(.transcriberSwitch)
                     .controlSize(.small)
             }
-            .help(MeetingTemplatesPageLogic.defaultSwitchHelp)
+            .transcriberHelp(MeetingTemplatesPageLogic.defaultSwitchHelp)
             .accessibilityElement(children: .contain)
         } else if let current = draft {
             let storedID = current.id.flatMap { id in
@@ -1891,7 +1889,7 @@ struct TemplatesPage: View {
                     Text(MeetingTemplatesPageLogic.defaultSwitchTitle)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
+                        .transcriberCut(MeetingTemplatesPageLogic.defaultSwitchTitle)
                 }
                 Toggle(MeetingTemplatesPageLogic.defaultSwitchTitle, isOn: Binding(
                     get: { draftDefault ?? original },
@@ -1900,7 +1898,7 @@ struct TemplatesPage: View {
                     .toggleStyle(.transcriberSwitch)
                     .controlSize(.small)
             }
-            .help(MeetingTemplatesPageLogic.defaultSwitchHelp)
+            .transcriberHelp(MeetingTemplatesPageLogic.defaultSwitchHelp)
             .accessibilityElement(children: .contain)
         }
     }
@@ -1916,7 +1914,7 @@ struct TemplatesPage: View {
         }
         .buttonStyle(.transcriberIcon(size: .regular, tone: .secondary))
         .disabled(currentTemplateID == nil)
-        .help(TemplatesCopy.duplicate)
+        .transcriberHelp(TemplatesCopy.duplicate)
         .accessibilityLabel(TemplatesCopy.duplicate)
     }
 
@@ -1930,7 +1928,7 @@ struct TemplatesPage: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.transcriberIcon(size: .regular, tone: .secondary))
-        .help(TemplatesCopy.newTemplate)
+        .transcriberHelp(TemplatesCopy.newTemplate)
         .accessibilityLabel(TemplatesCopy.newTemplate)
     }
 
@@ -2440,13 +2438,12 @@ struct TemplatesPage: View {
                     Text(name)
                         .font(chosen ? TranscriberTheme.calloutSemibold() : TranscriberTheme.callout())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .help(name)
+                        .transcriberCut(name)
+                        .transcriberHelp(name)
                     Text(blocks)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(blocks)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if isDefault {
@@ -2534,7 +2531,7 @@ struct TemplatesPage: View {
             HStack(spacing: TranscriberTheme.spacing4) {
                 TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphSmall)
                 Text(TemplatesCopy.templates)
-                    .lineLimit(1)
+                    .transcriberCut(TemplatesCopy.templates)
                     .fixedSize()
             }
             .fixedSize()
@@ -2684,7 +2681,7 @@ struct TemplatesPage: View {
     /// The icon grid on the floating Menu panel surface, below the icon button.
     private func presentIconPicker() {
         TranscriberCustomPanelHost.shared.present(width: TemplatesViewMetrics.iconPanelWidth,
-                                             anchor: .list(trigger: iconAnchor.screenFrame),
+                                             anchor: iconAnchor.listAnchor(),
                                              parent: iconAnchor.window,
                                              onDismiss: { showIconPicker = false }) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
@@ -2708,7 +2705,7 @@ struct TemplatesPage: View {
         let headingCount = MeetingTemplatesPageLogic.promptHeadings(current.prompt).count
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             TranscriberFormSectionHeader(TemplatesCopy.Page.instructions)
-                .help(MeetingTemplatesPageLogic.instructionsHelp(hasLayout: normalizedSkeleton != nil))
+                .transcriberHelp(MeetingTemplatesPageLogic.instructionsHelp(hasLayout: normalizedSkeleton != nil))
             TextEditor(text: draftBinding.prompt)
                 .font(TranscriberTheme.body())
                 .foregroundStyle(TranscriberTheme.textPrimary)
@@ -2855,7 +2852,7 @@ struct TemplatesPage: View {
     /// one line cannot hold them the buttons stand under the title and keep the wells' right edge.
     private func layoutHeader(hasLayout: Bool, readable: Bool) -> some View {
         let title = TranscriberFormSectionHeader(TemplatesCopy.Page.outputLayout, note: TemplatesCopy.Page.optional)
-            .help(MeetingTemplatesPageLogic.layoutHelp(hasLayout: hasLayout))
+            .transcriberHelp(MeetingTemplatesPageLogic.layoutHelp(hasLayout: hasLayout))
         let insert = TranscriberMenuTrigger(
             itemID: "template-placeholder",
             title: TemplatesCopy.Page.insertPlaceholder,
@@ -3058,7 +3055,7 @@ struct TemplatesPage: View {
                     }
                     .buttonStyle(.transcriber(currentIcon == icon.symbolName ? .tinted : .raised, size: .regular,
                                               bordered: true))
-                    .help(icon.label)
+                    .transcriberHelp(icon.label)
                     .accessibilityLabel(icon.label)
                     .accessibilityAddTraits(currentIcon == icon.symbolName ? .isSelected : [])
                 }

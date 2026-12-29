@@ -57,20 +57,17 @@ struct FeatureTourTests {
         #expect(NewFeature.sidebar(.dictations) == nil)
         #expect(NewFeature.sidebar(.settings) == nil)
         #expect(NewFeature.setting("buffered_live_dictation") == .liveDictation)
-        #expect(NewFeature.setting("cotypist_enabled") == .cotypist)
         #expect(NewFeature.setting("dictation_format_preset_com.example") == .appFormatting)
-        #expect(NewFeature.setting("quill_enabled") == nil)
+        #expect(NewFeature.setting("mystery_enabled") == nil)
     }
 
     @Test("settings tour scrolling only targets its mounted destination pane")
     func settingsScrollOwnership() {
         #expect(SettingsTourScrollRequest(target: .meetingSummaryProvider, pane: .meetings).scrollTarget == .meetingSummaryProvider)
         #expect(SettingsTourScrollRequest(target: .meetingSummaryProvider, pane: .general).scrollTarget == nil)
-        #expect(SettingsTourScrollRequest(target: .quillSettings, pane: .experimental).scrollTarget == .quillSettings)
         #expect(SettingsTourScrollRequest(target: .insightsEntry, pane: .general).scrollTarget == nil)
         #expect(SettingsTourScrollRequest(target: nil, pane: .meetings).scrollTarget == nil)
         #expect(SettingsTourScrollRequest(target: .appFormatting, pane: .dictation).scrollTarget == .appFormatting)
-        #expect(SettingsTourScrollRequest(target: .cotypistSettings, pane: .dictation).scrollTarget == nil)
     }
 
     @Test("marketing versions compare numeric components and ignore prerelease suffixes")
@@ -347,17 +344,16 @@ struct FeatureTourTests {
     @Test("0.8.6 highlights cover the agreed features without promoting failure recovery")
     func catalogShape() {
         #expect(tour.version == "0.8.6")
-        #expect(tour.steps.count == 10)
+        #expect(tour.steps.count == 8)
         #expect(Set(tour.steps.map(\.id)).count == tour.steps.count)
         #expect(tour.steps.map(\.target) == [
-            .granolaImport, .chatSidebar, .liveDictation, .quillSettings,
-            .cotypistSettings, .appFormatting, .meetingsSidebar, .searchSidebar,
+            .granolaImport, .chatSidebar, .liveDictation,
+            .appFormatting, .meetingsSidebar, .searchSidebar,
             .modelLibrary, .cleanupModels,
         ])
         #expect(tour.steps.first?.id == "granola-import")
         #expect(tour.steps.first?.icon == .symbol("square.and.arrow.down"))
         #expect(FeatureTourTarget.granolaImport.navigationRoute == .meetingsBrowser)
-        #expect(tour.steps.first(where: { $0.id == "quill-assistant" })?.icon == .quill)
         #expect(!tour.steps.contains { $0.id.contains("recovery") })
         #expect(FeatureTourTarget.chatSidebar.navigationRoute == .tab(.meetingChat))
         #expect(FeatureTourTarget.searchSidebar.navigationRoute == .meetingsBrowser)
@@ -373,7 +369,6 @@ struct FeatureTourTests {
         #expect(ModelsTourScrollRequest(target: .cleanupModels, category: .dictation).scrollTarget == nil)
         #expect(ModelsTourScrollRequest(target: .bodhanFlexCard, category: .dictation).scrollTarget == .bodhanFlexCard)
         #expect(ModelsTourScrollRequest(target: .experimentalModels, category: .dictation).scrollTarget == .experimentalModels)
-        #expect(ModelsTourScrollRequest(target: .quillSettings, category: .quill).scrollTarget == nil)
         #expect(ModelsTourScrollRequest(target: nil, category: .dictation).scrollTarget == nil)
     }
 
@@ -486,12 +481,10 @@ struct FeatureTourTests {
 
     @Test("settings targets follow their current settings sections")
     func settingsNavigationRoutes() {
-        #expect(FeatureTourTarget.quillSettings.navigationRoute == .settings(.experimental))
         #expect(FeatureTourTarget.dictationProviderSetting.navigationRoute == .settings(.dictation))
         #expect(FeatureTourTarget.cloudCleanupSetting.navigationRoute == .settings(.dictation))
         #expect(FeatureTourTarget.liveDictation.navigationRoute == .settings(.dictation))
         #expect(FeatureTourTarget.appFormatting.navigationRoute == .settings(.dictation))
-        #expect(FeatureTourTarget.cotypistSettings.navigationRoute == .settings(.experimental))
     }
 
     @Test("model feature-tour targets resolve routes without UI state")

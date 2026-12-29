@@ -43,12 +43,11 @@ struct SettingsGroupedCardsTests {
         "call_end_silence_threshold_seconds", "call_end_split_threshold_seconds",
         "cleanup_anthropic_model", "cleanup_chatgpt_model", "cleanup_on_device_model",
         "cleanup_openai_model", "cleanup_preset", "cleanup_source", "cleanup_thinking",
-        "cohere_language", "cotypist_complete_words", "cotypist_enabled", "cotypist_frequency",
-        "cotypist_length", "cotypist_model", "cotypist_screen_context", "cotypist_word_pause",
-        "cua_backend", "cua_model", "cua_planner", "cua_shortcut", "cua_thinking",
+        "cohere_language",
+        "computer_use_writing_local_model", "computer_use_writing_source", "cua_backend", "cua_model", "cua_planner", "cua_shortcut", "cua_thinking",
         "custom_llm_format", "diarize_microphone", "dictation_fallback_model",
         "dictation_microphone", "dictation_model", "dictation_provider",
-        "dictionary_suggestions", "double_tap_dictation", "export_content", "export_format",
+        "dictionary_suggestions", "double_tap_dictation", "during_meeting", "export_content", "export_format",
         "indicator_position", "indicator_style", "keep_dictation_sound", "launch_at_login", "live_transcript",
         "marauders_audio", "meeting_auto_stop", "meeting_capture_mode", "meeting_detection",
         "meeting_hook", "meeting_hover_transcript", "meeting_join_action", "meeting_microphone",
@@ -57,8 +56,7 @@ struct SettingsGroupedCardsTests {
         "menu_icon",
         "microphone_bleed_filter", "microphone_bleed_filter_threshold", "mute_audio",
         "nemotron_language", "notch_style", "ocr_context", "open_dashboard", "openai_dictation_model",
-        "parakeet_language", "paste_shortcut", "pause_media", "push_to_talk", "quill",
-        "quill_local_model", "quill_sound", "quill_source", "qwen_language", "recording_format",
+        "parakeet_language", "paste_shortcut", "pause_media", "push_to_talk", "qwen_language", "recording_format",
         "recording_policy", "show_floating_indicator", "show_hotkey_hover", "show_hotkey_menu",
         "show_next_meeting", "sound", "speaker_auto_naming", "speaker_live_names",
         "speaker_voice_memory", "summary_anthropic_model", "summary_chatgpt_model",
@@ -68,10 +66,9 @@ struct SettingsGroupedCardsTests {
     ]
 
     private static func isDynamicDefinitionID(_ id: String) -> Bool {
-        if id.hasPrefix("mute_meeting_detection_") || id.hasPrefix("dictation_format_")
-            || id.hasPrefix("cotypist_quiet_app.") { return true }
+        if id.hasPrefix("mute_meeting_detection_") || id.hasPrefix("dictation_format_") { return true }
         if ["cua_hotkey", "dictation_activation", "dictation_hotkey", "meeting_hotkey",
-            "private_mode", "quill_hotkey"].contains(id) { return true }
+            "private_mode"].contains(id) { return true }
         return id.hasPrefix("calendar_")
             && id != "calendar_access_row" && id != "calendar_meeting_links_only"
     }
@@ -107,7 +104,7 @@ struct SettingsGroupedCardsTests {
         #expect(headings(.pane(.calendar)) == ["Upcoming meetings", "Your calendars"])
         #expect(headings(.pane(.privacy)) == ["Permissions", "Your history"])
         #expect(headings(.pane(.appearance)) == ["Menu bar and sounds", "Recording indicator", "Themes"])
-        #expect(headings(.pane(.experimental)) == ["Computer Use", "Quill", "Cotypist"])
+        #expect(headings(.pane(.experimental)) == ["Computer Use"])
         // Every indexed setting id is a real definition, and no id is indexed twice in one card.
         // App context stands in two panes by design, so it may appear once in each.
         for entry in SettingsSearchIndex.entries {
@@ -188,8 +185,6 @@ struct SettingsGroupedCardsTests {
             ".disabled(!appState.config.enablePostProcessor)",
             "isIndented: true, dependsOn: SettingsCopy.Experimental.enablePlanner",
             ".disabled(!appState.config.enableComputerUsePlanner)",
-            ".disabled(!appState.config.enableQuilMode)",
-            ".disabled(cotypist.state != .on)",
             "isIndented: true, dependsOn: SettingsCopy.Notifications.scheduledMeetings",
             "isIndented: true, dependsOn: SettingsCopy.Meetings.autoExportMeetings",
             "isIndented: true, dependsOn: SettingsCopy.Meetings.enablePostMeetingHook",
@@ -239,8 +234,8 @@ struct SettingsGroupedCardsTests {
     @Test("A card menu cuts in the middle and speaks the whole name")
     func menuTruncation() throws {
         let panel = try SettingsGroupedCardsSources.source("design-system/organisms/menu-panel.swift")
-        #expect(panel.contains(".truncationMode(effectiveWidth == nil ? .tail : .middle)"))
-        #expect(panel.contains(".help(effectiveWidth == nil ? \"\" : currentTitle)"))
+        #expect(panel.contains("truncation: effectiveWidth == nil ? .tail : .middle)"))
+        #expect(panel.contains(".transcriberCut(closedTitle ?? closed.title"))
         #expect(panel.contains("SettingsLayout.menuMinimumWidth"))
         #expect(panel.contains("SettingsLayout.menuMaximumWidth"))
     }

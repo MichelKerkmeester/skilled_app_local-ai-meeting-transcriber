@@ -54,13 +54,13 @@ struct TranscriberFormSectionHeader<Trailing: View>: View {
                     Text(caption)
                         .font(TranscriberTheme.metadata())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(caption)
                 }
                 if let note {
                     Text(note)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
+                        .transcriberCut(note)
                 }
                 Spacer(minLength: 0)
                 trailing
@@ -285,7 +285,7 @@ struct TranscriberTagGroup: View {
                     Text(TranscriberTagGroupLogic.countTriggerLabel(tags.count))
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
+                        .transcriberCut(TranscriberTagGroupLogic.countTriggerLabel(tags.count))
                     TranscriberTheme.menuLabelSymbol("chevron.down", ink: TranscriberTheme.textSecondary)
                 }
                 .padding(.horizontal, TranscriberTheme.spacing6)
@@ -307,7 +307,7 @@ struct TranscriberTagGroup: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet))
-            .help("Show all \(tags.count) tags")
+            .transcriberHelp("Show all \(tags.count) tags")
             .accessibilityLabel(TranscriberTagGroupLogic.countTriggerLabel(tags.count))
             .accessibilityHint("Opens the full tag names")
             Spacer(minLength: 0)
@@ -319,7 +319,7 @@ struct TranscriberTagGroup: View {
             Text(title)
                 .font(TranscriberTheme.metadata())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
+                .transcriberCut(title)
                 .fixedSize()
                 .accessibilityHidden(true)
             ForEach(tags) { tag in
@@ -374,9 +374,9 @@ struct TranscriberTagGroup: View {
                         .background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.transcriberPlain)
                 .opacity(showsAdd ? 1 : 0)
-                .help("Edit tags")
+                .transcriberHelp("Edit tags")
                 .accessibilityLabel("Edit tags")
             }
         }
@@ -419,7 +419,7 @@ struct TranscriberRemovableTag: View {
             Text(tag.label)
                 .font(TranscriberTheme.metadata())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(tag.label)
         }
         .padding(.horizontal, TranscriberTheme.spacing6)
         .frame(minHeight: TranscriberTheme.compactControlHeight)
@@ -453,7 +453,7 @@ struct TranscriberInsertTag: View {
                 Text(tag.label)
                     .font(TranscriberTheme.font(size: TranscriberFormPartsMetrics.insertTagFontSize, weight: .medium, design: .monospaced))
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
+                    .transcriberCut(tag.label)
             }
             .padding(.horizontal, TranscriberTheme.spacing6)
             .frame(minHeight: TranscriberTheme.compactControlHeight)
@@ -466,9 +466,9 @@ struct TranscriberInsertTag: View {
             }
             .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
         .onHover { isHovered = $0 }
-        .help(tag.help ?? "Insert \(tag.label) at the cursor")
+        .transcriberHelp(tag.help ?? "Insert \(tag.label) at the cursor")
         .accessibilityLabel("Insert \(tag.label)")
         .accessibilityHint(tag.help ?? "")
     }
@@ -491,7 +491,7 @@ struct TranscriberPopoverTitle: View {
                 Text(detail)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(detail)
             }
             Spacer(minLength: 0)
         }

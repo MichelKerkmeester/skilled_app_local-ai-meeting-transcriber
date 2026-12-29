@@ -153,7 +153,7 @@ struct NotchLiveInstructionView: View {
             .buttonStyle(.transcriber(.quiet, size: .compact, shape: .rounded(TranscriberTheme.fixed.cornerSmall)))
             .focused($focusedControl, equals: .collapse)
             .accessibilityLabel(NotchInstructionLogic.collapseLabel)
-            .help(NotchInstructionLogic.collapseLabel)
+            .transcriberHelp(NotchInstructionLogic.collapseLabel)
         }
     }
 
@@ -167,8 +167,7 @@ struct NotchLiveInstructionView: View {
                 .accessibilityLabel("Processing")
             Text(summaryLine)
                 .font(TranscriberTheme.fixed.caption())
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .transcriberCut(summaryLine)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onCancel) {
                 TranscriberButtonLabel(NotchInstructionLogic.cancelTitle, size: .compact)
@@ -190,7 +189,7 @@ struct NotchLiveInstructionView: View {
             }
             Text(outcomeSummary)
                 .font(TranscriberTheme.fixed.caption())
-                .lineLimit(2)
+                .transcriberCut(outcomeSummary, lines: 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onCancel) {
                 TranscriberButtonLabel(NotchInstructionLogic.dismissTitle, size: .compact)
@@ -236,8 +235,7 @@ struct NotchLiveInstructionView: View {
                     TranscriberButtonLabel(NotchInstructionLogic.dismissTitle, size: .compact)
                 }
                 .buttonStyle(.transcriber(.quiet, size: .compact))
-                // Dismiss is a quiet word beside the one bright filled action, as the Quill
-                // footer inks its quiet actions.
+                // Dismiss is a quiet word beside the one bright filled action.
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .focused($focusedControl, equals: .cancel)
                 .disabled(!NotchInstructionLogic.dismissActivationAllowed(heldSpaceFromCancel: spaceHeldFromCancel))
@@ -313,7 +311,7 @@ private struct NotchToolResultRow: View {
                 // The spinner's width, so these words and the status word above start on one line.
                 .frame(width: TranscriberSpinnerMetrics.side)
             Text(result.message)
-                .lineLimit(2)
+                .transcriberCut(result.message, lines: 2)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -321,7 +319,7 @@ private struct NotchToolResultRow: View {
         .foregroundStyle(TranscriberTheme.textSecondary)
         // The words stand in the middle of their row, so the panel does not end in an empty band.
         .frame(minHeight: NotchInstructionMetrics.toolResultMinHeight, alignment: .leading)
-        .help("Full response available in Dictations")
+        .transcriberHelp("Full response available in Dictations")
     }
 }
 
@@ -370,7 +368,7 @@ private struct NotchReviewReasonText: View {
             .lineLimit(NotchInstructionMetrics.reviewReasonLines)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .help(reason)
+            .transcriberHelp(reason)
     }
 }
 
@@ -415,7 +413,7 @@ enum NotchInstructionLayout {
     /// A finished outcome without review: its status in two lines at most beside Dismiss.
     static func outcomeHeight(instruction: String, status: String, width: CGFloat) -> CGFloat {
         let textWidth = max(1, width - 2 * NotchInstructionMetrics.horizontalPadding)
-        let summary = Text(status).font(TranscriberTheme.fixed.caption()).lineLimit(2)
+        let summary = Text(status).font(TranscriberTheme.fixed.caption()).transcriberCut(status, lines: 2)
         return ceil(chrome(instructionHeight: fittedHeight(NotchInstructionText(instruction: instruction), width: textWidth))
             + max(TranscriberTheme.fixed.compactControlHeight,
                   fittedHeight(summary, width: max(1, textWidth - NotchInstructionMetrics.outcomeTrailingWidth))))

@@ -724,13 +724,13 @@ enum TemplatesStateShots {
     /// not keep: Summary, Action items, Decisions.
     private static let longSample = SampleNotesContent(
         title: "Pilot planning", date: "14 October 2026",
-        attendees: ["Nila Venn", "Tomi Dax", "Oda Lund", "Bartholomew Quillfeather", "Ines Marr"],
+        attendees: ["Nila Venn", "Tomi Dax", "Oda Lund", "Bartholomew Fennbrook", "Ines Marr"],
         sections: [
             SampleNotesSection(heading: "Summary",
                                blocks: [.text("The team agreed to begin with five pilot groups and to keep the present welcome flow.")]),
             SampleNotesSection(heading: "Action items", blocks: [.actionItems([
                 SampleNotesActionItem(title: "Write the invitation for the five pilot groups and ask each of them for one contact who can answer questions during the first two weeks",
-                                      owner: "Bartholomew Quillfeather", due: "17 Oct"),
+                                      owner: "Bartholomew Fennbrook", due: "17 Oct"),
                 SampleNotesActionItem(title: "Book the review", owner: "Nila Venn", due: "20 Oct", isChecked: true),
                 SampleNotesActionItem(title: "Share the notes", owner: nil, due: nil),
             ])]),

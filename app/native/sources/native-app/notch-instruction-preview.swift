@@ -15,23 +15,17 @@ struct NotchInstructionPreview: View {
     let accent: Color
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var mode = "Quill"
     @State private var phase = "Listening"
     @State private var expanded = true
     @State private var response: String?
     @State private var stageHeight: CGFloat = 340
 
-    init(accent: Color, mode: String = "Quill", phase: String = "Listening") {
+    init(accent: Color, phase: String = "Listening") {
         self.accent = accent
-        _mode = State(initialValue: mode)
         _phase = State(initialValue: phase)
     }
 
-    private var instruction: String {
-        mode == "Quill" ? FloatingCopy.Notch.Preview.sampleQuillInstruction
-            : FloatingCopy.Notch.Preview.sampleComputerUseInstruction
-    }
-    private var modeIcon: String { mode == "Quill" ? "pencil.tip" : "cursorarrow" }
+    private var instruction: String { FloatingCopy.Notch.Preview.sampleComputerUseInstruction }
 
     var body: some View {
         VStack(spacing: TranscriberTheme.fixed.spacing20) {
@@ -47,18 +41,6 @@ struct NotchInstructionPreview: View {
                     .keyboardShortcut(.cancelAction)
             }
             HStack(alignment: .center) {
-                // Tinted and compact: a preview option in a toolbar row beside the state trigger.
-                HStack(spacing: TranscriberTheme.fixed.spacing8) {
-                    Text(FloatingCopy.Notch.Preview.mode).accessibilityHidden(true)
-                    TranscriberSegmentedControl(
-                        options: ["Quill", "Computer use"],
-                        selection: $mode,
-                        accessibilityLabel: FloatingCopy.Notch.Preview.mode,
-                        selectedKind: .tinted,
-                        size: .compact,
-                        title: { $0 }
-                    )
-                }
                 Spacer()
                 // The state choices open the app's TranscriberActionPanel as a radio list with the
                 // current state checked. The trigger names the state in force.
@@ -80,7 +62,7 @@ struct NotchInstructionPreview: View {
                     HStack(spacing: TranscriberTheme.fixed.spacing8) {
                         Text(NotchInstructionLogic.previewTriggerTitle(phase))
                             .font(TranscriberTheme.fixed.captionMedium())
-                            .lineLimit(1)
+                            .transcriberCut(NotchInstructionLogic.previewTriggerTitle(phase))
                         Spacer(minLength: 0)
                         TranscriberIcon(.caretDown, size: TranscriberTheme.fixed.glyphSmall)
                     }
@@ -98,9 +80,9 @@ struct NotchInstructionPreview: View {
                 VStack(spacing: 0) {
                     HStack(spacing: 0) {
                         Button { expanded.toggle() } label: {
-                            TranscriberStoredIcon(symbol: modeIcon, size: TranscriberTheme.fixed.glyphLarge)
+                            TranscriberStoredIcon(symbol: "cursorarrow", size: TranscriberTheme.fixed.glyphLarge)
                                 .frame(width: NotchPreviewMetrics.leftWing, height: NotchPreviewMetrics.barHeight)
-                        }.help(expanded ? FloatingCopy.Shared.collapseInstruction : FloatingCopy.Shared.expandInstruction)
+                        }.transcriberHelp(expanded ? FloatingCopy.Shared.collapseInstruction : FloatingCopy.Shared.expandInstruction)
                             .accessibilityLabel(expanded ? FloatingCopy.Shared.collapseInstruction : FloatingCopy.Shared.expandInstruction)
                         TranscriberTheme.hardwareBlack.frame(width: NotchPreviewMetrics.cameraWidth, height: NotchPreviewMetrics.barHeight).accessibilityHidden(true)
                         HStack(spacing: TranscriberTheme.fixed.spacing14) {
@@ -138,7 +120,6 @@ struct NotchInstructionPreview: View {
             }
         }
         .tint(accent)
-        .onChange(of: mode) { _, _ in response = nil }
         .onChange(of: phase) { _, _ in response = nil }
         // The shared segmented switch and button styles read this to stay at actual size.
         .environment(\.transcriberZoomExempt, true)
@@ -174,7 +155,7 @@ struct NotchInstructionPreview: View {
 
     /// The tool results the working row draws, only while computer use works.
     private var panelResults: [NotchToolResult] {
-        mode == "Computer use" && phase == "Working" ? sampleResults : []
+        phase == "Working" ? sampleResults : []
     }
 
     private var panelRequiresReview: Bool { phase == "Needs approval" }
@@ -183,7 +164,7 @@ struct NotchInstructionPreview: View {
 
     private var panelStatus: String {
         switch phase {
-        case "Needs approval": return mode == "Quill" ? FloatingCopy.Notch.Preview.replaceSelectedText : FloatingCopy.Notch.Preview.createEvent
+        case "Needs approval": return FloatingCopy.Notch.Preview.createEvent
         case "Complete": return ""
         case "Listening": return FloatingCopy.Shared.listeningStatus
         default: return FloatingCopy.Shared.workingStatus
@@ -206,10 +187,10 @@ struct NotchInstructionPreview: View {
     }
 
     private var instructionPanel: some View {
-        // The real panel in every mode and phase, so the sandbox draws what the notch draws
+        // The real panel in every phase, so the sandbox draws what the notch draws
         // rather than a mock of its measures.
         NotchLiveInstructionView(instruction: instruction, status: panelStatus,
-            appName: mode == "Quill" ? "Quill" : "Calendar", appIcon: nil, accent: accent,
+            appName: "Calendar", appIcon: nil, accent: accent,
             requiresReview: panelRequiresReview, outcome: panelOutcome, toolResults: panelResults,
             onReview: { response = FloatingCopy.Notch.Preview.reviewOpened },
             onCollapse: { expanded = false }, onCancel: { response = FloatingCopy.Notch.Preview.cancelled })

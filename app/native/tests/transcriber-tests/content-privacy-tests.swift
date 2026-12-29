@@ -146,20 +146,14 @@ struct ContentPrivacyTests {
             #expect(throws: ContentPrivacy.Failure.self) {
                 try BufferedDictationRecovery.saveTranscript("Synthetic private text", beside: wav)
             }
-            let audio = QuilRecordedAudio(url: wav)
-            #expect(throws: ContentPrivacy.Failure.self) { try audio.copyForRecovery(to: recovery) }
         }
         #expect(!FileManager.default.fileExists(atPath: recovery.path))
-        #expect(!FileManager.default.fileExists(atPath: wav.path))
     }
-    @Test func privateQuillAndTraceWritesAreRefused() throws {
+    @Test func privateTraceWritesAreRefused() throws {
         let (folder, store) = try fixture()
         defer { try? FileManager.default.removeItem(at: folder) }
         let token = ContentPrivacy(enabled: true).capture()
         try ContentPrivacy.$session.withValue(token) {
-            #expect(throws: ContentPrivacy.Failure.self) {
-                try store.appendQuillTurn(sessionID: UUID(), turn: .init(id: UUID(), question: "Synthetic question", answer: "Synthetic answer", timestamp: "2026-11-04T12:00:00Z", backend: "test", model: "test"))
-            }
             #expect(throws: ContentPrivacy.Failure.self) {
                 try store.insertComputerUseTrace(dictationID: 1, finalStatus: "done", finalMessage: "Synthetic trace", events: [])
             }

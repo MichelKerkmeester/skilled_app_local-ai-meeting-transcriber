@@ -255,7 +255,7 @@ private struct AppearanceThemeTile: View {
                         Text(theme.name)
                             .font(TranscriberTheme.captionMedium())
                             .foregroundStyle(TranscriberTheme.textPrimary)
-                            .lineLimit(1)
+                            .transcriberCut(theme.name)
                         Spacer(minLength: 0)
                         if isSelected {
                             TranscriberBadge(text: SettingsCopy.AppearanceView.inUseBadge, tone: .accent)

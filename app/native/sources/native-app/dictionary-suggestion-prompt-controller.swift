@@ -407,19 +407,17 @@ struct DictionarySuggestionCard: View {
     private var words: some View {
         HStack(spacing: TranscriberTheme.fixed.spacing6) {
             Text(observed)
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .transcriberCut(observed)
             TranscriberIcon(.arrowRight, size: TranscriberTheme.fixed.glyphSmall)
                 .accessibilityHidden(true)
             Text(replacement)
                 .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeMetrics.messageSize, weight: .semibold))
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .transcriberCut(replacement)
         }
         .font(TranscriberTheme.fixed.font(size: TranscriberCallNoticeMetrics.messageSize))
         .foregroundStyle(TranscriberTheme.textSecondary)
-        .help(Self.help(observed: observed, replacement: replacement))
+        .transcriberHelp(Self.help(observed: observed, replacement: replacement))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Self.accessibilityLabel(observed: observed, replacement: replacement))
     }

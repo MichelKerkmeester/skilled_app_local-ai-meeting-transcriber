@@ -271,7 +271,7 @@ final class ConfigStore {
     private static func containsRemovedOpenRouterState(_ data: Data) -> Bool {
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return false }
         if removedOpenRouterKeys.contains(where: { object[$0] != nil }) { return true }
-        for key in ["meeting_summary_backend", "post_processor_backend", "quil_backend", "dictation_provider"] {
+        for key in ["meeting_summary_backend", "post_processor_backend", "dictation_provider"] {
             if let value = object[key] as? String, value.lowercased() == "openrouter" { return true }
         }
         if let chatDefault = object["chat_default"] as? [String: Any],

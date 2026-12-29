@@ -50,9 +50,9 @@ To undo a closed-app write, close Skilled Transcriber, copy the backup over `con
 | `native/sources/transcriber-cli/settings-command.swift` | Handler | line 409: SettingsCommand registers list, get, set and reset |
 | `native/sources/transcriber-cli/settings-command.swift` | Shared | line 74: SettingsCLI reads values, refuses unsafe rows, relays or writes one key |
 | `native/sources/transcriber-core/settings-catalog.swift` | Shared | line 148: SettingsCatalog holds id, label, section, key, kind, choices and default for every row |
-| `native/sources/transcriber-core/settings-catalog.swift` | Shared | line 429: SettingsApplyRelay names the request notice and the reply file |
+| `native/sources/transcriber-core/settings-catalog.swift` | Shared | line 409: SettingsApplyRelay names the request notice and the reply file |
 | `native/sources/native-app/settings-apply-relay.swift` | Handler | line 14: SettingsApplyRelayServer applies a relayed change through the shared executor |
-| `native/sources/native-app/settings-definitions.swift` | Shared | line 149: settingsDefinitions reads shared labels and choices from the catalog |
+| `native/sources/native-app/settings-definitions.swift` | Shared | line 148: settingsDefinitions reads shared labels and choices from the catalog |
 
 ### Validation And Tests
 

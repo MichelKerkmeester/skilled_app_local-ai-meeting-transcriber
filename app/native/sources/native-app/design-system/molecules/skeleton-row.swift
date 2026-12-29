@@ -86,7 +86,7 @@ struct TranscriberSkeletonRows: View {
                     Text(caption)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
+                        .transcriberCut(caption)
                     if height == .double { block(width: 120, height: 8) }
                 }
             } else {

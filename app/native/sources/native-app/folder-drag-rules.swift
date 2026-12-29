@@ -23,6 +23,8 @@ enum FolderDragSurface: Int, Comparable {
 struct FolderDropSpot: Hashable {
     let surface: FolderDragSurface
     let folderID: Int64?
+    /// Set for a folded sidebar group, which only opens under a resting meeting and takes no drop.
+    var sidebarGroup: Int? = nil
 }
 
 /// The frame of a drop place on screen.
@@ -69,6 +71,7 @@ enum FolderDragRules {
 
     static func verdict(source: FolderDragSession.Source, spot: FolderDropSpot, folders: [MeetingFolder],
                         meetings: [FolderMeetingRow]) -> FolderDropVerdict {
+        if spot.sidebarGroup != nil { return .ignore }
         switch source {
         case .meeting(let id, let from):
             // The free room of an empty folder always names a folder.

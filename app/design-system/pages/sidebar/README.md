@@ -18,7 +18,7 @@ The sidebar lists the app screens and meeting folders and changes the screen whe
 - Search all history from the Search row.
 - Collapse the sidebar to the 68 point icon rail.
 - Drag the trailing edge to change its width.
-- Reorder destinations and sections, or reset the order.
+- Make, rename, fold, move and remove your own groups of rows, or reset the sidebar.
 - Create, rename, move or delete a folder in the tree.
 - Open Settings from the pinned row at the foot.
 
@@ -29,12 +29,12 @@ The sidebar lists the app screens and meeting folders and changes the screen whe
 | Header | Brand mark and Transcriber, with the collapse toggle |
 | Capture | Start meeting button, or the live meeting pill and Stop |
 | Search | Search row with its key cap |
-| Sections | Library, Capture and App headings with their rows |
-| Footer | Settings row with its update badge |
+| List | The Menu label with its rows, then each group under its heading |
+| Footer | Chat and Terminal between two dividers, then the Settings row with its update badge |
 
 - Rows are 28 points high, one point apart, with 13 point labels.
-- Library holds Meetings with its folder tree, Calendar, Templates, People and Dictionary.
-- Capture holds Dictations and Insights. App holds Chat and Terminal.
+- Menu starts with Insights, Calendar, Meetings with its folder tree, People, Dictionary, Templates and Dictations.
+- Chat and Terminal stay fixed above Settings.
 - An expanded sidebar is 196 points wide and pulled between 168 and 320 points.
 - The icon rail is 68 points wide and keeps only its icons with the keys in tooltips.
 - Counts sit on the trailing edge where a row has one. The pointer shows the row's key in its place.
@@ -82,9 +82,10 @@ The sidebar lists the app screens and meeting folders and changes the screen whe
 ## Keyboard and VoiceOver
 
 - `Control-Command-S`: shows or hides the sidebar.
-- Up and Down walk the tree. Left folds or leaves a parent and Right unfolds or enters it.
+- Up and Down walk rows, headings and the tree. Left folds or leaves a parent and Right unfolds or enters it.
+- Option-Command-Up and Down move the focused row or group while the sidebar holds the keyboard.
 - Shift-F10 or Menu opens the row's action panel.
-- VoiceOver reads each folder's full path, level, count and open state.
+- VoiceOver reads each folder's full path, level, count and open state, and each group's name, row count and open state.
 
 ## Change this page
 
@@ -93,6 +94,6 @@ The sidebar lists the app screens and meeting folders and changes the screen whe
 
 ## More about this page
 
-- [Sidebar order and dragging](./reorder.md)
+- [Sidebar groups and dragging](./reorder.md)
 - [Sidebar component](../../components/organisms/sidebar/README.md)
 - [Sidebar overlay component](../../components/organisms/sidebar-overlay/README.md)

@@ -80,10 +80,6 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `contribution-milestone-tests.swift` | Contribution milestone boundaries and stored milestones. |
 | `control-center-sensor-attribution-monitor-tests.swift` | Control Center sensor attribution monitoring. |
 | `core-audio-system-recorder-tests.swift` | Core Audio system recording. |
-| `cotypist-history-tests.swift` | Cotypist history. |
-| `cotypist-model-comparison-tests.swift` | Cotypist model comparison. |
-| `cotypist-setup-guide-layout-tests.swift` | Cotypist setup guide layout. |
-| `cotypist-shaper-tests.swift` | Cotypist text shaping. |
 | `credential-migration-tests.swift` | Credential migration. |
 | `custom-llm-header-propagation-tests.swift` | Custom LLM header propagation through a URL protocol. |
 | `custom-llm-request-headers-tests.swift` | Custom LLM request headers. |
@@ -108,7 +104,7 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `dictation-paste-spacing-tests.swift` | Dictation paste spacing. |
 | `dictation-recovery-tests.swift` | Dictation recovery and write lock state. |
 | `dictation-startup-watchdog-tests.swift` | Startup watchdog with a test scheduler, reports and clock. |
-| `dictation-store-tests.swift` | Dictation store persistence, timeline queries, Quill turns and sync reads. |
+| `dictation-store-tests.swift` | Dictation store persistence, timeline queries and sync reads. |
 | `dictation-streaming-recovery-integration-tests.swift` | Streaming recovery pipeline with a test rig, microphone and routing fakes. |
 | `dictation-test-lifecycle-tests.swift` | Dictation history clearing and stale failure handling. |
 | `dictation-word-analytics-tests.swift` | Dictation word analytics. |
@@ -255,8 +251,7 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `product-analytics-tests.swift` | Analytics emitter, attempts, consent and finite event fields. |
 | `push-to-talk-enablement-policy-tests.swift` | Push-to-talk enablement policy. |
 | `qol-tests.swift` | Readiness, token storage, indicator visibility, frame size, chunks, logo and idle state. |
-| `quil-transformation-tests.swift` | Quil transformation, availability, direct audio, preview and question probes. |
-| `quill-assistant-tests.swift` | Quill assistant. |
+| `writing-transformation-tests.swift` | Writing transformation probes. |
 | `qwen-mlx-download-tests.swift` | Qwen MLX artifact download and cache reuse. |
 | `qwen3-vendor-tests.swift` | Qwen3 vendor, language and language selection. |
 | `recording-indicator-style-tests.swift` | Recording indicator style. |

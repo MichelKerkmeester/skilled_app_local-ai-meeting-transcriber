@@ -92,8 +92,6 @@ struct SettingsDefinitionOrderTests {
         let expectedScales: [String: [String]] = [
             "cua_thinking": ["low", "medium", "high", "xhigh", "max"],
             "summary_thinking": ["low", "medium", "high", "xhigh", "max"],
-            "cotypist_length": ["word", "phrase", "sentence"],
-            "cotypist_word_pause": ["fast", "normal", "relaxed"],
             "meeting_reminder_time": ["at_start", "one_minute", "three_minutes", "five_minutes"],
             "meeting_now_lead_time": ["at_start", "one_minute", "three_minutes", "five_minutes"],
         ]

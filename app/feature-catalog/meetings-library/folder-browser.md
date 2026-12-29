@@ -60,7 +60,7 @@ A meeting or folder is dragged with the app's own drag, so the closed hand stays
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | browserParticipants reads each meeting's people through the People identity union |
 | `native/sources/transcriber-core/storage-models.swift` | Shared | FolderMeetingRow holds the date, length and folder a summary reads |
 | `native/sources/native-app/meetings-list-layout.swift` | Shared | The folder location, the summaries, the stored sorts and the pure browser rules |
-| `native/sources/native-app/folders-tree.swift` | Shared | line 165: FoldersTree builds the one list rows and their spoken forms |
+| `native/sources/native-app/folders-tree.swift` | Shared | line 170: FoldersTree builds the one list rows and their spoken forms |
 | `native/sources/native-app/folders-page.swift` | View | The one page: tools row, list, panel, keys and actions |
 | `native/sources/native-app/folders-panel.swift` | Shared | The folder panel facts and panel |
 | `native/sources/native-app/meetings-week.swift` | Shared | The week strip rules over the list |

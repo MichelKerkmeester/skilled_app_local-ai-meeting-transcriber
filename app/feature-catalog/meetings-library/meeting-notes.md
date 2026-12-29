@@ -56,7 +56,7 @@ A click on a checkbox square in a finished meeting's notes ticks or unticks that
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-notes-view.swift` | Handler | line 8: MeetingNotesView draws read-only list previews and imported manual notes |
-| `native/sources/native-app/notes-block-editor.swift` | Handler | line 3290: NotesBlockEditor draws and edits the blocks on the approved meeting page |
+| `native/sources/native-app/notes-block-editor.swift` | Handler | line 3419: NotesBlockEditor draws and edits the blocks on the approved meeting page |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | `MeetingDetailView.documentReader` hosts NotesBlockEditor and the read-only Granola import |
 | `native/sources/native-app/design-system/molecules/decision-row.swift` | Shared | line 11: TranscriberDecisionRow draws a numbered decision with its time link |
 | `native/sources/native-app/design-system/molecules/action-item-row.swift` | Shared | line 135: TranscriberActionItemRow draws an action item with owner and due columns |

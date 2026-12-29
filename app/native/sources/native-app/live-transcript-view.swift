@@ -78,7 +78,7 @@ struct LiveTranscriptBubble: View {
                             .font(m.metadata())
                             .monospacedDigit()
                             .foregroundStyle(TranscriberTheme.textTertiary)
-                            .help(provisionalName == nil ? "" : LiveTranscriptCopy.View.liveGuessHelp)
+                            .transcriberHelp(provisionalName == nil ? "" : LiveTranscriptCopy.View.liveGuessHelp)
                         if isPartial {
                             TranscriberIcon(.waveform, size: m.glyphSmall)
                                 .foregroundStyle(TranscriberTheme.destructiveText)
@@ -96,6 +96,7 @@ struct LiveTranscriptBubble: View {
             .transcriptBubbleSurface(isUser: isUser, isPartial: isPartial, metrics: m)
             .contentShape(Rectangle())
             .onTapGesture { onOpen?() }
+            .transcriberPointer()
             .transcriberItemContextMenu(
                 itemID: bubbleItemID,
                 title: menuTitle,
@@ -540,7 +541,7 @@ struct LiveTranscriptView: View {
                         .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: m.hairline)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.transcriberPlain)
             .disabled(LiveTranscriptCopy.Content.isEmpty(
                 transcript: transcript, partialYou: partialYou, partialOthers: partialOthers
             ))

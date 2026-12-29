@@ -24,43 +24,8 @@ layer	chat-page-view.swift	1
 localOpacity	meeting-templates-blocks-view.swift	1
 motion	floating-indicator-controller.swift	4
 opacity	design-system/atoms/shimmer.swift	1
-plain	calendar-month-view.swift	2
-plain	chat-settings-inspector.swift	1
-plain	claude-logo-shape.swift	1
-plain	design-system/molecules/choice-chip.swift	1
-plain	design-system/molecules/disclosure.swift	1
-plain	design-system/molecules/form-parts.swift	2
-plain	design-system/molecules/search-bar.swift	1
-plain	design-system/molecules/section-header.swift	1
-plain	design-system/molecules/setup-steps.swift	1
-plain	design-system/organisms/action-panel.swift	2
-plain	design-system/organisms/date-field.swift	3
-plain	design-system/organisms/editable-table.swift	3
-plain	design-system/organisms/meetings-folder-browser.swift	1
-plain	design-system/organisms/person-card.swift	1
-plain	design-system/organisms/recording-indicator-picker.swift	1
-plain	design-system/organisms/side-panel.swift	1
-plain	dictionary-browser-views.swift	2
-plain	dictionary-review-view.swift	1
-plain	dictionary-view.swift	2
-plain	dictionary-word-detail-view.swift	1
-plain	insights-card-editing.swift	2
-plain	iphone-bridge-card.swift	1
-plain	live-transcript-view.swift	1
-plain	local-storage-usage-view.swift	2
-plain	meeting-chat-view.swift	1
-plain	meeting-notes-view.swift	1
-plain	meeting-speaker-assignment-view.swift	1
-plain	meeting-speaker-lanes.swift	1
-plain	models-view.swift	2
-plain	person-card-view.swift	2
-plain	person-details-view.swift	4
-plain	search-results-view.swift	2
-plain	shortcuts-view.swift	1
-plain	transcript-bubble.swift	1
 radiusArgument	models-list-layout.swift	1
 radiusArgument	shortcuts-view.swift	1
-shadow	cotypist-setup-guide-controller.swift	1
 shadow	design-system/atoms/switch-style.swift	1
 stepValue	design-system/organisms/action-bar.swift	1
 
@@ -77,6 +42,5 @@ stepValue	design-system/organisms/action-bar.swift	1
 # plain rows: every chromeless hit area draws its own hover and focus chrome, reasons in the convention allowlist.
 # radiusArgument models-list-layout.swift: the selection plate radius 7 is off the scale and awaits the odd-size answer.
 # radiusArgument shortcuts-view.swift: the selection plate radius 7 is off the scale and awaits the odd-size answer.
-# shadow cotypist-setup-guide-controller.swift: the guide card shadow imitates a System Settings panel drawing.
 # shadow switch-style.swift: the switch knob shade is a drawing of its own, like the system knob shadow.
 # stepValue action-bar.swift: the 15 point back arrow glyph is off the scale and awaits the odd-size answer.

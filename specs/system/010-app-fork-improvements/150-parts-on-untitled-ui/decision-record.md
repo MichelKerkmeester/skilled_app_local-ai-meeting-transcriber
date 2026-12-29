@@ -43,6 +43,10 @@ _memory:
 | Q006 | 2026-12-28. Gray text that makes no sense as gray becomes off white or white | Not stated. | - | spec.md |
 | Q007 | 2026-12-28. Round two of buttons, tabs and text sizes is built | Not stated. | - | spec.md |
 | Q008 | 2026-12-28. Timeline sits closer to meet where New folder ends, for transparent buttons | Not stated. | - | fd18eccdc |
+| Q009 | 2026-12-28. Group 3 is built with a dark box and a white tick, dates in Filter and a drop area | Not stated. | - | spec.md |
+| Q010 | 2026-12-28. Group 4 is built after design A is refined | Not stated. | - | spec.md |
+| Q011 | 2026-12-28. The delete dialog is our own | Not stated. | - | spec.md |
+| Q012 | 2026-12-28. Task counts keep their badge | Not stated. | - | spec.md |
 <!-- /ANCHOR:operator-decisions -->
 
 ---
@@ -170,5 +174,65 @@ Options: none
 Answer:
 ```text
 "timeline should sit closer to meet where new folder ends", "for transparent buttons"
+```
+
+### Q009
+<!-- source: working notes of the main session, 2026-12-28 -->
+
+Question (in short, not the exact words):
+```text
+Group 3, fields, dates, switches and shortcuts: build it, which tick, dates in Filter, a drop area?
+```
+
+Options: not kept
+
+Answer:
+```text
+"Yes, build it", "Dark with white tick", "Yes, add Pick dates", "Yes, add the drop area"
+```
+
+### Q010
+<!-- source: working notes of the main session, 2026-12-28 -->
+
+Question (in short, not the exact words):
+```text
+Group 4, tables, side panels, dialogs and empty pages: build it?
+```
+
+Options: not kept
+
+Answer:
+```text
+Yes but refine / improve design a but more where possible
+```
+
+### Q011
+<!-- source: working notes of the main session, 2026-12-28 -->
+
+Question (in short, not the exact words):
+```text
+Group 4: which delete dialog?
+```
+
+Options: not kept
+
+Answer:
+```text
+A: our own (Recommended)
+```
+
+### Q012
+<!-- source: working notes of the main session, 2026-12-28 -->
+
+Question (in short, not the exact words):
+```text
+Group 4: how do task counts look?
+```
+
+Options: not kept
+
+Answer:
+```text
+B: badge, as today
 ```
 <!-- /ANCHOR:operator-answers-verbatim -->

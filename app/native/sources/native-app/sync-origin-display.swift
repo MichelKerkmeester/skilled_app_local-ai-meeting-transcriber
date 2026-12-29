@@ -47,7 +47,7 @@ struct RecordOriginPicker: View {
             selectedKind: .tinted,
             title: \.label
         )
-        .help(StatusCopy.recordingOriginFilterHelp)
+        .transcriberHelp(StatusCopy.recordingOriginFilterHelp)
     }
 }
 
@@ -57,7 +57,7 @@ struct SyncOriginBadge: View {
 
     var body: some View {
         TranscriberBadge(text: label, tone: .accent, monospaced: true)
-            .help(help)
+            .transcriberHelp(help)
             .accessibilityLabel(help)
     }
 }

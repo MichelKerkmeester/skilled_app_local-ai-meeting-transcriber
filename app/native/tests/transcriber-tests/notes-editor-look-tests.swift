@@ -503,7 +503,7 @@ extension NotesBlockEditorTests {
             for await _ in answered { break }
             return "Too late."
         }
-        let asking = Task { await model.request(skill: .shorten, selection: "Some words", config: AppConfig()) }
+        let asking = Task { await model.request(skill: .improveWriting, selection: "Some words", config: AppConfig()) }
         for await _ in started { break }
         #expect(model.isPending)
         model.discard()
@@ -788,8 +788,6 @@ extension NotesBlockEditorTests {
         let top = CGRect(x: 0, y: 0, width: 40, height: 18)
         #expect(NotesEditorLayout.barTop(selection: top, metrics: metrics) > top.maxY)
         #expect(NotesEditorLayout.suggestionCardWidth(columnWidth: 300 * scale, metrics: metrics) <= 300 * scale)
-        #expect(NotesEditorLayout.showsSkillRow(columnWidth: 460 * scale, metrics: metrics))
-        #expect(!NotesEditorLayout.showsSkillRow(columnWidth: 459 * scale, metrics: metrics))
     }
 
     /// Guards against a menu that opens without a marked row, or leaves its page behind.

@@ -210,7 +210,7 @@ final class MeetingMarkdownAutoExporter: MeetingMarkdownAutoExporting {
         meeting: MeetingRecord,
         content: MeetingExportContent
     ) throws -> URL {
-        let data = Data(markdown.utf8)
+        let data = Data(NotesColorMarkup.removing(from: markdown).utf8)
         return try place(.bytes(data), in: folder, meeting: meeting, content: content, fileExtension: "md")
     }
 

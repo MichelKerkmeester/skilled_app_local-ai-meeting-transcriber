@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/154-less-work-per-click/004-meeting-entry-and-back",
+  "spec_folder": "system/010-app-fork-improvements/154-less-work-per-click/004-meeting-entry-and-back",
+  "parent_id": "system/010-app-fork-improvements/154-less-work-per-click",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "meeting entry and back spec",
+      "meeting entry and back plan",
+      "meeting entry and back tasks",
+      "meeting entry and back acceptance criteria"
+    ],
+    "key_topics": [
+      "meeting",
+      "entry",
+      "back",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "opening",
+      "notes",
+      "stall",
+      "feature"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "entities": [],
+    "causal_summary": "Opening notes can stall",
+    "created_at": "2026-12-28T20:05:45Z",
+    "last_save_at": "2026-12-28T20:12:55.346Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:304e4914d948ec5d731cce4e8568d663b0644e8111c2c05860f2f3e1c396ef1f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b94ac6791cbf4d4b8524334d5b3e80eda417d987cddb817d4eecaf830520dd62",
+      "plan.md": "a614c8f05e87a1a3b2a6b469570e7d7cf6cf2cac49707d08653a357af70545e2",
+      "tasks.md": "47ca9af93fd8fadcc67a92b724cbcfaa6f9ed191ac5c08ed7bd4015e1fd303e9"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

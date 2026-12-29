@@ -79,6 +79,8 @@ Distilled from `app/AGENTS.md` before the app contract became a pointer, plus `a
 - Shapes follow the Raycast size ladder: key cap 4, button and chip 6 (`cornerSmall`), field and row 8 (`cornerMedium`), panel 12, card 16 (`cornerLarge`). Badges use 6 (`cornerSmall`).
 - Edges are hairlines (`surfaceBorder`, white at 0.19, `#3D3B39` over the page), not shadows.
 - Preserve native focus, hit testing, selection, IME and undo. Honour Reduce Motion.
+- A row with a fold arrow is one button over its whole width. Use `TranscriberDisclosureRow`, or `TranscriberDisclosureStyle` for a `DisclosureGroup`. The arrow is a sign that turns with the state. A row that does something else keeps two targets, and its arrow takes at least 24 by 24 points, a hover plate and a tooltip.
+- A button label is cut only when its container has no room for it. `ButtonLabelRoomTests` holds buttons, section heads and tabs to this at five zoom steps.
 - Motion values live in `TranscriberMotion` (`app/native/sources/native-app/design-system/tokens/motion.swift`). Honour Reduce Motion through `TranscriberMotion.animation(_:reduceMotion:)`, which returns nil and keeps the instant state change.
 - Verify normal and narrow windows. Native text inserted by presets, dictation or restoration uses the same adaptive typography as typed text. Plain text-storage replacement must not drop font or colour attributes.
 
@@ -87,7 +89,7 @@ Distilled from `app/AGENTS.md` before the app contract became a pointer, plus `a
 ## 5. BRAND, SETTINGS ORDER AND CHECKS
 
 - User-facing branding is `Skilled Transcriber`, short label `Transcriber`. Never rename bundle identifiers, executable names, Application Support directories, database paths or keychain identities as part of copy cleanup.
-- Settings order is General, Dictation, Meetings, Appearance, Experimental, Models, Shortcuts, About. iCloud Sync belongs in General. Computer Use, Quill and Cotypist belong in Experimental. The meeting-chat sidebar destination is Chat.
+- Settings order is General, Dictation, Meetings, Appearance, Experimental, Models, Shortcuts, About. iCloud Sync belongs in General. Computer Use belongs in Experimental. The meeting-chat sidebar destination is Chat.
 - `TranscriberModeStyleTests` reads the role map in `app/design-system/styles/mapping.md` and fails on drift. Change the role map and the theme in the same commit.
 - App chrome uses design-system tokens only. Never hardcode app chrome colours or sizes outside the token tiers.
 

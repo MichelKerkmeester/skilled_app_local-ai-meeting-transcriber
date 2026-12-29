@@ -219,9 +219,9 @@ struct AgentTerminalGuardrailTests {
         let copy = try Self.appSource("terminal-copy.swift")
         let path = try #require(screen.range(of: "private func pathLabel"))
         let pathText = String(screen[path.lowerBound...].prefix(900))
-        #expect(pathText.contains(".lineLimit(1)"))
-        #expect(pathText.contains(".truncationMode(.middle)"))
-        #expect(pathText.contains(".help(path)"))
+        #expect(pathText.contains(".transcriberCut("))
+        #expect(pathText.contains("truncation: .middle)"))
+        #expect(pathText.contains(".transcriberHelp(path)"))
         #expect(pathText.contains(".accessibilityLabel(path)"))
         #expect(pathText.contains(".focusable()"))
         let choose = try #require(screen.range(of: "private func chooseButton"))
@@ -303,6 +303,10 @@ struct AgentTerminalGuardrailTests {
 
     @Test("Private mode ends a running shell and a turn-off leaves it alone")
     func privateModeEndsARunningShell() async throws {
+        // A test run started with nohup ignores the hang-up signal and hands that on to every
+        // shell it starts, so the signal gets its normal meaning back for this test.
+        let inheritedHangup = signal(SIGHUP, SIG_DFL)
+        defer { signal(SIGHUP, inheritedHangup) }
         // A session and policy of its own keep this test off the shared terminal and policy.
         let policy = ContentPrivacy(enabled: false)
         let session = AgentTerminalSession(privacyPolicy: policy)
@@ -513,7 +517,9 @@ struct AgentTerminalGuardrailTests {
         #expect(screen.contains("AgentTerminalContentNotice.text"))
         // The sidebar hides the Terminal row through the same policy.
         let sidebar = try Self.appSource("design-system/organisms/sidebar-view.swift")
-        #expect(sidebar.contains("AgentTerminalScreenPolicy.sidebarItemVisible"))
+        #expect(sidebar.contains("SidebarFixedRows.tabs(privateMode:"))
+        let order = try Self.appSource("sidebar-order.swift")
+        #expect(order.contains("AgentTerminalScreenPolicy.sidebarItemVisible"))
         // The privacy policy posts its change, so the end does not depend on a visible screen.
         let privacy = try Self.coreSource("content-privacy.swift")
         #expect(privacy.contains("didChangeNotification"))

@@ -35,7 +35,7 @@ The "Thinking" row appears only when the backend is ChatGPT or OpenAI and the mo
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/models.swift` | Shared | line 2389: meetingSummaryReasoningEffort declares the stored level and the policy that validates it |
+| `native/sources/native-app/models.swift` | Shared | line 2341: meetingSummaryReasoningEffort declares the stored level and the policy that validates it |
 | `native/sources/native-app/settings-definitions.swift` | Handler | Declares the `summary_thinking` setting and writes the chosen level |
 | `native/sources/native-app/settings-view.swift` | Handler | Renders the "Thinking" row for the ChatGPT and OpenAI backends |
 | `native/sources/native-app/meeting-summary-client.swift` | Shared | Puts the resolved effort into the OpenAI request body |

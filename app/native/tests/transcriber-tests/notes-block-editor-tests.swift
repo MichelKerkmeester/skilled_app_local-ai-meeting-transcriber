@@ -773,6 +773,30 @@ struct NotesBlockEditorTests {
         #expect(controller.document.serialized() == "One two\n")
     }
 
+    @Test("A long note keeps recent undo steps within the group and byte limits")
+    func longNoteUndoHistoryIsBounded() throws {
+        let note = String(repeating: "word ", count: 20_000)
+        let harness = makeHarness(source: "Short\n", presentation: .source)
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        for index in 0..<1_000 {
+            let document = NotesBlockDocument(source: "Edit \(index) " + note + "\n")
+            let page = NotesBlockPage(document: document, presentation: .source)
+            controller.testingRecordUndoTransition(target: page)
+        }
+        #expect(controller.undoHistoryGroupCount <= 128)
+        #expect(controller.undoHistoryByteCount <= 48 * 1_024 * 1_024)
+        #expect(controller.undoHistoryGroupCount >= 100)
+        controller.undo()
+        #expect(controller.document.serialized().hasPrefix("Edit 999 "))
+        controller.undo()
+        #expect(controller.document.serialized().hasPrefix("Edit 998 "))
+        controller.redo()
+        #expect(controller.document.serialized().hasPrefix("Edit 999 "))
+        controller.redo()
+        #expect(controller.document.serialized().hasPrefix("Short"))
+    }
+
     @Test("Undo never brings back notes that were replaced from outside the editor")
     func replacedNotesForgetTheirSteps() throws {
         let session = NotesBlockEditorSession(markdown: "Old\n", width: 720)
@@ -1060,8 +1084,11 @@ struct NotesBlockEditorTests {
         let labels = model.allCommands.map(\.accessibilityLabel)
         for expected in ["Bold", "Italic", "Underline", "Strikethrough", "Inline code", "Link",
                          "Bulleted list", "Numbered list", "To-do", "Quote", "Callout", "Divider",
-                         "Insert timestamp", "Improve writing", "Proofread", "Shorten", "Make action item", "Ask"] {
+                         "Insert timestamp", "Text color", "Ask"] {
             #expect(labels.contains(expected), "missing toolbar command \(expected)")
+        }
+        for removed in ["Improve writing", "Proofread", "Shorten", "Make action item"] {
+            #expect(!labels.contains(removed), "\(removed) stands over selected text")
         }
         #expect(!model.primaryCommands.contains(.undo) && !model.primaryCommands.contains(.redo))
         #expect(model.blockTypeChoices.contains(.heading1))
@@ -1083,34 +1110,29 @@ struct NotesBlockEditorTests {
         #expect(harness.controller.document.serialized().hasPrefix("- First paragraph."))
     }
 
-    @Test("The one-row bar keeps the order of the two-row bar, and the skills lead More with their words")
+    @Test("The bar keeps the order of the bubble, with the color button right after the link")
     func floatingToolbarGroupsAndOverflow() throws {
         let model = NotesToolbarModel()
         let groups: [[NotesToolbarCommand]] = [
             [.blockType(.text)],
-            NotesToolbarMark.allCases.map { .mark($0) },
+            NotesToolbarMark.allCases.map { .mark($0) } + [.textColor],
             [.insertBlock(.bulletedList), .insertBlock(.numberedList), .moreFormatting],
             [.ask],
         ]
         #expect(model.groups == groups)
         let sections = model.overflowSections
-        #expect(sections.map(\.title) == ["Writing", "More formatting"])
-        #expect(sections.first?.actions.map(\.title) == SelectionBubbleSkill.allCases.map(\.title))
+        // The writing skills stand in no menu over selected text.
+        #expect(sections.map(\.title) == ["More formatting"])
         #expect(sections.last?.actions.map(\.id) == ["overflow-todo", "overflow-quote", "overflow-callout",
                                                       "overflow-divider", "overflow-timestamp"])
         // A tool that leaves the bar stands in More, and Ask with its word never leaves.
         let narrowest = try #require(model.fittingSteps.last)
         #expect(narrowest.primaryCommands == [.blockType(.text), .moreFormatting, .ask])
-        #expect(narrowest.overflowSections.first?.title == "Writing")
-        // Under a bar with a row of skills the panel does not repeat them.
-        var withRow = model
-        withRow.listsSkillsInMore = false
-        #expect(withRow.overflowSections.map(\.title) == ["More formatting"])
         // A compact page draws the same bar.
         #expect(NotesToolbarModel(isCompact: true).groups == model.groups)
         // A template layout has no meeting to ask about, so it has neither Ask nor the skills.
         let layout = NotesToolbarModel(showsMeetingActions: false)
-        #expect(!layout.allCommands.contains(.ask) && !layout.allCommands.contains(.improve))
+        #expect(!layout.allCommands.contains(.ask) && !layout.allCommands.contains(.textColor))
     }
 
     @Test("A column of 432 points holds the whole one-row bar, both list buttons and Ask with its word")
@@ -1245,6 +1267,8 @@ struct NotesBlockEditorTests {
         #expect(titles.contains("Delete"))
         #expect(titles.contains("Ask about this block"))
         #expect(titles.contains("Improve writing"))
+        #expect(titles.contains("Proofread"))
+        #expect(titles.contains("Shorten"))
         let duplicate = try #require(actions.first { $0.title == "Duplicate" })
         #expect(duplicate.shortcut == TranscriberShortcut("d", .command))
         let move = try #require(actions.first { $0.title == "Move to" })
@@ -1265,7 +1289,8 @@ struct NotesBlockEditorTests {
             "To-do", "Quote", "Callout", "More types",
         ])
         let color = try #require(actions.first { $0.title == "Color" })
-        #expect(color.children?.first?.actions.count == NotesTextColor.allCases.count)
+        // "Default" and every color.
+        #expect(color.children?.first?.actions.count == NotesTextColor.allCases.count + 1)
         let filtered = TranscriberActionPanelLogic.filtered(sections, query: "duplicate")
         #expect(TranscriberActionPanelLogic.flattened(filtered).map(\.title) == ["Duplicate"])
     }
@@ -1384,22 +1409,16 @@ struct NotesBlockEditorTests {
 
     // MARK: - Board 5: selection bubble
 
-    @Test("Selection bubble shows block type, marks, Ask and the four skills")
+    @Test("Selection bubble shows block type, marks, the text color and Ask")
     func selectionBubbleFormatsSelection() {
         var model = SelectionBubbleModel()
         model.blockType = .todo
         model.activeMarks = [.bold]
         model.isVisible = true
         #expect(model.blockTypeTitle == "To-do")
-        #expect(model.width == 460)
-        #expect(SelectionBubbleSkill.allCases.map(\.title) == ["Improve writing", "Proofread", "Shorten", "Make action item"])
         #expect(SelectionBubbleMark.allCases.map(\.title) == ["Bold", "Italic", "Underline", "Strikethrough", "Inline code", "Link"])
         #expect(model.activeMarks.contains(.bold))
-        #expect(SelectionBubbleSkill.improveWriting.writingSkill == .improveWriting)
-        #expect(SelectionBubbleSkill.proofread.writingSkill == .proofread)
-        #expect(SelectionBubbleSkill.shorten.writingSkill == .shorten)
-        #expect(SelectionBubbleSkill.makeActionItem.writingSkill == nil)
-        _ = TranscriberSelectionBubble(model: model, onBlockType: {}, onMark: { _ in }, onAsk: {}, onSkill: { _ in })
+        _ = TranscriberSelectionBubble(model: model, onBlockType: {}, onMark: { _ in }, onAsk: {})
         let harness = makeHarness(source: "Check dictionary import on a clean Mac\n")
         defer { harness.tearDown() }
         harness.controller.selectText(inBlock: harness.controller.document.blocks[0].id, range: NSRange(location: 6, length: 10))
@@ -1429,24 +1448,6 @@ struct NotesBlockEditorTests {
         #expect(controller.document.serialized() == "Owner: Priya today.\n")
         let inline = try #require(NotesBlockDocument.parse("A **bold** word\n").blocks.first?.inline)
         #expect(inline.runs.contains { $0.text == "bold" && $0.styles.contains(.bold) })
-    }
-
-    @Test("Make action item turns the selection into a task inheriting the owner")
-    func makeActionItemFromSelection() {
-        let source = "- [ ] Draft release note @owner(avery-quinn)\n"
-        let document = NotesBlockDocument.parse(source)
-        let task = document.blocks[0]
-        let updated = NotesBlockInteractions.makingActionItem(in: document, blockID: task.id,
-                                                              inheritedOwnerSlug: "jordan-vale")
-        #expect(updated.serialized().contains("- [ ] Draft"))
-        #expect(updated.blocks[0].task?.ownerSlug == "avery-quinn")
-        let plain = NotesBlockDocument.parse("Check dictionary import on a clean Mac.\n")
-        let unowned = NotesBlockInteractions.makingActionItem(in: plain, blockID: plain.blocks[0].id,
-                                                              inheritedOwnerSlug: "jordan-vale")
-        #expect(unowned.blocks[0].kind == .task)
-        #expect(unowned.blocks[0].text == "Check dictionary import on a clean Mac.")
-        #expect(unowned.blocks[0].task?.ownerSlug == "jordan-vale")
-        #expect(unowned.serialized().contains("- [ ] Check dictionary import on a clean Mac. @owner(jordan-vale)"))
     }
 
     // MARK: - Board 6: Review card and Ask
@@ -1507,7 +1508,7 @@ struct NotesBlockEditorTests {
         let harness = makeHarness(source: "Check dictionary import on a clean Mac.\n")
         defer { harness.tearDown() }
         let blockID = harness.controller.document.blocks[0].id
-        await model.request(skill: .proofread, selection: "clean", blockID: blockID,
+        await model.request(skill: .improveWriting, selection: "clean", blockID: blockID,
                             range: NSRange(location: 29, length: 5), config: AppConfig())
         #expect(model.proposal != nil)
         model.discard()
@@ -1548,16 +1549,16 @@ struct NotesBlockEditorTests {
             captured = request
             return "Tightened text."
         }
-        await model.request(skill: .shorten, selection: "This is a long sentence that can be shorter.",
+        await model.request(skill: .blockImprove, selection: "This is a long sentence that can be shorter.",
                             context: "Decisions", blockID: UUID(), range: nil, config: localConfig)
-        #expect(captured?.skill == .shorten)
+        #expect(captured?.skill == .blockImprove)
         #expect(captured?.selection == "This is a long sentence that can be shorter.")
         #expect(model.proposal?.providerLabel == NotesCopy.Suggestions.onThisMac)
-        #expect(model.proposal?.skillTitle == NotesCopy.Suggestions.shorten)
+        #expect(model.proposal?.skillTitle == NotesCopy.Suggestions.improveWriting)
         #expect(NotesWritingSkill.improveWriting.title == NotesCopy.Suggestions.improveWriting)
         #expect(NotesWritingSkill.blockImprove.title == NotesCopy.Suggestions.improveWriting)
         let failing = NotesSuggestionModel { _, _ in throw MeetingTextGenerationError.emptyResponse }
-        await failing.request(skill: .proofread, selection: "x", config: localConfig)
+        await failing.request(skill: .improveWriting, selection: "x", config: localConfig)
         if case .failed(_, _, let message) = failing.state {
             #expect(!message.isEmpty)
         } else {
@@ -2413,7 +2414,7 @@ struct NotesBlockEditorTests {
         }
         let blockID = UUID()
         let range = NSRange(location: 0, length: 3)
-        await model.request(skill: .proofread, selection: "teh", context: "",
+        await model.request(skill: .improveWriting, selection: "teh", context: "",
                             blockID: blockID, range: range, config: AppConfig())
         if case .failed(_, _, let message) = model.state {
             #expect(!message.isEmpty)
@@ -2422,7 +2423,7 @@ struct NotesBlockEditorTests {
         }
         await model.retry()
         let proposal = try #require(model.proposal)
-        #expect(proposal.skillTitle == NotesCopy.Suggestions.proofread)
+        #expect(proposal.skillTitle == NotesCopy.Suggestions.improveWriting)
         #expect(proposal.proposedText == "Corrected text.")
         #expect(proposal.blockID == blockID)
         #expect(proposal.range == range)
@@ -2603,9 +2604,9 @@ struct NotesBlockEditorTests {
             #expect(session.controller.markdown == "Budget\nCall them\n## Timeline\n")
             session.controller.undo()
             view.setSelectedRange(NSRange(location: 7, length: 4))
-            session.controller.makeActionItemFromSelection()
-            type(" today", in: session)
-            #expect(session.controller.markdown == "Budget\n- [ ] Call them today\nTimeline\n")
+            session.run(.insertBlock(.todo))
+            #expect(session.controller.markdown == "Budget\n- [ ] Call them\nTimeline\n")
+            #expect(view.selectedRange() == NSRange(location: 7, length: 4))
         }
     }
 
@@ -2823,12 +2824,12 @@ extension TranscriberZoomGlobalTests {
             let model = NotesToolbarModel(blockType: type, isCompact: true)
             #expect(size(model, width: column).width == size(model, width: 3_000).width)
         }
-        #expect(!NotesEditorLayout.showsSkillRow(columnWidth: column))
-        #expect(NotesEditorLayout.showsSkillRow(columnWidth: rem(NotesEditorMetrics.selectionBubbleWidth)))
+        // The bubble is one row and as wide as its parts, never a fixed width.
         let bubble = NSHostingController(rootView: TranscriberSelectionBubble(
-            model: SelectionBubbleModel(isVisible: true), onBlockType: {}, onMark: { _ in }, onAsk: {}, onSkill: { _ in }))
-            .sizeThatFits(in: CGSize(width: 3_000, height: 900))
-        #expect(bubble.width == rem(NotesEditorMetrics.selectionBubbleWidth))
-        #expect(abs(bubble.height - rem(NotesEditorMetrics.selectionBubbleHeight)) <= 1)
+            model: SelectionBubbleModel(isVisible: true), onBlockType: {}, onMark: { _ in }, onAsk: {}))
+        let wide = bubble.sizeThatFits(in: CGSize(width: 3_000, height: 900))
+        #expect(bubble.sizeThatFits(in: CGSize(width: column, height: 900)) == wide)
+        let oneRow = rem(NotesEditorMetrics.selectionBubbleRowHeight + 2 * NotesEditorMetrics.selectionBubblePaddingY)
+        #expect(abs(wide.height - oneRow) <= 1, "the bubble is \(wide.height) high")
     }
 }

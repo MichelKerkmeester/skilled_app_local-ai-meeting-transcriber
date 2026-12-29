@@ -685,7 +685,7 @@ struct OnboardingView: View {
             Text(useCaseSummary)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(useCaseSummary)
             Spacer(minLength: TranscriberTheme.spacing8)
             Button {
                 showsWelcomeEditor.toggle()
@@ -1187,7 +1187,7 @@ struct OnboardingView: View {
             selectBackend(option)
         }
         .disabled(incompatible)
-        .help(card.incompatibilityReason ?? card.name)
+        .transcriberHelp(card.incompatibilityReason ?? card.name)
         .accessibilityAddTraits(selected ? [.isSelected] : [])
         .accessibilityValue(selected ? OnboardingCopy.selectedWord : OnboardingCopy.notSelectedWord)
     }
@@ -1344,7 +1344,7 @@ struct OnboardingView: View {
             .frame(height: TranscriberTheme.controlHeight)
         }
         .buttonStyle(.transcriber(.secondary))
-        .help(presentation.isPaused ? OnboardingCopy.resumeDownload : OnboardingCopy.pauseDownload)
+        .transcriberHelp(presentation.isPaused ? OnboardingCopy.resumeDownload : OnboardingCopy.pauseDownload)
         .accessibilityLabel(presentation.isPaused ? OnboardingCopy.resumeDownload : OnboardingCopy.pauseDownload)
     }
 
@@ -2636,7 +2636,7 @@ struct OnboardingView: View {
                     Text(Self.practiceDeviceLabel(microphoneDeviceName, phase: presentation.phase))
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
+                        .transcriberCut(Self.practiceDeviceLabel(microphoneDeviceName, phase: presentation.phase))
                 }
                 Color.clear.frame(height: TranscriberTheme.spacing24)
                 if practiceIsUnavailable(presentation) {
@@ -3157,7 +3157,9 @@ struct OnboardingView: View {
             ))
             .font(TranscriberTheme.captionMedium())
             .foregroundStyle(TranscriberTheme.textSecondary)
-            .lineLimit(1)
+            .transcriberCut(OnboardingSetupState.summaryLine(
+                serviceName: MeetingSummaryBackendOption.resolved(appState.config.meetingSummaryBackend).label
+            ))
             Button {
                 leaveSetup(
                     opening: OnboardingFlow.completionTab(for: selectedUseCase),
@@ -3168,7 +3170,7 @@ struct OnboardingView: View {
                 TranscriberButtonLabel(OnboardingCopy.choose, size: .compact)
             }
             .buttonStyle(.transcriber(.secondary, size: .compact, extendsHitArea: true))
-            .help(OnboardingSetupState.summaryHint)
+            .transcriberHelp(OnboardingSetupState.summaryHint)
             .accessibilityHint(OnboardingSetupState.summaryHint)
         }
     }
@@ -3196,10 +3198,10 @@ struct OnboardingView: View {
                 Text(title)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
+                    .transcriberCut(title)
             }
             .frame(height: TranscriberTheme.controlHeight)
-            .help(detail ?? title)
+            .transcriberHelp(detail ?? title)
             .accessibilityElement(children: .combine)
             .accessibilityHint(detail == title ? "" : (detail ?? ""))
         }

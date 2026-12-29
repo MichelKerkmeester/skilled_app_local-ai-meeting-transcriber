@@ -76,6 +76,18 @@ actor MeetingChatWorker {
         }
     }
     private var validatedFileStamps: [String: String] = [:]
+    private var validatedFileOrder: [String] = []
+    private static let maximumValidatedFileStamps = 512
+    private func rememberValidatedFileStamp(_ stamp: String, for fileID: String) {
+        if validatedFileStamps[fileID] == nil {
+            validatedFileOrder.append(fileID)
+        }
+        validatedFileStamps[fileID] = stamp
+        while validatedFileOrder.count > Self.maximumValidatedFileStamps {
+            validatedFileStamps.removeValue(forKey: validatedFileOrder.removeFirst())
+        }
+    }
+
     private func validateFileSources(sessionID: UUID, force: Bool = false) throws {
         let turns = try store.turns(sessionID: sessionID)
         var checked = Set<String>(); var invalid = Set<String>()
@@ -84,7 +96,7 @@ actor MeetingChatWorker {
                 let stamp = try ChatFileReader.metadataStamp(file)
                 if force || validatedFileStamps[file.id] != stamp {
                     try ChatFileReader.validate([file])
-                    validatedFileStamps[file.id] = stamp
+                    rememberValidatedFileStamp(stamp, for: file.id)
                 }
             }
             catch is CancellationError { throw CancellationError() }
@@ -515,8 +527,10 @@ final class MeetingChatCoordinator {
         if draftScopeWasChosen {
             if draftScope.isLast30Days == true, scope.isLast30Days == true,
                draftScope.selection == scope.selection {
-                draftScope.startDate = scope.startDate
-                draftScope.endDateExclusive = scope.endDateExclusive
+                if draftScope.startDate != scope.startDate { draftScope.startDate = scope.startDate }
+                if draftScope.endDateExclusive != scope.endDateExclusive {
+                    draftScope.endDateExclusive = scope.endDateExclusive
+                }
             }
             return
         }
@@ -543,10 +557,11 @@ final class MeetingChatCoordinator {
     /// Return to the index without discarding per-conversation drafts or stopping a response.
     func showIndex() {
         selectionVersion = UUID()
-        selectedSessionID = nil
-        turns = []; turnsSessionID = nil
-        selectedSourceKey = nil
-        errorMessage = nil
+        if selectedSessionID != nil { selectedSessionID = nil }
+        if !turns.isEmpty { turns = [] }
+        if turnsSessionID != nil { turnsSessionID = nil }
+        if selectedSourceKey != nil { selectedSourceKey = nil }
+        if errorMessage != nil { errorMessage = nil }
     }
 
     /// Opening a composer is not a persisted conversation. The first send registers it.
@@ -675,6 +690,10 @@ final class MeetingChatCoordinator {
         let sessionIDs = Set(sessions.map(\.id))
         composerDrafts = composerDrafts.filter { $0.key == nil || sessionIDs.contains($0.key!) }
         composerQuotes = composerQuotes.filter { $0.key == nil || sessionIDs.contains($0.key!) }
+        if fileDrafts.count > 512 { fileDrafts = fileDrafts.filter { $0.key == nil || sessionIDs.contains($0.key!) } }
+        if writtenSettings.count > 512 { writtenSettings = writtenSettings.filter { sessionIDs.contains($0.key) } }
+        if composerUndoIdentities.count > 512 { composerUndoIdentities = composerUndoIdentities.filter { sessionIDs.contains($0.key) } }
+        if scrollAnchors.count > 512 { scrollAnchors = scrollAnchors.filter { sessionIDs.contains($0.key) } }
         // Navigation that moved on without a read keeps its own (already reset) turns.
         guard selectedSessionID == requested else { return }
         historyReadFailed = false
@@ -1372,7 +1391,27 @@ final class MeetingChatCoordinator {
     func pendingSuggestions(meetingID: Int64) async -> [MeetingChatSuggestion] {
         (try? await worker.pendingSuggestions(meetingID: meetingID)) ?? []
     }
-    func refreshChoices() async { do { sourceChoices = try await worker.choices() } catch { errorMessage = error.localizedDescription } }
+    func refreshChoices() async {
+        do {
+            let choices = try await worker.choices()
+            guard !Self.sameChoices(sourceChoices, choices) else { return }
+            sourceChoices = choices
+        } catch { errorMessage = error.localizedDescription }
+    }
+
+    /// Whether two source choice lists carry the same values. The choices do not compare, so
+    /// an unchanged refresh stores nothing and redraws no composer or start page.
+    static func sameChoices(_ left: [MeetingChatSourceChoice], _ right: [MeetingChatSourceChoice]) -> Bool {
+        guard left.count == right.count else { return false }
+        for index in left.indices {
+            let a = left[index], b = right[index]
+            guard a.id == b.id, a.title == b.title, a.startDate == b.startDate,
+                  a.folderID == b.folderID, a.meetingLengthSeconds == b.meetingLengthSeconds else {
+                return false
+            }
+        }
+        return true
+    }
     func source(_ id: Int64) async -> MeetingChatSourceSnapshot? { try? await worker.source(id) }
     func waitForIdle() async {
         await initialization?.value

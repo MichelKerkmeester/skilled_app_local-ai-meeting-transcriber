@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/154-less-work-per-click/005-launch-and-refresh",
+  "spec_folder": "system/010-app-fork-improvements/154-less-work-per-click/005-launch-and-refresh",
+  "parent_id": "system/010-app-fork-improvements/154-less-work-per-click",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "launch and refresh spec",
+      "launch and refresh plan",
+      "launch and refresh tasks",
+      "launch and refresh acceptance criteria"
+    ],
+    "key_topics": [
+      "launch",
+      "refresh",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "owner",
+      "wait",
+      "unrelated",
+      "lists",
+      "while"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "entities": [],
+    "causal_summary": "The owner can wait for unrelated lists while opening the first page or changing folders",
+    "created_at": "2026-12-28T20:05:46Z",
+    "last_save_at": "2026-12-28T20:12:55.340Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:71b07495506d916d45eab069220c3aa4e8039405cf0db97ede1e4836c36a24cd",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "58b05b2134d06eb6d9b8cc7d51303b8aca7811c515fb21d65f83b0b508d29bfd",
+      "plan.md": "f8edabdc9a78383bc9fb5636b0ba149acb24ad9cd263e0a1aa28d777e7f8ad7f",
+      "tasks.md": "5393bab15cac0ccec38e9bf97f6327c91830fcf6ec8d8440c2c17edb8e8f7992"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

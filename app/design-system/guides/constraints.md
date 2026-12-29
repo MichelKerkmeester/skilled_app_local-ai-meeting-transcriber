@@ -80,7 +80,7 @@ The source of truth, the rules that bound the design and the activity pages.
 
 - The Timeline is not a separate page. A stored Timeline destination opens Meetings, where activity is a scope of the Meetings page.
 - The activity feed is `ActivityFeedView` in [activity-feed-view.swift](../../native/sources/native-app/activity-feed-view.swift).
-- Its scopes are All activity, Dictations, Cotypist and Quill, beside Meetings.
+- Its scopes are All activity and Dictations, beside Meetings.
 - The Dictations page is its own destination and draws `DictationsView` in [dictations-view.swift](../../native/sources/native-app/dictations-view.swift).
 
 ### Activity feed header

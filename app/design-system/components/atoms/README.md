@@ -38,6 +38,7 @@ The smallest parts: glyphs, buttons, fields, switches and badges, one control at
 Each file below draws no part a designer places whole, or stands as a modifier of placed parts.
 
 - `drag-hand-cursor.swift`: `DragHandCursorOwner` and the drag hand cursor modifier. It changes the pointer over drag grips and headings, draws no control and is listed in the manifest internals.
+- `pointer-and-cut.swift`: the pointer and the cut text modifiers and `TranscriberPlainButtonStyle`. It draws no control of its own and is listed in the manifest internals.
 - `focus-ring.swift`: `transcriberFocusRing`, the shared keyboard focus ring drawn by the part that takes focus. [Button](button/README.md), [Switch](switch/README.md) and the tab parts name it in their States.
 - `person-given-focus.swift`: `transcriberPersonGivenFocus`, the gate that lets a part take the keyboard only from a person. Pane edges, sliders, tab rows, tags and charts use it.
 - `phosphor-icon-image.swift`: `TranscriberPhosphorImage`, the drawing backend of [Icon](icon/README.md). Only `icon.swift` uses it.

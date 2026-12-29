@@ -126,7 +126,7 @@ struct ChatSkillsManagerView: View {
                 .font(TranscriberTheme.title3())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-                .help(ChatSkillsMenu.sheetSubtitle)
+                .transcriberHelp(ChatSkillsMenu.sheetSubtitle)
                 .frame(maxWidth: .infinity, alignment: .leading)
             button(ChatCopy.SkillsManager.importSkill, kind: .secondary) { importSkill() }
             button(ChatCopy.SkillsManager.newSkill, kind: .primary) { editor = SkillEditorDraft() }
@@ -196,6 +196,7 @@ struct ChatSkillsManagerView: View {
             return .handled
         }
         .onTapGesture { selectedID = skill.id }
+        .transcriberPointer()
         .draggable(skill.id)
         .dropDestination(for: String.self) { ids, _ in
             drop(ids.first, in: group, before: skill.id)
@@ -229,7 +230,7 @@ struct ChatSkillsManagerView: View {
                         Text(skill.title)
                             .font(TranscriberTheme.font(size: ChatSkillsManagerMetrics.detailTitleSize, weight: .semibold))
                             .foregroundStyle(TranscriberTheme.textPrimary)
-                            .lineLimit(1)
+                            .transcriberCut(skill.title)
                             .accessibilityAddTraits(.isHeader)
                         TranscriberBadge(text: ChatSkillsMenu.kind(of: skill), tone: .neutral, neutralInk: TranscriberTheme.textSecondary)
                         TranscriberBadge(text: ChatSkillsMenu.origin(of: skill), tone: .neutral, neutralInk: TranscriberTheme.textSecondary)

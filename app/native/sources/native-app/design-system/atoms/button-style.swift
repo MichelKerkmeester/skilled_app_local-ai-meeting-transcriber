@@ -89,6 +89,8 @@ struct TranscriberButtonStyle: ButtonStyle {
             verticalHitOutset: verticalHitOutset,
             suppressesFocusRing: suppressesFocusRing
         )
+            .preference(key: TranscriberTriggerSurfaceKey.self, value: kind != .quiet || bordered == true)
+            .transcriberClickable()
         .padding(hangs, -TranscriberMetrics.live.rem((size ?? .regular).sidePadding))
     }
 
@@ -184,13 +186,17 @@ struct TranscriberButtonLabel: View {
     var body: some View {
         let size = Self.resolvedSize(self.size, buttonSize: buttonSize)
         return HStack(spacing: m.spacing6) {
-            if let leading {
+            if leading == .caretDown {
+                TranscriberTriggerCaret(size: m.glyphSmall)
+            } else if let leading {
                 TranscriberIcon(leading, size: m.glyphSmall)
                     .accessibilityHidden(true)
             }
             Text(title)
-                .lineLimit(1)
-            if let trailing {
+                .transcriberCut(title)
+            if trailing == .caretDown {
+                TranscriberTriggerCaret(size: m.glyphSmall)
+            } else if let trailing {
                 TranscriberIcon(trailing, size: m.glyphSmall)
                     .accessibilityHidden(true)
             }

@@ -27,6 +27,36 @@ struct MeetingsWeekDay: Equatable, Identifiable {
     var id: Date { day }
 }
 
+/// One prepared day column of a week, with the words already formatted for its header, its
+/// spoken label and the month picker. It holds no view, so the Calendar can draw the same week
+/// without preparing it again.
+struct MeetingsWeekPreparedDay: Equatable, Identifiable {
+    let date: Date
+    let shown: [TodayCard]
+    let overflow: Int
+    /// The day of the month in the strip, such as 2.
+    let number: Int
+    /// The weekday as the strip names it beside the number, such as Mon.
+    let weekdayShort: String
+    /// What VoiceOver reads for the day column, such as Monday, December 2.
+    let accessibilityLabel: String
+    /// The unzoomed width of the short weekday, measured when the week is prepared.
+    let weekdayWidth: CGFloat
+
+    var id: Date { date }
+}
+
+/// A whole week prepared once from its events: its title, both range forms and its seven day
+/// columns with their words already made. It is a plain value, so a page or the Calendar can
+/// hold it across width changes and draw it without preparing it again.
+struct MeetingsWeekPrepared: Equatable {
+    let weekStart: Date
+    let weekTitle: String
+    let rangeTitle: String
+    let shortRangeTitle: String
+    let days: [MeetingsWeekPreparedDay]
+}
+
 extension FolderMeetingRow {
     /// The full record a light row stands for, with no notes or transcript.
     /// A reader that matches meetings to calendar events reads this record,
@@ -222,6 +252,37 @@ enum MeetingsWeekLogic {
             return MeetingsWeekDay(day: day, shown: Array(held.prefix(shownPerDay)),
                                    overflow: max(0, held.count - shownPerDay))
         }
+    }
+
+    /// One whole week prepared once from the events. The day columns keep all seven days so the
+    /// empty-days choice stays a view choice. A week with these events and this start always
+    /// prepares the same value, so a host can keep it across width changes.
+    static func prepareWeek(events: [TodayCard], weekStart: Date,
+                            calendar: Calendar = .current,
+                            locale: Locale = .current) -> MeetingsWeekPrepared {
+        let weekDays = days(events, of: weekStart, calendar: calendar)
+        var weekdayStyle = Date.FormatStyle.dateTime.weekday(.abbreviated)
+        weekdayStyle.locale = locale
+        weekdayStyle.timeZone = calendar.timeZone
+        var labelStyle = Date.FormatStyle.dateTime.weekday(.wide).day().month()
+        labelStyle.locale = locale
+        labelStyle.timeZone = calendar.timeZone
+        let preparedDays = weekDays.map { day -> MeetingsWeekPreparedDay in
+            let weekday = day.day.formatted(weekdayStyle)
+            return MeetingsWeekPreparedDay(
+                date: day.day, shown: day.shown, overflow: day.overflow,
+                number: calendar.component(.day, from: day.day),
+                weekdayShort: weekday,
+                accessibilityLabel: day.day.formatted(labelStyle),
+                weekdayWidth: TranscriberEventCardLineLayout.textWidth(
+                    weekday, size: TranscriberStep.text13, weight: .regular))
+        }
+        return MeetingsWeekPrepared(
+            weekStart: weekStart,
+            weekTitle: weekTitle(of: weekStart, calendar: calendar),
+            rangeTitle: rangeTitle(of: weekStart, calendar: calendar),
+            shortRangeTitle: rangeTitle(of: weekStart, calendar: calendar, short: true),
+            days: preparedDays)
     }
 
     /// Whether a block stands in the past at `now`. The end decides: a block that has

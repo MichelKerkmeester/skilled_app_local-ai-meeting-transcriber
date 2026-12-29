@@ -45,7 +45,7 @@ struct SettingsSectionListTests {
     @Test("Each destination names the Settings section that holds it")
     func destinationTitles() {
         #expect(SettingsDestination.pane(.dictation).title == "Dictation")
-        #expect(SettingsDestination.models(.quill).title == "Models")
+        #expect(SettingsDestination.models(.postProcessing).title == "Models")
         #expect(SettingsDestination.shortcuts.title == "Shortcuts")
     }
 
@@ -174,8 +174,8 @@ struct SettingsSectionListTests {
     func searchEdges() {
         #expect(SettingsSearchIndex.sections("   ").isEmpty)
         #expect(SettingsSearchIndex.sections("zzzz").isEmpty)
-        #expect(SettingsSearchIndex.sections("cotypist").count == 2)
-        #expect(SettingsSearchIndex.sections("cotypist", hiding: ["Cotypist"]).isEmpty)
+        #expect(SettingsSearchIndex.sections("computer").count == 1)
+        #expect(SettingsSearchIndex.sections("computer", hiding: ["Computer Use"]).isEmpty)
     }
 
     @Test("Every setting id in the index names a definition the app offers")
@@ -250,9 +250,9 @@ struct SettingsSectionListTests {
         #expect(state.settingsSearchAnchor == anchor)
         #expect(state.settingsSectionHistory.canGoBack)
 
-        SettingsSearchIndex.open(.models(.quill), source: "Chat", appState: state)
+        SettingsSearchIndex.open(.models(.postProcessing), source: "Chat", appState: state)
         #expect(state.selectedSettingsTab == .models)
-        #expect(state.selectedModelsCategory == .quill)
+        #expect(state.selectedModelsCategory == .postProcessing)
         #expect(state.settingsOpenedFrom == "Chat")
         #expect(state.selectedTab == .settings)
         #expect(presented == 2)
@@ -336,7 +336,7 @@ struct SettingsSectionListTests {
             "", "Account", "Model", "API key", "Custom model ID", "Workspace ID", "Ollama URL", "LM Studio URL",
             "Thinking", "Model preset", "Meeting countdown audio",
         ]
-        let rowPattern = #"(?:settings(?:Compact)?Row|SettingsRow|screenContextRow|cotypistSubRow)\(\s*(?:label:\s*)?([^,\n)]+)"#
+        let rowPattern = #"(?:settings(?:Compact)?Row|SettingsRow|screenContextRow)\(\s*(?:label:\s*)?([^,\n)]+)"#
         let labels = try strings(rowPattern, in: [settings]).subtracting(providerOnly)
         let offered = Set(paneEntries.flatMap(\.keywords).map { $0.lowercased() })
         let missing = labels.filter { !offered.contains($0.lowercased()) }

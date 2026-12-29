@@ -445,12 +445,6 @@ struct BackendOptionTests {
         #expect(BackendOption.senseVoiceSmall.model == "FluidInference/sensevoice-small-coreml")
     }
 
-    @Test("The base Gemma of word suggestions does not share the name of the dictation Gemma")
-    func gemmaBaseHasItsOwnName() {
-        #expect(CotypistModel.gemma4E2B.label == "Gemma 4 E2B Base")
-        #expect(CotypistModel.gemma4E2B.label != BackendOption.gemma4E2BLiteRT.label)
-    }
-
     @Test("Gemma 4 variants remain experimental managed models")
     func gemma4LiteRTBackend() {
         #expect(BackendOption.gemma4E2BLiteRT.backend == "gemma4-litert")
@@ -729,12 +723,12 @@ struct PostProcessorOptionTests {
         #expect(PostProcessorOption.resolve(id: old) == .finetunedV4)
         // The retired files never run again, also when they are still on disk.
         #expect(PostProcessorOption.runtimeOption(id: old, for: .parakeetMultilingual, downloadedIDs: [old], hasDevOverride: false) == nil)
-        let json = #"{"active_post_processor_id":"\#(old)","post_processor_backend":"local","enable_post_processor":\#(enabled),"quil_backend":"local","quil_model":"\#(old)"}"#
+        let json = #"{"active_post_processor_id":"\#(old)","post_processor_backend":"local","enable_post_processor":\#(enabled),"computer_use_writing_backend":"local","computer_use_writing_model":"\#(old)"}"#
         let config = try JSONDecoder().decode(AppConfig.self, from: Data(json.utf8))
         #expect(config.activePostProcessorId == PostProcessorOption.finetunedV4.id)
         #expect(config.postProcessorBackend == TranscriptCleanupBackendOption.local.backend)
         #expect(config.enablePostProcessor == enabled)
-        #expect(config.quilModel == PostProcessorOption.defaultQuilOption.id)
+        #expect(config.computerUseWritingModel == PostProcessorOption.defaultWritingOption.id)
     }
 
     @Test("a stored choice of the Gemma cleanup model keeps its row, which has no LiteRT file left", arguments: [true, false])
@@ -1831,77 +1825,6 @@ struct AppConfigTests {
         #expect(prompt.contains("tail"))
     }
 
-    @Test("Quill context requires the original app and document identity")
-    func quilContextRequiresBoundDocumentIdentity() {
-        let matching = DictationContext(
-            appName: "Chrome",
-            bundleID: "com.google.Chrome",
-            documentContext: "Draft",
-            selectedText: "Selection",
-            url: nil,
-            documentIdentifier: "https://docs.google.com/document/d/original",
-            ocrText: ""
-        )
-        let unidentified = DictationContext(
-            appName: matching.appName,
-            bundleID: matching.bundleID,
-            documentContext: matching.documentContext,
-            selectedText: matching.selectedText,
-            url: matching.url,
-            documentIdentifier: nil,
-            ocrText: matching.ocrText
-        )
-        let otherDocument = DictationContext(
-            appName: matching.appName,
-            bundleID: matching.bundleID,
-            documentContext: matching.documentContext,
-            selectedText: matching.selectedText,
-            url: matching.url,
-            documentIdentifier: "https://docs.google.com/document/d/other",
-            ocrText: matching.ocrText
-        )
-        let emptyIdentity = DictationContext(
-            appName: matching.appName,
-            bundleID: "",
-            documentContext: matching.documentContext,
-            selectedText: matching.selectedText,
-            url: matching.url,
-            documentIdentifier: "",
-            ocrText: matching.ocrText
-        )
-
-        #expect(DictationContextCapture.matchesQuilSelection(
-            matching,
-            bundleID: "com.google.Chrome",
-            documentIdentifier: "https://docs.google.com/document/d/original"
-        ))
-        #expect(!DictationContextCapture.matchesQuilSelection(
-            unidentified,
-            bundleID: "com.google.Chrome",
-            documentIdentifier: "https://docs.google.com/document/d/original"
-        ))
-        #expect(!DictationContextCapture.matchesQuilSelection(
-            otherDocument,
-            bundleID: "com.google.Chrome",
-            documentIdentifier: "https://docs.google.com/document/d/original"
-        ))
-        #expect(!DictationContextCapture.matchesQuilSelection(
-            matching,
-            bundleID: "com.apple.Safari",
-            documentIdentifier: "https://docs.google.com/document/d/original"
-        ))
-        #expect(!DictationContextCapture.matchesQuilSelection(
-            emptyIdentity,
-            bundleID: "",
-            documentIdentifier: ""
-        ))
-        #expect(!DictationContextCapture.matchesQuilSelection(
-            matching,
-            bundleID: "   ",
-            documentIdentifier: "https://docs.google.com/document/d/original"
-        ))
-    }
-
     @Test("screen OCR binds to the focused accessibility window")
     func screenOCRBindsToFocusedAccessibilityWindow() {
         let focusedFrame = CGRect(x: 500, y: 80, width: 900, height: 700)
@@ -2485,7 +2408,7 @@ struct HotkeyMonitorTests {
         #expect(!monitor.hasPendingOrActiveSession)
     }
 
-    @Test("Quill hotkey holds submit on release across repeated conversation turns", arguments: [false, true])
+    @Test("A held hotkey submits on release across repeated turns", arguments: [false, true])
     @MainActor
     func conversationalHoldAndRelease(combination: Bool) {
         let scheduler = ManualHotkeyScheduler()
@@ -3601,11 +3524,11 @@ struct HotkeyMonitorTests {
     @MainActor
     func registeredHotkeyHandlersOnlyClaimTheirOwnChord() {
         let dictation = HotkeyMonitor()
-        let quill = HotkeyMonitor()
+        let other = HotkeyMonitor()
 
         #expect(dictation.ownsRegisteredHotKeyForTests(dictation.registeredHotKeyIDForTests))
-        #expect(!dictation.ownsRegisteredHotKeyForTests(quill.registeredHotKeyIDForTests))
-        #expect(!quill.ownsRegisteredHotKeyForTests(dictation.registeredHotKeyIDForTests))
+        #expect(!dictation.ownsRegisteredHotKeyForTests(other.registeredHotKeyIDForTests))
+        #expect(!other.ownsRegisteredHotKeyForTests(dictation.registeredHotKeyIDForTests))
     }
 
     @Test("held combination ends on modifier release and ignores key repeat")
@@ -3815,7 +3738,7 @@ struct HotkeyConfigTests {
         #expect(ShortcutHotkeyPolicy.hotkeysConflict(controlShiftD, controlD))
         #expect(!ShortcutHotkeyPolicy.hotkeysConflict(controlD, .combination(modifiers: .control, keyCode: 3)))
         #expect(!ShortcutHotkeyPolicy.hotkeysConflict(controlD, .combination(modifiers: .option, keyCode: 2)))
-        #expect(!ShortcutHotkeyPolicy.hotkeysConflict(controlD, .quilDefault))
+        #expect(!ShortcutHotkeyPolicy.hotkeysConflict(controlD, HotkeyConfig(keyCode: 63, label: "Fn")))
     }
 
     @Test("activation changes require idle dictation and no held shortcut or shortcut capture")
@@ -3948,7 +3871,7 @@ struct HotkeyConfigTests {
         let uncommon = HotkeyConfig.combination(modifiers: [.command, .option, .control], keyCode: 46)
         let result = ShortcutHotkeyPolicy.validateMeetingRecordingHotkey(
             uncommon,
-            dictationHotkey: .quilDefault,
+            dictationHotkey: HotkeyConfig(keyCode: 63, label: "Fn"),
             computerUseHotkey: .computerUseDefault,
             isComputerUseEnabled: false
         )
@@ -4051,14 +3974,6 @@ struct HotkeyConfigTests {
             computerUseHotkey: .computerUseDefault,
             isComputerUseEnabled: false
         ) == .conflict(message: ShortcutHotkeyPolicy.conflictMessage(with: "Dictation", hotkey: .meetingRecordingDefault)))
-        #expect(ShortcutHotkeyPolicy.validateQuilHotkey(
-            HotkeyConfig.combination(modifiers: .control, keyCode: 12),
-            dictationHotkey: HotkeyConfig.combination(modifiers: [.control, .capsLock], keyCode: 12),
-            computerUseHotkey: .computerUseDefault,
-            isComputerUseEnabled: false,
-            meetingRecordingHotkey: .meetingRecordingDefault,
-            isMeetingRecordingEnabled: false
-        ) == .conflict(message: ShortcutHotkeyPolicy.conflictMessage(with: "Dictation", hotkey: .combination(modifiers: .control, keyCode: 12))))
     }
 
     @Test("combination dictation shortcuts round-trip and invalid saved shortcuts fall back")
@@ -4110,12 +4025,6 @@ struct AppConfigAppearanceTests {
         #expect(config.soundEnabled == true)
     }
 
-    @Test("Quill sounds default to enabled")
-    func quilSoundEnabledDefault() {
-        let config = AppConfig()
-        #expect(config.quilSoundEnabled == true)
-    }
-
     @Test("muteSystemAudioDuringDictation defaults to false")
     func muteSystemAudioDuringDictationDefault() {
         let config = AppConfig()
@@ -4135,17 +4044,6 @@ struct AppConfigAppearanceTests {
         let data = try JSONEncoder().encode(config)
         let decoded = try JSONDecoder().decode(AppConfig.self, from: data)
         #expect(decoded.soundEnabled == false)
-    }
-
-    @Test("Quill sound preference round-trips independently from dictation sounds")
-    func quilSoundEnabledRoundTrip() throws {
-        var config = AppConfig()
-        config.soundEnabled = true
-        config.quilSoundEnabled = false
-        let data = try JSONEncoder().encode(config)
-        let decoded = try JSONDecoder().decode(AppConfig.self, from: data)
-        #expect(decoded.soundEnabled == true)
-        #expect(decoded.quilSoundEnabled == false)
     }
 
     @Test("muteSystemAudioDuringDictation round-trips through JSON")
@@ -4173,13 +4071,6 @@ struct AppConfigAppearanceTests {
         #expect(decoded.soundEnabled == true)
     }
 
-    @Test("missing Quill sound preference falls back to enabled")
-    func quilSoundEnabledFallsBackOnMissingKey() throws {
-        let json = Data("{}".utf8)
-        let decoded = try JSONDecoder().decode(AppConfig.self, from: json)
-        #expect(decoded.quilSoundEnabled == true)
-    }
-
     @Test("unknown JSON keys are ignored — muteSystemAudioDuringDictation falls back to default")
     func muteSystemAudioDuringDictationFallsBackOnMissingKey() throws {
         let json = Data("{}".utf8)
@@ -4201,15 +4092,6 @@ struct AppConfigAppearanceTests {
         let data = try JSONEncoder().encode(config)
         let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         #expect(json?["sound_enabled"] as? Bool == false)
-    }
-
-    @Test("Quill sound CodingKey is quil_sound_enabled")
-    func quilSoundEnabledCodingKey() throws {
-        var config = AppConfig()
-        config.quilSoundEnabled = false
-        let data = try JSONEncoder().encode(config)
-        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-        #expect(json?["quil_sound_enabled"] as? Bool == false)
     }
 
     @Test("muteSystemAudioDuringDictation CodingKey is mute_system_audio_during_dictation")

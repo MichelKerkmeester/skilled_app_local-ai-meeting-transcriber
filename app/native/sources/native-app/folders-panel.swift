@@ -266,7 +266,8 @@ enum FolderPanelLogic {
                 if let range = text.range(of: "\\{[^}]*\\}", options: .regularExpression) {
                     text = String(text[..<range.lowerBound]).trimmingCharacters(in: .whitespaces)
                 }
-                found.append(FolderPanelTask(title: text, due: due, meetingTitle: meeting.title))
+                found.append(FolderPanelTask(title: NotesInlineParser.words(text), due: due,
+                                             meetingTitle: meeting.title))
             }
         }
         return found
@@ -364,7 +365,7 @@ struct FolderPanelDetail: View {
                                         Text(folder.name)
                                             .font(TranscriberTheme.callout())
                                             .foregroundStyle(TranscriberTheme.textPrimary)
-                                            .lineLimit(1)
+                                            .transcriberCut(folder.name)
                                         Spacer(minLength: TranscriberTheme.spacing8)
                                         Text("\(folder.count)")
                                             .font(TranscriberTheme.metadata())
@@ -390,7 +391,7 @@ struct FolderPanelDetail: View {
                                     Text(person.name)
                                         .font(TranscriberTheme.callout())
                                         .foregroundStyle(TranscriberTheme.textPrimary)
-                                        .lineLimit(1)
+                                        .transcriberCut(person.name)
                                         .frame(width: rem(FolderPanelMetrics.nameWidth), alignment: .leading)
                                     GeometryReader { proxy in
                                         ZStack(alignment: .leading) {
@@ -424,7 +425,7 @@ struct FolderPanelDetail: View {
                                     Text(task.title)
                                         .font(TranscriberTheme.callout())
                                         .foregroundStyle(TranscriberTheme.textPrimary)
-                                        .lineLimit(1)
+                                        .transcriberCut(task.title)
                                     Spacer(minLength: TranscriberTheme.spacing8)
                                     if let due = task.due {
                                         Text(TranscriberDateFormatting.listDate(due))
@@ -454,7 +455,7 @@ struct FolderPanelDetail: View {
                                     Text(meeting.title)
                                         .font(TranscriberTheme.callout())
                                         .foregroundStyle(TranscriberTheme.textPrimary)
-                                        .lineLimit(1)
+                                        .transcriberCut(meeting.title)
                                     Spacer(minLength: TranscriberTheme.spacing8)
                                     if let length = MeetingsListFormatting.recordingLength(meeting.durationSeconds) {
                                         Text(length)
@@ -527,7 +528,7 @@ struct FolderPanelDetail: View {
             Text(value)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(2)
+                .transcriberCut(value, lines: 2)
         }
         .accessibilityElement(children: .combine)
     }
@@ -590,7 +591,7 @@ private struct FolderPanelRowButton<Content: View>: View {
                 }
         }
         .buttonStyle(.transcriber(.quiet))
-        .help(help)
+        .transcriberHelp(help)
         .accessibilityLabel(help)
     }
 }

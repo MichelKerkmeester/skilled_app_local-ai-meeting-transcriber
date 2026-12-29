@@ -130,11 +130,13 @@ enum MeetingsMeetingActionLayout {
         let actionIDs: [String]
     }
 
-    static func sections(isLive: Bool, hasCaptureMode: Bool, canDiscardProcessing: Bool) -> [Section] {
+    static func sections(isLive: Bool, hasCaptureMode: Bool, canDiscardProcessing: Bool,
+                         canHideWindow: Bool = false) -> [Section] {
         var sections = [Section(id: "meeting", actionIDs: ["open", "copy-summary", "copy-notes"])]
         if isLive {
             sections.append(Section(id: "recording",
-                                    actionIDs: ["stop", "pause"] + (hasCaptureMode ? ["capture-mode"] : [])))
+                                    actionIDs: ["stop", "pause"] + (hasCaptureMode ? ["capture-mode"] : [])
+                                        + (canHideWindow ? ["recording-window"] : [])))
         }
         sections.append(Section(id: "organize", actionIDs: ["rename", "move", "edit-people"]))
         var destructive: [String] = []

@@ -16,15 +16,15 @@ import Testing
 struct MeetingsActivityScopeTests {
     @Test("Meetings is its own list; every activity shows the feed, and only one kind filters it")
     func scopes() {
-        #expect(MeetingsActivityScope.activities == [.all, .dictations, .cotypist, .quill])
+        #expect(MeetingsActivityScope.activities == [.all, .dictations])
         #expect(MeetingsActivityScope.allCases.map(\.label)
-            == ["Meetings", "All activity", "Dictations", "Cotypist", "Quill"])
+            == ["Meetings", "All activity", "Dictations"])
         #expect(!MeetingsActivityScope.meetings.showsFeed)
         let everyActivityShowsFeed = MeetingsActivityScope.activities.allSatisfy { $0.showsFeed }
         #expect(everyActivityShowsFeed)
         #expect(!MeetingsActivityScope.all.filtersFeed)
         #expect(!MeetingsActivityScope.meetings.filtersFeed)
-        let oneKindFilters = [MeetingsActivityScope.dictations, .cotypist, .quill].allSatisfy { $0.filtersFeed }
+        let oneKindFilters = [MeetingsActivityScope.dictations].allSatisfy { $0.filtersFeed }
         #expect(oneKindFilters)
     }
 
@@ -40,10 +40,8 @@ struct MeetingsActivityScopeTests {
         let all = try store.timelineEntries(limit: 10, searchText: "lantern", activity: MeetingsActivityScope.all.searchActivity)
         let dictations = try store.timelineEntries(limit: 10, searchText: "lantern",
                                                    activity: MeetingsActivityScope.dictations.searchActivity)
-        let quill = try store.timelineEntries(limit: 10, searchText: "lantern", activity: MeetingsActivityScope.quill.searchActivity)
         #expect(all.count == 1)
         #expect(dictations.count == 1)
-        #expect(quill.isEmpty)
     }
 
     @Test("The app opens on Meetings with its meetings listed")
@@ -76,12 +74,12 @@ struct MeetingsActivityActionTests {
     @Test("Show activity lists Meetings then every activity, checks the current one and picks the chosen one")
     func showActivity() throws {
         var picked: MeetingsActivityScope?
-        let action = MeetingsActivityActions.showActivity(current: .quill) { picked = $0 }
+        let action = MeetingsActivityActions.showActivity(current: .dictations) { picked = $0 }
         let options = try #require(action.children?.first?.actions)
         #expect(action.title == "Activity type")
-        #expect(action.valueText == "Quill")
-        #expect(options.map(\.title) == ["Meetings", "All activity", "Dictations", "Cotypist", "Quill"])
-        #expect(options.filter(\.isChosen).map(\.title) == ["Quill"])
+        #expect(action.valueText == "Dictations")
+        #expect(options.map(\.title) == ["Meetings", "All activity", "Dictations"])
+        #expect(options.filter(\.isChosen).map(\.title) == ["Dictations"])
         #expect(options.allSatisfy { $0.symbol != "checkmark" })
         options[1].perform()
         #expect(picked == .all)
@@ -145,19 +143,20 @@ struct TimelineRedirectTests {
     func savedSidebarOrder() {
         let retiredFirst = "time" + "Turner"
         let retiredSecond = "vid" + "shots"
-        let saved = "dictionary,timeline,\(retiredSecond),people,meetings,\(retiredFirst)"
-        let tabs = SidebarOrder.tabs(from: saved)
-        #expect(!tabs.map(\.rawValue).contains("timeline"))
-        #expect(Array(tabs.prefix(3)) == [.dictionary, .people, .meetings])
-        #expect(tabs.count == SidebarOrder.defaults.count)
+        let saved = ["dictionary", "timeline", retiredSecond, "people", "meetings", retiredFirst]
+            .map { "\"\($0)\"" }.joined(separator: ",")
+        let layout = SidebarLayout(stored: "{\"menu\":[\(saved)]}")
+        #expect(!layout.allRows.map(\.rawValue).contains("timeline"))
+        #expect(Array(layout.menu.prefix(3)) == [.dictionary, .people, .meetings])
+        #expect(layout.allRows.count == SidebarLayout.rows.count)
     }
 
     @Test("No menu item, hidden item, sidebar row or shortcut is left for the Timeline; Command-3 opens the third row only")
     func noTimelineRow() throws {
-        #expect(!SidebarOrder.defaults.map(\.sidebarLabel).contains("Timeline"))
+        #expect(!SidebarLayout.rows.map(\.sidebarLabel).contains("Timeline"))
         let commandThree = TranscriberShortcut("3", .command)
-        let thirdRow = SidebarShortcuts.destinations(in: "")[2].tab
-        #expect(SidebarShortcuts.destinations(in: "").filter { $0.shortcut == commandThree }.map(\.tab) == [thirdRow])
+        let thirdRow = DashboardTab.people
+        #expect(SidebarShortcuts.destinations(in: .start).filter { $0.shortcut == commandThree }.map(\.tab) == [thirdRow])
         let delegate = AppDelegate()
         delegate.sidebarOrderDefaults = try #require(UserDefaults(suiteName: "timeline-row-\(UUID())"))
         let mainMenu = delegate.standardMenus().mainMenu

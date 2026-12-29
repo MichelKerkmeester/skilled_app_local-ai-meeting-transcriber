@@ -125,7 +125,7 @@ struct FolderBrowserTodayLine: View {
             }
             Text(text)
                 .font(TranscriberTheme.metadata())
-                .lineLimit(1)
+                .transcriberCut(text)
         }
         .foregroundStyle(TranscriberTheme.textSecondary)
         .fixedSize()
@@ -138,8 +138,7 @@ struct FolderBrowserTodayLine: View {
         let text = Text(card.title)
             .font(TranscriberTheme.headline())
             .foregroundStyle(TranscriberTheme.textPrimary)
-            .lineLimit(1)
-            .truncationMode(.tail)
+            .transcriberCut(card.title)
         if truncates {
             // Asks for its least readable width alone, so the row is measured with that, and
             // then takes what the other parts leave, never less than that width.
@@ -171,7 +170,7 @@ struct FolderBrowserTodayLine: View {
         }
         .buttonStyle(.transcriber(.secondary, size: .regular))
         .fixedSize()
-        .help(explanation ?? MeetingsCopy.TodayLine.joinHelp(action, shortcut: MeetingsBottomEdge.todayShortcut.label))
+        .transcriberHelp(explanation ?? MeetingsCopy.TodayLine.joinHelp(action, shortcut: MeetingsBottomEdge.todayShortcut.label))
         .accessibilityHint(explanation ?? "")
     }
 
@@ -207,9 +206,9 @@ struct FolderBrowserTodayLine: View {
                 .accessibilityHidden(true)
             Text(mode.label)
                 .font(TranscriberTheme.captionMedium())
-                .lineLimit(1)
+                .transcriberCut(mode.label)
             if showsCaret {
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }

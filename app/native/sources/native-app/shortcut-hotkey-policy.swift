@@ -42,8 +42,6 @@ struct ShortcutHotkeyPolicy {
         switch action {
         case .dictation:
             return hotkey.isValidDictationShortcut
-        case .quil:
-            return isValidQuilShortcut(hotkey)
         case .meetingRecording:
             return hotkey.combinationKeyCode.flatMap(HotkeyConfig.letterLabel(for:)) != nil
         case .computerUse:
@@ -71,39 +69,8 @@ struct ShortcutHotkeyPolicy {
     }
     static let commonGlobalShortcutWarning = "This shortcut is commonly used by other apps. \(AppIdentity.displayName) listens globally, so choose a less common combination if it conflicts with your workflow."
     static let commandSpaceWarning = "Command-Space may already open Spotlight or switch input sources. Choose another shortcut, or change the conflicting shortcut in System Settings > Keyboard > Keyboard Shortcuts."
-    static let quilKeyCountMessage = "Quill supports one key or a two-key shortcut."
     static let pasteConflictMessage = "\(AppIdentity.displayName) uses this shortcut to paste. Choose a different shortcut."
     static let dictationShortcutMessage = "Use a modifier key, or add Control, Option, or Shift. Command alone works only with digits, Space, arrows, and function keys."
-
-    static func isValidQuilShortcut(_ hotkey: HotkeyConfig) -> Bool {
-        guard hotkey.isCombination else { return HotkeyConfig.label(for: hotkey.keyCode) != nil }
-        guard let modifiers = hotkey.resolvedCombinationModifiers,
-              hotkey.combinationKeyCode.flatMap(HotkeyConfig.letterLabel(for:)) != nil else { return false }
-        return [NSEvent.ModifierFlags.command, .control, .option, .shift]
-            .filter { modifiers.contains($0) }
-            .count == 1
-    }
-
-    static func validateQuilHotkey(
-        _ hotkey: HotkeyConfig,
-        dictationHotkey: HotkeyConfig,
-        computerUseHotkey: HotkeyConfig,
-        isComputerUseEnabled: Bool,
-        meetingRecordingHotkey: HotkeyConfig,
-        isMeetingRecordingEnabled: Bool
-    ) -> ShortcutHotkeyUpdateResult {
-        guard isValidQuilShortcut(hotkey) else { return .conflict(message: quilKeyCountMessage) }
-        if hotkeysConflict(hotkey, dictationHotkey) {
-            return conflict(with: "Dictation", hotkey: dictationHotkey)
-        }
-        if isComputerUseEnabled && hotkeysConflict(hotkey, computerUseHotkey) {
-            return conflict(with: "Computer Use Command", hotkey: computerUseHotkey)
-        }
-        if isMeetingRecordingEnabled && hotkeysConflict(hotkey, meetingRecordingHotkey) {
-            return conflict(with: "Meeting Recording", hotkey: meetingRecordingHotkey)
-        }
-        return .updated(notice: commonGlobalShortcutWarning(for: hotkey))
-    }
 
     static func hotkeysConflict(_ a: HotkeyConfig, _ b: HotkeyConfig) -> Bool {
         if a.isCombination != b.isCombination {

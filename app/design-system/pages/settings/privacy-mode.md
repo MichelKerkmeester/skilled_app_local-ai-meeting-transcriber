@@ -7,7 +7,7 @@ The question this guide answers: what Privacy mode stops and what still leaves t
 - Privacy mode keeps new activity temporary and saves only meetings and their recordings.
 - It is off by default and stays local.
 - The control offers `On` and `Off` for the `private_mode` setting.
-- Turning it on clears temporary chat state and tells Cotypist the mode changed.
+- Turning it on clears temporary chat state.
 
 ## Where it stands
 
@@ -22,10 +22,9 @@ The question this guide answers: what Privacy mode stops and what still leaves t
 
 - New captured writes are refused as ephemeral content, so temporary activity is not stored.
 - Log descriptions drop content while the mode is on.
-- Cotypist is paused and its captured text and suggestion work are cancelled.
 - No audio goes to Mistral while the mode is on, from the app or the command line.
 - A meeting using Mistral continues with a model on this Mac.
-- The notice says only meetings and their recordings are saved on this Mac and Cotypist is paused.
+- The notice says only meetings and their recordings are saved on this Mac.
 
 ### What does not stop
 

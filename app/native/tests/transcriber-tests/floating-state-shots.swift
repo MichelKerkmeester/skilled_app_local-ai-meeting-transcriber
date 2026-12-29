@@ -28,7 +28,20 @@ enum FloatingStateShots {
             veil("56u-meeting-now-all-at-once-small", "Everything at once on a 520 by 600 surface: the three line title with dots, four names and a count, Also now, the blocked notice and the held key capsule, with the card and the capsule inside the surface", size: small, crowded: true, blocked: true, heldKey: true),
             seeThrough("56v-meeting-now-see-through-white", "Meeting now veil with Reduce transparency on over a white window: the sharp window shows through the dark ground and the opaque card reads whole", bright: true),
             seeThrough("56w-meeting-now-see-through-dark", "The same veil over a dark window: the window shows faintly and the card keeps its edge", bright: false),
+            sixDisplaySheet(),
         ]
+    }
+
+    private static func sixDisplaySheet() -> Shot {
+        .init(name: "56x-meeting-now-six-displays",
+              state: "Meeting now veil at one moment on six invented displays of different size and shape: side by side, one above, one portrait, one with a negative origin and two backing scales, each with the full card at its own size",
+              size: NSSize(width: 2_000, height: 731),
+              prepare: { fixture in fixture.showMeetingNowOverlay(started: false) },
+              view: { fixture in
+                  AnyView(SixDisplayVeilSheet(appState: fixture.appState, controller: fixture.controller,
+                                              now: fixture.todayNow ?? SampleLibrary.base, keyID: 3))
+              },
+              canvas: .sheet)
     }
 
     static func components() -> [Shot] {
@@ -45,16 +58,6 @@ enum FloatingStateShots {
                     row("hover, review") { review(reason: reason) }.environment(\.transcriberForcedInteractionState, .hover)
                     row("focus") { working }.environment(\.transcriberForcedInteractionState, .focused)
                     row("focus, review") { review(reason: reason) }.environment(\.transcriberForcedInteractionState, .focused)
-                }
-            },
-            sheet("quill-answer-long", "Quill answer panel with a long answer at its 420 point maximum: the text scrolls and the footer stays in view, with the Copy glyph on the line of the text", width: 500) {
-                quill(answer: longAnswer)
-            },
-            sheet("quill-answer-footer", "Quill answer footer at rest, under the pointer and with the keyboard focus: Copy and New conversation as compact quiet capsules, with the New conversation ring clear of the bordered Follow up", width: 660) {
-                VStack(alignment: .leading, spacing: 16) {
-                    row("rest") { quill(answer: shortAnswer) }
-                    row("hover") { quill(answer: shortAnswer) }.environment(\.transcriberForcedInteractionState, .hover)
-                    row("focus") { quill(answer: shortAnswer) }.environment(\.transcriberForcedInteractionState, .focused)
                 }
             },
             sheet("call-notice-inactivity", "Inactivity notice as one row: the question over Recording · no speech for a while, Stop recording and then Keep recording, and no close control at rest", width: 552) {
@@ -147,6 +150,68 @@ enum FloatingStateShots {
                     card { model in
                         model.notice = MeetingMicHealthState.micAllZeroWhileSystemActive.shortMessage
                         model.noticeDetail = MeetingMicHealthState.micAllZeroWhileSystemActive.userMessage
+                    }
+                }
+            },
+            recorderShot("recorder-hidden", "A hidden recording window: the small dot while it records and while it is paused, on a dark page and on a light one") {
+                HStack(spacing: 0) {
+                    ForEach([Color(hex: 0x2A3339), Color(hex: 0xF4F4F4)], id: \.self) { page in
+                        HStack(spacing: 24) {
+                            line { $0.isHidden = true }
+                            line { model in
+                                model.isHidden = true
+                                model.isPaused = true
+                            }
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 64)
+                        .background(page)
+                    }
+                }
+            },
+            recorderShot("recorder-hide", "The line under the pointer with the button that hides it, and the card with that button beside Open, on a dark page and on a light one") {
+                VStack(spacing: 0) {
+                    ForEach([Color(hex: 0x2A3339), Color(hex: 0xF4F4F4)], id: \.self) { page in
+                        VStack(spacing: 16) {
+                            line { $0.isPointerOver = true }
+                            card()
+                        }
+                        .padding(.vertical, 16)
+                        .frame(maxWidth: .infinity)
+                        .background(page)
+                    }
+                }
+            },
+            recorderShot("recorder-hidden-card", "The card of a hidden window with Keep shown in the place of Hide and Show transcript at the end of the sound, then with a warning, on a dark page and on a light one") {
+                VStack(spacing: 0) {
+                    ForEach([Color(hex: 0x2A3339), Color(hex: 0xF4F4F4)], id: \.self) { page in
+                        VStack(spacing: 16) {
+                            card { model in
+                                model.isHidden = true
+                                model.offersTranscript = true
+                            }
+                            card { model in
+                                model.isHidden = true
+                                model.offersTranscript = true
+                                model.notice = MeetingMicHealthState.micAllZeroWhileSystemActive.shortMessage
+                                model.noticeDetail = MeetingMicHealthState.micAllZeroWhileSystemActive.userMessage
+                            }
+                        }
+                        .padding(.vertical, 16)
+                        .frame(maxWidth: .infinity)
+                        .background(page)
+                    }
+                }
+            },
+            desk("floating-2", "The dot of a hidden recording window where the window stood: under the camera housing, at the top right and at the bottom") {
+                ZStack(alignment: .topLeading) {
+                    let spots: [IndicatorAnchor] = [.notch, .topTrailing, .bottomCenter]
+                    ForEach(spots, id: \.self) { anchor in
+                        let screen = NSRect(x: 0, y: 0, width: 1_120, height: 660)
+                        let frame = MeetingRecorderPlacement.dotFrame(
+                            anchor: anchor, savedCenter: nil,
+                            visibleFrame: NSRect(x: 0, y: 0, width: 1_120, height: 634), screenFrame: screen,
+                            topInset: anchor == .notch ? 26 : 0)
+                        line { $0.isHidden = true }.offset(x: frame.minX, y: screen.height - frame.maxY)
                     }
                 }
             },
@@ -363,8 +428,8 @@ enum FloatingStateShots {
     // MARK: - 3. NOTCH INSTRUCTION
 
     private static let request = "Rewrite this paragraph in a friendlier tone"
-    private static let reason = "Place the cursor in a text field or highlight text before starting Quill."
-    private static let longReason = "The page changed while Quill was working. Open the document again, select the whole paragraph and check that the new words still fit before you keep them."
+    private static let reason = "Place the cursor in a text field or highlight text before starting."
+    private static let longReason = "The page changed during the rewrite. Open the document again, select the whole paragraph and check that the new words still fit before you keep them."
     private static let longRequest = "Rewrite this paragraph in a friendlier tone, keep every date and number exactly as it is, move the open questions to the end, and add one short line that thanks the pilot group for the feedback they sent before the review."
 
     private static var notchRows: some View {
@@ -374,7 +439,7 @@ enum FloatingStateShots {
             row("long reason") { review(request: longRequest, reason: longReason) }
             row("no reason") { review(reason: "Review needed") }
             row("finished") { outcome(.success, status: "Replaced the paragraph") }
-            row("failed") { outcome(.failure, status: "Quill could not reach the document.") }
+            row("failed") { outcome(.failure, status: "The rewrite could not reach the document.") }
         }
     }
 
@@ -402,23 +467,6 @@ enum FloatingStateShots {
             instruction: request, status: status, appName: "Notes", appIcon: nil, accent: Color(nsColor: outcome.color),
             outcome: outcome, onCollapse: {}, onCancel: {})
             .frame(width: 440, height: NotchInstructionLayout.outcomeHeight(instruction: request, status: status, width: 440))
-    }
-
-    // MARK: - 4. QUILL AND NOTICE
-
-    private static let shortAnswer = "The beta ships on Friday to the design partners, and the old export path stays until the migration finishes."
-    private static let longAnswer = Array(repeating: "The pilot group starts with the new export on Friday. Avery Quinn keeps the old path open until every open project has moved, and Jordan Vale checks the numbers with the northern region each morning.", count: 12)
-        .joined(separator: "\n\n")
-
-    private static func quill(answer: String) -> some View {
-        let width: CGFloat = 368
-        let question = "What did we decide about the beta?"
-        let natural = QuillAssistantLayout.contentHeight(answer: answer, question: question, width: width)
-        let height = QuillAssistantLayout.height(contentHeight: natural)
-        return QuillAssistantView(answer: answer, question: question,
-                                  contentHeight: max(1, height - QuillAssistantLayout.chromeHeight),
-                                  onFollowUp: {}, onDismiss: {})
-            .frame(width: width)
     }
 
     /// The meeting prompt as the controller words it, with the platform's own icon from the assets
@@ -491,19 +539,72 @@ enum FloatingStateShots {
     }
 }
 
-@Suite("Quill answer footer")
+/// Six invented displays at one moment, as a multi-monitor desktop with the veil set over all of
+/// them. Only the display with the keyboard speaks for the set; the frozen moment holds the same
+/// background and card on each display.
 @MainActor
-struct QuillAnswerFooterStateTests {
-    @Test("Quill footer leaves room for the New conversation focus ring")
-    func quillFooterFocusRingClearance() throws {
-        let file = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("sources/native-app/design-system/organisms/quill-answer-panel.swift")
-        let source = try String(contentsOf: file, encoding: .utf8)
-        #expect(source.contains("HStack(spacing: QuillAssistantLayout.footerActionGap)"))
-        #expect(source.contains("Spacer(minLength: QuillAssistantLayout.footerActionGap)"))
-        #expect(!source.contains(".padding(.trailing, -QuillAssistantLayout.quietActionPadding)"))
-        #expect(source.contains("label(\"New conversation\", glyph: .notePencil, padding: QuillAssistantLayout.quietActionPadding)"))
-        #expect(source.contains("label(\"Follow up\", glyph: .microphone, padding: TranscriberTheme.fixed.spacing10)"))
+private struct SixDisplayVeilSheet: View {
+    let appState: AppState
+    let controller: TranscriberController?
+    let now: Date
+    let keyID: Int
+    private let states: [Int: VeilPanelState]
+
+    init(appState: AppState, controller: TranscriberController?, now: Date, keyID: Int) {
+        self.appState = appState
+        self.controller = controller
+        self.now = now
+        self.keyID = keyID
+        var states: [Int: VeilPanelState] = [:]
+        for display in Self.displays {
+            states[display.id] = VeilPanelState(isKey: display.id == keyID)
+        }
+        self.states = states
+    }
+
+    private static let displays: [VeilDisplay] = [
+        VeilDisplay(id: 1, frame: CGRect(x: -1024, y: 0, width: 1024, height: 768), scale: 1),
+        VeilDisplay(id: 2, frame: CGRect(x: 0, y: 0, width: 1512, height: 982), scale: 2),
+        VeilDisplay(id: 3, frame: CGRect(x: 1512, y: 0, width: 1440, height: 900), scale: 2),
+        VeilDisplay(id: 4, frame: CGRect(x: 2952, y: 0, width: 900, height: 1440), scale: 1),
+        VeilDisplay(id: 5, frame: CGRect(x: 0, y: 982, width: 1280, height: 800), scale: 1),
+        VeilDisplay(id: 6, frame: CGRect(x: 1280, y: 982, width: 760, height: 560), scale: 1),
+    ]
+
+    private static let bounds: CGRect = {
+        let frames = displays.map(\.frame)
+        let minX = frames.map(\.minX).min() ?? 0
+        let minY = frames.map(\.minY).min() ?? 0
+        let maxX = frames.map(\.maxX).max() ?? 1
+        let maxY = frames.map(\.maxY).max() ?? 1
+        return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
+    }()
+
+    var body: some View {
+        let bounds = Self.bounds
+        GeometryReader { proxy in
+            let scale = min(proxy.size.width / bounds.width, proxy.size.height / bounds.height)
+            ZStack(alignment: .topLeading) {
+                Color(hex: 0x101215)
+                ForEach(Self.displays, id: \.id) { display in
+                    let x = (display.frame.minX - bounds.minX) * scale
+                    let y = (bounds.maxY - display.frame.maxY) * scale
+                    let width = display.frame.width * scale
+                    let height = display.frame.height * scale
+                    let state = states[display.id] ?? VeilPanelState(isKey: display.id == keyID)
+                    MeetingDisplayContent(appState: appState, controller: controller, blocked: false,
+                                          panelState: state)
+                        .environment(\.meetingNowFrozenNow, now)
+                        .environment(\.overlayArtworkThemeOverride, OverlayThemeCatalog.named("aurora"))
+                        .frame(width: display.frame.width, height: display.frame.height)
+                        .scaleEffect(scale, anchor: .topLeading)
+                        .frame(width: width, height: height, alignment: .topLeading)
+                        .clipped()
+                        .overlay(Rectangle().strokeBorder(Color.white.opacity(0.22), lineWidth: 1))
+                        .offset(x: x, y: y)
+                }
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+        }
     }
 }

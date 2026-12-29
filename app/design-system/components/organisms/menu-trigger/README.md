@@ -158,7 +158,6 @@ The anchored Menu panel trigger around any custom label, such as a scope chip or
 - Models screen: `models-view.swift`
 - People screen: `people-view.swift`
 - Person details screen: `person-details-view.swift`
-- Settings screen: `settings-view.swift`
 - Target application icon screen: `target-application-icon-view.swift`
 
 ### Parts

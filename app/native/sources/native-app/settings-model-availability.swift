@@ -14,7 +14,6 @@ struct SettingsModelAvailability: Equatable, Sendable {
     var liveCaptionIDs: Set<String> = []
     var gemmaIDs: Set<String> = []
     var claudeCodeAvailable = false
-    var cotypistAvailable = false
     var localPlannerIDs: Set<String> = []
 
     func contains(_ option: BackendOption) -> Bool {
@@ -32,7 +31,6 @@ struct SettingsModelAvailability: Equatable, Sendable {
             liveCaptionIDs: Set(MeetingLiveCaptionBackend.allCases.filter(\.isDownloaded).map(\.rawValue)),
             gemmaIDs: Set(Gemma4LiteRTModel.allCases.filter { Gemma4LiteRTModelStore.isAvailableLocally(model: $0) }.map(\.rawValue)),
             claudeCodeAvailable: ClaudeCodeSummarizer.executableURL(configuredPath: claudeCodePath) != nil,
-            cotypistAvailable: FileManager.default.fileExists(atPath: CotypistSetup.embeddedInputMethodURL.path),
             localPlannerIDs: Set(ComputerUseLocalPlanner.models.filter(\.available).map(\.id))
         )
     }
@@ -44,26 +42,28 @@ struct SettingsModelAvailability: Equatable, Sendable {
 final class SettingsPresentationCatalog {
     private var config: AppConfig?
     private var availability: SettingsModelAvailability?
-    private var quietAppIDs: [String] = []
     private var calendarKey: [[String]] = []
     private var speechLanguages: [AppleSpeechLanguageOption] = []
     private var summaryBackend: MeetingSummaryBackendOption?
     private var definitions: [TranscriberSetting] = []
     private(set) var rebuildCount = 0
 
+    /// The definitions already built, without reading the state that decides whether they
+    /// need rebuilding. A folded composer keeps these in its environment and reads none of
+    /// the settings state until it shows again.
+    var cachedDefinitions: [TranscriberSetting] { definitions }
+
     func definitions(for controller: TranscriberController) -> [TranscriberSetting] {
         let state = controller.appState
-        let currentQuietAppIDs = CotypistQuietApps.chosen + CotypistQuietApps.running(excluding: []).map(\.bundleID)
         let calendars = state.availableEventKitCalendars.map { [$0.id, $0.sourceTitle, $0.title] }
         if config != state.config || availability != state.settingsModelAvailability
-            || calendarKey != calendars || quietAppIDs != currentQuietAppIDs
+            || calendarKey != calendars
             || summaryBackend != state.selectedMeetingSummaryBackend
             || speechLanguages != state.settingsAppleSpeechLanguages {
             speechLanguages = state.settingsAppleSpeechLanguages
             config = state.config
             availability = state.settingsModelAvailability
             calendarKey = calendars
-            quietAppIDs = currentQuietAppIDs
             summaryBackend = state.selectedMeetingSummaryBackend
             definitions = controller.settingsDefinitions(availability: state.settingsModelAvailability)
             rebuildCount += 1

@@ -67,7 +67,7 @@ struct TranscriberModelUseList: View {
             Text(use.title)
                 .font(TranscriberTheme.body())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut(use.title)
             Spacer(minLength: TranscriberTheme.spacing8)
             stateMark(use)
         }
@@ -99,18 +99,18 @@ struct TranscriberModelUseList: View {
                 Text(use.stateLabel)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.successText)
-                    .lineLimit(1)
+                    .transcriberCut(use.stateLabel)
             }
         case .downloaded:
             Text(use.stateLabel)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(use.stateLabel)
         case .notDownloaded:
             Text(use.stateLabel)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
+                .transcriberCut(use.stateLabel)
         }
     }
 }

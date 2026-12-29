@@ -47,9 +47,12 @@ enum TerminalTabCloseDecision: Equatable {
 final class TerminalTabStore {
     private(set) var tabs: [TerminalTab]
     var selectedID: UUID?
+    @ObservationIgnored private let notificationCenter: NotificationCenter
 
-    init(agentSession: AgentTerminalSession? = nil, shellSession: AgentTerminalSession? = nil) {
-        let shell = TerminalTab(kind: .shell, session: shellSession ?? AgentTerminalSession())
+    init(agentSession: AgentTerminalSession? = nil, shellSession: AgentTerminalSession? = nil,
+         notificationCenter: NotificationCenter = .default) {
+        self.notificationCenter = notificationCenter
+        let shell = TerminalTab(kind: .shell, session: shellSession ?? AgentTerminalSession(notificationCenter: notificationCenter))
         let agent = TerminalTab(kind: .agent, session: agentSession ?? .shared)
         tabs = [shell, agent]
         selectedID = shell.id
@@ -74,7 +77,7 @@ final class TerminalTabStore {
     /// until its Start button runs.
     @discardableResult
     func addTab(kind: TerminalTabKind) -> TerminalTab {
-        let tab = TerminalTab(kind: kind, session: AgentTerminalSession())
+        let tab = TerminalTab(kind: kind, session: AgentTerminalSession(notificationCenter: notificationCenter))
         tabs.append(tab)
         selectedID = tab.id
         return tab
@@ -87,6 +90,7 @@ final class TerminalTabStore {
         let closing = tabs[index]
         closing.session.releaseHosting(surface: "Terminal page")
         closing.session.hangUp()
+        closing.session.dispose()
         tabs.remove(at: index)
         if selectedID == id {
             selectedID = tabs[min(index, tabs.count - 1)].id
@@ -344,7 +348,7 @@ struct TerminalPageView: View {
                     TranscriberButtonLabel(TerminalCopy.Page.meetings)
                 }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
-                .help(listOverlayOpen ? TerminalCopy.Page.hideList : TerminalCopy.Page.showList)
+                .transcriberHelp(listOverlayOpen ? TerminalCopy.Page.hideList : TerminalCopy.Page.showList)
                 .accessibilityLabel(TerminalCopy.Page.meetings)
                 .accessibilityAddTraits(listOverlayOpen ? [.isSelected] : [])
             }
@@ -367,7 +371,7 @@ struct TerminalPageView: View {
                     .frame(width: rem(TranscriberControlSize.regular.height), height: rem(TranscriberControlSize.regular.height))
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
-            .help(TerminalCopy.Page.newTabHelp(Self.newTabShortcut.label))
+            .transcriberHelp(TerminalCopy.Page.newTabHelp(Self.newTabShortcut.label))
             .accessibilityLabel(TerminalCopy.Page.newTab)
         }
         .padding(.horizontal, TranscriberTheme.spacing20)

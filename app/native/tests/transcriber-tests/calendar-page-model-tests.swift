@@ -477,6 +477,7 @@ struct CalendarPageModelTests {
         let hourLabel = try #require(probe.nodes.filter { $0.label == "14:00" || $0.value == "14:00" }
                                         .min { $0.frame.minX < $1.frame.minX })
         let block = try #require(probe.node(containing: "Quillet weekly sync, 14:00 to"))
+        #expect(block.help == "Quillet weekly sync\n14:00 to 14:30", "\(block.help ?? "none")")
         #expect(abs(hourLabel.frame.midY - block.frame.maxY) <= rem(4))
         // Two blocks of forty five minutes stand the same height, at the drawn block height.
         let silparth = try #require(probe.node(containing: "Silparth hiring loop, 16:00 to"))
@@ -826,6 +827,7 @@ struct CalendarPageModelTests {
         let halfHour = try #require(probe.node(containing: "Quillet design review, 9:53 to"))
         #expect(abs(halfHour.frame.height - rem(28)) <= rem(2))
         let hour = try #require(probe.node(containing: "Brennix Labs training, 10:00 to"))
+        #expect(halfHour.help == "Quillet design review\n9:53 to 10:23", "\(halfHour.help ?? "none")")
         #expect(abs(hour.frame.height - rem(58)) <= rem(2))
         let first = try #require(probe.node(containing: "Silparth hiring loop, 16:00 to"))
         let second = try #require(probe.node(containing: "Telodo roadmap sync, 17:00 to"))
@@ -870,6 +872,7 @@ struct CalendarPageModelTests {
         await probe.settle()
         let today = try #require(probe.node(containing: "December 10, 2026"))
         let tomorrow = try #require(probe.node(containing: "December 11, 2026"))
+        #expect(probe.nodes.contains { $0.help?.hasPrefix("Quillet weekly sync\n") == true })
         #expect(abs(today.frame.minY - tomorrow.frame.minY) <= rem(1))
         #expect(abs(today.frame.maxY - tomorrow.frame.maxY) <= rem(1))
         #expect(abs(today.frame.height - tomorrow.frame.height) <= rem(1))

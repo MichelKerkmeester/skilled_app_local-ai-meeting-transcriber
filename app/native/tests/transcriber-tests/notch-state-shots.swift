@@ -2,7 +2,7 @@
 // MODULE: Notch State Shots
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The pictures of the states of the notch, the island and the Quill panels, for the screenshot reference. Every
+// The pictures of the states of the notch and the island, for the screenshot reference. Every
 // name, title and address in them is invented.
 import SwiftUI
 import TranscriberCore
@@ -30,7 +30,7 @@ enum NotchStateShots {
                  state: "The question panel under the notch and floating: two short answers, a typed answer and four long ones",
                  size: nil, fitWidth: 940) { _ in AnyView(questionPanels) },
             Shot(name: "notch-bar-with-panel",
-                 state: "The notch bar with an open panel under it as one black shape: the working instruction, the Quill answer, the question panel, the status line and the transcript panel, each centered under the bar, with no line between bar and panel and only the panel's bottom corners round",
+                 state: "The notch bar with an open panel under it as one black shape: the working instruction, the question panel, the status line and the transcript panel, each centered under the bar, with no line between bar and panel and only the panel's bottom corners round",
                  size: nil, fitWidth: 640) { _ in
                 AnyView(
                     barWithPanelRows
@@ -80,20 +80,6 @@ enum NotchStateShots {
                         instruction: request, status: "Working", appName: "Calendar", appIcon: nil,
                         accent: TranscriberTheme.accent, toolResults: results, onCollapse: {}, onCancel: {})
                     return (panel, width, NotchInstructionLayout.workingHeight(instruction: request, toolResults: results, width: width))
-                }
-            }
-            row("Quill answer") {
-                barWithPanel { _ in
-                    // The controller gives the answer the bar's width, not the instruction's.
-                    let width = min(geometry.frame().width, screen.width)
-                    let answer = "We would move the beta to Friday and keep the old export path until the migration finishes."
-                    let question = "What did we decide about the beta?"
-                    let natural = QuillAssistantLayout.contentHeight(answer: answer, question: question, width: width)
-                    let height = QuillAssistantLayout.height(contentHeight: natural)
-                    let panel = QuillAssistantView(answer: answer, question: question,
-                                                   contentHeight: max(1, height - QuillAssistantLayout.chromeHeight),
-                                                   onFollowUp: {}, onDismiss: {})
-                    return (panel, width, height)
                 }
             }
             row("question") {

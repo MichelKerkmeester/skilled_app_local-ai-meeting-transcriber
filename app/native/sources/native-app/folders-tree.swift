@@ -162,6 +162,11 @@ enum FoldersLibraryWelcomeLogic {
 }
 
 // MARK: - 2. TREE
+extension PerformanceCounters.Name {
+    /// The rows of the Folders tree were built again.
+    static let foldersTreeRowsBuilds = PerformanceCounters.Name(rawValue: "foldersTreeRowsBuilds")
+}
+
 enum FoldersTree {
     /// One thing a row of the list stands for.
     enum Item: Hashable {
@@ -218,134 +223,10 @@ enum FoldersTree {
     static func rows(folders: [MeetingFolder], summaries: [FolderSummary], meetings: [FolderMeetingRow],
                      state: FoldersPageState, sort: FolderSort?, query: String = "",
                      scope: FoldersScope = .all) -> [Row] {
-        let words = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        let known = Set(folders.map(\.id))
-        var direct: [Int64?: [FolderMeetingRow]] = [:]
-        for meeting in meetings {
-            direct[meeting.folderID.flatMap { known.contains($0) ? $0 : nil }, default: []].append(meeting)
-        }
-        var children: [Int64?: [MeetingFolder]] = [:]
-        for folder in folders {
-            children[folder.parentID.flatMap { known.contains($0) ? $0 : nil }, default: []].append(folder)
-        }
-        let byID = Dictionary(summaries.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-
-        func matches(_ text: String) -> Bool {
-            text.range(of: words, options: [.caseInsensitive, .diacriticInsensitive]) != nil
-        }
-
-        func ordered(_ list: [MeetingFolder]) -> [MeetingFolder] {
-            guard let sort else { return list }
-            let sorted = FolderBrowserLogic.sorted(list.compactMap { byID[$0.id] }, by: sort)
-            let folderByID = Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-            return sorted.compactMap { $0.id.flatMap { folderByID[$0] } }
-        }
-
-        func inOrder(_ list: [FolderMeetingRow]) -> [FolderMeetingRow] {
-            // Meetings inside a folder stand newest first, except where the sort is by
-            // their day or their length. A name sort orders the folders alone.
-            let key = sort?.key
-            return FolderBrowserLogic.sortedMeetings(list, by: key == .lastMeeting || key == .recordedTime ? (sort ?? .default) : .default)
-        }
-
-        /// The rows under one folder and the folder's own, or nothing where a search finds nothing
-        /// in it.
-        func level(_ key: Int64?, item: Item, depth: Int, parent: Item?, name: String) -> [Row] {
-            var row = Row(item: item, depth: depth, parent: parent, folder: byID[key])
-            let subfolders = key == nil ? [] : ordered(children[key] ?? [])
-            var held = direct[key] ?? []
-            if words.isEmpty {
-                row.isOpen = state.open.contains(key)
-                guard row.isOpen else { return [row] }
-                var rows = [row]
-                for folder in subfolders {
-                    rows += level(folder.id, item: .folder(folder.id), depth: depth + 1, parent: item,
-                                  name: folder.name)
-                }
-                var hidden = 0
-                if !state.showsAll.contains(key), held.count > newestShown {
-                    hidden = held.count - newestShown
-                    let newest = FolderBrowserLogic.sortedMeetings(held, by: .default)
-                    held = Array(newest.prefix(newestShown))
-                }
-                rows += inOrder(held).map {
-                    Row(item: .meeting($0.id), depth: depth + 1, parent: item, meeting: $0)
-                }
-                if hidden > 0 {
-                    rows.append(Row(item: .older(key), depth: depth + 1, parent: item, hiddenCount: hidden))
-                }
-                return rows
-            }
-            var under: [Row] = []
-            for folder in subfolders {
-                under += level(folder.id, item: .folder(folder.id), depth: depth + 1, parent: item,
-                               name: folder.name)
-            }
-            under += inOrder(held.filter { matches($0.title) }).map {
-                Row(item: .meeting($0.id), depth: depth + 1, parent: item, meeting: $0)
-            }
-            guard !under.isEmpty || matches(name) else { return [] }
-            row.isOpen = !under.isEmpty
-            return [row] + under
-        }
-
-        /// The direct meeting rows of one folder key, with the older row where they are
-        /// held back. A search keeps only the matches.
-        func directRows(_ key: Int64?, parent: Item) -> [Row] {
-            var held = direct[key] ?? []
-            if !words.isEmpty {
-                return inOrder(held.filter { matches($0.title) }).map {
-                    Row(item: .meeting($0.id), depth: 0, parent: parent, meeting: $0)
-                }
-            }
-            var hidden = 0
-            if !state.showsAll.contains(key), held.count > newestShown {
-                hidden = held.count - newestShown
-                held = Array(FolderBrowserLogic.sortedMeetings(held, by: .default).prefix(newestShown))
-            }
-            var rows = inOrder(held).map {
-                Row(item: .meeting($0.id), depth: 0, parent: parent, meeting: $0)
-            }
-            if hidden > 0 {
-                rows.append(Row(item: .older(key), depth: 0, parent: parent, hiddenCount: hidden))
-            }
-            return rows
-        }
-
-        switch scope {
-        case .all:
-            let unfiledRows = level(nil, item: .unfiled, depth: 0, parent: nil, name: "Unfiled")
-            let topFolders = ordered(children[nil] ?? [])
-            // A name sort orders Unfiled with the folders by its name. Every other order
-            // keeps it first.
-            if sort?.key == .name {
-                var items: [(name: String, rows: [Row])] = [(name: "Unfiled", rows: unfiledRows)]
-                for folder in topFolders {
-                    items.append((name: folder.name,
-                                  rows: level(folder.id, item: .folder(folder.id), depth: 0, parent: nil, name: folder.name)))
-                }
-                let ascending = sort?.ascending ?? true
-                items.sort { ascending
-                    ? $0.name.localizedStandardCompare($1.name) == .orderedAscending
-                    : $0.name.localizedStandardCompare($1.name) == .orderedDescending }
-                return items.flatMap(\.rows)
-            }
-            var rows = unfiledRows
-            for folder in topFolders {
-                rows += level(folder.id, item: .folder(folder.id), depth: 0, parent: nil, name: folder.name)
-            }
-            return rows
-        case .unfiled:
-            return directRows(nil, parent: .unfiled)
-        case .folder(let id):
-            guard known.contains(id) else { return [] }
-            var rows: [Row] = []
-            for folder in ordered(children[id] ?? []) {
-                rows += level(folder.id, item: .folder(folder.id), depth: 0, parent: .folder(id), name: folder.name)
-            }
-            rows += directRows(id, parent: .folder(id))
-            return rows
-        }
+        PerformanceCounters.count(.foldersTreeRowsBuilds)
+        let index = FoldersTreeIndex(
+            folders: folders, summaries: summaries, meetings: meetings, sort: sort, revision: 0)
+        return index.project(query: query, state: state, scope: scope).rows
     }
 
     // MARK: KEYS

@@ -135,7 +135,6 @@ final class EditorRun {
         case toolbar(NotesToolbarCommand)
         case blockMenu(String)
         case slash(String)
-        case bubble(SelectionBubbleSkill)
         case row(Row)
 
         /// The controls that stand beside a line instead of in a menu.
@@ -149,7 +148,7 @@ final class EditorRun {
             let slash = TranscriberSlashInserterModel.leftSections(timeLabel: "12:00", people: ["Ada Vale"]) + TranscriberSlashInserterModel.rightSections()
             var seen: Set<Command> = []
             return (toolbar.map { .toolbar($0) } + ids(TranscriberBlockActionMenu.rootSections()).map { .blockMenu($0) }
-                + ids(slash).map { .slash($0) } + SelectionBubbleSkill.allCases.map { .bubble($0) }
+                + ids(slash).map { .slash($0) }
                 + Row.allCases.map { .row($0) }).filter { seen.insert($0).inserted }
         }()
 
@@ -157,7 +156,6 @@ final class EditorRun {
             switch self {
             case .toolbar(let command): return "toolbar \(command)"
             case .blockMenu(let id), .slash(let id): return id
-            case .bubble(let skill): return "bubble \(skill)"
             case .row(let row): return "row \(row)"
             }
         }
@@ -187,7 +185,7 @@ final class EditorRun {
             switch command {
             case .undo: return .undo
             case .redo: return .redo
-            case .blockType, .ask, .moreFormatting: return .nothing
+            case .blockType, .ask, .moreFormatting, .textColor: return .nothing
             case .mark(let mark):
                 switch mark {
                 case .bold: return .edit(.mark(.bold))
@@ -203,11 +201,9 @@ final class EditorRun {
             case .insertTimestamp:
                 let part = model.page.selectedPart(controller.textView.selectedRange())
                 return .edit(.insertTimestamp(caret.id, NotesTimestampLink(seconds: 720, display: "12:00"), caret: part.map { NSMaxRange($0.selection) } ?? 0))
-            case .improve: return .suggest(caret.id)
-            case .skill(let skill): return skill.writingSkill == nil ? .edit(.makeActionItem(inheritedOwnerSlug: nil)) : .suggest(caret.id)
             }
         case .blockMenu(let id):
-            if id.hasPrefix("color-"), let color = NotesTextColor(rawValue: String(id.dropFirst("color-".count))) { return .edit(.color(menu.id, color)) }
+            if let choice = TranscriberBlockActionMenu.colorChoice(forActionID: id) { return .edit(.color(menu.id, choice.textColor)) }
             if id.hasPrefix("turn-into-"), let kind = Self.kinds[String(id.dropFirst("turn-into-".count))] { return .edit(.turnInto(menu.id, kind)) }
             switch id {
             case TranscriberBlockActionMenu.turnIntoID, TranscriberBlockActionMenu.moreTypesID, TranscriberBlockActionMenu.colorID,
@@ -215,7 +211,8 @@ final class EditorRun {
             case TranscriberBlockActionMenu.duplicateID: return .edit(.duplicate(menu.id))
             case TranscriberBlockActionMenu.copyLinkID: return .edit(.addAnchor(menu.id))
             case TranscriberBlockActionMenu.deleteID: return .edit(.delete(menu.id))
-            case TranscriberBlockActionMenu.improveID: return .suggest(menu.id)
+            case TranscriberBlockActionMenu.improveID, TranscriberBlockActionMenu.proofreadID,
+                 TranscriberBlockActionMenu.shortenID: return .suggest(menu.id)
             default: return nil
             }
         case .slash(let id):
@@ -226,11 +223,6 @@ final class EditorRun {
             case "slash-transcript": return insert(.transcript)
             case "slash-owner-ada-vale": return insert(.actionItemFor("ada-vale"))
             default: return Self.kinds[String(id.dropFirst("slash-".count))].map { insert(.block($0)) }
-            }
-        case .bubble(let skill):
-            switch skill {
-            case .improveWriting, .proofread, .shorten: return .suggest(caret.id)
-            case .makeActionItem: return .edit(.makeActionItem(inheritedOwnerSlug: nil))
             }
         case .row(let row):
             switch row {
@@ -346,7 +338,8 @@ final class EditorRun {
         commandsRun.insert(command)
         if case .suggest(let id) = meaning {
             guard id == menu.id || id == caret.id,
-                  let target = session.suggestionTarget(blockID: command == .blockMenu(TranscriberBlockActionMenu.improveID) ? row : nil) else { return nil }
+                  let target = session.suggestionTarget(blockID: [TranscriberBlockActionMenu.improveID, TranscriberBlockActionMenu.proofreadID,
+                                                                  TranscriberBlockActionMenu.shortenID].contains { command == .blockMenu($0) } ? row : nil) else { return nil }
             session.acceptSuggestion(NotesSuggestionProposal(skillTitle: "", providerLabel: "", originalText: target.text, proposedText: "Better",
                                                              blockID: target.blockID, range: target.range, isSummaryPreview: false, previousNotes: nil))
             return model.step(.command(.acceptSuggestion(id, range: target.range, replacement: "Better", original: target.text), selection: selection))
@@ -364,7 +357,6 @@ final class EditorRun {
             session.openSlash(for: row)
             start = controller.textView.selectedRange()
             session.runSlashAction(TranscriberAction(id: id, title: "", symbol: ""))
-        case .bubble: controller.makeActionItemFromSelection()
         case .row(let kind):
             switch kind {
             case .check: controller.toggleTask(blockID: row)

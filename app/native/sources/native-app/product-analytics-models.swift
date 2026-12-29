@@ -18,7 +18,7 @@ extension AnalyticsModel {
             + SummaryModelPreset.anthropicModels + SummaryModelPreset.claudeCodeModels
             + SummaryModelPreset.chatGPTTranscriptCleanupModels).map(\.id)
         let planners = Gemma4LiteRTModel.generalPurpose.map { "local:gemma4-litert:" + $0.repoID }
-        return Set(asr + hosted + planners + PostProcessorOption.all.map(\.id) + CotypistModel.allCases.map(\.rawValue) + Gemma4LiteRTModel.allCases.map(\.rawValue)
+        return Set(asr + hosted + planners + PostProcessorOption.all.map(\.id) + Gemma4LiteRTModel.allCases.map(\.rawValue)
             + ["mixed", "gpt-4o-transcribe", "gpt-4o-mini-transcribe", "whisper-1"])
     }()
     static func catalog(provider: String, model: String) -> AnalyticsModel {

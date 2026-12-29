@@ -7,7 +7,7 @@
 // 1. COLORS            2. SURFACES          3. TEXT HIERARCHY
 // 4. ACCENT            5. SEMANTIC          6. TYPOGRAPHY
 // 7. SPACING           8. CORNER RADII      9. CHART MOTION
-// 10. CHART METRICS    11. MOTION AND ARTWORK
+// 10. CHART METRICS    11. MOTION AND ARTWORK 12. NOTE TEXT COLORS
 // ───────────────────────────────────────────────────────────────
 
 import SwiftUI
@@ -445,8 +445,6 @@ enum TranscriberTheme {
     static let accentTintRest: Double = 0.15
     static let accentTintHover: Double = 0.21
     static let accentTintPressed: Double = 0.27
-    /// The shade strength for a pressed accent fill.
-    static let accentShadePressed: Double = 0.16
     /// Shared neutral hover and pressed feedback steps for button fills, so every kind moves
     /// by the same two amounts.
     static let stateOverlayHover: Double = 0.06
@@ -535,6 +533,12 @@ enum TranscriberTheme {
     static let successText = Color(hex: successTextHex)
     static let warningTextHex = TranscriberPalette.amberHex
     static let warningText = Color(hex: warningTextHex)
+    static let infoTextHex = infoHex
+    /// Blue words, such as a text color in a note.
+    static let infoText = Color(hex: infoTextHex)
+    static let violetTextHex = TranscriberPalette.violetHex
+    /// Violet words, such as a text color in a note. The accent is near white and would not show.
+    static let violetText = Color(hex: violetTextHex)
     /// The tint and the edge of every status surface: a badge, a notice or a status note. One
     /// strength for all of them, so the hue alone says how much a message matters.
     /// `TranscriberStatusTone` pairs them with the hue and its ink.
@@ -1173,4 +1177,25 @@ extension TranscriberTheme {
         static let shaderSlowFrameMs = 2.2
         static let shaderCheapFrameMs = 0.9
     }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 12. NOTE TEXT COLORS - The inks of a colored word on paper
+// ═══════════════════════════════════════════════════════════════
+
+extension NotesTextColor {
+    /// The same color on white paper, where the screen colors are too pale to read.
+    var paperValue: Int {
+        switch self {
+        case .gray: return TranscriberPalette.paperGrayHex
+        case .amber: return TranscriberPalette.paperAmberHex
+        case .coral: return TranscriberPalette.paperCoralHex
+        case .green: return TranscriberPalette.paperGreenHex
+        case .blue: return TranscriberPalette.paperBlueHex
+        case .violet: return TranscriberPalette.paperVioletHex
+        }
+    }
+
+    var paperInk: Color { Color(hex: paperValue) }
+    var paperHex: String { String(format: "#%06X", paperValue) }
 }

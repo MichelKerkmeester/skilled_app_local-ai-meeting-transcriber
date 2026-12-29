@@ -82,14 +82,15 @@ The loop repairs broken rules by itself, shows changes of look or place and remo
 - The finder: a Debug-only fact layer on the shared parts and a suite that opens every page in a hidden window with invented data and measures the seven rules, with the hidden planted list held by the main session and only its count and sha256 in the repository file. It checks the gray ink of rule 7 on a value, a name, a task, running text and the label of something that works, and it checks that no visible text shows stored Markdown marks (`**`, `__`, backticks or leading `#`) outside a code block or a source editor.
 - The ten children: the feedback orders of 28 December that already run in their lanes (`001` to `006` and `009`), the sweep loop (`007`), the move of the seven rules into the design system and code skill with updated catalog, README and pictures (`008`), and the veil order for every monitor (`010`).
 - The graph loop of `goal.md` and `loop.md`: finder, menus, meetings-week, people, speed-marks and `veil` wait for nothing; rows and notes wait for menus; ready-rows and memory wait for speed-marks; removal waits for meetings-week, notes and rows; `veil` stands before version-2; then version-2, parts-drawing, parts-build, sweep (also after finder), rules-and-docs and version-3.
-- Version 2 and version 3 gates: join, full test, speed test, install while no meeting records; the push needs a new yes.
+- Version 2 and version 3 gates: join, full test, speed test, install while no meeting records. The push follows once the part is joined and tested (Q004).
+- Your own groups in the side nav, made in the side nav itself (Q002).
 
 ### Out of Scope
 - The removal of Quill and Cotypist, which is packet 148; the parts rebuild on Untitled UI, which is packet 150; the speed and memory repairs, which are packet 151.
 - Packet 146, which keeps its pinned loop and closes separately.
 - Changes of look or place, and removed functions, without the owner's answer on before and after pictures.
 - P0 repairs only in the present Calendar, because it is replaced by the Calendar of packet 152.
-- Any change to a meeting, recording, template or setting; a test on the real library; an install while recording; a push beyond version 1 without a new yes; private pictures to a worker; a complete switch to another language; a page kept open without a limit; a large change before its measurement.
+- Any change to a meeting, recording, template or setting; a test on the real library; an install while recording; a push of a part that is not joined and tested; private pictures to a worker; a complete switch to another language; a page kept open without a limit; a large change before its measurement.
 
 ### Files to Change
 

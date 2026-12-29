@@ -11,7 +11,7 @@ import TranscriberCore
 @Suite("Mistral realtime")
 struct MistralRealtimeTests {
     private let configuration = MistralRealtimeConfiguration(apiKey: mistralTestKey, language: .candidates(["nl", "en"]),
-                                                             biasTerms: ["Quill"])
+                                                             biasTerms: ["delta"])
 
     @Test("the socket opens for the model and settings go out before any audio")
     func handshake() async throws {
@@ -31,7 +31,7 @@ struct MistralRealtimeTests {
         #expect(types.map { $0["type"] as? String } == ["session.update", "input_audio.append", "input_audio.end"])
         let settings = try #require(types[0]["session"] as? [String: Any])
         #expect(settings["languages"] as? [String] == ["nl", "en"])
-        #expect(settings["context_bias"] as? [String] == ["Quill"])
+        #expect(settings["context_bias"] as? [String] == ["delta"])
         let format = try #require(settings["audio_format"] as? [String: Any])
         #expect(format["encoding"] as? String == "pcm_s16le" && format["sample_rate"] as? Int == 16_000)
         let delay = try #require(settings["target_streaming_delay_ms"] as? Int)
@@ -123,64 +123,6 @@ struct MistralRealtimeTests {
                 #expect(HostedDictationFallbackPolicy.shouldFallback(after: error) == keepsRecording)
             }
         }
-    }
-
-    @Test("a Quill question that has to stop sending is written on this Mac, while recording and after")
-    func quillStopped() async throws {
-        let url = URL(fileURLWithPath: "/unused.wav")
-        for alreadyFinishing in [false, true] {
-            let transport = StubMistralSockets()
-            let recognition = QuillQuestionRecognition(
-                hostedSession: MistralHostedDictationSession(configuration: configuration, transport: transport),
-                transcribeFile: { _ in "Question from this Mac" }
-            )
-            recognition.append(Array(repeating: 0.1, count: 2_000))
-            #expect(await eventually { transport.sockets.first?.sent.contains { $0.contains("input_audio.append") } == true })
-            let finishing = alreadyFinishing ? Task { try await recognition.finish(recordedURL: url) } : nil
-            if alreadyFinishing {
-                #expect(await eventually { transport.sockets[0].sent.contains { $0.contains("input_audio.end") } })
-            }
-            recognition.stopSendingToMistral()
-            #expect(await eventually { transport.sockets[0].closed })
-            let sent = transport.sockets[0].sent.count
-            recognition.append(Array(repeating: 0.1, count: 8_000))
-            let text = if let finishing { try await finishing.value } else { try await recognition.finish(recordedURL: url) }
-            #expect(text == "Question from this Mac")
-            #expect(transport.sockets[0].sent.count == sent && transport.sockets.count == 1, "nothing more leaves")
-        }
-    }
-
-    @Test("a Quill question that Mistral cannot write is written on this Mac")
-    func quillFallback() async throws {
-        let url = URL(fileURLWithPath: "/unused.wav")
-        struct NoModel: Error {}
-        func question(_ transport: StubMistralSockets, local: @escaping @Sendable () throws -> String) async -> QuillQuestionRecognition {
-            let recognition = QuillQuestionRecognition(
-                hostedSession: MistralHostedDictationSession(configuration: configuration, transport: transport),
-                transcribeFile: { _ in try local() }
-            )
-            recognition.append(Array(repeating: 0.1, count: 2_000))
-            #expect(await eventually { transport.sockets.first?.sent.contains { $0.contains("input_audio.append") } == true })
-            return recognition
-        }
-        let transport = StubMistralSockets()
-        let dropped = await question(transport) { "Question from this Mac" }
-        transport.sockets[0].drop()
-        #expect(try await dropped.finish(recordedURL: url) == "Question from this Mac")
-
-        let other = StubMistralSockets()
-        let failed = await question(other) { throw NoModel() }
-        other.sockets[0].drop()
-        await #expect(throws: MistralTranscriptionError.self, "the message names the connection, not the missing model") {
-            try await failed.finish(recordedURL: url)
-        }
-
-        let third = StubMistralSockets()
-        let cancelled = await question(third) { Issue.record("a cancelled question is never written"); return "" }
-        let finishing = Task { try await cancelled.finish(recordedURL: url) }
-        #expect(await eventually { third.sockets[0].sent.contains { $0.contains("input_audio.end") } })
-        cancelled.cancel()
-        await #expect(throws: CancellationError.self) { try await finishing.value }
     }
 
     @Test("dictation with Mistral needs a key and is refused in Privacy mode")

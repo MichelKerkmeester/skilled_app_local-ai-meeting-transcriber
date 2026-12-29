@@ -70,21 +70,21 @@ One terminal view can stand in one place at a time. `AgentTerminalView` names it
 |---|---|---|
 | `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 43: decide allows a start only for the operator's action and only while private mode is off |
 | `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 72: text holds the one permanent notice about where content goes |
-| `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 76: face turns the screen off in private mode whatever the session holds |
+| `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 117: face turns the screen off in private mode whatever the session holds |
 | `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 140: sidebarItemVisible keeps the Terminal row while private mode is on |
-| `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 10: face chooses what the screen draws from private mode and the session state |
+| `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 49: face chooses what the screen draws from private mode and the session state |
 | `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 142: decide routes the Start button through the policy before any shell starts |
-| `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 592: AgentTerminalContentNoticeView draws the permanent notice at the top of every face |
-| `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 629: AgentTerminalDisabledView shows the disabled message while private mode is on |
-| `native/sources/native-app/agent-terminal-view.swift` | Handler | line 149: endForPrivateMode ends a running shell when private mode turns on |
+| `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 591: AgentTerminalContentNoticeView draws the permanent notice at the top of every face |
+| `native/sources/native-app/agent-terminal-screen.swift` | Handler | line 628: AgentTerminalDisabledView shows the disabled message while private mode is on |
+| `native/sources/native-app/agent-terminal-view.swift` | Handler | line 163: endForPrivateMode ends a running shell when private mode turns on |
 | `native/sources/native-app/agent-terminal-launch-plan.swift` | Shared | line 56: make builds the login shell plan and refuses a missing folder |
 | `native/sources/native-app/terminal-drop-text.swift` | Shared | line 16: TerminalDropText holds the one rule that sanitizes and quotes a title and wraps bracketed paste |
 | `native/sources/native-app/terminal-meeting-list.swift` | Handler | line 114: TerminalMeetingListLogic groups the recorded meetings by month and searches their loaded titles |
 | `native/sources/native-app/terminal-meeting-list.swift` | Handler | line 20: TerminalDragSession carries the choice and number of the drag a row starts |
 | `native/sources/native-app/terminal-page-view.swift` | Handler | line 47: TerminalTabStore holds one session per tab and starts no process |
-| `native/sources/native-app/terminal-page-view.swift` | Handler | line 474: TerminalDropDelegate refuses foreign drags and inserts only while a process runs |
+| `native/sources/native-app/terminal-page-view.swift` | Handler | line 478: TerminalDropDelegate refuses foreign drags and inserts only while a process runs |
 | `native/sources/native-app/agent-terminal-launch-plan.swift` | Shared | line 89: makePlainShell builds the plain login shell plan in the home folder |
-| `native/sources/native-app/agent-terminal-view.swift` | Handler | line 110: insertMeetingText sends the drop text to the running process inside bracketed paste when the program asked for it |
+| `native/sources/native-app/agent-terminal-view.swift` | Handler | line 124: insertMeetingText sends the drop text to the running process inside bracketed paste when the program asked for it |
 | `native/sources/transcriber-core/content-privacy.swift` | Shared | line 12: didChangeNotification posts every real change of the private mode |
 | `native/sources/native-app/agent-terminal-start-policy.swift` | Shared | line 140: sidebarItemVisible keeps the Terminal row in the full sidebar while private mode is on |
 

@@ -21,8 +21,6 @@ struct SoundControllerTests {
     func enabledSounds() {
         #expect(requested { SoundController.playDictationStart(enabled: true) } == ["Tink"])
         #expect(requested { SoundController.playDictationInsert(enabled: true) } == ["Purr"])
-        #expect(requested { SoundController.playQuillStart(enabled: true) } == ["quill-activate"])
-        #expect(requested { SoundController.playQuillRelease(enabled: true) } == ["quill-release"])
         #expect(requested { SoundController.playModelReady(enabled: true) } == ["Glass"])
     }
 
@@ -31,27 +29,10 @@ struct SoundControllerTests {
         #expect(requested {
             SoundController.playDictationStart(enabled: false)
             SoundController.playDictationInsert(enabled: false)
-            SoundController.playQuillStart(enabled: false)
-            SoundController.playQuillRelease(enabled: false)
             SoundController.playModelReady(enabled: false)
         }.isEmpty)
     }
 
-    @Test("Quill lifecycle sounds are distinct bundled assets")
-    func quillLifecycleAssets() throws {
-        let activationURL = try #require(
-            SoundController.bundledLifecycleSoundURL(named: "quill-activate")
-        )
-        let releaseURL = try #require(
-            SoundController.bundledLifecycleSoundURL(named: "quill-release")
-        )
-        let activationData = try Data(contentsOf: activationURL)
-        let releaseData = try Data(contentsOf: releaseURL)
-
-        #expect(!activationData.isEmpty)
-        #expect(!releaseData.isEmpty)
-        #expect(activationData != releaseData)
-    }
 }
 
 @Suite("MenuBarIconRenderer")

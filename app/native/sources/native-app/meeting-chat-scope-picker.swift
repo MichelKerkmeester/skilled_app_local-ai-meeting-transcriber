@@ -76,7 +76,7 @@ struct MeetingChatScopePicker: View {
                 }
                 List(meetings.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) }) { meeting in
                     Toggle(isOn: Binding(get: { selected.contains(meeting.id) }, set: { if $0 { selected.insert(meeting.id) } else { selected.remove(meeting.id) } })) {
-                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) { Text(meeting.title).font(TranscriberTheme.calloutMedium()).foregroundStyle(TranscriberTheme.textPrimary).lineLimit(1); Text(TranscriberDateFormatting.listDateTime(meeting.startDate)).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary) }
+                        VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) { Text(meeting.title).font(TranscriberTheme.calloutMedium()).foregroundStyle(TranscriberTheme.textPrimary).transcriberCut(meeting.title); Text(TranscriberDateFormatting.listDateTime(meeting.startDate)).font(TranscriberTheme.font(.caption)).foregroundStyle(TranscriberTheme.textSecondary) }
                     }.toggleStyle(ZoomedCheckboxStyle(showsLabel: true))
                 }.frame(height: rem(ChatPageScopeLogic.sheetListHeight(windowHeight: windowHeight, scale: TranscriberTheme.zoom.factor)))
             }
@@ -208,7 +208,7 @@ struct MeetingChatScopeChooser: View {
                     TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                 }
                 .buttonStyle(.transcriberIcon(size: .regular))
-                .help("Close")
+                .transcriberHelp("Close")
                 .accessibilityLabel("Close")
             }
             .padding(.horizontal, TranscriberTheme.spacing16)
@@ -318,14 +318,13 @@ struct MeetingChatScopeChooser: View {
                 Text(meeting.title)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .transcriberCut(meeting.title)
                 Spacer(minLength: TranscriberTheme.spacing8)
                 Text(TranscriberDateFormatting.listDateTime(meeting.startDate))
                     .font(TranscriberTheme.font(.caption))
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .monospacedDigit()
-                    .lineLimit(1)
+                    .transcriberCut(TranscriberDateFormatting.listDateTime(meeting.startDate))
             }
             .frame(minHeight: TranscriberTheme.controlHeight)
         }
@@ -350,14 +349,13 @@ struct MeetingChatScopeChooser: View {
                 Text(folder.name)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .transcriberCut(folder.name)
                 Spacer(minLength: TranscriberTheme.spacing8)
                 Text(ChatPageScopeLogic.countLabel(count))
                     .font(TranscriberTheme.font(.caption))
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .monospacedDigit()
-                    .lineLimit(1)
+                    .transcriberCut(ChatPageScopeLogic.countLabel(count))
             }
             .frame(minHeight: TranscriberTheme.controlHeight)
         }
@@ -381,14 +379,13 @@ struct MeetingChatScopeChooser: View {
                 Text(person.name)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .transcriberCut(person.name)
                 Spacer(minLength: TranscriberTheme.spacing8)
                 Text(ChatPageScopeLogic.countLabel(person.meetingIDs.count))
                     .font(TranscriberTheme.font(.caption))
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .monospacedDigit()
-                    .lineLimit(1)
+                    .transcriberCut(ChatPageScopeLogic.countLabel(person.meetingIDs.count))
             }
             .frame(minHeight: TranscriberTheme.controlHeight)
         }

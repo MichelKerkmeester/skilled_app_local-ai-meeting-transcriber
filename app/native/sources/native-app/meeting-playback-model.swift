@@ -32,6 +32,7 @@ final class MeetingPlaybackModel: ObservableObject {
     private var player: AVAudioPlayer?
     /// Lives as long as the loaded file, also while no view shows the player.
     private var hold: MeetingAudioHold?
+    private(set) var tickCallCount = 0
 
     /// The speed starts at the remembered speed, because a listener who picked one speed
     /// expects it in force for the next recording too.
@@ -196,6 +197,7 @@ final class MeetingPlaybackModel: ObservableObject {
     /// Samples the player between infrequent UI updates. Reaching the end is the one case the
     /// player cannot report through a delegate here, so the rewind to the start happens here.
     func tick() {
+        tickCallCount += 1
         guard let player else { return }
         // A published write announces even an equal value, so a paused player that has not moved
         // would redraw every surface that observes it ten times a second.

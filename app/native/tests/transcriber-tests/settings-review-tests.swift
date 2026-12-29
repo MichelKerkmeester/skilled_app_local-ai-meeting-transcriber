@@ -59,21 +59,21 @@ struct SettingsReviewTests {
             toggle("push_to_talk", "Push to talk dictation", \.enablePushToTalk) { config in
                 .pushToTalk(feature: "Push to Talk", profile: .resolved(for: config.resolvedOnboardingUseCase))
             },
-            toggle("quill", "Quill rewrite selected text", \.enableQuilMode) { _ in
-                .standard(feature: "Quill", purpose: "for voice edits")
+            toggle("rewrite", "Rewrite selected text", \.enableComputerUsePlanner) { _ in
+                .standard(feature: "Rewrite", purpose: "for voice edits")
             },
-            TranscriberSetting(id: "quill_sound", label: "Quill sounds",
+            TranscriberSetting(id: "rewrite_sound", label: "Rewrite sounds",
                           choices: [.init(id: "on", label: "On"), .init(id: "off", label: "Off")],
-                          read: { $0.quilSoundEnabled ? "on" : "off" },
+                          read: { $0.soundEnabled ? "on" : "off" },
                           unavailable: { _ in nil }, apply: { _ in }),
-            TranscriberSetting(id: "quill_source", label: "Quill writing model source", choices: [],
+            TranscriberSetting(id: "writing_source", label: "Writing model source", choices: [],
                           read: { _ in "local-models" }, unavailable: { _ in nil }, apply: { _ in },
                           modelLink: TranscriberSettingModelLink(destinationLabel: "View local models",
-                                                             destination: .models(.quill))),
-            TranscriberSetting(id: "quill_local_model", label: "Local Quill writing model", choices: [],
+                                                             destination: .models(.postProcessing))),
+            TranscriberSetting(id: "writing_local_model", label: "Local writing model", choices: [],
                           read: { _ in "" }, unavailable: { _ in nil }, apply: { _ in },
                           modelLink: TranscriberSettingModelLink(destinationLabel: "View local models",
-                                                             destination: .models(.quill))),
+                                                             destination: .models(.postProcessing))),
         ]
     }
 
@@ -82,21 +82,17 @@ struct SettingsReviewTests {
     @Test("Settings search groups every result under its source tab with a path and count")
     func settingsSearchGroupsBySourceWithCounts() throws {
         let config = AppConfig()
-        let sections = SettingsSearchIndex.sections("quill")
-        let experimental = try #require(sections.first { $0.entry.heading == "Quill" && $0.entry.destination == .pane(.experimental) })
-        #expect(experimental.pathTitle == "Experimental / Quill")
-        #expect(experimental.groupTitle == "Experimental / Quill · \(experimental.hitCount)")
-        let models = try #require(sections.first { $0.entry.destination == .models(.quill) })
-        #expect(models.pathTitle == "Models")
-        #expect(models.groupTitle == "Models · 1")
-        let search = SettingsWindowSearch(query: "quill", shortcutEntries: shortcutEntries(config), config: config)
-        #expect(search.header.query == "quill")
+        let sections = SettingsSearchIndex.sections("planner")
+        let experimental = try #require(sections.first { $0.entry.heading == "Computer Use" && $0.entry.destination == .pane(.experimental) })
+        #expect(experimental.pathTitle == "Experimental / Computer Use")
+        #expect(experimental.groupTitle == "Experimental / Computer Use · \(experimental.hitCount)")
+        let search = SettingsWindowSearch(query: "planner", shortcutEntries: shortcutEntries(config), config: config)
+        #expect(search.header.query == "planner")
         #expect(search.header.total == search.totalCount)
-        #expect(search.header.title == "\(search.totalCount) results for “quill”")
-        #expect(search.shortcutGroups.first?.title.hasPrefix("Shortcuts / ") == true)
-        #expect(search.header.returnLabel == "Open Rewrite selected text")
-        #expect(search.header.clearHint == "Clear")
-        #expect(search.header.quotedQuery == "“quill”")
+        #expect(search.header.title == "\(search.totalCount) results for “planner”")
+        #expect(search.shortcutGroups.isEmpty)
+                #expect(search.header.clearHint == "Clear")
+        #expect(search.header.quotedQuery == "“planner”")
         #expect(search.header.goToLabel == "Go to setting")
     }
 
@@ -105,19 +101,19 @@ struct SettingsReviewTests {
         let definitions = shortcutDefinitions()
         let config = AppConfig()
         let missingMicrophone = permissions(microphone: false)
-        let recovery = try #require(SettingsSearchTopHit.recovery(forSettingID: "quill", definitions: definitions,
+        let recovery = try #require(SettingsSearchTopHit.recovery(forSettingID: "rewrite", definitions: definitions,
                                                                   config: config, permissions: missingMicrophone))
-        #expect(recovery.message == "Allow microphone access to use Quill for voice edits.")
+        #expect(recovery.message == "Allow microphone access to use Rewrite for voice edits.")
         #expect(recovery.actionTitle == "Review access")
-        #expect(SettingsSearchTopHit.recovery(forSettingID: "quill", definitions: definitions,
+        #expect(SettingsSearchTopHit.recovery(forSettingID: "rewrite", definitions: definitions,
                                               config: config, permissions: permissions()) == nil)
-        #expect(SettingsSearchTopHit.recovery(forSettingID: "quill_sound", definitions: definitions,
+        #expect(SettingsSearchTopHit.recovery(forSettingID: "rewrite_sound", definitions: definitions,
                                               config: config, permissions: missingMicrophone) == nil)
-        let modelSetting = try #require(definitions.first { $0.id == "quill_local_model" })
+        let modelSetting = try #require(definitions.first { $0.id == "writing_local_model" })
         let model = try #require(SettingsSearchTopHit.modelValue(for: modelSetting, currentLabel: "Gemma 4 E2B"))
         #expect(model.label == "Gemma 4 E2B")
         #expect(model.destinationLabel == "View local models")
-        #expect(model.destination == .models(.quill))
+        #expect(model.destination == .models(.postProcessing))
         #expect(SettingsSearchTopHit.modelValue(for: definitions[0], currentLabel: "Gemma 4 E2B") == nil)
         let window = try Self.source("settings-page.swift")
         let list = try Self.source("settings-section-list.swift")
@@ -125,7 +121,7 @@ struct SettingsReviewTests {
         #expect(list.contains("TranscriberSearchHighlight(row.title"))
         #expect(list.contains("settingHitAccessory"))
         #expect(list.contains("TranscriberSettingControl.availability"))
-        #expect(!list.contains("settingID == \"quill\""))
+        #expect(!list.contains("settingID == \"rewrite\""))
         #expect(definitionsSource.contains("permissionGate:"))
         #expect(definitionsSource.contains("modelLink:"))
         #expect(!list.contains("SearchExcerptHighlight"))
@@ -142,14 +138,14 @@ struct SettingsReviewTests {
         let entry = try #require(entries.first { $0.assignment == .computerUse })
         let result = ShortcutsTableLogic.searchResult(for: entry, config: config, definitions: definitions,
                                                       permissions: permissions())
-        #expect(result.parentGroup == "Quill and Computer Use")
+        #expect(result.parentGroup == "Computer Use")
         #expect(result.scope == "Global")
         #expect(result.availability == "Off")
         #expect(result.availabilityKind == .off)
         #expect(!result.keyCap.isEmpty)
-        #expect(result.detail.contains("Quill and Computer Use"))
-        // The parent group name is searched, so "quill" finds the Computer Use shortcut.
-        let matches = ShortcutsTableLogic.sections(entries, query: "quill", config: config).flatMap(\.entries)
+        #expect(result.detail.contains("Computer Use"))
+        // The parent group name is searched, so "computer" finds the Computer Use shortcut.
+        let matches = ShortcutsTableLogic.sections(entries, query: "computer", config: config).flatMap(\.entries)
         #expect(matches.contains { $0.assignment == .computerUse })
         config.enableComputerUseHotkey = true
         let onResult = ShortcutsTableLogic.searchResult(for: entry, config: config, definitions: definitions,
@@ -244,7 +240,7 @@ struct SettingsReviewTests {
     func pasteShortcutClosesOnKeyCaps() throws {
         let control = try Self.source("paste-shortcut-control.swift")
         #expect(control.contains("ShortcutKeyCaps(parts:"))
-        #expect(control.contains("TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)"))
+        #expect(control.contains("TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)"))
         #expect(control.contains("closedFace:"))
     }
 
@@ -562,15 +558,6 @@ struct SettingsReviewTests {
         #expect(section.contains("SettingsNote(SettingsCopy.Mistral.failureNote(message), tone: .error)"))
     }
 
-    @Test("The Quill prerequisite sits in the label column, before any Models navigation")
-    func quillPrerequisiteInLabelColumn() throws {
-        #expect(SettingsCopy.Experimental.prerequisiteReason(feature: "Quill", isAvailable: false)
-                == "Download the Quill writing model in Models to use Quill.")
-        #expect(SettingsCopy.Experimental.prerequisiteReason(feature: "Quill", isAvailable: true) == nil)
-        let view = try Self.source("settings-view.swift")
-        #expect(view.contains("SettingsCopy.Experimental.prerequisiteReason"))
-    }
-
     // MARK: - Shortcuts
 
     @Test("Shortcut rows carry enablement state and access recovery in the row")
@@ -633,13 +620,13 @@ struct SettingsReviewTests {
     @Test("The conflict count jumps to the conflicted row and offers replacement")
     func shortcutConflictJumpsAndOffersReplacement() throws {
         var config = AppConfig()
-        config.enableQuilMode = true
-        config.quilHotkey = HotkeyConfig.combination(modifiers: [.command], keyCode: 38)
+        config.enableComputerUseHotkey = true
+        config.computerUseHotkey = HotkeyConfig.combination(modifiers: [.command], keyCode: 38)
         let summary = ShortcutConflictLogic.summary(config: config, menu: nil)
         #expect(summary.count == 1)
         #expect(summary.label == "1 conflict")
-        #expect(summary.firstAssignment == .quil)
-        #expect(summary.firstRowID == "global-quil")
+        #expect(summary.firstAssignment == .computerUse)
+        #expect(summary.firstRowID == "global-computerUse")
         let competitor = try #require(summary.competitor)
         #expect(competitor.sentence == "⌘J is fixed for “Ask about meetings” in Chat.")
         #expect(summary.replacementTitle == "Replace shortcut")
@@ -669,8 +656,8 @@ struct SettingsReviewTests {
             #expect(!text.contains("SearchExcerptHighlight"))
             #expect(!text.contains("highlightTerms"))
         }
-        #expect(SettingsSearchTaxonomy.groupTitle(path: "Shortcuts / Quill and Computer Use", count: 2)
-                == "Shortcuts / Quill and Computer Use · 2")
+        #expect(SettingsSearchTaxonomy.groupTitle(path: "Shortcuts / Computer Use", count: 2)
+                == "Shortcuts / Computer Use · 2")
     }
 
     @Test("Escape cancels capture before clearing the search")
@@ -686,54 +673,49 @@ struct SettingsReviewTests {
     @Test("Every feature sharing one model download is listed with its own state")
     func modelSharedUsesListAllTasks() {
         let uses = ModelsUseLogic.uses(features: [
-            .init(id: "quill", title: "Quill", symbol: "pencil.line", isDownloaded: true, isActive: true),
-            .init(id: "dictation", title: "Dictation", symbol: "mic", isDownloaded: true, isActive: false),
+            .init(id: "dictation", title: "Dictation", symbol: "mic", isDownloaded: true, isActive: true),
             .init(id: "cleanup", title: "Cleanup", symbol: "sparkles", isDownloaded: true, isActive: false),
         ])
-        #expect(uses.map(\.state) == [.active, .downloaded, .downloaded])
-        #expect(uses.map(\.stateLabel) == ["Active", "Downloaded", "Downloaded"])
-        #expect(uses.map(\.title) == ["Quill", "Dictation", "Cleanup"])
-        #expect(uses.map { $0.state.rawValue } == ["active", "downloaded", "downloaded"])
+        #expect(uses.map(\.state) == [.active, .downloaded])
+        #expect(uses.map(\.stateLabel) == ["Active", "Downloaded"])
+        #expect(uses.map(\.title) == ["Dictation", "Cleanup"])
+        #expect(uses.map { $0.state.rawValue } == ["active", "downloaded"])
         let missed = ModelsUseLogic.uses(features: [
             .init(id: "cleanup", title: "Cleanup", symbol: "sparkles", isDownloaded: false, isActive: false),
         ])
         #expect(missed.first?.state == .notDownloaded)
-        let sharedFile = ModelsUseLogic.gemmaUses(isDownloaded: true, quillIsActive: true,
+        let sharedFile = ModelsUseLogic.gemmaUses(isDownloaded: true,
                                                   dictationIsActive: false, cleanupIsActive: false)
-        #expect(sharedFile.map(\.title) == ["Quill", "Dictation", "Cleanup"])
-        #expect(sharedFile.map(\.state) == [.active, .downloaded, .downloaded])
-        let missingFile = ModelsUseLogic.gemmaUses(isDownloaded: false, quillIsActive: false,
+        #expect(sharedFile.map(\.title) == ["Dictation", "Cleanup"])
+        #expect(sharedFile.map(\.state) == [.downloaded, .downloaded])
+        let missingFile = ModelsUseLogic.gemmaUses(isDownloaded: false,
                                                    dictationIsActive: false, cleanupIsActive: false)
-        #expect(missingFile.map(\.state) == [.notDownloaded, .notDownloaded, .notDownloaded])
+        #expect(missingFile.map(\.state) == [.notDownloaded, .notDownloaded])
     }
 
     @Test("Removal is guarded while an active use remains and confirms the shared file, features and space")
     func modelRemovalRequiresSwitchAndConfirmsEffects() throws {
         let active = ModelsUseLogic.uses(features: [
-            .init(id: "quill", title: "Quill", symbol: "pencil.line", isDownloaded: true, isActive: true),
-            .init(id: "dictation", title: "Dictation", symbol: "mic", isDownloaded: true, isActive: false),
+            .init(id: "dictation", title: "Dictation", symbol: "mic", isDownloaded: true, isActive: true),
             .init(id: "cleanup", title: "Cleanup", symbol: "sparkles", isDownloaded: true, isActive: false),
         ])
         let blocked = ModelsRemovalPolicy.blockedReason(uses: active)
-        #expect(blocked?.contains("Switch Quill to another model first") == true)
-        #expect(blocked?.contains("all 3 features") == true)
+        #expect(blocked?.contains("Switch Dictation to another model first") == true)
+        #expect(blocked?.contains("all 2 features") == true)
         #expect(!ModelsRemovalPolicy.canRemove(uses: active))
         let confirmation = ModelsRemovalPolicy.confirmation(title: "Gemma 4 E2B", size: "3.55 GB", uses: active)
         #expect(confirmation.sharedFile == "Gemma 4 E2B · 3.55 GB")
-        #expect(confirmation.affectedFeatures == ["Quill", "Dictation", "Cleanup"])
+        #expect(confirmation.affectedFeatures == ["Dictation", "Cleanup"])
         #expect(confirmation.diskSpace == "3.55 GB")
         #expect(confirmation.message.contains("shared file"))
         #expect(confirmation.message.contains("frees 3.55 GB"))
 
         let switched = ModelsUseLogic.uses(features: [
-            .init(id: "quill", title: "Quill", symbol: "pencil.line", isDownloaded: true, isActive: false),
             .init(id: "dictation", title: "Dictation", symbol: "mic", isDownloaded: true, isActive: false),
             .init(id: "cleanup", title: "Cleanup", symbol: "sparkles", isDownloaded: true, isActive: false),
         ])
         #expect(ModelsRemovalPolicy.blockedReason(uses: switched) == nil)
         #expect(ModelsRemovalPolicy.canRemove(uses: switched))
-        #expect(ModelsRemovalPolicy.pickerOffersDownloads(installedAlternatives: 0))
-        #expect(!ModelsRemovalPolicy.pickerOffersDownloads(installedAlternatives: 2))
         let wrapped = ModelsUseLogic.removalConfirmation(title: "Gemma 4 E2B", size: "3.55 GB", uses: active)
         #expect(wrapped == ModelsRemovalPolicy.confirmation(title: "Gemma 4 E2B", size: "3.55 GB", uses: active))
         let view = try Self.source("models-view.swift")
@@ -743,7 +725,6 @@ struct SettingsReviewTests {
         #expect(view.contains("ModelsRemovalPolicy.blockedReason"))
         #expect(view.contains("canDeleteModel"))
         #expect(view.contains("guard canDeleteModel(option) else { return }"))
-        #expect(view.contains("quilBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend"))
         #expect(view.contains(".disabled(modelToDelete.map { !canDeleteModel($0) } ?? true)"))
     }
 
@@ -751,34 +732,6 @@ struct SettingsReviewTests {
     func deleteDownloadDisabledWhenFileNotDownloaded() throws {
         let view = try Self.source("models-view.swift")
         #expect(view.contains(".disabled(blocked != nil || !isDownloaded || !controller.canModifyModelFiles"))
-    }
-
-    @Test("The uses card offers a Change Quill model pop-up that switches or downloads")
-    func changeQuillModelPopupSwitchesOrDownloads() throws {
-        let view = try Self.source("models-view.swift")
-        #expect(view.contains("changeQuillModelPopup(excluding: model)"))
-        #expect(view.contains("ModelsQuillChangeLogic.showsPopup(for: model)"))
-        #expect(view.contains("models.change-quill-model"))
-        #expect(view.contains("ModelsRemovalPolicy.pickerOffersDownloads"))
-        #expect(view.contains("selectQuillModel(backend: .gemma4LiteRT, model: choice.repoID)"))
-        #expect(view.contains("startDownload(BackendOption.gemma4LiteRT(choice))"))
-        #expect(ModelsRemovalPolicy.pickerOffersDownloads(installedAlternatives: 0))
-        #expect(!ModelsRemovalPolicy.pickerOffersDownloads(installedAlternatives: 1))
-    }
-
-    @Test("The Change Quill model pop-up skips cleanup-only cards and the card's own download")
-    func changeQuillModelPopupScope() {
-        #expect(ModelsQuillChangeLogic.showsPopup(for: .e2b))
-        #expect(ModelsQuillChangeLogic.showsPopup(for: .e4b))
-        #expect(!ModelsQuillChangeLogic.showsPopup(for: .transcriberCleanupV2))
-        let none = Set<String>()
-        #expect(ModelsQuillChangeLogic.downloadAlternatives(excluding: .e2b, downloaded: none) == [.e4b])
-        #expect(!ModelsQuillChangeLogic.downloadAlternatives(excluding: .e2b, downloaded: none).contains(.e2b))
-        let e4bDownloaded = Set([BackendOption.gemma4LiteRT(.e4b).model])
-        #expect(ModelsQuillChangeLogic.installedAlternatives(excluding: .e2b, downloaded: e4bDownloaded) == [.e4b])
-        #expect(ModelsQuillChangeLogic.downloadAlternatives(excluding: .e2b, downloaded: e4bDownloaded).isEmpty)
-        let ownDownloaded = Set([BackendOption.gemma4LiteRT(.e2b).model])
-        #expect(ModelsQuillChangeLogic.installedAlternatives(excluding: .e2b, downloaded: ownDownloaded).isEmpty)
     }
 
     @Test("A model download shows its progress once with transferred size")
@@ -973,9 +926,7 @@ struct SettingsReviewTests {
                             summary: "Fixture model", status: downloaded ? .downloaded : .download)
         }
         let base = (0..<27).map { entry("base-\($0)", category: .dictation, downloaded: $0 < 9) }
-        let withCotypist = base + (0..<3).map { entry("cotypist-\($0)", category: .cotypist, downloaded: false) }
         #expect(ModelsListLogic.countLabel(base) == "27 models · 9 downloaded")
-        #expect(ModelsListLogic.countLabel(withCotypist) == "30 models · 9 downloaded")
     }
 
     // MARK: - Sidebar, About and notices
@@ -991,7 +942,7 @@ struct SettingsReviewTests {
         #expect(sidebar.contains("settingsUpdateStatus?.settingsDestination"))
         #expect(!sidebar.contains("UpdateCTA"))
         #expect(!sidebar.contains("SettingsUpdateBadge"))
-        #expect(sidebar.contains(".lineLimit(1)"))
+        #expect(sidebar.contains(".transcriberCut("))
         #expect(sidebar.contains(".fixedSize(horizontal: true, vertical: false)"))
         #expect(badge.contains("View available update"))
         #expect(badge.contains("Open About"))
@@ -1120,8 +1071,8 @@ struct SettingsReviewTests {
         #expect(source["settings-page.swift"]?.contains("onActions:") == true)
         #expect(source["shortcuts-view.swift"]?.contains("TranscriberSettingControl.reviewAccessTitle") == true)
         #expect(try Self.source("shortcuts-copy.swift").contains("Review access opens the missing permission for this shortcut"))
-        #expect(source["settings-page.swift"]?.contains("Rewrite selected text") == true
-                || source["settings-section-list.swift"]?.contains("Rewrite selected text") == true)
+        #expect(source["settings-page.swift"]?.contains("Writing model source") == true
+                || source["settings-section-list.swift"]?.contains("Writing model source") == true)
         let copy = try Self.source("settings-copy.swift")
         let aboutCopy = try Self.source("about-copy.swift")
         #expect(copy.contains("Jump to section"))

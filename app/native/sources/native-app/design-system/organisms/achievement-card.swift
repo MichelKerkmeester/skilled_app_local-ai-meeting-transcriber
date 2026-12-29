@@ -218,7 +218,7 @@ struct AchievementCard: View {
                     .buttonStyle(.transcriber(.primary))
                     .keyboardShortcut(.defaultAction)
                     .disabled(primaryUnavailable != nil)
-                    .help(primaryUnavailable ?? "")
+                    .transcriberHelp(primaryUnavailable ?? "")
                     .accessibilityHint(primaryUnavailable ?? "")
             }
         }
@@ -232,7 +232,7 @@ struct AchievementCard: View {
     private func footerLabel(_ title: String) -> some View {
         Text(title)
             .font(TranscriberTheme.headline())
-            .lineLimit(1)
+            .transcriberCut(title)
             .padding(.horizontal, TranscriberTheme.spacing12)
             .frame(minHeight: TranscriberTheme.controlHeight)
     }
@@ -411,7 +411,7 @@ struct AchievementGallery: View {
         }
         .buttonStyle(.transcriber(.quiet))
         .transcriberPictureState(restingTile?.track == badge.track ? restingTile?.state : nil)
-        .help(badge.detail)
+        .transcriberHelp(badge.detail)
         // The tile drops the year and shortens large counts, so VoiceOver reads both in full.
         .accessibilityLabel([badge.title, AchievementPresentation.unlockedLine(badge),
                              AchievementPresentation.progressLine(badge)].compactMap { $0 }.joined(separator: ", "))

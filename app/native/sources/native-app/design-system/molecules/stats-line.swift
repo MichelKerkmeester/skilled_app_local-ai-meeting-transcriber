@@ -15,7 +15,7 @@ import TranscriberCore
 /// explanation warns before a toggle and what VoiceOver hears when the switch changes.
 enum TranscriberPrivacyLogic {
     /// What Privacy keeps and pauses, shown under the line while it is on.
-    static let note = "Only meetings and their recordings are saved on this Mac. Cotypist is paused."
+    static let note = "Only meetings and their recordings are saved on this Mac."
 
     /// The 12 point explanation shown on keyboard focus and hover before Privacy is toggled. It
     /// names the tool that pauses and what Privacy does not stop, so the warning arrives before
@@ -25,7 +25,7 @@ enum TranscriberPrivacyLogic {
 
     /// What VoiceOver hears after the Privacy switch changes.
     static func announcement(isOn: Bool) -> String {
-        isOn ? "Privacy on. \(explanation)" : "Privacy off. New activity is saved again and Cotypist resumes."
+        isOn ? "Privacy on. \(explanation)" : "Privacy off. New activity is saved again."
     }
 
     /// Whether the explanation shows: under the hover pointer or while keyboard focus is on the switch.
@@ -56,7 +56,7 @@ struct TranscriberStatsLine: View {
                 Text(leadingPeriod)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
+                    .transcriberCut(leadingPeriod)
                     .accessibilityLabel("Period \(leadingPeriod)")
             }
             ForEach(Array(stats.enumerated()), id: \.offset) { _, stat in
@@ -70,7 +70,7 @@ struct TranscriberStatsLine: View {
                         .accessibilityLabel(stat.text)
                 }
                 .buttonStyle(.transcriber(.quiet))
-                .help(stat.help)
+                .transcriberHelp(stat.help)
                 .accessibilityHint(stat.help)
             }
         }
@@ -167,7 +167,7 @@ struct TranscriberPrivacyControlChrome: View {
                     }
                 }
         }
-        .help(TranscriberPrivacyLogic.explanation)
+        .transcriberHelp(TranscriberPrivacyLogic.explanation)
         .accessibilityElement(children: .contain)
     }
 

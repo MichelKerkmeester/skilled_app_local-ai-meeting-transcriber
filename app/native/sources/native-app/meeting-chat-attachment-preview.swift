@@ -22,7 +22,7 @@ struct MeetingChatAttachmentPreview: View {
         TranscriberAttachmentPreview(title: file.name, detail: detail, icon: file.kind == .image ? .image : .fileText,
             preview: allowsPreview ? thumbnail.map { Image(nsImage: $0) } : nil,
             showsPreview: isVisual, onRemove: onRemove)
-            .help(file.name + " · " + detail)
+            .transcriberHelp(file.name + " · " + detail)
             .task(id: allowsPreview ? file.id : nil) {
                 guard allowsPreview, isVisual else { thumbnail = nil; return }
                 let data = await coordinator.fileThumbnail(file)

@@ -91,7 +91,7 @@ struct AboutView: View {
                         ))
                         .toggleStyle(.transcriberSwitch)
                         .labelsHidden()
-                        .help(AboutCopy.Page.issuePromptsHelp)
+                        .transcriberHelp(AboutCopy.Page.issuePromptsHelp)
                         .accessibilityLabel(AboutCopy.Page.issuePromptsRow)
                     }
                 }
@@ -134,7 +134,7 @@ struct AboutView: View {
                                 Text("\(AboutAcknowledgements.acknowledgements.count) libraries and models")
                                     .font(TranscriberTheme.caption())
                                     .foregroundStyle(TranscriberTheme.textSecondary)
-                                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                                     .foregroundStyle(TranscriberTheme.textTertiary)
                                     .rotationEffect(.degrees(showsAcknowledgements ? 180 : 0))
                             }
@@ -212,7 +212,7 @@ struct AboutView: View {
                         Text(reason)
                             .font(TranscriberTheme.callout())
                             .foregroundStyle(TranscriberTheme.textSecondary)
-                            .lineLimit(2)
+                            .transcriberCut(reason, lines: 2)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         versionTitle(block)
@@ -225,7 +225,7 @@ struct AboutView: View {
                         if let onOpenUpdater { onOpenUpdater() }
                     }
                     .fixedSize()
-                    .help(AboutCopy.Page.openUpdaterHelp)
+                    .transcriberHelp(AboutCopy.Page.openUpdaterHelp)
                 }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -243,7 +243,7 @@ struct AboutView: View {
         Text(block.installedLine)
             .font(TranscriberTheme.callout())
             .foregroundStyle(TranscriberTheme.textSecondary)
-            .lineLimit(1)
+            .transcriberCut(block.installedLine)
     }
 
     /// The reason line: what the updater says. The menu bar path joins it only where a failed
@@ -278,7 +278,7 @@ struct AboutView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.transcriber(.quiet, compresses: false))
-        .help(help)
+        .transcriberHelp(help)
         .accessibilityLabel("\(label), \(detail)")
     }
 

@@ -511,15 +511,18 @@ struct TerminalMeetingFilesTests {
         #expect(list.contains(".diacriticInsensitive"))
         #expect(list.contains("row.durationSeconds > 0"))
         #expect(list.contains("TranscriberTheme.captionMedium()"))
-        #expect(list.contains(".help(item.title)"))
+        #expect(list.contains(".transcriberHelp(item.title)"))
         #expect(!list.contains(".animation("))
 
         let sidebar = try Self.appSource("design-system/organisms/sidebar-view.swift")
-        #expect(sidebar.contains("sidebarItem(tab: .terminal"))
-        #expect(sidebar.contains("collapsedItem(tab: .terminal"))
+        #expect(sidebar.contains("sidebarItem(tab: tab"))
+        #expect(sidebar.contains("collapsedItem(tab: tab"))
         #expect(!sidebar.contains("sidebarWindowItem(mode: .terminal"))
         #expect(!sidebar.contains("collapsedWindowItem(mode: .terminal"))
-        #expect(sidebar.contains("AgentTerminalScreenPolicy.sidebarItemVisible"))
+        #expect(sidebar.contains("SidebarFixedRows.tabs(privateMode:"))
+        let order = try Self.appSource("sidebar-order.swift")
+        #expect(order.contains("[.meetingChat, .terminal]"))
+        #expect(order.contains("AgentTerminalScreenPolicy.sidebarItemVisible"))
 
         let dashboard = try Self.appSource("dashboard-root-view.swift")
         #expect(dashboard.contains("case .terminal:"))
@@ -581,6 +584,25 @@ struct TerminalMeetingFilesTests {
         #expect(page.contains("guard let item = lookup(id) else { return }"))
     }
 
+    @Test("closing Terminal tabs returns the notification observers to their baseline")
+    @MainActor
+    func closingTabsRemovesNotificationObservers() async throws {
+        let center = ObserverCountingCenter()
+        let store = TerminalTabStore(notificationCenter: center)
+        let baseline = center.activeCount
+        #expect(baseline > 0)
+        for _ in 0..<1_000 {
+            weak var released: AgentTerminalSession?
+            do {
+                let tab = store.addTab(kind: .shell)
+                released = tab.session
+                store.closeTab(id: tab.id)
+            }
+            #expect(released == nil)
+        }
+        #expect(center.activeCount == baseline)
+    }
+
     // MARK: - Helpers
 
     /// The package root of the running test bundle, so a source scan reads the same tree the
@@ -597,5 +619,32 @@ struct TerminalMeetingFilesTests {
             contentsOf: packageRoot.appendingPathComponent("sources/native-app").appendingPathComponent(name),
             encoding: .utf8
         )
+    }
+}
+
+private final class ObserverCountingCenter: NotificationCenter, @unchecked Sendable {
+    private let lock = NSLock()
+    private var active: Set<ObjectIdentifier> = []
+
+    var activeCount: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return active.count
+    }
+
+    override func addObserver(forName name: NSNotification.Name?, object obj: Any?, queue: OperationQueue?,
+                              using block: @escaping @Sendable (Notification) -> Void) -> any NSObjectProtocol {
+        let token = super.addObserver(forName: name, object: obj, queue: queue, using: block)
+        lock.lock()
+        active.insert(ObjectIdentifier(token as AnyObject))
+        lock.unlock()
+        return token
+    }
+
+    override func removeObserver(_ observer: Any) {
+        lock.lock()
+        active.remove(ObjectIdentifier(observer as AnyObject))
+        lock.unlock()
+        super.removeObserver(observer)
     }
 }

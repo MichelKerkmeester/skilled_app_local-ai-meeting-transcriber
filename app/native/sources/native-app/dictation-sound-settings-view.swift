@@ -27,7 +27,7 @@ struct DictationSoundSettingsRow: View {
                     Button { confirmsDelete = true } label: { TranscriberButtonLabel(DictationsCopy.Sound.deleteKept) }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
                         .disabled(bytes == 0)
-                        .help(DictationsCopy.Sound.deleteKeptHelp)
+                        .transcriberHelp(DictationsCopy.Sound.deleteKeptHelp)
                 }
             }
         }

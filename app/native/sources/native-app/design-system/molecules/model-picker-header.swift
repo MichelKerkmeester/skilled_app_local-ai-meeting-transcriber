@@ -19,7 +19,7 @@ struct TranscriberModelPickerHeader: View {
             Text(name)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut(name)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, TranscriberTheme.spacing16)

@@ -20,7 +20,7 @@ enum MeetingPreviewText {
 
     static func plainText(from markdown: String) -> String {
         var lines: [String] = []
-        let sourceLines = markdown
+        let sourceLines = NotesColorMarkup.removing(from: markdown)
             .replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n")
             .split(separator: "\n", omittingEmptySubsequences: false)
@@ -66,6 +66,11 @@ enum MeetingPreviewText {
             line = line.replacingOccurrences(
                 of: #"`([^`\n]+)`"#,
                 with: "$1",
+                options: .regularExpression
+            )
+            line = line.replacingOccurrences(
+                of: #"</?u>|<a id="[^"]*"></a>"#,
+                with: "",
                 options: .regularExpression
             )
             line = stripMarkdownDelimiters(from: line)

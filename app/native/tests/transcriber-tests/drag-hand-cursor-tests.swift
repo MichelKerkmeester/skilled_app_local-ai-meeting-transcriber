@@ -167,11 +167,8 @@ struct DragHandCursorTests {
         #expect(session.contains("hand.remove(identifier: Self.handClaim)"))
 
         let order = try source("native/sources/native-app/sidebar-order.swift")
-        #expect(order.contains(".dragHandCursor(identifier: cursorHandle)"))
-        #expect(order.contains("SidebarDragSession.begin(section: section, cursorHandle: cursorHandle)"))
-        #expect(order.components(separatedBy: ".dragHandCursor").count == 2)
-        let movableRow = order.components(separatedBy: "struct SidebarSectionDragSourceModifier").first ?? ""
-        #expect(!movableRow.contains(".dragHandCursor"))
+        // A group heading folds on a click, so it keeps the hand of a click like any row.
+        #expect(!order.contains(".dragHandCursor"))
     }
 
     @Test("click first rows and control drags keep their existing pointer")

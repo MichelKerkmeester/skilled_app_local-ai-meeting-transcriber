@@ -104,7 +104,7 @@ extension InsightsCardEditing {
         InsightsCardPanelGroup(title: InsightsCopy.CardEditing.groupBreakdowns,
                                cards: [.apps, .meetingTypes, .models, .words]),
         InsightsCardPanelGroup(title: InsightsCopy.CardEditing.groupMore,
-                               cards: [.typingSuggestions, .achievements, .curiosities]),
+                               cards: [.achievements, .curiosities]),
     ]
 
     /// The groups whose cards match the search text in their name or their line. A blank
@@ -241,7 +241,8 @@ struct InsightsCardsPanel: View {
                                                      total: InsightsCard.allCases.count))
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(InsightsCopy.CardEditing.countLabel(shown: layout.shown.count,
+                                                     total: InsightsCard.allCases.count))
             Spacer(minLength: TranscriberTheme.spacing4)
             historyButton(InsightsCopy.CardEditing.undo, mirrored: false, isEnabled: canUndo,
                           shortcut: TranscriberActionBarHistory.undoShortcut, action: undo)
@@ -249,7 +250,7 @@ struct InsightsCardsPanel: View {
                           shortcut: TranscriberActionBarHistory.redoShortcut, action: redo)
             Button(action: reset) {
                 Text(InsightsCopy.CardEditing.reset)
-                    .lineLimit(1)
+                    .transcriberCut(InsightsCopy.CardEditing.reset)
             }
             .buttonStyle(.transcriber(.quiet, size: .regular, compresses: false, disabledPlate: false))
             .transcriberPictureState(restingHeaderHover == .reset ? .hover : nil)
@@ -264,8 +265,8 @@ struct InsightsCardsPanel: View {
             Button(action: onClose) {
                 TranscriberMenuIconLabel(size: TranscriberTheme.spacing32, icon: .x)
             }
-            .buttonStyle(.plain)
-            .help(InsightsCopy.CardEditing.close + " (esc)")
+            .buttonStyle(.transcriberPlain)
+            .transcriberHelp(InsightsCopy.CardEditing.close + " (esc)")
             .accessibilityLabel(InsightsCopy.CardEditing.close)
             .accessibilityIdentifier("insights.cards.close")
         }
@@ -282,7 +283,7 @@ struct InsightsCardsPanel: View {
                     .scaleEffect(x: mirrored ? -1 : 1)
                     .accessibilityHidden(true)
                 Text(title)
-                    .lineLimit(1)
+                    .transcriberCut(title)
             }
             .font(TranscriberControlSize.regular.font())
             .padding(.horizontal, TranscriberTheme.spacing6)
@@ -292,7 +293,7 @@ struct InsightsCardsPanel: View {
                                                                   : InsightsCardsPanelRestingState.HeaderButton.undo)
             ? .hover : nil)
         .disabled(!isEnabled)
-        .help("\(title) (\(shortcut.label))")
+        .transcriberHelp("\(title) (\(shortcut.label))")
         .accessibilityLabel(title)
         .accessibilityIdentifier("insights.cards.\(title.lowercased())")
     }
@@ -311,11 +312,11 @@ struct InsightsCardsPanel: View {
                     Text(card.title)
                         .font(TranscriberTheme.calloutSemibold())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
+                        .transcriberCut(card.title)
                     Text(subtitle)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
+                        .transcriberCut(subtitle)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityHidden(true)
@@ -332,7 +333,7 @@ struct InsightsCardsPanel: View {
                         in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
         .onHover { hovering in
             hoveredCard = hovering ? card : (hoveredCard == card ? nil : hoveredCard)
         }
@@ -678,7 +679,7 @@ struct InsightsEditableCard<Content: View>: View {
             .insightsCardDrag(actions, dragSession: dragSession, source: .grip)
             .dragHandCursor(identifier: "insights-card-grip-\(card.rawValue)",
                             isDragging: gripDragging, isVisible: showsControls)
-            .help(InsightsCopy.CardEditing.dragHelp(card.title))
+            .transcriberHelp(InsightsCopy.CardEditing.dragHelp(card.title))
             .accessibilityLabel(InsightsCopy.CardEditing.reorderLabel(card.title))
             .accessibilityIdentifier("insights-card-grip-\(card.rawValue)")
             // The grip alone holds the card's keyboard place. A focusable card would take the keyboard

@@ -132,7 +132,8 @@ final class HoverIndicatorView: NSView {
         // AppKit supplies this point in the superview's coordinates. The
         // transcript expands the panel and offsets the pill within it.
         let localPoint = convert(point, from: superview)
-        if let owner, !owner.pointerInteractiveRect(in: bounds).contains(localPoint) {
+        if let owner, !owner.pointerInteractiveRect(in: bounds).contains(localPoint)
+            || !owner.recorderTakesPoint(localPoint, in: bounds) {
             return nil
         }
         guard let hit = super.hitTest(point) else { return nil }
@@ -154,6 +155,7 @@ final class HoverIndicatorView: NSView {
         // bounds (classic style); shortcut-pill tracks its explicit rect.
         let interactiveRect = owner?.pointerInteractiveRect(in: bounds) ?? bounds
         var options: NSTrackingArea.Options = [.mouseEnteredAndExited, .activeAlways]
+        if owner?.showsMeetingRecorder == true { options.insert(.mouseMoved) }
         if interactiveRect.equalTo(bounds) {
             options.insert(.inVisibleRect)
         }
@@ -184,6 +186,11 @@ final class HoverIndicatorView: NSView {
 
     override func mouseEntered(with event: NSEvent) {
         owner?.setHovered(true)
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        guard let owner, owner.showsMeetingRecorder else { return }
+        owner.recorderCursor(at: convert(event.locationInWindow, from: nil), in: self).set()
     }
 
     override func mouseExited(with event: NSEvent) {
@@ -391,7 +398,6 @@ final class FloatingIndicatorController: NSObject {
     private var idleIconBackgroundLayer: CALayer?
     private var micIconView: NSImageView?
     private var wandIconView: NSImageView?
-    private var quillIconView: NSImageView?
     /// The recording control mark, drawn from the shared glyph set on the compact control target.
     private var recordingMarkView: NSImageView?
     private var barLayers: [CALayer] = []
@@ -426,7 +432,23 @@ final class FloatingIndicatorController: NSObject {
     /// Where the line stands while the recorder is shown. The card is placed from it.
     private(set) var recorderLineFrame: NSRect?
     private var recorderResignObserver: NSObjectProtocol?
+    private var displayConfigurationObserver: NSObjectProtocol?
     var showsMeetingRecorder: Bool { panel is MeetingRecorderPanel }
+    /// The choice made for the meeting that runs. Nil follows the setting, which a new meeting starts with.
+    private var recorderHiddenChoice: Bool?
+    private var hiddenSettingSeen: MeetingWindowStyle?
+    var isRecorderHidden: Bool { recorderHiddenChoice ?? (lastLoadedConfig?.meetingWindowStyle == .dot) }
+    /// Tells the pages and menus when this meeting's window is hidden or shown again.
+    var onRecorderHiddenChanged: ((Bool) -> Void)?
+    private var publishedHidden = false
+    /// Where the dot of a hidden recorder stands.
+    private(set) var recorderDotFrame: NSRect?
+    private var dotEnterWorkItem: DispatchWorkItem?
+    /// A warning or notice that opened the card of a hidden recorder. It holds the card until the
+    /// trouble clears or the pointer has been on it and left.
+    private var warningHoldsCard = false
+    /// The transcript of a hidden recorder opens only by its button.
+    private var hiddenTranscriptAsked = false
     /// The running meeting and the title the app gives it.
     var meetingContext: (() -> (id: Int64, title: String)?)?
     var onAddMeetingNote: ((Int64, String?, Bool) -> Bool)?
@@ -486,17 +508,27 @@ final class FloatingIndicatorController: NSObject {
         recorderModel.onOpen = { [weak self] in self?.openMeetingNotesFromTranscript() }
         recorderModel.onNoteOpenChanged = { [weak self] in self?.recorderNoteChanged(open: $0) }
         recorderModel.onClose = { [weak self] in self?.collapseRecorder() }
-        NotificationCenter.default.addObserver(self, selector: #selector(displayConfigurationChanged),
-            name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        recorderModel.onSetHidden = { [weak self] in self?.setRecorderHidden($0) }
+        recorderModel.onReveal = { [weak self] in self?.revealRecorderCard() }
+        recorderModel.onShowTranscript = { [weak self] in self?.showHiddenTranscript() }
+        displayConfigurationObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.displayConfigurationChanged() }
+        }
     }
 
-    @objc private func displayConfigurationChanged() {
+    isolated deinit {
+        if let displayConfigurationObserver { NotificationCenter.default.removeObserver(displayConfigurationObserver) }
+    }
+
+    private func displayConfigurationChanged() {
         if showsMeetingRecorder, let config = lastLoadedConfig {
             recorderLineFrame = nil
             setState(state, config: config)
             return
         }
-        guard let config = lastLoadedConfig, config.indicatorAnchor == .notch || notchIndicator.quillAnswer != nil else { return }
+        guard let config = lastLoadedConfig, config.indicatorAnchor == .notch else { return }
         // Status messages and terminal results belong to presentation, not the idle recorder.
         // Moving it must not replay idle or restart its dismissal deadline.
         if refreshNotchFeedbackPlacement() { return }
@@ -522,41 +554,6 @@ final class FloatingIndicatorController: NSObject {
         return true
     }
 
-    var hasQuillAnswer: Bool { notchIndicator.quillAnswer != nil }
-
-    func updateQuillQuestion(_ question: String) {
-        notchIndicator.updateQuillQuestion(question)
-    }
-
-    func beginQuillTurn() {
-        if notchIndicator.quillAnswer != nil { notchIndicator.hide() }
-    }
-
-    func showQuillAnswer(_ answer: String, question: String? = nil, config: AppConfig, onDismiss: @escaping () -> Void,
-                         onNewConversation: @escaping () -> Void = {}, onFollowUp: @escaping () -> Void) {
-        guard state == .idle || (state == .transcribing && instructionMode == .quill),
-              let screen = NSScreen.main else { return }
-        lastLoadedConfig = config
-        if notchIndicator.showQuillAnswer(answer, question: question, on: screen, onDismiss: onDismiss,
-                                          onNewConversation: onNewConversation, onFollowUp: onFollowUp) {
-            // Commit the answer before the controller sends its idle update.
-            // That update must retain this surface instead of hiding/recreating it.
-            state = .idle
-            instructionMode = nil
-            notchInstruction = nil
-            notchToolResults = []
-            instructionAppName = ""
-            instructionAppBundleID = ""
-            instructionAppIcon = nil
-            transcribingTitle = FloatingCopy.Indicator.transcribingTitle
-            instructionTranscriptText = nil
-            instructionTranscriptShowsProgress = false
-            hideInstructionProgress()
-            powerProvider = nil
-            prepareForNotchPresentation()
-        }
-    }
-
     var onStopToggleDictation: (() -> Void)?
 
     var onCancelComputerUse: (() -> Void)?
@@ -567,8 +564,7 @@ final class FloatingIndicatorController: NSObject {
                                 instruction: String?, message: String, config: AppConfig) -> Bool {
         guard state == .idle, config.indicatorAnchor == .notch, let screen = NSScreen.main else { return false }
         notchIndicator.onReview = { [weak self] in self?.onReviewComputerUse?() }
-        let icon = mode == .quill ? QuillIcon.image() :
-            TranscriberGlyphImage.image(.cursor, size: IndicatorGlyphSize.mark, accessibilityDescription: FloatingCopy.Shared.computerUse)
+        let icon = TranscriberGlyphImage.image(.cursor, size: IndicatorGlyphSize.mark, accessibilityDescription: FloatingCopy.Shared.computerUse)
         let shown = notchIndicator.showOutcome(on: screen, outcome: outcome, instruction: instruction,
                                                message: message, icon: icon)
         if shown { prepareForNotchPresentation() }
@@ -576,7 +572,7 @@ final class FloatingIndicatorController: NSObject {
     }
 
     private(set) var isComputerUseCancellationAvailable = false
-    enum InstructionMode { case quill, computerUse }
+    enum InstructionMode { case computerUse }
     var instructionMode: InstructionMode?
     private(set) var notchInstruction: String?
     private(set) var notchToolResults: [NotchToolResult] = []
@@ -632,7 +628,9 @@ final class FloatingIndicatorController: NSObject {
     func pointerDragBegan() -> Bool {
         activeCustomCenter = nil
         let originBeforeCollapse = panel?.frame.origin
-        collapseRecorder()
+        // The card of a hidden window is dragged as it is. Its dot stands elsewhere than the pointer.
+        dotEnterWorkItem?.cancel()
+        if !(recorderModel.isHidden && recorderModel.isExpanded) { collapseRecorder() }
         hideMeetingTranscript()
         return panel?.frame.origin != originBeforeCollapse
     }
@@ -666,7 +664,11 @@ final class FloatingIndicatorController: NSObject {
         // Meeting commands belong to the explicit buttons. A press on the rest of the recorder
         // opens the app, so nothing there can end a meeting by accident.
         if showsMeetingRecorder {
-            if !recorderModel.isNoteOpen { onOpenHome?() }
+            if recorderModel.form == .dot {
+                revealRecorderCard()
+            } else if !recorderModel.isNoteOpen {
+                onOpenHome?()
+            }
             return
         }
         guard !isMeetingRecording else { return }
@@ -750,6 +752,12 @@ final class FloatingIndicatorController: NSObject {
                                                      title: TranscriberRecordingBarLogic.captureModeTitle,
                                                      actions: actions, kind: .radio))
         }
+        let hidden = isRecorderHidden
+        var window = TranscriberAction(id: "recorder.window",
+                                       title: hidden ? LiveTranscriptCopy.Recorder.showWindow : LiveTranscriptCopy.Recorder.hideWindow,
+                                       symbol: hidden ? "eye" : "eye.slash")
+        window.perform = { [weak self] in self?.setRecorderHidden(!hidden) }
+        sections.append(TranscriberActionSection(id: "recorder.window", actions: [window]))
         var discard = TranscriberAction(id: "recorder.discard", title: LiveTranscriptCopy.Recorder.discardTitle,
                                         symbol: MeetingCopy.Discard.symbol)
         discard.role = .destructive
@@ -771,13 +779,20 @@ final class FloatingIndicatorController: NSObject {
     func savePosition() {
         guard !notchIndicator.isVisible else { return }
         guard let frame = indicatorScreenFrame else { return }
-        let center = Self.positionCenter(
+        var center = Self.positionCenter(
             for: frame,
             preservesCollapsedLeftEdge: preservesCollapsedLeftEdge
         )
+        // A dragged card saves the middle of the line it stands for.
+        if showsMeetingRecorder, recorderModel.form == .card {
+            let middle = MeetingRecorderPlacement.actionOffset + MeetingRecorderLayout.lineHeight / 2
+            center.y = recorderModel.opensUpward ? frame.minY + middle : frame.maxY - middle
+        }
         if showsMeetingRecorder {
             // A later notice reads the last loaded settings, so they take the dragged place at once.
-            recorderLineFrame = frame
+            recorderLineFrame = recorderModel.form == .line ? frame : recorderPlacement(anchor: .custom, center: center)
+            recorderDotFrame = recorderModel.form == .dot
+                ? frame : recorderPlacement(anchor: .custom, center: center, dot: true)
             lastLoadedConfig?.indicatorAnchor = .custom
             lastLoadedConfig?.indicatorOrigin = CGPointCodable(x: center.x, y: center.y)
         }
@@ -804,6 +819,7 @@ final class FloatingIndicatorController: NSObject {
             // A note typed before the stop goes into the meeting before the recorder leaves.
             recorderModel.commitNote(leaving: true)
             recorderModel.reset()
+            forgetRecorderChoice()
         }
         isMeetingRecording = recording
         recordingWaveformMode = .level
@@ -892,8 +908,11 @@ final class FloatingIndicatorController: NSObject {
         meetingWarning = warning
         if showsMeetingRecorder {
             updateRecorderNotice()
-        } else if isMeetingRecording && !hasDictationOverlap {
-            setState(.recording, config: config)
+            if warning == nil { releaseWarningCard() } else { holdCardForWarning() }
+        } else {
+            // A dictation stands over the dot just now. The card opens when the dot returns.
+            if isMeetingRecording && isRecorderHidden { warningHoldsCard = warning != nil }
+            if isMeetingRecording && !hasDictationOverlap { setState(.recording, config: config) }
         }
     }
 
@@ -1071,18 +1090,6 @@ final class FloatingIndicatorController: NSObject {
         )
     }
 
-    func showQuilInstruction(_ instruction: String, config: AppConfig) {
-        notchToolResults = []
-        instructionMode = .quill
-        notchInstruction = Self.normalizedInstructionTranscript(instruction)
-        showInstructionTranscript(
-            instruction,
-            fallbackTitle: FloatingCopy.Shared.workingStatus,
-            showsProgress: true,
-            config: config
-        )
-    }
-
     private func showInstructionTranscript(
         _ transcript: String,
         fallbackTitle: String,
@@ -1138,10 +1145,6 @@ final class FloatingIndicatorController: NSObject {
     func setState(_ requestedState: DictationState, config: AppConfig) {
         // The shared indicator also receives dictation completion/failure and
         // warmup updates. They must not retire a still-active meeting's controls.
-        if requestedState == .idle, self.state == .idle, !isMeetingRecording, notchIndicator.quillAnswer != nil {
-            _ = notchIndicator.refreshOutcomePlacement(on: NSScreen.main)
-            return
-        }
         let state: DictationState = isMeetingRecording
             ? (dictationPresentation == .idle ? .recording : dictationPresentation) : requestedState
         if state != .recording || (isMeetingRecording && !hasDictationOverlap) { insertionStopReason = nil }
@@ -1156,6 +1159,7 @@ final class FloatingIndicatorController: NSObject {
         let showedMeetingTranscript = meetingTranscriptPanel.isVisible
         hideMeetingTranscript()
         lastLoadedConfig = config
+        noteHiddenSetting(config)
         let previousState = self.state
         let previousHover = isHovered
         let previouslyPreservedCollapsedLeftEdge = preservesCollapsedLeftEdge
@@ -1176,6 +1180,7 @@ final class FloatingIndicatorController: NSObject {
             restoreFloatingQuestionSurface()
             question.cancel()
         }
+        if state == .idle && !isMeetingRecording { forgetRecorderChoice() }
         if state == .idle {
             notchToolResults = []
             instructionMode = nil
@@ -1202,7 +1207,8 @@ final class FloatingIndicatorController: NSObject {
         preservesCollapsedLeftEdge = state == .idle && isHovered
         let startsMeeting = meetingStartupPending && state == .preparing && !microphoneStartupPending
         let recordsMeeting = isMeetingRecording && !hasDictationOverlap && state == .recording
-        let keepsWings = config.indicatorAnchor == .notch && config.notchMeetingStyle == .wings
+        // Hiding takes the wings with it, and the dot stands under the notch.
+        let keepsWings = config.indicatorAnchor == .notch && config.notchMeetingStyle == .wings && !isRecorderHidden
         if (recordsMeeting || startsMeeting) && !keepsWings && instructionMode == nil {
             showMeetingRecorder(config: config, starting: startsMeeting)
             // A refresh of the recorder keeps the live transcript that was open.
@@ -1216,14 +1222,14 @@ final class FloatingIndicatorController: NSObject {
         }
         // The same session owns both presentations; instruction text survives
         // status updates and expanding/collapsing until the session returns idle.
-        if config.indicatorAnchor == .notch || instructionMode == .quill,
+        if config.indicatorAnchor == .notch,
            let screen = NSScreen.main {
             let title: String
             switch state {
             case .idle: title = FloatingCopy.Indicator.transcriberTitle
             case .preparing: title = showsStartupText ? startupTitle : (hasDictationOverlap ? FloatingCopy.Indicator.preparingDictationTitle : FloatingCopy.Indicator.preparingTitle)
             case .recording: title = insertionStopReason?.compactTitle ?? (hasDictationOverlap ? FloatingCopy.Indicator.dictatingTitle : (isMeetingRecordingPaused ? FloatingCopy.Shared.paused : (isMeetingRecording ? FloatingCopy.Shared.meeting : FloatingCopy.Indicator.listeningTitle)))
-            case .transcribing: title = instructionMode == .quill ? FloatingCopy.Shared.quill : (instructionMode == .computerUse ? FloatingCopy.Shared.computerUse : transcribingTitle)
+            case .transcribing: title = instructionMode == .computerUse ? FloatingCopy.Shared.computerUse : transcribingTitle
             }
             notchIndicator.meetingTranscriptEnabled = config.showMeetingTranscriptOnIndicatorHover
             // A dictation's own title stands over its meeting, so the warning waits until it ends.
@@ -1235,13 +1241,11 @@ final class FloatingIndicatorController: NSObject {
                 meeting: isMeetingRecording && !hasDictationOverlap,
                 handsFree: isToggleDictation || isMeetingRecording,
                 active: state != .idle,
-                icon: instructionMode == .quill ? QuillIcon.image() :
-                    (instructionMode == .computerUse ? TranscriberGlyphImage.image(.cursor, size: IndicatorGlyphSize.mark, accessibilityDescription: FloatingCopy.Shared.computerUse) : Self.idleIndicatorIcon(config: config)),
+                icon: instructionMode == .computerUse ? TranscriberGlyphImage.image(.cursor, size: IndicatorGlyphSize.mark, accessibilityDescription: FloatingCopy.Shared.computerUse) : Self.idleIndicatorIcon(config: config),
                 accent: RecordingIndicatorPalette.accent,
-                instruction: notchInstruction, instructionStatus: instructionMode == .quill && state == .recording
-                    ? FloatingCopy.Shared.listeningStatus : (instructionTranscriptText == transcribingTitle ? FloatingCopy.Shared.workingStatus : transcribingTitle),
-                appName: instructionMode == .quill ? FloatingCopy.Shared.quill : instructionAppName,
-                appIcon: instructionMode == .quill ? nil : instructionAppIcon, question: question,
+                instruction: notchInstruction, instructionStatus: instructionTranscriptText == transcribingTitle ? FloatingCopy.Shared.workingStatus : transcribingTitle,
+                appName: instructionAppName,
+                appIcon: instructionAppIcon, question: question,
                 toolResults: notchToolResults, meetingStatus: meetingStatus, cursorInsertionStopped: cursorInsertionStopped,
                 warningDetail: meetingFeedbackMessage == nil ? warning?.full : nil) {
                 prepareForNotchPresentation()
@@ -1474,7 +1478,7 @@ final class FloatingIndicatorController: NSObject {
         // While a run is stoppable, deliberately keep the stationary transcript
         // and Stop control for the entire run. A simultaneous cursor bubble
         // requires a separate panel; switching this one would hide Stop.
-        guard state == .idle, !isComputerUseCancellationAvailable, notchIndicator.quillAnswer == nil else { return }
+        guard state == .idle, !isComputerUseCancellationAvailable else { return }
         computerUseCursorPoint = quartzPoint
         if showNotchStatus(.cursor, message: rawLabel ?? FloatingCopy.Shared.computerUse) { return }
         notchIndicator.hide()
@@ -1513,7 +1517,6 @@ final class FloatingIndicatorController: NSObject {
         tintLayer?.isHidden = true
         micIconView?.isHidden = true
         wandIconView?.isHidden = true
-        quillIconView?.isHidden = true
 
         NSAnimationContext.runAnimationGroup { context in
             context.duration = 0.16
@@ -1707,7 +1710,7 @@ final class FloatingIndicatorController: NSObject {
 
     func showLoading(_ message: String, preferNotch: Bool = false) {
         if showMeetingFeedback(message, loading: true) { return }
-        guard state == .idle, !isMeetingRecording, notchIndicator.quillAnswer == nil else { return }
+        guard state == .idle, !isMeetingRecording else { return }
         guard presentsWindows else { isShowingLoading = true; return }
         if isDragging {
             deferredLoadingMessage = message
@@ -1756,7 +1759,6 @@ final class FloatingIndicatorController: NSObject {
 
         micIconView?.isHidden = true
         wandIconView?.isHidden = true
-        quillIconView?.isHidden = true
         iconLabel?.isHidden = true
         glassView?.isHidden = false
         tintLayer?.isHidden = false
@@ -1846,6 +1848,7 @@ final class FloatingIndicatorController: NSObject {
         meetingFeedbackMessage = message
         setState(.recording, config: feedbackConfiguration())
         isShowingLoading = loading
+        if !loading { holdCardForWarning() }
         if let duration {
             let owner = activityRevision
             let generation = meetingFeedbackGeneration
@@ -1871,6 +1874,7 @@ final class FloatingIndicatorController: NSObject {
         if meetingFeedbackMessage != nil {
             retireMeetingFeedback()
             setState(dictationPresentation, config: feedbackConfiguration())
+            if meetingWarning == nil { releaseWarningCard() }
         }
         deferredLoadingMessage = nil
         guard isShowingLoading else { return }
@@ -1894,10 +1898,12 @@ final class FloatingIndicatorController: NSObject {
             guard !isDragging else { return }
             if hovered {
                 hoverExitWorkItem?.cancel()
-                expandRecorder()
+                recorderModel.isPointerOver = true
+                // A pointer that only passes over the dot opens nothing.
+                if recorderModel.form == .dot { scheduleDotEnter() } else { expandRecorder() }
             } else {
                 isMeetingTranscriptManuallyDismissed = false
-                collapseRecorder()
+                leaveRecorder()
             }
             return
         }
@@ -1927,6 +1933,7 @@ final class FloatingIndicatorController: NSObject {
     }
 
     func scheduleHoverExit() {
+        dotEnterWorkItem?.cancel()
         if showsMeetingRecorder || (state == .recording && isMeetingRecording && meetingTranscriptPanel.isVisible) {
             scheduleMeetingTranscriptHoverExit()
             return
@@ -1994,7 +2001,6 @@ final class FloatingIndicatorController: NSObject {
         tintLayer = nil
         micIconView = nil
         wandIconView = nil
-        quillIconView = nil
         recordingMarkView = nil
         loadingSpinner = nil
         instructionTranscriptShowsProgress = false
@@ -2028,6 +2034,11 @@ final class FloatingIndicatorController: NSObject {
         isMeetingTranscriptManuallyDismissed = true
         hoverExitWorkItem?.cancel()
         hideMeetingTranscript()
+        // The card of a hidden window offers its transcript again.
+        if showsMeetingRecorder && recorderModel.isHidden {
+            hiddenTranscriptAsked = false
+            applyRecorderFrame()
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
             guard let self, !self.pointerIsInsidePanel() else { return }
             self.isMeetingTranscriptManuallyDismissed = false
@@ -2045,7 +2056,7 @@ final class FloatingIndicatorController: NSObject {
             guard let self else { return }
             guard !self.pointerIsInsidePanel(),
                   !self.meetingTranscriptPanel.containsMouseLocation(at: self.pointerLocation()) else { return }
-            if self.showsMeetingRecorder { self.collapseRecorder() } else { self.hideMeetingTranscript() }
+            if self.showsMeetingRecorder { self.leaveRecorder() } else { self.hideMeetingTranscript() }
         }
         hoverExitWorkItem = workItem
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.18, execute: workItem)
@@ -2063,6 +2074,7 @@ final class FloatingIndicatorController: NSObject {
         // A panel made again after a dictation starts without the keyboard while the note is still
         // open. It only may take it, so the app that just got the dictation keeps it until a click.
         (panel as? MeetingRecorderPanel)?.acceptsKeyboard = recorderModel.isNoteOpen
+        recorderModel.isHidden = isRecorderHidden
         recorderModel.isPaused = isMeetingRecordingPaused
         recorderModel.isStarting = starting
         recorderModel.title = meetingContext?()?.title ?? FloatingCopy.Shared.meeting
@@ -2076,23 +2088,27 @@ final class FloatingIndicatorController: NSObject {
             // A line that was dragged keeps its place while its state changes.
             let held = config.indicatorAnchor == .custom
                 ? recorderLineFrame.map { CGPoint(x: $0.midX, y: $0.midY) } : nil
+            // The dot and the line share one saved place, and each is clamped by its own size.
+            let dotHeld = config.indicatorAnchor == .custom ? savedPlace : nil
+            recorderDotFrame = recorderPlacement(anchor: config.indicatorAnchor, center: dotHeld ?? held, dot: true)
             recorderLineFrame = recorderPlacement(anchor: config.indicatorAnchor, center: held ?? savedPlace)
             applyRecorderFrame()
         }
         // token-exempt(alpha): the reset restores the view to full opacity
         panel.alphaValue = 1
         panel.orderFrontRegardless()
+        if warningHoldsCard { expandRecorder() }
     }
 
-    private func recorderPlacement(anchor: IndicatorAnchor, center: CGPoint?) -> NSRect? {
+    private func recorderPlacement(anchor: IndicatorAnchor, center: CGPoint?, dot: Bool = false) -> NSRect? {
         let screens = NSScreen.screens
         let screen: NSScreen? = anchor == .custom
             ? center.flatMap { point in screens.first { $0.visibleFrame.contains(point) } } ?? NSScreen.main
             : NSScreen.main
         guard let screen else { return nil }
-        return MeetingRecorderPlacement.lineFrame(anchor: anchor, savedCenter: center,
-                                                  visibleFrame: screen.visibleFrame, screenFrame: screen.frame,
-                                                  topInset: screen.safeAreaInsets.top)
+        let place = dot ? MeetingRecorderPlacement.dotFrame : MeetingRecorderPlacement.lineFrame
+        return place(anchor, center,
+                     screen.visibleFrame, screen.frame, screen.safeAreaInsets.top)
     }
 
     private var recorderVisibleFrame: NSRect? {
@@ -2168,7 +2184,6 @@ final class FloatingIndicatorController: NSObject {
         tintLayer = nil
         micIconView = nil
         wandIconView = nil
-        quillIconView = nil
         recordingMarkView = nil
         loadingSpinner = nil
         idleShortcutPillView = nil
@@ -2180,12 +2195,17 @@ final class FloatingIndicatorController: NSObject {
         guard showsMeetingRecorder else { return }
         hideMeetingTranscript()
         hoverExitWorkItem?.cancel()
+        dotEnterWorkItem?.cancel()
+        hiddenTranscriptAsked = false
+        recorderModel.isPointerOver = false
+        recorderModel.offersTranscript = false
         if let recorderResignObserver { NotificationCenter.default.removeObserver(recorderResignObserver) }
         recorderResignObserver = nil
         // The draft of an open note stays, and the field returns with the recorder.
         recorderModel.isExpanded = false
         recorderModel.focus = nil
         recorderLineFrame = nil
+        recorderDotFrame = nil
         panel?.close()
         panel = nil
         containerView = nil
@@ -2199,15 +2219,22 @@ final class FloatingIndicatorController: NSObject {
         let showsTranscript = meetingTranscriptPanel.isVisible
         hideMeetingTranscript()
         recorderModel.width = line.width
-        let frame = recorderModel.isExpanded
-            ? MeetingRecorderPlacement.cardFrame(line: line, noteOpen: recorderModel.isNoteOpen,
-                                                 upward: recorderModel.opensUpward)
-            : line
+        recorderModel.offersTranscript = recorderModel.isExpanded && recorderModel.isHidden && !hiddenTranscriptAsked
+            && !recorderModel.isStarting
+            && (lastLoadedConfig ?? configStore.loadForReading()).showMeetingTranscriptOnIndicatorHover
+        let frame: NSRect
+        switch recorderModel.form {
+        case .card:
+            frame = MeetingRecorderPlacement.cardFrame(line: line, noteOpen: recorderModel.isNoteOpen,
+                                                       upward: recorderModel.opensUpward)
+        case .dot: frame = recorderDotFrame ?? line
+        case .line: frame = line
+        }
         panel.setFrame(frame, display: true)
         containerView.frame = NSRect(origin: .zero, size: frame.size)
         contentView.frame = containerView.bounds
         recorderHostingView?.frame = contentView.bounds
-        contentView.layer?.cornerRadius = recorderModel.isExpanded ? TranscriberTheme.fixed.cornerPanel : line.height / 2
+        contentView.layer?.cornerRadius = recorderModel.isExpanded ? TranscriberTheme.fixed.cornerPanel : frame.height / 2
         contentView.updateTrackingAreas()
         panel.invalidateShadow()
         if showsTranscript && recorderModel.isExpanded { showRecorderTranscript() }
@@ -2226,6 +2253,7 @@ final class FloatingIndicatorController: NSObject {
 
     private func showRecorderTranscript() {
         guard !isMeetingTranscriptManuallyDismissed, !recorderModel.isStarting,
+              !recorderModel.isHidden || hiddenTranscriptAsked,
               !meetingTranscriptPanel.isVisible,
               (lastLoadedConfig ?? configStore.loadForReading()).showMeetingTranscriptOnIndicatorHover else { return }
         showMeetingTranscript()
@@ -2235,10 +2263,114 @@ final class FloatingIndicatorController: NSObject {
         // A field that is typed in keeps its card until Return or Escape.
         guard showsMeetingRecorder, recorderModel.isExpanded,
               !(recorderModel.isNoteOpen && !isDragging) else { return }
+        // A warning on a hidden recorder stays until the pointer has seen it or it clears.
+        guard !warningHoldsCard || isDragging else { return }
         hideMeetingTranscript()
+        hiddenTranscriptAsked = false
         recorderModel.isExpanded = false
         recorderModel.focus = nil
         applyRecorderFrame()
+    }
+
+    /// The pointer left: a warning it has seen lets the card go.
+    private func leaveRecorder() {
+        recorderModel.isPointerOver = false
+        warningHoldsCard = false
+        collapseRecorder()
+    }
+
+    private func scheduleDotEnter() {
+        dotEnterWorkItem?.cancel()
+        let workItem = DispatchWorkItem { [weak self] in
+            guard let self, self.showsMeetingRecorder, !self.isDragging, self.pointerIsInsidePanel() else { return }
+            self.expandRecorder()
+        }
+        dotEnterWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18, execute: workItem)
+    }
+
+    private func revealRecorderCard() {
+        dotEnterWorkItem?.cancel()
+        hoverExitWorkItem?.cancel()
+        expandRecorder()
+    }
+
+    /// Hides or keeps the window of this meeting. Hiding goes to the dot at once, and keeping
+    /// leaves the card under the pointer, which falls back to the line.
+    func setRecorderHidden(_ hidden: Bool) {
+        // The line of a starting meeting already offers it.
+        guard isMeetingRecording || showsMeetingRecorder, hidden != isRecorderHidden else { return }
+        recorderHiddenChoice = hidden
+        publishHidden()
+        warningHoldsCard = false
+        dotEnterWorkItem?.cancel()
+        hoverExitWorkItem?.cancel()
+        hiddenTranscriptAsked = false
+        let config = lastLoadedConfig ?? configStore.loadForReading()
+        if showsMeetingRecorder {
+            if hidden {
+                recorderModel.commitNote(leaving: true)
+                hideMeetingTranscript()
+                recorderModel.isExpanded = false
+                recorderModel.isPointerOver = false
+                recorderModel.focus = nil
+            }
+            recorderModel.isHidden = hidden
+        }
+        // The wings come and go with this choice, so the presentation is chosen again.
+        if config.indicatorAnchor == .notch && config.notchMeetingStyle == .wings {
+            setState(state, config: config)
+        } else if showsMeetingRecorder {
+            applyRecorderFrame()
+        }
+    }
+
+    private func showHiddenTranscript() {
+        hiddenTranscriptAsked = true
+        isMeetingTranscriptManuallyDismissed = false
+        applyRecorderFrame()
+        showRecorderTranscript()
+    }
+
+    private func holdCardForWarning() {
+        guard showsMeetingRecorder, recorderModel.isHidden else { return }
+        warningHoldsCard = true
+        expandRecorder()
+    }
+
+    private func releaseWarningCard() {
+        guard warningHoldsCard else { return }
+        warningHoldsCard = false
+        if !pointerIsInsidePanel() { collapseRecorder() }
+    }
+
+    private func forgetRecorderChoice() {
+        recorderHiddenChoice = nil
+        warningHoldsCard = false
+        hiddenTranscriptAsked = false
+        recorderModel.isHidden = false
+        publishHidden()
+    }
+
+    private func publishHidden() {
+        let hidden = isRecorderHidden
+        guard hidden != publishedHidden else { return }
+        publishedHidden = hidden
+        onRecorderHiddenChanged?(hidden)
+    }
+
+    /// A setting that changed replaces the choice made for the meeting, so it acts at once.
+    private func noteHiddenSetting(_ config: AppConfig) {
+        if let hiddenSettingSeen, hiddenSettingSeen != config.meetingWindowStyle {
+            recorderHiddenChoice = nil
+            warningHoldsCard = false
+            if config.meetingWindowStyle == .dot {
+                hideMeetingTranscript()
+                recorderModel.isExpanded = false
+            }
+        }
+        hiddenSettingSeen = config.meetingWindowStyle
+        publishHidden()
     }
 
     private func recorderNoteChanged(open: Bool) {
@@ -2277,8 +2409,10 @@ final class FloatingIndicatorController: NSObject {
             return true
         }
         return MeetingRecorderControl.allCases.contains { control in
-            MeetingRecorderLayout.frame(of: control, width: model.width, expanded: model.isExpanded,
-                                        upward: model.opensUpward, noteOpen: model.isNoteOpen)?.contains(top) == true
+            model.form != .dot && MeetingRecorderLayout.frame(
+                of: control, width: model.width, expanded: model.isExpanded, upward: model.opensUpward,
+                noteOpen: model.isNoteOpen, pointerOver: model.isPointerOver,
+                offersTranscript: model.offersTranscript)?.contains(top) == true
         }
     }
 
@@ -2543,6 +2677,18 @@ final class FloatingIndicatorController: NSObject {
     }
 
 
+    /// The corners of the dot's window pass a click to the app below.
+    func recorderTakesPoint(_ point: NSPoint, in bounds: NSRect) -> Bool {
+        guard showsMeetingRecorder, recorderModel.form == .dot else { return true }
+        return hypot(point.x - bounds.midX, point.y - bounds.midY) <= bounds.width / 2
+    }
+
+    /// The hand stands over the dot and the buttons, the arrow everywhere else on the recorder.
+    func recorderCursor(at point: NSPoint, in view: NSView) -> NSCursor {
+        let onDot = recorderModel.form == .dot && recorderTakesPoint(point, in: view.bounds)
+        return onDot || recorderControlContains(point, in: view) ? .pointingHand : .arrow
+    }
+
     /// The rect that should respond to pointer input right now. Classic style
     /// uses the full panel; shortcut-pill limits interaction to the visible
     /// resting grip, expanding to the label pill + mic capsule only while hovered.
@@ -2622,7 +2768,6 @@ final class FloatingIndicatorController: NSObject {
         contentView?.layer?.backgroundColor = NSColor.clear.cgColor
         CATransaction.commit()
         wandIconView?.isHidden = true
-        quillIconView?.isHidden = true
         iconLabel?.isHidden = true
         idleShortcutPillView?.isHidden = true
 
@@ -2724,7 +2869,6 @@ final class FloatingIndicatorController: NSObject {
             idleIconBackgroundLayer?.isHidden = true
             // Mic symbol centred (or left-aligned when hovered beside text).
             wandIconView?.isHidden = true
-            quillIconView?.isHidden = true
             iconLabel?.isHidden = true
             micIconView?.isHidden = false
             if let mic = micIconView {
@@ -2781,24 +2925,20 @@ final class FloatingIndicatorController: NSObject {
             hideShortcutPillChrome()
             // Waveform bars replace mic icon during recording.
             wandIconView?.isHidden = true
-            quillIconView?.isHidden = true
             // Meetings have explicit controls; dictation shows the cancel mark setState inked.
             iconLabel?.isHidden = true
             recordingMarkView?.isHidden = isMeetingRecording
             micIconView?.isHidden = true
 
         case .transcribing:
-            // Quill uses its feather mark plus a compact spinner while keeping the
-            // dictated instruction visible. Other transcribing states keep the wand.
+            // The dictated instruction stays visible while the model works.
             micIconView?.isHidden = true
             iconLabel?.isHidden = true
             if instructionTranscriptText != nil {
-                wandIconView?.isHidden = instructionTranscriptShowsProgress
-                quillIconView?.isHidden = !instructionTranscriptShowsProgress
+                wandIconView?.isHidden = false
                 layoutInstructionTranscript(in: frameSize, animated: false)
                 return
             }
-            quillIconView?.isHidden = true
             wandIconView?.isHidden = false
             if let wand = wandIconView {
                 let gap: CGFloat = TranscriberStep.space6
@@ -2827,7 +2967,6 @@ final class FloatingIndicatorController: NSObject {
 
         case .preparing:
             wandIconView?.isHidden = true
-            quillIconView?.isHidden = true
             iconLabel?.isHidden = true
             micIconView?.isHidden = true
             if showsStartupText, let textLabel {
@@ -2872,7 +3011,7 @@ final class FloatingIndicatorController: NSObject {
 
     private func layoutInstructionTranscript(in size: NSSize, animated: Bool) {
         guard let textLabel else { return }
-        let leadingIcon = instructionTranscriptShowsProgress ? quillIconView : wandIconView
+        let leadingIcon = wandIconView
         guard let leadingIcon else { return }
         let iconSize = NSSize(width: 18, height: 18)
         let gap: CGFloat = TranscriberStep.space8
@@ -2899,8 +3038,6 @@ final class FloatingIndicatorController: NSObject {
             height: iconSize.height
         )
 
-        wandIconView?.isHidden = instructionTranscriptShowsProgress
-        quillIconView?.isHidden = !instructionTranscriptShowsProgress
         leadingIcon.isHidden = false
         textLabel.isHidden = false
         if instructionTranscriptShowsProgress, let contentView {
@@ -3112,13 +3249,6 @@ final class FloatingIndicatorController: NSObject {
         wandView.isHidden = true
         contentView.addSubview(wandView)
         wandIconView = wandView
-
-        let quillView = NSImageView(image: QuillIcon.image())
-        quillView.contentTintColor = .white
-        quillView.imageScaling = .scaleProportionallyDown
-        quillView.isHidden = true
-        contentView.addSubview(quillView)
-        quillIconView = quillView
 
         // The recording control mark: a shared glyph at 11 points on the 22 point control
         // target, not a text character under the type floor. setState inks and frames it.
@@ -3532,18 +3662,6 @@ final class FloatingIndicatorController: NSObject {
         )
     }
 
-    static func quillInstructionPillSizeForTesting(
-        transcript: String,
-        screenWidth: CGFloat,
-        screenHeight: CGFloat = 900
-    ) -> NSSize {
-        instructionTranscriptPillSize(
-            transcript: transcript,
-            screen: NSRect(x: 0, y: 0, width: screenWidth, height: screenHeight),
-            showsProgress: true
-        )
-    }
-
     static func computerUseTranscriptTextHeightsForTesting(
         transcript: String,
         screenWidth: CGFloat
@@ -3553,25 +3671,6 @@ final class FloatingIndicatorController: NSObject {
         return (
             allocated: max(16, size.height - 24),
             required: transcriptTextFieldHeight(normalized, font: AppFonts.font(size: IndicatorTextSize.caption, weight: .medium), width: max(40, size.width - 58))
-        )
-    }
-
-    static func quillInstructionTextHeightsForTesting(
-        transcript: String,
-        screenWidth: CGFloat,
-        screenHeight: CGFloat = 900
-    ) -> (allocated: CGFloat, required: CGFloat) {
-        let normalized = normalizedInstructionTranscript(transcript)
-        let size = quillInstructionPillSizeForTesting(
-            transcript: normalized,
-            screenWidth: screenWidth,
-            screenHeight: screenHeight
-        )
-        let textWidth = max(40, size.width - 80)
-        let font = AppFonts.font(size: IndicatorTextSize.caption, weight: .medium)
-        return (
-            allocated: max(16, size.height - 24),
-            required: transcriptTextFieldHeight(normalized, font: font, width: textWidth)
         )
     }
 
@@ -3612,7 +3711,7 @@ final class FloatingIndicatorController: NSObject {
         ) + textFieldInsetAllowance
         let preferredWidth = min(maxWidth, max(minWidth, chromeWidth + singleLineTextWidth))
         let textWidth = max(40, preferredWidth - chromeWidth)
-        // CUA and Quill keep the spoken instruction visible while the model works.
+        // Computer Use keeps the spoken instruction visible while the model works.
         // Measure that text through the same AppKit cell used to render it: the
         // NSString bounding box can disagree with NSTextField at word-wrap
         // boundaries and leave the final rendered line outside the label frame.

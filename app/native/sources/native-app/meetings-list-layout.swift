@@ -169,6 +169,29 @@ enum MeetingsListLogic {
     /// so they line up down the list. `recordingIsLive` says whether the running recording is
     /// this meeting's, `isStarting` whether that recording is still on its way and `isPaused`
     /// whether it is paused.
+    /// The marks of a row that draws in its own columns, without the date and length columns
+    /// those rows already hold. It reads no date format, so a row drawn again for a width step
+    /// formats nothing.
+    static func readingAccessories(
+        for meeting: MeetingRecord,
+        recordingIsLive: Bool,
+        isStarting: Bool,
+        isPaused: Bool
+    ) -> [TranscriberListAccessory] {
+        var accessories: [TranscriberListAccessory] = []
+        if let state = MeetingsStateLabel.of(meeting, liveMeetingID: recordingIsLive ? meeting.id : nil,
+                                             isStarting: isStarting, isPaused: isPaused) {
+            accessories.append(.tag(state.text, state.tone))
+        }
+        if let origin = SyncOriginDisplay.badgeLabel(forMeetingSource: meeting.source) {
+            accessories.append(.tag(origin, .accent))
+        }
+        if hasSavedRecording(meeting) {
+            accessories.append(.spoken("Saved recording"))
+        }
+        return accessories
+    }
+
     static func accessories(
         for meeting: MeetingRecord,
         folderName: String?,
@@ -1104,7 +1127,7 @@ struct MeetingsDetailPane: View {
                 fieldValue(value)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                    .help(help)
+                    .transcriberHelp(help)
             } else {
                 fieldValue(value)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1172,21 +1195,19 @@ struct MeetingsNothingSelected: View {
 
 // MARK: - 7. ACTIVITY SCOPE
 /// What the Meetings page lists. Meetings is its own list; every other scope shows the activity
-/// feed, one day-grouped list of meetings, dictations, Cotypist runs and Quill conversations,
+/// feed, one day-grouped list of meetings and dictations,
 /// or of one of those kinds.
 enum MeetingsActivityScope: String, CaseIterable, Equatable, Sendable {
-    case meetings, all, dictations, cotypist, quill
+    case meetings, all, dictations
 
     /// The scopes of the feed, in the order the scope menu lists them.
-    static let activities: [MeetingsActivityScope] = [.all, .dictations, .cotypist, .quill]
+    static let activities: [MeetingsActivityScope] = [.all, .dictations]
 
     var label: String {
         switch self {
         case .meetings: return "Meetings"
         case .all: return "All activity"
         case .dictations: return "Dictations"
-        case .cotypist: return "Cotypist"
-        case .quill: return "Quill"
         }
     }
 
@@ -1198,8 +1219,6 @@ enum MeetingsActivityScope: String, CaseIterable, Equatable, Sendable {
         case .meetings: return "person.wave.2"
         case .all: return "clock"
         case .dictations: return "mic"
-        case .cotypist: return "text.cursor"
-        case .quill: return "quote.bubble"
         }
     }
 
@@ -1618,6 +1637,7 @@ enum FolderSummaryLogic {
                           minute: Int((now.timeIntervalSinceReferenceDate / 60).rounded(.down)),
                           calendar: calendar, locale: locale)
             if let value, key == self.key { return value }
+            PerformanceCounters.count(.foldersSummariesBuilds)
             let made = (folders: FolderSummaryLogic.summaries(meetings: meetings, folders: folders,
                                                               participants: participants, now: now,
                                                               calendar: calendar),

@@ -285,7 +285,7 @@ struct MeetingListRow: Encodable {
         wordCount = record.wordCount
         folderID = record.folderID
         status = record.status.rawValue
-        manualNotes = record.manualNotes
+        manualNotes = NotesColorMarkup.removing(from: record.manualNotes)
         notesState = record.notesState.rawValue
         selectedTemplateID = record.appliedTemplateID
         selectedTemplateName = record.appliedTemplateName
@@ -334,11 +334,11 @@ struct MeetingDetailPayload: Encodable {
         startTime = record.startTime
         durationSeconds = record.durationSeconds
         rawTranscript = SpeakerNameLayer.resolve(transcript: record.rawTranscript, names: speakerNames)
-        formattedNotes = record.formattedNotes
+        formattedNotes = NotesColorMarkup.removing(from: record.formattedNotes)
         wordCount = record.wordCount
         folderID = record.folderID
         status = record.status.rawValue
-        manualNotes = record.manualNotes
+        manualNotes = NotesColorMarkup.removing(from: record.manualNotes)
         notesState = record.notesState.rawValue
         calendarEventID = record.calendarEventID
         micAudioPath = record.micAudioPath
@@ -506,8 +506,8 @@ struct TranscriberCLI: AsyncParsableCommand {
         CommandSpecPayload(commands: [
             .init(name: "skills list", usage: "transcriber-cli skills list", summary: "List history skills and meeting templates available in Chat.", examples: ["transcriber-cli skills list"]),
             .init(name: "skills get", usage: "transcriber-cli skills get <id> [--markdown] [--support-dir PATH]", summary: "Load full retrieval instructions and a task template; no execution or installation.", examples: ["transcriber-cli skills get transcriber-history --markdown", "transcriber-cli skills get resume-work"]),
-            .init(name: "history sample", usage: "transcriber-cli history sample --from <ISO8601> --until <ISO8601> --sources <meetings,dictations,commands,quill,cotypist,chat> [--query <topic>] [--support-dir <dir>]", summary: "Bounded cross-source evidence using the same retrieval and validation as app tasks. Partial coverage.", examples: ["transcriber-cli history sample --from 2026-11-04T00:00:00Z --until 2026-11-05T00:00:00Z --sources meetings,dictations"]),
-            .init(name: "history read", usage: "transcriber-cli history read <dictations|commands|quill|cotypist|chat> <id> [--support-dir <dir>]", summary: "Read current source text and revision, excluding stale/deleted evidence.", examples: ["transcriber-cli history read dictations 42"]),
+            .init(name: "history sample", usage: "transcriber-cli history sample --from <ISO8601> --until <ISO8601> --sources <meetings,dictations,commands,chat> [--query <topic>] [--support-dir <dir>]", summary: "Bounded cross-source evidence using the same retrieval and validation as app tasks. Partial coverage.", examples: ["transcriber-cli history sample --from 2026-11-04T00:00:00Z --until 2026-11-05T00:00:00Z --sources meetings,dictations"]),
+            .init(name: "history read", usage: "transcriber-cli history read <dictations|commands|chat> <id> [--support-dir <dir>]", summary: "Read current source text and revision, excluding stale/deleted evidence.", examples: ["transcriber-cli history read dictations 42"]),
             .init(name: "spec", usage: "transcriber-cli spec", summary: "Show all commands, usage, and examples as JSON.", examples: ["transcriber-cli spec"]),
             .init(name: "info", usage: "transcriber-cli info [--db-path <path>] [--support-dir <dir>]", summary: "Show resolved support and database paths.", examples: ["transcriber-cli info", "transcriber-cli info --support-dir ~/Library/Application\\ Support/Skilled\\ Transcriber"]),
             .init(name: "model-terms", usage: "transcriber-cli model-terms medasr [--accept]", summary: "Read MedASR's terms and optionally record acceptance on this Mac.", examples: ["transcriber-cli model-terms medasr", "transcriber-cli model-terms medasr --accept"]),

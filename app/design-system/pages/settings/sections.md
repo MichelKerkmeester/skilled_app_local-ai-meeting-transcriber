@@ -22,7 +22,7 @@ The question this guide answers: what each Settings section holds and how its pa
 | Calendar | Upcoming meetings, Your calendars |
 | Privacy | Permissions, Your history |
 | Appearance | Recording indicator, Menu bar and sounds, Themes |
-| Experimental | Computer Use, Quill and Cotypist rows under switches |
+| Experimental | Computer Use rows under its switch |
 | About | About and its support and license groups |
 
 ## Pane form

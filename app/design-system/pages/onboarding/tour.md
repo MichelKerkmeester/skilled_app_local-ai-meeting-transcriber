@@ -31,8 +31,7 @@ The question this guide answers: what the feature tour shows and what marks a ne
 - `NewFeatureBadge` draws one neutral `TranscriberBadge` with the text `New`.
 - It uses 11 point medium primary ink on the neutral surface fill at `cornerSmall`.
 - It takes no accent, shadow, animation or hit target. The parent control keeps its click.
-- It marks Chat, Granola import, Cotypist, live dictation and App Formatting.
-- Quill predates the release and takes no New badge.
+- It marks Chat, Granola import, live dictation and App Formatting.
 - The badge leaves after the feature is used and stays dismissed across relaunches.
 - Scrolling, rendering and the guided tour do not dismiss it.
 - VoiceOver reads the badge as `New feature`.

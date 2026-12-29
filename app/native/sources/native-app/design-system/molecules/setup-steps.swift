@@ -228,7 +228,7 @@ struct TranscriberSetupSteps: View {
                 .font(TranscriberTheme.font(size: Metrics.rowLabelSize,
                                       weight: status == .current ? .semibold : .medium))
                 .foregroundStyle(rowLabelInk(status))
-                .lineLimit(1)
+                .transcriberCut(step.title)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, TranscriberTheme.spacing12)
@@ -382,7 +382,7 @@ struct TranscriberSetupChecklistRow: View {
                     Text(title)
                         .font(titleFont)
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
+                        .transcriberCut(title)
                     Spacer(minLength: TranscriberTheme.spacing12)
                     if let detail, !detail.isEmpty {
                         Text(detail)
@@ -398,7 +398,7 @@ struct TranscriberSetupChecklistRow: View {
                         Text(title)
                             .font(titleFont)
                             .foregroundStyle(TranscriberTheme.textPrimary)
-                            .lineLimit(1)
+                            .transcriberCut(title)
                         Spacer(minLength: 0)
                     }
                     if let detail, !detail.isEmpty {
@@ -419,7 +419,7 @@ struct TranscriberSetupChecklistRow: View {
             .background(isHovered ? TranscriberTheme.backgroundHover : Color.clear)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
         .focused($isFocused)
         .focusEffectDisabled()
         .transcriberFocusRing(Rectangle(), isFocused: isFocused, placement: .inside)

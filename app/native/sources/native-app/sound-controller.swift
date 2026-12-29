@@ -42,16 +42,12 @@ enum SoundOutput {
     }
 }
 
-/// Plays subtle sounds for dictation and Quill lifecycle events.
+/// Plays subtle sounds for dictation lifecycle events.
 /// Sounds are skipped when `soundEnabled` is false.
 @MainActor
 enum SoundController {
     static func prewarmLifecycleSounds() {
         SystemSoundPlayer.prewarm(names: ["Tink", "Purr", "Glass"])
-        let quillSounds = ["quill-activate", "quill-release"].compactMap { name in
-            bundledLifecycleSoundURL(named: name).map { (name, $0) }
-        }
-        SystemSoundPlayer.prewarmBundled(quillSounds)
     }
 
     static func playDictationStart(enabled: Bool) {
@@ -62,16 +58,6 @@ enum SoundController {
     static func playDictationInsert(enabled: Bool) {
         guard enabled else { return }
         SystemSoundPlayer.play(named: "Purr")
-    }
-
-    static func playQuillStart(enabled: Bool) {
-        guard enabled, let url = bundledLifecycleSoundURL(named: "quill-activate") else { return }
-        SystemSoundPlayer.playBundled(named: "quill-activate", url: url)
-    }
-
-    static func playQuillRelease(enabled: Bool) {
-        guard enabled, let url = bundledLifecycleSoundURL(named: "quill-release") else { return }
-        SystemSoundPlayer.playBundled(named: "quill-release", url: url)
     }
 
     static func playModelReady(enabled: Bool) {

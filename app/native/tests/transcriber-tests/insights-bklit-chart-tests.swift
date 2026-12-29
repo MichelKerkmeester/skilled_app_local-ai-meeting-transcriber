@@ -49,7 +49,7 @@ struct InsightsBklitChartTests {
             dailyActivity: meetingActivity(), currentStreakDays: base.currentStreakDays, longestStreakDays: base.longestStreakDays,
             activeDaysInRange: base.activeDaysInRange, dictationWords: base.dictationWords, meetingWords: base.meetingWords,
             modelUsage: base.modelUsage, appUsage: base.appUsage, meetingTypeUsage: base.meetingTypeUsage,
-            firstDictation: base.firstDictation, cotypist: base.cotypist)
+            firstDictation: base.firstDictation)
     }
 
     private static func wideSnapshot() -> InsightsSnapshot {
@@ -630,7 +630,7 @@ struct InsightsBklitChartTests {
             try store.insertDictation(text: "delta epsilon", durationSeconds: 2, targetAppName: "Mail",
                                       targetAppBundleID: "com.apple.Mail", startedAt: now.addingTimeInterval(Double(-index)), endedAt: now)
         }
-        try store.insertDictation(text: "quill prompt", durationSeconds: 1, source: "quil", targetAppName: "Notes",
+        try store.insertDictation(text: "command prompt", durationSeconds: 1, source: "cua", targetAppName: "Notes",
                                   startedAt: now, endedAt: now)
         try store.insertDictation(text: "computer use", durationSeconds: 1, source: "cua", targetAppName: "Notes",
                                   startedAt: now, endedAt: now)
@@ -790,7 +790,6 @@ struct InsightsBklitChartTests {
         #expect(view.contains("TranscriberButtonLabel(InsightsPageLogic.rangeLabel(range), leading: .caretDown)"))
         #expect(!view.contains("TranscriberScopeChipLabel(title: InsightsPageLogic.rangeLabel(range))"))
         #expect(view.contains("size: narrow ? .compact : .regular"))
-        #expect(view.contains("if narrow {"))
         #expect(view.contains("gap: inputs.cardGap"))
         #expect(view.contains("TranscriberHeatmapPager(pages: pageState.pages, pageIndex: $streakPageIndex)"))
         #expect(view.contains("dailyFooterLead(footer)"))

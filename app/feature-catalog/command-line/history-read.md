@@ -21,7 +21,7 @@ A caller uses it to confirm the current text of a sampled record before quoting 
 
 ## 2. HOW IT WORKS
 
-`transcriber-cli history read` takes a source name and a record id. The accepted names are `dictations`, `commands`, `quill`, `cotypist` and `chat`. A request for `meetings` is refused with the message "Choose dictations, commands, quill, cotypist or chat."
+`transcriber-cli history read` takes a source name and a record id. The accepted names are `dictations`, `commands` and `chat`. A request for `meetings` is refused with the message "Choose dictations, commands or chat."
 
 `TranscriberHistoryReader` opens the database read-only and its `read` method returns `kind`, `id`, `parentID`, `date`, `title`, `text`, `revision` and `textIsTruncated`. The text stops at 16_000 bytes and `textIsTruncated` marks a shortened body. `revision` is a SHA256 digest of the record fields.
 

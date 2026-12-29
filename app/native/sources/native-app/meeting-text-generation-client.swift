@@ -82,6 +82,7 @@ enum MeetingTextGenerationError: Error, LocalizedError {
 struct MeetingTextGenerationClient: MeetingTextGenerating {
     var gemmaCapabilities: GemmaChatCapabilities?
     var localChatCapabilities: LocalChatCapabilities?
+    var modelUseHub = ModelUseHub.shared
     var localChatProbeCache = LocalChatProbeCache.shared
     var gemmaNative: @Sendable (MeetingNativeToolRequest, GemmaChatCapabilities) async throws -> MeetingNativeToolResponse = { request, capabilities in
         guard #available(macOS 15, *) else { throw GemmaMeetingChatError.macOSRequired }
@@ -131,12 +132,17 @@ struct MeetingTextGenerationClient: MeetingTextGenerating {
         return false
     }
 
+    private func leasedGemmaChat(_ request: MeetingNativeToolRequest,
+                                 capabilities: GemmaChatCapabilities) async throws -> MeetingNativeToolResponse {
+        try await modelUseHub.use { try await gemmaNative(request, capabilities) }
+    }
+
     func generateNative(_ request: MeetingNativeToolRequest) async throws -> MeetingNativeToolResponse {
         try Task.checkCancellation()
         let provider = MeetingSummaryBackendOption.resolved(request.base.config.meetingSummaryBackend)
         if provider == .gemmaMLX {
             guard let capabilities = gemmaCapabilities, supportsNativeTools(config: request.base.config) else { throw GemmaMeetingChatError.unsupportedModel }
-            return try await gemmaNative(request, capabilities)
+            return try await leasedGemmaChat(request, capabilities: capabilities)
         }
         if LocalChatToolTransport.supportsProvider(request.base.config) {
             guard let capabilities = localChatCapabilities, capabilities.matches(request.base.config), capabilities.nativeTools else { throw MeetingTextGenerationError.invalidEndpoint }
@@ -170,7 +176,7 @@ struct MeetingTextGenerationClient: MeetingTextGenerating {
             guard let client = client as? MeetingTextGenerationClient, let capabilities = client.gemmaCapabilities else { throw GemmaMeetingChatError.unsupportedModel }
             guard request.images.isEmpty else { throw ChatFileError.unsupportedProvider }
             let items: [[String: Any]] = [["role": "user", "content": [["type": "input_text", "text": request.user]]]]
-            let response = try await client.gemmaNative(.init(base: request, inputItems: JSONSerialization.data(withJSONObject: items), tools: Data("[]".utf8), allowTools: false, requiresMeetingAnswerFormat: false), capabilities)
+            let response = try await client.leasedGemmaChat(.init(base: request, inputItems: JSONSerialization.data(withJSONObject: items), tools: Data("[]".utf8), allowTools: false, requiresMeetingAnswerFormat: false), capabilities: capabilities)
             guard response.calls.isEmpty else { throw MeetingChatHarnessError.toolProtocol }
             return response.text
         }

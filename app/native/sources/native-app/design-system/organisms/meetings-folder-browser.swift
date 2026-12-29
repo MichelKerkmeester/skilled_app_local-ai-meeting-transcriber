@@ -154,7 +154,7 @@ struct FolderTile: View {
                 Text(FolderBrowserLogic.shortDate(newest.date, now: now))
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
+                    .transcriberCut(FolderBrowserLogic.shortDate(newest.date, now: now))
             }
             Spacer(minLength: 0)
             if tier == .large, let newest, let length = MeetingsListFormatting.recordingLength(newest.duration) {
@@ -162,7 +162,7 @@ struct FolderTile: View {
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .monospacedDigit()
-                    .lineLimit(1)
+                    .transcriberCut(length)
             }
         }
         .padding(.horizontal, pad)
@@ -294,7 +294,7 @@ struct FolderSummaryDetail: View {
                 faces(4)
                 faces(3)
             }
-            .help(summary.people.joined(separator: "\n"))
+            .transcriberHelp(summary.people.joined(separator: "\n"))
             .accessibilityLabel(summary.people.joined(separator: ", "))
         }
     }
@@ -329,17 +329,17 @@ struct FolderSummaryDetail: View {
             Text(latest.title)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut(latest.title)
             Spacer(minLength: TranscriberTheme.spacing8)
             Text(FolderBrowserLogic.shortDate(latest.date, now: now))
                 .font(TranscriberTheme.metadata())
                 .foregroundStyle(TranscriberTheme.textLabel)
-                .lineLimit(1)
+                .transcriberCut(FolderBrowserLogic.shortDate(latest.date, now: now))
         }
         .frame(height: TranscriberTheme.controlHeight)
         if let onOpenMeeting {
             Button { onOpenMeeting(latest.id) } label: { content }
-                .buttonStyle(.plain)
+                .buttonStyle(.transcriberPlain)
                 .accessibilityLabel([latest.title, stateWord(latest.glyph),
                                      FolderBrowserLogic.shortDate(latest.date, now: now)]
                     .compactMap { $0 }.joined(separator: ", "))

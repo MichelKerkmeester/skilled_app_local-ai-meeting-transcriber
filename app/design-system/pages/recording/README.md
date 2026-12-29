@@ -22,12 +22,18 @@ The recording surfaces show the floating indicator, the meeting recorder card, l
 - Choose the Classic, Minimal or Notch recording indicator style.
 - Stop and discard a live or processing recording after confirmation.
 
+### Hidden window
+
+- Hide the window to a small dot for the running meeting.
+- Set every meeting to start as the dot in Settings, Appearance.
+
 ## Layout
 
 | Area | Holds |
 |---|---|
 | Recorder line | Recording dot, time, sound or notice, Pause and Stop |
 | Recorder card | Meeting title, state and time, Open, sound, Mark, Note, Pause and Stop |
+| Hidden dot | A 28 point plate with the recording mark, in the window's place |
 | Note field | One field inside the card, under the actions |
 | Live transcript | Header with pause, hide and copy, model row and captions |
 | Meeting header | Path crumb, title, meta line, status tag and Stop |
@@ -43,6 +49,7 @@ The recording surfaces show the floating indicator, the meeting recorder card, l
 |---|---|
 | Recording | Red dot, recorded time, live waveform, Pause and Stop |
 | Starting meeting | `Starting meeting`, with no waveform and no live controls |
+| Hidden | A small dot with a red mark, amber while paused |
 | Paused | Amber dot, `Paused`, standing clock and Resume |
 | Dictating in a meeting | `Dictating`, meeting status, waveform and Finish and Cancel dictation |
 | Live text stopped | The notice takes the sound place and keeps its text in the tooltip |

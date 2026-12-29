@@ -29,7 +29,7 @@ struct TranscriberTextButton: View {
             Text(title)
                 .font(font ?? m.captionMedium())
                 .foregroundStyle(isEnabled ? color : TranscriberTheme.textTertiary)
-                .lineLimit(1)
+                .transcriberCut(title)
                 .padding(.horizontal, m.spacing8)
                 .frame(minHeight: m.controlHeight)
         }

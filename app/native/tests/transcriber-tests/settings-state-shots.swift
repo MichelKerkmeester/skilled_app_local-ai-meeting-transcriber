@@ -184,11 +184,6 @@ enum SettingsStateShots {
                     config.meetingHookEnabled = false
                 }
             },
-            Shot(name: "23-settings-general", state: "General in the settings window with startup, sync and storage", size: NSSize(width: 940, height: 640), prepare: { fixture in
-                change(fixture) { _ in }
-                fixture.appState.selectedSettingsPane = .general
-                fixture.show(.settings)
-            }, view: { $0.settingsWindow }),
             page("23-settings-notifications", "Notifications when a meeting starts", pane: .notifications) { fixture in
                 change(fixture) { config in
                     config.showScheduledMeetingNotifications = true
@@ -213,27 +208,26 @@ enum SettingsStateShots {
                 fixture.appState.interactionPermissionSnapshot = InteractionPermissionSnapshot(
                     microphone: true, accessibility: true, inputMonitoring: true, screenRecording: true)
             },
-            shortcutsPage("26-shortcuts-clash", "Shortcuts with the Quill key on a fixed chat key: its sentence under the row") { fixture in
+            shortcutsPage("26-shortcuts-clash", "Shortcuts with the computer use key on a fixed chat key: its sentence under the row") { fixture in
                 change(fixture) { config in
-                    config.enableQuilMode = true
-                    config.quilHotkey = .combination(modifiers: [.command], keyCode: 38)
+                    config.enableComputerUseHotkey = true
+                    config.computerUseHotkey = .combination(modifiers: [.command], keyCode: 38)
                 }
-                fixture.shortcutsPreview = ShortcutsRenderPreview(selection: "global-quil")
+                fixture.shortcutsPreview = ShortcutsRenderPreview(selection: "global-computerUse")
             },
-            shortcutsPage("26-shortcuts-off", "Shortcuts with the meeting and Quill keys off: Add shortcut in their rows") { fixture in
+            shortcutsPage("26-shortcuts-off", "Shortcuts with the meeting and computer use keys off: Add shortcut in their rows") { fixture in
                 change(fixture) { _ in }
-                fixture.shortcutsPreview = ShortcutsRenderPreview(selection: "global-quil")
+                fixture.shortcutsPreview = ShortcutsRenderPreview(selection: "global-computerUse")
             },
             shortcutsPage("26-shortcuts-changed", "Shortcuts under the Changed filter: the one global shortcut that differs from its default") { fixture in
                 change(fixture) { config in
-                    config.enableQuilMode = true
+                    config.enableComputerUseHotkey = true
                 }
-                fixture.shortcutsPreview = ShortcutsRenderPreview(filter: .changed, selection: "global-quil")
+                fixture.shortcutsPreview = ShortcutsRenderPreview(filter: .changed, selection: "global-computerUse")
             },
             shortcutsPage("26-shortcuts-free-empty", "Shortcuts under the Free filter with every global shortcut on: the empty text and Show all") { fixture in
                 change(fixture) { config in
                     config.enableMeetingRecordingHotkey = true
-                    config.enableQuilMode = true
                     config.enableComputerUseHotkey = true
                     config.enablePushToTalk = true
                 }

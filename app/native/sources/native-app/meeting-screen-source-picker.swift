@@ -135,9 +135,9 @@ struct MeetingScreenSourcePicker: View {
                         if let icon = source.icon { Image(nsImage: icon).resizable()
                             .frame(width: MeetingScreenSourcePickerMetrics.sourceIconSide,
                                    height: MeetingScreenSourcePickerMetrics.sourceIconSide) }
-                        Text(source.title).font(TranscriberTheme.font(.headline)).lineLimit(1)
+                        Text(source.title).font(TranscriberTheme.font(.headline)).transcriberCut(source.title)
                     }
-                    Text(source.subtitle).font(TranscriberTheme.font(.caption)).transcriberCardInk(TranscriberTheme.textSecondary).lineLimit(1)
+                    Text(source.subtitle).font(TranscriberTheme.font(.caption)).transcriberCardInk(TranscriberTheme.textSecondary).transcriberCut(source.subtitle)
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { labelsHeight = $0 }
             }

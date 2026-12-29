@@ -68,26 +68,26 @@ A sheet or popover the main window opens is capped by `sheetContentSize` at 90 p
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/app-delegate.swift` | Handler | line 527: addZoomItems adds Zoom In with its unshifted alternate, Zoom Out, Actual Size and the level item to the View menu |
-| `native/sources/native-app/app-delegate.swift` | Handler | line 211: validateMenuItem disables the zoom commands at the ends of the ladder and Actual Size at 100 percent |
+| `native/sources/native-app/app-delegate.swift` | Handler | line 538: addZoomItems adds Zoom In with its unshifted alternate, Zoom Out, Actual Size and the level item to the View menu |
+| `native/sources/native-app/app-delegate.swift` | Handler | line 215: validateMenuItem disables the zoom commands at the ends of the ladder and Actual Size at 100 percent |
 | `native/sources/native-app/zoom.swift` | Shared | line 23: TranscriberZoomStep holds the ladder of steps and the factor of each |
 | `native/sources/native-app/zoom.swift` | Shared | line 110: TranscriberZoom keeps the current step, stores it under dashboard.zoom.v1 and posts the change |
 | `native/sources/native-app/zoom.swift` | Shared | line 44: TranscriberFluidScale sets the width curve, its 2 percent steps, its 8 point hysteresis and its 11 point text floor |
-| `native/sources/native-app/zoom.swift` | Shared | line 157: factor multiplies the step factor by the width scale, and line 173: windowWidthChanged applies the width curve |
+| `native/sources/native-app/zoom.swift` | Shared | line 31: factor multiplies the step factor by the width scale, and line 173: windowWidthChanged applies the width curve |
 | `native/sources/native-app/app-delegate.swift` | Handler | line 38: followsWindowWidth is enabled before the main window opens |
 | `native/sources/native-app/zoom.swift` | Shared | line 224: TranscriberZoomWindowSizing scales a window minimum and caps it at 90 percent of the screen |
 | `native/sources/native-app/zoom.swift` | Shared | line 241: sheetContentSize caps a zoomed sheet at the screen share and at the presenting window |
 | `native/sources/native-app/dashboard-root-view.swift` | Shared | line 144: presentingContentSize carries the main window's content size to its sheets |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 735: pinnedFooterMinimumHeight is the column height below which the sidebar scrolls as one |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 764: pinnedFooterMinimumHeight is the column height below which the sidebar scrolls as one |
 | `native/sources/native-app/design-system/tokens/chat-theme.swift` | Shared | line 34: metric maps a design size of the message bubble to the host's zoomed size |
 | `native/sources/native-app/design-system/tokens/theme.swift` | Shared | TranscriberMetrics scales the type, spacing, corner, control-height and icon tokens by the zoom factor |
 | `native/sources/native-app/design-system/tokens/theme.swift` | Shared | controlSize steps a native control through the control sizes |
 | `native/sources/native-app/design-system/tokens/theme.swift` | Shared | rem scales a point literal of a view by the zoom factor |
-| `native/sources/native-app/recent-history-window-controller.swift` | Handler | line 277: applyZoom raises the main window minimum after a zoom and on a screen change |
-| `native/sources/native-app/recent-history-window-controller.swift` | Handler | line 284: reportContentWidth passes the main window's content width to the zoom model |
-| `native/sources/native-app/agent-terminal-view.swift` | Handler | line 127: applyZoom resizes the terminal font and keeps the view and its shell |
+| `native/sources/native-app/recent-history-window-controller.swift` | Handler | line 282: applyZoom raises the main window minimum after a zoom and on a screen change |
+| `native/sources/native-app/recent-history-window-controller.swift` | Handler | line 289: reportContentWidth passes the main window's content width to the zoom model |
+| `native/sources/native-app/agent-terminal-view.swift` | Handler | line 141: applyZoom resizes the terminal font and keeps the view and its shell |
 | `native/sources/native-app/insights-share-view.swift` | Handler | line 161: InsightsShareCard draws the exported card at fixed sizes |
-| `native/sources/native-app/notes-block-editor.swift` | Handler | line 834: scale restyles the notes editor at the live zoom factor while keeping its text, selection and undo stack |
+| `native/sources/native-app/notes-block-editor.swift` | Handler | line 842: scale restyles the notes editor at the live zoom factor while keeping its text, selection and undo stack |
 | `native/sources/native-app/floating-meeting-transcript-panel.swift` | Handler | line 461: transcriberZoomExempt keeps the floating transcript panel at 100 percent |
 
 ### Validation And Tests

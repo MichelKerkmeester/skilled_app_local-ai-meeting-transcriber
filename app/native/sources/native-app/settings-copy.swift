@@ -93,8 +93,8 @@ enum SettingsCopy {
     /// removes and what survives it, and the sync row led by the data type.
     enum General {
         static let permissionExplanations: [SettingsPermissionExplanation] = [
-            .init(permission: "Microphone", usedBy: "Used by Dictation, meeting recording and Quill voice edits."),
-            .init(permission: "Accessibility", usedBy: "Used by Quill rewrites, dictation shortcuts and Dictionary suggestions."),
+            .init(permission: "Microphone", usedBy: "Used by Dictation and meeting recording."),
+            .init(permission: "Accessibility", usedBy: "Used by dictation shortcuts and Dictionary suggestions."),
             .init(permission: "Input Monitoring", usedBy: "Used by the global dictation and meeting shortcuts."),
             .init(permission: "Screen Recording", usedBy: "Used by Screen OCR context and meeting screen recording."),
             .init(permission: "System Audio", usedBy: "Used by live meeting capture."),
@@ -292,7 +292,7 @@ enum SettingsCopy {
         static let retranscribeDetail = "When a meeting ends, the saved recording is transcribed again in full and replaces the live transcript. An edit you make in the meantime is kept."
         static let setInModelsAppleSpeech = "Set in Models → Apple Speech"
         static let showFullScreenNotice = "Show a full-screen notice"
-        static let showFullScreenNoticeDetail = "Get a reminder before a meeting on your calendar."
+        static let showFullScreenNoticeDetail = "See a reminder on every display before a calendar meeting."
         static let showLiveSpeakerNames = "Show live speaker names"
         static let showLiveSpeakerNamesDetail = "Shows a provisional name while the meeting runs."
         static let showTranscriptOnHover = "Show transcript on hover"
@@ -359,7 +359,7 @@ enum SettingsCopy {
         static let openAITesting = "Testing…"
         static let pasteShortcut = "Paste shortcut"
         static let pasteShortcutDetail = "Uses your keyboard layout. Re-record a custom shortcut after changing layouts."
-        static let pasteShortcutHelp = "Custom applies to keyboard paste in Dictation, Quill, and Computer Use. Browser Paste commands and live streaming are unchanged. Re-record custom shortcuts after changing keyboard layouts."
+        static let pasteShortcutHelp = "Custom applies to keyboard paste in Dictation and Computer Use. Browser Paste commands and live streaming are unchanged. Re-record custom shortcuts after changing keyboard layouts."
         static let pauseMedia = "Pause media during dictation"
         static let screenOCRContext = "Screen OCR context"
         static let selectedMicrophoneUnavailable = "Selected microphone unavailable"
@@ -395,6 +395,8 @@ enum SettingsCopy {
         static let menuBarIcon = "Menu bar icon"
         static let mischiefManaged = "Mischief Managed"
         static let notchNote = "Shows during recording and processing. Click the logo or status to open the app. On external displays, it appears at the top center."
+        static let duringMeeting = "During a meeting"
+        static let duringMeetingDetail = "Show window keeps the recording line. Small dot hides it."
         static let notchStyle = "Notch style"
         static let notchStyleDetail = "How a meeting is shown: one line under the notch, or two wings beside the camera."
         static let playSoundEffects = "Play sound effects"
@@ -411,8 +413,6 @@ enum SettingsCopy {
     /// The Experimental page's readiness grouping and prerequisites.
     enum Experimental {
         static let alternativeSetupTitle = "Alternative setup"
-        static let quillPrerequisite = "Download the Quill writing model in Models to use Quill."
-        static let cotypistPrerequisite = "Cotypist is available only when its input method is installed."
 
         /// What the planner needs before it can run, under its provider row.
         static func plannerReadiness(isLocal: Bool, localModelReady: Bool, isSignedIn: Bool) -> String {
@@ -420,54 +420,19 @@ enum SettingsCopy {
             return isSignedIn ? "Ready" : "Sign in to ChatGPT to use the planner"
         }
 
-        static func prerequisiteReason(feature: String, isAvailable: Bool) -> String? {
-            guard !isAvailable else { return nil }
-            return feature == "Quill" ? quillPrerequisite : cotypistPrerequisite
-        }
-        static let accept = "Accept"
-        static let acceptOneWord = "Accept one word"
-        static let change = "Change"
-        static let chooseFromApplications = "Choose from Applications…"
-        static let comingSoonChooseModel = "Coming soon. Choose another model in Models."
         static let computerUse = "Computer Use"
-        static let cotypist = "Cotypist"
-        static let cotypistStatusOff = "Local typeahead in every app, running on this Mac."
-        static let cotypistStatusOn = "Suggests the next words as you type, in any app."
         static let enablePlanner = "Enable planner"
         static let executionTimeout = "Execution timeout"
         static let executionTimeoutDetail = "Limits desktop observation and actions. Model thinking and time spent answering questions are excluded."
         static let executionTimeoutLabel = "Computer use execution timeout"
-        static let finishHalfTypedWords = "Finish half-typed words"
-        static let finishHalfTypedWordsOffDetail = "Off: suggestions appear only after a space or punctuation."
-        static let finishHalfTypedWordsOnDetail = "Pause inside a word to see the rest of it."
-        static let howOftenToSuggest = "How often to suggest"
-        static let howOftenToSuggestDetail = "Fewer shows only suggestions the model is sure of."
-        static let keepTypingToIgnore = "Keep typing to ignore"
-        static let modelsButton = "Models"
         static let noCompatibleModel = "No compatible model"
-        static let onInEveryApp = "On in every app"
-        static let onInEveryAppDetail = "Add password managers, or apps with their own autocomplete like code editors."
-        static let openApps = "Open apps"
-        static let pauseBeforeCompleting = "Pause before completing"
         static let plannerDownloadGemmaDetail = "Download Gemma in Models to plan on this Mac."
         static let plannerLocalDetail = "Planning runs on this Mac. No ChatGPT sign-in is needed."
         static let plannerModel = "Planner model"
         static let plannerProvider = "Planner provider"
-        static let playQuillSounds = "Play Quill sounds"
-        static let quietInTheseApps = "Quiet in these apps"
-        static let quietInTheseAppsDetail = "Cotypist won't suggest anything in apps you add here."
-        static let quill = "Quill"
-        static let rewriteSelectedText = "Rewrite selected text"
-        static let rewriteSelectedTextDetail = "Highlight text to transform it. With no selection, Quill generates and pastes at the cursor."
-        static let showSetupGuide = "Show setup guide"
-        static let suggested = "Suggested"
-        static let suggestionLength = "Suggestion length"
-        static let typeaheadSuggestions = "Typeahead suggestions"
-        static let useOnScreenText = "Use on-screen text"
-        static let useOnScreenTextDetail = "Reads the window around the text field. Off while a meeting records."
         static let viewLocalModels = "View local models"
         static let writingModelSource = "Writing model source"
-        static let writingModelSourceDetail = "Shared by Quill and Computer Use writing tasks."
+        static let writingModelSourceDetail = "Used by Computer Use writing tasks."
     }
 
     /// Row descriptions shared by the Settings page and its search index, so the two always read the same.
@@ -620,7 +585,6 @@ enum SettingsCopy {
         static let chooseFolderPrompt = "Choose Folder"
         static let chooseScriptPrompt = "Choose Script"
         static let claudeExecutableTitle = "Choose your existing Claude Code executable"
-        static let cotypistChooseAppMessage = "Cotypist won't suggest anything in the apps you choose."
         static let exportFolderTitle = "Choose a folder for exported notes"
         static let hookScriptTitle = "Choose a hook script"
         static let useClaudeCodePrompt = "Use Claude Code"

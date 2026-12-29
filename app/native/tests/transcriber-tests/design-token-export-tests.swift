@@ -74,6 +74,12 @@ struct DesignTokenExportTests {
 
     /// The primitive tier, by its Swift name without the `Hex` suffix.
     static let primitives: [(name: String, hex: Int)] = [
+        ("paperGray", TranscriberPalette.paperGrayHex),
+        ("paperAmber", TranscriberPalette.paperAmberHex),
+        ("paperCoral", TranscriberPalette.paperCoralHex),
+        ("paperGreen", TranscriberPalette.paperGreenHex),
+        ("paperBlue", TranscriberPalette.paperBlueHex),
+        ("paperViolet", TranscriberPalette.paperVioletHex),
         ("warmVoid", TranscriberPalette.warmVoidHex), ("warmInk", TranscriberPalette.warmInkHex),
         ("warmObsidian", TranscriberPalette.warmObsidianHex), ("warmHover", TranscriberPalette.warmHoverHex),
         ("warmGraphite", TranscriberPalette.warmGraphiteHex), ("warmSelected", TranscriberPalette.warmSelectedHex),
@@ -109,7 +115,8 @@ struct DesignTokenExportTests {
             ("textSelection", TranscriberTheme.textSelection),
             ("defaultAccent", TranscriberTheme.defaultAccent), ("accent", TranscriberTheme.accent),
             ("toggleAccent", TranscriberTheme.toggleAccent), ("onAccent", TranscriberTheme.onAccent),
-            ("accentText", TranscriberTheme.accentText),
+            ("accentText", TranscriberTheme.accentText), ("infoText", TranscriberTheme.infoText),
+            ("violetText", TranscriberTheme.violetText),
             ("accentSubtle", TranscriberTheme.accentSubtle), ("searchHighlight", TranscriberTheme.searchHighlight),
             ("scrim", TranscriberTheme.scrim),
             ("topHighlight", TranscriberTheme.topHighlight),
@@ -145,7 +152,6 @@ struct DesignTokenExportTests {
         ("borderStrongAlpha", Double(TranscriberTheme.borderStrongAlpha)),
         ("accentTintRest", TranscriberTheme.accentTintRest), ("accentTintHover", TranscriberTheme.accentTintHover),
         ("accentTintPressed", TranscriberTheme.accentTintPressed),
-        ("accentShadePressed", TranscriberTheme.accentShadePressed),
         ("stateOverlayHover", TranscriberTheme.stateOverlayHover),
         ("stateOverlayPressed", TranscriberTheme.stateOverlayPressed),
         ("disabledGraphic", TranscriberTheme.disabledGraphic),

@@ -45,7 +45,6 @@ enum FeatureTourTarget: String, Hashable {
     case chatSidebar
     case searchSidebar
     case liveDictation
-    case cotypistSettings
     case appFormatting
     case cleanupModels
     case recordingIndicatorStyle
@@ -53,7 +52,6 @@ enum FeatureTourTarget: String, Hashable {
     case meetingSummaryProvider
     case meetingRetranscription
     case dictationRecordingMode
-    case quillSettings
     case dictationProviderSetting
     case parakeetFamilyCard
     case bodhanFlexCard
@@ -71,8 +69,6 @@ enum FeatureTourTarget: String, Hashable {
 
     var navigationRoute: FeatureTourNavigationRoute {
         switch self {
-        case .quillSettings, .cotypistSettings:
-            return .settings(.experimental)
         case .dictationProviderSetting, .cloudCleanupSetting, .liveDictation, .appFormatting:
             return .settings(.dictation)
         case .chatSidebar:
@@ -123,7 +119,6 @@ enum FeatureTourNavigationRoute: Equatable {
 // MARK: - 5. FEATURE TOUR ICON
 enum FeatureTourIcon: Equatable {
     case symbol(String)
-    case quill
 }
 
 // MARK: - 6. FEATURE TOUR STEP
@@ -187,22 +182,6 @@ enum FeatureTourCatalog {
                 message: "With a supported local model, turn on “Watch text appear during hands-free mode” in Settings → Dictations. See words appear as you speak. Enabled cleanup runs when you stop.",
                 icon: .symbol("waveform"),
                 target: .liveDictation
-            ),
-            FeatureTourStep(
-                id: "quill-assistant",
-                eyebrow: "Quill",
-                title: "Your spoken assistant",
-                message: "Ask a question, follow up, or ask Quill to rewrite selected text. Answers appear in the notch. Explicit editing requests can update your text. Configure Quill in Settings → Experimental. Hosted models receive the context needed for your request.",
-                icon: .quill,
-                target: .quillSettings
-            ),
-            FeatureTourStep(
-                id: "cotypist",
-                eyebrow: "Experimental",
-                title: "A little help with your next words",
-                message: "Cotypist suggests text as you type, using an on-device model. Set it up in Settings → Experimental, then use Tab to accept a suggestion or Option + Right Arrow to accept one word.",
-                icon: .symbol("text.cursor"),
-                target: .cotypistSettings
             ),
             FeatureTourStep(
                 id: "app-formatting",

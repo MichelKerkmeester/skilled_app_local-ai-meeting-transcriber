@@ -33,7 +33,7 @@ struct TranscriberPlayerControls: View {
             }
             .buttonStyle(TranscriberPlayerButtonStyle())
             .disabled(!isEnabled)
-            .help(isPlaying ? "Pause recording (Space)" : "Play recording (Space)")
+            .transcriberHelp(isPlaying ? "Pause recording (Space)" : "Play recording (Space)")
             .accessibilityLabel(isPlaying ? "Pause recording" : "Play recording")
             skipButton(icon: .arrowClockwise, help: "Forward 15 seconds", action: onSkipForward)
         }
@@ -54,7 +54,7 @@ struct TranscriberPlayerControls: View {
         // A disabled skip stays the bare glyph, never a plate the working twins do not have.
         .buttonStyle(.transcriber(.quiet, disabledPlate: false))
         .disabled(!isEnabled)
-        .help(help)
+        .transcriberHelp(help)
         .accessibilityLabel(help)
     }
 }

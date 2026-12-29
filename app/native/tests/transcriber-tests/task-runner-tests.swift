@@ -310,7 +310,6 @@ struct TranscriberTaskRunnerTests {
             last = try rows.insertDictation(text: String(repeating: "the ", count: 50) + "orchid orchid", durationSeconds: 1,
                 source: i == 0 ? "cua" : "dictation", startedAt: Date(), endedAt: Date())
         }
-        _ = try rows.insertDictation(text:"legacy Quill", durationSeconds:1, source:"quil", startedAt:Date(), endedAt:Date())
         let store = MeetingChatStore(databaseURL: db)
         let scope = MeetingChatScope(selection: .meetings([]))
         let session = try store.createSession(scope: scope, title: "Test", allowsRequestedMeetingDiscovery: true)
@@ -379,8 +378,6 @@ struct TranscriberTaskRunnerTests {
         let store = DictationStore(databaseURL:db)
         try store.migrateIfNeeded()
         let now = Date()
-        try store.appendQuillTurn(sessionID:UUID(),turn:.init(id:UUID(),question:"orchid input",answer:"quill answer",timestamp:now.ISO8601Format(),backend:"fixture",model:"fixture"))
-        _ = try store.recordCotypistSuggestion(.init(date:now,appBundleID:"fixture.editor",appName:"Editor",trigger:"boundary",suggestionText:"private rejected suffix",acceptedText:"orchid accepted",outcome:.partial,firstWordLogProb:nil,firstMs:nil,fullMs:nil,contextSource:"field",model:"fixture"))
         let chats = MeetingChatStore(databaseURL:db)
         let other = try chats.createSession(scope:.init(),title:"other")
         let old = try chats.beginTurn(sessionID:other.id,question:"orchid question",scope:.init(),provider:"fixture",model:"test")
@@ -390,7 +387,7 @@ struct TranscriberTaskRunnerTests {
         let turn = try chats.beginTurn(sessionID:chat.id,question:"search history",scope:empty,provider:"fixture",model:"test")
         let tools = ChatLibraryTools(turn:turn,databaseURL:db)
         let evidence = MeetingChatEvidence(scope:empty,passages:[],dependencies:[],coverage:.init(eligibleMeetingCount:0,evidenceMeetingCount:0,isPartialRecap:false))
-        for (kind,expected): (GlobalSearchKind,String) in [(.quill,"quill answer"),(.cotypist,"orchid accepted"),(.chat,"orchid saved answer")] {
+        for (kind,expected): (GlobalSearchKind,String) in [(.chat,"orchid saved answer")] {
             let result = try await tools.execute(.search(.init(kind:kind,phrase:"orchid",app:nil,from:.distantPast,until:.distantFuture)),evidence:evidence)
             let data = Data((result.documentOutput ?? "").utf8)
             let rows = try #require((JSONSerialization.jsonObject(with:data) as? [String:Any])?["results"] as? [[String:Any]])

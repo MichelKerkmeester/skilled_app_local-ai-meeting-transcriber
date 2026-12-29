@@ -1297,21 +1297,16 @@ struct MeetingModelControllerTests {
         #expect(await eventually { c.meetingModels.hostedRuns.isEmpty })
     }
 
-    @Test("Privacy mode and Remove stop a Quill question and a dictation that are sending", arguments: [true, false])
+    @Test("Privacy mode and Remove stop a dictation that is sending", arguments: [true, false])
     func stopSpeech(byPrivacyMode: Bool) async throws {
         let f = try fixture()
         defer { try? FileManager.default.removeItem(at: f.directory) }
         let c = f.controller
         let transport = StubMistralSockets()
         let configuration = MistralRealtimeConfiguration(apiKey: mistralTestKey, language: .automatic, biasTerms: [])
-        let question = QuillQuestionRecognition(
-            hostedSession: MistralHostedDictationSession(configuration: configuration, transport: transport),
-            transcribeFile: { _ in "Question from this Mac" }
-        )
         let dictation = MistralHostedDictationSession(configuration: configuration, transport: transport)
-        c.installHostedQuillQuestionForTesting(question)
         c.installHostedDictationSessionsForTesting(recording: dictation)
-        #expect(await eventually { transport.sockets.count == 2 })
+        #expect(await eventually { transport.sockets.count == 1 })
         if byPrivacyMode {
             c.appState.privateMode = true
             c.stopHostedMeetingModelsIfUnavailable()
@@ -1320,7 +1315,6 @@ struct MeetingModelControllerTests {
         }
         #expect(await eventually { transport.sockets.allSatisfy(\.closed) })
         #expect(!c.hostedDictationSessionPresenceForTesting.recording)
-        #expect(try await question.finish(recordedURL: URL(fileURLWithPath: "/unused.wav")) == "Question from this Mac")
     }
 
     @Test("Remove during a dictation takes the provider back at once and loads the local model after it")

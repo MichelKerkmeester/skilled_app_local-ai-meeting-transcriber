@@ -177,7 +177,7 @@ struct RecordingIndicatorStyleRow: View {
                 .contentShape(Rectangle())
         }
         .featureTourTarget(row.style == .notch ? .recordingIndicatorStyle : nil)
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
         .focused($isFocused)
         .onHover { isHovered = $0 }
         .accessibilityElement(children: .ignore)

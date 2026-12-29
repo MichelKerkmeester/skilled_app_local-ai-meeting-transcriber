@@ -50,14 +50,14 @@ _memory:
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver | Verified-At |
 |-------|-----|---------------------|--------------|--------|--------|-------------|
-| AC-001 | REQ-001 | Given the removed tree, When `check-removal.py` scans every tracked text file, Then no hit stands outside the allowed history and licence list | `python3 specs/system/010-app-fork-improvements/148-remove-quill-and-cotypist/scripts/check-removal.py` prints `removal violations=0` | Unmet | - | - |
-| AC-002 | REQ-002 | Given an old library with old tables and unknown tables, When `LegacyDataPreservationTests` opens, searches, exports, backs up and restores it, Then the row counts stay equal and a new library has no old table | `LegacyDataPreservationTests` prints `issues 0` | Unmet | - | - |
-| AC-003 | REQ-003 | Given a saved Computer Use writing model, When the shared code uses its neutral name, Then Computer Use keeps its settings and model, or the report names the one choice a person makes again | `ComputerUseSettingsTests` prints `issues 0` and `check-removal.py` finds no hit in source | Unmet | - | - |
-| AC-004 | REQ-004 | Given the six commit steps, When the tree is read, Then settings, shortcuts, permissions, sounds, icons, search kinds, Insights words, setup guide, input method target, build steps, tests, pages, pictures, catalog, playbook, README and skills name neither feature | `check-removal.py` prints `removal violations=0` and the convention, catalog and playbook checkers print `violations=0` | Unmet | - | - |
-| AC-005 | REQ-005 | Given an old config and a running app, When the removal is in, Then Dictation, its presets, the shared text model, the notch, floating panels, meetings, chat and Computer Use work, and saving the old config loses no other key | the touched suites print `issues 0` and the old-config test passes | Unmet | - | - |
-| AC-006 | REQ-006 | Given a first start on an old library and an old config, When the app starts, Then no reader, purge, cleanup or migration runs and no library row, model or input source is touched | `git grep` finds no cleanup or migration file, and `LegacyDataPreservationTests` leaves the row counts equal | Unmet | - | - |
-| AC-007 | REQ-007 | Given the remaining hits, When they are read, Then each is a published changelog entry, an old packet under `specs/` or a licence line, listed with its reason | `check-removal.py` prints every kept group with its reason | Unmet | - | - |
-| AC-008 | REQ-008 | Given the final tree, When the check runs, Then it prints zero violations and every kept hit with its reason | `python3 specs/system/010-app-fork-improvements/148-remove-quill-and-cotypist/scripts/check-removal.py` prints `removal violations=0` | Unmet | - | - |
+| AC-001 | REQ-001 | Given the removed tree, When `check-removal.py` scans every tracked text file, Then no hit stands outside the allowed history and licence list | `python3 specs/system/010-app-fork-improvements/148-remove-quill-and-cotypist/scripts/check-removal.py` prints `removal violations=0` `specs/system/010-app-fork-improvements/148-remove-quill-and-cotypist/scripts/check-removal.py:1` | Met | - | 48ea1592d |
+| AC-002 | REQ-002 | Given an old library with old tables and unknown tables, When `LegacyDataPreservationTests` opens, searches, exports, backs up and restores it, Then the row counts stay equal and a new library has no old table | `LegacyDataPreservationTests` prints `issues 0` `app/native/tests/transcriber-tests/legacy-data-preservation-tests.swift:12` | Met | - | 48ea1592d |
+| AC-003 | REQ-003 | Given a saved Computer Use writing model, When the shared code uses its neutral name, Then Computer Use keeps its settings and model, or the report names the one choice a person makes again | `ComputerUseSettingsTests` prints `issues 0` and `check-removal.py` finds no hit in source `app/native/sources/native-app/settings-definitions.swift:807` | Met | - | 48ea1592d |
+| AC-004 | REQ-004 | Given the six commit steps, When the tree is read, Then settings, shortcuts, permissions, sounds, icons, search kinds, Insights words, setup guide, input method target, build steps, tests, pages, pictures, catalog, playbook, README and skills name neither feature | `check-removal.py` prints `removal violations=0` and the convention, catalog and playbook checkers print `violations=0` `app/native/sources/transcriber-core/global-search-index.swift:14` | Met | - | 48ea1592d |
+| AC-005 | REQ-005 | Given an old config and a running app, When the removal is in, Then Dictation, its presets, the shared text model, the notch, floating panels, meetings, chat and Computer Use work, and saving the old config loses no other key | the touched suites print `issues 0` and the old-config test passes `app/native/tests/transcriber-tests/computer-use-settings-tests.swift:35` | Met | - | 48ea1592d |
+| AC-006 | REQ-006 | Given a first start on an old library and an old config, When the app starts, Then no reader, purge, cleanup or migration runs and no library row, model or input source is touched | `git grep` finds no cleanup or migration file, and `LegacyDataPreservationTests` leaves the row counts equal `app/native/tests/transcriber-tests/legacy-data-preservation-tests.swift:12` | Met | - | 48ea1592d |
+| AC-007 | REQ-007 | Given the remaining hits, When they are read, Then each is a published changelog entry, an old packet under `specs/` or a licence line, listed with its reason | `check-removal.py` prints every kept group with its reason `specs/system/010-app-fork-improvements/148-remove-quill-and-cotypist/scripts/check-removal.py:1` | Met | - | 48ea1592d |
+| AC-008 | REQ-008 | Given the final tree, When the check runs, Then it prints zero violations and every kept hit with its reason | `python3 specs/system/010-app-fork-improvements/148-remove-quill-and-cotypist/scripts/check-removal.py` prints `removal violations=0` `specs/system/010-app-fork-improvements/148-remove-quill-and-cotypist/scripts/check-removal.py:1` | Met | - | 48ea1592d |
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -65,7 +65,7 @@ _memory:
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-AC-001 to AC-008 are unmet until the six commit steps and their tests land.
+AC-001 to AC-008 are met: the removal check prints zero violations, the preservation and Computer Use suites pass, and the full run plus targeted rerun pass.
 <!-- /ANCHOR:closure -->

@@ -37,7 +37,7 @@ Each `SpeakerPersonRow` carries `personID`, `displayName`, `identifierOnly` and 
 |---|---|---|
 | `native/sources/transcriber-cli/speakers-command.swift` | Handler | line 994: SpeakersPeopleCommand declares the command with its query and limit options and emits the rows |
 | `native/sources/transcriber-cli/speakers-command.swift` | Shared | line 86: people checks the limit, reads the people and their sample counts and builds each `SpeakerPersonRow` |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 2538: searchMeetingPeople reads the people who take part in a meeting that is not deleted |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 2045: searchMeetingPeople reads the people who take part in a meeting that is not deleted |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1178: peopleWithVoices counts the confirmed voice samples of each person |
 
 ### Validation And Tests

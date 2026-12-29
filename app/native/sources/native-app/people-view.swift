@@ -853,7 +853,7 @@ struct PeopleView: View {
         Text(PeopleTable.contactFootnote(total: model.recentTotal))
             .font(TranscriberTheme.metadata())
             .foregroundStyle(TranscriberTheme.textTertiary)
-            .lineLimit(2)
+            .transcriberCut(PeopleTable.contactFootnote(total: model.recentTotal), lines: 2)
             .padding(.horizontal, TranscriberTheme.spacing20)
             .frame(maxWidth: .infinity, minHeight: rem(TranscriberRowHeight.sidebar.height), alignment: .leading)
             .padding(.bottom, TranscriberTheme.spacing20)
@@ -1916,7 +1916,7 @@ struct PeopleView: View {
                 .accessibilityHint(PeopleCopy.Settings.unnamedSpeakersHint)
             }
         }
-        .help(PeopleEmptyStateLogic.commandHelp)
+        .transcriberHelp(PeopleEmptyStateLogic.commandHelp)
         .padding(.horizontal, TranscriberTheme.spacing24)
     }
 
@@ -2252,7 +2252,7 @@ struct PeopleActionLabel: View {
     var body: some View {
         Text(title)
             .font(TranscriberTheme.captionMedium())
-            .lineLimit(1)
+            .transcriberCut(title)
             .padding(.horizontal, TranscriberTheme.spacing12)
             .frame(minWidth: Self.width, minHeight: TranscriberTheme.controlHeight)
     }
@@ -2272,7 +2272,7 @@ struct PeopleMonogram: View {
             .font(size > Self.size ? TranscriberTheme.headline() : TranscriberTheme.captionMedium())
             .foregroundStyle(TranscriberTheme.textSecondary)
             // Two wide letters shrink a little rather than end in dots.
-            .lineLimit(1)
+            .transcriberCut(initials)
             .minimumScaleFactor(0.7)
             .frame(width: size, height: size)
             .background(TranscriberTheme.surfacePrimary, in: Circle())

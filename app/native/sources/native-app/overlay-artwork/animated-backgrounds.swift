@@ -621,7 +621,8 @@ struct OverlayBackgroundView: View {
             }
             vignetteLayer
             if let urgency {
-                OverlayUrgencyLayer(urgency: urgency, accent: palette.accent, quality: quality)
+                OverlayUrgencyLayer(urgency: urgency, accent: palette.accent, quality: quality,
+                                    animate: moving)
             }
         }
         .ignoresSafeArea()

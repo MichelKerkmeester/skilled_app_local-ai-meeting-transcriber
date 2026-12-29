@@ -585,6 +585,7 @@ private struct HeatmapCell: View {
             }
             .onHover { onHover($0) }
             .onTapGesture { onActivate() }
+            .transcriberPointer()
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(TranscriberCalendarHeatmapLogic.accessibilityValue(
                 for: day, calendar: calendar, unitName: unitName, singularUnitName: singularUnitName))
@@ -616,7 +617,7 @@ struct TranscriberHeatmapPager: View {
             Text(title)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(title)
                 .fixedSize()
             pagerButton("Next month", symbol: .caretRight, enabled: shownIndex < pages.count - 1) {
                 pageIndex = min(pages.count - 1, shownIndex + 1)
@@ -636,6 +637,7 @@ struct TranscriberHeatmapPager: View {
         // A disabled arrow stays bare, like its working twin.
         .buttonStyle(.transcriber(.quiet, disabledPlate: false))
         .disabled(!enabled)
+        .transcriberHelp(label)
         .accessibilityLabel(label)
     }
 }

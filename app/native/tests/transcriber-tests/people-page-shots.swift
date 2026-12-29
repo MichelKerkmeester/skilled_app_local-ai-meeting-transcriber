@@ -330,7 +330,7 @@ extension Fixture {
     func addPeopleBelowTheFold() {
         guard let meetingID = try? store.recentMeetings(limit: 1).first?.id else { return }
         for number in 1...14 {
-            let name = "Quill Tester \(number)"
+            let name = "Nova Tester \(number)"
             try? store.attachMeetingParticipant(
                 meetingID: meetingID,
                 participant: MeetingParticipantDraft(participantIdentifier: "shot-\(number)", displayName: name, emailAddress: nil))

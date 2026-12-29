@@ -5,7 +5,7 @@
 import Foundation
 
 /// Presentation-only spacing for dictation paste. Recognition and saved text
-/// remain unchanged, as do Quill and other verbatim paste callers.
+/// remain unchanged, as do other verbatim paste callers.
 enum DictationPasteSpacing {
     static func trailingSeparator(after text: String) -> String {
         guard let last = text.last, !last.isWhitespace else { return "" }

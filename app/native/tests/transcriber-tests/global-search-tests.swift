@@ -23,10 +23,6 @@ struct GlobalSearchTests {
                 CREATE TABLE computer_use_traces(dictation_id INTEGER,final_message TEXT,trace_json TEXT);
                 CREATE TABLE meetings(id INTEGER PRIMARY KEY,start_time TEXT,title TEXT,raw_transcript TEXT,manual_notes TEXT,formatted_notes TEXT,deleted_at REAL);
                 CREATE TABLE meeting_participants(meeting_id INTEGER,participant_identifier TEXT,display_name TEXT,email_address TEXT,is_suppressed INTEGER NOT NULL DEFAULT 0);
-                CREATE TABLE quill_conversations(id INTEGER PRIMARY KEY,timestamp TEXT,deleted_at REAL);
-                CREATE TABLE quill_conversation_turns(id INTEGER PRIMARY KEY,conversation_id INTEGER REFERENCES quill_conversations(id) ON DELETE CASCADE,body TEXT);
-                CREATE TABLE cotypist_sessions(id INTEGER PRIMARY KEY,timestamp TEXT,target_app_name TEXT,target_app_bundle_id TEXT,deleted_at REAL);
-                CREATE TABLE cotypist_suggestions(id INTEGER PRIMARY KEY,session_id INTEGER REFERENCES cotypist_sessions(id) ON DELETE CASCADE,accepted_text TEXT,suggestion_text TEXT);
                 CREATE TABLE meeting_chat_sessions(id TEXT PRIMARY KEY,body TEXT,updated_at REAL);
                 CREATE TABLE meeting_chat_turns(id TEXT PRIMARY KEY,session_id TEXT REFERENCES meeting_chat_sessions(id) ON DELETE CASCADE,state TEXT,body TEXT);
                 """)
@@ -294,8 +290,6 @@ struct GlobalSearchTests {
         let f = try Fixture()
         try f.sql("""
             INSERT INTO dictations VALUES(1,'2026-11-01T10:00:00Z','orchid','dictation','Editor','com.test.editor',NULL);
-            INSERT INTO quill_conversations VALUES(1,'2026-11-01T10:00:00Z',NULL);
-            INSERT INTO quill_conversation_turns VALUES(1,1,'{bad');
             INSERT INTO meeting_chat_sessions VALUES('chat','{bad',1793527200);
             INSERT INTO meeting_chat_turns VALUES('turn','chat','completed','{bad');
             """)
@@ -304,14 +298,12 @@ struct GlobalSearchTests {
         #expect(try index.search(.init(text: "violet"), validateDerived: { _, _ in true }).isEmpty)
         // Triggers must not turn a malformed sibling into a failure of a valid write.
         try f.sql("""
-            INSERT INTO quill_conversation_turns VALUES(2,1,'{"question":"lily","answer":"answer"}');
             INSERT INTO meeting_chat_turns VALUES('good','chat','completed','{"question":"lily","originalAnswer":"answer"}');
-            UPDATE quill_conversation_turns SET body='{still bad' WHERE id=1;
             UPDATE meeting_chat_sessions SET body='{still bad' WHERE id='chat';
             UPDATE meeting_chat_turns SET body='{still bad' WHERE id='turn';
             """)
-        #expect(Set(try index.search(.init(text: "lily"), validateDerived: { _, _ in true }).map(\.kind)) == [.quill, .chat])
-        try f.sql("DELETE FROM quill_conversation_turns WHERE id=2; DELETE FROM meeting_chat_turns WHERE id='good';")
+        #expect(Set(try index.search(.init(text: "lily"), validateDerived: { _, _ in true }).map(\.kind)) == [.chat])
+        try f.sql("DELETE FROM meeting_chat_turns WHERE id='good';")
         #expect(try index.search(.init(text: "lily"), validateDerived: { _, _ in true }).isEmpty)
     }
 
@@ -319,12 +311,11 @@ struct GlobalSearchTests {
     func upgradeJSONProjections() throws {
         let f = try Fixture()
         try f.sql("""
-            INSERT INTO quill_conversations VALUES(1,'2026-11-01T10:00:00Z',NULL);
-            INSERT INTO quill_conversation_turns VALUES(1,1,'{"question":"orchid","answer":"answer"}');
+            INSERT INTO meeting_chat_sessions VALUES('chat','{bad',1793527200);
+            INSERT INTO meeting_chat_turns VALUES('turn','chat','completed','{"question":"orchid","originalAnswer":"answer"}');
             """)
         _ = try GlobalSearchIndex(databaseURL: f.url)
         let sources = [
-            ("quill", ["quill_conversations", "quill_conversation_turns"], "quill_conversation_turns"),
             ("chat", ["meeting_chat_sessions", "meeting_chat_turns"], "meeting_chat_turns")
         ]
         for (prefix, tables, bodyTable) in sources {
@@ -340,19 +331,17 @@ struct GlobalSearchTests {
                 try f.sql("CREATE TRIGGER global_search_\(prefix)_v1_\(bodyTable)_\(event) AFTER \(event) ON \(bodyTable) BEGIN SELECT json_extract(\(row).body,'$.question'); END")
             }
         }
-        try f.sql("UPDATE global_search_documents SET text='obsolete', title='obsolete' WHERE kind='quill'")
+        try f.sql("UPDATE global_search_documents SET text='obsolete', title='obsolete' WHERE kind='chat'")
         let upgraded = try GlobalSearchIndex(databaseURL: f.url)
         #expect(try upgraded.search(.init(text: "obsolete")).isEmpty)
-        #expect(try upgraded.search(.init(text: "orchid")).count == 1)
+        #expect(try upgraded.search(.init(text: "orchid"), validateDerived: { _, _ in true }).count == 1)
         try f.sql("""
-            UPDATE quill_conversation_turns SET body='{bad' WHERE id=1;
-            INSERT INTO meeting_chat_sessions VALUES('chat','{bad',1793527200);
-            INSERT INTO meeting_chat_turns VALUES('turn','chat','completed','{bad');
+            UPDATE meeting_chat_turns SET body='{bad' WHERE id='turn';
             """)
         #expect(try upgraded.search(.init(text: "orchid")).isEmpty)
         var statement: OpaquePointer?
         defer { sqlite3_finalize(statement) }
-        #expect(sqlite3_prepare_v2(f.db, "SELECT count(*) FROM sqlite_master WHERE name GLOB 'global_search_quill_v1*' OR name GLOB 'global_search_chat_v1*'", -1, &statement, nil) == SQLITE_OK)
+        #expect(sqlite3_prepare_v2(f.db, "SELECT count(*) FROM sqlite_master WHERE name GLOB 'global_search_chat_v1*'", -1, &statement, nil) == SQLITE_OK)
         #expect(sqlite3_step(statement) == SQLITE_ROW)
         #expect(sqlite3_column_int(statement, 0) == 0)
     }
@@ -393,23 +382,6 @@ struct GlobalSearchTests {
         #expect(try index.search(.init(text: "\"")).isEmpty)
         let end = ISO8601DateFormatter().date(from: "2026-11-02T00:00:00Z")!
         #expect(try index.search(.init(text: "orchid", until: end)).count == 2)
-    }
-
-    @Test("Only accepted Cotypist text and saved Quill exchanges are searchable")
-    func writingSources() throws {
-        let f = try Fixture()
-        let index = try GlobalSearchIndex(databaseURL: f.url)
-        try f.sql("""
-            INSERT INTO quill_conversations VALUES(1,'2026-11-01T10:00:00Z',NULL);
-            INSERT INTO quill_conversation_turns VALUES(1,1,'{"question":"orchid request","answer":"violet response"}');
-            INSERT INTO cotypist_sessions VALUES(2,'2026-11-01T10:00:00Z','Editor','com.test.editor',NULL);
-            INSERT INTO cotypist_suggestions VALUES(2,2,'accepted orchid','unaccepted secret');
-            """)
-        #expect(try index.search(.init(text: "orchid")).count == 2)
-        #expect(try index.search(.init(text: "violet", kinds: [.quill])).count == 1)
-        #expect(try index.search(.init(text: "secret")).isEmpty)
-        try f.sql("DELETE FROM quill_conversations WHERE id=1; UPDATE cotypist_sessions SET deleted_at=1 WHERE id=2;")
-        #expect(try index.search(.init(text: "orchid")).isEmpty)
     }
 
     @Test("Chat invalidation removes answers and excluded private model fields never enter index")
@@ -476,25 +448,25 @@ struct GlobalSearchTests {
     func repairChildSourceTriggers() throws {
         let f = try Fixture()
         try f.sql("""
-            INSERT INTO quill_conversations VALUES(1,'2026-11-01T10:00:00Z',NULL);
-            INSERT INTO quill_conversation_turns VALUES(1,1,'{"question":"orchid","answer":"old answer"}');
+            INSERT INTO meeting_chat_sessions VALUES('chat','{bad',1793527200);
+            INSERT INTO meeting_chat_turns VALUES('turn','chat','completed','{"question":"orchid","originalAnswer":"old answer"}');
             """)
         let index = try GlobalSearchIndex(databaseURL: f.url)
-        #expect(try index.search(.init(text: "orchid")).count == 1)
+        #expect(try index.search(.init(text: "orchid"), validateDerived: { _, _ in true }).count == 1)
         try f.sql("""
-            DROP TABLE quill_conversation_turns;
-            CREATE TABLE quill_conversation_turns(id INTEGER PRIMARY KEY,conversation_id INTEGER REFERENCES quill_conversations(id) ON DELETE CASCADE,body TEXT);
-            INSERT INTO quill_conversation_turns VALUES(2,1,'{"question":"violet","answer":"new answer"}');
+            DROP TABLE meeting_chat_turns;
+            CREATE TABLE meeting_chat_turns(id TEXT PRIMARY KEY,session_id TEXT,state TEXT,body TEXT);
+            INSERT INTO meeting_chat_turns VALUES('turn2','chat','completed','{"question":"violet","originalAnswer":"new answer"}');
             """)
-        #expect(try index.search(.init(text: "orchid")).isEmpty)
-        #expect(try index.search(.init(text: "violet")).count == 1)
+        #expect(try index.search(.init(text: "orchid"), validateDerived: { _, _ in true }).isEmpty)
+        #expect(try index.search(.init(text: "violet"), validateDerived: { _, _ in true }).count == 1)
         // DictationStore opens a fresh connection per mutation after migration.
         // Do not retain SQLite's pre-repair foreign-key schema on the fixture writer.
         try f.reopenWriter()
-        try f.sql("INSERT INTO quill_conversation_turns VALUES(3,1,'{\"question\":\"lily\",\"answer\":\"later answer\"}')")
-        #expect(try index.search(.init(text: "lily")).count == 1)
-        try f.sql("DELETE FROM quill_conversations WHERE id=1")
-        #expect(try index.search(.init(text: "violet")).isEmpty)
+        try f.sql("INSERT INTO meeting_chat_turns VALUES('turn3','chat','completed','{\"question\":\"lily\",\"originalAnswer\":\"later answer\"}')")
+        #expect(try index.search(.init(text: "lily"), validateDerived: { _, _ in true }).count == 1)
+        try f.sql("DELETE FROM meeting_chat_sessions WHERE id='chat'")
+        #expect(try index.search(.init(text: "violet"), validateDerived: { _, _ in true }).isEmpty)
     }
 
     @Test("An unrelated write during validation is retried without failing search")

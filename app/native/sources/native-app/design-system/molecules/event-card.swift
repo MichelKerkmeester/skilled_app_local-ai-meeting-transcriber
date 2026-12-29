@@ -428,9 +428,7 @@ struct TranscriberEventCard: View {
                 Text(title)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help(title)
+                    .transcriberCut(title)
                 metaLine
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -507,6 +505,7 @@ struct TranscriberEventCard: View {
         }
         .coordinateSpace(.named(Self.hitSpace))
         .onTapGesture(count: 2, perform: onActivate)
+        .transcriberPointer()
         // The gesture runs beside the button inside the card, so the place of the click decides.
         // A click on the trailing action never counts as a click on the card.
         .simultaneousGesture(SpatialTapGesture().onEnded { value in
@@ -526,6 +525,15 @@ struct TranscriberEventCard: View {
                 Button(spoken.title) { spoken.run() }
             }
         }
+        // Over the whole block, so the room beside a title or an action answers too. It
+        // follows the combined element, which would otherwise not carry it.
+        .transcriberWholeHelp(blockHelp)
+    }
+
+    /// The tooltip of the block: its whole title, or the host's words for it, and then its time.
+    /// A block too small for a line still gives both, so it stands at every size.
+    private var blockHelp: String {
+        [helpText ?? title, timeRangeText ?? startText].compactMap { $0 }.joined(separator: "\n")
     }
 
     /// The second line: the host's parts in order, each in its tone.
@@ -536,7 +544,7 @@ struct TranscriberEventCard: View {
                     .font(TranscriberTheme.metadata())
                     .monospacedDigit()
                     .foregroundStyle(part.tone.color)
-                    .lineLimit(1)
+                    .transcriberCut(part.text)
                     .fixedSize(horizontal: true, vertical: false)
             }
         }
@@ -568,7 +576,7 @@ struct TranscriberEventCard: View {
         .buttonStyle(.transcriber(compact ? .secondary : .primary, size: size))
         // The button keeps its whole label while the title gives up its end.
         .fixedSize(horizontal: true, vertical: false)
-        .help(action.help ?? action.label)
+        .transcriberHelp(action.help ?? action.label)
         // Hidden from VoiceOver: the card reads its action once, in words, among its actions.
         .accessibilityHidden(true)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.hitSpace)) } action: { frame in
@@ -647,7 +655,6 @@ struct TranscriberEventCard: View {
                     .allowsHitTesting(false)
             }
         }
-        .help(helpText ?? title)
     }
 
     /// The time text that stands in a manual room, range first and start second.
@@ -675,7 +682,7 @@ struct TranscriberEventCard: View {
             .font(TranscriberTheme.metadata())
             .monospacedDigit()
             .foregroundStyle(lineTimeInk)
-            .lineLimit(1)
+            .transcriberCut(text)
             .fixedSize(horizontal: true, vertical: false)
     }
 
@@ -686,8 +693,7 @@ struct TranscriberEventCard: View {
                 Text(line)
                     .font(lineTitleFont)
                     .foregroundStyle(lineTitleInk)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .transcriberCut(line)
             }
         }
     }
@@ -701,8 +707,7 @@ struct TranscriberEventCard: View {
             Text(text)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .transcriberCut(text)
         }
         .padding(.top, topGap ? TranscriberTheme.spacing4 : 0)
     }
@@ -855,7 +860,7 @@ struct TranscriberEventCard: View {
                             Text(people)
                                 .font(TranscriberTheme.caption())
                                 .foregroundStyle(TranscriberTheme.textSecondary)
-                                .lineLimit(1)
+                                .transcriberCut(people)
                         }
                     }
                 }
@@ -933,15 +938,14 @@ struct TranscriberEventCard: View {
                 Text(secondaryLabel)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(secondaryLabel)
                     .fixedSize(horizontal: true, vertical: false)
             }
             Text(fitted)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(lineTimeInk)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .help(text)
+                .transcriberCut(fitted)
+                .help(fitted == text ? blockHelp : blockHelp + "\n" + text)
         }
     }
 
@@ -984,13 +988,12 @@ struct TranscriberEventCard: View {
                     Text("·")
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut("·")
                 }
                 Text(piece.text)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(piece.ink)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .transcriberCut(piece.text)
             }
         }
     }
@@ -1013,7 +1016,7 @@ struct TranscriberEventCard: View {
                     .foregroundStyle(lineTimeInk)
                     .frame(minWidth: rem(TranscriberStep.space32), alignment: .trailing)
                     .fixedSize(horizontal: true, vertical: false)
-                    .lineLimit(1)
+                    .transcriberCut(startText)
                     .padding(.trailing, rem(TranscriberStep.space6))
             }
             titleLinesView(lines)

@@ -363,7 +363,7 @@ struct TranscriberLineNumber: View {
         Text("\(line)")
             .font(TranscriberTheme.font(size: TranscriberLineNumberedEditor.editorFontSize, design: .monospaced))
             .monospacedDigit()
-            .lineLimit(1)
+            .transcriberCut("\(line)")
             .foregroundStyle(isError ? TranscriberTheme.destructiveText : TranscriberTheme.textTertiary)
             .frame(width: width, alignment: .trailing)
             .textSelection(.disabled)

@@ -54,8 +54,8 @@ struct ShortcutsView: View {
     @State private var confirmsResetAll = false
     @State private var previewRecording: ShortcutsRenderPreview?
     @State private var settingError: String?
-    /// The saved sidebar order. A drag renumbers the View menu, so the page reads the menu again.
-    @AppStorage(SidebarOrder.preferenceKey) private var savedSidebarOrder = ""
+    /// The saved sidebar layout. A move reorders the View menu, so the page reads the menu again.
+    @AppStorage(SidebarLayout.preferenceKey) private var savedSidebarLayout = ""
 
     /// Everything the keys, the panel, the rows and the bar read from one render.
     private struct TableState {
@@ -106,7 +106,7 @@ struct ShortcutsView: View {
     var body: some View {
         // Build once for this surface; Observation refreshes dynamic choices.
         let _ = appState.config
-        let _ = savedSidebarOrder
+        let _ = savedSidebarLayout
         let definitions = presentationCatalog.definitions(for: controller)
         let state = tableState(definitions: definitions)
         return content(state)
@@ -195,10 +195,6 @@ struct ShortcutsView: View {
             reconcileIndependentShortcutState()
             if !enabled, recordingTarget == .computerUse { stopRecording() }
         }
-        .onChange(of: appState.config.enableQuilMode) { _, enabled in
-            reconcileIndependentShortcutState()
-            if !enabled, recordingTarget == .quil { stopRecording() }
-        }
         .onChange(of: appState.config.enableMeetingRecordingHotkey) { _, enabled in
             reconcileIndependentShortcutState()
             if !enabled, recordingTarget == .meetingRecording { stopRecording() }
@@ -253,10 +249,10 @@ struct ShortcutsView: View {
                         .strokeBorder(offersJump ? TranscriberTheme.warningBorder : TranscriberTheme.listBorder, lineWidth: TranscriberTheme.hairline)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.transcriberPlain)
             .fixedSize()
             .disabled(!offersJump)
-            .help(startsReplacement ? ShortcutsCopy.Conflict.replaceFor(title) : ShortcutsCopy.Conflict.nextTakenHelp)
+            .transcriberHelp(startsReplacement ? ShortcutsCopy.Conflict.replaceFor(title) : ShortcutsCopy.Conflict.nextTakenHelp)
             .accessibilityLabel(startsReplacement
                 ? ShortcutsCopy.Conflict.replaceFor(title, summary: summary.label)
                 : ShortcutsCopy.Conflict.showNext(summary.label))
@@ -586,7 +582,7 @@ struct ShortcutsView: View {
         }
         .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
         .disabled(pendingShortcut != nil)
-        .help(ShortcutsCopy.Row.edit(entry.title))
+        .transcriberHelp(ShortcutsCopy.Row.edit(entry.title))
         .accessibilityLabel(ShortcutsCopy.Row.edit(entry.title))
         .accessibilityIdentifier("shortcuts.edit.\(assignment.rawValue)")
         .accessibilityHint(ShortcutsCopy.recordsNewHint)
@@ -601,7 +597,7 @@ struct ShortcutsView: View {
         }
         .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
         .disabled(pendingShortcut != nil)
-        .help(ShortcutsCopy.Row.clearHelp(entry.title))
+        .transcriberHelp(ShortcutsCopy.Row.clearHelp(entry.title))
         .accessibilityLabel(ShortcutsCopy.Row.clear(entry.title))
         .accessibilityIdentifier("shortcuts.clear.\(assignment.rawValue)")
         .accessibilityHint(ShortcutsCopy.Row.clearHint)
@@ -617,7 +613,7 @@ struct ShortcutsView: View {
         }
         .buttonStyle(.transcriber(.secondary, size: .regular))
         .disabled(pendingShortcut != nil)
-        .help(ShortcutsCopy.Row.addHelp(entry.title))
+        .transcriberHelp(ShortcutsCopy.Row.addHelp(entry.title))
         .accessibilityLabel(ShortcutsCopy.Row.addLabel(entry.title))
         .accessibilityIdentifier("shortcuts.add.\(assignment.rawValue)")
         .accessibilityHint(ShortcutsCopy.Row.addHint)
@@ -705,7 +701,7 @@ struct ShortcutsView: View {
                     TranscriberSettingControl(controller: controller, id: "dictation_activation",
                                          onShortcutCapture: prepareRecordingModeShortcut)
                         .frame(width: rem(ShortcutsTableMetrics.optionControlWidth))
-                        .help(ShortcutsCopy.Options.captureHelp)
+                        .transcriberHelp(ShortcutsCopy.Options.captureHelp)
                         // The disabled control draws its own disabled ink, so it is not dimmed again.
                         .disabled(!appState.config.enablePushToTalk || recordingTarget != nil || pendingShortcut != nil)
                 }
@@ -749,11 +745,6 @@ struct ShortcutsView: View {
         if config.enablePushToTalk, !config.isDictationCombinationToggle {
             delays.append(.init(title: ShortcutsCopy.Options.dictation, value: config.hotkeyTriggerThresholdMS) { value in
                 controller.updateConfig { $0.hotkeyTriggerThresholdMS = value }
-            })
-        }
-        if config.enableQuilMode {
-            delays.append(.init(title: ShortcutsCopy.Options.quill, value: config.quilHotkeyTriggerThresholdMS) { value in
-                controller.updateConfig { $0.quilHotkeyTriggerThresholdMS = value }
             })
         }
         if config.enableComputerUseHotkey {
@@ -810,7 +801,7 @@ struct ShortcutsView: View {
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textLabel)
         }
-        .help(ShortcutsCopy.Options.delayHelp(min: HotkeyTriggerTiming.minThresholdMilliseconds, max: HotkeyTriggerTiming.maxThresholdMilliseconds))
+        .transcriberHelp(ShortcutsCopy.Options.delayHelp(min: HotkeyTriggerTiming.minThresholdMilliseconds, max: HotkeyTriggerTiming.maxThresholdMilliseconds))
     }
 
     // MARK: - 6. ACTIONS, KEYS AND BAR
@@ -1214,7 +1205,6 @@ struct ShortcutsView: View {
         let checks: [(ShortcutAssignment, Bool)] = [
             (.meetingRecording, appState.config.enableMeetingRecordingHotkey),
             (.computerUse, appState.config.enableComputerUseHotkey),
-            (.quil, appState.config.enableQuilMode),
         ]
         for (target, isEnabled) in checks {
             if controller.independentShortcutPermissionMessageIfNeeded(isEnabled: isEnabled) != nil,
@@ -1380,6 +1370,7 @@ struct ShortcutsTableRow<Trailing: View>: View {
         .background(TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHovering || forceHover, radius: rem(7)))
         .contentShape(Rectangle())
         .onTapGesture(count: 2, perform: onActivate)
+        .transcriberPointer()
         .simultaneousGesture(TapGesture().onEnded { onSelect() })
         .onHover { isHovering = $0 }
         .accessibilityElement(children: .contain)
@@ -1407,7 +1398,7 @@ struct ShortcutsTableRow<Trailing: View>: View {
                 .lineLimit(2)
                 .truncationMode(.tail)
                 .fixedSize(horizontal: false, vertical: true)
-                .help(title)
+                .transcriberHelp(title)
             // The blocked word and its button share the help line while they fit beside it,
             // and take a line of their own when the page is too narrow for all three.
             ViewThatFits(in: .horizontal) {
@@ -1428,7 +1419,7 @@ struct ShortcutsTableRow<Trailing: View>: View {
         Text(help)
             .font(TranscriberTheme.caption())
             .foregroundStyle(TranscriberTheme.textTertiary)
-            .lineLimit(2)
+            .transcriberCut(help, lines: 2)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -1439,8 +1430,8 @@ struct ShortcutsTableRow<Trailing: View>: View {
             Text(blockedWord)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.warningText)
-                .lineLimit(1)
-                .help(blockedHelp ?? blockedWord)
+                .transcriberCut(blockedWord)
+                .transcriberHelp(blockedHelp ?? blockedWord)
         }
         if let reviewAccess {
             TranscriberSettingControl.InlineRecoveryAction(
@@ -1516,7 +1507,7 @@ struct ShortcutRecorderCell: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(ShortcutRecorderButtonStyle())
-                .help(ShortcutsCopy.Recorder.idleHelp)
+                .transcriberHelp(ShortcutsCopy.Recorder.idleHelp)
                 .accessibilityLabel(accessibilityName)
                 .accessibilityValue(accessibilityValue)
                 .accessibilityHint(ShortcutsCopy.recordsNewHint)
@@ -1583,7 +1574,7 @@ struct ShortcutRecorderCell: View {
             .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
         }
         .buttonStyle(.transcriber(.secondary, size: .regular))
-        .help(ShortcutsCopy.Recorder.escapeHelp)
+        .transcriberHelp(ShortcutsCopy.Recorder.escapeHelp)
         .accessibilityLabel(ShortcutsCopy.Recorder.cancelRecording)
         .accessibilityIdentifier("shortcuts.recording.cancel")
     }

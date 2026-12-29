@@ -256,7 +256,7 @@ struct TranscriberStatStrip: View {
         Text(item.label)
             .font(TranscriberTheme.calloutMedium())
             .foregroundStyle(TranscriberTheme.textSecondary)
-            .lineLimit(1)
+            .transcriberCut(item.label)
     }
 
     private func value(_ item: TranscriberStatStripItem) -> some View {
@@ -266,7 +266,7 @@ struct TranscriberStatStrip: View {
             .monospacedDigit()
             .contentTransition(.numericText())
             .foregroundStyle(TranscriberTheme.textPrimary)
-            .lineLimit(1)
+            .transcriberCut(item.value)
             .minimumScaleFactor(0.6)
     }
 
@@ -274,7 +274,7 @@ struct TranscriberStatStrip: View {
         Text(item.caption)
             .font(TranscriberTheme.captionMedium())
             .foregroundStyle(TranscriberTheme.textTertiary)
-            .lineLimit(1)
+            .transcriberCut(item.caption)
     }
 
     // MARK: - 3b. INLINE
@@ -333,12 +333,12 @@ struct TranscriberStatStrip: View {
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut(item.value)
                 .fixedSize()
             Text(item.caption.isEmpty ? item.label : item.caption)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(item.caption.isEmpty ? item.label : item.caption)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(item.label), \(item.value) \(item.caption)")

@@ -18,7 +18,6 @@ extension TranscriberController {
         resetChatForPrivacyTransition()
         appState.privateMode = enabled
         stopHostedMeetingModelsIfUnavailable()
-        CotypistService.shared.privacyChanged()
     }
 
     func privateModeDefinition() -> TranscriberSetting {
@@ -124,10 +123,10 @@ extension TranscriberController {
 
         let allLocalCleanup = PostProcessorOption.all.map(OnDeviceCleanupModel.gguf)
             + Gemma4LiteRTModel.allCases.map(OnDeviceCleanupModel.gemma4)
-        add("cleanup_on_device_model", "On-device cleanup model", allLocalCleanup.map { .init(id: $0.quilModelID, label: $0.label) },
+        add("cleanup_on_device_model", "On-device cleanup model", allLocalCleanup.map { .init(id: $0.writingModelID, label: $0.label) },
             read: { $0.postProcessorBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend ? $0.postProcessorGemmaModel : $0.activePostProcessorId },
             unavailable: { value in
-                guard let model = allLocalCleanup.first(where: { $0.quilModelID == value }) else { return "Unknown model." }
+                guard let model = allLocalCleanup.first(where: { $0.writingModelID == value }) else { return "Unknown model." }
                 switch model {
                 case .gguf(let option): return (availability.map { $0.postProcessorIDs.contains(option.id) } ?? option.isDownloaded) && option.isCompatible(with: self.selectedBackend) ? nil : "Download a compatible cleanup model first."
                 case .gemma4(let model):
@@ -137,7 +136,7 @@ extension TranscriberController {
                     return (availability.map { $0.gemmaIDs.contains(model.rawValue) } ?? Gemma4LiteRTModelStore.isAvailableLocally(model: model)) && TranscriptCleanupBackendOption.gemma4LiteRT.isCompatible(with: self.selectedBackend) ? nil : "Download a compatible Gemma cleanup model first."
                 }
             }) { value in
-            guard let model = allLocalCleanup.first(where: { $0.quilModelID == value }) else { return }
+            guard let model = allLocalCleanup.first(where: { $0.writingModelID == value }) else { return }
             switch model {
             case .gguf(let option): self.selectPostProcessor(option)
             case .gemma4(let model): self.selectGemma4PostProcessor(model)
@@ -275,7 +274,6 @@ extension TranscriberController {
         toggle("launch_at_login", "Launch at login", \.launchAtLogin, apply: setLaunchAtLogin)
         toggle("open_dashboard", "Open dashboard on launch", \.openDashboardOnLaunch)
         toggle("sound", "Sound effects", \.soundEnabled)
-        toggle("quill_sound", "Quill sounds", \.quilSoundEnabled)
         toggle("pause_media", "Pause media during dictation", \.pauseMediaDuringDictation)
         toggle("mute_audio", "Mute system audio during dictation", \.muteSystemAudioDuringDictation)
         toggle("show_hotkey_menu", "Show shortcut in menu bar", \.showHotkeyInMenuBar)
@@ -301,6 +299,14 @@ extension TranscriberController {
             }) { value in
             guard let anchor = IndicatorAnchor(rawValue: value) else { return }
             self.updateConfig { $0.indicatorAnchor = anchor }
+            self.refreshIndicatorVisibility()
+        }
+        add("during_meeting", "Recording window during a meeting",
+            MeetingWindowStyle.allCases.map { Choice(id: $0.rawValue, label: $0.label) },
+            read: { $0.meetingWindowStyle.rawValue }) { value in
+            guard let style = MeetingWindowStyle(rawValue: value) else { return }
+            self.updateConfig { $0.meetingWindowStyle = style }
+            // A running meeting takes the choice at once.
             self.refreshIndicatorVisibility()
         }
         add("notch_style", "Notch style", NotchMeetingStyle.allCases.map { Choice(id: $0.rawValue, label: $0.label) },
@@ -440,62 +446,6 @@ extension TranscriberController {
             if !self.config.enableScreenContext { return SettingAvailabilityReason.appContextFirst }
             return CGPreflightScreenCaptureAccess() ? nil : "Grant Screen Recording in System Settings to enable screen OCR context."
         })
-        // Cotypist (experimental): its Settings section and input method exist only in builds that bundle it.
-        // Builds without it refuse every Cotypist change, so nothing (a model download included) runs there.
-        let cotypistMissing: String? = (availability?.cotypistAvailable ?? CotypistSetup.isAvailable) ? nil : SettingAvailabilityReason.cotypistNotIncluded
-        // On only once the Cotypist input source is selected. Turning it on before the user has added
-        // the input source opens Keyboard settings with a guide, and says so instead of claiming "On".
-        add("cotypist_enabled", "Cotypist typeahead suggestions", [.init(id: "on", label: "On"), .init(id: "off", label: "Off")],
-            read: { _ in CotypistSetup.shared.state == .on ? "on" : "off" },
-            unavailable: { $0 == "on" ? cotypistMissing : nil }) { value in
-            CotypistSetup.shared.setOn(value == "on")
-            if value == "on", CotypistSetup.shared.state == .addingInputSource {
-                throw TranscriberSettings.Failure.rejected(
-                    "Add \(CotypistSetup.displayName) in Keyboard settings to finish turning Cotypist on. It turns on as soon as it's added.")
-            }
-        }
-        for app in CotypistQuietApps.candidates(quiet: config.cotypistDisabledApps) {
-            add(CotypistQuietApps.settingID(app.bundleID), "Cotypist quiet in \(app.name)",
-                [.init(id: "on", label: "On"), .init(id: "off", label: "Off")],
-                read: { $0.cotypistDisabledApps.contains(app.bundleID) ? "on" : "off" },
-                // App names and bundle IDs are private: voice sees one group until it inspects it.
-                discovery: .init(id: "cotypist_quiet_apps", label: "Keep Cotypist quiet in an app"),
-                unavailable: { _ in cotypistMissing }) { value in
-                self.updateConfig { config in
-                    config.cotypistDisabledApps.removeAll { $0 == app.bundleID }
-                    if value == "on" { config.cotypistDisabledApps.append(app.bundleID) }
-                }
-            }
-        }
-        add("cotypist_model", "Cotypist model", CotypistModel.allCases.map { Choice(id: $0.rawValue, label: $0.label) },
-            read: { $0.cotypistModel.rawValue },
-            unavailable: { value in
-                if let cotypistMissing { return cotypistMissing }
-                guard let model = CotypistModel(rawValue: value) else { return "Unknown Cotypist model." }
-                return CotypistSetup.shared.state(of: model) == .unavailable ? "\(model.label) isn't available to download yet." : nil
-            }) { value in
-            guard let model = CotypistModel(rawValue: value) else { return }
-            self.updateConfig { $0.cotypistModel = model }
-            CotypistSetup.shared.download(model)
-            CotypistService.shared.modelChanged()
-        }
-        menu("cotypist_length", "Cotypist suggestion length", CotypistSuggestionLength.allCases,
-             \.cotypistSuggestionLength, title: \.label, unavailable: { _ in cotypistMissing })
-        add("cotypist_frequency", "Cotypist suggestion frequency",
-            CotypistFrequency.allCases.map { Choice(id: $0.rawValue, label: $0.label) },
-            read: { $0.cotypistFrequency.rawValue }, presentation: .discreteSlider,
-            unavailable: { _ in cotypistMissing }) { value in
-            guard let frequency = CotypistFrequency(rawValue: value) else { return }
-            self.updateConfig { $0.cotypistFrequency = frequency }
-        }
-        toggle("cotypist_complete_words", "Cotypist finishes half-typed words", \.cotypistCompleteWords,
-               unavailable: { _ in cotypistMissing })
-        menu("cotypist_word_pause", "Cotypist pause before completing a word", CotypistWordPause.allCases,
-             \.cotypistWordPause, title: \.label, unavailable: { _ in cotypistMissing })
-        toggle("cotypist_screen_context", "Cotypist uses on-screen text", \.cotypistUseScreenContext,
-               requestPermission: self.showPermissionsSettings,
-               unavailable: { cotypistMissing ?? ($0 && !CGPreflightScreenCaptureAccess() ? "Grant Screen Recording in System Settings so Cotypist can read on-screen text." : nil) })
-
         add("dictation_provider", "Dictation provider", DictationProvider.allCases.map { .init(id: $0.rawValue, label: $0.label) },
             read: { $0.dictationProvider }, voiceUnavailable: { value in
                 value == DictationProvider.mistral.rawValue && !self.config.mistralAudioConsent
@@ -604,10 +554,6 @@ extension TranscriberController {
         }
 
         toggle("transcript_cleanup", "AI transcript cleanup", \.enablePostProcessor, apply: setPostProcessorEnabled)
-        toggle("quill", "Quill rewrite selected text", \.enableQuilMode,
-               requestPermission: self.requestSettingsPermissions,
-               permissionGate: { _ in .standard(feature: "Quill", purpose: "for voice edits") },
-               unavailable: shortcutPermission(feature: "Quill", purpose: "for voice edits")) { try checkShortcut(self.updateQuilModeEnabled($0)) }
         add("cleanup_source", "Cleanup source", TranscriptCleanupBackendOption.all.filter { !$0.isGemma4LiteRT }.map { .init(id: $0.backend, label: $0.label) },
             read: { TranscriptCleanupBackendOption.resolved($0.postProcessorBackend).isOnDevice ? TranscriptCleanupBackendOption.local.backend : $0.postProcessorBackend }) { value in
                 self.selectPostProcessorBackend(.resolved(value))
@@ -858,47 +804,43 @@ extension TranscriberController {
         add("meeting_template", "Default meeting template", templates, read: { $0.defaultMeetingTemplateID }) {
             self.updateDefaultMeetingTemplate(id: $0)
         }
-        let allLocalCleanup = PostProcessorOption.all.map(OnDeviceCleanupModel.gguf)
+        let allLocalWriting = PostProcessorOption.all.map(OnDeviceCleanupModel.gguf)
             + Gemma4LiteRTModel.allCases.map(OnDeviceCleanupModel.gemma4)
-        let localQuill = allLocalCleanup.filter {
+        let localWritingModels = allLocalWriting.filter {
             switch $0 {
             case .gguf: return false
             case .gemma4(let model): return !model.isCleanupOnly && (availability.map { $0.gemmaIDs.contains(model.rawValue) } ?? Gemma4LiteRTModelStore.isAvailableLocally(model: model))
             }
         }
-        // The source row keeps its value in its own menu. The way to Models stays on the model
-        // row, so one search card never shows the same link twice.
-        add("quill_source", "Quill writing model source", QuilModelSourceOption.all.map { .init(id: $0.id, label: $0.label) },
-            read: { QuilModelSourceOption.resolved(for: .resolved($0.quilBackend)).id },
-            followUpSelections: [QuilModelSourceOption.localModels.id: "quill_local_model"],
+        add("computer_use_writing_source", "Writing model source", WritingModelSourceOption.all.map { .init(id: $0.id, label: $0.label) },
+            read: { WritingModelSourceOption.resolved(for: .resolved($0.computerUseWritingBackend)).id },
+            followUpSelections: [WritingModelSourceOption.localModels.id: "computer_use_writing_local_model"],
             unavailable: { value in
-                value == QuilModelSourceOption.localModels.id && localQuill.isEmpty ? "Download a Quill model from Models first." : nil
+                value == WritingModelSourceOption.localModels.id && localWritingModels.isEmpty ? "Download a writing model from Models first." : nil
             }) { value in
-            guard let source = QuilModelSourceOption.all.first(where: { $0.id == value }) else { return }
+            guard let source = WritingModelSourceOption.all.first(where: { $0.id == value }) else { return }
             self.updateConfig { config in
                 if let backend = source.hostedBackend {
-                    config.quilBackend = backend.backend
-                    config.quilModel = TranscriptCleanupClient.defaultModel(for: backend)
+                    config.computerUseWritingBackend = backend.backend
+                    config.computerUseWritingModel = TranscriptCleanupClient.defaultModel(for: backend)
                 } else {
                     // Read the current selection from the inout `config`, not the controller's
                     // stored property: updateConfig holds exclusive access to it while this
                     // closure runs, so touching it here traps with an exclusivity violation.
-                    let currentModel = config.quilModel
-                    let currentBackend = config.quilBackend
-                    if let model = localQuill.first(where: { $0.quilModelID == currentModel && $0.quilBackend.backend == currentBackend }) ?? localQuill.first {
-                        config.quilBackend = model.quilBackend.backend
-                        config.quilModel = model.quilModelID
+                    let currentModel = config.computerUseWritingModel
+                    let currentBackend = config.computerUseWritingBackend
+                    if let model = localWritingModels.first(where: { $0.writingModelID == currentModel && $0.writingBackend.backend == currentBackend }) ?? localWritingModels.first {
+                        config.computerUseWritingBackend = model.writingBackend.backend
+                        config.computerUseWritingModel = model.writingModelID
                     }
                 }
             }
-            if self.config.enableQuilMode { _ = self.ensureQuilModelIsAvailable() }
         }
-        add("quill_local_model", "Local Quill writing model", localQuill.map { .init(id: $0.quilModelID, label: $0.quilLabel) },
-            read: { $0.quilModel },
-            modelLink: TranscriberSettingModelLink(destinationLabel: "View local models", destination: .models(.quill))) { value in
-            guard let model = localQuill.first(where: { $0.quilModelID == value }) else { return }
-            self.updateConfig { $0.quilBackend = model.quilBackend.backend; $0.quilModel = model.quilModelID }
-            if self.config.enableQuilMode { _ = self.ensureQuilModelIsAvailable() }
+        add("computer_use_writing_local_model", "Local writing model", localWritingModels.map { .init(id: $0.writingModelID, label: $0.writingLabel) },
+            read: { $0.computerUseWritingModel },
+            modelLink: TranscriberSettingModelLink(destinationLabel: "View local models", destination: .models(.postProcessing))) { value in
+            guard let model = localWritingModels.first(where: { $0.writingModelID == value }) else { return }
+            self.updateConfig { $0.computerUseWritingBackend = model.writingBackend.backend; $0.computerUseWritingModel = model.writingModelID }
         }
         func thinking(_ id: String, _ label: String, model: @escaping (AppConfig) -> String, key: WritableKeyPath<AppConfig, ReasoningEffort?>) {
             let efforts = ReasoningEffortPolicy.selectableEfforts(for: model(config))

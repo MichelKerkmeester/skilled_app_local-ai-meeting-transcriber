@@ -391,8 +391,7 @@ struct CalendarEventPopover: View {
                         .foregroundStyle(guestColor(guest.response))
                         .frame(width: CalendarEventFormMetrics.glyphColumn)
                     Text(guest.isSelf ? CalendarCopy.EventEditor.guestName(guest.displayName) : guest.displayName)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+                        .transcriberCut(guest.isSelf ? CalendarCopy.EventEditor.guestName(guest.displayName) : guest.displayName, truncation: .middle)
                     if guest.isOrganizer {
                         Text(CalendarCopy.EventEditor.organizer)
                             .font(TranscriberTheme.caption())
@@ -480,7 +479,7 @@ struct CalendarEventPopover: View {
                 }
                 .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
                 .accessibilityLabel(CalendarCopy.Shared.edit)
-                .help(CalendarCopy.Shared.edit)
+                .transcriberHelp(CalendarCopy.Shared.edit)
                 Button {
                     model.requestDelete()
                 } label: {
@@ -488,7 +487,7 @@ struct CalendarEventPopover: View {
                 }
                 .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
                 .accessibilityLabel(CalendarCopy.Shared.delete)
-                .help(CalendarCopy.Shared.delete)
+                .transcriberHelp(CalendarCopy.Shared.delete)
             }
         }
         .padding(.top, TranscriberTheme.spacing4)
@@ -794,8 +793,7 @@ private struct CalendarEventForm: View {
                 if targets.count == 1, let target = targets.first {
                     Text(CalendarCopy.EventEditor.calendarChoice(target.calendar.displayName, target.account.email))
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+                        .transcriberCut(CalendarCopy.EventEditor.calendarChoice(target.calendar.displayName, target.account.email), truncation: .middle)
                         // The one calendar stands in the box of the fields under it, with a quieter
                         // edge, because there is nothing to choose.
                         .padding(.horizontal, TranscriberTheme.spacing8)
@@ -915,8 +913,8 @@ private struct CalendarEventForm: View {
         Text(Self.zoneName)
             .font(TranscriberTheme.caption())
             .foregroundStyle(TranscriberTheme.textSecondary)
-            .lineLimit(1)
-            .help(TimeZone.current.localizedName(for: .generic, locale: .current) ?? Self.zoneName)
+            .transcriberCut(Self.zoneName)
+            .transcriberHelp(TimeZone.current.localizedName(for: .generic, locale: .current) ?? Self.zoneName)
     }
 
     /// The long form, which the field itself shortens only where its width cannot hold it. The two
@@ -964,6 +962,6 @@ struct CalendarNewEventButton: View {
         .buttonStyle(.transcriber(.secondary, size: .regular))
         .disabled(!isWriteConsented)
         .accessibilityLabel(CalendarCopy.EventEditor.newEvent)
-        .help(isWriteConsented ? CalendarCopy.EventEditor.newEvent : CalendarCopy.EventEditor.allowEditingToAddEvents)
+        .transcriberHelp(isWriteConsented ? CalendarCopy.EventEditor.newEvent : CalendarCopy.EventEditor.allowEditingToAddEvents)
     }
 }

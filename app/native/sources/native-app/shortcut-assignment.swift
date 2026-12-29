@@ -6,13 +6,12 @@ import AppKit
 
 /// Shared by the key recorder and settings tools. Values describe keys, never code.
 enum ShortcutAssignment: String, CaseIterable {
-    case dictation, computerUse, quil, meetingRecording
+    case dictation, computerUse, meetingRecording
 
     var settingID: String {
         switch self {
         case .dictation: "dictation_hotkey"
         case .computerUse: "cua_hotkey"
-        case .quil: "quill_hotkey"
         case .meetingRecording: "meeting_hotkey"
         }
     }
@@ -21,7 +20,6 @@ enum ShortcutAssignment: String, CaseIterable {
         switch self {
         case .dictation: "Dictation shortcut key"
         case .computerUse: "Computer use shortcut key"
-        case .quil: "Quill shortcut key"
         case .meetingRecording: "Meeting recording shortcut key"
         }
     }
@@ -30,7 +28,6 @@ enum ShortcutAssignment: String, CaseIterable {
         switch self {
         case .dictation: \.dictationHotkey
         case .computerUse: \.computerUseHotkey
-        case .quil: \.quilHotkey
         case .meetingRecording: \.meetingRecordingHotkey
         }
     }
@@ -38,7 +35,6 @@ enum ShortcutAssignment: String, CaseIterable {
     var maximumModifiers: Int {
         switch self {
         case .computerUse: 0
-        case .quil: 1
         case .dictation, .meetingRecording: 4
         }
     }
@@ -131,7 +127,6 @@ enum ShortcutAssignment: String, CaseIterable {
         switch self {
         case .dictation: controller.updateDictationHotkey(hotkey)
         case .computerUse: controller.updateComputerUseHotkey(hotkey)
-        case .quil: controller.updateQuilHotkey(hotkey)
         case .meetingRecording: controller.updateMeetingRecordingHotkey(hotkey)
         }
     }

@@ -1,6 +1,6 @@
 # Notch instruction panel
 
-The question this guide answers: what the expanded notch shows during a Quill or computer-use instruction.
+The question this guide answers: what the expanded notch shows during a computer-use instruction.
 
 ## In short
 

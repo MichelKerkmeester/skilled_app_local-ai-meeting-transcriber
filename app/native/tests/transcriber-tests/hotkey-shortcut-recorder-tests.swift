@@ -9,18 +9,6 @@ import Testing
 @Suite("Hotkey shortcut recorder", .serialized)
 @MainActor
 struct HotkeyShortcutRecorderTests {
-    @Test("Quill rejects a chord with two modifiers and accepts one modifier with a letter")
-    func quilChordRules() async throws {
-        let double = HotkeyConfig.combination(modifiers: [.control, .option], keyCode: 12)
-        #expect(!ShortcutHotkeyPolicy.validateQuilHotkey(double, dictationHotkey: .default,
-            computerUseHotkey: .computerUseDefault, isComputerUseEnabled: false,
-            meetingRecordingHotkey: .meetingRecordingDefault, isMeetingRecordingEnabled: false).didUpdate)
-        let single = HotkeyConfig.combination(modifiers: [.control], keyCode: 12)
-        #expect(ShortcutHotkeyPolicy.validateQuilHotkey(single, dictationHotkey: .default,
-            computerUseHotkey: .computerUseDefault, isComputerUseEnabled: false,
-            meetingRecordingHotkey: .meetingRecordingDefault, isMeetingRecordingEnabled: false).didUpdate)
-    }
-
     @Test("toggle setup refuses a bare modifier and keeps capturing until a chord is released")
     func toggleRequiresCombination() throws {
         var handler: ((NSEvent) -> NSEvent?)?
@@ -104,7 +92,7 @@ struct HotkeyShortcutRecorderTests {
         capture.flagsChanged(keyCode: 56, flags: .capsLock)
         #expect(capture.completed == .meetingRecordingDefault)
 
-        var modifiersFirst = HotkeyShortcutCaptureState(target: .quil)
+        var modifiersFirst = HotkeyShortcutCaptureState(target: .meetingRecording)
         modifiersFirst.keyDown(keyCode: 12, flags: .control, isRepeat: false)
         modifiersFirst.flagsChanged(keyCode: 59, flags: [])
         #expect(modifiersFirst.completed == nil)
@@ -151,8 +139,6 @@ struct HotkeyShortcutRecorderTests {
         ChordRule(target: .dictation, modifiers: .command, keyCode: 2, accepted: false),
         ChordRule(target: .dictation, modifiers: .command, keyCode: 18, accepted: true),
         ChordRule(target: .dictation, modifiers: [.command, .shift], keyCode: 18, accepted: true),
-        ChordRule(target: .quil, modifiers: .control, keyCode: 12, accepted: true),
-        ChordRule(target: .quil, modifiers: [.control, .option], keyCode: 12, accepted: false),
         ChordRule(target: .meetingRecording, modifiers: [.command, .shift], keyCode: 15, accepted: true),
         ChordRule(target: .meetingRecording, modifiers: .command, keyCode: 49, accepted: false),
         ChordRule(target: .computerUse, modifiers: .command, keyCode: 0, accepted: false),
@@ -199,7 +185,7 @@ struct HotkeyShortcutRecorderTests {
         var removed = 0
         var released = 0
         let recorder = HotkeyShortcutRecorder(addMonitor: { handler = $0; return NSObject() }, removeMonitor: { _ in removed += 1 }, keyWindow: { nil })
-        _ = recorder.start(.quil, acquire: { true }, release: { released += 1 }, commit: { _ in Issue.record("unexpected save") })
+        _ = recorder.start(.meetingRecording, acquire: { true }, release: { released += 1 }, commit: { _ in Issue.record("unexpected save") })
         #expect(handler?(try event(.keyDown, key: 12, flags: .control)) == nil)
         #expect(handler?(try event(.keyDown, key: 53, flags: .control)) == nil)
         #expect(recorder.target == nil)

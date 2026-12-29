@@ -238,9 +238,12 @@ final class FolderDragSession {
         scrolling?.cancel()
         scrolling = nil
         let folders = library?.folders() ?? []
-        for opened in sprung where !FolderDragRules.keepsOpen(opened.spot.folderID, droppedInto: destination,
-                                                               folders: folders) {
-            opened.close()
+        for opened in sprung {
+            // A group stays open once the meeting landed somewhere, since its folders stand in it.
+            let stays = opened.spot.sidebarGroup != nil
+                ? destination != nil
+                : FolderDragRules.keepsOpen(opened.spot.folderID, droppedInto: destination, folders: folders)
+            if !stays { opened.close() }
         }
         sprung = []
         light(nil, .ignore)

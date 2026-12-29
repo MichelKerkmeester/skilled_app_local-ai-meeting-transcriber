@@ -913,7 +913,7 @@ struct TemplateBlocksWorkspace: View {
             Text(kindTitle)
                 .font(TranscriberTheme.calloutMedium())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut(kindTitle)
             TranscriberIcon(.handPalm, size: TranscriberTheme.glyphMedium)
                 .foregroundStyle(TranscriberTheme.textPrimary)
         }
@@ -1331,7 +1331,7 @@ struct TemplateBlockCardsColumn: View {
                             Text("For the whole note")
                                 .font(TranscriberTheme.caption())
                                 .foregroundStyle(TranscriberTheme.textTertiary)
-                                .lineLimit(1)
+                                .transcriberCut("For the whole note")
                         }
                     }
                     .accessibilityElement(children: .combine)
@@ -1498,6 +1498,7 @@ struct TemplateBlockCardsColumn: View {
                 }
                 .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall),
                                       isFocused: topControlFocused)
+                .transcriberPointer(.text)
                 .onHover { topHovered = $0 }
                 .accessibilityLabel("Top of the note")
                 .accessibilityHint("Opens the top of the note as text")
@@ -1610,8 +1611,8 @@ struct TemplateBlockCardsColumn: View {
                         Text(block.title)
                             .font(TranscriberTheme.paneTitle())
                             .foregroundStyle(TranscriberTheme.textPrimary)
-                            .lineLimit(1)
-                            .help(block.title)
+                            .transcriberCut(block.title)
+                            .transcriberHelp(block.title)
                     } else {
                         TextField(block.title, text: headingBinding(index: index, block: block))
                             .textFieldStyle(.plain)
@@ -1740,7 +1741,7 @@ struct TemplateBlockCardsColumn: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.transcriberIcon(size: .compact))
-        .help("Copy block")
+        .transcriberHelp("Copy block")
         .accessibilityLabel("Copy block")
     }
 
@@ -1752,7 +1753,7 @@ struct TemplateBlockCardsColumn: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.transcriberIcon(size: .compact))
-        .help("Remove block")
+        .transcriberHelp("Remove block")
         .accessibilityLabel("Remove block")
     }
 
@@ -1772,7 +1773,7 @@ struct TemplateBlockCardsColumn: View {
         ) {
             HStack(spacing: TranscriberTheme.spacing4) {
                 Text(TemplateBlocksLogic.formTitle(format))
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
             }
             .font(TranscriberTheme.caption())
             .foregroundStyle(TranscriberTheme.textSecondary)
@@ -1819,7 +1820,7 @@ struct TemplateBlockCardsColumn: View {
         ) {
             HStack(spacing: TranscriberTheme.spacing4) {
                 Text(shownTitle)
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
             }
             .font(TranscriberTheme.caption())
             .foregroundStyle(TranscriberTheme.textSecondary)
@@ -2228,12 +2229,12 @@ struct TemplateBlockExamplePanel: View, Equatable {
                 Text(meetingTitle)
                     .font(TranscriberTheme.paneTitle())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(2)
-                    .help(meetingTitle)
+                    .transcriberCut(meetingTitle, lines: 2)
+                    .transcriberHelp(meetingTitle)
                 Text(dateLine)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(dateLine)
             }
             .padding(.top, rem(TemplateBlocksMetrics.exampleTitleGap))
             if sections.isEmpty {
@@ -2274,8 +2275,8 @@ struct TemplateBlockExamplePanel: View, Equatable {
                 Text(meetingTitle)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .help(meetingTitle)
+                    .transcriberCut(meetingTitle)
+                    .transcriberHelp(meetingTitle)
             }
             .padding(.horizontal, TranscriberTheme.spacing8)
             .frame(height: rem(TranscriberControlSize.regular.height))
@@ -2317,8 +2318,8 @@ struct TemplateBlockExamplePanel: View, Equatable {
             Text(section.heading)
                 .font(TranscriberTheme.paneTitle())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
-                .help(section.heading)
+                .transcriberCut(section.heading)
+                .transcriberHelp(section.heading)
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                 ForEach(Array(section.lines.enumerated()), id: \.offset) { _, line in
                     lineView(line)
@@ -2363,14 +2364,14 @@ struct TemplateBlockExamplePanel: View, Equatable {
                         .font(TranscriberTheme.caption())
                         .monospacedDigit()
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(due)
                 }
                 if let owner, !owner.isEmpty {
                     // The filled person chip the notes task chips wear.
                     TranscriberAvatar(name: TemplateBlocksLogic.avatarName(owner),
                                       size: TranscriberAvatarSize.chip.side,
                                       fontSize: TranscriberAvatarSize.chip.initialsSize)
-                        .help(owner)
+                        .transcriberHelp(owner)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

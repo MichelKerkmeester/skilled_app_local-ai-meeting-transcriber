@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 Skilled Transcriber draws its UI glyphs as Phosphor Icons (the pinned `@phosphor-icons/core` 2.1.1 subset) in the form of generated SwiftUI vectors in the design system atom `phosphor-icon.swift`. There are 200 names in three weights: Bold is the default line weight, Fill marks a state glyph and Regular is kept for display sizes of 24 points and up. Each icon frame is 1.2 times the SF point size it replaces.
 
-A person meets the icons in every menu, list row, toolbar, sidebar row, meeting page, chat surface, settings form, floating indicator and About notice. A stored SF Symbol name in a meeting template, chat skill or the `menu_icon` setting is translated on read and never rewritten. The Quill mark (`QuillIcon`) is the one custom mark that stays custom. System-owned art stays on the system: the app icon, status bar mark and Cotypist template, App Shortcuts symbols, `apple.logo`, other apps' icons, brand logos and native controls.
+A person meets the icons in every menu, list row, toolbar, sidebar row, meeting page, chat surface, settings form, floating indicator and About notice. A stored SF Symbol name in a meeting template, chat skill or the `menu_icon` setting is translated on read and never rewritten. System-owned art stays on the system: the app icon, status bar mark, App Shortcuts symbols, `apple.logo`, other apps' icons, brand logos and native controls.
 
 ---
 
@@ -56,10 +56,10 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 | `native/sources/native-app/design-system/tokens/theme.swift` | Shared | line 184: glyphMicro starts the five Phosphor glyph size roles |
 | `native/sources/native-app/design-system/tokens/theme.swift` | Shared | line 194: glyphWeightLine starts the three fixed glyph weights |
 | `native/sources/native-app/design-system/molecules/empty-state.swift` | Shared | line 8: TranscriberEmptyState draws its symbol at the display glyph through the translator |
-| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 1273: TranscriberActionRow routes TranscriberAction.symbol through TranscriberStoredIcon |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 1325: TranscriberActionRow routes TranscriberAction.symbol through TranscriberStoredIcon |
 | `native/sources/native-app/menu-bar-icon-renderer.swift` | Shared | line 9: MenuBarIconRenderer.make translates the stored menu bar choice to an 18 point template |
 | `native/sources/native-app/about-acknowledgements.swift` | Shared | line 38: AboutAcknowledgement lists Phosphor Icons with its MIT notice |
-| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1107: TranscriberStoredIcon draws the sidebar row glyph for its icon string |
+| `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Handler | line 1481: TranscriberStoredIcon draws the sidebar row glyph for its icon string |
 
 ### Validation And Tests
 

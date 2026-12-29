@@ -101,7 +101,7 @@ The floating card for the call countdown, Undo, signal loss and the meeting prom
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 23 tokens</b></summary>
+<summary><b>All 22 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -125,7 +125,6 @@ The floating card for the call countdown, Undo, signal loss and the meeting prom
 | `TranscriberCallNoticeMetrics.titleSize` | `TranscriberStep.text14` | The font size of a call notice title. |
 | `TranscriberCallNoticeMetrics.messageSize` | `TranscriberStep.text13` | The font size of a call notice message. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
-| `TranscriberCallNoticeMetrics.promptMenuWidth` | `220` | The width of the call notice prompt menu. |
 | `TranscriberCallNoticeMetrics.closeSize` | `18` | The size of the call notice close button. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 

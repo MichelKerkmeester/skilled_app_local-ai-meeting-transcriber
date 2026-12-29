@@ -283,7 +283,7 @@ private final class ModelsPageWidthFixture {
         var values = previousDefaults ?? [:]
         values[TranscriberZoom.preferenceKey] = TranscriberZoomStep.actualSize.rawValue
         values[MeetingsFolderBrowserMemory.storageKey] = ""
-        values[SidebarOrder.preferenceKey] = ""
+        values[SidebarLayout.preferenceKey] = ""
         defaults.setVolatileDomain(values, forName: UserDefaults.argumentDomain)
         // The zoom reads its step once, so it reads this test's step now and keeps scale 1.
         previousScale = TranscriberTheme.zoom.scale

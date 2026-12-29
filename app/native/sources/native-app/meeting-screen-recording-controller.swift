@@ -17,12 +17,16 @@ final class MeetingScreenRecordingController {
     var message: String?
     var messageMeetingID: Int64?
     var recordingNeedsScreenPermission = false
-    private var recordedSessions: Set<UUID> = []
-    private var sessionClipIDs: [UUID: Set<String>] = [:]
+    private(set) var recordedSessions: Set<UUID> = []
+    private(set) var sessionClipIDs: [UUID: Set<String>] = [:]
     private var recordingSessionID: UUID?
     @ObservationIgnored private var initializationTask: Task<Void, Never>?
     @ObservationIgnored private var spaceTask: Task<Int64, Never>?
     @ObservationIgnored private var maintenanceTask: Task<Void, Never>?
+    @ObservationIgnored private var maintenancePending = false
+    @ObservationIgnored private(set) var maintenancePassCount = 0
+    /// False at rest: after a pass nothing waits or wakes until a recording or deletion asks again.
+    var isMaintenancePlanned: Bool { maintenanceTask != nil }
     var recordingMeetingID: Int64?
     var isAwaitingConfirmation = false
     var isPreparing = false
@@ -58,24 +62,34 @@ final class MeetingScreenRecordingController {
             do { self.meetingStore = try videos.get() } catch { self.message = error.localizedDescription }
             self.reload()
         }
-        maintenanceTask = Task { [weak self] in
-            await self?.initializationTask?.value
-            let videos = self?.meetingStore
-            await Task.detached(priority: .utility) {
-                do {
-                    try videos?.maintain(recoverRecording: Self.recoverableDuration)
-                } catch { NSLog("Meeting video recovery: %@", error.localizedDescription) }
-            }.value
-            self?.reload()
-            while !Task.isCancelled {
-                do { try await Task.sleep(for: .seconds(30)) } catch { return }
-                guard self != nil else { return }
-                await Task.detached(priority: .utility) {
-                    do { try videos?.maintain(recoverRecording: Self.recoverableDuration) } catch { NSLog("Meeting video cleanup: %@", error.localizedDescription) }
-                }.value
-                self?.reload()
-            }
+        scheduleMaintenance(afterInitialization: true)
+    }
+
+    private func scheduleMaintenance(afterInitialization: Bool) {
+        if maintenanceTask != nil {
+            maintenancePending = true
+            return
         }
+        maintenanceTask = Task { [weak self] in
+            guard let self else { return }
+            if afterInitialization { await self.initializationTask?.value }
+            repeat {
+                self.maintenancePending = false
+                let videos = self.meetingStore
+                await Task.detached(priority: .utility) {
+                    do {
+                        try videos?.maintain(recoverRecording: Self.recoverableDuration)
+                    } catch { NSLog("Meeting video maintenance: %@", error.localizedDescription) }
+                }.value
+                self.maintenancePassCount += 1
+                self.reload()
+            } while self.maintenancePending && !Task.isCancelled
+            self.maintenanceTask = nil
+        }
+    }
+
+    func scheduleMaintenance() {
+        scheduleMaintenance(afterInitialization: false)
     }
 
     // Probe on a background task, never during UI rendering.
@@ -142,11 +156,13 @@ final class MeetingScreenRecordingController {
         let ids = Set(items.filter { $0.meetingID == id }.map(\.id))
         try meetingStore?.delete(ids: ids)
         reload()
+        scheduleMaintenance()
     }
     func deleteAllMeetings() throws {
         let ids = Set(items.map(\.id))
         try meetingStore?.delete(ids: ids)
         reload()
+        scheduleMaintenance()
     }
 
     func requestRecording(meetingID: Int64, sessionID: UUID, startedAt: Date, presentationWindow: NSWindow, isStillActive: @escaping () -> Bool) {
@@ -223,7 +239,7 @@ final class MeetingScreenRecordingController {
                 sourceName = "\(selection.title) — \(selection.subtitle)"
                 meetingStart = startedAt; recordingMeetingID = meetingID; recordingSessionID = sessionID; pauseState = .init()
                 try await beginClip(attempt: attempt)
-                recordedSessions.insert(sessionID)
+                noteRecordingSession(sessionID)
                 // The optional announcement must never gate capture or its retention.
                 if announce, token == attempt, isStillActive() {
                     announcementSound?.stop()
@@ -258,7 +274,7 @@ final class MeetingScreenRecordingController {
             source: sourceName, path: url.lastPathComponent, meetingOffset: max(0, clipStart.timeIntervalSince(meetingStart)))
         try store.beginRecording(item)
         recordingItem = item
-        if let sessionID = recordingSessionID { sessionClipIDs[sessionID, default: []].insert(item.id) }
+        if let sessionID = recordingSessionID { noteClip(item.id, in: sessionID) }
         recorder = recording; audioRouter.set(recording)
         let scale = Double(filter.pointPixelScale)
         let rect = filter.contentRect
@@ -302,6 +318,7 @@ final class MeetingScreenRecordingController {
                     try await Task.detached(priority: .utility) { try videos?.delete(ids: [id]) }.value
                 } catch { message = "Video cleanup will be retried: \(error.localizedDescription)" }
             }
+            scheduleMaintenance()
         }
         finalizationTask = task
         await task.value
@@ -320,6 +337,19 @@ final class MeetingScreenRecordingController {
         await finishClip(discard: discard)
         recordingMeetingID = nil; recordingSessionID = nil; filter = nil; pauseState = .init()
     }
+    func noteRecordingSession(_ sessionID: UUID) {
+        recordedSessions.insert(sessionID)
+    }
+
+    func noteClip(_ clipID: String, in sessionID: UUID) {
+        sessionClipIDs[sessionID, default: []].insert(clipID)
+    }
+
+    func completeSession(_ sessionID: UUID) {
+        recordedSessions.remove(sessionID)
+        sessionClipIDs.removeValue(forKey: sessionID)
+    }
+
     func hasRecording(in sessionID: UUID) -> Bool { recordedSessions.contains(sessionID) }
 
     func discardSession(_ sessionID: UUID) async {

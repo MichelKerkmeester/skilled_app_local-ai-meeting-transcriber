@@ -32,7 +32,7 @@ struct ChatHeaderIconButton<Label: View>: View {
         }
         .buttonStyle(ChatHeaderIconButtonStyle(hovering: hovering && isEnabled, filled: filled))
         .onHover { hovering = $0 }
-        .help(help)
+        .transcriberHelp(help)
         .accessibilityLabel(accessibilityLabel)
         .chatAccessibilityIdentifier(identifier)
     }
@@ -109,7 +109,7 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
                 Text(title)
                     .font(TranscriberTheme.font(size: metrics.titleLineSize, weight: .semibold))
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
+                    .transcriberCut(title)
                     .accessibilityAddTraits(.isHeader)
                 modelChip
                     .disabled(isBusy)
@@ -264,14 +264,14 @@ struct ChatMessageView<Content: View>: View {
                 Text(headerName)
                     .font(TranscriberTheme.calloutMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
+                    .transcriberCut(headerName)
             }
             if let headerTime {
                 Text(headerTime)
                     .font(TranscriberTheme.metadata())
                     .monospacedDigit()
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(headerTime)
             }
         }
         .accessibilityElement(children: .combine)
@@ -300,7 +300,7 @@ struct ChatDayDividerView: View {
             Text(title)
                 .font(TranscriberTheme.metadata())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
+                .transcriberCut(title)
                 .fixedSize()
             Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
         }
@@ -533,14 +533,14 @@ struct ChatComposerSendControl: View {
                     Text(ChatCopy.ChatPopoverCopy.stopTitle)
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
+                        .transcriberCut(ChatCopy.ChatPopoverCopy.stopTitle)
                 }
                 .padding(.horizontal, TranscriberTheme.spacing8)
                 .frame(minHeight: metrics.sendButtonSize)
                 .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             }
             .buttonStyle(ChatComposerButtonStyle(fill: TranscriberTheme.surfaceSelected))
-            .help(ChatCopy.ChatPopoverCopy.stopHelp)
+            .transcriberHelp(ChatCopy.ChatPopoverCopy.stopHelp)
             .accessibilityLabel(ChatCopy.ChatPopoverCopy.stopLabel)
         } else {
             Button(action: onSend) {
@@ -550,7 +550,7 @@ struct ChatComposerSendControl: View {
             }
             .buttonStyle(ChatComposerButtonStyle(fill: canSend ? TranscriberTheme.surfaceSelected : TranscriberTheme.surfacePrimary))
             .disabled(!canSend)
-            .help(ChatCopy.ChatPopoverCopy.sendHelp)
+            .transcriberHelp(ChatCopy.ChatPopoverCopy.sendHelp)
             .accessibilityLabel(ChatCopy.ChatPopoverCopy.sendLabel)
             .accessibilityHint(ChatCopy.ChatPopoverCopy.composerHint)
             .accessibilityIdentifier(ChatPopoverIdentifiers.send)
@@ -564,6 +564,13 @@ struct ChatComposerPlusLabel: View {
     var body: some View {
         TranscriberMenuIconLabel(size: size, icon: .plus)
     }
+}
+
+extension PerformanceCounters.Name {
+    /// The chat history sidebar body was described again.
+    static let chatHistorySidebarBodyRuns = PerformanceCounters.Name(rawValue: "chatHistorySidebarBodyRuns")
+    /// The chat history sidebar built its sections and rows again.
+    static let chatHistorySectionsBuilds = PerformanceCounters.Name(rawValue: "chatHistorySectionsBuilds")
 }
 
 // MARK: - 5. HISTORY SIDEBAR
@@ -590,6 +597,7 @@ private final class ChatIndexResolved {
            query == self.query, Self.sameChats(chats, self.chats) {
             return (resolvedSections, resolvedOrder, resolvedTerms)
         }
+        PerformanceCounters.count(.chatHistorySectionsBuilds)
         let sections = ChatIndexLogic.sections(chats, query: query, now: now)
         self.chats = chats
         self.query = query
@@ -661,6 +669,7 @@ struct ChatHistorySidebar: View {
     }
 
     var body: some View {
+        let _ = PerformanceCounters.count(.chatHistorySidebarBodyRuns)
         let metrics = ChatPopoverMetrics.live
         let state = state
         VStack(spacing: 0) {
@@ -684,7 +693,7 @@ struct ChatHistorySidebar: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
-                .help(ChatCopy.ChatPopoverCopy.newChatHelp)
+                .transcriberHelp(ChatCopy.ChatPopoverCopy.newChatHelp)
                 .accessibilityLabel(ChatCopy.ChatPopoverCopy.newChat)
                 .padding(.horizontal, TranscriberTheme.spacing12)
                 .padding(.vertical, TranscriberTheme.spacing8)
@@ -821,7 +830,7 @@ struct ChatHistorySidebar: View {
                 openIndexChat(chat)
             }
         )
-        .help(spoken)
+        .transcriberHelp(spoken)
         .accessibilityLabel(spoken)
         .disabled(pending != nil)
         .transcriberItemContextMenu(
@@ -970,7 +979,7 @@ struct ChatScopeChipsView: View {
 
     private func chipView(_ chip: ChatPageScopeLogic.Chip) -> some View {
         TranscriberAttachment(title: chip.title, showsIcon: false, maximumTitleWidth: 160, onRemove: { onRemove(chip) })
-            .help(chip.title)
+            .transcriberHelp(chip.title)
             .disabled(!canRemove)
             .accessibilityLabel(chip.spokenRemove)
             .accessibilityHint(ChatCopy.ChatPopoverCopy.widenScopeHint)
@@ -988,7 +997,7 @@ struct ChatScopeChipsView: View {
         }
         .buttonStyle(.transcriberIcon(size: .regular))
         .disabled(!canRemove)
-        .help(ChatCopy.ChatPopoverCopy.chooseMeetings)
+        .transcriberHelp(ChatCopy.ChatPopoverCopy.chooseMeetings)
         .accessibilityLabel(ChatCopy.ChatPopoverCopy.chooseMeetings)
     }
 
@@ -1006,7 +1015,7 @@ struct ChatScopeChipsView: View {
             .font(TranscriberTheme.caption())
             .foregroundStyle(TranscriberTheme.textTertiary)
             .monospacedDigit()
-            .lineLimit(1)
+            .transcriberCut(countLabel)
             .fixedSize(horizontal: true, vertical: false)
             .accessibilityLabel(countLabel)
     }
@@ -1021,7 +1030,7 @@ struct ChatScopeChipsView: View {
                 Text(ChatCopy.ChatPopoverCopy.canSearchAllMeetings)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
+                    .transcriberCut(ChatCopy.ChatPopoverCopy.canSearchAllMeetings)
             }
             .fixedSize()
             .accessibilityElement(children: .combine)

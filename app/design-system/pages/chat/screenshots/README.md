@@ -87,12 +87,6 @@ Every picture of the [Chat](../README.md) page, drawn from invented data.
 
 `19m-chat-window-terminal-private.png`
 
-## Quill answer
-
-![quill answer](52-quill-answer.png)
-
-`52-quill-answer.png`
-
 ## Chat 1 history
 
 ![chat 1 history](chat-1-history.png)

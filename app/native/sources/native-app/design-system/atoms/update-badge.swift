@@ -158,7 +158,7 @@ struct TranscriberUpdateBadge: View {
                     labelText
                 }
                 .buttonStyle(.transcriber(.secondary, size: .compact, compresses: false, extendsHitArea: true))
-                .help(help)
+                .transcriberHelp(help)
                 .accessibilityLabel(accessibilityLabel)
             } else {
                 labelText
@@ -185,7 +185,7 @@ struct TranscriberUpdateBadge: View {
         Text(label)
             .font(TranscriberTheme.metadata())
             .fontWeight(.medium)
-            .lineLimit(1)
+            .transcriberCut(label)
             .padding(.horizontal, size == .indicator ? TranscriberTheme.spacing6 : TranscriberTheme.spacing8)
             .padding(.vertical, TranscriberTheme.spacing4)
     }

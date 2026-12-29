@@ -89,8 +89,8 @@ The board sizes and rhythm of the always-editable notes block editor.
 
 | Name | Use it for |
 |---|---|
-| `selectionBubbleWidth`, `selectionBubbleCorner`, `selectionBubblePaddingX`, `selectionBubblePaddingY` | The selection bubble frame. |
-| `selectionBubbleRowHeight`, `selectionBubbleSkillsRowHeight`, `selectionBubbleHeight` | The selection bubble rows and its place over a selection. |
+| `selectionBubbleCorner`, `selectionBubblePaddingX`, `selectionBubblePaddingY` | The selection bubble frame. |
+| `selectionBubbleRowHeight`, `bubbleColorBarWidth`, `bubbleColorBarHeight` | The selection bubble row and the bar of its color button. |
 | `bubbleGlyphButtonWidth`, `bubbleGlyphGap`, `bubbleButtonHeight`, `bubbleButtonPaddingX` | The selection bubble buttons and their gap. |
 | `bubbleButtonCorner`, `bubbleGap`, `bubbleAnchorGap` | The bubble button corner and gaps. |
 | `suggestionCardWidth`, `suggestionCardCorner`, `suggestionCardInset` | The suggestion card frame. |

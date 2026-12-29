@@ -23,7 +23,7 @@ In this fork, a failure of system audio speaker labeling is written to stderr an
 
 After capture stops, the meeting session hands the system audio file to `diarizeSystemAudioWithPrints`. When that call throws, the session writes `[meeting] system diarization failed: ` with the privacy description of the error to stderr and calls `MeetingSessionDiagnostics.recordSystemDiarizationFailure`. With no diarization segments the transcript formatter labels every remote line "Others", so the stderr line and the log line are the only traces of the reason.
 
-`recordSystemDiarizationFailure` flattens a multi-line description into one line, prefixes the ISO 8601 time and the text `system diarization failed: `, and appends the line to `meeting-diarization-failures.log` in the support folder. `systemDiarizationFailureLogName` holds that file name and `AppIdentity.supportDirectoryURL` is the default folder. The function creates the folder and the file when they are missing.
+`recordSystemDiarizationFailure` flattens a multi-line description into one line, prefixes the ISO 8601 time and the text `system diarization failed: `, and appends the line to `meeting-diarization-failures.log` in the support folder. `systemDiarizationFailureLogName` holds that file name and `AppIdentity.supportDirectoryURL` is the default folder. The function creates the folder and the file when they are missing. When the log passes 1 MiB, it moves to `meeting-diarization-failures.log.1` and one older generation is kept.
 
 The diagnostics bundle is written only when its flag file exists, so this log file carries the reason by default. When the append itself fails, the function writes `[meeting] diarization failure log write failed: ` with the reason to stderr and returns without a crash.
 
@@ -35,7 +35,7 @@ The diagnostics bundle is written only when its flag file exists, so this log fi
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/system-diarization-failure-log.swift` | Shared | line 15: recordSystemDiarizationFailure writes one timestamped line for a failed system speaker labeling run |
+| `native/sources/native-app/system-diarization-failure-log.swift` | Shared | `recordSystemDiarizationFailure` writes one timestamped line for a failed system speaker labeling run and rotates the log past 1 MiB |
 | `native/sources/native-app/meeting-session.swift` | Handler | Reports the system speaker labeling failure and passes it to the recorder |
 | `native/sources/native-app/meeting-session-diagnostics.swift` | Shared | line 173: MeetingSessionDiagnostics carries the failure log helper as an extension |
 
@@ -43,7 +43,7 @@ The diagnostics bundle is written only when its flag file exists, so this log fi
 
 | File | Type | Role |
 |---|---|---|
-| `native/tests/transcriber-tests/meeting-session-diagnostics-tests.swift` | Automated test | Calls `recordSystemDiarizationFailure` with a temporary folder and checks the written line and its order |
+| `native/tests/transcriber-tests/meeting-session-diagnostics-tests.swift` | Automated test | Calls `recordSystemDiarizationFailure` with a temporary folder and checks the written line, its order and the rotation at 1 MiB |
 
 ---
 

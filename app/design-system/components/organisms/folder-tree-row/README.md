@@ -109,24 +109,24 @@ One tree row of folders and meetings with table columns.
 | `TranscriberInlineTableMetrics.horizontalInset` | `TranscriberStep.space8` | The row's text inset from the page edge: the list's 6 point margin and the row's 10, less the cell's own inset, so a cell's text lines up with the header label above it. |
 | `TranscriberInlineTableMetrics.cellInset` | `TranscriberStep.space8` | The inset inside an editable table cell. |
 | `spacing3` | `3 px` | A gap or inset of 3 points on the shared spacing scale. |
+| `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
+| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
+| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
+| `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
+| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `TranscriberInlineTableMetrics.columnGap` | `.fluid(TranscriberFluidLength.columnGap)` | The gap between two columns of a page: 16 up to a page of 533, 24 from 800. |
 | `TranscriberFolderTreeRowMetrics.height` | `TranscriberRowHeight.sidebar` | The height of a folder tree row. |
 | `TranscriberInlineTableMetrics.rowRadius` | `TranscriberStep.corner8` | The corner radius of an editable table row plate. |
 | `listPlateInset` | `6 px` | A list page runs its plates closer to the edge, with the text on a line of its own. |
-| `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 | `accentText` | `#E6E6E6` | Link, sort and selected-item text and meaningful icons on neutral surfaces and on accent tints up to `accentTintPressed`, lightened only as far as needed for 6:1. Never a fill. |
-| `textSecondary` | `#B4B4B5` | Secondary text beside primary text. |
 | `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
-| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `TranscriberFolderTreeRowMetrics.glyphSlot` | `rem(TranscriberStep.glyph16)` | The room of the glyph beside the arrow, so names of folders and meetings share one x. |
 | `TranscriberFolderTreeRowMetrics.indent` | `TranscriberTheme.spacing24` | The step one level adds. |
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
-| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
-| `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
-| `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
 
 </details>
 <!-- component-pages:tokens:end -->
@@ -142,3 +142,5 @@ One tree row of folders and meetings with table columns.
 ## Notes for engineers
 
 - The tree model is `FoldersTree` in `folders-tree.swift`.
+- `TranscriberFolderTreeRowLayout` proposes the remaining width to Name after the fixed trailing cells and gaps, with the header's column order and zero floor. A width step inside one column set changes only that proposal.
+- The name text, task badge and figure cells are equatable leaves compared on content, column, fixed width, zoom, selection and interaction state. Marks, people, rename, drop coverage and actions stay live outside those leaves.

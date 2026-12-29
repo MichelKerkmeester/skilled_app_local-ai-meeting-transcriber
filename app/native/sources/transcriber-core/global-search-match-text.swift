@@ -47,7 +47,8 @@ public enum GlobalSearchMatchText {
     /// lists attendees or email addresses never gives it. The text is read once, line by line in
     /// UTF-8, so a long transcript costs one pass.
     public static func summary(title: String?, text: String, attendeeLines: Int = 0) -> GlobalSearchMatchSummary {
-        var lines = text.utf8.split(separator: 0x0A, omittingEmptySubsequences: false)
+        let shown = NotesColorMarkup.removingMarked(from: text)
+        var lines = shown.utf8.split(separator: 0x0A, omittingEmptySubsequences: false)
         if attendeeLines > 0 { lines.removeLast(min(attendeeLines, lines.count)) }
         var count = title.map { markCount($0) } ?? 0
         var notesSentence: String?

@@ -77,6 +77,15 @@ enum TranscriberPalette {
     /// Resting grip gray: the mic capsule of the shortcut pill at rest.
     static let gripGrayHex = 0x696969
 
+    // PAPER INKS  ───────────────────────────────────────────────
+    // The text colors of the notes on a white printed page, each at least 4.5 to 1 on paper.
+    static let paperGrayHex = 0x5F6163
+    static let paperAmberHex = 0x855600
+    static let paperCoralHex = 0xB42318
+    static let paperGreenHex = 0x1B6E3C
+    static let paperBlueHex = 0x175CA8
+    static let paperVioletHex = 0x5B3FC4
+
     // CHART HUES  ───────────────────────────────────────────────
     // The chart hues. They widen the data palette so neighbouring series, slices and heat
     // steps stay distinct, and they appear inside charts and achievement badges only.
@@ -103,7 +112,7 @@ enum TranscriberPalette {
         liftedSmokeHex, whiteHex, textSecondaryHex, mistHex, joinSecondaryHex,
         coralHex, amberHex, successGreenHex, infoBlueHex, sandHex,
         claudeBrandHex, voidBlackHex, warmDarkInkHex, gripGrayHex, deepTealHex, midTealHex, meadowHex, tealHex, limeHex, violetHex,
-        roseHex,
+        roseHex, paperGrayHex, paperAmberHex, paperCoralHex, paperGreenHex, paperBlueHex, paperVioletHex,
     ]
 }
 

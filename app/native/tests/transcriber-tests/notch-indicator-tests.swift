@@ -329,99 +329,6 @@ struct NotchIndicatorTests {
         #expect(right > left, "The rendered icon should move inside the unchanged button target")
     }
 
-    @Test("Quill processing labels the assistant, not the foreground app")
-    @MainActor
-    func quillHeaderDoesNotImpersonateProvider() throws {
-        _ = NSApplication.shared
-        _ = try #require(NSScreen.main)
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let notch = makeNotch()
-        let indicator = FloatingIndicatorController(configStore: makeTestConfigStore(supportDirectory: directory), notchIndicator: notch)
-        defer { indicator.close(); try? FileManager.default.removeItem(at: directory) }
-        var config = AppConfig()
-        config.indicatorAnchor = .custom
-        indicator.updateInstructionApp(name: "ChatGPT", bundleID: "com.apple.finder")
-        indicator.instructionMode = .quill
-        indicator.isToggleDictation = true
-        var stops = 0
-        indicator.onStopToggleDictation = { stops += 1 }
-        indicator.setState(.recording, config: config)
-        #expect(indicator.notchInstruction == nil)
-        notch.onStopRecording?()
-        #expect(stops == 1)
-        indicator.showQuilInstruction("A question", config: config)
-        #expect(indicator.notchInstruction == "A question")
-        #expect(notch.appName == "Quill")
-        #expect(notch.appIcon == nil)
-        indicator.updateInstructionApp(name: "Another app", bundleID: "com.apple.TextEdit")
-        #expect(notch.appName == "Quill")
-        #expect(notch.appIcon == nil)
-    }
-
-    @Test("Quill answers persist across idle callbacks and collapse, then yield to recording")
-    @MainActor
-    func quillResponseLifecycle() throws {
-        _ = NSApplication.shared
-        let screen = try #require(NSScreen.main)
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        let store = makeTestConfigStore(supportDirectory: directory)
-        let notch = makeNotch()
-        let indicator = FloatingIndicatorController(configStore: store, notchIndicator: notch)
-        defer { indicator.close(); try? FileManager.default.removeItem(at: directory) }
-        var config = AppConfig()
-        config.indicatorAnchor = .custom
-        indicator.showQuilInstruction("A question", config: config)
-        let processingFrame = try #require(notch.screenFrame)
-        #expect(notch.expandedPanelFrame != nil)
-        // Complete directly from processing, before the controller's idle callback.
-        indicator.showQuillAnswer("An answer", question: "A question", config: config, onDismiss: {}, onFollowUp: {})
-        #expect(notch.screenFrame == processingFrame)
-        indicator.setState(.idle, config: config)
-        #expect(notch.quillAnswer == "An answer")
-        #expect(notch.quillQuestion == "A question")
-        #expect(try #require(notch.expandedPanelFrame).height < 180)
-        #expect(notch.expandedPanelFrame != nil)
-        #expect(notch.expandedPanelFrame?.width == notch.screenFrame?.width)
-        #expect(notch.expandedPanelFrame?.minX == notch.screenFrame?.minX)
-        notch.toggleInstructionExpansion()
-        #expect(notch.expandedPanelFrame == nil)
-        indicator.setState(.idle, config: config)
-        indicator.showLoading("Late model preparation")
-        indicator.hideLoading()
-        #expect(notch.quillAnswer == "An answer")
-        #expect(notch.refreshOutcomePlacement(on: screen))
-        #expect(notch.expandedPanelFrame == nil)
-        notch.toggleInstructionExpansion()
-        #expect(notch.expandedPanelFrame != nil)
-        indicator.instructionMode = .quill
-        indicator.setState(.recording, config: config)
-        #expect(notch.quillAnswer == nil)
-        #expect(notch.isVisible)
-    }
-
-    @Test("Short Quill answers fit their content and long answers have a bounded viewport")
-    @MainActor
-    func answerSizing() {
-        let short = QuillAssistantLayout.contentHeight(answer: "The capital of Azerbaijan is Baku.", question: nil, width: 420)
-        let long = QuillAssistantLayout.contentHeight(answer: String(repeating: "A longer explanation with multiple paragraphs.\n\n", count: 40), question: nil, width: 420)
-        if let path = ProcessInfo.processInfo.environment["TRANSCRIBER_QUILL_SNAPSHOT"] {
-            let height = QuillAssistantLayout.height(contentHeight: short, maximumHeight: 420)
-            let view = NSHostingView(rootView: QuillAssistantView(
-                answer: "The capital of Azerbaijan is Baku.", question: nil,
-                contentHeight: height - QuillAssistantLayout.chromeHeight, onFollowUp: {}, onDismiss: {}))
-            view.frame = CGRect(x: 0, y: 0, width: 420, height: height)
-            view.layoutSubtreeIfNeeded()
-            if let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
-                view.cacheDisplay(in: view.bounds, to: bitmap)
-                try? bitmap.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
-            }
-        }
-        #expect(short > 0)
-        #expect(QuillAssistantLayout.height(contentHeight: short, maximumHeight: 420) < 150)
-        #expect(long > 420)
-        #expect(QuillAssistantLayout.height(contentHeight: long, maximumHeight: 420) == 420)
-    }
-
     @Test("Insertion-stop notice persists during recording and resets before the next session", arguments: [false, true], [false, true])
     @MainActor
     func cursorStopNoticeLifecycle(useNotch: Bool, decoderFailed: Bool) throws {
@@ -497,9 +404,9 @@ struct NotchIndicatorTests {
         #expect(notch.isVisible)
     }
 
-    @Test("Quill warmup and ready feedback stay in the notch with a floating dictation preference")
+    @Test("Preparation feedback stays in the notch with a floating dictation preference")
     @MainActor
-    func quillPreparationFeedbackUsesNotch() throws {
+    func preparationFeedbackUsesNotch() throws {
         _ = try #require(NSScreen.main)
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let store = makeTestConfigStore(supportDirectory: directory)
@@ -519,13 +426,12 @@ struct NotchIndicatorTests {
         #expect(notch.isVisible)
         indicator.showWarning("Model preparation failed", preferNotch: true)
         #expect(notch.status == .warning)
-        indicator.instructionMode = .quill
         indicator.setState(.preparing, config: config)
         #expect(notch.status == nil)
-        #expect(notch.isVisible)
+        #expect(!notch.isVisible)
         indicator.setState(.recording, config: config)
         indicator.hideLoading(restoreIdlePresentation: false)
-        #expect(notch.isVisible)
+        #expect(!notch.isVisible)
         #expect(store.load().indicatorAnchor == .custom)
     }
 
@@ -978,7 +884,7 @@ struct NotchIndicatorTests {
         let screen = try #require(NSScreen.main)
         let notch = makeNotch()
         defer { notch.hide() }
-        let reason = "Place the cursor in a text field or highlight text before starting Quill."
+        let reason = "Place the cursor in a text field or highlight text before starting."
         #expect(notch.showOutcome(on: screen, outcome: .needsInput, instruction: "Make this shorter",
                                   message: reason, icon: NSImage()))
         #expect(notch.instructionStatus == reason)
@@ -986,27 +892,6 @@ struct NotchIndicatorTests {
         #expect(notch.expandedPanelFrame?.height
             == NotchInstructionLayout.reviewHeight(instruction: "Make this shorter", status: reason, width: width))
         #expect(NotchInstructionLogic.reviewReason(status: notch.instructionStatus, instruction: "Make this shorter") == reason)
-    }
-
-    @MainActor
-    @Test("New conversation ends the answer and hands over, while close only ends it")
-    func newQuillConversation() throws {
-        let screen = try #require(NSScreen.main)
-        let notch = makeNotch()
-        defer { notch.hide() }
-        var events: [String] = []
-        func show() {
-            #expect(notch.showQuillAnswer("An answer", on: screen, onDismiss: { events.append("dismiss") },
-                                          onNewConversation: { events.append("new") }, onFollowUp: { events.append("follow up") }))
-        }
-        show()
-        notch.startNewQuillConversation()
-        #expect(events == ["new"])
-        #expect(notch.quillAnswer == nil)
-        #expect(!notch.isVisible)
-        // Without an answer on screen the button has nothing to end.
-        notch.startNewQuillConversation()
-        #expect(events == ["new"])
     }
 
     @Test("The island slot holds the line that names the meeting under a short notice")
@@ -1074,9 +959,6 @@ struct NotchIndicatorTests {
         #expect(NotchOutcome.computerUse(.failed) == .failure)
         #expect(NotchOutcome.computerUse(.timedOut) == .failure)
         #expect(NotchOutcome.computerUse(.cancelled) == nil)
-        #expect(NotchOutcome.quillFailure(QuilTransformationError.selectionChanged) == .needsInput)
-        #expect(NotchOutcome.quillFailure(QuilTransformationError.accessibilityPermissionRequired) == .needsInput)
-        #expect(NotchOutcome.quillFailure(QuilTransformationError.emptyResponse) == .failure)
         #expect(NotchOutcome.success.color == NSColor.transcriberHex(TranscriberTheme.successTextHex))
         #expect(NotchOutcome.needsInput.color == NSColor.transcriberHex(TranscriberTheme.warningTextHex))
         #expect(NotchOutcome.failure.title == FloatingCopy.Notch.failed)
@@ -1348,13 +1230,6 @@ struct NotchIndicatorTests {
         defer { indicator.close() }
         var config = AppConfig()
         config.showFloatingIndicator = false
-        indicator.showQuilInstruction("Rewrite this paragraph", config: config)
-        #expect(indicator.instructionMode == .quill)
-        indicator.setTranscribingTitle("Applying changes", config: config)
-        #expect(indicator.notchInstruction == "Rewrite this paragraph")
-        indicator.setState(.idle, config: config)
-        #expect(indicator.instructionMode == nil)
-        #expect(indicator.notchInstruction == nil)
         indicator.showComputerUseTranscript("Open Calendar", config: config)
         indicator.setTranscribingTitle("Reading screen", config: config)
         #expect(indicator.instructionMode == .computerUse)

@@ -384,7 +384,9 @@ struct MeetingsAreaDesignTests {
             == [Int64(1): 2])
         let source = try? Self.source("app/native/sources/native-app/meetings-view.swift")
         #expect(source?.contains("titleQueryFocused") == true)
-        #expect(source?.contains("matchCounts = MeetingsListLogic.matchCounts(summaries)") == true)
+        let search = try? Self.source("app/native/sources/native-app/browser-search.swift")
+        #expect(search?.contains("matchCounts = MeetingsListLogic.matchCounts(summaries)") == true
+            || search?.contains("MeetingsListLogic.matchCounts(summaries)") == true)
     }
 
     @Test func theSearchRowGivesUpWordsBeforeTheField() {
@@ -913,17 +915,16 @@ struct MeetingsAreaDesignTests {
     }
 
     @Test func activityTypeSubmenuShowsCurrentValue() {
-        let action = MeetingsActivityActions.showActivity(current: .quill) { _ in }
+        let action = MeetingsActivityActions.showActivity(current: .dictations) { _ in }
         #expect(action.title == "Activity type")
-        #expect(action.valueText == "Quill")
+        #expect(action.valueText == "Dictations")
         let options = action.children?.first?.actions ?? []
-        #expect(options.filter(\.isChosen).map(\.title) == ["Quill"])
+        #expect(options.filter(\.isChosen).map(\.title) == ["Dictations"])
         #expect(options.first?.title == "Meetings")
     }
 
     @Test func privacyExplainsBeforeToggle() {
         let explanation = TranscriberPrivacyLogic.explanation
-        #expect(explanation.contains("Cotypist is paused"))
         #expect(explanation.contains("Only meetings and their recordings are saved on this Mac"))
         // What Privacy does not stop has to be said at the switch as well.
         #expect(explanation.contains("Switching clears temporary chats"))
@@ -945,7 +946,6 @@ struct MeetingsAreaDesignTests {
         #expect(on != off)
         #expect(on.hasPrefix("Privacy on."))
         #expect(off.hasPrefix("Privacy off."))
-        #expect(off.contains("Cotypist resumes"))
         let source = try? Self.source("app/native/sources/native-app/design-system/molecules/stats-line.swift")
         #expect(source?.contains("AccessibilityNotification.Announcement") == true)
     }
@@ -1692,7 +1692,16 @@ extension MeetingsAreaDesignTests {
         copy.selectedFilter = .lastWeek
         changed.append(copy)
         copy = base
-        copy.query = "w"
+        copy.localeIdentifier = "fr_FR"
+        changed.append(copy)
+        copy = base
+        copy.calendarIdentifier = .buddhist
+        changed.append(copy)
+        copy = base
+        copy.firstWeekday = base.firstWeekday == 1 ? 2 : 1
+        changed.append(copy)
+        copy = base
+        copy.formattingRevision = 1
         changed.append(copy)
         copy = base
         copy.todayBandEvents = [event]
@@ -1730,7 +1739,7 @@ extension MeetingsAreaDesignTests {
         }
         #expect(builds == 1)
         var changed = input
-        changed.query = "x"
+        changed.formattingRevision = 1
         _ = box.content(for: changed) {
             builds += 1
             return FoldersContent()

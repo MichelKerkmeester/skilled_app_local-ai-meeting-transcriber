@@ -24,7 +24,7 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 
 | Slot | Holds | Optional |
 |---|---|---|
-| Title | One line at `captionMedium`, 12 points medium, in `textPrimary`, with a full-title tooltip | No |
+| Title | One line at `captionMedium`, 12 points medium, in `textPrimary`, read in the block's tooltip | No |
 | Meta line | Host-composed parts at `metadata`, 11 points, in part tone with tabular digits | No |
 | Length bar | A foot bar at `barHeight`, 3 points | Yes |
 | Action | A primary button at regular size with an optional symbol | Yes |
@@ -97,6 +97,7 @@ One meeting or event on a timeline, and as a coloured line in a calendar grid or
 | Selected | `surfaceSelected` face, `borderStrong` edge |
 
 - A live card keeps its edge when selected.
+- The whole block has one tooltip with its title and its time, also beside the action. The action keeps its own.
 - A line form stands clear at rest with its coloured line alone. Hover takes the quiet plate and choice takes the stronger plate with its edge.
 
 ## Behaviour

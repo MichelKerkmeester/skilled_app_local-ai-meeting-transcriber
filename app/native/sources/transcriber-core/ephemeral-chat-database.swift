@@ -99,7 +99,10 @@ final class EphemeralChatDatabase: @unchecked Sendable {
     }
     public static func discard() { registryLock.withLock { registry.removeAll() } }
     private init(url: URL) throws {
-        guard sqlite3_open_v2(url.path, &db, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else { throw ContentPrivacy.Failure.ephemeralContent }
+        guard sqlite3_open_v2(url.path, &db, SQLITE_OPEN_READONLY | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else {
+            if let db { sqlite3_close(db) }
+            throw ContentPrivacy.Failure.ephemeralContent
+        }
         do {
             try MeetingChatSQL.execute("PRAGMA temp_store=MEMORY", db: db)
             let schemas = try MeetingChatSQL.rows("SELECT sql FROM main.sqlite_master WHERE type='table' AND name LIKE 'meeting_chat_%' AND name NOT LIKE 'meeting_chat_fts%' AND name <> 'meeting_chat_source_version'", db: db) { MeetingChatSQL.text($0, 0) }

@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/154-less-work-per-click/004-meeting-entry-and-back",
+  "description": "Phase 4: meeting-entry-and-back",
+  "keywords": [
+    "phase",
+    "meeting-entry-and-back"
+  ],
+  "lastUpdated": "2026-12-28T20:05:46.216Z",
+  "specId": "004",
+  "folderSlug": "meeting-entry-and-back",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "154-less-work-per-click"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

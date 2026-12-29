@@ -67,6 +67,12 @@ final class DashboardSidebarPresentation {
     private(set) var openFolderIDs: Set<Int64>
     /// Whether the tree itself is open. It starts open and stays open between starts.
     var showsMeetingFolders = true
+    /// The rows and groups as the person arranged them, read once and kept between starts.
+    private(set) var layout: SidebarLayout
+    /// The group whose name is being typed, shared by the inline sidebar and the overlay.
+    private(set) var groupEdit: SidebarGroupEdit?
+    /// The last removal or reset, which one Undo takes back.
+    private(set) var layoutNotice: SidebarLayoutNotice?
     private let store: UserDefaults
     /// Runs right before the overlay opens, while the page still holds the keyboard.
     @ObservationIgnored var overlayWillOpen: () -> Void = {}
@@ -85,6 +91,85 @@ final class DashboardSidebarPresentation {
         self.store = store
         self.openFolderIDs = SidebarOpenFolders.ids(
             from: store.string(forKey: SidebarOpenFolders.preferenceKey) ?? "")
+        self.layout = SidebarLayout(stored: store.string(forKey: SidebarLayout.preferenceKey) ?? "")
+    }
+
+    // MARK: Layout
+
+    /// Draws and stores a changed layout. An unchanged one writes nothing.
+    func setLayout(_ next: SidebarLayout) {
+        guard next != layout else { return }
+        layout = next
+        store.set(next.storedValue, forKey: SidebarLayout.preferenceKey)
+    }
+
+    func removeGroup(_ id: Int) {
+        guard let group = layout.group(id) else { return }
+        offerUndo(SidebarWords.removed(group.name, hadRows: !group.rows.isEmpty))
+        if groupEdit == .rename(id) { groupEdit = nil }
+        setLayout(layout.removingGroup(id))
+    }
+
+    /// Brings the start back and removes every group.
+    func resetLayout() {
+        guard layout != .start else { return }
+        offerUndo(SidebarWords.resetDone)
+        groupEdit = nil
+        setLayout(.start)
+    }
+
+    private func offerUndo(_ message: String) {
+        layoutNotice = SidebarLayoutNotice(message: message, previous: layout)
+    }
+
+    func undoLayout() {
+        guard let notice = layoutNotice else { return }
+        layoutNotice = nil
+        groupEdit = nil
+        setLayout(notice.previous)
+    }
+
+    func dismissLayoutNotice(_ id: UUID? = nil) {
+        guard id == nil || layoutNotice?.id == id else { return }
+        layoutNotice = nil
+    }
+
+    /// Starts a new group and its name field. The rail has no room for a name, so the full
+    /// sidebar opens first.
+    func requestNewGroup(with tab: DashboardTab? = nil) {
+        guard canToggle else { return }
+        if style == .rail { toggle() }
+        groupEdit = .new(tab)
+    }
+
+    func renameGroup(_ id: Int) {
+        groupEdit = .rename(id)
+    }
+
+    /// Saves the typed name and ends the typing. An empty name changes nothing, so a new group
+    /// that was never named is gone again. A name in use keeps the field and returns the reason.
+    func commitGroupName(_ name: String) -> String? {
+        guard let edit = groupEdit else { return nil }
+        let typed = SidebarLayout.trimmed(name)
+        guard !typed.isEmpty else {
+            groupEdit = nil
+            return nil
+        }
+        switch edit {
+        case .new(let tab):
+            guard !layout.isNameTaken(typed) else { return SidebarWords.nameInUse }
+            groupEdit = nil
+            setLayout(layout.addingGroup(named: typed, with: tab))
+        case .rename(let id):
+            guard !layout.isNameTaken(typed, excluding: id) else { return SidebarWords.nameInUse }
+            groupEdit = nil
+            setLayout(layout.renamingGroup(id, to: typed))
+        }
+        return nil
+    }
+
+    func cancelGroupEdit() {
+        groupEdit = nil
     }
 
     /// Opens or closes one folder and stores the opened set.
@@ -278,7 +363,22 @@ final class DashboardSidebarPresentation {
     }
 }
 
-// MARK: - 3a. OPEN FOLDERS
+// MARK: - 3a. GROUP EDIT
+/// Which group name is being typed.
+enum SidebarGroupEdit: Equatable {
+    /// A group that does not exist yet, with the row it was made with.
+    case new(DashboardTab?)
+    case rename(Int)
+}
+
+/// What a removal or a reset did, and the layout one Undo brings back.
+struct SidebarLayoutNotice: Equatable, Identifiable {
+    let id = UUID()
+    let message: String
+    let previous: SidebarLayout
+}
+
+// MARK: - 3b. OPEN FOLDERS
 /// The folders opened in the sidebar's tree, stored as comma separated ids under their own
 /// preference key like the sidebar order.
 enum SidebarOpenFolders {
@@ -357,6 +457,8 @@ struct CoveredPageWindowReader: NSViewRepresentable {
 enum DashboardSidebarCommand {
     static let shortcut = TranscriberShortcut("s", [.control, .command])
     static let panelActionID = "toggle-sidebar"
+    static let newGroupActionID = "new-sidebar-group"
+    static let newGroupMenuTitle = "New Sidebar Group"
     static let panelSectionID = "sidebar"
     static let panelSymbol = "sidebar.left"
 
@@ -421,8 +523,11 @@ enum DashboardSidebarCommand {
         setUpAgain: (() -> Void)? = nil
     ) -> [TranscriberActionSection] {
         var sections: [TranscriberActionSection] = []
-        if let action = panelAction(presentation) {
-            sections.append(TranscriberActionSection(id: panelSectionID, actions: [action]))
+        if let presentation, let action = panelAction(presentation) {
+            let newGroup = TranscriberAction(id: newGroupActionID, title: SidebarWords.newGroup, symbol: "plus") {
+                presentation.requestNewGroup()
+            }
+            sections.append(TranscriberActionSection(id: panelSectionID, actions: [action, newGroup]))
         }
         if let setUpAgain {
             sections.append(TranscriberActionSection(id: "setup", actions: [

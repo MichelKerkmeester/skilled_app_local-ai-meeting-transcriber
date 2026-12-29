@@ -100,16 +100,18 @@ private enum Budget {
     // Recorded on the merged tree in the full test of the gate. Dearer than on the tree before the
     // merge: a letter in the list search (94), opening a folder (1111), opening a middle meeting
     // (908) and a letter in the global search (2.7). The rest costs less.
-    static let origin = "recorded on 24 December 2026"
-    static let goToMeetings = 1147.0
-    static let openFolder = 1257.0
-    static let openSubfolder = 1468.0
-    static let backToList = 1240.0
-    static let openMiddleMeeting = 949.0
-    static let openLongestMeeting = 1038.0
-    static let letterInListSearch = 113.0
-    static let letterInGlobalSearch = 3.7
-    static let arrowKey = 272.0
+    // Lowered on 29 December 2026 to about a tenth over the higher of two runs, for the steps that
+    // became cheaper. Values at rest are too small to measure sharply and stay as they were.
+    static let origin = "recorded on 24 December 2026, lowered on 29 December 2026"
+    static let goToMeetings = 924.0
+    static let openFolder = 275.0
+    static let openSubfolder = 337.0
+    static let backToList = 1125.0
+    static let openMiddleMeeting = 799.0
+    static let openLongestMeeting = 871.0
+    static let letterInListSearch = 44.0
+    static let letterInGlobalSearch = 3.5
+    static let arrowKey = 173.0
     /// PF-08 lowers it.
     /// Set on 28 December 2026 for the folder rows with tasks, people, date and length, which
     /// read about 290 for the same jump.
@@ -118,9 +120,9 @@ private enum Budget {
     /// Set on 28 December 2026 for a list of every recorded meeting. The value before it was
     /// taken with one row in the list, where the library of this suite now fills 210.
     static let openTerminalPage = 600.0
-    static let terminalListSearch = 80.0
+    static let terminalListSearch = 59.0
     /// The dictations feed scrolls whole texts, so it gets more than a one-line list.
-    static let feedScroll = 360.0
+    static let feedScroll = 40.0
     /// Desk and Cards read their rows' notes off the main thread in batches, so a scroll there
     /// measures the main thread only. No value is stored yet: the first joined run records them.
     static let deskScroll: Double? = nil
@@ -130,7 +132,7 @@ private enum Budget {
     static let timelineScroll: Double? = 460
     static let timelineSearch: Double? = 540
     static let timelineResize: Double? = 700
-    static let unchangedRefresh = 36.0
+    static let unchangedRefresh = 9.2
     static let listAtRest = 1.3
     static let pausedRecordingAtRest = 1.1
     // The Chat page steps, in millions of instructions. Each limit stands about a tenth
@@ -138,19 +140,18 @@ private enum Budget {
     // of passing unnoticed: opening the page builds its list, thread and pane over a
     // 200-chat library, and the search, thread and resize steps guard the same work.
     static let goToChatPage: Double? = 1460
-    static let letterInChatSearch: Double? = 45
+    static let letterInChatSearch: Double? = 31.0
     static let openLongChat: Double? = 320
-    static let resizeChatPage: Double? = 390
+    static let resizeChatPage: Double? = 374.0
     /// One step of a Templates panel pull lays out the two panels beside the pulled edge and
-    /// writes nothing. No value is stored yet: the first joined run records it.
-    static let templatesPanelPullStep: Double? = nil
+    /// writes nothing.
+    static let templatesPanelPullStep: Double? = 55.0
     // A window resize step on the Meetings page and one step of a panel drag, in millions of
-    // instructions. No value is stored yet: the first joined run records them, and no limit is
-    // raised to pass. The drag step moves the sidebar through the store the Meetings page
+    // instructions. No limit is raised to pass. The drag step moves the sidebar through the store the Meetings page
     // reads and redraws the page around its laid out width, which is the laying out a held
     // edge does on every step.
-    static let resizeMeetingsPage: Double? = nil
-    static let dragPanelDivider: Double? = nil
+    static let resizeMeetingsPage: Double? = 232.0
+    static let dragPanelDivider: Double? = 443.0
     /// One step of a Desk list pull, in millions of instructions, about a tenth over the
     /// median the step measured at 234.8.
     static let deskPanelDivider: Double? = 258.3

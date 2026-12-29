@@ -69,6 +69,16 @@ struct RenderedAccessibilityNode {
         return method(node, selector)
     }
 
+    /// Runs a named action of the control, as VoiceOver offers it in its actions menu.
+    func runAction(named name: String) -> Bool {
+        let actions = object("accessibilityCustomActions") as? [NSAccessibilityCustomAction] ?? []
+        guard let action = actions.first(where: { $0.name == name }) else { return false }
+        if let handler = action.handler { return handler() }
+        guard let target = action.target as? NSObject, let selector = action.selector else { return false }
+        _ = target.perform(selector, with: action)
+        return true
+    }
+
     static func all(_ node: Any) -> [RenderedAccessibilityNode] {
         guard let node = node as? NSObject else { return [] }
         let element = RenderedAccessibilityNode(node: node)

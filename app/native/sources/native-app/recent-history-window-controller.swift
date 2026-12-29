@@ -155,6 +155,11 @@ final class RecentHistoryWindowController: NSObject, NSWindowDelegate {
         )
     }
 
+    isolated deinit {
+        NotificationCenter.default.removeObserver(self)
+        if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
+    }
+
     @objc private func zoomDidChange(_ notification: Notification) {
         applyZoom()
     }

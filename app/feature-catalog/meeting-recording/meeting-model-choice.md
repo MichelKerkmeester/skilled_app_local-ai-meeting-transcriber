@@ -61,7 +61,7 @@ The meeting header names the model or models that made the transcript, from the 
 | `native/sources/native-app/meeting-model-surfaces.swift` | Handler | line 134: MeetingModelStrip is the line under the recording bar |
 | `native/sources/native-app/meeting-model-surfaces.swift` | Handler | line 217: FloatingMeetingModelRow is the row in the floating transcript |
 | `native/sources/native-app/meeting-model-surfaces.swift` | Handler | line 250: MeetingStartModelControl is the control before a meeting |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 7003: updateMeetingTranscriptionModel stores which model made the transcript |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 6462: updateMeetingTranscriptionModel stores which model made the transcript |
 
 ### Validation And Tests
 

@@ -147,20 +147,19 @@ struct TranscriberPageBarTitle: View {
             Text(title)
                 .font(TranscriberTheme.paneTitle())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .transcriberCut(title)
             if let facts, !facts.isEmpty {
                 ViewThatFits(in: .horizontal) {
                     Text(facts)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(facts)
                         .padding(.top, TranscriberTheme.spacing2)
                     Color.clear.frame(width: 0, height: 0)
                 }
             }
         }
-        .help(spoken)
+        .transcriberHelp(spoken)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
         .accessibilityAddTraits(.isHeader)
@@ -180,7 +179,7 @@ struct TranscriberPageBarCrumb: View {
             }
             .buttonStyle(.transcriber(.quiet))
             .fixedSize()
-            .help("Back to \(back)")
+            .transcriberHelp("Back to \(back)")
             .accessibilityLabel("Back to \(back)")
             TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
@@ -188,9 +187,8 @@ struct TranscriberPageBarCrumb: View {
             Text(title)
                 .font(TranscriberTheme.paneTitle())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .help(title)
+                .transcriberCut(title)
+                .transcriberHelp(title)
                 .accessibilityAddTraits(.isHeader)
         }
     }
@@ -237,7 +235,7 @@ extension TranscriberPageBar where Leading == TranscriberPageBarTitle, Measure =
     init(title: String, facts: String? = nil, inset: CGFloat? = nil,
          height: CGFloat = TranscriberPageGrid.pageBarHeight, @ViewBuilder controls: () -> Controls) {
         self.init(leading: TranscriberPageBarTitle(title: title, facts: facts),
-                  measure: AnyView(Text(title).font(TranscriberTheme.paneTitle()).lineLimit(1)
+                  measure: AnyView(Text(title).font(TranscriberTheme.paneTitle()).transcriberCut(title)
                   .frame(maxWidth: rem(TranscriberPageBarMetrics.titleMinimum))
                   .fixedSize()),
                   controls: controls(), barHeight: height, inset: inset)
@@ -251,7 +249,7 @@ extension TranscriberPageBar where Measure == AnyView {
     init(measureTitle: String, inset: CGFloat? = nil,
          @ViewBuilder leading: () -> Leading, @ViewBuilder controls: () -> Controls) {
         self.init(leading: leading(),
-                  measure: AnyView(Text(measureTitle).font(TranscriberTheme.title2Semibold()).lineLimit(1)
+                  measure: AnyView(Text(measureTitle).font(TranscriberTheme.title2Semibold()).transcriberCut(measureTitle)
                   .frame(maxWidth: rem(TranscriberPageBarMetrics.titleMinimum))
                   .fixedSize()),
                   controls: controls(), inset: inset)

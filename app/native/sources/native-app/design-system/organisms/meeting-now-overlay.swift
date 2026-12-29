@@ -473,7 +473,6 @@ enum MeetingNowLogic {
 /// The geometry of the approved Meeting board: a 472 point raised card with a 28 point inset,
 /// a 20 point corner radius and 24 points of outer clearance.
 enum MeetingNowMetrics {
-    static let optionsWidth: CGFloat = 200
     static let optionsHang: CGFloat = 46
     static let cardWidth: CGFloat = 472
     static let inset: CGFloat = 28
@@ -605,7 +604,10 @@ struct MeetingNowEscapeMonitor: NSViewRepresentable {
             (window as? MeetingDisplayPanel)?.keyGate = self
         }
 
+        var isMonitoring: Bool { monitor != nil }
+
         func startMonitoring() {
+            guard monitor == nil else { return }
             monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
                 guard let self else { return event }
                 return MainActor.assumeIsolated { self.admits(event) } ? event : nil
@@ -651,7 +653,6 @@ struct TranscriberSplitButton: View {
     let menuID: String
     let menuTitle: String
     var help: String? = nil
-    var menuWidth: CGFloat? = nil
     var spansRow = false
     /// Draws the caret without its menu, for a picture that cannot host the AppKit anchor.
     var drawsStaticCaret = false
@@ -686,7 +687,7 @@ struct TranscriberSplitButton: View {
                     mark
                     Text(title)
                         .font(size.font(m))
-                        .lineLimit(1)
+                        .transcriberCut(title)
                 }
                 .frame(maxWidth: spansRow ? .infinity : nil)
                 .padding(.horizontal, m.rem(size.sidePadding))
@@ -704,7 +705,7 @@ struct TranscriberSplitButton: View {
                     caret
                 } else {
                     TranscriberMenuTrigger(itemID: menuID, title: menuTitle, sections: sections,
-                                           keepsSectionTitles: true, width: menuWidth, help: help ?? menuTitle,
+                                           keepsSectionTitles: true, help: help ?? menuTitle,
                                            variant: .list) {
                         caret.modifier(SplitHalfChrome(shape: trailingShape, face: face, ink: ink))
                     }
@@ -820,6 +821,7 @@ private struct SplitHalfStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.modifier(SplitHalfChrome(shape: shape, face: face, ink: ink,
                                                      isPressed: configuration.isPressed))
+            .transcriberClickable()
     }
 }
 
@@ -897,13 +899,17 @@ struct MeetingNowActionGroup: View {
         .background(alignment: .topTrailing) {
             if previewOptions && !alternatives.isEmpty {
                 TranscriberActionPanel(sections: sections, selectedID: sections.first?.actions.first?.id,
-                                       query: .constant(""), width: MeetingNowMetrics.optionsWidth,
-                                       showsFilterField: false, onRun: { _ in })
+                                       query: .constant(""), showsRowReturnHint: false,
+                                       width: optionsWidth(sections), showsFilterField: false, onRun: { _ in })
                     .fixedSize()
-                    .offset(x: m.rem(MeetingNowMetrics.optionsWidth - MeetingNowMetrics.optionsHang),
+                    .offset(x: m.rem(optionsWidth(sections) - MeetingNowMetrics.optionsHang),
                             y: m.controlHeight + m.spacing4)
             }
         }
+    }
+
+    private func optionsWidth(_ sections: [TranscriberActionSection]) -> CGFloat {
+        TranscriberMenuPanelLayout.listWidth(sections: sections, exempt: true)
     }
 
     private var snoozeButton: some View {
@@ -946,6 +952,12 @@ struct MeetingNowOverlay: View {
     var previewOptions = false
     /// Draws the held-key explanation at rest, for a render that cannot press a key.
     var previewKeyboardHint = false
+    /// Whether this panel runs the moving artwork. Only the panel that holds the keyboard moves.
+    var animatesArtwork = true
+    /// Whether this card speaks for the set. Only the key panel moves VoiceOver and announces.
+    var announces = true
+    /// Whether the card opens and closes the overlay sound. A set plays one sound from its owner.
+    var playsSound = true
     var onReview: () -> Void = {}
     var captureModeNotice: String? = nil
     var showsCaptureModeSwitch: Bool = MeetingNowCapabilities.hasCaptureModeSwitch
@@ -1021,7 +1033,7 @@ struct MeetingNowOverlay: View {
             OverlayBackgroundView(
                 theme: currentTheme,
                 quality: currentQuality,
-                animate: frozenNow == nil,
+                animate: animatesArtwork && frozenNow == nil,
                 urgency: urgency,
                 now: frozenNow,
                 coversDesktop: frozenNow == nil || renderCoversDesktop
@@ -1061,8 +1073,8 @@ struct MeetingNowOverlay: View {
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .onAppear {
-            isTitleFocused = true
-            if frozenNow == nil {
+            isTitleFocused = announces
+            if frozenNow == nil, playsSound {
                 OverlaySoundSession.shared.overlayDidOpen(
                     occurrenceKey: candidate.occurrenceKey,
                     theme: currentTheme,
@@ -1078,15 +1090,20 @@ struct MeetingNowOverlay: View {
             }
         }
         .onChange(of: candidate.occurrenceKey) { _, key in
-            guard frozenNow == nil else { return }
+            guard frozenNow == nil, playsSound else { return }
             OverlaySoundSession.shared.overlayDidOpen(
                 occurrenceKey: key,
                 theme: currentTheme,
                 meetingStart: candidate.event.startDate
             )
         }
-        .onDisappear {
+        .onChange(of: announces) { _, isAnnouncer in
             guard frozenNow == nil else { return }
+            isTitleFocused = isAnnouncer
+            if !isAnnouncer { keyboardHintShown = false }
+        }
+        .onDisappear {
+            guard frozenNow == nil, playsSound else { return }
             OverlaySoundSession.shared.overlayDidClose()
         }
     }
@@ -1116,10 +1133,10 @@ struct MeetingNowOverlay: View {
     }
 
     /// The veil stops every key until Tab, so the first stopped key gets an explanation. VoiceOver
-    /// hears it once for each card.
+    /// hears it once from the key panel of the set.
     private func explainHeldKey() {
         showKeyboardHint(true)
-        guard !announcedKeyboardHint else { return }
+        guard announces, !announcedKeyboardHint else { return }
         announcedKeyboardHint = true
         AccessibilityNotification.Announcement(MeetingNowLogic.keyboardHint).post()
     }
@@ -1263,7 +1280,7 @@ struct MeetingNowOverlay: View {
         .hidden()
         .accessibilityHidden(true)
         .overlay(alignment: .topLeading) {
-            statusLayout(layout) { MeetingNowStatusClock(candidate: candidate, frozenNow: frozenNow) }
+            statusLayout(layout) { MeetingNowStatusClock(candidate: candidate, frozenNow: frozenNow, announces: announces) }
         }
     }
 
@@ -1301,7 +1318,7 @@ struct MeetingNowOverlay: View {
             .font(m.body())
             .monospacedDigit()
             .foregroundStyle(TranscriberTheme.textSecondary)
-            .lineLimit(1)
+            .transcriberCut(MeetingNowLogic.timeRangeLabel(startDate: candidate.event.startDate, endDate: candidate.event.endDate))
     }
 
     @ViewBuilder
@@ -1310,7 +1327,7 @@ struct MeetingNowOverlay: View {
             Text(badge)
                 .font(m.captionMedium())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut(badge)
                 .padding(.horizontal, m.spacing8)
                 .frame(minHeight: m.rem(MeetingNowMetrics.badgeHeight))
                 .overlay {
@@ -1325,10 +1342,9 @@ struct MeetingNowOverlay: View {
         Text(candidate.event.title)
             .font(m.title1())
             .foregroundStyle(TranscriberTheme.textPrimary)
-            .lineLimit(3)
-            .truncationMode(.tail)
+            .transcriberCut(candidate.event.title, lines: 3)
             .fixedSize(horizontal: false, vertical: true)
-            .help(candidate.event.title)
+            .transcriberHelp(candidate.event.title)
             .accessibilityLabel(candidate.event.title)
             .accessibilityAddTraits(.isHeader)
             .accessibilityFocused($isTitleFocused)
@@ -1365,7 +1381,7 @@ struct MeetingNowOverlay: View {
                     if let line = MeetingNowLogic.alsoNowLine(for: candidate) {
                         Text(line)
                             .truncationMode(.tail)
-                            .help(MeetingNowLogic.alsoNowHelp(for: candidate))
+                            .transcriberHelp(MeetingNowLogic.alsoNowHelp(for: candidate))
                     }
                     if let others = MeetingNowLogic.otherMeetingsLine(for: candidate) {
                         Text(others).fixedSize()
@@ -1434,6 +1450,7 @@ struct MeetingNowOverlay: View {
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .onChange(of: microphoneBlocked) {
+                    guard announces else { return }
                     AccessibilityNotification.Announcement(sourceExplanation).post()
                 }
         }
@@ -1478,7 +1495,7 @@ struct MeetingNowCountdownText: View {
             .font(TranscriberTheme.fixed.headline())
             .monospacedDigit()
             .foregroundStyle(TranscriberTheme.textPrimary)
-            .lineLimit(1)
+            .transcriberCut(MeetingNowLogic.timeLabel(startDate: startDate, endDate: endDate, now: now))
             .minimumScaleFactor(0.8)
     }
 }
@@ -1497,7 +1514,7 @@ private struct MeetingNowStatusLabel: View {
             Text(text)
                 .font(m.body())
                 .monospacedDigit()
-                .lineLimit(1)
+                .transcriberCut(text)
         }
         .fixedSize()
     }
@@ -1505,36 +1522,56 @@ private struct MeetingNowStatusLabel: View {
 
 /// The ticking status label of the overlay. It lives in its own leaf so the dashboard list and
 /// the sidebar never invalidate when the label ticks once a second, and it announces only when
-/// the line changes so a tick never repeats the same announcement.
+/// the line changes so a tick never repeats the same announcement. A set of panels shares one
+/// clock, while a single card keeps its own timeline.
 private struct MeetingNowStatusClock: View {
     let candidate: MeetingNowCandidate
     let frozenNow: Date?
-    @State private var lastAnnouncement: String?
+    var announces = true
+    @Environment(\.meetingNowClock) private var clock
 
     var body: some View {
-        Group {
-            if let frozenNow {
-                label(now: frozenNow)
-            } else {
-                TimelineView(.periodic(from: Date.now, by: 1)) { context in
-                    label(now: context.date)
-                }
+        if let frozenNow {
+            MeetingNowTickedStatus(candidate: candidate, now: frozenNow, announces: announces)
+        } else if let clock {
+            MeetingNowObservedClock(clock: clock, candidate: candidate, announces: announces)
+        } else {
+            TimelineView(.periodic(from: Date.now, by: 1)) { context in
+                MeetingNowTickedStatus(candidate: candidate, now: context.date, announces: announces)
             }
         }
     }
+}
 
-    /// The clock mark and the line share one ink, so the final seconds read amber as a unit
-    /// while the words stay in place for anyone who cannot rely on the colour.
-    private func label(now: Date) -> some View {
+private struct MeetingNowObservedClock: View {
+    @ObservedObject var clock: VeilClock
+    let candidate: MeetingNowCandidate
+    let announces: Bool
+
+    var body: some View {
+        MeetingNowTickedStatus(candidate: candidate, now: clock.now, announces: announces)
+    }
+}
+
+/// The clock mark and the line share one ink, so the final seconds read amber as a unit
+/// while the words stay in place for anyone who cannot rely on the colour.
+private struct MeetingNowTickedStatus: View {
+    let candidate: MeetingNowCandidate
+    let now: Date
+    let announces: Bool
+    @State private var lastAnnouncement: String?
+
+    var body: some View {
         let text = MeetingNowLogic.statusLine(candidate: candidate, now: now)
         let urgency = MeetingNowLogic.statusUrgency(startDate: candidate.event.startDate, now: now)
         let ink = urgency == .finalSeconds ? TranscriberTheme.warningText : TranscriberTheme.textPrimary
-        return MeetingNowStatusLabel(text: text)
+        MeetingNowStatusLabel(text: text)
             .foregroundStyle(ink)
             .onChange(of: urgency) { _, _ in announce(text) }
     }
 
     private func announce(_ text: String) {
+        guard announces else { return }
         if let next = MeetingNowLogic.announcement(previous: lastAnnouncement, current: text) {
             AccessibilityNotification.Announcement(next).post()
             lastAnnouncement = next
@@ -1544,15 +1581,21 @@ private struct MeetingNowStatusClock: View {
 
 // MARK: - 15. DISPLAY PRESENTATION
 
-/// The Meeting now veil: one borderless panel that covers the whole active display above every
-/// app and the menu bar, so the decision cannot hide behind another window. It sits below the
-/// pop-up menu level, so the Join options panel still opens above it. It is a floating panel, so
-/// it can become key without activating the app: Escape and every key reach the veil while
-/// another app is active, the same way the opaque background already keeps every click there,
-/// and the app the person was using stays frontmost behind the veil. When another app or window
-/// takes the keyboard while the veil covers it, the veil takes it back, so the covered app never
-/// receives keys nobody can see arrive. A window on another display stays in plain sight, so it
-/// keeps the keyboard it was given.
+/// The hosting view of a veil panel. A click on a panel that is not yet key answers that same
+/// click, so every card works in one click on the display the person looks at.
+private final class MeetingDisplayHostingView<Content: View>: NSHostingView<Content> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
+/// One borderless panel of the Meeting now veil, covering one display above every app and the
+/// menu bar so the decision cannot hide behind another window. It sits below the pop-up menu
+/// level, so the Join options panel still opens above it. It is a floating panel, so it can become
+/// key without activating the app: Escape and every key reach the veil while another app is
+/// active, the same way the opaque background already keeps every click there, and the app the
+/// person was using stays frontmost behind the veil. A set of panels keeps one of them key; when
+/// another app or window takes the keyboard while the veil covers it, the key panel takes it
+/// back, so the covered app never receives keys nobody can see arrive. A window on a display
+/// without a veil stays in plain sight and keeps the keyboard it was given.
 class MeetingDisplayPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
@@ -1566,7 +1609,7 @@ class MeetingDisplayPanel: NSPanel {
     static let reclaimDelay: TimeInterval = 0.2
 
     /// macOS does not say when an app moves its own keyboard from an uncovered window to a covered
-    /// one, so the veil looks again at this pace while a window on another display has it.
+    /// one, so the veil looks again at this pace while an uncovered window has it.
     static let uncoveredRecheckDelay: TimeInterval = 1
 
     /// The macOS password and login prompts, which draw above the veil and need the keyboard.
@@ -1576,6 +1619,10 @@ class MeetingDisplayPanel: NSPanel {
 
     /// The gate that holds stray keys, registered by the hosted card.
     weak var keyGate: MeetingNowEscapeMonitor.KeyGate?
+    /// The set that owns the panel when it covers one display of many.
+    weak var owner: VeilDisplays?
+    /// The identifier of the display this panel covers, zero outside a set.
+    var displayID = 0
     /// Runs when an app alert opened over the veil. The veil draws above the alert and an alert
     /// blocks every other window, so neither could be answered until the veil steps aside.
     var onAlert: (() -> Void)?
@@ -1583,22 +1630,11 @@ class MeetingDisplayPanel: NSPanel {
     var onKeyboardCheck: (() -> Void)?
     private var outsideClick: VeilOutsideClick?
     private var clickMonitor: Any?
+    private var observesWorkspace = false
+    private var tornDown = false
     private let focusWorker = LiveDictationAXWorker()
     private var reclaimPending = false
     private var recheckPending = false
-
-    static var activeDisplay: NSScreen? {
-        NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main
-    }
-
-    /// The panel production presents: the whole active display hosting the live overlay content,
-    /// refitted when the display configuration changes.
-    convenience init(screen: NSScreen, appState: AppState, controller: TranscriberController) {
-        self.init(frame: screen.frame,
-                  content: MeetingDisplayContent(appState: appState, controller: controller))
-        NotificationCenter.default.addObserver(self, selector: #selector(refit),
-            name: NSApplication.didChangeScreenParametersNotification, object: nil)
-    }
 
     /// The panel at an explicit frame. Tests and renders draw the veil at a fixture size through
     /// the same window class production presents, so the key routing and the narrow card are
@@ -1618,29 +1654,82 @@ class MeetingDisplayPanel: NSPanel {
         // A window that calls itself opaque hides the desktop from the blur of the ground.
         isOpaque = false
         backgroundColor = .clear
-        let host = NSHostingView(rootView: content)
+        let host = MeetingDisplayHostingView(rootView: content)
         host.sizingOptions = []
         contentView = host
         // An app can come forward while a menu of the veil holds the keyboard, and a system
         // prompt gives it to the next app when it closes. Neither resigns the veil's own key.
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(applicationActivated),
             name: NSWorkspace.didActivateApplicationNotification, object: nil)
+        observesWorkspace = true
+    }
+
+    /// Hands the panel to the set that keeps its key state, one clock and the shared externals.
+    func adopt(owner: VeilDisplays, displayID: Int) {
+        self.owner = owner
+        self.displayID = displayID
+        if observesWorkspace {
+            NSWorkspace.shared.notificationCenter.removeObserver(self,
+                name: NSWorkspace.didActivateApplicationNotification, object: nil)
+            observesWorkspace = false
+        }
+        stopClickMonitor()
+    }
+
+    /// How many notification observers this panel still holds.
+    var observerCount: Int { observesWorkspace ? 1 : 0 }
+
+    /// Frees the view, monitors, observers and pending work before the set releases the panel.
+    func teardown() {
+        guard !tornDown else { return }
+        tornDown = true
+        stopClickMonitor()
+        if observesWorkspace {
+            NSWorkspace.shared.notificationCenter.removeObserver(self)
+            observesWorkspace = false
+        }
+        NSWorkspace.shared.notificationCenter.removeObserver(self)
+        NotificationCenter.default.removeObserver(self)
+        keyGate?.stopMonitoring()
+        keyGate = nil
+        onAlert = nil
+        onKeyboardCheck = nil
+        owner = nil
+        outsideClick = nil
+        contentView = nil
+        orderOut(nil)
+        close()
+    }
+
+    isolated deinit {
+        NotificationCenter.default.removeObserver(self)
+        NSWorkspace.shared.notificationCenter.removeObserver(self)
+        if let clickMonitor { NSEvent.removeMonitor(clickMonitor) }
     }
 
     /// Mouse presses in other apps are the one sign, without any permission, that the keyboard went
-    /// to the desktop or to a floating window. The veil listens only while it is up.
+    /// to the desktop or to a floating window. A set owns one monitor for its panels, while a
+    /// single panel listens for itself.
     override func makeKeyAndOrderFront(_ sender: Any?) {
         super.makeKeyAndOrderFront(sender)
-        guard clickMonitor == nil else { return }
+        startClickMonitor()
+    }
+
+    private func startClickMonitor() {
+        guard owner == nil, clickMonitor == nil else { return }
         clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             let point = NSEvent.mouseLocation
             MainActor.assumeIsolated { self?.noteOutsideClick(VeilKeyboardReader.click(at: point)) }
         }
     }
 
-    override func orderOut(_ sender: Any?) {
+    private func stopClickMonitor() {
         if let clickMonitor { NSEvent.removeMonitor(clickMonitor) }
         clickMonitor = nil
+    }
+
+    override func orderOut(_ sender: Any?) {
+        stopClickMonitor()
         outsideClick = nil
         super.orderOut(sender)
     }
@@ -1648,9 +1737,11 @@ class MeetingDisplayPanel: NSPanel {
     override func becomeKey() {
         super.becomeKey()
         outsideClick = nil
+        owner?.panelDidBecomeKey(self)
     }
 
     func noteOutsideClick(_ reading: VeilClickReading) {
+        guard !tornDown else { return }
         if case .replaces(let click) = reading { outsideClick = click }
         scheduleReclaim()
     }
@@ -1658,6 +1749,7 @@ class MeetingDisplayPanel: NSPanel {
     /// An app switch moves the keyboard away from where the last click put it, unless the click
     /// itself brought that app forward.
     @objc func applicationActivated(_ notification: Notification) {
+        guard !tornDown else { return }
         let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
         if app?.processIdentifier != outsideClick?.app { outsideClick = nil }
         scheduleReclaim()
@@ -1669,15 +1761,20 @@ class MeetingDisplayPanel: NSPanel {
     }
 
     private func scheduleReclaim() {
+        guard !tornDown, owner?.keyPanel == nil || owner?.keyPanel === self else { return }
         guard !reclaimPending else { return }
         reclaimPending = true
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.reclaimDelay) { [weak self] in
-            self?.reclaimPending = false
-            self?.reclaimKeyboard()
+            guard let self, !self.tornDown else { return }
+            self.reclaimPending = false
+            if let owner = self.owner, owner.keyPanel !== self { return }
+            self.reclaimKeyboard()
         }
     }
 
     private func reclaimKeyboard() {
+        guard !tornDown else { return }
+        if let owner, owner.keyPanel !== self { return }
         if isVisible, contentView != nil, alertIsRunning {
             onAlert?()
             return
@@ -1692,15 +1789,19 @@ class MeetingDisplayPanel: NSPanel {
     }
 
     private var mayReclaim: Bool {
-        Self.reclaims(isPresented: isVisible && contentView != nil, isKey: isKeyWindow,
-                      menuIsOpen: childWindows?.contains { $0.isVisible } == true,
-                      alertIsRunning: alertIsRunning,
-                      frontmostBundleID: NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
+        guard !tornDown else { return false }
+        if let owner, owner.keyPanel !== self { return false }
+        return Self.reclaims(isPresented: isVisible && contentView != nil, isKey: isKeyWindow,
+                             menuIsOpen: childWindows?.contains { $0.isVisible } == true,
+                             alertIsRunning: alertIsRunning,
+                             frontmostBundleID: NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
     }
 
     private func settleKeyboard(at window: CGRect?) {
+        guard !tornDown else { return }
         onKeyboardCheck?()
-        guard !Self.covers(window, veil: frame) else {
+        let veils = owner?.frames ?? [frame]
+        guard !Self.covers(window, veils: veils) else {
             keyGate?.waitForTab()
             makeKey()
             return
@@ -1709,8 +1810,10 @@ class MeetingDisplayPanel: NSPanel {
         guard !recheckPending else { return }
         recheckPending = true
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.uncoveredRecheckDelay) { [weak self] in
-            self?.recheckPending = false
-            self?.reclaimKeyboard()
+            guard let self, !self.tornDown else { return }
+            self.recheckPending = false
+            if let owner = self.owner, owner.keyPanel !== self { return }
+            self.reclaimKeyboard()
         }
     }
 
@@ -1722,11 +1825,17 @@ class MeetingDisplayPanel: NSPanel {
             && !systemPromptBundleIDs.contains(frontmostBundleID ?? "")
     }
 
-    /// Whether the veil hides a window, judged by the window's middle, so one that straddles two
-    /// displays belongs to the display that shows most of it. An unknown window counts as hidden.
-    static func covers(_ window: CGRect?, veil: CGRect) -> Bool {
+    /// Whether the veil hides a window, judged by the window's middle against every veil frame,
+    /// so one that straddles two displays is covered when either display has a veil. An unknown
+    /// window counts as hidden.
+    static func covers(_ window: CGRect?, veils: [CGRect]) -> Bool {
         guard let window else { return true }
-        return veil.contains(CGPoint(x: window.midX, y: window.midY))
+        let point = CGPoint(x: window.midX, y: window.midY)
+        return veils.contains { $0.contains(point) }
+    }
+
+    static func covers(_ window: CGRect?, veil: CGRect) -> Bool {
+        covers(window, veils: [veil])
     }
 
     var alertIsRunning: Bool { NSApplication.shared.modalWindow != nil }
@@ -1737,15 +1846,12 @@ class MeetingDisplayPanel: NSPanel {
         if let own = NSApplication.shared.keyWindow, own !== self { return own.frame }
         let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let focus = await VeilKeyboardReader.focus(front: front, worker: focusWorker)
+        let veils = owner?.frames ?? [frame]
         return VeilKeyboardRule.frame(focus: focus, click: click, front: front,
-                                      windows: VeilKeyboardReader.windows(), veil: frame)
+                                      windows: VeilKeyboardReader.windows(), veils: veils)
     }
 
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
-
-    @objc private func refit() {
-        if let display = screen ?? Self.activeDisplay { setFrame(display.frame, display: true) }
-    }
 }
 
 struct MeetingDisplayContent: View {
@@ -1755,6 +1861,7 @@ struct MeetingDisplayContent: View {
     var previewOptions = false
     var previewKeyboardHint = false
     var previewMode: MeetingCaptureMode?
+    @ObservedObject var panelState: VeilPanelState = .active
     @State private var microphoneDenied = Self.readsMicrophoneDenied()
 
     /// How often an open card looks whether access came back.
@@ -1779,6 +1886,9 @@ struct MeetingDisplayContent: View {
                 microphoneBlocked: blocked ?? microphoneDenied,
                 previewOptions: previewOptions,
                 previewKeyboardHint: previewKeyboardHint,
+                animatesArtwork: panelState.isKey,
+                announces: panelState.isKey,
+                playsSound: panelState === VeilPanelState.active,
                 onReview: {
                     controller?.dismissMeetingNowOverlay()
                     FeaturePermission.microphone.openSettings()

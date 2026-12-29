@@ -305,8 +305,7 @@ struct DictionaryReviewView: View {
             Text(DictionaryReviewCopy.fixDone(matches: report.changedMatchCount, meetings: report.changedMeetingCount))
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
-                .truncationMode(.tail)
+                .transcriberCut(DictionaryReviewCopy.fixDone(matches: report.changedMatchCount, meetings: report.changedMeetingCount))
             Spacer(minLength: TranscriberTheme.spacing8)
             Button {
                 Task { await undoFix(report) }
@@ -321,7 +320,7 @@ struct DictionaryReviewView: View {
                 TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
             }
             .buttonStyle(.transcriberIcon(size: .compact, tone: .quiet))
-            .help(DictionaryReviewCopy.dismiss)
+            .transcriberHelp(DictionaryReviewCopy.dismiss)
             .accessibilityLabel(DictionaryReviewCopy.dismissUndoOffer)
         }
         .padding(.horizontal, TranscriberTheme.spacing16)
@@ -418,7 +417,7 @@ struct DictionaryReviewView: View {
             }
             .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
             .disabled(!canGoBack)
-            .help(DictionaryReviewCopy.previousSuggestion)
+            .transcriberHelp(DictionaryReviewCopy.previousSuggestion)
             .accessibilityLabel(DictionaryReviewCopy.previousSuggestion)
             Spacer(minLength: 0)
             Button {
@@ -428,7 +427,7 @@ struct DictionaryReviewView: View {
             }
             .buttonStyle(.transcriberIcon(size: .regular, tone: .quiet))
             .disabled(!canGoForward)
-            .help(DictionaryReviewCopy.nextSuggestion)
+            .transcriberHelp(DictionaryReviewCopy.nextSuggestion)
             .accessibilityLabel(DictionaryReviewCopy.nextSuggestion)
         }
     }
@@ -445,28 +444,27 @@ struct DictionaryReviewView: View {
                 Text(place.title)
                     .font(TranscriberTheme.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help(place.title)
+                    .transcriberCut(place.title)
+                    .transcriberHelp(place.title)
                 Text(DictionaryReviewCopy.placeFacts(day: DictionaryWordDetailView.meetingDay(place.startTime),
                                                      time: MeetingPlayerLayout.paddedTime(place.startSeconds)))
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .monospacedDigit()
-                    .lineLimit(1)
+                    .transcriberCut(DictionaryReviewCopy.placeFacts(day: DictionaryWordDetailView.meetingDay(place.startTime),
+                                                     time: MeetingPlayerLayout.paddedTime(place.startSeconds)))
             }
         } else {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 Text(headerTitle(suggestion))
                     .font(TranscriberTheme.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help(headerTitle(suggestion))
+                    .transcriberCut(headerTitle(suggestion))
+                    .transcriberHelp(headerTitle(suggestion))
                 Text(headerFacts(suggestion))
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(headerFacts(suggestion))
             }
         }
     }
@@ -529,7 +527,7 @@ struct DictionaryReviewView: View {
                 Text(DictionaryReviewCopy.heardTimes(suggestion.occurrenceCount))
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(DictionaryReviewCopy.heardTimes(suggestion.occurrenceCount))
             }
             HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing12) {
                 Text(DictionaryReviewCopy.category)
@@ -569,7 +567,7 @@ struct DictionaryReviewView: View {
             }
             .buttonStyle(.transcriber(.primary))
             .disabled(isAnswering || written.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            .help(DictionaryReviewCopy.addWord)
+            .transcriberHelp(DictionaryReviewCopy.addWord)
             .accessibilityLabel(DictionaryReviewCopy.addWord)
             Button {
                 dismiss()
@@ -578,7 +576,7 @@ struct DictionaryReviewView: View {
             }
             .buttonStyle(.transcriber(.secondary))
             .disabled(isAnswering)
-            .help(DictionaryReviewCopy.notMistake)
+            .transcriberHelp(DictionaryReviewCopy.notMistake)
             .accessibilityLabel(DictionaryReviewCopy.notMistake)
             Button {
                 deferSuggestion()
@@ -587,7 +585,7 @@ struct DictionaryReviewView: View {
             }
             .buttonStyle(.transcriber(.secondary))
             .disabled(isAnswering)
-            .help(DictionaryReviewCopy.laterHelp())
+            .transcriberHelp(DictionaryReviewCopy.laterHelp())
             .accessibilityLabel(DictionaryReviewCopy.laterLabel())
         }
         return HStack(spacing: TranscriberTheme.spacing12) {
@@ -695,23 +693,21 @@ struct DictionarySuggestionRow: View {
                     Text(suggestion.observed)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                        .transcriberCut(suggestion.observed)
                     TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphSmall, label: DictionaryReviewCopy.becomes)
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .accessibilityHidden(true)
                     Text(suggestion.replacement)
                         .font(TranscriberTheme.captionSemibold())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                        .transcriberCut(suggestion.replacement)
                     Spacer(minLength: TranscriberTheme.spacing8)
                     if badge == .newWord {
                         // A new word takes the neutral accent mark, so blue stays for agent activity.
                         Text(DictionaryReviewCopy.newWord)
                             .font(TranscriberTheme.metadata())
                             .foregroundStyle(TranscriberTheme.accentText)
-                            .lineLimit(1)
+                            .transcriberCut(DictionaryReviewCopy.newWord)
                             .fixedSize()
                             .padding(.horizontal, TranscriberTheme.spacing6)
                             .padding(.vertical, TranscriberTheme.spacing2)
@@ -721,7 +717,7 @@ struct DictionarySuggestionRow: View {
                         Text(DictionaryReviewCopy.addVariant)
                             .font(TranscriberTheme.metadata())
                             .foregroundStyle(TranscriberTheme.textTertiary)
-                            .lineLimit(1)
+                            .transcriberCut(DictionaryReviewCopy.addVariant)
                             .fixedSize()
                     }
                 }
@@ -729,15 +725,14 @@ struct DictionarySuggestionRow: View {
                     Text(meetingTitle ?? (suggestion.appDisplayName.isEmpty ? "" : suggestion.appDisplayName))
                         .font(TranscriberTheme.metadata())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                        .transcriberCut(meetingTitle ?? (suggestion.appDisplayName.isEmpty ? "" : suggestion.appDisplayName))
                     Spacer(minLength: TranscriberTheme.spacing8)
                     if !dayText.isEmpty {
                         Text(dayText)
                             .font(TranscriberTheme.metadata())
                             .foregroundStyle(TranscriberTheme.textTertiary)
                             .monospacedDigit()
-                            .lineLimit(1)
+                            .transcriberCut(dayText)
                             .fixedSize()
                     }
                 }
@@ -749,7 +744,7 @@ struct DictionarySuggestionRow: View {
                                                   radius: TranscriberTheme.cornerMedium))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
         .focused($isFocused)
         .focusEffectDisabled()
         .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium),
@@ -810,7 +805,7 @@ private struct DictionaryReviewPlayer: View {
             }
             .buttonStyle(.transcriberIcon(size: .regular, tone: .secondary))
             .disabled(!isLoaded)
-            .help(playback.isPlaying ? DictionaryReviewCopy.pause : DictionaryReviewCopy.play)
+            .transcriberHelp(playback.isPlaying ? DictionaryReviewCopy.pause : DictionaryReviewCopy.play)
             .accessibilityLabel(playback.isPlaying ? DictionaryReviewCopy.pauseSentence : DictionaryReviewCopy.playSentence)
             .accessibilityValue(playback.isPlaying ? DictionaryReviewCopy.playing : DictionaryReviewCopy.paused)
             if peaks.isEmpty {

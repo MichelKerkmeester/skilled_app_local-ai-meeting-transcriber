@@ -1494,14 +1494,14 @@ struct PostProcessorOption: Identifiable, Equatable {
         return inputFormat == .s1Mini ? "superwhisper-logo" : "app_icon"
     }
 
-    /// Quill needs a general instruction-following model. Models fine-tuned for
+    /// Writing needs a general instruction-following model. Models fine-tuned for
     /// transcript cleanup can emit their training schema (including JSON)
     /// instead of following an arbitrary rewrite instruction.
-    var supportsQuil: Bool {
+    var supportsWritingTransformation: Bool {
         self == .qwen35_0_8b
     }
 
-    var quilLabel: String {
+    var writingLabel: String {
         self == .qwen35_0_8b ? "Qwen 3.5 0.8B (General)" : label
     }
 
@@ -1571,7 +1571,7 @@ struct PostProcessorOption: Identifiable, Equatable {
     static let all: [PostProcessorOption] = [.finetunedV4, .qwenV12, .s1Mini, .qwen35_0_8b]
 
     static let defaultOption: PostProcessorOption = .finetunedV4
-    static let defaultQuilOption: PostProcessorOption = .qwen35_0_8b
+    static let defaultWritingOption: PostProcessorOption = .qwen35_0_8b
 
     /// Ids of models the app no longer offers. A saved selection loads as the default, Cleanup Lite:
     /// it works with every transcription model, and the runtime uses a downloaded model that
@@ -1904,6 +1904,19 @@ enum NotchMeetingStyle: String, Codable, CaseIterable {
     }
 }
 
+/// What a new meeting's recording window starts as: the window, or only a small dot.
+enum MeetingWindowStyle: String, Codable, CaseIterable {
+    case window
+    case dot
+
+    var label: String {
+        switch self {
+        case .window: return "Show window"
+        case .dot: return "Small dot"
+        }
+    }
+}
+
 // MARK: - 21. HOTKEY CONFIG
 struct HotkeyConfig: Codable, Equatable {
     var keyCode: UInt16 = 61
@@ -2036,7 +2049,6 @@ struct HotkeyConfig: Codable, Equatable {
     ]
 
     static let `default` = HotkeyConfig()
-    static let quilDefault = HotkeyConfig(keyCode: 63, label: "Fn")
     static let computerUseDefault = HotkeyConfig(keyCode: 54, label: "Right Cmd")
     static let meetingRecordingDefault = HotkeyConfig(
         keyCode: UInt16.max,
@@ -2145,70 +2157,12 @@ enum OnboardingUseCase: String, Codable, CaseIterable {
     }
 }
 
-// MARK: - 24. COTYPIST SUGGESTION LENGTH
-/// How much Cotypist suggests at once.
-enum CotypistSuggestionLength: String, Codable, CaseIterable {
-    case word, phrase, sentence
-
-    var label: String {
-        switch self {
-        case .word: "One word"
-        case .phrase: "Short phrase"
-        case .sentence: "Up to a sentence"
-        }
-    }
-
-    var maxWords: Int {
-        switch self {
-        case .word: 1
-        case .phrase: 3
-        case .sentence: 6
-        }
-    }
-}
-
-// MARK: - 25. COTYPIST FREQUENCY
-/// How sure the model must be before Cotypist shows anything.
-enum CotypistFrequency: String, Codable, CaseIterable {
-    case fewer, balanced, more
-
-    var label: String {
-        switch self {
-        case .fewer: "Fewer, more accurate"
-        case .balanced: "Balanced"
-        case .more: "More often"
-        }
-    }
-}
-
-// MARK: - 26. COTYPIST WORD PAUSE
-/// How long a pause inside a word before Cotypist completes it.
-enum CotypistWordPause: String, Codable, CaseIterable {
-    case fast, normal, relaxed
-
-    var label: String {
-        switch self {
-        case .fast: "Short (0.3 s)"
-        case .normal: "Normal (0.5 s)"
-        case .relaxed: "Long (0.8 s)"
-        }
-    }
-
-    var seconds: Double {
-        switch self {
-        case .fast: 0.3
-        case .normal: 0.5
-        case .relaxed: 0.8
-        }
-    }
-}
-
-// MARK: - 27. LEGACY AUTO STOP CODING KEY
+// MARK: - 24. LEGACY AUTO STOP CODING KEY
 private enum LegacyAutoStopCodingKey: String, CodingKey {
     case zoomMeetingAutoStopEnabled = "zoom_meeting_auto_stop_enabled"
 }
 
-// MARK: - 28. DICTATION SOUND RETENTION
+// MARK: - 25. DICTATION SOUND RETENTION
 /// How long the sound of a dictation is kept on this Mac, in days. Off keeps none.
 enum DictationSoundRetention: String, Codable, CaseIterable, Sendable {
     case off
@@ -2245,12 +2199,10 @@ enum DictationSoundRetention: String, Codable, CaseIterable, Sendable {
     }
 }
 
-// MARK: - 29. APP CONFIG
+// MARK: - 26. APP CONFIG
 struct AppConfig: Codable, Equatable {
     var dictationHotkey: HotkeyConfig = .default
     var enablePushToTalk: Bool = true
-    var quilHotkey: HotkeyConfig = .quilDefault
-    var enableQuilMode: Bool = false
     var computerUseHotkey: HotkeyConfig = .computerUseDefault
     var enableComputerUseHotkey: Bool = false
     var meetingRecordingHotkey: HotkeyConfig = .meetingRecordingDefault
@@ -2352,7 +2304,6 @@ struct AppConfig: Codable, Equatable {
     }
     var pasteShortcut: PasteShortcut = .automatic
     var hotkeyTriggerThresholdMS: Int = HotkeyTriggerTiming.defaultThresholdMilliseconds
-    var quilHotkeyTriggerThresholdMS: Int = HotkeyTriggerTiming.defaultThresholdMilliseconds
     var computerUseHotkeyTriggerThresholdMS: Int = HotkeyTriggerTiming.defaultThresholdMilliseconds
     var meetingRecordingHotkeyTriggerThresholdMS: Int = HotkeyTriggerTiming.defaultMeetingThresholdMilliseconds
     var launchAtLogin: Bool = false
@@ -2364,6 +2315,7 @@ struct AppConfig: Codable, Equatable {
     var indicatorHoverStyle: IndicatorHoverStyle = .classic
     var indicatorAnchor: IndicatorAnchor = .midTrailing
     var notchMeetingStyle: NotchMeetingStyle = .line
+    var meetingWindowStyle: MeetingWindowStyle = .window
     var savedFloatingIndicatorAnchor: IndicatorAnchor? = nil
     var dashboardWindowFrame: WindowFrame? = nil
     var indicatorOrigin: CGPointCodable? = nil
@@ -2436,7 +2388,6 @@ struct AppConfig: Codable, Equatable {
     var enableAutomaticDiagnosticIssuePrompts: Bool = false
     var folderOrder: [Int64] = []
     var soundEnabled: Bool = true
-    var quilSoundEnabled: Bool = true
     var pauseMediaDuringDictation: Bool = false
     var muteSystemAudioDuringDictation: Bool = false
     var menuBarIcon: String = "transcriber"
@@ -2452,8 +2403,8 @@ struct AppConfig: Codable, Equatable {
     var showCalendarAccessRow: Bool = true
     var meetingsTodayFolded: Bool = false
     var enablePostProcessor: Bool = false
-    var quilBackend: String = TranscriptCleanupBackendOption.gemma4LiteRT.backend
-    var quilModel: String = Gemma4LiteRTModel.e2b.repoID
+    var computerUseWritingBackend: String = TranscriptCleanupBackendOption.gemma4LiteRT.backend
+    var computerUseWritingModel: String = Gemma4LiteRTModel.e2b.repoID
     var postProcessorBackend: String = TranscriptCleanupBackendOption.local.backend
     var postProcessorGemmaModel: String = Gemma4LiteRTModel.e2b.repoID
     var activePostProcessorId: String = PostProcessorOption.defaultOption.id
@@ -2472,15 +2423,6 @@ struct AppConfig: Codable, Equatable {
     var postProcessorSystemPrompt: String = PostProcessorOption.defaultSystemPrompt
     var enableScreenContext: Bool = false
     var enableDictationOCRContext: Bool = false
-    var cotypistSuggestionLength: CotypistSuggestionLength = .sentence
-    var cotypistFrequency: CotypistFrequency = .balanced
-    var cotypistCompleteWords: Bool = true
-    var cotypistWordPause: CotypistWordPause = .normal
-    /// Bundle IDs of apps where Cotypist stays quiet.
-    var cotypistDisabledApps: [String] = []
-    /// Read on-screen text (OCR) as extra context when the field itself says little.
-    var cotypistUseScreenContext: Bool = true
-    var cotypistModel: CotypistModel = .defaultModel
     var useCoreAudioTap: Bool = true
     /// Enables the explicitly selected live meeting transcription mode.
     var enableLiveStreamingPartials: Bool = false
@@ -2523,8 +2465,6 @@ struct AppConfig: Codable, Equatable {
     enum CodingKeys: String, CodingKey {
         case dictationHotkey = "dictation_hotkey"
         case enablePushToTalk = "enable_push_to_talk"
-        case quilHotkey = "quil_hotkey"
-        case enableQuilMode = "enable_quil_mode"
         case computerUseHotkey = "computer_use_hotkey"
         case enableComputerUseHotkey = "enable_computer_use_hotkey"
         case meetingRecordingHotkey = "meeting_recording_hotkey"
@@ -2600,7 +2540,6 @@ struct AppConfig: Codable, Equatable {
         case dictationCombinationActivation = "dictation_combination_activation"
         case pasteShortcut = "paste_shortcut"
         case hotkeyTriggerThresholdMS = "hotkey_trigger_threshold_ms"
-        case quilHotkeyTriggerThresholdMS = "quil_hotkey_trigger_threshold_ms"
         case computerUseHotkeyTriggerThresholdMS = "computer_use_hotkey_trigger_threshold_ms"
         case meetingRecordingHotkeyTriggerThresholdMS = "meeting_recording_hotkey_trigger_threshold_ms"
         case launchAtLogin = "launch_at_login"
@@ -2610,6 +2549,7 @@ struct AppConfig: Codable, Equatable {
         case indicatorHoverStyle = "indicator_hover_style"
         case indicatorAnchor = "indicator_anchor"
         case notchMeetingStyle = "notch_meeting_style"
+        case meetingWindowStyle = "meeting_window_style"
         case savedFloatingIndicatorAnchor = "saved_floating_indicator_anchor"
         case dashboardWindowFrame = "dashboard_window_frame"
         case indicatorOrigin = "indicator_origin"
@@ -2663,7 +2603,6 @@ struct AppConfig: Codable, Equatable {
         case enableAutomaticDiagnosticIssuePrompts = "enable_automatic_diagnostic_issue_prompts"
         case folderOrder = "folder_order"
         case soundEnabled = "sound_enabled"
-        case quilSoundEnabled = "quil_sound_enabled"
         case pauseMediaDuringDictation = "pause_media_during_dictation"
         case muteSystemAudioDuringDictation = "mute_system_audio_during_dictation"
         case menuBarIcon = "menu_bar_icon"
@@ -2679,8 +2618,8 @@ struct AppConfig: Codable, Equatable {
         case showCalendarAccessRow = "show_calendar_access_row"
         case meetingsTodayFolded = "meetings_today_folded"
         case enablePostProcessor = "enable_post_processor"
-        case quilBackend = "quil_backend"
-        case quilModel = "quil_model"
+        case computerUseWritingBackend = "computer_use_writing_backend"
+        case computerUseWritingModel = "computer_use_writing_model"
         case postProcessorBackend = "post_processor_backend"
         case postProcessorGemmaModel = "post_processor_gemma_model"
         case activePostProcessorId = "active_post_processor_id"
@@ -2699,13 +2638,6 @@ struct AppConfig: Codable, Equatable {
         case postProcessorSystemPrompt = "post_processor_system_prompt"
         case enableScreenContext = "enable_screen_context"
         case enableDictationOCRContext = "enable_dictation_ocr_context"
-        case cotypistSuggestionLength = "cotypist_suggestion_length"
-        case cotypistFrequency = "cotypist_frequency"
-        case cotypistCompleteWords = "cotypist_complete_words"
-        case cotypistWordPause = "cotypist_word_pause"
-        case cotypistDisabledApps = "cotypist_disabled_apps"
-        case cotypistUseScreenContext = "cotypist_use_screen_context"
-        case cotypistModel = "cotypist_model"
         case useCoreAudioTap = "use_core_audio_tap"
         case enableLiveStreamingPartials = "enable_live_streaming_partials"
         case meetingLiveCaptionBackend = "meeting_live_caption_backend"
@@ -2748,8 +2680,6 @@ struct AppConfig: Codable, Equatable {
         dictationHotkey = (try? c.decode(HotkeyConfig.self, forKey: .dictationHotkey))
             .flatMap { $0.isValidDictationShortcut ? $0 : nil } ?? defaults.dictationHotkey
         let decodedEnablePushToTalk = try? c.decode(Bool.self, forKey: .enablePushToTalk)
-        quilHotkey = (try? c.decode(HotkeyConfig.self, forKey: .quilHotkey)) ?? defaults.quilHotkey
-        enableQuilMode = (try? c.decode(Bool.self, forKey: .enableQuilMode)) ?? defaults.enableQuilMode
         computerUseHotkey = (try? c.decode(HotkeyConfig.self, forKey: .computerUseHotkey))
             ?? HotkeyConfig.computerUseDefault(avoiding: dictationHotkey)
         let hasAppliedComputerUseHotkeyDefaultMigration = c.contains(.computerUseHotkeyDefaultDisabledMigrationApplied)
@@ -2893,9 +2823,6 @@ struct AppConfig: Codable, Equatable {
         hotkeyTriggerThresholdMS = HotkeyTriggerTiming.clampedMilliseconds(
             (try? c.decode(Int.self, forKey: .hotkeyTriggerThresholdMS)) ?? defaults.hotkeyTriggerThresholdMS
         )
-        quilHotkeyTriggerThresholdMS = HotkeyTriggerTiming.clampedMilliseconds(
-            (try? c.decode(Int.self, forKey: .quilHotkeyTriggerThresholdMS)) ?? defaults.quilHotkeyTriggerThresholdMS
-        )
         computerUseHotkeyTriggerThresholdMS = HotkeyTriggerTiming.clampedMilliseconds(
             (try? c.decode(Int.self, forKey: .computerUseHotkeyTriggerThresholdMS)) ?? hotkeyTriggerThresholdMS
         )
@@ -2915,6 +2842,7 @@ struct AppConfig: Codable, Equatable {
         indicatorAnchor = (try? c.decode(IndicatorAnchor.self, forKey: .indicatorAnchor))
             ?? ((try? c.decodeIfPresent(CGPointCodable.self, forKey: .indicatorOrigin)) != nil ? .custom : .midTrailing)
         notchMeetingStyle = (try? c.decode(NotchMeetingStyle.self, forKey: .notchMeetingStyle)) ?? defaults.notchMeetingStyle
+        meetingWindowStyle = (try? c.decode(MeetingWindowStyle.self, forKey: .meetingWindowStyle)) ?? defaults.meetingWindowStyle
         savedFloatingIndicatorAnchor = try? c.decode(IndicatorAnchor.self, forKey: .savedFloatingIndicatorAnchor)
         dashboardWindowFrame = try? c.decode(WindowFrame.self, forKey: .dashboardWindowFrame)
         indicatorOrigin = try? c.decode(CGPointCodable.self, forKey: .indicatorOrigin)
@@ -3001,7 +2929,6 @@ struct AppConfig: Codable, Equatable {
         enableAutomaticDiagnosticIssuePrompts = (try? c.decode(Bool.self, forKey: .enableAutomaticDiagnosticIssuePrompts)) ?? defaults.enableAutomaticDiagnosticIssuePrompts
         folderOrder = (try? c.decode([Int64].self, forKey: .folderOrder)) ?? defaults.folderOrder
         soundEnabled = (try? c.decode(Bool.self, forKey: .soundEnabled)) ?? defaults.soundEnabled
-        quilSoundEnabled = (try? c.decode(Bool.self, forKey: .quilSoundEnabled)) ?? defaults.quilSoundEnabled
         pauseMediaDuringDictation = (try? c.decode(Bool.self, forKey: .pauseMediaDuringDictation)) ?? defaults.pauseMediaDuringDictation
         muteSystemAudioDuringDictation = (try? c.decode(Bool.self, forKey: .muteSystemAudioDuringDictation)) ?? defaults.muteSystemAudioDuringDictation
         menuBarIcon = (try? c.decode(String.self, forKey: .menuBarIcon)) ?? defaults.menuBarIcon
@@ -3022,14 +2949,14 @@ struct AppConfig: Codable, Equatable {
         showCalendarAccessRow = (try? c.decode(Bool.self, forKey: .showCalendarAccessRow)) ?? defaults.showCalendarAccessRow
         meetingsTodayFolded = (try? c.decode(Bool.self, forKey: .meetingsTodayFolded)) ?? defaults.meetingsTodayFolded
         enablePostProcessor = (try? c.decode(Bool.self, forKey: .enablePostProcessor)) ?? defaults.enablePostProcessor
-        quilBackend = TranscriptCleanupBackendOption
-            .resolved((try? c.decode(String.self, forKey: .quilBackend)) ?? defaults.quilBackend)
+        computerUseWritingBackend = TranscriptCleanupBackendOption
+            .resolved((try? c.decode(String.self, forKey: .computerUseWritingBackend)) ?? defaults.computerUseWritingBackend)
             .backend
-        let decodedQuilModel = (try? c.decode(String.self, forKey: .quilModel)) ?? defaults.quilModel
-        quilModel = quilBackend == TranscriptCleanupBackendOption.local.backend
-            && !PostProcessorOption.resolve(id: decodedQuilModel).supportsQuil
-            ? PostProcessorOption.defaultQuilOption.id
-            : decodedQuilModel
+        let decodedWritingModel = (try? c.decode(String.self, forKey: .computerUseWritingModel)) ?? defaults.computerUseWritingModel
+        computerUseWritingModel = computerUseWritingBackend == TranscriptCleanupBackendOption.local.backend
+            && !PostProcessorOption.resolve(id: decodedWritingModel).supportsWritingTransformation
+            ? PostProcessorOption.defaultWritingOption.id
+            : decodedWritingModel
         postProcessorBackend = TranscriptCleanupBackendOption
             .resolved(try? c.decode(String.self, forKey: .postProcessorBackend))
             .backend
@@ -3068,13 +2995,6 @@ struct AppConfig: Codable, Equatable {
         }
         enableScreenContext = (try? c.decode(Bool.self, forKey: .enableScreenContext)) ?? defaults.enableScreenContext
         enableDictationOCRContext = (try? c.decode(Bool.self, forKey: .enableDictationOCRContext)) ?? defaults.enableDictationOCRContext
-        cotypistSuggestionLength = (try? c.decode(CotypistSuggestionLength.self, forKey: .cotypistSuggestionLength)) ?? defaults.cotypistSuggestionLength
-        cotypistFrequency = (try? c.decode(CotypistFrequency.self, forKey: .cotypistFrequency)) ?? defaults.cotypistFrequency
-        cotypistCompleteWords = (try? c.decode(Bool.self, forKey: .cotypistCompleteWords)) ?? defaults.cotypistCompleteWords
-        cotypistWordPause = (try? c.decode(CotypistWordPause.self, forKey: .cotypistWordPause)) ?? defaults.cotypistWordPause
-        cotypistDisabledApps = (try? c.decode([String].self, forKey: .cotypistDisabledApps)) ?? defaults.cotypistDisabledApps
-        cotypistUseScreenContext = (try? c.decode(Bool.self, forKey: .cotypistUseScreenContext)) ?? defaults.cotypistUseScreenContext
-        cotypistModel = (try? c.decode(CotypistModel.self, forKey: .cotypistModel)) ?? defaults.cotypistModel
         useCoreAudioTap = (try? c.decode(Bool.self, forKey: .useCoreAudioTap)) ?? defaults.useCoreAudioTap
         enableLiveStreamingPartials = (try? c.decode(Bool.self, forKey: .enableLiveStreamingPartials)) ?? defaults.enableLiveStreamingPartials
         meetingLiveCaptionBackend = MeetingLiveCaptionBackend
@@ -3173,7 +3093,7 @@ struct AppConfig: Codable, Equatable {
     var callEndSilenceThresholdSeconds: Double = 600
 }
 
-// MARK: - 30. WINDOW FRAME
+// MARK: - 27. WINDOW FRAME
 struct WindowFrame: Codable, Equatable {
     let x: Double
     let y: Double
@@ -3181,7 +3101,7 @@ struct WindowFrame: Codable, Equatable {
     let height: Double
 }
 
-// MARK: - 31. CG POINT CODABLE
+// MARK: - 28. CG POINT CODABLE
 struct CGPointCodable: Codable, Equatable {
     let x: Double
     let y: Double
@@ -3216,7 +3136,7 @@ struct CGPointCodable: Codable, Equatable {
     }
 }
 
-// MARK: - 32. DICTATION STATE
+// MARK: - 29. DICTATION STATE
 enum DictationState: String {
     case idle
     case preparing
@@ -3224,7 +3144,7 @@ enum DictationState: String {
     case transcribing
 }
 
-// MARK: - 33. MODEL MAKER
+// MARK: - 30. MODEL MAKER
 /// The company that made a model: who trained its weights, or the base a fine-tune started from.
 /// Never the runtime that runs it and never who converted it. Every list of models reads it here,
 /// so one model names the same company everywhere.
@@ -3281,10 +3201,8 @@ enum ModelMaker {
             return choiceID.split(separator: ":").last.flatMap { of(modelID: String($0)) }
         case "live_transcript":
             return MeetingLiveModel(id: choiceID)?.maker ?? of(modelID: choiceID)
-        case "cleanup_on_device_model", "quill_local_model":
+        case "cleanup_on_device_model", "computer_use_writing_local_model":
             return Gemma4LiteRTModel(rawValue: choiceID)?.maker ?? of(modelID: choiceID)
-        case "cotypist_model":
-            return CotypistModel(rawValue: choiceID)?.maker
         case "summary_gemma_model":
             return of(summaryModel: choiceID, provider: .gemmaMLX)
         case "summary_claude_code_model":
@@ -3323,10 +3241,6 @@ extension PostProcessorOption {
 
 extension Gemma4LiteRTModel {
     var maker: String { ModelMaker.google }
-}
-
-extension CotypistModel {
-    var maker: String? { ModelMaker.of(modelID: rawValue) }
 }
 
 extension MeetingLiveCaptionBackend {

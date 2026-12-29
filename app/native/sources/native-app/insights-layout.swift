@@ -17,7 +17,6 @@ enum InsightsCard: String, CaseIterable, Codable, Hashable, Sendable {
     case apps
     case meetingTypes
     case models
-    case typingSuggestions
     case achievements
     case words
     case allTimeTotals
@@ -33,7 +32,6 @@ enum InsightsCard: String, CaseIterable, Codable, Hashable, Sendable {
         case .apps: return "Dictations by app"
         case .meetingTypes: return "Meetings by type"
         case .models: return "Dictations by model"
-        case .typingSuggestions: return "Typing suggestions"
         case .achievements: return "Achievements"
         case .words: return "Most-used words"
         case .allTimeTotals: return "All time totals"
@@ -52,7 +50,6 @@ enum InsightsCard: String, CaseIterable, Codable, Hashable, Sendable {
         case .apps: return "macwindow"
         case .meetingTypes: return "person.wave.2"
         case .models: return "cpu"
-        case .typingSuggestions: return "text.cursor"
         case .achievements: return "star"
         case .words: return "textformat"
         case .allTimeTotals: return "clock"

@@ -273,7 +273,6 @@ The one primary, tinted, bordered or quiet action control of the app.
 - [Path bar](../../organisms/path-bar/README.md), through .transcriber(...)
 - [Player controls](../../organisms/player-controls/README.md), through .transcriber(...)
 - [Pull-down button](../../organisms/pull-down-button/README.md), [Menu trigger](../../organisms/menu-trigger/README.md), [Context menu](../../organisms/context-menu/README.md), [Panel button](../../organisms/panel-button/README.md)
-- [Quill answer panel](../../organisms/quill-answer-panel/README.md), through .transcriber(...)
 - [Recording bar](../../organisms/recording-bar/README.md)
 - [Sample notes preview](../../molecules/sample-notes-preview/README.md), through .transcriber(...)
 - [Segmented control](../../molecules/segmented-control/README.md)
@@ -292,7 +291,6 @@ The one primary, tinted, bordered or quiet action control of the app.
 ### Other files
 
 - About acknowledgements file: `about-acknowledgements.swift`, through .transcriber(...)
-- Activity list components file: `activity-list-components.swift`, through .transcriber(...)
 - Activity list layout file: `activity-list-layout.swift`, through .transcriber(...)
 - Calendar detail pane file: `calendar-detail-pane.swift`, through .transcriber(...)
 - Calendar event editing file: `calendar-event-editing.swift`, through .transcriber(...)
@@ -305,7 +303,6 @@ The one primary, tinted, bordered or quiet action control of the app.
 - Chat source pane file: `chat-source-pane.swift`, through .transcriber(...)
 - Compositions file: `overlay-artwork/compositions.swift`, through .transcriber(...)
 - Computer use question file: `computer-use-question.swift`, through .transcriber(...)
-- Cotypist setup guide controller file: `cotypist-setup-guide-controller.swift`, through .transcriber(...)
 - Dictation feed row file: `dictation-feed-row.swift`, through .transcriber(...)
 - Dictionary suggestion prompt controller file: `dictionary-suggestion-prompt-controller.swift`
 - Floating meeting transcript panel file: `floating-meeting-transcript-panel.swift`, through .transcriber(...)

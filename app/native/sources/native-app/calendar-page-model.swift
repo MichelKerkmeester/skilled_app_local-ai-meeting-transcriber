@@ -878,13 +878,7 @@ enum CalendarPageModel {
             if line.hasSuffix(".") || line.hasSuffix("!") || line.hasSuffix("?") { break }
         }
         guard !collected.isEmpty else { return nil }
-        var text = collected.joined(separator: " ")
-        if let linkPattern = try? NSRegularExpression(pattern: "\\[([^\\]]+)\\]\\([^)]*\\)") {
-            text = linkPattern.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "$1")
-        }
-        text = text.replacingOccurrences(of: "**", with: "")
-        text = text.replacingOccurrences(of: "*", with: "")
-        text = text.replacingOccurrences(of: "`", with: "")
+        let text = NotesInlineParser.words(collected.joined(separator: " "))
         let cleaned = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         return cleaned.isEmpty ? nil : cleaned
     }

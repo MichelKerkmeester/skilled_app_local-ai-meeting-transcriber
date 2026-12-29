@@ -62,13 +62,6 @@ private enum ActivityFixture {
                                rawTranscript: "", formattedNotes: "", wordCount: 0, folderID: nil, status: status))
     }
 
-    static func cotypist(sentences: Int = 1) -> TimelineEntry {
-        let acceptances = (0..<sentences).map { CotypistAcceptance(contextBefore: "See you ", text: "tomorrow \($0)") }
-        return .cotypist(CotypistSessionRecord(id: 3, timestamp: morning, lastActivityAt: morning, targetAppName: "Mail",
-                                               targetAppBundleID: "com.apple.mail", acceptances: acceptances,
-                                               wordsAccepted: 2, suggestionsShown: 2, suggestionsAccepted: 1))
-    }
-
     static let trace = ComputerUseTraceRecord(id: 1, dictationID: 1, finalStatus: "done", finalMessage: "", events: [],
                                               createdAt: morning)
 
@@ -118,9 +111,6 @@ struct ActivityRowTests {
         #expect(voiceNote.accessories == [.column("9:53", .time), .column("", .length)])
         // The plain waveform is a finished meeting's glyph, so a voice note never borrows it.
         #expect(voiceNote.icon == .symbol("recordingtape"))
-        let rewrite = ActivityFixture.row(ActivityFixture.dictation(source: "quil"))
-        #expect(rewrite.accessories == [.tag("Slack", .neutral), .column("9:53", .time), .column("", .length)])
-        #expect(rewrite.icon == .symbol("quote.bubble"))
     }
 
     @Test("A computer-use run carries its final status and its own glyph; a meeting has no details")
@@ -169,16 +159,6 @@ struct ActivityRowTests {
             #expect(source.contains("MeetingCopy.Delete.message(meetingTitle:"), "\(file)")
             #expect(!source.contains("want to delete this meeting"), "\(file)")
         }
-    }
-
-    @Test("A Cotypist run is titled by its last sentence and copies every sentence")
-    func cotypistRow() {
-        let one = ActivityFixture.row(ActivityFixture.cotypist())
-        #expect(one.title == "See you tomorrow 0")
-        #expect(one.accessories == [.text("Mail"), .column("9:53", .time), .column("", .length)])
-        let three = ActivityFixture.row(ActivityFixture.cotypist(sentences: 3))
-        #expect(three.title == "See you tomorrow 2")
-        #expect(three.text == "See you tomorrow 0\nSee you tomorrow 1\nSee you tomorrow 2")
     }
 
     @Test("Rows group by day, newest day and newest entry first, and the selection falls back to the first row")
@@ -250,12 +230,6 @@ struct ActivityActionTests {
         #expect(ActivityActionLogic.deleteConfirmation(for: entry).title == "Delete dictation")
     }
 
-    @Test("A Cotypist run is removed from the activity feed behind a confirmation")
-    func cotypistRemoval() {
-        let entry = ActivityFixture.cotypist(sentences: 2)
-        #expect(ActivityFixture.ids(entry) == [.copy, .paste, .details, .delete])
-        #expect(ActivityActionLogic.deleteConfirmation(for: entry).title == "Remove from activity")
-    }
 }
 
 // MARK: - 4. KEYS

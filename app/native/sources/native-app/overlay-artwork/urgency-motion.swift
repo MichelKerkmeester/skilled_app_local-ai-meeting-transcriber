@@ -246,6 +246,7 @@ struct OverlayUrgencyLayer: View {
     let urgency: OverlayUrgency?
     let accent: Color
     var quality: OverlayArtworkQuality = .full
+    var animate = true
 
     @Environment(\.meetingNowFrozenNow) private var frozenNow
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -255,7 +256,8 @@ struct OverlayUrgencyLayer: View {
             if let frozen = frozenNow {
                 Canvas { context, size in draw(&context, size, urgency: urgency, now: frozen) }
                     .allowsHitTesting(false)
-            } else if OverlayMotion.artworkAnimates(quality: quality, reduceMotion: reduceMotion, frozenNow: nil) {
+            } else if OverlayMotion.artworkAnimates(quality: quality, reduceMotion: reduceMotion,
+                                                    frozenNow: nil, animate: animate) {
                 TimelineView(.animation) { timeline in
                     Canvas { context, size in draw(&context, size, urgency: urgency, now: timeline.date) }
                         .allowsHitTesting(false)

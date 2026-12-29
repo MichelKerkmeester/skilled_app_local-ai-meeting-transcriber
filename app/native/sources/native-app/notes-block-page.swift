@@ -223,14 +223,14 @@ struct NotesBlockPage: Equatable, Sendable {
         case .turnInto(let id, .divider) where id == caretID:
             return (goBelowDivider(id) ?? moved, addedID)
         // Marks change no text on the page, so the same places are still selected.
-        case .mark, .link: return (shownText == shown ? selection : moved, nil)
+        case .mark, .link, .textColor: return (shownText == shown ? selection : moved, nil)
         // A choice on an empty line fills that line and adds no block, so typing goes on behind it too.
         case .insertBlock(_, let id, _, _), .addLine(let id, _): return (end(ofBlock: addedID ?? id) ?? moved, addedID)
         case .addTask: return (addedID.flatMap { end(ofBlock: $0) } ?? moved, addedID)
         case .insertTimestamp:
             let end = timeLine.map { self.end(ofLine: $0.line, inBlock: $0.id) } ?? addedID.flatMap { self.end(ofBlock: $0) }
             return (end ?? moved, nil)
-        case .turnSelectionInto, .makeActionItem, .turnInto, .toggleTask, .setOwner, .setDueDate, .duplicate, .delete, .move, .dropTask,
+        case .turnSelectionInto, .turnInto, .toggleTask, .setOwner, .setDueDate, .duplicate, .delete, .move, .dropTask,
              .color, .addAnchor, .acceptSuggestion, .editText:
             return (moved, nil)
         }
@@ -247,7 +247,6 @@ struct NotesBlockPage: Equatable, Sendable {
         guard let moved = next.edit(selection: selection, { command.applied(to: $0, selectedParts: parts) }) else { return nil }
         let isSameText = next.shownText.isIdentical(to: shownText)
         self = next
-        if case .makeActionItem = command, let last = ids.last.flatMap({ self.end(ofBlock: $0) }) { return last }
         // A divider holds no text, so typing goes on below one that took the line with the caret.
         if target == .divider, selection.length == 0, let below = ids.last.flatMap({ goBelowDivider($0) }) { return below }
         if isSameText { return selection }
@@ -377,6 +376,11 @@ struct NotesBlockPage: Equatable, Sendable {
     }
 
     /// Whether all of the selected text has a mark, so the bar shows what a press would take off.
+    /// The words a selection holds, block by block, for what the color list marks as chosen.
+    func textColors(selection: NSRange) -> Set<String?> {
+        NotesBlockInteractions.textColors(in: document, parts: selectedParts(selection))
+    }
+
     func hasMark(_ mark: NotesInlineStyle, selection: NSRange) -> Bool {
         NotesBlockInteractions.hasMark(mark, in: document, parts: selectedParts(selection))
     }

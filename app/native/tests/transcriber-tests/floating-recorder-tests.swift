@@ -486,7 +486,9 @@ struct FloatingRecorderTests {
             _ = model.handle(.tab)
             walked.append(model.focus)
         }
-        #expect(walked == [.open, .mark, .note, .pause, .stop, .open])
+        #expect(walked == [.open, .hide, .mark, .note, .pause, .stop])
+        _ = model.handle(.tab)
+        #expect(model.focus == .open)
         _ = model.handle(.activate)
         #expect(opened == 1)
         _ = model.handle(.backTab)
@@ -611,7 +613,7 @@ struct FloatingRecorderTests {
         started(surface)
         surface.indicator.setMeetingCaptureMode(.init(mode: .call))
         let sections = surface.indicator.recorderMenuSections()
-        #expect(sections.map(\.id) == ["recorder.capture", "recorder.discard"])
+        #expect(sections.map(\.id) == ["recorder.capture", "recorder.window", "recorder.discard"])
         sections[0].actions.forEach { $0.perform() }
         #expect(modes == [.inPerson])
         sections.last?.actions.first?.perform()
@@ -642,6 +644,320 @@ struct FloatingRecorderTests {
         #expect(pauses == 0 && discards == 0)
         window.sendEvent(try mouse(.leftMouseUp, .option))
         #expect(pauses == 0 && discards == 1)
+    }
+
+    // MARK: Hidden window
+
+    private final class Pointer {
+        var point = NSPoint(x: -100_000, y: -100_000)
+    }
+
+    private func hidden(anchor: IndicatorAnchor = .bottomLeading, transcript: Bool = false,
+                        pointer: Pointer = Pointer()) -> Surface {
+        makeSurface(anchor: anchor, transcript: transcript, pointer: { pointer.point }) {
+            $0.meetingWindowStyle = .dot
+        }
+    }
+
+    private func middle(of surface: Surface) -> NSPoint {
+        let frame = surface.indicator.currentFrame ?? .zero
+        return NSPoint(x: frame.midX, y: frame.midY)
+    }
+
+    private var dot: NSSize { NSSize(width: 28, height: 28) }
+
+    @Test("Hiding lasts for this meeting and the next one starts from the setting")
+    func hidingLastsOneMeeting() {
+        let surface = makeSurface()
+        defer { surface.close() }
+        started(surface)
+        surface.indicator.recorderModel.perform(.hide)
+        #expect(surface.indicator.isRecorderHidden)
+        #expect(surface.indicator.recorderModel.form == .dot)
+        #expect(surface.indicator.currentFrame?.size == dot)
+        surface.indicator.setMeetingRecording(false, config: surface.config)
+        started(surface)
+        #expect(surface.indicator.recorderModel.form == .line)
+        #expect(surface.indicator.currentFrame?.size == NSSize(width: 416, height: 48))
+
+        let small = hidden()
+        defer { small.close() }
+        started(small)
+        #expect(small.indicator.recorderModel.form == .dot)
+        small.indicator.setRecorderHidden(false)
+        #expect(small.indicator.recorderModel.form == .line)
+        small.indicator.setMeetingRecording(false, config: small.config)
+        started(small)
+        #expect(small.indicator.recorderModel.form == .dot)
+    }
+
+    @Test("Changing the setting during a meeting acts at once, over the choice made for it")
+    func settingActsAtOnce() {
+        let surface = makeSurface()
+        defer { surface.close() }
+        started(surface)
+        var config = surface.config
+        config.meetingWindowStyle = .dot
+        surface.indicator.ensureVisible(config: config)
+        #expect(surface.indicator.currentFrame?.size == dot)
+        surface.indicator.setRecorderHidden(false)
+        config.meetingWindowStyle = .dot
+        surface.indicator.ensureVisible(config: config)
+        #expect(surface.indicator.recorderModel.form == .line, "the same setting leaves the choice")
+        config.meetingWindowStyle = .window
+        surface.indicator.ensureVisible(config: config)
+        config.meetingWindowStyle = .dot
+        surface.indicator.ensureVisible(config: config)
+        #expect(surface.indicator.recorderModel.form == .dot)
+    }
+
+    @Test("A click on the dot opens the card at once, and Pause and Stop act from there")
+    func pauseAndStopFromTheDot() throws {
+        let surface = hidden()
+        defer { surface.close() }
+        var pauses = 0, stops = 0, opened = 0
+        surface.indicator.onToggleMeetingPause = { pauses += 1 }
+        surface.indicator.onStopMeeting = { stops += 1 }
+        surface.indicator.onOpenHome = { opened += 1 }
+        started(surface)
+        surface.indicator.handleClick()
+        #expect(surface.indicator.recorderModel.form == .card && opened == 0)
+        surface.indicator.recorderModel.perform(.pause)
+        surface.indicator.setMeetingRecordingPaused(true, config: surface.config)
+        #expect(surface.indicator.recorderModel.isPaused && surface.indicator.recorderModel.isHidden)
+        surface.indicator.recorderModel.perform(.stop)
+        #expect(pauses == 1 && stops == 1)
+    }
+
+    @Test("The dot opens after a short stay, ignores a passing pointer and returns to the dot on leaving")
+    func hoverOnTheDot() async throws {
+        let pointer = Pointer()
+        let surface = hidden(pointer: pointer)
+        defer { surface.close() }
+        started(surface)
+        let place = try #require(surface.indicator.currentFrame)
+        pointer.point = middle(of: surface)
+        surface.indicator.setHovered(true)
+        #expect(surface.indicator.recorderModel.form == .dot)
+        surface.indicator.scheduleHoverExit()
+        pointer.point = NSPoint(x: -100_000, y: -100_000)
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(surface.indicator.recorderModel.form == .dot, "a passing pointer opens nothing")
+
+        pointer.point = middle(of: surface)
+        surface.indicator.setHovered(true)
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(surface.indicator.recorderModel.form == .card)
+        #expect(surface.indicator.currentFrame?.contains(NSPoint(x: place.midX, y: place.midY)) == true)
+        pointer.point = NSPoint(x: -100_000, y: -100_000)
+        surface.indicator.scheduleHoverExit()
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(surface.indicator.recorderModel.form == .dot)
+        #expect(surface.indicator.currentFrame == place)
+    }
+
+    @Test("The window round the dot is the dot, and its corners let a click through")
+    func clicksBesideTheDot() throws {
+        let surface = hidden()
+        defer { surface.close() }
+        started(surface)
+        let pill = try #require(surface.panel?.contentView?.subviews.first as? HoverIndicatorView)
+        #expect(surface.panel?.frame.size == dot)
+        #expect(pill.hitTest(NSPoint(x: 14, y: 14)) != nil)
+        for corner in [NSPoint(x: 1, y: 1), NSPoint(x: 27, y: 1), NSPoint(x: 1, y: 27), NSPoint(x: 27, y: 27)] {
+            #expect(pill.hitTest(corner) == nil, "\(corner)")
+        }
+        #expect(surface.indicator.recorderCursor(at: NSPoint(x: 14, y: 14), in: pill) == .pointingHand)
+        #expect(surface.indicator.recorderCursor(at: NSPoint(x: 1, y: 1), in: pill) == .arrow)
+        let panel = try #require(surface.panel)
+        #expect(!panel.canBecomeKey && !panel.isKeyWindow)
+    }
+
+    @Test("The card of a hidden window keeps it shown, and leaving then brings the line")
+    func keepShown() {
+        let surface = hidden()
+        defer { surface.close() }
+        started(surface)
+        surface.indicator.handleClick()
+        let model = surface.indicator.recorderModel
+        #expect(model.isHidden)
+        model.perform(.hide)
+        #expect(!surface.indicator.isRecorderHidden && model.form == .card)
+        surface.indicator.setHovered(false)
+        #expect(model.form == .line)
+    }
+
+    @Test("Lost sound, a full disk, a silent microphone and a notice open the card, and the dot returns")
+    func warningsShowWhileHidden() throws {
+        var notices = MeetingCaptureNotices()
+        let surface = hidden()
+        defer { surface.close() }
+        started(surface)
+        let model = surface.indicator.recorderModel
+        let silent = MeetingMicHealthState.micAllZeroWhileSystemActive
+        for (notice, microphone) in [(MeetingCaptureNotice.callAudioLost, nil), (.lowDiskSpace, nil),
+                                     (.recordingFull, nil), (nil, silent)] as [(MeetingCaptureNotice?, MeetingMicHealthState?)] {
+            notices = MeetingCaptureNotices()
+            if let notice { notices.raise(notice) }
+            let words = (microphone?.userMessage, microphone?.shortMessage)
+            let audio = ActiveMeetingAudioWarning(meetingID: 7, message: try #require(notices.message(microphone: words.0)),
+                                                  short: notices.shortMessage(microphone: words))
+            surface.indicator.setMeetingWarning(
+                MeetingRecorderWarning.current(audio: audio, status: MeetingCaptureStatus(), isPaused: false),
+                config: surface.config)
+            #expect(model.form == .card && model.notice != nil, "\(String(describing: notice))")
+            surface.indicator.setMeetingWarning(nil, config: surface.config)
+            #expect(model.form == .dot)
+        }
+        surface.indicator.showWarning("Dictation wasn't pasted. Find it in Dictations.", duration: 60)
+        #expect(model.form == .card)
+        surface.indicator.hideLoading()
+        #expect(model.form == .dot)
+        surface.indicator.setMeetingWarning(MeetingRecorderWarning(short: "Call audio is lost", full: "Lost"),
+                                            config: surface.config)
+        surface.indicator.setHovered(false)
+        #expect(model.form == .dot, "a warning the pointer has left lets the card go")
+    }
+
+    @Test("The transcript of a hidden window opens only by its button")
+    func hiddenTranscript() throws {
+        let surface = hidden(anchor: .topCenter, transcript: true)
+        defer { surface.close() }
+        started(surface)
+        surface.indicator.handleClick()
+        let pill = try #require(surface.panel?.contentView?.subviews.first { $0 is HoverIndicatorView })
+        let root = try #require(pill.superview)
+        let model = surface.indicator.recorderModel
+        #expect(root.subviews.count == 1 && model.offersTranscript)
+        model.perform(.transcript)
+        #expect(root.subviews.count == 2 && !model.offersTranscript)
+        surface.indicator.setHovered(false)
+        surface.indicator.handleClick()
+        #expect(root.subviews.count == 1 && model.offersTranscript)
+    }
+
+    @Test("A transcript that was open before hiding comes back only through the button")
+    func transcriptAfterHiding() throws {
+        let surface = makeSurface(anchor: .topCenter, transcript: true)
+        defer { surface.close() }
+        started(surface)
+        surface.indicator.setHovered(true)
+        let root = try #require(surface.panel?.contentView)
+        #expect(root.subviews.count == 2)
+        surface.indicator.recorderModel.perform(.hide)
+        surface.indicator.handleClick()
+        #expect(root.subviews.count == 1)
+    }
+
+    @Test("Each place keeps the dot under the card it opens, and the notch dot stands in the middle")
+    func dotPlaces() {
+        for anchor in IndicatorAnchor.allCases {
+            let inset: CGFloat = anchor == .notch ? 32 : 0
+            let saved = CGPoint(x: 1430, y: 4)
+            let dot = Placement.dotFrame(anchor: anchor, savedCenter: saved, visibleFrame: visible,
+                                         screenFrame: screenFrame, topInset: inset)
+            let line = Placement.lineFrame(anchor: anchor, savedCenter: saved, visibleFrame: visible,
+                                           screenFrame: screenFrame, topInset: inset)
+            let card = Placement.cardFrame(line: line, noteOpen: false,
+                                           upward: Placement.opensUpward(line: line, visibleFrame: visible))
+            #expect(visible.contains(dot), "\(anchor) \(dot)")
+            #expect(card.contains(dot), "\(anchor) \(dot) \(card)")
+        }
+        let notch = Placement.dotFrame(anchor: .notch, savedCenter: nil, visibleFrame: visible,
+                                       screenFrame: screenFrame, topInset: 32)
+        #expect(notch.midX == screenFrame.midX && notch.maxY == screenFrame.maxY - 32 - Placement.notchGap)
+        let dragged = Placement.dotFrame(anchor: .custom, savedCenter: CGPoint(x: 600, y: 400), visibleFrame: visible,
+                                         screenFrame: screenFrame, topInset: 0)
+        #expect(CGPoint(x: dragged.midX, y: dragged.midY) == CGPoint(x: 600, y: 400))
+    }
+
+    @Test("A dragged dot saves its own middle as the window's place")
+    func draggedDot() throws {
+        let screen = try #require(NSScreen.main?.visibleFrame)
+        let surface = hidden()
+        defer { surface.close() }
+        var saved: CGPoint?
+        surface.indicator.onPositionSaved = { saved = $0 }
+        started(surface)
+        surface.indicator.pointerInteractionBegan()
+        _ = surface.indicator.pointerDragBegan()
+        try #require(surface.panel).setFrameOrigin(NSPoint(x: screen.minX + 300, y: screen.minY + 200))
+        surface.indicator.savePosition()
+        surface.indicator.pointerInteractionEnded()
+        #expect(saved == CGPoint(x: screen.minX + 314, y: screen.minY + 214))
+        #expect(surface.indicator.recorderModel.form == .dot)
+    }
+
+    @Test("Hiding takes the notch wings away and the dot stands under the camera, showing brings them back")
+    func wingsHidden() {
+        let surface = makeSurface(anchor: .notch) { $0.notchMeetingStyle = .wings }
+        defer { surface.close() }
+        started(surface)
+        #expect(!surface.indicator.showsMeetingRecorder)
+        surface.indicator.setRecorderHidden(true)
+        #expect(surface.indicator.showsMeetingRecorder && surface.indicator.recorderModel.form == .dot)
+        surface.indicator.setRecorderHidden(false)
+        #expect(!surface.indicator.showsMeetingRecorder)
+    }
+
+    @Test("A starting meeting can be hidden, and a warning during a dictation opens the card after it")
+    func hiddenBeforeAndUnderOtherWork() {
+        let starting = makeSurface()
+        defer { starting.close() }
+        starting.indicator.meetingStartupPending = true
+        starting.indicator.setState(.preparing, config: starting.config)
+        starting.indicator.recorderModel.perform(.hide)
+        #expect(starting.indicator.recorderModel.form == .dot)
+        starting.indicator.meetingStartupPending = false
+        started(starting)
+        #expect(starting.indicator.recorderModel.form == .dot)
+
+        let surface = hidden()
+        defer { surface.close() }
+        started(surface)
+        surface.indicator.setDictationState(.recording, config: surface.config)
+        surface.indicator.setMeetingWarning(MeetingRecorderWarning(short: "Call audio is lost", full: "Lost"),
+                                            config: surface.config)
+        surface.indicator.setDictationState(.idle, config: surface.config)
+        #expect(surface.indicator.recorderModel.form == .card)
+    }
+
+    @Test("The menus offer Hide or Show while a meeting records, and tell the pages")
+    func menuRows() throws {
+        let surface = makeSurface()
+        defer { surface.close() }
+        var told: [Bool] = []
+        surface.indicator.onRecorderHiddenChanged = { told.append($0) }
+        started(surface)
+        func window() -> TranscriberAction? {
+            surface.indicator.recorderMenuSections().first { $0.id == "recorder.window" }?.actions.first
+        }
+        #expect(window()?.title == "Hide recording window")
+        window()?.perform()
+        #expect(window()?.title == "Show recording window")
+        window()?.perform()
+        #expect(told == [true, false])
+        let rows = StatusBarRecordingRow.rows(isRecording: true, isPaused: false, isCallEndCountdownActive: false,
+                                              screen: .idle(preparing: false), canDiscardProcessing: false,
+                                              isWindowHidden: true)
+        #expect(rows.contains(.showWindow) && !rows.contains(.hideWindow))
+        #expect(StatusBarRecordingRow.hideWindow.title == "Hide recording window")
+        #expect(MeetingsMeetingActionLayout.sections(isLive: true, hasCaptureMode: false, canDiscardProcessing: false,
+                                                     canHideWindow: true)[1].actionIDs.contains("recording-window"))
+    }
+
+    @Test("The setting is stored as meeting_window_style and stands in the command line's table")
+    func storedSetting() throws {
+        #expect(AppConfig().meetingWindowStyle == .window)
+        var config = AppConfig()
+        config.meetingWindowStyle = .dot
+        let data = try JSONEncoder().encode(config)
+        let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect(object["meeting_window_style"] as? String == "dot")
+        #expect(try JSONDecoder().decode(AppConfig.self, from: data).meetingWindowStyle == .dot)
+        let entry = try #require(SettingsCatalog.entry(id: "during_meeting"))
+        #expect(entry.configKey == "meeting_window_style")
+        #expect(entry.choices.map(\.label) == ["Show window", "Small dot"])
     }
 
     // MARK: Mark and Note

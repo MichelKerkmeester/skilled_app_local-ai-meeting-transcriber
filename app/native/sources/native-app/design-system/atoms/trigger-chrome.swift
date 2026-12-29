@@ -73,6 +73,38 @@ extension EnvironmentValues {
     }
 }
 
+/// Reported up by a style that draws a fill or an edge, so a panel can keep its distance from
+/// what is visible.
+struct TranscriberTriggerSurfaceKey: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) {
+        value = value || nextValue()
+    }
+}
+
+/// The one caret of a control that opens a list: down at rest and turned up while it is open.
+struct TranscriberTriggerCaret: View {
+    var size: CGFloat
+    var weight: TranscriberGlyphWeight = .line
+    /// Nil takes the open state the trigger hands to its label.
+    var isOpen: Bool? = nil
+    @Environment(\.transcriberTriggerIsOpen) private var isOpenAround
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.transcriberReducedMotion) private var reducedByHost
+
+    static func degrees(isOpen: Bool) -> Double { isOpen ? 180 : 0 }
+
+    var body: some View {
+        let open = isOpen ?? isOpenAround
+        TranscriberIcon(.caretDown, size: size, weight: weight)
+            .rotationEffect(.degrees(Self.degrees(isOpen: open)))
+            .animation(TranscriberMotion.animation(TranscriberMotion.feedback,
+                                                   reduceMotion: reducedByHost ?? reduceMotion),
+                       value: open)
+            .accessibilityHidden(true)
+    }
+}
+
 // MARK: - 4. PRESS
 
 struct TranscriberTriggerIsPressedKey: EnvironmentKey {
@@ -92,6 +124,7 @@ private struct TranscriberTriggerPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .environment(\.transcriberTriggerIsPressed, configuration.isPressed)
+            .transcriberClickable()
     }
 }
 
@@ -162,6 +195,8 @@ private struct TranscriberTriggerChrome: ViewModifier {
             .contentShape(TranscriberButtonHitShape(face: .rounded(face.cornerRadius(m)),
                                                     verticalOutset: m.rem(hitOutset)))
             .onHover { isHovered = $0 }
+            .transcriberClickable()
+            .preference(key: TranscriberTriggerSurfaceKey.self, value: face.showsFill)
     }
 }
 

@@ -66,7 +66,7 @@ struct TranscriberCleanupV2Tests {
         #expect(bundled?.modelByteCount == 799_973_748)
         #expect(bundled?.revision == "11ad4d97beedb3b25cbbcc357185b7cc07945376")
         #expect(bundled?.files.first?.sha256 == "1ee6bf6cd9bfe657c339bd49fa882309cd89e44ba9f5789a2b5aed8959b808c4")
-        #expect(!option.supportsQuil)
+        #expect(!option.supportsWritingTransformation)
         #expect(option.effectiveSystemPrompt(configuredSystemPrompt: "custom") == PostProcessorOption.defaultSystemPrompt)
         let expected = "<|im_start|>user\n" + PostProcessorOption.defaultSystemPrompt + "\n\n<APP-CONTEXT>\nApp: Mail\n</APP-CONTEXT>\n\nhello<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
         #expect(TranscriberCleanupV2Prompt.ggufRequest("hello", appContext: "App: Mail", format: option.inputFormat) == expected)
@@ -392,7 +392,7 @@ struct ManagedCleanupV12Tests {
         #expect(TranscriberCleanupV2Prompt.guardedOutput("", input: "hello") == "hello")
         #expect(TranscriberCleanupV2Prompt.guardedOutput(String(repeating: "x", count: 16), input: "hello") == "hello")
         #expect(PostProcessorOption.defaultOption == .finetunedV4)
-        #expect(!PostProcessorOption.qwenV12.supportsQuil)
+        #expect(!PostProcessorOption.qwenV12.supportsWritingTransformation)
     }
 
     @Test func rejectsCorruptArtifacts() throws {

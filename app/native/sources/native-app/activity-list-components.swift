@@ -197,7 +197,7 @@ struct ActivityRowView: View {
 
     private var caret: TranscriberRowCaret? {
         guard showsCaret, row.hasDetails else { return nil }
-        return TranscriberRowCaret(isExpanded: isExpanded, label: row.kind == .quill ? DictationsCopy.Activity.conversationCaret : DictationsCopy.Activity.fullDictationCaret) {
+        return TranscriberRowCaret(isExpanded: isExpanded, label: DictationsCopy.Activity.fullDictationCaret) {
             onSelect()
             onToggleDetails()
         }
@@ -279,7 +279,7 @@ struct ActivityRowView: View {
                         .font(TranscriberTheme.metadata())
                         .foregroundStyle(TranscriberTheme.textLabel)
                         .monospacedDigit()
-                        .lineLimit(1)
+                        .transcriberCut(TranscriberMatchCount.label(matchCount))
                         .frame(width: rem(ActivityListLogic.matchCountColumnWidth), alignment: .trailing)
                         .padding(.trailing, rem(TranscriberListMetrics.rowInset) + caretRoom)
                         .allowsHitTesting(false)
@@ -340,69 +340,9 @@ struct ActivityDetailsView: View {
         case .dictation(let record):
             DictationDetailView(record: record, soundURL: soundURL, soundPlayer: soundPlayer,
                                 onSoundMissing: onSoundMissing)
-        case .cotypist(let record):
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                ForEach(Array(record.acceptances.enumerated()), id: \.offset) { _, acceptance in
-                    (Text(acceptance.contextBefore).foregroundStyle(TranscriberTheme.textTertiary)
-                        + Text(acceptance.text).foregroundStyle(TranscriberTheme.textPrimary).fontWeight(.semibold))
-                        .font(TranscriberTheme.reading())
-                        .lineSpacing(rem(ActivityListComponentsMetrics.readingLineSpacing))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-        case .quill(let record):
-            QuillConversationDetail(record: record, loadConversation: { await controller.loadQuillConversation(id: record.id) })
         case .meeting:
             EmptyView()
         }
-    }
-}
-
-/// Every exchange of a Quill conversation, loaded when it is shown.
-struct QuillConversationDetail: View {
-    let record: QuillConversationRecord
-    let loadConversation: () async -> QuillConversationRecord?
-    @State private var fullConversation: QuillConversationRecord?
-    @State private var loadFailed = false
-    @State private var copiedTurn: UUID?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            if fullConversation == nil {
-                Text(loadFailed ? DictationsCopy.Activity.conversationUnavailable : DictationsCopy.Activity.loadingConversation)
-                    .font(TranscriberTheme.body()).foregroundStyle(TranscriberTheme.textSecondary)
-            }
-            ForEach(fullConversation?.turns ?? []) { turn in
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                    Text(turn.question ?? DictationsCopy.Activity.questionUnavailable)
-                        .font(TranscriberTheme.body()).foregroundStyle(TranscriberTheme.textSecondary)
-                        .textSelection(.enabled)
-                    TranscriberMarkdownResponse(turn.answer).font(TranscriberTheme.body())
-                    Button {
-                        NSPasteboard.general.clearContents()
-                        if NSPasteboard.general.setString(turn.answer, forType: .string) { copiedTurn = turn.id }
-                    } label: {
-                        HStack(spacing: TranscriberTheme.spacing4) {
-                            TranscriberIcon(copiedTurn == turn.id ? .check : .copy, size: TranscriberTheme.glyphMedium)
-                            Text(copiedTurn == turn.id ? DictationsCopy.copied : DictationsCopy.Activity.copyAnswer)
-                        }
-                        .font(TranscriberTheme.caption())
-                        .frame(minHeight: TranscriberTheme.controlHeight)
-                    }.buttonStyle(.transcriber(.quiet))
-                }.padding(.vertical, TranscriberTheme.spacing4)
-                if turn.id != fullConversation?.turns.last?.id { TranscriberDivider() }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .task(id: QuillTimelineLoadKey(expanded: true, turnCount: record.turnCount, preview: record.turns)) {
-            loadFailed = false
-            let loaded = await loadConversation()
-            guard !Task.isCancelled else { return }
-            fullConversation = loaded
-            loadFailed = loaded == nil
-        }
-        .chatTheme(TranscriberTheme.metrics.chatElements)
     }
 }
 
@@ -503,13 +443,6 @@ extension ActivityListModel {
             if controller.deleteDictation(id: record.id) {
                 showToast(DictationsCopy.Activity.dictationDeleted)
             }
-        case .cotypist(let record):
-            if controller.deleteCotypistSession(id: record.id) {
-                showToast(DictationsCopy.Activity.removedFromActivity)
-            }
-        case .quill(let record):
-            controller.deleteQuillConversation(record)
-            showToast(DictationsCopy.Activity.conversationDeleted)
         case .meeting:
             break
         }
@@ -569,7 +502,7 @@ struct StatlineDateMenu<Filter: Hashable>: View {
                     Text(label(current))
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
+                        .transcriberCut(label(current))
                 }
                 .transcriberScopeChip()
             } else {

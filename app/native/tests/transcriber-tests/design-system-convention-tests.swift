@@ -877,10 +877,10 @@ struct DesignSystemConventionTests {
         ] {
             #expect(sources[path] != nil, "\(path) left the scan")
         }
-        #expect(counts["plain"]?["design-system/organisms/editable-table.swift"] == 3)
+        #expect(counts["plain"]?["design-system/organisms/editable-table.swift"] == nil)
         #expect((counts["spacing"]?["design-system/organisms/editable-table.swift"] ?? 0) == 0)
-        #expect(baseline["plain"]?["design-system/organisms/editable-table.swift"] == 3)
-        #expect(baseline["plain"]?["design-system/organisms/date-field.swift"] == 3)
+        #expect(baseline["plain"]?["design-system/organisms/editable-table.swift"] == nil)
+        #expect(baseline["plain"]?["design-system/organisms/date-field.swift"] == nil)
         #expect(!sources.keys.contains { $0.hasPrefix("design-system/tokens/") })
         #expect(!sources.keys.contains("design-system/components-screen.swift"))
     }

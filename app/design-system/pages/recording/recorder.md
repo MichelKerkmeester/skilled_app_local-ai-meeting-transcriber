@@ -5,6 +5,7 @@ The question this guide answers: what the hover card, the live transcript panel 
 ## In short
 
 - The recorder line shows the dot, recorded time, sound, Pause and Stop.
+- A hidden recorder is a small dot in the same place. The pointer on it opens the card.
 - Hovering opens the card at the same width with Open, Mark, Note, Pause and Stop.
 - Pause and Stop stay in the same screen place in the line and the card.
 - The transcript panel under the card shows committed captions and partial tails.
@@ -19,6 +20,16 @@ The question this guide answers: what the hover card, the live transcript panel 
 - The card shows the dot, title, state with time, Open, sound, Mark, Note, Pause and Stop.
 - The title stays on one line, cut with dots and held in full as a tooltip.
 - The card opens upward or downward so Pause and Stop never move from their line place.
+
+### Hidden window
+
+- Hide stands on the card beside Open and on the line under the pointer, with the tooltip `Hide recording window`.
+- The dot is 28 points with an 8 point mark, red while recording and amber while paused. It has no text and no wave.
+- The dot stands on the window's screen and anchor, under the camera housing for the Notch place, or on the dragged place.
+- A short stay or a click opens the card. Leaving it goes back to the dot.
+- The card of a hidden window shows `Keep shown` in the place of Hide and `Show transcript` at the end of the sound.
+- A warning or notice opens the card until it clears or the pointer has seen it and left.
+- Settings, Appearance, `During a meeting` takes `Show window` or `Small dot` for each new meeting.
 
 ### Lost sound
 

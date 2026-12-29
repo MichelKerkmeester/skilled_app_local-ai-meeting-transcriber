@@ -47,7 +47,7 @@ The history column has a draggable trailing edge between 180 and 400 points on t
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-chat-view.swift` | Handler | line 16: MeetingChatView draws the shared header, the turns and the composer |
+| `native/sources/native-app/meeting-chat-view.swift` | Handler | line 40: MeetingChatView draws the shared header, the turns and the composer |
 | `native/sources/native-app/chat-popover-chrome.swift` | Handler | `ChatHeaderBar`, `ChatMessageView`, `ChatComposerBar` and `ChatHistorySidebar` draw both surfaces |
 | `native/sources/native-app/chat-popover-metrics.swift` | Shared | `ChatPopoverMetrics` holds the 44 point header, the composer growth cap and the pill limit |
 | `native/sources/native-app/chat-window-controller.swift` | Handler | `ChatWindowController` opens the separate non-modal chat window at its remembered frame |

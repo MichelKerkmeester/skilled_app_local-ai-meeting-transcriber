@@ -71,7 +71,7 @@ struct CalendarWeekView: View {
                             Text(index < symbols.count ? symbols[index] : "")
                                 .font(TranscriberTheme.caption())
                                 .foregroundStyle(TranscriberTheme.textTertiary)
-                                .lineLimit(1)
+                                .transcriberCut(index < symbols.count ? symbols[index] : "")
                             // Every number takes the height of the today disc, filled or not, so
                             // today never pushes its weekday and its line lower than the others.
                             Text("\(calendar.component(.day, from: column.day))")
@@ -90,7 +90,7 @@ struct CalendarWeekView: View {
                             Text(summary)
                                 .font(TranscriberTheme.metadata())
                                 .foregroundStyle(TranscriberTheme.textTertiary)
-                                .lineLimit(1)
+                                .transcriberCut(summary)
                         }
                     }
                     .padding(.top, TranscriberTheme.spacing12)
@@ -212,6 +212,7 @@ struct CalendarWeekView: View {
             Color.clear
                 .contentShape(Rectangle())
                 .onTapGesture { onChooseDay(column.day) }
+                .transcriberPointer()
             ForEach(Array((snapshot.firstHour...snapshot.lastHour).enumerated()), id: \.offset) { index, _ in
                 let y = rem(CalendarPageMetrics.hourEdgeInset + CGFloat(index) * CGFloat(hourHeightPoints))
                 Rectangle()

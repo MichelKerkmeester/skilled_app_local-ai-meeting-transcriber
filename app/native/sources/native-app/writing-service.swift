@@ -5,14 +5,13 @@
 import Foundation
 import ApplicationServices
 
-/// Writing-only generation used by CUA, with Quill's selected writing configuration.
-/// Conversational Quill uses its own assistant prompt and validated tools.
-/// The caller owns its target adapter: Quill's captured selection/paste lifecycle,
-/// or CUA's explicitly observed, writable Accessibility text field.
+/// Writing-only generation used by CUA, with the writing model Computer Use
+/// settings select. The caller owns its target adapter: CUA's explicitly
+/// observed, writable Accessibility text field.
 enum WritingService {
     static func validatePolicy(config: AppConfig, localOnly: Bool) throws {
-        if localOnly && !TranscriptCleanupBackendOption.resolved(config.quilBackend).isOnDevice {
-            throw ComputerUsePlannerError.invalidResponse("On-device Computer Use needs an on-device writing model. Choose a downloaded model under Settings → Quill → Writing model.")
+        if localOnly && !TranscriptCleanupBackendOption.resolved(config.computerUseWritingBackend).isOnDevice {
+            throw ComputerUsePlannerError.invalidResponse("On-device Computer Use needs an on-device writing model. Choose a downloaded model under Settings → Computer Use → Writing model.")
         }
     }
 
@@ -21,10 +20,10 @@ enum WritingService {
                          localOnly: Bool = false) async throws -> String {
         try validatePolicy(config: config, localOnly: localOnly)
         try Task.checkCancellation()
-        let text = try await coordinator.transformSelectedTextForQuil(
+        let text = try await coordinator.transformSelectedText(
             selectedText: selectedText, instruction: instruction, appContext: appContext,
-            backend: TranscriptCleanupBackendOption.resolved(config.quilBackend),
-            model: config.quilModel, config: config, localOnly: localOnly)
+            backend: TranscriptCleanupBackendOption.resolved(config.computerUseWritingBackend),
+            model: config.computerUseWritingModel, config: config, localOnly: localOnly)
         try Task.checkCancellation()
         return text
     }
@@ -48,13 +47,13 @@ enum ComputerUseTextEditing {
     static func prepare(target: Target, instruction: String,
                         generate: (String, String) async throws -> String) async throws -> PreparedComputerUseTextEdit {
         try Task.checkCancellation()
-        guard target.isCurrent() else { throw QuilTransformationError.selectionChanged }
-        let replacement = try QuilTransformationOutput.validated(await generate(target.text, instruction))
+        guard target.isCurrent() else { throw WritingTransformationError.selectionChanged }
+        let replacement = try WritingTransformationOutput.validated(await generate(target.text, instruction))
         try Task.checkCancellation()
-        guard target.isCurrent() else { throw QuilTransformationError.selectionChanged }
+        guard target.isCurrent() else { throw WritingTransformationError.selectionChanged }
         return PreparedComputerUseTextEdit {
             guard !Task.isCancelled else { return .cancelled() }
-            guard target.isCurrent() else { return .failed(QuilTransformationError.selectionChanged.localizedDescription) }
+            guard target.isCurrent() else { return .failed(WritingTransformationError.selectionChanged.localizedDescription) }
             guard replacement != target.text else { return .executed("No text changes needed") }
             return target.write(replacement)
         }
@@ -134,7 +133,7 @@ enum ComputerUseTextEditing {
     }
 
     private static func capture(_ call: ComputerUseToolCall, registry: ComputerUseElementRegistry) throws -> Target {
-        guard AXIsProcessTrusted() else { throw QuilTransformationError.accessibilityPermissionRequired }
+        guard AXIsProcessTrusted() else { throw WritingTransformationError.accessibilityPermissionRequired }
         let resolve: () throws -> AXUIElement = {
             try resolveTarget(call, byID: { registry.element(for: $0) }, byIndex: { registry.element(for: $0) })
         }
@@ -144,7 +143,7 @@ enum ComputerUseTextEditing {
               string(element, kAXSubroleAttribute) != kAXSecureTextFieldSubrole,
               AXUIElementIsAttributeSettable(element, kAXValueAttribute as CFString, &writable) == .success,
               writable.boolValue, let original = string(element, kAXValueAttribute) else {
-            throw ComputerUsePlannerError.invalidResponse("This target does not support verified Accessibility text editing. Use Quill directly at the text selection, or choose a supported text field.")
+            throw ComputerUsePlannerError.invalidResponse("This target does not support verified Accessibility text editing. Choose a supported text field.")
         }
         let selectedRange = range(element)
         let editRange: NSRange

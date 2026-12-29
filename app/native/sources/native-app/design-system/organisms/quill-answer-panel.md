@@ -1,1 +1,0 @@
-../../../../../design-system/components/organisms/quill-answer-panel/README.md

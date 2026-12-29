@@ -140,7 +140,6 @@ enum ModelsCopy {
         static let bodhanCoreTitle = "Bodhan Core"
         static let bodhanFlexTitle = "Bodhan Flex"
         static let liveCaptionSummary = "Fast English captions during meetings."
-        static let gemmaQuillSummary = "Rewriting and writing at the cursor with Quill"
         static let gemmaCleanupSummary = "Transcript cleanup"
         static let comingSoon = "Coming soon"
         static let noLongerAvailable = "No longer available"
@@ -150,9 +149,7 @@ enum ModelsCopy {
         static let unavailableGemmaCleanupShort = "Unavailable while Gemma 4 is selected for cleanup."
         static let unavailableGemmaDictation = "Unavailable while Gemma 4 is selected for dictation."
         static let unavailableGemmaDictationLong = "Unavailable while Gemma 4 is selected for dictation. Choose another dictation model first."
-        static let useForQuill = "Use for Quill"
         static let useForCleanup = "Use for cleanup"
-        static let useForCotypist = "Use for Cotypist"
         static let setActive = "Set active"
         static let liveBackendDescription = "Private, on-device streaming transcription on macOS 26. Finalized speech becomes your saved transcript, and your meeting model recovers any audio the stream could not finish."
         static let liveCaptionCardText = "Fast English captions during meetings. This is a preview. Your meeting model creates the transcript you keep."
@@ -161,8 +158,6 @@ enum ModelsCopy {
         static let textGoesTo = "Text goes to"
         static let thisMac = "This Mac"
         static let sharedDownload = "Shared download"
-        static let changeQuillModel = "Change Quill model"
-        static let switchQuillHelp = "Switch Quill to another model"
         static let downloadAModel = "Download a model"
         static let installedModels = "Installed models"
         static let deleteLiveCaptionModel = "Delete live caption model"
@@ -173,7 +168,6 @@ enum ModelsCopy {
         static let medASRAttribution = "[Google](https://huggingface.co/google/medasr) · English · [Model terms](https://developers.google.com/health-ai-developer-foundations/terms)"
         static let phononAttribution = "[Fermion Research](https://huggingface.co/FermionResearch/Phonon-2.5) · Core ML conversion · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)"
         static let parakeetReduxAttribution = "[Moondream](https://huggingface.co/moondream/parakeet-redux) · [Core ML by FluidInference](https://huggingface.co/FluidInference/parakeet-redux-coreml) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)"
-        static let gemmaQuillDescription = "An experimental local model for rewriting and generating text with Quill. Shares its download with dictation and cleanup."
         static let usedForDictation = "Used for dictation"
         static let deleting = "Deleting…"
         static let updating = "Updating…"
@@ -199,7 +193,6 @@ enum ModelsCopy {
         static let deleteFilesLegacy = "The downloaded model files will be removed from this Mac. This legacy model is no longer available to download, so deleting it is permanent."
         static let nemotronUpdateMessage = "The installed files are removed first, then the new build downloads. Dictation with this model is unavailable until it finishes."
         static let liveCaptionDeleteMessage = "Live meetings will fall back to standard chunk-by-chunk captions until this model is downloaded again."
-        static let cotypistDeleteMessage = "Its files are removed from this Mac. You can download it again later."
         static let variantWord = "variant"
         static let modelWord = "model"
         static let chooseVariant = "Choose variant…"
@@ -229,7 +222,6 @@ enum ModelsCopy {
     }
 
     enum Uses {
-        static let quillTitle = "Quill"
         static let cleanupTitle = Pane.cleanupFeature
     }
 

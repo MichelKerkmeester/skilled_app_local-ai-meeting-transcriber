@@ -35,7 +35,7 @@ When OCR is on and Screen Recording is granted, `capture` calls `captureVisibleS
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/screen-context-capture.swift` | Shared | line 475: ScreenContextCapture binds the focused window and turns it into recognized text |
+| `native/sources/native-app/screen-context-capture.swift` | Shared | line 324: ScreenContextCapture binds the focused window and turns it into recognized text |
 | `native/sources/native-app/settings-definitions.swift` | Handler | The `app_context` and `ocr_context` rows write the two config values and request the enable flow |
 
 ### Validation And Tests

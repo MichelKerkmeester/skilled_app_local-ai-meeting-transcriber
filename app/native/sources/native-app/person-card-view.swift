@@ -144,9 +144,7 @@ enum PersonPanelLogic {
 
     /// Words of a note without their inline marks.
     static func plain(_ text: String) -> String {
-        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-        guard let parsed = try? AttributedString(markdown: text, options: options) else { return text }
-        return String(parsed.characters)
+        NotesInlineParser.words(text)
     }
 
     /// The notes with the task on `line` ticked, or nil when that line no longer holds it.
@@ -535,14 +533,14 @@ struct PersonPanelView: View {
                 }
                 .buttonStyle(.transcriber(.secondary, size: .compact))
                 .fixedSize(horizontal: true, vertical: false)
-                .help(PeopleCopy.cancel)
+                .transcriberHelp(PeopleCopy.cancel)
                 Button(action: onSaveDetails) {
                     TranscriberButtonLabel(PeopleCopy.save)
                 }
                 .buttonStyle(.transcriber(.secondary, size: .compact))
                 .fixedSize(horizontal: true, vertical: false)
                 .disabled(!detailsSaveReady)
-                .help(PeopleCopy.save)
+                .transcriberHelp(PeopleCopy.save)
             })
         }
         let title = tab == .details ? PeopleCopy.DetailsTab.editDetails : PeopleCopy.edit
@@ -553,7 +551,7 @@ struct PersonPanelView: View {
             .buttonStyle(.transcriber(.secondary, size: .compact))
             .fixedSize(horizontal: true, vertical: false)
             .focused($detailsEditFocused)
-            .help(title)
+            .transcriberHelp(title)
             .accessibilityLabel(title))
     }
 
@@ -735,16 +733,16 @@ struct PersonPanelView: View {
             Text(person.email ?? PeopleTable.noEmailLabel)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(person.email == nil ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut(person.email ?? PeopleTable.noEmailLabel)
                 .minimumScaleFactor(0.85)
                 .truncationMode(.middle)
-                .help(person.email ?? PeopleTable.noEmailLabel)
+                .transcriberHelp(person.email ?? PeopleTable.noEmailLabel)
                 .textSelection(.enabled)
             Spacer(minLength: 0)
             Text(PeopleCopy.Panel.from(PeopleTable.sourceLabel(for: person)))
                 .font(TranscriberTheme.metadata())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
+                .transcriberCut(PeopleCopy.Panel.from(PeopleTable.sourceLabel(for: person)))
                 .fixedSize()
         }
         .accessibilityElement(children: .combine)
@@ -757,13 +755,13 @@ struct PersonPanelView: View {
                     .font(TranscriberTheme.title2Semibold())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .monospacedDigit()
-                    .lineLimit(1)
+                    .transcriberCut(value)
                 Text(label)
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(label)
                     .minimumScaleFactor(0.8)
-                    .help(label)
+                    .transcriberHelp(label)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -777,8 +775,8 @@ struct PersonPanelView: View {
                 Text(task.text)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(2)
-                    .help(task.text)
+                    .transcriberCut(task.text, lines: 2)
+                    .transcriberHelp(task.text)
                 Spacer(minLength: 0)
                 if let due = task.due {
                     Text(PersonPanelLogic.dueLabel(due))
@@ -802,8 +800,8 @@ struct PersonPanelView: View {
                 Text(meeting.title)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .help(meeting.title)
+                    .transcriberCut(meeting.title)
+                    .transcriberHelp(meeting.title)
                 Spacer(minLength: TranscriberTheme.spacing4)
                 Text(PersonPanelLogic.stamp(meeting.date))
                     .font(TranscriberTheme.metadata())
@@ -815,7 +813,7 @@ struct PersonPanelView: View {
             .contentShape(Rectangle())
             .modifier(SidebarRowFeedback(isSelected: false))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
         .accessibilityHint(PeopleCopy.Panel.opensMeeting)
     }
 
@@ -909,7 +907,7 @@ struct PersonPanelView: View {
             .font(TranscriberTheme.captionMedium())
             .foregroundStyle(TranscriberTheme.textSecondary)
             .monospacedDigit()
-            .lineLimit(1)
+            .transcriberCut("\(year)")
             .padding(.top, TranscriberTheme.spacing16)
             .padding(.bottom, TranscriberTheme.spacing4)
             .accessibilityAddTraits(.isHeader)
@@ -931,6 +929,7 @@ struct PersonPanelView: View {
             timelinePickerMonth = anchorDate
             timelinePickerOpen.wrappedValue.toggle()
         }
+        .environment(\.transcriberTriggerIsOpen, timelinePickerOpen.wrappedValue)
         .fixedSize(horizontal: true, vertical: false)
         .layoutPriority(1)
     }
@@ -943,19 +942,19 @@ struct PersonPanelView: View {
                 Text(PeopleCopy.Timeline.week(number))
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
+                    .transcriberCut(PeopleCopy.Timeline.week(number))
                     .fixedSize()
             }
             Text(week.rangeLabel)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
+                .transcriberCut(week.rangeLabel)
             Spacer(minLength: TranscriberTheme.spacing8)
             Text(PeopleCopy.Timeline.meetingCount(week.rows.count))
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .monospacedDigit()
-                .lineLimit(1)
+                .transcriberCut(PeopleCopy.Timeline.meetingCount(week.rows.count))
                 .fixedSize()
         }
         .padding(.top, TranscriberTheme.spacing24)
@@ -981,15 +980,13 @@ struct PersonPanelView: View {
                     Text(PersonTimelineLogic.marked(meeting.title, query: query))
                         .font(TranscriberTheme.captionSemibold())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .help(meeting.title)
-                        .lineLimit(1)
+                        .transcriberCut(meeting.title)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if let line = meeting.line {
                         Text(PersonTimelineLogic.marked(line, query: query))
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textSecondary)
-                            .help(line)
-                            .lineLimit(1)
+                            .transcriberCut(line)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
@@ -1000,7 +997,7 @@ struct PersonPanelView: View {
             .contentShape(Rectangle())
             .modifier(SidebarRowFeedback(isSelected: false))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
         .padding(.horizontal, -TranscriberTheme.spacing8)
         .accessibilityHint(PeopleCopy.Panel.opensMeeting)
     }
@@ -1030,7 +1027,7 @@ struct PersonPanelView: View {
                 Text(sample.meetingTitle)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .help(sample.meetingTitle)
+                    .transcriberHelp(sample.meetingTitle)
                 Text(facts)
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
@@ -1044,12 +1041,12 @@ struct PersonPanelView: View {
             }
             .buttonStyle(.transcriberIcon(size: .regular))
             .disabled(sample.recordingURL == nil)
-            .help(sample.recordingURL == nil ? PeopleListLogic.sampleNotKeptNote
+            .transcriberHelp(sample.recordingURL == nil ? PeopleListLogic.sampleNotKeptNote
                   : (isPlaying ? PeopleCopy.Panel.stopVoiceSample : PeopleCopy.Panel.playVoiceSample))
             .accessibilityLabel(PeopleCopy.Panel.samplePlayLabel(playing: isPlaying, meeting: sample.meetingTitle))
             Button { onDelete(sample) } label: { TranscriberIcon(.trash, size: TranscriberTheme.glyphSmall) }
                 .buttonStyle(.transcriberIcon(size: .regular))
-                .help(PeopleCopy.Panel.deleteVoiceSample)
+                .transcriberHelp(PeopleCopy.Panel.deleteVoiceSample)
                 .accessibilityLabel(PeopleCopy.Panel.deleteSampleFrom(sample.meetingTitle))
         }
         .frame(minHeight: rem(TranscriberRowHeight.twoLine.height))

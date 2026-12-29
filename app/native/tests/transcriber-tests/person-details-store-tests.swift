@@ -609,3 +609,63 @@ struct PersonDetailsMergeRemovalTests {
         #expect(try library.store.personDetails(personID: id).hasAnyDetail == false)
     }
 }
+
+@Suite("Person details backup open cleanup", .serialized)
+struct PersonDetailsBackupOpenCleanupTests {
+    @Test("a failed backup open closes every connection sqlite returned")
+    func failedBackupOpenClosesHandles() throws {
+        let library = try DetailsLibrary()
+        defer { try? FileManager.default.removeItem(at: library.root) }
+        let tracker = BackupOpenTracker()
+        library.store.personDetailsBackupOpen = { _, handle in
+            var connection: OpaquePointer?
+            _ = sqlite3_open_v2(":memory:", &connection, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nil)
+            handle?.pointee = connection
+            tracker.recordOpen(connection)
+            return SQLITE_ERROR
+        }
+        library.store.personDetailsBackupClose = { connection in
+            tracker.recordClose(connection)
+            return sqlite3_close(connection)
+        }
+        for _ in 0..<100 {
+            #expect(throws: (any Error).self) {
+                try library.store.backupDatabaseBeforePersonDetails(db: nil)
+            }
+        }
+        #expect(tracker.opened == 100)
+        #expect(tracker.closed == 100)
+        #expect(tracker.active == 0)
+        #expect(!tracker.doubleClosed)
+    }
+}
+
+private final class BackupOpenTracker {
+    private let lock = NSLock()
+    private var activeHandles: Set<UInt> = []
+    private var openCount = 0
+    private var closeCount = 0
+    private var doubleClose = false
+
+    var opened: Int { lock.lock(); defer { lock.unlock() }; return openCount }
+    var closed: Int { lock.lock(); defer { lock.unlock() }; return closeCount }
+    var active: Int { lock.lock(); defer { lock.unlock() }; return activeHandles.count }
+    var doubleClosed: Bool { lock.lock(); defer { lock.unlock() }; return doubleClose }
+
+    func recordOpen(_ handle: OpaquePointer?) {
+        guard let handle else { return }
+        lock.lock()
+        activeHandles.insert(unsafeBitCast(handle, to: UInt.self))
+        openCount += 1
+        lock.unlock()
+    }
+
+    func recordClose(_ handle: OpaquePointer?) {
+        guard let handle else { return }
+        lock.lock()
+        let address = unsafeBitCast(handle, to: UInt.self)
+        if activeHandles.remove(address) == nil { doubleClose = true }
+        closeCount += 1
+        lock.unlock()
+    }
+}

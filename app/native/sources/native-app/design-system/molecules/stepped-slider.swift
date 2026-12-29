@@ -195,6 +195,7 @@ struct TranscriberSliderTrack: View {
             }
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
+            .transcriberPointer()
             .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
                 guard isEnabled else { return }
                 let picked = TranscriberSteppedSliderLogic.index(at: drag.location.x - thumb / 2, width: usable, count: count)

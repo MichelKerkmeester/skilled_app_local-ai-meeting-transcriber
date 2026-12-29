@@ -190,6 +190,11 @@ enum NotesInlineParser {
         return content
     }
 
+    /// The words of one stored line as a row, a title or a tooltip shows them, without any mark.
+    static func words(_ source: String) -> String {
+        parse(source).plainText
+    }
+
     /// The parsed text, or nil when it holds syntax the editor does not model and so has to show
     /// and save as it stands.
     static func parseModeled(_ source: String) -> NotesInlineContent? {
@@ -1823,6 +1828,7 @@ struct NotesBlockDocument: Equatable, Sendable {
 // MARK: - 7. EDITOR PRESENTATION HELPERS
 
 enum NotesTextColor: String, CaseIterable, Equatable, Sendable {
+    case gray
     case amber
     case coral
     case green
@@ -1830,6 +1836,12 @@ enum NotesTextColor: String, CaseIterable, Equatable, Sendable {
     case violet
 
     var title: String { rawValue.capitalized }
+
+    /// The color a stored name draws in. A name this version does not know draws amber, and the
+    /// notes keep it as written.
+    init(stored name: String) {
+        self = NotesTextColor(rawValue: name) ?? .amber
+    }
 }
 
 extension NotesBlock {

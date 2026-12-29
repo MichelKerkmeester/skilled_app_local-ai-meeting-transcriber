@@ -280,7 +280,7 @@ struct MistralConnectionSection: View {
         HStack(spacing: TranscriberTheme.spacing6) {
             Circle().fill(dot).frame(width: MistralSettingsMetrics.dotSide, height: MistralSettingsMetrics.dotSide)
                 .accessibilityHidden(true)
-            Text(text).font(TranscriberTheme.captionMedium()).foregroundStyle(ink).lineLimit(1)
+            Text(text).font(TranscriberTheme.captionMedium()).foregroundStyle(ink).transcriberCut(text)
         }
     }
 
@@ -384,13 +384,13 @@ private struct MistralLanguageChecklist: View {
                 // chosen, and hover shows the whole list.
                 ViewThatFits(in: .horizontal) {
                     ForEach(MistralLanguageChoices.fittingSummaries(selected), id: \.self) { text in
-                        Text(text).lineLimit(1).truncationMode(.tail)
+                        Text(text).transcriberCut(text)
                     }
                 }
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(selected.isEmpty || !looksEnabled ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                TranscriberIcon(.caretUpDown, size: TranscriberTheme.glyphSmall)
+                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .accessibilityHidden(true)
             }
@@ -400,7 +400,7 @@ private struct MistralLanguageChecklist: View {
             .frame(height: MistralSettingsMetrics.fieldContentHeight)
             .transcriberFieldFace(showsForPointer: false)
         }
-        .help(MistralLanguageChoices.summary(selected))
+        .transcriberHelp(MistralLanguageChoices.summary(selected))
         .accessibilityValue(MistralLanguageChoices.summary(selected))
     }
 }

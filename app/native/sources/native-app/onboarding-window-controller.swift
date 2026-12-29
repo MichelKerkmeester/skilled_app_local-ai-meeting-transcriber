@@ -53,6 +53,10 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         )
     }
 
+    isolated deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
     func windowDidChangeScreen(_ notification: Notification) {
         applyZoom()
     }

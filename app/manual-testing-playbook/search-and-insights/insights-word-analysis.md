@@ -25,7 +25,7 @@ Preconditions:
 - A dictation exists that holds the word `lantern`.
 - Select **30 days** explicitly before the assertions and wait for the snapshot for that range.
 - The fixture recording and that dictation are the only records inside the range, so the chip rows are built from them alone.
-- An older second saved non-deleted dictation whose source is neither `quil` nor `cua` exists outside that 30-day range, so FirstDictation is nil and the lifetime cards can draw. Record `SKIP` and name the unmet range or history state otherwise.
+- An older second saved non-deleted dictation whose source is not `cua` exists outside that 30-day range, so FirstDictation is nil and the lifetime cards can draw. Record `SKIP` and name the unmet range or history state otherwise.
 
 - Feature ID: MUE-145
 - Feature Name: Insights word analysis

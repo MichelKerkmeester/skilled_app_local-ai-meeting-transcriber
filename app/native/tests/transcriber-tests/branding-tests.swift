@@ -100,7 +100,7 @@ struct ForkVisibleBrandTests {
         ("onboarding-copy.swift", ["Set up in three minutes", "Everything stays on this Mac.", "What will you use it for?"]),
         ("onboarding-window-controller.swift", ["Welcome to \\(AppIdentity.displayName)"]),
         ("settings-view.swift", ["AppIdentity.displayName"]),
-        ("settings-copy.swift", ["Pro Cleanup uses its trained cleanup instructions", "Override the detected Claude Code CLI", "App-managed HTTP headers cannot be overridden", "Only affects the app", "Get a reminder before a meeting on your calendar."]),
+        ("settings-copy.swift", ["Pro Cleanup uses its trained cleanup instructions", "Override the detected Claude Code CLI", "App-managed HTTP headers cannot be overridden", "Only affects the app", "See a reminder on every display before a calendar meeting."]),
         ("settings-section-list.swift", ["App data and downloaded models", "Override the detected Claude Code CLI"]),
         ("local-storage-usage-view.swift", ["AppIdentity.displayName"]),
         ("insights-share-view.swift", ["AppIdentity.displayName", "AppIdentity.repositoryURL"]),

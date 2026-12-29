@@ -21,9 +21,8 @@ enum SettingAvailabilityReason {
     static let notDownloaded = "Not downloaded"
     static let needsDownloadedModel = "Needs a downloaded model"
     static let appContextFirst = "Enable app context first."
-    static let cotypistNotIncluded = "Cotypist isn't included in this build."
     /// Reasons that no grant in System Settings would lift, so no Review access stands beside them.
-    static let notGrants: Set<String> = [appContextFirst, cotypistNotIncluded]
+    static let notGrants: Set<String> = [appContextFirst]
 }
 
 /// Settings UI and CUA consume the same definition; no separate voice binding.
@@ -69,7 +68,7 @@ struct TranscriberSettingControl: View {
                                 .controlSize(.small)
                                 .accessibilityLabel(state.label)
                                 .disabled(state.unavailable[state.current == "on" ? "off" : "on"] != nil)
-                                .help(state.unavailable[state.current == "on" ? "off" : "on"] ?? state.label)
+                                .transcriberHelp(state.unavailable[state.current == "on" ? "off" : "on"] ?? state.label)
                         }
                         if let availability {
                             Self.AvailabilitySlots(availability: availability)
@@ -303,7 +302,7 @@ extension TranscriberSettingControl {
             Button(action: action) { TranscriberButtonLabel(title) }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
                 .fixedSize()
-                .help(help ?? title)
+                .transcriberHelp(help ?? title)
         }
     }
 }

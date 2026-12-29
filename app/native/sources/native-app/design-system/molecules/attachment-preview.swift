@@ -41,8 +41,8 @@ public struct TranscriberAttachmentPreview: View {
             // The remove button centres on the two line title and subtitle block, not on the first line.
             HStack(alignment: .center, spacing: theme.spacing4) {
                 VStack(alignment: .leading, spacing: theme.spacing2) {
-                    Text(title).font(theme.callout()).lineLimit(2)
-                    Text(detail).font(theme.caption()).foregroundStyle(theme.muted).lineLimit(1)
+                    Text(title).font(theme.callout()).transcriberCut(title, lines: 2)
+                    Text(detail).font(theme.caption()).foregroundStyle(theme.muted).transcriberCut(detail)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 if let onRemove {
                     Button(action: onRemove) {
@@ -51,7 +51,7 @@ public struct TranscriberAttachmentPreview: View {
                             .frame(width: theme.metric(Self.removeSide), height: theme.metric(Self.removeSide))
                     }
                         .buttonStyle(.transcriber(.quiet, compresses: false, disabledPlate: false))
-                        .help("Remove \(title)")
+                        .transcriberHelp("Remove \(title)")
                         .accessibilityLabel("Remove \(title)")
                 }
             }

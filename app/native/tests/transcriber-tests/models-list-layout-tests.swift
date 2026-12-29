@@ -27,7 +27,7 @@ struct ModelsListLayoutTests {
             entry(.dictation, .unavailableDownload("old"), "Old model", status: .incompatible),
             entry(.streaming, .liveCaption, "Parakeet Realtime", status: .downloading(0.42)),
             entry(.postProcessing, .postProcessor("lite"), "Cleanup Lite", status: .update),
-            entry(.quill, .gemma("e2b", forQuill: true), "Gemma 4 E2B", status: .downloaded),
+            entry(.postProcessing, .gemma("e2b"), "Gemma 4 E2B", status: .downloaded),
         ]
     }
 
@@ -205,7 +205,7 @@ struct ModelsListLayoutTests {
     func grouping() {
         let sections = ModelsListLogic.sections(fixture, query: "", scope: nil)
         #expect(sections.map(\.title) == ["Transcription", "Transcription · Experimental", "Unavailable on this Mac",
-                                          "Live meetings", "Cleanup", "Quill"])
+                                          "Live meetings", "Cleanup"])
         #expect(sections.first?.entries.map(\.title) == ["Parakeet", "MedASR"])
         #expect(ModelsListLogic.order(sections).count == fixture.count)
     }
@@ -214,28 +214,26 @@ struct ModelsListLayoutTests {
     func searchAndScope() {
         let realtime = ModelsListLogic.sections(fixture, query: "parakeet live", scope: nil)
         #expect(realtime.flatMap(\.entries).map(\.title) == ["Parakeet Realtime"])
-        let languages = ModelsListLogic.sections(fixture, query: "25 LANGUAGES", scope: .quill)
-        #expect(languages.flatMap(\.entries).map(\.title) == ["Gemma 4 E2B"])
+        let languages = ModelsListLogic.sections(fixture, query: "25 LANGUAGES", scope: .postProcessing)
+        #expect(languages.flatMap(\.entries).map(\.title) == ["Cleanup Lite", "Gemma 4 E2B"])
         #expect(ModelsListLogic.sections(fixture, query: "zzzz", scope: nil).isEmpty)
-        #expect(ModelsListLogic.sections(fixture, query: "", scope: .cotypist).isEmpty)
     }
 
     @Test("A category or a tour step opens on its first row")
     func openingRows() {
         let sections = ModelsListLogic.sections(fixture, query: "", scope: nil)
         #expect(ModelsListLogic.firstEntryID(in: .postProcessing, sections: sections) == fixture[5].id)
-        #expect(ModelsListLogic.firstEntryID(in: .cotypist, sections: sections) == nil)
         #expect(ModelsListLogic.entryID(for: .parakeetFamilyCard, entries: fixture) == fixture[0].id)
         #expect(ModelsListLogic.entryID(for: .experimentalModels, entries: fixture) == fixture[2].id)
         #expect(ModelsListLogic.entryID(for: .streamingModels, entries: fixture) == fixture[4].id)
         #expect(ModelsListLogic.entryID(for: .meetingsSidebar, entries: fixture) == nil)
         // The same download listed in two categories keeps two rows.
-        let shared = [entry(.postProcessing, .gemma("e2b", forQuill: false), "Gemma 4 E2B"),
-                      entry(.quill, .gemma("e2b", forQuill: true), "Gemma 4 E2B")]
+        let shared = [entry(.postProcessing, .gemma("e2b"), "Gemma 4 E2B"),
+                      entry(.dictation, .backend("e2b"), "Gemma 4 E2B")]
         #expect(Set(shared.map(\.id)).count == 2)
     }
 
-    @Test("The row chip and the Quill model change wear the shared trigger faces")
+    @Test("The row chip wears the shared trigger face")
     func triggersWearTheSharedFaces() throws {
         let sources = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -244,7 +242,6 @@ struct ModelsListLayoutTests {
         let view = try String(contentsOf: sources.appendingPathComponent("models-view.swift"), encoding: .utf8)
         // Fails when the chip loses its hover, open and focus states, or draws as a header filter.
         #expect(list.contains(".transcriberTriggerChrome(.bare)"))
-        #expect(view.contains(".transcriberTriggerChrome(.field)"))
         // Fails when the narrow details view forgets that its row is out of sight.
         #expect(view.contains("paneLine(summary, rowOnScreen: !detailsReplaceList)"))
     }
@@ -298,23 +295,22 @@ struct ModelsListLayoutTests {
         let rows = [entry(.dictation, .backend("apple"), "Apple Speech"),
                     entry(.dictation, .family(.whisper), "Whisper"),
                     entry(.streaming, .liveCaption, "Parakeet Live"),
-                    entry(.postProcessing, .gemma("e2b", forQuill: false), "Gemma 4 E2B"),
-                    entry(.quill, .gemma("e2b", forQuill: true), "Gemma 4 E2B")]
+                    entry(.postProcessing, .gemma("e2b"), "Gemma 4 E2B")]
         // Fails when a variant finds no row because only its family is listed.
         #expect(ModelsListLogic.revealEntryID(modelID: whisper, category: .dictation, entries: rows) == rows[1].id)
         let live = try #require(ModelsRevealRequest.modelID(for: .parakeetRealtimeEOU))
         #expect(ModelsListLogic.revealEntryID(modelID: live, category: .streaming, entries: rows) == rows[2].id)
         // Fails when a shared download opens in the other category's row.
-        #expect(ModelsListLogic.revealEntryID(modelID: "e2b", category: .quill, entries: rows) == rows[4].id)
+        #expect(ModelsListLogic.revealEntryID(modelID: "e2b", category: .postProcessing, entries: rows) == rows[3].id)
         #expect(ModelsListLogic.revealEntryID(modelID: "gone", category: .dictation, entries: rows) == nil)
         #expect(ModelsRevealRequest.modelID(for: .nemotron35) == BackendOption.nemotron35Multilingual.model)
         #expect(ModelsRevealRequest.modelID(for: .appleSpeech) == nil)
 
         let request = ModelsRevealRequest()
-        request.ask("e2b", in: .quill)
-        #expect(request.take(for: .quill) == "e2b")
-        #expect(request.take(for: .quill) == nil)
-        request.ask("e2b", in: .quill)
+        request.ask("e2b", in: .postProcessing)
+        #expect(request.take(for: .postProcessing) == "e2b")
+        #expect(request.take(for: .postProcessing) == nil)
+        request.ask("e2b", in: .postProcessing)
         // Fails when an old request jumps the list on a later visit to another category.
         #expect(request.take(for: .dictation) == nil)
         #expect(request.pending == nil)
@@ -361,7 +357,7 @@ struct ModelsListLayoutTests {
         let idle = fixture.filter { if case .downloading = $0.status { return false } else { return true } }
         #expect(ModelsListLogic.countLabel(idle) == "6 models · 3 downloaded")
         #expect(ModelsListLogic.countLabel(fixture) == "Downloading 1 model")
-        let twoInFlight = fixture + [entry(.quill, .gemma("e4b", forQuill: true), "Gemma 4 E4B", status: .downloading(0.1))]
+        let twoInFlight = fixture + [entry(.postProcessing, .gemma("e4b"), "Gemma 4 E4B", status: .downloading(0.1))]
         #expect(ModelsListLogic.countLabel(twoInFlight) == "Downloading 2 models")
         #expect(ModelsListLogic.countLabel([fixture[0]]) == "1 model · 1 downloaded")
         // Under a search or a category the bar never reads as an empty library.

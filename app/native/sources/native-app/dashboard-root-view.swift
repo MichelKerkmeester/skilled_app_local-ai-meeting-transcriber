@@ -815,10 +815,16 @@ private struct DashboardBottomEdgeView: View {
         let layout = bottomEdgeLayout
         let collapsed = layout.composer == .collapsed
         let floats = layout.composer.floats
-        let visibleColumn = visibleDetailWidth(windowWidth: windowWidth)
-        let chosenPanelWidth = chatPanelWidthPreview
-            ?? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.chatPanel)
-        let panelWidth = ChatPopoverMetrics.live.panelWidth(visibleColumn: visibleColumn, chosenWidth: chosenPanelWidth)
+        // A folded or hidden composer reads no panel width, so a sidebar pull reaches no
+        // part of the bottom edge while it stays folded.
+        let visibleColumn = floats ? visibleDetailWidth(windowWidth: windowWidth) : 0
+        let chosenPanelWidth = floats
+            ? (chatPanelWidthPreview
+                ?? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.chatPanel))
+            : nil
+        let panelWidth = floats
+            ? ChatPopoverMetrics.live.panelWidth(visibleColumn: visibleColumn, chosenWidth: chosenPanelWidth)
+            : 0
         VStack(spacing: 0) {
             // One structural location across every destination preserves the native editor,
             // draft, selection and undo stack while browsing. Folding it away and floating it as

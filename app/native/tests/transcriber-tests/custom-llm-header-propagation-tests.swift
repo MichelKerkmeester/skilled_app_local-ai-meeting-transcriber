@@ -404,7 +404,7 @@ struct CustomLLMHeaderPropagationTests {
         #expect(title == "Test title")
     }
 
-    @Test("cleanup and Quill shared path sends additional headers")
+    @Test("cleanup and writing shared path sends additional headers")
     func cleanupHeaders() async throws {
         CustomLLMHeaderPropagationURLProtocol.install { request in
             #expect(request.value(forHTTPHeaderField: "source") == "Skilled Transcriber")

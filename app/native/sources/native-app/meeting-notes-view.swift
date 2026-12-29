@@ -326,7 +326,7 @@ struct MeetingNotesView: View {
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.completionCountSize, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
+                    .transcriberCut(completion)
                 completionMeter(structure.completionFraction)
             }
         }
@@ -372,10 +372,10 @@ struct MeetingNotesView: View {
                             .frame(minWidth: TranscriberTheme.controlHeight, minHeight: TranscriberTheme.controlHeight)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.transcriberPlain)
                     .frame(width: rem(NotesEditorMetrics.taskCheckboxSize), height: rem(NotesEditorMetrics.taskCheckboxSize))
                     .frame(width: NotesListSign.column, alignment: .leading)
-                    .help(checked ? "Mark as not done" : "Mark as done")
+                    .transcriberHelp(checked ? "Mark as not done" : "Mark as done")
                     .accessibilityLabel(checked ? "Mark as not done" : "Mark as done")
                 } else {
                     NotesTickFace(isOn: checked)
@@ -480,7 +480,9 @@ struct MeetingNotesView: View {
     /// render. An image reads as its alt text, and no remote picture is loaded. A link is
     /// underlined, so it reads as a link without a hue of its own.
     static func inline(_ text: String) -> AttributedString {
-        var attributed = MarkdownInlineParser.parse(text)
+        // A text color and a block link are tags, which this reader would print.
+        var attributed = MarkdownInlineParser.parse(NotesColorMarkup.removing(from: text)
+            .replacingOccurrences(of: #"</?u>|<a id="[^"]*"></a>"#, with: "", options: .regularExpression))
         for run in Array(attributed.runs) where run.link != nil {
             attributed[run.range].underlineStyle = Text.LineStyle.single
         }

@@ -147,7 +147,7 @@ struct DictionarySelectionToggle: View {
             .frame(width: DictionaryBrowserMetrics.boxSlotWidth, height: DictionaryBrowserMetrics.selectionWidth,
                    alignment: .leading)
             .contentShape(Rectangle())
-            .help(label)
+            .transcriberHelp(label)
             .accessibilityLabel(label)
             .accessibilityValue(isOn ? DictionaryPageCopy.Browser.selected : DictionaryPageCopy.Browser.notSelected)
     }
@@ -184,15 +184,15 @@ struct DictionaryTagEditor: View {
                             Text(tag)
                                 .font(TranscriberTheme.caption())
                                 .foregroundStyle(TranscriberTheme.textPrimary)
-                                .lineLimit(1)
+                                .transcriberCut(tag)
                             Button {
                                 onRemove(tag)
                             } label: {
                                 TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                                     .foregroundStyle(TranscriberTheme.textTertiary)
                             }
-                            .buttonStyle(.plain)
-                            .help(DictionaryPageCopy.Browser.removeTag(tag))
+                            .buttonStyle(.transcriberPlain)
+                            .transcriberHelp(DictionaryPageCopy.Browser.removeTag(tag))
                             .accessibilityLabel(DictionaryPageCopy.Browser.removeTag(tag))
                         }
                         .padding(.horizontal, TranscriberTheme.spacing8)
@@ -221,12 +221,12 @@ struct DictionaryTagEditor: View {
                                 Text(tag)
                                     .font(TranscriberTheme.caption())
                                     .foregroundStyle(TranscriberTheme.textPrimary)
-                                    .lineLimit(1)
+                                    .transcriberCut(tag)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.vertical, TranscriberTheme.spacing4)
                                     .contentShape(Rectangle())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.transcriberPlain)
                             .accessibilityLabel(DictionaryPageCopy.Browser.addTag(tag))
                         }
                     }
@@ -348,7 +348,7 @@ extension View {
             }
             .onChange(of: isPresented.wrappedValue) { _, show in
                 if show {
-                    TranscriberCustomPanelHost.shared.present(width: 260, anchor: .list(trigger: anchor.screenFrame, alignsTrailing: alignsTrailing),
+                    TranscriberCustomPanelHost.shared.present(width: 260, anchor: anchor.listAnchor(alignsTrailing: alignsTrailing),
                                                          parent: anchor.window,
                                                          onDismiss: { isPresented.wrappedValue = false }) {
                         DictionaryTagPickerPanel(tags: tags, allTags: allTags, onAdd: onAdd, onRemove: onRemove)

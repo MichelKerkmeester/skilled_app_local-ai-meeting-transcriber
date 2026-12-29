@@ -123,7 +123,7 @@ enum ChatNoteSuggestionLogic {
                 changed = true
             }
         }
-        let linked = line.replacingOccurrences(of: #"\[([^\]]*)\]\([^)]*\)"#, with: "$1", options: .regularExpression)
+        let linked = NotesColorMarkup.removing(from: line).replacingOccurrences(of: #"\[([^\]]*)\]\([^)]*\)"#, with: "$1", options: .regularExpression)
         let unmarked = linked
             .replacingOccurrences(of: "**", with: "")
             .replacingOccurrences(of: "__", with: "")
@@ -232,7 +232,7 @@ struct ChatIntoNoteButton: View {
                     TranscriberButtonLabel(ChatCopy.NoteSuggestion.intoANote, leading: .fileText)
                 }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
-                .help(ChatCopy.NoteSuggestion.waitInNoteForReview(meeting.title))
+                .transcriberHelp(ChatCopy.NoteSuggestion.waitInNoteForReview(meeting.title))
                 .accessibilityLabel(ChatCopy.NoteSuggestion.intoANoteFor(meeting.title))
             } else if meetings.count > 1 {
                 TranscriberMenuTrigger(itemID: itemID, title: ChatCopy.NoteSuggestion.intoANote, sections: [menuSection],
@@ -290,13 +290,13 @@ struct ChatNoteSuggestionCard: View {
                     TranscriberButtonLabel(ChatCopy.NoteSuggestion.keep, leading: .check)
                 }
                 .buttonStyle(.transcriber(.primary, size: .regular))
-                .help(ChatCopy.NoteSuggestion.addToMyNotesHelp)
+                .transcriberHelp(ChatCopy.NoteSuggestion.addToMyNotesHelp)
                 .accessibilityLabel(ChatNoteSuggestionLogic.keepLabel(suggestion))
                 Button(action: onDiscard) {
                     TranscriberButtonLabel(ChatCopy.NoteSuggestion.discard, leading: .x)
                 }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
-                .help(ChatCopy.NoteSuggestion.removeLineHelp)
+                .transcriberHelp(ChatCopy.NoteSuggestion.removeLineHelp)
                 .accessibilityLabel(ChatNoteSuggestionLogic.discardLabel(suggestion))
                 Spacer(minLength: 0)
             }

@@ -136,6 +136,18 @@ enum TranscriberTokenCatalog {
               meaning: "Violet: the fifth categorical series."),
         .init(name: "rose", family: .primitive, value: .hex(TranscriberPalette.roseHex),
               meaning: "Rose: the seventh categorical series, apart from the first six hues."),
+        .init(name: "paperGray", family: .primitive, value: .hex(TranscriberPalette.paperGrayHex),
+              meaning: "Paper gray: the gray text color of a note on a printed page."),
+        .init(name: "paperAmber", family: .primitive, value: .hex(TranscriberPalette.paperAmberHex),
+              meaning: "Paper amber: the amber text color of a note on a printed page."),
+        .init(name: "paperCoral", family: .primitive, value: .hex(TranscriberPalette.paperCoralHex),
+              meaning: "Paper coral: the coral text color of a note on a printed page."),
+        .init(name: "paperGreen", family: .primitive, value: .hex(TranscriberPalette.paperGreenHex),
+              meaning: "Paper green: the green text color of a note on a printed page."),
+        .init(name: "paperBlue", family: .primitive, value: .hex(TranscriberPalette.paperBlueHex),
+              meaning: "Paper blue: the blue text color of a note on a printed page."),
+        .init(name: "paperViolet", family: .primitive, value: .hex(TranscriberPalette.paperVioletHex),
+              meaning: "Paper violet: the violet text color of a note on a printed page."),
 
         // ═══════════════════════════════════════════════════════
         // MARK: - 2. COLOR ROLES - Semantic color roles and their meanings
@@ -251,6 +263,10 @@ enum TranscriberTokenCatalog {
               meaning: "Success status labels, legible on cards and success tints."),
         .init(name: "warningText", family: .color, value: .color(TranscriberTheme.warningText),
               meaning: "Warning labels and the call countdown strip."),
+        .init(name: "infoText", family: .color, value: .color(TranscriberTheme.infoText),
+              meaning: "Blue words, such as a text color in a note."),
+        .init(name: "violetText", family: .color, value: .color(TranscriberTheme.violetText),
+              meaning: "Violet words, such as a text color in a note."),
         .init(name: "warningBorder", family: .color, value: .color(TranscriberTheme.warningBorder),
               meaning: "The edge of an amber status surface."),
 
@@ -332,8 +348,6 @@ enum TranscriberTokenCatalog {
               meaning: "An accent tint under the pointer."),
         .init(name: "accentTintPressed", family: .opacity, value: .number(Double(TranscriberTheme.accentTintPressed)),
               meaning: "An accent tint while pressed."),
-        .init(name: "accentShadePressed", family: .opacity, value: .number(Double(TranscriberTheme.accentShadePressed)),
-              meaning: "Shade over an accent fill while pressed."),
         .init(name: "stateOverlayHover", family: .opacity, value: .number(Double(TranscriberTheme.stateOverlayHover)),
               meaning: "Shared neutral hover and pressed feedback steps for button fills, so every kind moves by the same two amounts."),
         .init(name: "stateOverlayPressed", family: .opacity, value: .number(Double(TranscriberTheme.stateOverlayPressed)),
@@ -1200,7 +1214,7 @@ enum TranscriberTokenCatalog {
         .init(name: "menu", family: .windowLevel, value: .windowLevel(TranscriberWindowLevel.menu),
               meaning: "A menu panel over every other window."),
         .init(name: "veil", family: .windowLevel, value: .windowLevel(TranscriberWindowLevel.veil),
-              meaning: "The veil over the main window for a full screen notice."),
+              meaning: "The veil over every display for a full-screen notice."),
         .init(name: "notice", family: .windowLevel, value: .windowLevel(TranscriberWindowLevel.notice),
               meaning: "A notice that stands over system windows."),
 

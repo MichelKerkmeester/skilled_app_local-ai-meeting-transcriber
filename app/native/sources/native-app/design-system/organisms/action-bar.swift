@@ -591,7 +591,7 @@ struct TranscriberActionBar: View {
                 }
                 .buttonStyle(.transcriber(.quiet))
                 .fixedSize()
-                .help("Back to \(backLabel)")
+                .transcriberHelp("Back to \(backLabel)")
                 .accessibilityLabel("Back to \(backLabel)")
             }
             if let glyph = titleSymbol ?? detailSymbol {
@@ -632,7 +632,7 @@ struct TranscriberActionBar: View {
                 Text(beside)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
+                    .transcriberCut(beside)
                     .fixedSize(horizontal: true, vertical: false)
                     // The name already reads a detail aloud.
                     .accessibilityHidden(editSession == nil && context == nil)
@@ -672,7 +672,7 @@ struct TranscriberActionBar: View {
             Text(status)
                 .font(TranscriberTheme.font(size: NotesEditorMetrics.savedStatusSize))
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
+                .transcriberCut(status)
         }
         .fixedSize(horizontal: true, vertical: false)
         .accessibilityElement(children: .combine)
@@ -702,7 +702,7 @@ struct TranscriberActionBar: View {
         }
         .buttonStyle(.transcriber(.quiet, size: size, disabledPlate: false, extendsHitArea: true))
         .disabled(!isEnabled)
-        .help("\(label) (\(shortcut.label))")
+        .transcriberHelp("\(label) (\(shortcut.label))")
         .accessibilityLabel("\(label), \(shortcut.label)")
     }
 
@@ -819,14 +819,14 @@ struct TranscriberActionBar: View {
                         .accessibilityHidden(true)
                     Text(label)
                         .font(TranscriberTheme.captionMedium())
-                        .lineLimit(1)
+                        .transcriberCut(label)
                 }
                 .padding(.horizontal, TranscriberTheme.spacing10)
             }
             .buttonStyle(.transcriber(pageActionKind, size: .regular))
             .fixedSize()
             .disabled(!pageActionEnabled)
-            .help(pageActionHelp)
+            .transcriberHelp(pageActionHelp)
             .accessibilityLabel(label)
         }
     }
@@ -846,7 +846,7 @@ struct TranscriberActionBar: View {
                             TranscriberActionBarWords(label: item.label, symbol: item.symbol, shortcut: cap, ink: ink)
                             // The caret says the button opens where no key cap says how.
                             if cap == nil {
-                                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                                     .foregroundStyle(TranscriberTheme.textSecondary)
                             }
                         }
@@ -856,10 +856,10 @@ struct TranscriberActionBar: View {
                 } else if item.kind == .destructive {
                     Button(action: item.action) { TranscriberButtonLabel(item.label) }
                         .buttonStyle(.transcriber(.destructive, size: .regular))
-                        .help(item.help ?? "")
+                        .transcriberHelp(item.help ?? "")
                 } else {
                     barButton(item.label, shortcut: item.shortcut, showsKey: showsKey, ink: ink, symbol: item.symbol, action: item.action)
-                        .help(item.help ?? "")
+                        .transcriberHelp(item.help ?? "")
                 }
             }
             .fixedSize()
@@ -882,7 +882,7 @@ struct TranscriberActionBar: View {
                 Text(status)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(session.statusInk)
-                    .lineLimit(1)
+                    .transcriberCut(status)
             }
             .fixedSize()
             .layoutPriority(1)
@@ -893,7 +893,7 @@ struct TranscriberActionBar: View {
                     TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall)
                     Text(errorLabel)
                         .font(TranscriberTheme.caption())
-                        .lineLimit(1)
+                        .transcriberCut(errorLabel)
                     TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
                 }
                 .foregroundStyle(TranscriberTheme.destructiveText)
@@ -904,7 +904,7 @@ struct TranscriberActionBar: View {
             .buttonStyle(.transcriber(.quiet))
             .fixedSize()
             .layoutPriority(1)
-            .help("Go to the first problem")
+            .transcriberHelp("Go to the first problem")
             .accessibilityLabel("\(errorLabel), go to the first problem")
         }
     }
@@ -950,7 +950,7 @@ struct TranscriberActionBar: View {
             HStack(spacing: TranscriberTheme.spacing6) {
                 Text(label)
                     .font(TranscriberTheme.captionMedium())
-                    .lineLimit(1)
+                    .transcriberCut(label)
                 if showsKey, let shortcut {
                     TranscriberActionBarKeyCap(shortcut: shortcut)
                 }
@@ -1044,7 +1044,7 @@ private struct TranscriberActionBarWords: View {
             Text(label)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(isEnabled ? ink : TranscriberTheme.textTertiary)
-                .lineLimit(1)
+                .transcriberCut(label)
             if let shortcut {
                 TranscriberActionBarKeyCap(shortcut: shortcut)
             }

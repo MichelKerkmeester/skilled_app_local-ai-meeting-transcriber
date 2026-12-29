@@ -43,12 +43,6 @@ enum SystemPanelStateShots {
                 }
                 .environment(\.transcriberZoomExempt, true)
             }),
-            sheet("cotypist-guide", "Cotypist guide while it waits for the input source and after a log out is suggested", width: 660, floats: true) {
-                HStack(alignment: .top, spacing: 16) {
-                    cotypist(suggestsRelogin: false)
-                    cotypist(suggestsRelogin: true)
-                }
-            },
             report("report-sheet-failure", "Report sheet after a failure at 520 by 600: header, scrolling body and the sheet footer", kind: .meetingStartFailed, stage: .startMeetingRecording),
             report("report-sheet-manual", "Report sheet opened by hand at 520 by 600", kind: .manualReport, stage: .manualReport),
             sheet("launch-moving-library", "Launch window that moves a library in", width: launchWidth) {
@@ -102,14 +96,6 @@ enum SystemPanelStateShots {
         model.didAttemptDrop = dropped
         return CompactAccessibilityPermissionGuideView(appName: "Skilled Transcriber", model: model)
             .frame(width: dropped ? 512 : 640, height: dropped ? 56 : 128)
-    }
-
-    private static func cotypist(suggestsRelogin: Bool) -> some View {
-        let model = CotypistSetupGuideModel()
-        model.inputSourceName = "Cotypist"
-        model.suggestsRelogin = suggestsRelogin
-        return CotypistSetupGuideView(model: model, appIcon: appIcon, onClose: {})
-            .frame(width: CotypistSetupGuideLayout.size.width, height: CotypistSetupGuideLayout.size.height)
     }
 
     private static func report(_ name: String, _ state: String, kind: DiagnosticIncidentKind,

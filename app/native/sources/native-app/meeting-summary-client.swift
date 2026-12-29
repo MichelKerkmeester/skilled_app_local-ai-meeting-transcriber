@@ -834,17 +834,17 @@ enum MeetingSummaryClient {
             prompt += "Meeting context captured during the meeting:\n\(visualContext)\n---\n\n"
         }
 
-        let trimmedPreviousNotes = previousMeetingNotes?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let trimmedPreviousNotes = previousMeetingNotes.map { NotesColorMarkup.removing(from: $0) }?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if !trimmedPreviousNotes.isEmpty {
             prompt += "Notes from the previous meeting in this thread (this meeting is its follow-up). Read-only context — resolve references to earlier decisions and carry forward still-open action items:\n\(trimmedPreviousNotes)\n---\n\n"
         }
 
-        let trimmedNotes = existingNotes?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let trimmedNotes = existingNotes.map { NotesColorMarkup.removing(from: $0) }?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if !trimmedNotes.isEmpty {
             prompt += "Current generated notes to preserve and reformat:\n\(trimmedNotes)\n\n"
         }
 
-        let trimmedManualNotes = manualNotes?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let trimmedManualNotes = manualNotes.map { NotesColorMarkup.removing(from: $0) }?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if !trimmedManualNotes.isEmpty {
             prompt += "First-class meeting context from written notes typed by the user during the meeting. Use these notes together with the transcript to identify the meeting's topic, decisions, action items, risks, and outcomes. Preserve the written notes verbatim in the final summary:\n\(trimmedManualNotes)\n\n"
         }
@@ -1833,7 +1833,7 @@ enum MeetingSummaryClient {
 
     static func titlePrompt(transcript: String, manualNotes: String? = nil) -> String {
         let excerpt = titleTranscriptExcerpt(from: transcript)
-        let trimmedManualNotes = manualNotes?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let trimmedManualNotes = manualNotes.map { NotesColorMarkup.removing(from: $0) }?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !trimmedManualNotes.isEmpty else { return excerpt }
 
         let transcriptLabel = "Meeting transcript excerpts:\n"

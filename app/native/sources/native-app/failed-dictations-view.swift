@@ -103,25 +103,16 @@ struct FailedDictationsView: View {
         let day = TranscriberDateFormatting.listDateTime(record.startedAt)
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             HStack(spacing: TranscriberTheme.spacing8) {
-                Button {
-                    choice = .some(isOpen ? nil : record.id)
-                } label: {
-                    HStack(spacing: TranscriberTheme.spacing6) {
-                        TranscriberIcon(isOpen ? .caretDown : .caretRight, size: TranscriberTheme.glyphSmall)
-                            .foregroundStyle(TranscriberTheme.textTertiary)
-                        Text(day)
-                            .font(TranscriberTheme.captionMedium())
-                            .foregroundStyle(TranscriberTheme.textPrimary)
-                            .monospacedDigit()
-                            .lineLimit(1)
-                    }
-                    .frame(minHeight: TranscriberTheme.controlHeight)
-                    .contentShape(Rectangle())
+                TranscriberDisclosureRow(isExpanded: isOpen, metric: { rem($0) }, caret: .beforeLabel,
+                                         toggle: { choice = .some(isOpen ? nil : record.id) }) {
+                    Text(day)
+                        .font(TranscriberTheme.captionMedium())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .monospacedDigit()
+                        .transcriberCut(day)
                 }
-                .buttonStyle(.transcriber(.quiet))
                 .accessibilityLabel(day)
                 .accessibilityValue(isOpen ? DictationsCopy.Failed.expanded : DictationsCopy.Failed.collapsed)
-                Spacer(minLength: TranscriberTheme.spacing8)
                 if appState.recoveringDictationID == record.id {
                     ProgressView()
                         .transcriberSpinner()

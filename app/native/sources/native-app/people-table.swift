@@ -28,6 +28,7 @@ private extension View {
             }
             .contentShape(Rectangle())
             .onTapGesture(perform: onClick)
+            .transcriberPointer()
             .onHover(perform: onHover)
     }
 }
@@ -54,8 +55,7 @@ private struct PeopleValueCell: View {
             .font(face)
             .foregroundStyle(ink)
             .monospacedDigit()
-            .lineLimit(1)
-            .truncationMode(.middle)
+            .transcriberCut(text, truncation: .middle)
             .frame(maxWidth: .infinity, alignment: alignment)
     }
 }
@@ -90,7 +90,7 @@ struct PeopleContactCell: View {
                 .focusEffectDisabled()
                 .transcriberFocusRing(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall), isFocused: isFocused)
                 .onHover { isHovered = $0 }
-                .help(words)
+                .transcriberHelp(words)
                 .overlay(alignment: .top) {
                     if isHovered || isFocused || showsWords {
                         Text(words)
@@ -194,7 +194,7 @@ struct PeopleTableRow: View {
                         onSubmit: onSubmit,
                         onTab: { onTab(cell, $0) }
                     )
-                    .help(PeopleTable.renameNote)
+                    .transcriberHelp(PeopleTable.renameNote)
                     .accessibilityHint(PeopleTable.renameNote)
                 } else {
                     restingName
@@ -229,7 +229,7 @@ struct PeopleTableRow: View {
         let text = Text(highlightedText(person.displayName))
             .font(TranscriberTheme.captionSemibold())
             .foregroundStyle(TranscriberTheme.textPrimary)
-            .lineLimit(1)
+            .transcriberCut(person.displayName)
         let nameLine = Group {
             if person.namedByContacts {
                 ViewThatFits(in: .horizontal) {
@@ -251,16 +251,14 @@ struct PeopleTableRow: View {
                 Text(highlightedText(subtitle))
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help(subtitle)
+                    .transcriberCut(subtitle)
                     .accessibilityLabel(PeopleCopy.Table.jobTitleAndCompany(subtitle))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .simultaneousGesture(TapGesture(count: 2).onEnded(onRename))
-        .help(person.namedByContacts ? PeopleCopy.Table.contactsNameHelp(person.displayName)
+        .transcriberHelp(person.namedByContacts ? PeopleCopy.Table.contactsNameHelp(person.displayName)
               : PeopleCopy.Table.renameHelp(person.displayName, note: PeopleTable.renameNote))
         .accessibilityLabel(person.namedByContacts ? PeopleCopy.Table.contactsNameLabel(person.displayName)
                            : person.displayName)
@@ -291,17 +289,17 @@ struct PeopleTableRow: View {
                 onSubmit: onSubmit,
                 onTab: { onTab(emailCell, $0) }
             )
-            .help(PeopleTable.editEmailSubtitle)
+            .transcriberHelp(PeopleTable.editEmailSubtitle)
             .accessibilityHint(PeopleTable.editEmailSubtitle)
         } else {
             Text(restingEmail)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(restingEmail)
                 .frame(maxWidth: .infinity, minHeight: rem(TranscriberInlineTableMetrics.cellHeight), alignment: .leading)
                 .contentShape(Rectangle())
                 .simultaneousGesture(TapGesture(count: 2).onEnded(onEditEmail))
-                .help(person.email ?? PeopleTable.editEmailSubtitle)
+                .transcriberHelp(person.email ?? PeopleTable.editEmailSubtitle)
                 .accessibilityLabel(person.email.map { PeopleCopy.Table.emailLabel($0) } ?? PeopleTable.noEmailLabel)
         }
     }
@@ -414,14 +412,14 @@ struct PeopleVoiceCell: View {
                 }
                 .buttonStyle(.transcriberIcon(size: .compact))
                 .transcriberPictureState(forcesFocus ? .focused : nil)
-                .help(isPlaying ? PeopleCopy.Panel.stopVoiceSample : PeopleCopy.Panel.playVoiceSample)
+                .transcriberHelp(isPlaying ? PeopleCopy.Panel.stopVoiceSample : PeopleCopy.Panel.playVoiceSample)
                 .accessibilityLabel(isPlaying ? PeopleCopy.Table.stopSampleOf(label) : PeopleCopy.Table.playSampleOf(label))
             }
             Text(PeopleTable.voiceLabel(samples))
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .monospacedDigit()
-                .lineLimit(1)
+                .transcriberCut(PeopleTable.voiceLabel(samples))
         }
         .frame(minHeight: rem(TranscriberInlineTableMetrics.cellHeight))
     }
@@ -472,13 +470,12 @@ struct PeopleVoiceTableRow: View {
                     Text(voice.speakerLabel)
                         .font(TranscriberTheme.captionSemibold())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
+                        .transcriberCut(voice.speakerLabel)
                     Text(voice.meetingTitle)
                         .font(TranscriberTheme.metadata())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                        .help(voice.meetingTitle)
+                        .transcriberCut(voice.meetingTitle)
+                        .transcriberHelp(voice.meetingTitle)
                         .accessibilityLabel(PeopleCopy.Table.meeting(voice.meetingTitle))
                 }
             }

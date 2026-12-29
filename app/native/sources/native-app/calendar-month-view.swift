@@ -102,13 +102,13 @@ struct CalendarMonthView: View {
                         Text(index < symbols.count ? symbols[index] : "")
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textTertiary)
-                            .lineLimit(1)
+                            .transcriberCut(index < symbols.count ? symbols[index] : "")
                             .frame(width: rem(CalendarMonthMetrics.weekendWidth), alignment: .center)
                     } else {
                         Text(index < symbols.count ? symbols[index] : "")
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textTertiary)
-                            .lineLimit(1)
+                            .transcriberCut(index < symbols.count ? symbols[index] : "")
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.leading, TranscriberTheme.spacing4)
                     }
@@ -136,11 +136,11 @@ struct CalendarMonthView: View {
             Button { onChooseDay(cell.date) } label: {
                 numberRow(cell, today: today, hovered: hovered)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.transcriberPlain)
             .accessibilityLabel(CalendarCopy.Month.cellLabel(day: dayLabel(cell.date), countWords: countWords(cell)))
             .accessibilityValue(accessibilityState(cell, chosen: chosen, today: today))
             .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
-            .help(cell.date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+            .transcriberHelp(cell.date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
             if countOnly {
                 if !cell.entries.isEmpty {
                     // The count stands where its day number stands, centred in the same disc
@@ -148,7 +148,7 @@ struct CalendarMonthView: View {
                     Text("\(cell.entries.count)")
                         .font(TranscriberTheme.captionSemibold())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
+                        .transcriberCut("\(cell.entries.count)")
                         .frame(width: rem(CalendarMonthMetrics.todayDiscSide), alignment: .center)
                 }
             } else {
@@ -186,13 +186,13 @@ struct CalendarMonthView: View {
                         Text(CalendarCopy.Month.more(cell.moreCount))
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(moreHovered ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
-                            .lineLimit(1)
+                            .transcriberCut(CalendarCopy.Month.more(cell.moreCount))
                             .padding(.horizontal, TranscriberTheme.spacing4)
                             .padding(.vertical, TranscriberTheme.spacing2)
                             .background(moreHovered ? TranscriberTheme.surfaceSelected : Color.clear,
                                         in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.transcriberPlain)
                     .padding(.leading, TranscriberTheme.spacing6)
                     .onHover { hovering in
                         if hovering {
@@ -202,7 +202,7 @@ struct CalendarMonthView: View {
                         }
                     }
                     .accessibilityLabel(CalendarCopy.Month.more(cell.moreCount))
-                    .help(dayLabel(cell.date))
+                    .transcriberHelp(dayLabel(cell.date))
                 }
             }
             Spacer(minLength: 0)
@@ -216,6 +216,7 @@ struct CalendarMonthView: View {
         .contentShape(Rectangle())
         .onTapGesture { onChooseDay(cell.date) }
         .onTapGesture(count: 2) { onOpenDay(cell.date) }
+        .transcriberPointer()
         .onHover { hovering in
             if hovering {
                 hoveredDay = cell.date
@@ -263,7 +264,7 @@ struct CalendarMonthView: View {
                 Text(monthSymbol(cell.date))
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
+                    .transcriberCut(monthSymbol(cell.date))
             }
         }
         .frame(maxWidth: .infinity, minHeight: rem(CalendarMonthMetrics.todayDiscSide),

@@ -314,14 +314,14 @@ struct TranscriberRecordingBar: View {
             Text(TranscriberRecordingBarLogic.stateLabel(isPaused: isPaused))
                 .font(TranscriberTheme.font(size: MeetingPageMetrics.recordingLabelSize, weight: .semibold))
                 .foregroundStyle(stateInk)
-                .lineLimit(1)
+                .transcriberCut(TranscriberRecordingBarLogic.stateLabel(isPaused: isPaused))
                 .fixedSize()
             if !elapsed.isEmpty {
                 Text(elapsed)
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.recordingTimerSize, weight: .semibold))
                     .monospacedDigit()
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
+                    .transcriberCut(elapsed)
                     .fixedSize()
             }
         }
@@ -376,7 +376,7 @@ struct TranscriberRecordingBar: View {
     private func captureControl(_ detail: Detail) -> some View {
         if captureSections.isEmpty {
             captureLabel(detail, showsCaret: false)
-                .help(captureMode)
+                .transcriberHelp(captureMode)
                 .accessibilityElement()
                 .accessibilityLabel(captureMode)
         } else {
@@ -407,11 +407,11 @@ struct TranscriberRecordingBar: View {
                 Text(captureMode)
                     .font(TranscriberTheme.font(size: MeetingPageMetrics.recordingModeSize, weight: .medium))
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
+                    .transcriberCut(captureMode)
                     .fixedSize()
             }
             if showsCaret {
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
             }
         }
@@ -422,12 +422,12 @@ struct TranscriberRecordingBar: View {
         return HStack(spacing: TranscriberTheme.spacing4) {
             TranscriberIcon(.warning, size: TranscriberTheme.glyphSmall, weight: .state, label: showsWords ? nil : text)
                 .foregroundStyle(TranscriberTheme.warningText)
-                .help(text)
+                .transcriberHelp(text)
             if showsWords {
                 Text(text)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.warningText)
-                    .lineLimit(1)
+                    .transcriberCut(text)
                     .fixedSize()
             }
             Button(action: refusal.onRetry) {
@@ -447,7 +447,7 @@ struct TranscriberRecordingBar: View {
                 if showsWords {
                     Text(TranscriberRecordingBarLogic.markTitle)
                         .font(Self.controlSize.font())
-                        .lineLimit(1)
+                        .transcriberCut(TranscriberRecordingBarLogic.markTitle)
                 }
             }
             .foregroundStyle(TranscriberTheme.textPrimary)
@@ -455,7 +455,7 @@ struct TranscriberRecordingBar: View {
         }
         .buttonStyle(.transcriber(.secondary, size: Self.controlSize, extendsHitArea: true))
         .disabled(!isEnabled)
-        .help("Mark this moment (\(MeetingDetailShortcuts.mark.label))")
+        .transcriberHelp("Mark this moment (\(MeetingDetailShortcuts.mark.label))")
         .accessibilityLabel(TranscriberRecordingBarLogic.markTitle)
         .fixedSize()
         .transcriberPictureState(ringsMark ? .focused : nil)
@@ -467,14 +467,14 @@ struct TranscriberRecordingBar: View {
                 TranscriberIcon(isPaused ? .play : .pause, size: TranscriberTheme.glyphSmall, weight: .state)
                 Text(TranscriberRecordingBarLogic.pauseButtonTitle(isPaused: isPaused))
                     .font(Self.controlSize.font())
-                    .lineLimit(1)
+                    .transcriberCut(TranscriberRecordingBarLogic.pauseButtonTitle(isPaused: isPaused))
             }
             .foregroundStyle(TranscriberTheme.textPrimary)
             .padding(.horizontal, rem(Self.controlSize.sidePadding))
         }
         .buttonStyle(.transcriber(.secondary, size: Self.controlSize, extendsHitArea: true))
         .disabled(!isEnabled)
-        .help(isPaused ? "Resume recording" : "Pause recording")
+        .transcriberHelp(isPaused ? "Resume recording" : "Pause recording")
         .fixedSize()
     }
 
@@ -484,14 +484,14 @@ struct TranscriberRecordingBar: View {
                 TranscriberIcon(.stop, size: TranscriberTheme.glyphSmall, weight: .state)
                 Text(TranscriberRecordingBarLogic.stopTitle)
                     .font(TranscriberTheme.captionSemibold())
-                    .lineLimit(1)
+                    .transcriberCut(TranscriberRecordingBarLogic.stopTitle)
             }
             .foregroundStyle(TranscriberTheme.onRecordingFill)
             .padding(.horizontal, rem(Self.controlSize.sidePadding))
         }
         .buttonStyle(.transcriber(.recording, size: Self.controlSize, extendsHitArea: true))
         .disabled(!isEnabled)
-        .help("Stop recording")
+        .transcriberHelp("Stop recording")
         .fixedSize()
     }
 
@@ -513,7 +513,7 @@ struct TranscriberRecordingBar: View {
                 Text(TranscriberRecordingBarLogic.quietText)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.warningText)
-                    .lineLimit(1)
+                    .transcriberCut(TranscriberRecordingBarLogic.quietText)
                     .fixedSize()
             }
             RecordingWave(recorder: recorder, isFlat: isPaused || isSilent, minWidth: floor)

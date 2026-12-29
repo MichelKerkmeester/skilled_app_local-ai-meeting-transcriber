@@ -77,9 +77,8 @@ struct CalendarDetailPaneView: View {
             Text(text)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .help(text)
+                .transcriberCut(text)
+                .transcriberHelp(text)
             Spacer(minLength: 0)
         }
     }
@@ -92,7 +91,7 @@ struct CalendarDetailPaneView: View {
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .help(summary)
+                    .transcriberHelp(summary)
             }
         }
         if !meeting.tasks.isEmpty {
@@ -110,7 +109,7 @@ struct CalendarDetailPaneView: View {
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .help(summary)
+                    .transcriberHelp(summary)
             }
         }
         if !meeting.tasks.isEmpty {
@@ -130,14 +129,13 @@ struct CalendarDetailPaneView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
-                    .help(task.isDone ? CalendarCopy.Shared.markNotDone : CalendarCopy.Shared.markDone)
+                    .transcriberHelp(task.isDone ? CalendarCopy.Shared.markNotDone : CalendarCopy.Shared.markDone)
                     .accessibilityLabel(CalendarCopy.Shared.taskToggleLabel(isDone: task.isDone, title: task.title))
                     Text(task.title)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(task.isDone ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
-                        .lineLimit(2)
-                        .truncationMode(.tail)
-                        .help(task.title)
+                        .transcriberCut(task.title, lines: 2)
+                        .transcriberHelp(task.title)
                     Spacer(minLength: 0)
                 }
             }

@@ -151,10 +151,6 @@ struct ModelsView: View {
     @State private var nemotronToUpdate: BackendOption?
     @State private var bodhanVariantToDownload: BackendOption?
 
-    // Cotypist
-    @ObservedObject private var cotypist = CotypistSetup.shared
-    @State private var cotypistModelToDelete: CotypistModel?
-
     // List
     @State private var list = ActivityListModel()
     /// The list owns no chat composer; the shared key handling still asks for one.
@@ -319,8 +315,6 @@ struct ModelsView: View {
         let catalogRevision = presentationCatalog.rebuildCount
         let chipSettings = rowChipSettings(from: definitions)
         let columnWidths = ModelsListRowLayout.columnWidths(for: state.entries)
-        let cotypistStates = cotypistModelStates
-        let cotypistProgress = cotypistDownloadProgress
         let queryWords = query
         let parakeetSelection = selectedParakeetModel
         let whisperSelection = selectedWhisperModel
@@ -338,8 +332,6 @@ struct ModelsView: View {
                 selectedBodhanFlexModel: bodhanFlexSelection,
                 appleSpeechLanguageOptions: speechLanguages,
                 detailsReplaceList: rowsHoldDetails,
-                cotypistStates: cotypistStates,
-                cotypistProgress: cotypistProgress,
                 catalogRevision: catalogRevision
             )
         }
@@ -349,7 +341,7 @@ struct ModelsView: View {
                 query: queryWords, columnWidths: columnWidths, chipSettings: chipSettings,
                 selectedParakeetModel: parakeetSelection, selectedWhisperModel: whisperSelection,
                 selectedBodhanCoreModel: bodhanCoreSelection, selectedBodhanFlexModel: bodhanFlexSelection,
-                cotypistStates: cotypistStates, settingsMatchesBox: settingsMatchesBox,
+                settingsMatchesBox: settingsMatchesBox,
                 catalogRevision: catalogRevision
             )
         }
@@ -564,12 +556,12 @@ struct ModelsView: View {
                             .accessibilityHidden(true)
                         Text(ModelsCopy.allModels)
                             .font(TranscriberTheme.captionMedium())
-                            .lineLimit(1)
+                            .transcriberCut(ModelsCopy.allModels)
                     }
                     .padding(.horizontal, TranscriberTheme.spacing10)
                 }
                 .buttonStyle(.transcriber(.quiet, size: .regular))
-                .help(ModelsCopy.List.backToListHelp)
+                .transcriberHelp(ModelsCopy.List.backToListHelp)
                 .accessibilityIdentifier("models.details.back")
                 Spacer(minLength: 0)
                 scopeMenu()
@@ -625,13 +617,8 @@ struct ModelsView: View {
         .accessibilityIdentifier("models.scope")
     }
 
-    /// Cotypist shows only in builds that bundle it, from the availability the Settings check
-    /// keeps; the open category always shows, so a link to it never lands on nothing.
-    private var visibleCategories: [ModelsCategory] {
-        ModelsCategory.allCases.filter {
-            $0 != .cotypist || appState.settingsModelAvailability.cotypistAvailable || appState.selectedModelsCategory == .cotypist
-        }
-    }
+    /// Every category of the Models page.
+    private var visibleCategories: [ModelsCategory] { ModelsCategory.allCases }
 
     /// The settings definitions snapshots a Models row needs for its chip values.
     private func rowChipSettings(from definitions: [TranscriberSetting]) -> [String: ModelsRowChipResolver.SettingState] {
@@ -693,18 +680,6 @@ struct ModelsView: View {
         }
     }
 
-    /// The cotypist states the rows and the pane read. Cotypist publishes through ObservableObject,
-    /// so its values reach the shells as inputs.
-    private var cotypistModelStates: [CotypistModel: CotypistSetup.ModelState] {
-        Dictionary(uniqueKeysWithValues: CotypistModel.allCases.map { model in
-            (model, cotypist.state(of: model))
-        })
-    }
-
-    private var cotypistDownloadProgress: [CotypistModel: ModelsCotypistProgress] {
-        cotypist.downloadSnapshots.mapValues { ModelsCotypistProgress($0) }
-    }
-
     private func listInputs(
         state: ListState,
         listWidth: CGFloat,
@@ -717,7 +692,6 @@ struct ModelsView: View {
         selectedWhisperModel: String,
         selectedBodhanCoreModel: String,
         selectedBodhanFlexModel: String,
-        cotypistStates: [CotypistModel: CotypistSetup.ModelState],
         settingsMatchesBox: ModelsSettingsMatchesBox?,
         catalogRevision: Int
     ) -> ModelsListInputs {
@@ -770,7 +744,6 @@ struct ModelsView: View {
             selectedWhisperModel: selectedWhisperModel,
             selectedBodhanCoreModel: selectedBodhanCoreModel,
             selectedBodhanFlexModel: selectedBodhanFlexModel,
-            cotypistStates: cotypistStates,
             settingsMatches: settingsMatchesBox,
             settingsMatchCursor: listMatches?.cursor.wrappedValue,
             settingsMatchTargetID: listMatches?.targetID,
@@ -976,7 +949,7 @@ struct ModelsView: View {
                     Text(entry.title)
                         .font(TranscriberTheme.paneTitle())
                         .foregroundStyle(paneTitleInk(entry))
-                        .lineLimit(2)
+                        .transcriberCut(entry.title, lines: 2)
                         .paneLineBox(15)
                         .accessibilityAddTraits(.isHeader)
                     if showsBadge {
@@ -998,8 +971,6 @@ struct ModelsView: View {
         switch entry.kind {
         case .backend(let model), .liveBackend(let model):
             return BackendOption.all.first { $0.model == model }?.recommended ?? false
-        case .cotypist(let raw):
-            return CotypistModel(rawValue: raw)?.isRecommended ?? false
         default:
             return false
         }
@@ -1071,17 +1042,13 @@ struct ModelsView: View {
             liveCaptionModelCard(entry: entry, showsActionButtons: showsActionButtons, jobFacts: jobFacts)
         case .hosted(let model):
             hostedCard(model, entry: entry, showsActionButtons: showsActionButtons, jobFacts: jobFacts)
-        case .gemma(let raw, let forQuill):
+        case .gemma(let raw):
             if let model = Gemma4LiteRTModel(rawValue: raw) {
-                gemmaCleanupModelCard(model, entry: entry, forQuill: forQuill)
+                gemmaCleanupModelCard(model, entry: entry)
             }
         case .postProcessor(let id):
             if let option = PostProcessorOption.all.first(where: { $0.id == id }) {
                 postProcModelCard(option, entry: entry)
-            }
-        case .cotypist(let raw):
-            if let model = CotypistModel(rawValue: raw) {
-                cotypistModelCard(model, entry: entry)
             }
         case .comingSoon(let model):
             if let option = BackendOption.comingSoon.first(where: { $0.model == model }) {
@@ -1644,12 +1611,12 @@ struct ModelsView: View {
                             .accessibilityHidden(true)
                         Text(ModelsCopy.jobs)
                             .font(TranscriberTheme.captionMedium())
-                            .lineLimit(1)
+                            .transcriberCut(ModelsCopy.jobs)
                     }
                     .padding(.horizontal, TranscriberTheme.spacing10)
                 }
                 .buttonStyle(.transcriber(.quiet, size: .regular))
-                .help(ModelsCopy.Jobs.backToJobCardsHelp)
+                .transcriberHelp(ModelsCopy.Jobs.backToJobCardsHelp)
                 .accessibilityIdentifier("models.jobs.back")
                 Spacer(minLength: 0)
             }
@@ -1671,7 +1638,9 @@ struct ModelsView: View {
         let failed = rows.contains { $0.entry?.status == .failed }
         return TranscriberCard(style: .inset, inset: TranscriberTheme.spacing16) {
             VStack(alignment: .leading, spacing: 0) {
-                Button { toggleJob(job) } label: {
+                TranscriberDisclosureRow(isExpanded: isOpen, metric: { rem($0) }, caret: .atEnd,
+                                         rowHeight: TranscriberRowHeight.list.height,
+                                         toggle: { toggleJob(job) }) {
                     HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
                         VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                             Text(job.title)
@@ -1691,17 +1660,10 @@ struct ModelsView: View {
                             .font(TranscriberTheme.captionMedium())
                             .foregroundStyle(TranscriberTheme.textPrimary)
                             .multilineTextAlignment(.trailing)
-                            .lineLimit(1)
-                            .help(jobSnapshot.assignedLabel(for: job))
-                        TranscriberIcon(isOpen ? .caretDown : .caretRight, size: TranscriberTheme.glyphSmall)
-                            .foregroundStyle(TranscriberTheme.textTertiary)
-                            .accessibilityHidden(true)
+                            .transcriberCut(jobSnapshot.assignedLabel(for: job))
+                            .transcriberHelp(jobSnapshot.assignedLabel(for: job))
                     }
-                    .frame(maxWidth: .infinity, minHeight: rem(TranscriberRowHeight.list.height), alignment: .leading)
-                    .contentShape(Rectangle())
-                    .modifier(SidebarRowFeedback(isSelected: false))
                 }
-                .buttonStyle(.plain)
                 .accessibilityLabel("\(job.title), \(jobSnapshot.assignedLabel(for: job)), \(isOpen ? "open" : "closed")")
                 .accessibilityIdentifier("models.job.\(job.rawValue)")
                 if isOpen {
@@ -1774,7 +1736,7 @@ struct ModelsView: View {
                             HStack(spacing: TranscriberTheme.spacing4) {
                                 Text("\(more) more models")
                                     .font(TranscriberTheme.captionMedium())
-                                    .lineLimit(1)
+                                    .transcriberCut("\(more) more models")
                                 TranscriberIcon(.caretRight, size: TranscriberTheme.glyphSmall)
                                     .accessibilityHidden(true)
                             }
@@ -1785,7 +1747,7 @@ struct ModelsView: View {
                         Button { expandedJobs.remove(job) } label: {
                             Text(ModelsCopy.Jobs.showFewer)
                                 .font(TranscriberTheme.captionMedium())
-                                .lineLimit(1)
+                                .transcriberCut(ModelsCopy.Jobs.showFewer)
                         }
                         .buttonStyle(.transcriber(.quiet, size: .regular))
                         .accessibilityIdentifier("models.jobs.fewer.\(job.rawValue)")
@@ -1857,7 +1819,7 @@ struct ModelsView: View {
                     .contentShape(Rectangle())
                     .modifier(SidebarRowFeedback(isSelected: isSelected))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.transcriberPlain)
                 .accessibilityLabel(jobRowAccessibilityLabel(row, job: job, speedBar: speedBar, accuracyBar: accuracyBar))
                 .accessibilityAddTraits(isSelected ? [.isSelected] : [])
                 .accessibilityIdentifier("models.jobs.row.\(row.id)")
@@ -1897,14 +1859,14 @@ struct ModelsView: View {
             Text(row.title)
                 .font(TranscriberTheme.captionSemibold())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
-                .help(row.title)
+                .transcriberCut(row.title)
+                .transcriberHelp(row.title)
             if let subtitle = row.subtitle {
                 Text(subtitle)
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
-                    .help(subtitle)
+                    .transcriberCut(subtitle)
+                    .transcriberHelp(subtitle)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1920,7 +1882,7 @@ struct ModelsView: View {
                         .font(TranscriberTheme.metadata())
                         .foregroundStyle(TranscriberTheme.textSecondary)
                         .monospacedDigit()
-                        .lineLimit(1)
+                        .transcriberCut("\(bar)")
                         .fixedSize(horizontal: true, vertical: false)
                         .frame(width: rem(ModelsJobsMetrics.scoreValueWidth), alignment: .trailing)
                 }
@@ -1956,7 +1918,7 @@ struct ModelsView: View {
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .frame(width: actionWidth, alignment: .trailing)
-                .lineLimit(1)
+                .transcriberCut(ModelsCopy.inUse)
         } else if let action = jobTableAction(row, job: job) {
             Button(action: action.perform) {
                 TranscriberButtonLabel(action.title, size: .regular)
@@ -2059,14 +2021,14 @@ struct ModelsView: View {
                             Button(action: button.perform) {
                                 Text(ModelsCopy.delete)
                                     .font(TranscriberTheme.captionMedium())
-                                    .lineLimit(1)
+                                    .transcriberCut(ModelsCopy.delete)
                                     .padding(.horizontal, TranscriberTheme.spacing10)
                                     .frame(maxWidth: .infinity)
                                     .frame(minHeight: rem(TranscriberControlSize.regular.height))
                             }
                             .buttonStyle(.transcriber(.destructive, size: .regular))
                             .disabled(!button.isEnabled)
-                            .help(button.title)
+                            .transcriberHelp(button.title)
                         } else {
                             Button(action: button.perform) {
                                 TranscriberButtonLabel(button.title, size: .regular)
@@ -2074,7 +2036,7 @@ struct ModelsView: View {
                             }
                             .buttonStyle(.transcriber(button.prominent ? .primary : .secondary, size: .regular))
                             .disabled(!button.isEnabled)
-                            .help(button.title)
+                            .transcriberHelp(button.title)
                         }
                     }
                 }
@@ -2092,7 +2054,7 @@ struct ModelsView: View {
             Text(title)
                 .font(TranscriberTheme.paneTitle())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(2)
+                .transcriberCut(title, lines: 2)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Text(subtitle)
@@ -2141,7 +2103,7 @@ struct ModelsView: View {
             Text(label)
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(label)
                 .fixedSize(horizontal: true, vertical: false)
                 .frame(width: rem(ModelsJobsMetrics.scoreLabelColumn), alignment: .leading)
             if let bar {
@@ -2150,14 +2112,14 @@ struct ModelsView: View {
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textPrimary)
                     .monospacedDigit()
-                    .lineLimit(1)
+                    .transcriberCut("\(bar)")
                     .fixedSize(horizontal: true, vertical: false)
                     .frame(width: rem(ModelsJobsMetrics.scoreValueWidth), alignment: .trailing)
                 if let word {
                     Text(word)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(word)
                 }
             } else {
                 Text(emptyText)
@@ -2258,22 +2220,11 @@ struct ModelsView: View {
         }
         let gemmaModels = Gemma4LiteRTModel.allCases.filter { BackendOption.gemma4LiteRT($0).isCompatible() }
         for option in updatable { entries.append(postProcessorEntry(option)) }
-        for model in gemmaModels { entries.append(gemmaEntry(model, forQuill: false)) }
+        for model in gemmaModels { entries.append(gemmaEntry(model)) }
         for option in PostProcessorOption.all where !updatable.contains(option) {
             entries.append(postProcessorEntry(option))
         }
 
-        // Quill
-        for model in Gemma4LiteRTModel.generalPurpose where BackendOption.gemma4LiteRT(model).isCompatible() {
-            entries.append(gemmaEntry(model, forQuill: true))
-        }
-
-        // Cotypist
-        if visibleCategories.contains(.cotypist) {
-            for model in CotypistModel.allCases {
-                entries.append(cotypistEntry(model))
-            }
-        }
         return entries
     }
 
@@ -2351,20 +2302,18 @@ struct ModelsView: View {
         ModelsDownloadLogic.startTitle(stopped: stoppedPhase(for: modelID), size: size)
     }
 
-    private func isGemmaActive(_ model: Gemma4LiteRTModel, forQuill: Bool) -> Bool {
-        forQuill
-            ? appState.config.quilBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend && appState.config.quilModel == model.repoID
-            : appState.selectedPostProcessorBackend == .gemma4LiteRT && appState.config.postProcessorGemmaModel == model.repoID
+    private func isGemmaActive(_ model: Gemma4LiteRTModel) -> Bool {
+        appState.selectedPostProcessorBackend == .gemma4LiteRT && appState.config.postProcessorGemmaModel == model.repoID
     }
 
-    private func gemmaEntry(_ model: Gemma4LiteRTModel, forQuill: Bool) -> ModelsListEntry {
+    private func gemmaEntry(_ model: Gemma4LiteRTModel) -> ModelsListEntry {
         let option = BackendOption.gemma4LiteRT(model)
         return ModelsListEntry(
-            category: forQuill ? .quill : .postProcessing, kind: .gemma(model.rawValue, forQuill: forQuill),
+            category: .postProcessing, kind: .gemma(model.rawValue),
             title: model.label, size: model.sizeLabel,
             logo: model.isCleanupOnly ? "app_icon" : "google-logo",
-            summary: forQuill ? ModelsCopy.Pane.gemmaQuillSummary : ModelsCopy.Pane.gemmaCleanupSummary,
-            status: backendStatus(option, isActive: isGemmaActive(model, forQuill: forQuill))
+            summary: ModelsCopy.Pane.gemmaCleanupSummary,
+            status: backendStatus(option, isActive: isGemmaActive(model))
         )
     }
 
@@ -2387,20 +2336,6 @@ struct ModelsView: View {
         return ModelsListEntry(category: .postProcessing, kind: .postProcessor(option.id), title: option.label,
                                size: option.sizeLabel, logo: option.logoResourceName, summary: option.description,
                                status: status)
-    }
-
-    private func cotypistEntry(_ model: CotypistModel) -> ModelsListEntry {
-        let state = cotypist.state(of: model)
-        let status: ModelsListStatus
-        switch state {
-        case .downloading(let fraction): status = .downloading(fraction)
-        case .ready: status = appState.config.cotypistModel == model ? .active : .downloaded
-        case .missing: status = .download
-        case .failed: status = .failed
-        case .unavailable: status = .unavailable
-        }
-        return ModelsListEntry(category: .cotypist, kind: .cotypist(model.rawValue), title: model.label,
-                               size: model.sizeLabel, logo: model.logo, summary: model.summary, status: status)
     }
 
     // MARK: - 3. ACTIONS AND BAR
@@ -2468,18 +2403,14 @@ struct ModelsView: View {
             return backendActions(option, isActive: isLiveBackendActive(backend), onSetActive: { setLiveBackend(backend) })
         case .liveCaption:
             return liveCaptionActions()
-        case .gemma(let raw, let forQuill):
+        case .gemma(let raw):
             guard let model = Gemma4LiteRTModel(rawValue: raw) else { return [] }
             let option = BackendOption.gemma4LiteRT(model)
-            let compatible = forQuill || TranscriptCleanupBackendOption.gemma4LiteRT.isCompatible(with: appState.selectedBackend)
-            return backendActions(option, isActive: isGemmaActive(model, forQuill: forQuill),
-                                  title: forQuill ? ModelsCopy.Pane.useForQuill : ModelsCopy.Pane.useForCleanup,
+            let compatible = TranscriptCleanupBackendOption.gemma4LiteRT.isCompatible(with: appState.selectedBackend)
+            return backendActions(option, isActive: isGemmaActive(model),
+                                  title: ModelsCopy.Pane.useForCleanup,
                                   disabledReason: compatible ? nil : ModelsCopy.Pane.unavailableGemmaDictation) {
-                if forQuill {
-                    selectQuillModel(backend: .gemma4LiteRT, model: model.repoID)
-                } else {
-                    controller.selectGemma4PostProcessor(model)
-                }
+                controller.selectGemma4PostProcessor(model)
             }
         case .hosted(let model):
             return hostedButtons(model).map { button in
@@ -2491,9 +2422,6 @@ struct ModelsView: View {
         case .postProcessor(let id):
             guard let option = PostProcessorOption.all.first(where: { $0.id == id }) else { return [] }
             return postProcessorActions(option)
-        case .cotypist(let raw):
-            guard let model = CotypistModel(rawValue: raw) else { return [] }
-            return cotypistActions(model)
         case .comingSoon:
             return []
         case .unavailableDownload(let model):
@@ -2622,32 +2550,6 @@ struct ModelsView: View {
             showDeleteLiveCaptionModelConfirmation = true
         })
         return actions
-    }
-
-    private func cotypistActions(_ model: CotypistModel) -> [TranscriberAction] {
-        switch cotypist.state(of: model) {
-        case .downloading:
-            return [pauseAction(cancelling: false) { cotypist.cancelDownload(model) }]
-        case .ready:
-            guard appState.config.cotypistModel != model else { return [] }
-            return [
-                setActiveAction(ModelsCopy.Pane.useForCotypist, enabled: true) {
-                    controller.setSettingFromUI("cotypist_model", value: model.rawValue)
-                },
-                deleteAction(ModelsCopy.deleteEllipsis, enabled: true) { cotypistModelToDelete = model },
-            ]
-        case .missing, .failed:
-            return [TranscriberAction(id: "download", title: cotypistDownloadTitle(model),
-                                      symbol: "arrow.down.circle") { cotypist.download(model) }]
-        case .unavailable:
-            return []
-        }
-    }
-
-    private func cotypistDownloadTitle(_ model: CotypistModel) -> String {
-        var stopped: ModelDownloadPhase?
-        if case .failed = cotypist.state(of: model) { stopped = .failed }
-        return ModelsDownloadLogic.startTitle(stopped: stopped, size: model.sizeLabel)
     }
 
     private func screenActions() -> [TranscriberAction] {
@@ -2821,18 +2723,6 @@ struct ModelsView: View {
             }
         } message: {
             Text(ModelsCopy.Dialogs.liveCaptionDeleteMessage)
-        }
-        .alert("Delete \(cotypistModelToDelete?.label ?? ModelsCopy.Dialogs.modelWord)?", isPresented: Binding(
-            get: { cotypistModelToDelete != nil },
-            set: { if !$0 { cotypistModelToDelete = nil } }
-        )) {
-            Button(ModelsCopy.delete, role: .destructive) {
-                if let model = cotypistModelToDelete { cotypist.delete(model) }
-                cotypistModelToDelete = nil
-            }
-            Button(ModelsCopy.cancel, role: .cancel) { cotypistModelToDelete = nil }
-        } message: {
-            Text(ModelsCopy.Dialogs.cotypistDeleteMessage)
         }
     }
 
@@ -3052,54 +2942,6 @@ struct ModelsView: View {
 
     // MARK: - 5. CARDS
 
-    private func cotypistModelCard(_ model: CotypistModel, entry: ModelsListEntry) -> some View {
-        let state = cotypist.state(of: model)
-        let isSelected = appState.config.cotypistModel == model
-
-        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-            ModelsPaneText(model.summary)
-            paneFacts(entry)
-
-            if case .downloading(let fraction) = state {
-                downloadProgressView(for: "cotypist-" + model.rawValue, fallbackProgress: fraction,
-                                     snapshot: cotypist.downloadSnapshots[model])
-            }
-
-            cotypistActionButtons(model: model, state: state, isSelected: isSelected)
-        }
-        .modelFormGroup()
-    }
-
-    private func cotypistActionButtons(model: CotypistModel, state: CotypistSetup.ModelState, isSelected: Bool) -> some View {
-        if case .unavailable = state {
-            return AnyView(Text(ModelsCopy.Pane.comingSoon)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary))
-        }
-        var buttons: [ModelsInspectorButton] = []
-        switch state {
-        case .downloading:
-            buttons.append(pauseButton(cancelling: false) { cotypist.cancelDownload(model) })
-        case .ready:
-            if !isSelected {
-                buttons.append(ModelsInspectorButton(
-                    id: "set-active", title: ModelsCopy.Pane.useForCotypist, prominent: true,
-                    perform: { controller.setSettingFromUI("cotypist_model", value: model.rawValue) }))
-                buttons.append(ModelsInspectorButton(
-                    id: "delete", title: "Delete \(model.label)",
-                    perform: { cotypistModelToDelete = model }))
-            }
-        case .missing, .failed:
-            buttons.append(ModelsInspectorButton(
-                id: "download", title: cotypistDownloadTitle(model),
-                prominent: true,
-                perform: { cotypist.download(model) }))
-        case .unavailable:
-            break
-        }
-        return AnyView(inspectorActionGroups(buttons))
-    }
-
     /// The pane's buttons: the main action filled in Mist, the others bordered, each label inside
     /// its pill so the whole pill is clickable. Labels keep one line; a row too narrow for every
     /// button wraps to a second line instead.
@@ -3107,7 +2949,7 @@ struct ModelsView: View {
         Button(action: action) {
             Text(title)
                 .font(TranscriberTheme.captionMedium())
-                .lineLimit(1)
+                .transcriberCut(title)
                 .fixedSize()
                 .padding(.horizontal, TranscriberTheme.spacing10)
                 .frame(minHeight: rem(TranscriberControlSize.regular.height))
@@ -3120,30 +2962,20 @@ struct ModelsView: View {
         Button(action: action) {
             Text(ModelsCopy.delete)
                 .font(TranscriberTheme.captionMedium())
-                .lineLimit(1)
+                .transcriberCut(ModelsCopy.delete)
                 .fixedSize()
                 .padding(.horizontal, TranscriberTheme.spacing10)
                 .frame(minHeight: rem(TranscriberControlSize.regular.height))
         }
         .buttonStyle(.transcriber(.destructive))
-        .help(title)
+        .transcriberHelp(title)
         .accessibilityLabel(title)
     }
 
-    private func selectQuillModel(backend: TranscriptCleanupBackendOption, model: String) {
-        controller.updateConfig {
-            $0.quilBackend = backend.backend
-            $0.quilModel = model
-        }
-        if appState.config.enableQuilMode {
-            _ = controller.ensureQuilModelIsAvailable()
-        }
-    }
-
-    private func gemmaCleanupModelCard(_ model: Gemma4LiteRTModel, entry: ModelsListEntry, forQuill: Bool = false) -> some View {
+    private func gemmaCleanupModelCard(_ model: Gemma4LiteRTModel, entry: ModelsListEntry) -> some View {
         let option = BackendOption.gemma4LiteRT(model)
         let isDownloaded = downloadedModels.contains(option.model)
-        let isCompatible = forQuill || TranscriptCleanupBackendOption.gemma4LiteRT
+        let isCompatible = TranscriptCleanupBackendOption.gemma4LiteRT
             .isCompatible(with: appState.selectedBackend)
 
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
@@ -3151,21 +2983,14 @@ struct ModelsView: View {
                 option: option,
                 entry: entry,
                 isActive: isDownloaded
-                    && (forQuill
-                        ? appState.config.quilBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend && appState.config.quilModel == model.repoID
-                        : appState.selectedPostProcessorBackend == .gemma4LiteRT && appState.config.postProcessorGemmaModel == model.repoID),
+                    && appState.selectedPostProcessorBackend == .gemma4LiteRT && appState.config.postProcessorGemmaModel == model.repoID,
                 onSetActive: {
-                    if forQuill {
-                        selectQuillModel(backend: .gemma4LiteRT, model: model.repoID)
-                    } else {
-                        controller.selectGemma4PostProcessor(model)
-                    }
+                    controller.selectGemma4PostProcessor(model)
                 },
-                description: model.isCleanupOnly ? option.description : forQuill
-                    ? ModelsCopy.Pane.gemmaQuillDescription
-                    : "An experimental local option for filler removal, formatting, and obvious transcript errors. It shares the \(model.label) download with dictation and Quill.",
+                description: model.isCleanupOnly ? option.description
+                    : "An experimental local option for filler removal, formatting, and obvious transcript errors. It shares the \(model.label) download with dictation and cleanup.",
                 downloadedLabel: isCompatible ? ModelsCopy.downloaded : ModelsCopy.Pane.usedForDictation,
-                actionTitle: forQuill ? ModelsCopy.Pane.useForQuill : ModelsCopy.Pane.useForCleanup,
+                actionTitle: ModelsCopy.Pane.useForCleanup,
                 activationDisabledReason: isCompatible
                     ? nil
                     : ModelsCopy.Pane.unavailableGemmaDictationLong,
@@ -3183,10 +3008,9 @@ struct ModelsView: View {
         let gemmaOption = BackendOption.gemma4LiteRT(model)
         return ModelsUseLogic.gemmaUses(
             isDownloaded: isDownloaded,
-            quillIsActive: isGemmaActive(model, forQuill: true),
             dictationIsActive: appState.selectedBackend.backend == gemmaOption.backend
                 && appState.selectedBackend.model == model.repoID,
-            cleanupIsActive: isGemmaActive(model, forQuill: false))
+            cleanupIsActive: isGemmaActive(model))
     }
 
     /// The reason a shared Gemma file is blocked from deletion, or nil when every use has
@@ -3244,9 +3068,6 @@ struct ModelsView: View {
                         }
                     }
                 }
-                if ModelsQuillChangeLogic.showsPopup(for: model) {
-                    changeQuillModelPopup(excluding: model)
-                }
                 SettingsDivider()
                 Text(ModelsRemovalPolicy.removeTitle)
                     .font(TranscriberTheme.captionMedium())
@@ -3263,55 +3084,6 @@ struct ModelsView: View {
                 .disabled(blocked != nil || !isDownloaded || !controller.canModifyModelFiles || appState.pendingModelFileOperations[repo] != nil)
             }
         }
-    }
-
-    /// The full-width pop-up that switches Quill to another model, drawn under the shared uses
-    /// so the removal block's switch-first instruction has its control in the same pane.
-    private func changeQuillModelPopup(excluding model: Gemma4LiteRTModel) -> some View {
-        TranscriberMenuTrigger(itemID: "models.change-quill-model", title: ModelsCopy.Pane.changeQuillModel,
-                          sections: quillModelChangeSections(excluding: model),
-                          keepsSectionTitles: true, help: ModelsCopy.Pane.switchQuillHelp) {
-            HStack(spacing: TranscriberTheme.spacing8) {
-                Text(ModelsCopy.Pane.changeQuillModel)
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                Spacer(minLength: TranscriberTheme.spacing4)
-                TranscriberIcon(.caretUpDown, size: TranscriberTheme.glyphSmall)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .accessibilityHidden(true)
-            }
-            .padding(.horizontal, TranscriberTheme.spacing8)
-            .frame(maxWidth: .infinity)
-            .transcriberTriggerChrome(.field)
-        }
-        .accessibilityIdentifier("models.change-quill-model")
-    }
-
-    /// The picks the Change Quill model pop-up offers. Another installed general-purpose Gemma
-    /// can take over from this download; when none is installed the pop-up offers the missing
-    /// downloads instead, so nobody is told to switch to a model that is not on the Mac.
-    private func quillModelChangeSections(excluding model: Gemma4LiteRTModel) -> [TranscriberActionSection] {
-        let installed = ModelsQuillChangeLogic.installedAlternatives(excluding: model, downloaded: downloadedModels)
-        if ModelsRemovalPolicy.pickerOffersDownloads(installedAlternatives: installed.count) {
-            let downloads = ModelsQuillChangeLogic.downloadAlternatives(excluding: model, downloaded: downloadedModels).map { choice in
-                TranscriberAction(id: "quill-download-\(choice.repoID)", title: "Download \(choice.label)",
-                             symbol: "arrow.down.circle", subtitle: choice.maker) {
-                    startDownload(BackendOption.gemma4LiteRT(choice))
-                }
-            }
-            return [TranscriberActionSection(id: "quill-model-downloads", title: ModelsCopy.Pane.downloadAModel, actions: downloads)]
-        }
-        let rows = installed.map { choice in
-            TranscriberAction(id: "quill-model-\(choice.repoID)", title: choice.label, symbol: "",
-                         isChosen: appState.config.quilBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend
-                             && appState.config.quilModel == choice.repoID,
-                         subtitle: choice.maker) {
-                selectQuillModel(backend: .gemma4LiteRT, model: choice.repoID)
-            }
-        }
-        return [TranscriberActionSection(id: "quill-model-installed", title: ModelsCopy.Pane.installedModels,
-                                    actions: rows, kind: .radio)]
     }
 
     private func postProcModelCard(_ option: PostProcessorOption, entry: ModelsListEntry) -> some View {
@@ -3429,7 +3201,7 @@ struct ModelsView: View {
                 guard options.indices.contains(index) else { return }
                 selection.wrappedValue = options[index].model
             }
-            .help(selectedOption.label)
+            .transcriberHelp(selectedOption.label)
             .disabled(incompatibilityReason != nil)
         }
 
@@ -3455,7 +3227,7 @@ struct ModelsView: View {
                     TranscriberSettingControl(controller: controller, id: "whisper_language",
                                         allowedChoiceIDs: Set(WhisperKitLanguage.choices(for: selectedOption.model).map(\.rawValue)))
                         .accessibilityIdentifier(paneControlID("language"))
-                        .help(paneSettingValue("whisper_language"))
+                        .transcriberHelp(paneSettingValue("whisper_language"))
                 }
             }
 
@@ -3510,11 +3282,9 @@ struct ModelsView: View {
         for modelID: String,
         fallbackProgress: Double,
         fallbackMessage: String? = nil,
-        isDownloading: Bool = true,
-        snapshot externalSnapshot: ModelDownloadProgress? = nil
+        isDownloading: Bool = true
     ) -> some View {
-        // Downloads this view doesn't own (Cotypist's) pass their snapshot in.
-        let snapshot = externalSnapshot ?? downloadSnapshots[modelID]
+        let snapshot = downloadSnapshots[modelID]
         let stopped = isDownloading ? nil
             : ModelsDownloadLogic.stoppedPhase(snapshot: snapshot?.phase, message: fallbackMessage)
         if stopped != .failed {
@@ -3561,16 +3331,12 @@ struct ModelsView: View {
         case .family(let family):
             let (options, selection) = familyOptions(family)
             return optionFailure(options.first { $0.model == selection.wrappedValue } ?? options.first)
-        case .gemma(let raw, _):
+        case .gemma(let raw):
             return optionFailure(Gemma4LiteRTModel(rawValue: raw).map { BackendOption.gemma4LiteRT($0) })
         case .liveCaption:
             return failure(MeetingLiveCaptionModelStore.modelID, isDownloading: isDownloadingLiveCaptionModel)
         case .postProcessor(let id):
             return failure(id, isDownloading: downloadingPostProcModels.contains(id))
-        case .cotypist(let raw):
-            guard let model = CotypistModel(rawValue: raw),
-                  case .failed(let message) = cotypist.state(of: model) else { return nil }
-            return message
         case .comingSoon, .unavailableDownload, .hosted:
             return nil
         }
@@ -3580,7 +3346,7 @@ struct ModelsView: View {
     private func downloadStoppedNotice(_ message: String) -> some View {
         TranscriberNotice(style: .failure, title: ModelsCopy.Downloads.downloadStopped, message: ModelsDownloadLogic.failureText(message),
                           titleTakesInk: true)
-            .help(message)
+            .transcriberHelp(message)
     }
 
     /// The quiet line of a running download: the file, how many are done, the speed and the time
@@ -3663,11 +3429,11 @@ struct ModelsView: View {
                                 if group == ModelsInspectorLayout.destructiveGroup {
                                     modelDeleteButton(button.title, action: button.perform)
                                         .disabled(!button.isEnabled)
-                                        .help(button.help ?? button.title)
+                                        .transcriberHelp(button.help ?? button.title)
                                 } else {
                                     modelCardButton(button.title, prominent: button.prominent, action: button.perform)
                                         .disabled(!button.isEnabled)
-                                        .help(button.help ?? button.title)
+                                        .transcriberHelp(button.help ?? button.title)
                                 }
                             }
                         }
@@ -3817,7 +3583,7 @@ struct ModelsView: View {
             inspectorField("language", isLocked: option.incompatibilityReason() != nil || isDownloading) {
                 TranscriberSettingControl(controller: controller, id: "parakeet_language")
                     .accessibilityIdentifier(paneControlID("language"))
-                    .help(paneSettingValue("parakeet_language"))
+                    .transcriberHelp(paneSettingValue("parakeet_language"))
             }
 
             Text(option == .phonon25 ? ModelsCopy.Pane.filtersWritingScript : ModelsCopy.Pane.filtersWritingScriptParakeet)
@@ -3885,7 +3651,7 @@ struct ModelsView: View {
                 inspectorField("language", isLocked: fieldsLocked) {
                     TranscriberSettingControl(controller: controller, id: "cohere_language")
                         .accessibilityIdentifier(paneControlID("language"))
-                        .help(paneSettingValue("cohere_language"))
+                        .transcriberHelp(paneSettingValue("cohere_language"))
                 }
             }
 
@@ -3894,7 +3660,7 @@ struct ModelsView: View {
                     TranscriberSettingControl(controller: controller, id: "bodhan_language",
                                         allowedChoiceIDs: Set(BodhanLanguage.choices(for: option.model).map(\.rawValue)))
                         .accessibilityIdentifier(paneControlID("language"))
-                        .help(paneSettingValue("bodhan_language"))
+                        .transcriberHelp(paneSettingValue("bodhan_language"))
                 }
                 // Precision takes its own line under Language, in the same label column, so the
                 // Language picker keeps its full width in a narrow pane.
@@ -3917,7 +3683,7 @@ struct ModelsView: View {
                             guard precisionOptions.indices.contains(index) else { return }
                             precisionSelection.wrappedValue = precisionOptions[index].model
                         }
-                        .help(isDownloading
+                        .transcriberHelp(isDownloading
                               ? (ModelsPrecisionPolicy.lockReason(precision: precisionBits, isLocked: true) ?? "")
                               : ModelsCopy.Chips.precision)
                     }
@@ -3926,7 +3692,7 @@ struct ModelsView: View {
                     inspectorField("output", isLocked: fieldsLocked) {
                         TranscriberSettingControl(controller: controller, id: "bodhan_output")
                             .featureTourTarget(.bodhanFlexCard)
-                            .help(ModelsCopy.Pane.nativeScriptHelp)
+                            .transcriberHelp(ModelsCopy.Pane.nativeScriptHelp)
                             .accessibilityIdentifier(paneControlID("output"))
                     }
                 }
@@ -3937,7 +3703,7 @@ struct ModelsView: View {
                 inspectorField("language", isLocked: fieldsLocked) {
                     TranscriberSettingControl(controller: controller, id: "qwen_language")
                         .accessibilityIdentifier(paneControlID("language"))
-                        .help(paneSettingValue("qwen_language"))
+                        .transcriberHelp(paneSettingValue("qwen_language"))
                 }
             }
 
@@ -3945,7 +3711,7 @@ struct ModelsView: View {
                 inspectorField("language", isLocked: fieldsLocked) {
                     TranscriberSettingControl(controller: controller, id: "apple_speech_language")
                         .accessibilityIdentifier(paneControlID("language"))
-                        .help(paneSettingValue("apple_speech_language"))
+                        .transcriberHelp(paneSettingValue("apple_speech_language"))
                 }
                 let isSystemLanguage = appState.config.resolvedAppleSpeechLanguage
                     == AppleSpeechLanguageOption.systemIdentifier
@@ -3970,7 +3736,7 @@ struct ModelsView: View {
                     TranscriberSettingControl(controller: controller, id: "whisper_language",
                                         allowedChoiceIDs: Set(WhisperKitLanguage.choices(for: option.model).map(\.rawValue)))
                         .accessibilityIdentifier(paneControlID("language"))
-                        .help(paneSettingValue("whisper_language"))
+                        .transcriberHelp(paneSettingValue("whisper_language"))
                 }
             }
 
@@ -3978,7 +3744,7 @@ struct ModelsView: View {
                 inspectorField("language", isLocked: fieldsLocked) {
                     TranscriberSettingControl(controller: controller, id: "nemotron_language")
                         .accessibilityIdentifier(paneControlID("language"))
-                        .help(paneSettingValue("nemotron_language"))
+                        .transcriberHelp(paneSettingValue("nemotron_language"))
                 }
 
                 if isDownloaded && nemotron35UpdateAvailable && !isDownloading
@@ -4040,7 +3806,7 @@ struct ModelsView: View {
 
     // MARK: - 2. POST-PROCESSOR ACTIONS
 
-    private func startPostProcDownload(_ option: PostProcessorOption, forQuill: Bool = false) {
+    private func startPostProcDownload(_ option: PostProcessorOption) {
         guard option.isDownloadable, appState.modelLibrary.canStartDownload(option.id, kind: .postProcessor),
               appState.pendingModelFileOperations[option.id] == nil else { return }
         TranscriberMotion.perform(.default) { _ = downloadingPostProcModels.insert(option.id) }
@@ -4082,7 +3848,7 @@ struct ModelsView: View {
                         }
                         downloadTasksPostProc.removeValue(forKey: option.id)
                     }
-                    if !forQuill && appState.config.enablePostProcessor && !appState.activePostProcessor.isDownloaded {
+                    if appState.config.enablePostProcessor && !appState.activePostProcessor.isDownloaded {
                         controller.selectPostProcessor(option)
                         controller.preloadExperimentalTranscriptionFeatures()
                     } else if replacedInstalledModel && appState.config.enablePostProcessor
@@ -4442,21 +4208,6 @@ struct ModelsView: View {
            appState.config.postProcessorGemmaModel == option.model {
             controller.selectPostProcessorBackend(.local)
         }
-        if let model = gemmaModel(for: option),
-           appState.config.quilBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend,
-           appState.config.quilModel == model.repoID {
-            if let fallback = Gemma4LiteRTModel.generalPurpose.first(where: {
-                $0 != model && downloadedModels.contains(BackendOption.gemma4LiteRT($0).model)
-            }) {
-                selectQuillModel(backend: .gemma4LiteRT, model: fallback.repoID)
-            } else {
-                controller.updateConfig {
-                    $0.quilBackend = TranscriptCleanupBackendOption.local.backend
-                    $0.quilModel = PostProcessorOption.defaultQuilOption.id
-                }
-                if appState.config.enableQuilMode { _ = controller.ensureQuilModelIsAvailable() }
-            }
-        }
         if appState.selectedBackend == option {
             let fallback = BackendOption.compatibleOptions().first {
                 $0 != option && downloadedModels.contains($0.model)
@@ -4641,28 +4392,6 @@ struct ModelsView: View {
     }
 }
 
-/// The Change Quill model choices for one Gemma card. Only general-purpose models share the
-/// file with Quill, and a card never offers to download or switch to itself.
-enum ModelsQuillChangeLogic {
-    static func showsPopup(for model: Gemma4LiteRTModel) -> Bool {
-        !model.isCleanupOnly
-    }
-
-    static func installedAlternatives(excluding model: Gemma4LiteRTModel,
-                                      downloaded: Set<String>) -> [Gemma4LiteRTModel] {
-        Gemma4LiteRTModel.generalPurpose.filter {
-            $0 != model && downloaded.contains(BackendOption.gemma4LiteRT($0).model)
-        }
-    }
-
-    static func downloadAlternatives(excluding model: Gemma4LiteRTModel,
-                                     downloaded: Set<String>) -> [Gemma4LiteRTModel] {
-        Gemma4LiteRTModel.generalPurpose.filter {
-            $0 != model && !downloaded.contains(BackendOption.gemma4LiteRT($0).model)
-        }
-    }
-}
-
 /// Carries the settings matches into the list shell. They hold a closure nobody can compare, so
 /// every new description of the page counts as a change and the list never shows old matches. While
 /// a search lists settings here, the list therefore runs as often as the page does.
@@ -4709,47 +4438,12 @@ private struct ModelsListInputs: Equatable {
     let selectedWhisperModel: String
     let selectedBodhanCoreModel: String
     let selectedBodhanFlexModel: String
-    /// Cotypist publishes through ObservableObject, so its model states come in as inputs.
-    let cotypistStates: [CotypistModel: CotypistSetup.ModelState]
     let settingsMatches: ModelsSettingsMatchesBox?
     let settingsMatchCursor: Int?
     let settingsMatchTargetID: String?
     let settingsMatchWidth: CGFloat?
     /// The settings definitions revision the row chips were built from.
     let catalogRevision: Int
-}
-
-/// The fields of a cotypist download the pane draws, as a value two runs compare.
-private struct ModelsCotypistProgress: Equatable {
-    let phase: ModelDownloadPhase
-    let fraction: Double?
-    let message: String?
-    let currentFile: String?
-    let completedBytes: Int64
-    let totalBytes: Int64?
-    let currentFileCompletedBytes: Int64
-    let currentFileTotalBytes: Int64?
-    let bytesPerSecond: Double
-    let estimatedSecondsRemaining: Double?
-    let retryCount: Int
-    let completedFileCount: Int
-    let totalFileCount: Int
-
-    init(_ progress: ModelDownloadProgress) {
-        phase = progress.phase
-        fraction = progress.fractionCompleted
-        message = progress.message
-        currentFile = progress.currentFile
-        completedBytes = progress.completedBytes
-        totalBytes = progress.totalBytes
-        currentFileCompletedBytes = progress.currentFileCompletedBytes
-        currentFileTotalBytes = progress.currentFileTotalBytes
-        bytesPerSecond = progress.bytesPerSecond
-        estimatedSecondsRemaining = progress.estimatedSecondsRemaining
-        retryCount = progress.retryCount
-        completedFileCount = progress.completedFileCount
-        totalFileCount = progress.totalFileCount
-    }
 }
 
 /// Everything the Models details pane draws that belongs to the page value.
@@ -4762,8 +4456,6 @@ private struct ModelsPaneInputs: Equatable {
     let appleSpeechLanguageOptions: [AppleSpeechLanguageOption]
     /// The details take the list's place, so the pane line leaves the percent to no row.
     let detailsReplaceList: Bool
-    let cotypistStates: [CotypistModel: CotypistSetup.ModelState]
-    let cotypistProgress: [CotypistModel: ModelsCotypistProgress]
     let catalogRevision: Int
 }
 
@@ -4964,7 +4656,7 @@ private struct ModelsJobFactsGrid<Variant: View>: View {
                     Text(ModelsCopy.Chips.variant)
                         .font(TranscriberTheme.captionMedium())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(ModelsCopy.Chips.variant)
                     variant()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -4986,12 +4678,12 @@ private struct ModelsJobFactsGrid<Variant: View>: View {
             Text(label)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textTertiary)
-                .lineLimit(1)
+                .transcriberCut(label)
             Text(value)
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
-                .help(value)
+                .transcriberCut(value)
+                .transcriberHelp(value)
                 .frame(height: rem(TranscriberControlSize.regular.height), alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

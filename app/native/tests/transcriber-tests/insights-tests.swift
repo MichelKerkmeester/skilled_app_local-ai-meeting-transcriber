@@ -160,7 +160,7 @@ struct InsightsTests {
         #expect(try reopened.bodhanWBCSMeasurement(dictationID: id)?.languageSamples == [sample])
     }
 
-    @Test("WBCS excludes ineligible Bodhan output, unfinished runs, and Quill")
+    @Test("WBCS excludes ineligible Bodhan output and unfinished runs")
     func wordsBeforeCodeSwitchExclusions() throws {
         let store = try makeStore()
         let now = Date(timeIntervalSince1970: 1_784_092_800)
@@ -175,11 +175,6 @@ struct InsightsTests {
             text: "I kept speaking English", durationSeconds: 10,
             startedAt: now.addingTimeInterval(-20), endedAt: now.addingTimeInterval(-10),
             bodhanMeasurement: BodhanWBCSMeasurement(languageSamples: [sample], runLengths: [])
-        )
-        try store.insertQuilDictation(
-            outputText: "I think नमस्ते", originalText: "original", instruction: "summarize",
-            backend: "test", model: "test", durationSeconds: 10,
-            startedAt: now.addingTimeInterval(-30), endedAt: now.addingTimeInterval(-20)
         )
         #expect(try store.wordsBeforeCodeSwitch() == nil)
         #expect(try store.bodhanWBCSMeasurement(dictationID: coreID)?.runLengths == nil)
@@ -254,8 +249,6 @@ struct InsightsTests {
         try executeWBCTestSQL(store, "UPDATE dictations SET raw_text = 'I घर again' WHERE id = \(id)")
         #expect(try store.wordsBeforeCodeSwitch() == 2)
         #expect(try store.bodhanWBCSMeasurement(dictationID: id)?.languageSamples == [sample])
-        try executeWBCTestSQL(store, "UPDATE dictations SET source = 'quil' WHERE id = \(id)")
-        #expect(try store.wordsBeforeCodeSwitch() == nil)
         try executeWBCTestSQL(store, "UPDATE dictations SET source = 'dictation' WHERE id = \(id)")
         #expect(try store.wordsBeforeCodeSwitch() == 2)
         try store.deleteDictation(id: id)
@@ -363,11 +356,11 @@ struct InsightsTests {
         #expect(snapshot.appUsage.allSatisfy { $0.backend == nil && $0.endpoint == nil })
     }
 
-    @Test("Attribution excludes Quill and computer commands")
+    @Test("Attribution excludes computer commands")
     func attributionExcludesOtherModes() throws {
         let store = try makeStore()
         let now = Date()
-        for source in ["quil", "cua"] {
+        for source in ["cua"] {
             try store.insertDictation(text: "some command", durationSeconds: 1, source: source,
                 targetAppName: "Notes", startedAt: now, endedAt: now,
                 transcriptionModel: .init(backend: "test", model: "test", name: "Test"))
@@ -474,39 +467,6 @@ struct InsightsTests {
         #expect(snapshot.lifetime.totalWords == 5)
         #expect(snapshot.lifetime.averageWPM == 2)
         #expect(snapshot.selected.averageWPM == 2)
-    }
-
-    @Test("Quill insights use the spoken prompt and exclude model output")
-    func quillInsightsUseSpokenPrompt() throws {
-        let store = try makeStore()
-        let now = Date(timeIntervalSince1970: 1_784_092_800)
-        try store.insertDictation(
-            text: "spokenanchor",
-            durationSeconds: 60,
-            startedAt: now.addingTimeInterval(-60),
-            endedAt: now
-        )
-        try store.insertQuilDictation(
-            outputText: "generatedartifact generatedartifact generatedartifact",
-            originalText: "highlightartifact highlightartifact",
-            instruction: "rewriteprompt concisely",
-            backend: "gemma4LiteRT",
-            model: "gemma-4-e4b-it",
-            durationSeconds: 60,
-            startedAt: now.addingTimeInterval(-60),
-            endedAt: now
-        )
-
-        let snapshot = try store.insightsSnapshot(range: .allTime, now: now)
-        let words = Set(snapshot.dictationWords.map(\.word))
-
-        #expect(snapshot.lifetime.dictationWords == 3)
-        #expect(snapshot.lifetime.dictationSessions == 1)
-        #expect(snapshot.lifetime.averageWPM == 1.5)
-        #expect(words.contains("spokenanchor"))
-        #expect(words.contains("rewriteprompt"))
-        #expect(!words.contains("generatedartifact"))
-        #expect(!words.contains("highlightartifact"))
     }
 
     @Test("selected average pace uses the caller's local-day boundary")
@@ -917,7 +877,7 @@ struct InsightsTests {
     }
 
     /// Invented figures for a drawn page: eight apps, eight meeting types and three models.
-    private static func pageSnapshot(cotypist: InsightsCotypistTotals? = nil, models: [InsightsUsage]? = nil,
+    private static func pageSnapshot(models: [InsightsUsage]? = nil,
                                      apps usedApps: [InsightsUsage]? = nil) -> InsightsSnapshot {
         let now = Date(timeIntervalSince1970: 1_797_681_600)
         let totals = InsightsTotals(dictationWords: 900, dictationSessions: 36, meetingWords: 500, meetings: 36, averageWPM: 120)
@@ -932,7 +892,7 @@ struct InsightsTests {
             range: .thirtyDays, generatedAt: now, lifetime: totals, selected: totals,
             dailyActivity: [InsightsDailyActivity(date: now, words: 900, meetings: 3, meetingWords: 500)],
             currentStreakDays: 1, longestStreakDays: 2, activeDaysInRange: 1, dictationWords: [], meetingWords: [],
-            modelUsage: usedModels, appUsage: usedApps ?? apps, meetingTypeUsage: types, cotypist: cotypist)
+            modelUsage: usedModels, appUsage: usedApps ?? apps, meetingTypeUsage: types)
     }
 
     @MainActor
@@ -1103,26 +1063,6 @@ struct InsightsTests {
         #expect(!probe.strings.contains { $0.hasPrefix("Not recorded") })
     }
 
-    @MainActor
-    @Test("accepted typing suggestions show their figures, and a library without any shows none")
-    func typingSuggestionFigures() async {
-        let totals = InsightsCotypistTotals(wordsAccepted: 4200, suggestionsAccepted: 610, acceptanceRate: 0.4, rateDays: 14)
-        #expect(InsightsPageLogic.typingItems(totals, range: .thirtyDays).map(\.caption)
-            == [InsightsCopy.Breakdown.wordsWrittenForYou, InsightsCopy.Breakdown.suggestionsAccepted,
-                InsightsCopy.Breakdown.takenLastDays(14)])
-        #expect(InsightsPageLogic.typingItems(totals, range: .sevenDays).last?.caption
-            == InsightsCopy.Breakdown.ofSuggestionsShown)
-        let unrated = InsightsCotypistTotals(wordsAccepted: 1, suggestionsAccepted: 1, acceptanceRate: nil, rateDays: 14)
-        #expect(InsightsPageLogic.typingItems(unrated, range: .thirtyDays).count == 2)
-
-        let drawn = await Self.drawnPage(Self.pageSnapshot(cotypist: totals))
-        #expect(drawn.node(containing: InsightsCopy.Breakdown.wordsWrittenForYou) != nil)
-        drawn.close()
-        let without = await Self.drawnPage(Self.pageSnapshot())
-        defer { without.close() }
-        #expect(without.node(containing: InsightsCopy.Breakdown.wordsWrittenForYou) == nil)
-    }
-
     @Test("a chart peak is called a day, a week or a month after what its bar holds")
     func busiestPeriodFollowsAggregation() throws {
         let calendar = utcCalendar()
@@ -1149,28 +1089,6 @@ struct InsightsTests {
         #expect(monthly.label == InsightsCopy.Chart.busiestMonth)
         #expect(monthly.value == "Feb · 7 \(InsightsCopy.Chart.words)")
         #expect(footer(try day(2025, 2, 1), .monthly).value == "Feb 2025 · 7 \(InsightsCopy.Chart.words)")
-    }
-
-    @MainActor
-    @Test("a stacked typing suggestions card sets its figures in two columns")
-    func stackedTypingFiguresTakeColumns() async throws {
-        let totals = InsightsCotypistTotals(wordsAccepted: 4200, suggestionsAccepted: 610, acceptanceRate: 0.4, rateDays: 14)
-        let snapshot = Self.pageSnapshot(cotypist: totals)
-        let view = InsightsView(initialSection: .words, loadSnapshot: { _ in snapshot },
-                                loadCuriosity: { _, _ in nil }, onBack: {},
-                                pasteboard: NSPasteboard.withUniqueName())
-        let probe = RenderedViewProbe(view, width: 700 * TranscriberTheme.zoom.factor,
-                                      height: 3200 * TranscriberTheme.zoom.factor)
-        defer { probe.close() }
-        await probe.settle(16)
-
-        let words = try #require(probe.node(containing: InsightsCopy.Breakdown.wordsWrittenForYou)).frame
-        let accepted = try #require(probe.node(containing: InsightsCopy.Breakdown.suggestionsAccepted)).frame
-        let rate = try #require(probe.node(containing: InsightsCopy.Breakdown.takenLastDays(14))).frame
-        #expect(accepted.minX > words.maxX, "\(accepted) is not beside \(words)")
-        #expect(abs(accepted.midY - words.midY) <= 1, "\(accepted) is not level with \(words)")
-        #expect(abs(rate.minX - words.minX) <= 1, "\(rate) leaves the first column of \(words)")
-        #expect(abs(rate.midY - words.midY) > words.height / 2, "\(rate) is not on its own row")
     }
 
     @MainActor
@@ -1428,16 +1346,14 @@ struct InsightsTests {
         #expect(weeks[1][0]?.date == monday)
     }
 
-    @Test("saved dictation sessions exclude Quill and computer use and agree with app usage")
-    func savedDictationSessionsExcludeQuillAndComputerUse() throws {
+    @Test("saved dictation sessions exclude computer use and agree with app usage")
+    func savedDictationSessionsExcludeComputerUse() throws {
         let store = try makeStore()
         let now = Date(timeIntervalSince1970: 1_784_092_800)
         let kept = try store.insertDictation(text: "one two three", durationSeconds: 2, targetAppName: "Notes",
                                              targetAppBundleID: "com.apple.Notes", startedAt: now, endedAt: now)
         try store.insertDictation(text: "four five", durationSeconds: 2, targetAppName: "Mail",
                                   targetAppBundleID: "com.apple.Mail", startedAt: now, endedAt: now)
-        try store.insertDictation(text: "command", durationSeconds: 1, source: "quil",
-                                  targetAppName: "Notes", startedAt: now, endedAt: now)
         try store.insertDictation(text: "click", durationSeconds: 1, source: "cua",
                                   targetAppName: "Notes", startedAt: now, endedAt: now)
         let removed = try store.insertDictation(text: "gone", durationSeconds: 1, targetAppName: "Notes",
@@ -1508,10 +1424,10 @@ struct InsightsTests {
         let two = try store.insightsSnapshot(range: .thirtyDays, now: now, calendar: calendar)
         #expect(two.firstDictation == nil)
 
-        let quillStore = try makeStore()
-        try quillStore.insertDictation(text: "command", durationSeconds: 1, source: "quil",
+        let commandStore = try makeStore()
+        try commandStore.insertDictation(text: "command", durationSeconds: 1, source: "cua",
                                        targetAppName: "Notes", startedAt: now, endedAt: now)
-        #expect(try quillStore.insightsSnapshot(range: .thirtyDays, now: now, calendar: calendar).firstDictation == nil)
+        #expect(try commandStore.insightsSnapshot(range: .thirtyDays, now: now, calendar: calendar).firstDictation == nil)
     }
 
     private func encodedVarint(_ value: UInt64) -> Data {

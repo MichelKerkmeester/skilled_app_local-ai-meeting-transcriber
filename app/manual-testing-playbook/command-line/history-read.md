@@ -40,7 +40,7 @@ Preconditions:
 
 - Step 3: the JSON shows the `id` of the newest dictation.
 - Step 4: the JSON shows `ok` as `true`, a `kind` of `dictations`, a `text` that repeats the sentence, a `parentID` and a long `revision` value.
-- Step 5: the command exits with status 4 and an error code of `invalid_input` with the message `Choose dictations, commands, quill, cotypist or chat.`
+- Step 5: the command exits with status 4 and an error code of `invalid_input` with the message `Choose dictations, commands or chat.`
 
 ### Evidence
 

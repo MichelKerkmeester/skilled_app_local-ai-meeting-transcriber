@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 // MARK: - 1. IMPORTS
+import Observation
 import SwiftUI
 import UniformTypeIdentifiers
 import TranscriberCore
@@ -10,9 +11,32 @@ import TranscriberCore
 extension PerformanceCounters.Name {
     /// The chat's body ran, rebuilding the composer and its setting definitions.
     static let chatBodyRuns = PerformanceCounters.Name(rawValue: "chatBodyRuns")
+    /// The chat's body ran while folded away at height zero.
+    static let chatFoldedBodyRuns = PerformanceCounters.Name(rawValue: "chatFoldedBodyRuns")
+    /// The Chat page's conversation body ran.
+    static let chatPageConversationBodyRuns = PerformanceCounters.Name(rawValue: "chatPageConversationBodyRuns")
 }
 
 // MARK: - 2. MEETING CHAT VIEW
+/// The measured sizes of a chat surface. Only a body that reads a value follows it.
+@MainActor
+@Observable
+private final class ChatMeasuredSizes {
+    /// The width the composer offers the "/" list, so the list never pushes the column wider.
+    var slashRoom: CGFloat = 0
+    /// The height of everything the composer draws under an open "/" or "@" list.
+    var composerBodyHeight: CGFloat = 0
+    /// The whole composer with its open list and paddings.
+    var composerHeight: CGFloat = 0
+    /// The foot of the start page scope row inside the surface.
+    var scopeRowBottom: CGFloat = 0
+    var surfaceWidth: CGFloat = 0
+    var surfaceHeight: CGFloat = 0
+    /// Where the last message ends, and the height of the visible conversation.
+    var conversationEnd: CGFloat = 0
+    var conversationViewport: CGFloat = 0
+}
+
 struct MeetingChatView: View {
     /// The floating panel's conversation, above its composer.
     private static let dockedConversationHeight: CGFloat = 260
@@ -83,13 +107,10 @@ struct MeetingChatView: View {
     @State private var expanded = false
     @State private var showHistory = false
     @State private var skillIndex = 0
-    /// The width the composer offers the "/" list, so the list never pushes the column wider.
-    @State private var slashRoom: CGFloat = 0
-    /// The height of everything the composer draws under an open "/" or "@" list, so the list takes
-    /// what is left of the window and never pushes the header or the composer.
-    @State private var composerBodyHeight: CGFloat = 0
-    /// The whole composer with its open list and paddings, which the floating conversation gives way to.
-    @State private var composerHeight: CGFloat = 0
+    /// The measured sizes of the chat surface and its parts. Only a body that reads one of
+    /// these follows it, so a folded composer and a start page keep still when the layout
+    /// reports the size of a part they do not draw yet.
+    @State private var measured = ChatMeasuredSizes()
     @FocusState private var skillsTriggerFocused: Bool
     @FocusState private var focusSettingsTrigger: Bool
     private enum SkillsManagerOpener { case menu, composer }
@@ -114,9 +135,7 @@ struct MeetingChatView: View {
     @State private var showScope = false
     /// True while the start page scope chooser stands under its scope row.
     @State private var showScopeChooser = false
-    /// The foot of the start page scope row inside the surface, so the chooser
-    /// takes only the height the window leaves under it.
-    @State private var scopeRowBottom: CGFloat = 0
+
     @State private var scopeTriggerHovered = false
     /// True while the model picker, the plus menu or an inspector menu is open, so the folded
     /// panel stays drawn under its anchored Menu panel.
@@ -131,12 +150,7 @@ struct MeetingChatView: View {
         inspectorWidthPreview
             ?? TranscriberPanelWidthStore.live.storedWidth(panel: TranscriberPanelWidthID.chatInspector)
     }
-    @State private var surfaceWidth: CGFloat = 0
-    @State private var surfaceHeight: CGFloat = 0
-    /// Where the last message ends, measured from the top of the visible conversation, and the
-    /// height of what is visible.
-    @State private var conversationEnd: CGFloat = 0
-    @State private var conversationViewport: CGFloat = 0
+
     @State private var showFilePicker = false
     @State private var citation: MeetingChatCitation?
     @State private var deletingChat: UUID?
@@ -235,15 +249,21 @@ struct MeetingChatView: View {
     }
     var body: some View {
         let _ = PerformanceCounters.count(.chatBodyRuns)
+        if isFoldedAway { PerformanceCounters.count(.chatFoldedBodyRuns) }
+        if surface == .page { PerformanceCounters.count(.chatPageConversationBodyRuns) }
         // Share one canonical catalog across every setting control on this surface.
         let _ = appState.config
-        return chatWithInspector.environment(\.transcriberSettingDefinitions, presentationCatalog.definitions(for: controller))
+        let definitions = isFoldedAway
+            ? presentationCatalog.cachedDefinitions
+            : presentationCatalog.definitions(for: controller)
+        return chatWithInspector.environment(\.transcriberSettingDefinitions, definitions)
             .chatTheme(TranscriberTheme.metrics.chatElements)
             .font(TranscriberTheme.body())
     }
 
     private var showsHeader: Bool {
-        (surface == .window || surface == .panel)
+        guard !isFoldedAway else { return false }
+        return (surface == .window || surface == .panel)
             && (surface == .window || expanded || (!composerIsCompact && coordinator.selectedSessionID != nil))
     }
 
@@ -270,7 +290,10 @@ struct MeetingChatView: View {
         }
     }
     private var modelChipID: String { "chat.modelChip." + surfaceID }
-    private var effectiveSurfaceWidth: CGFloat { surface == .window ? (hostWidth ?? surfaceWidth) : surfaceWidth }
+    private var effectiveSurfaceWidth: CGFloat { hostWidth ?? measured.surfaceWidth }
+    /// The measured surface height and slash list room, read only by the views that draw with them.
+    private var surfaceHeight: CGFloat { measured.surfaceHeight }
+    private var slashRoom: CGFloat { measured.slashRoom }
     private var inspectorDocks: Bool { ChatPopoverMetrics.live.inspectorDocks(surface: surface, width: effectiveSurfaceWidth) }
 
     // MARK: - MODEL PICKER
@@ -419,8 +442,8 @@ struct MeetingChatView: View {
         return HStack(spacing: 0) {
             ZStack(alignment: .trailing) {
                 chatContent
-                if metrics.showsInspectorScrim(surface: surface, width: effectiveSurfaceWidth,
-                                               inspectorOpen: showInspector) {
+                if showInspector, metrics.showsInspectorScrim(surface: surface, width: effectiveSurfaceWidth,
+                                                              inspectorOpen: showInspector) {
                     TranscriberTheme.scrim
                         .contentShape(Rectangle())
                         .onTapGesture { setInspector(false) }
@@ -448,8 +471,8 @@ struct MeetingChatView: View {
             // now and fires the action in the same layout pass, so nothing drawn ever reads a
             // size from before the fold. Shown, both sizes are stored as before.
             guard let size else { return }
-            if surfaceHeight != size.height { surfaceHeight = size.height }
-            if surfaceWidth != size.width { surfaceWidth = size.width }
+            if measured.surfaceHeight != size.height { measured.surfaceHeight = size.height }
+            if measured.surfaceWidth != size.width { measured.surfaceWidth = size.width }
         }
         .transcriberKeyMonitor(isActive: showsHeader || showInspector || usesPageChrome, editorShortcuts: ChatPopoverKeys.surfaceKeys) { command, focus in
             if inspectorResizeFocused, command == .shortcut(.leftArrow) || command == .shortcut(.rightArrow) {
@@ -481,6 +504,10 @@ struct MeetingChatView: View {
             return false
         }
         .onChange(of: closeInspectorRequest) { _, _ in setInspector(false) }
+        .background {
+            SuggestedScopeDraftObserver(appState: appState, coordinator: coordinator,
+                                        isActive: !isFoldedAway)
+        }
         .onAppear {
             // The definitions read the scanned model availability. The launch scan fills
             // it for a person who never opens Settings, and this asks again only while
@@ -499,12 +526,12 @@ struct MeetingChatView: View {
     }
 
     private var chatContent: some View {
-        // Lazy rows can outlive the render that created them during navigation.
-        // Read neighboring turns from that same snapshot, never a newer list.
-        let turns = previewTurns ?? coordinator.turns
-        let scope = coordinator.scope
-        return Group {
+        Group {
             if usesPageChrome {
+                // Lazy rows can outlive the render that created them during navigation.
+                // Read neighboring turns from that same snapshot, never a newer list.
+                let turns = previewTurns ?? coordinator.turns
+                let scope = coordinator.scope
                 pageContent(turns: turns, scope: scope)
             } else {
                 VStack(spacing: 0) {
@@ -517,12 +544,19 @@ struct MeetingChatView: View {
                             .allowsHitTesting(false)
                     }
                     if isFinding { findBar }
-                    if surface == .window || (expanded && (!turns.isEmpty || coordinator.isLoadingConversation)) {
+                    if surface == .window {
+                        let turns = previewTurns ?? coordinator.turns
+                        let scope = coordinator.scope
                         conversation(turns: turns, scope: scope)
+                    } else if expanded {
+                        let turns = previewTurns ?? coordinator.turns
+                        if !turns.isEmpty || coordinator.isLoadingConversation {
+                            conversation(turns: turns, scope: coordinator.scope)
+                        }
                     }
                     composer().layoutPriority(1)
                         .onGeometryChange(for: CGFloat?.self) { isFoldedAway ? nil : $0.size.height } action: { height in
-                            if let height, composerHeight != height { composerHeight = height }
+                            if let height, measured.composerHeight != height { measured.composerHeight = height }
                         }
                 }
             }
@@ -608,10 +642,6 @@ struct MeetingChatView: View {
         .onAppear { if renderExpanded && surface == .panel { expanded = true } }
         .onAppear { if previewChooserOpen { showScopeChooser = true } }
         .onChange(of: findFocused) { _, focused in if !focused && isFinding { focusComposer() } }
-        .onChange(of: suggestedScope, initial: true) { _, scope in
-            guard scope == suggestedScope else { return }
-            coordinator.prepareContextualDraft(scope: scope)
-        }
     }
 
     /// The Chat page's conversation column: the same thread and composer as the window, with
@@ -665,7 +695,7 @@ struct MeetingChatView: View {
                     .padding(.top, TranscriberTheme.spacing8)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.startSurfaceSpace)) } action: { frame in
                         let bottom = frame.maxY.rounded()
-                        if scopeRowBottom != bottom { scopeRowBottom = bottom }
+                        if measured.scopeRowBottom != bottom { measured.scopeRowBottom = bottom }
                     }
                 startSuggestions(scope: scope)
                     .padding(.top, TranscriberTheme.spacing32)
@@ -694,14 +724,14 @@ struct MeetingChatView: View {
             .map { ChatScopeChooserPerson(name: $0.name, meetingIDs: $0.meetingIDs.filter { known.contains($0) }) }
             .filter { !$0.meetingIDs.isEmpty }
         let height = ChatPageScopeLogic.chooserHeight(
-            surfaceHeight: surfaceHeight, scopeRowBottom: scopeRowBottom,
+            surfaceHeight: measured.surfaceHeight, scopeRowBottom: measured.scopeRowBottom,
             margin: TranscriberTheme.spacing12, maximum: metrics.startScopeChooserMaximumHeight)
         MeetingChatScopeChooser(scope: scope, folders: appState.folders, meetings: choices, people: people,
                                 onChange: { next in applyStartScope(next) },
                                 onClose: { showScopeChooser = false })
-            .frame(width: min(metrics.startColumnMaximumWidth, max(0, surfaceWidth - 2 * metrics.messagePadding)))
+            .frame(width: min(metrics.startColumnMaximumWidth, max(0, effectiveSurfaceWidth - 2 * metrics.messagePadding)))
             .frame(height: height)
-            .padding(.top, scopeRowBottom + TranscriberTheme.spacing6)
+            .padding(.top, measured.scopeRowBottom + TranscriberTheme.spacing6)
             .frame(maxWidth: .infinity, alignment: .top)
     }
 
@@ -730,14 +760,14 @@ struct MeetingChatView: View {
                         .foregroundStyle(TranscriberTheme.textSecondary)
                     Text(trigger.label)
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
+                        .transcriberCut(trigger.label)
                     if let count = trigger.count {
                         Text(count)
                             .foregroundStyle(TranscriberTheme.textTertiary)
                             .monospacedDigit()
-                            .lineLimit(1)
+                            .transcriberCut(count)
                     }
-                    TranscriberIcon(showScopeChooser ? .caretUp : .caretDown, size: TranscriberTheme.glyphSmall)
+                    TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall, isOpen: showScopeChooser)
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .accessibilityHidden(true)
                 }
@@ -748,7 +778,7 @@ struct MeetingChatView: View {
                             in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.transcriberPlain)
             .onHover { scopeTriggerHovered = $0 }
             .accessibilityLabel("\(ChatCopy.ScopePicker.inScope), \(trigger.label)")
             .accessibilityValue(trigger.count ?? "")
@@ -771,7 +801,7 @@ struct MeetingChatView: View {
             let scale = TranscriberTheme.zoom.factor
             let spacing = TranscriberTheme.spacing6
             let available = min(ChatPopoverMetrics.live.startColumnMaximumWidth,
-                                max(0, surfaceWidth - 2 * ChatPopoverMetrics.live.messagePadding))
+                                max(0, effectiveSurfaceWidth - 2 * ChatPopoverMetrics.live.messagePadding))
             let widths = chips.map { ChatPageScopeLogic.startChipWidth(title: $0.title, showsIcon: true, scale: scale) }
             let plan = ChatPageScopeLogic.startChipPlan(
                 widths: widths, availableWidth: available, spacing: spacing,
@@ -822,7 +852,7 @@ struct MeetingChatView: View {
     private func startChipView(_ chip: ChatPageScopeLogic.Chip) -> some View {
         TranscriberAttachment(title: chip.title, icon: chipIcon(chip), showsIcon: true, maximumTitleWidth: 160,
                               onRemove: { removeScopeChip(chip) })
-            .help(chip.title)
+            .transcriberHelp(chip.title)
             .disabled(footerControlsDisabled)
             .accessibilityLabel(chip.spokenRemove)
             .accessibilityHint(ChatCopy.ChatPopoverCopy.widenScopeHint)
@@ -842,13 +872,13 @@ struct MeetingChatView: View {
                 .font(TranscriberTheme.font(.caption))
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .monospacedDigit()
-                .lineLimit(1)
+                .transcriberCut("+\(hidden)")
                 .padding(.horizontal, TranscriberTheme.spacing8)
                 .frame(height: TranscriberTheme.controlHeight)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.transcriber(.secondary, size: .regular))
-        .help(ChatCopy.ScopePicker.scopeChooser)
+        .transcriberHelp(ChatCopy.ScopePicker.scopeChooser)
         .accessibilityLabel("+\(hidden) more")
         .accessibilityHint(ChatCopy.ScopePicker.scopeChooser)
     }
@@ -886,13 +916,12 @@ struct MeetingChatView: View {
                                         .font(TranscriberTheme.callout())
                                         .foregroundStyle(TranscriberTheme.textPrimary)
                                         .multilineTextAlignment(.leading)
-                                        .lineLimit(2)
+                                        .transcriberCut(suggestion.title, lines: 2)
                                     if let subtitle = suggestion.subtitle {
                                         Text(subtitle)
                                             .font(TranscriberTheme.font(.caption))
                                             .foregroundStyle(TranscriberTheme.textSecondary)
-                                            .lineLimit(1)
-                                            .truncationMode(.tail)
+                                            .transcriberCut(subtitle)
                                     }
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -904,7 +933,7 @@ struct MeetingChatView: View {
                         }
                         .buttonStyle(TranscriberSelectableCardStyle(isSelected: false))
                         .disabled(footerControlsDisabled)
-                        .help(suggestion.title)
+                        .transcriberHelp(suggestion.title)
                         .accessibilityLabel(suggestion.title)
                     }
                 }
@@ -939,21 +968,20 @@ struct MeetingChatView: View {
                                 Text(session.title)
                                     .font(TranscriberTheme.callout())
                                     .foregroundStyle(TranscriberTheme.textPrimary)
-                                    .lineLimit(1)
-                                    .truncationMode(.tail)
+                                    .transcriberCut(session.title)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 Text(TranscriberDateFormatting.listDateTime(session.updatedAt))
                                     .font(TranscriberTheme.font(.caption))
                                     .foregroundStyle(TranscriberTheme.textTertiary)
                                     .monospacedDigit()
-                                    .lineLimit(1)
+                                    .transcriberCut(TranscriberDateFormatting.listDateTime(session.updatedAt))
                             }
                             .padding(.horizontal, TranscriberTheme.spacing8)
                             .frame(maxWidth: .infinity, minHeight: ChatPopoverMetrics.live.recentChatRowMinimumHeight, alignment: .leading)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.transcriber(.quiet, size: .regular))
-                        .help(session.title)
+                        .transcriberHelp(session.title)
                         .accessibilityLabel(session.title)
                         .disabled(footerControlsDisabled)
                     }
@@ -1029,7 +1057,7 @@ struct MeetingChatView: View {
                 }
                 .scrollTargetLayout()
                 .onGeometryChange(for: CGFloat?.self) { isFoldedAway ? nil : $0.frame(in: .scrollView(axis: .vertical)).maxY } action: { end in
-                    if let end, conversationEnd != end { conversationEnd = end }
+                    if let end, measured.conversationEnd != end { measured.conversationEnd = end }
                 }
                 // The page thread ends 8 points under its last message, so with the
                 // composer's own top padding the card stands 12 points under the text. Its
@@ -1047,10 +1075,10 @@ struct MeetingChatView: View {
             .contentShape(Rectangle())
             .clipped()
             .onGeometryChange(for: CGFloat?.self) { isFoldedAway ? nil : $0.size.height } action: { height in
-                if let height, conversationViewport != height { conversationViewport = height }
+                if let height, measured.conversationViewport != height { measured.conversationViewport = height }
             }
             .overlay(alignment: .bottom) {
-                if MeetingChatConversationFade.continues(contentMaxY: conversationEnd, viewportHeight: conversationViewport) {
+                if MeetingChatConversationFade.continues(contentMaxY: measured.conversationEnd, viewportHeight: measured.conversationViewport) {
                     // A floating panel is a raised card, so the fade ends in that.
                     MeetingChatConversationFade(surface: floats ? TranscriberTheme.backgroundRaised : TranscriberTheme.backgroundBase)
                 }
@@ -1070,7 +1098,7 @@ struct MeetingChatView: View {
         let metrics = ChatPopoverMetrics.live
         return metrics.floatingConversationHeight(
             usual: rem(Self.dockedConversationHeight), panelMaximum: panelMaximumHeight,
-            aroundConversation: metrics.headerHeight * (isFinding ? 2 : 1) + composerHeight)
+            aroundConversation: metrics.headerHeight * (isFinding ? 2 : 1) + measured.composerHeight)
     }
 
     private func emptyChat(showsGlyph: Bool, showsQuestions: Bool, showsDetail: Bool = true) -> some View {
@@ -1311,7 +1339,7 @@ struct MeetingChatView: View {
                         Button { coordinator.selectChat(id: session.id); showHistory = false; expanded = true } label: {
                             HStack(spacing: TranscriberTheme.spacing8) {
                                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                                    Text(session.title).font(TranscriberTheme.caption()).lineLimit(2)
+                                    Text(session.title).font(TranscriberTheme.caption()).transcriberCut(session.title, lines: 2)
                                         .foregroundStyle(coordinator.selectedSessionID == session.id ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
                                     Text(pending.map(Self.pendingLabel) ?? TranscriberDateFormatting.listDate(session.updatedAt))
                                         .font(TranscriberTheme.metadataRegular()).foregroundStyle(TranscriberTheme.textTertiary)
@@ -1481,7 +1509,7 @@ struct MeetingChatView: View {
             }
             .buttonStyle(.transcriberIcon(size: .regular))
             .disabled(footerControlsDisabled)
-            .help("Attach files…")
+            .transcriberHelp("Attach files…")
             .accessibilityLabel("Attach files…")
             .accessibilityHint(ChatPopoverMetrics.dimmedControlHint(isStreaming: coordinator.isBusy) ?? "")
             .accessibilityIdentifier(ChatPopoverIdentifiers.attachFiles)
@@ -1505,7 +1533,7 @@ struct MeetingChatView: View {
         }
         .buttonStyle(.transcriber(.quiet, size: .regular))
         .disabled(footerControlsDisabled)
-        .help("Attach files…")
+        .transcriberHelp("Attach files…")
         .accessibilityLabel("Attach files…")
         .accessibilityHint(ChatPopoverMetrics.dimmedControlHint(isStreaming: coordinator.isBusy) ?? "")
     }
@@ -1560,8 +1588,8 @@ struct MeetingChatView: View {
                     // nil, so a width step stores no room, and the pass that shows the composer
                     // again stores the room of now.
                     guard let size else { return }
-                    if composerBodyHeight != size.height { composerBodyHeight = size.height }
-                    if slashRoom != size.width { slashRoom = size.width }
+                    if measured.composerBodyHeight != size.height { measured.composerBodyHeight = size.height }
+                    if measured.slashRoom != size.width { measured.slashRoom = size.width }
                 }
         }
         // The lists, the chips and the field share one left and one right line, also in a wide window.
@@ -1597,7 +1625,7 @@ struct MeetingChatView: View {
     /// Everything of the composer under an open suggestion list: the notice, the chips and the field.
     private func composerBody(_ metrics: ChatPopoverMetrics) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
-            if let error = coordinator.errorMessage { errorNotice(error) }
+            if !isFoldedAway, let error = coordinator.errorMessage { errorNotice(error) }
             if coordinator.isBusy && coordinator.activeTurnID == nil {
                 if reduceMotion {
                     Text(coordinator.phase.isEmpty ? "Saving question" : coordinator.phase)
@@ -1609,7 +1637,7 @@ struct MeetingChatView: View {
                 }
             }
             composerCard(metrics)
-            if !coordinator.composerFiles.isEmpty {
+            if !isFoldedAway, !coordinator.composerFiles.isEmpty {
                 Text(requestProvider == .gemmaMLX
                     ? "Originals stay in place. Gemma reads requested document text entirely on this Mac."
                     : "Originals stay in place. Your selected AI provider receives images and the document pages it requests. PDF page images need a vision-capable model.")
@@ -1628,31 +1656,33 @@ struct MeetingChatView: View {
     private func composerCard(_ metrics: ChatPopoverMetrics) -> some View {
         // On the start page the scope row stands under the card, so the card's top
         // row holds only files, a quote and the preparing note there.
-        let showsTop = isStartPage
+        let showsTop = isFoldedAway ? false : (isStartPage
             ? (!coordinator.composerFiles.isEmpty || coordinator.composerQuote != nil || coordinator.isPreparingFiles)
             : (usesPageChrome
                 || (attachedMeetingIDs?.isEmpty == false)
                 || !coordinator.composerFiles.isEmpty
                 || coordinator.composerQuote != nil
-                || coordinator.isPreparingFiles)
+                || coordinator.isPreparingFiles))
         return ChatComposerCard(
             drawsCard: usesPageChrome || !floats,
             showsTop: showsTop,
             showsBottom: usesPageChrome,
             showsBottomRule: !isStartPage)
         {
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
-                if usesPageChrome, !isStartPage {
-                    pageScopeChips
-                } else if let ids = attachedMeetingIDs, !ids.isEmpty, !isStartPage { attachmentChips(ids) }
-                if !coordinator.composerFiles.isEmpty { fileChips }
-                if let quote = coordinator.composerQuote { quoteChip(quote) }
-                if coordinator.isPreparingFiles {
-                    HStack(spacing: TranscriberTheme.spacing8) {
-                        ProgressView().transcriberSpinner()
-                        Text("Checking attachments…").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textSecondary)
+            if !isFoldedAway {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+                    if usesPageChrome, !isStartPage {
+                        pageScopeChips
+                    } else if let ids = attachedMeetingIDs, !ids.isEmpty, !isStartPage { attachmentChips(ids) }
+                    if !coordinator.composerFiles.isEmpty { fileChips }
+                    if let quote = coordinator.composerQuote { quoteChip(quote) }
+                    if coordinator.isPreparingFiles {
+                        HStack(spacing: TranscriberTheme.spacing8) {
+                            ProgressView().transcriberSpinner()
+                            Text("Checking attachments…").font(TranscriberTheme.callout()).foregroundStyle(TranscriberTheme.textSecondary)
+                        }
+                        .accessibilityElement(children: .combine)
                     }
-                    .accessibilityElement(children: .combine)
                 }
             }
         } field: {
@@ -1686,10 +1716,12 @@ struct MeetingChatView: View {
                 )
             }
         } bottom: {
-            if isStartPage {
-                startComposerTools
-            } else {
-                pageComposerTools
+            if !isFoldedAway {
+                if isStartPage {
+                    startComposerTools
+                } else {
+                    pageComposerTools
+                }
             }
         }
     }
@@ -1698,7 +1730,8 @@ struct MeetingChatView: View {
         // A real 24 point button, as Send is, that opens the app's Menu panel: a borderless
         // SwiftUI Menu drew only its small glyph, bottom aligned and lower than Send.
         TranscriberMenuTrigger(itemID: "chat.plus." + surfaceID, title: ChatPopoverCopy.plusMenuLabel,
-                          sections: [], sectionsProvider: { plusMenuSections }, help: ChatPopoverCopy.plusMenuLabel,
+                          sections: [], sectionsProvider: { plusMenuSections },
+                          help: ChatPopoverCopy.plusMenuLabel,
                           onOpen: { menuOpen = true }, onClose: { menuOpen = false }) {
             ChatComposerPlusLabel(size: metrics.plusButtonSize)
         }
@@ -1748,7 +1781,7 @@ struct MeetingChatView: View {
             coordinator.setComposerQuote(nil)
             focusComposer()
         })
-        .help(quote.text)
+        .transcriberHelp(quote.text)
         .disabled(footerControlsDisabled)
         .accessibilityHint(ChatPopoverMetrics.dimmedControlHint(isStreaming: coordinator.isBusy) ?? "")
     }
@@ -1785,7 +1818,7 @@ struct MeetingChatView: View {
                                         _ = await coordinator.removeMeetingFromScope(id: id)
                                     }
                                 })
-                                .help(source?.title ?? "This meeting is no longer available")
+                                .transcriberHelp(source?.title ?? "This meeting is no longer available")
                                 .disabled(coordinator.isBusy || coordinator.isUpdatingChat)
                                 .accessibilityHint(ChatPopoverMetrics.dimmedControlHint(isStreaming: coordinator.isBusy) ?? "")
                             }
@@ -1800,7 +1833,7 @@ struct MeetingChatView: View {
                             Text(ChatPopoverCopy.canSearchAllMeetings)
                                 .font(TranscriberTheme.caption())
                                 .foregroundStyle(TranscriberTheme.textSecondary)
-                                .lineLimit(1)
+                                .transcriberCut(ChatPopoverCopy.canSearchAllMeetings)
                         }
                         .fixedSize()
                         .accessibilityElement(children: .combine)
@@ -1839,7 +1872,7 @@ struct MeetingChatView: View {
     /// what its window holds.
     private var suggestionMaximumHeight: CGFloat? {
         guard let height = surface == .window ? surfaceHeight : panelMaximumHeight else { return nil }
-        return ChatPopoverMetrics.live.suggestionMaximumHeight(windowHeight: height, belowList: composerBodyHeight,
+        return ChatPopoverMetrics.live.suggestionMaximumHeight(windowHeight: height, belowList: measured.composerBodyHeight,
                                                                isFinding: isFinding)
     }
 
@@ -1854,15 +1887,14 @@ struct MeetingChatView: View {
                     Text(title)
                         .font(TranscriberTheme.callout().weight(.semibold))
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
+                        .transcriberCut(title)
                         .layoutPriority(1)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: TranscriberTheme.spacing8)
                     Text(keep)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                        .transcriberCut(keep)
                     TranscriberKeyCap(glyph: "esc")
                         .accessibilityHidden(true)
                 }
@@ -2006,7 +2038,7 @@ struct MeetingChatView: View {
                     }
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .help(ChatMentionCopy.narrows)
+                    .transcriberHelp(ChatMentionCopy.narrows)
                     .accessibilityLabel(ChatMentionCopy.narrows)
                 }
             }
@@ -2425,7 +2457,7 @@ struct MeetingChatView: View {
                 }
                 .focused(focus, equals: .export)
                 .fixedSize()
-                if turn.editableDraft != nil { TranscriberIcon(.check, size: TranscriberTheme.glyphMedium).foregroundStyle(TranscriberTheme.textSecondary).help("Edited draft saved").accessibilityLabel("Edited draft saved") }
+                if turn.editableDraft != nil { TranscriberIcon(.check, size: TranscriberTheme.glyphMedium).foregroundStyle(TranscriberTheme.textSecondary).transcriberHelp("Edited draft saved").accessibilityLabel("Edited draft saved") }
             }
             // The first glyph stands on the answer's left line and its hover plate reaches past it.
             .padding(.leading, -TranscriberTheme.spacing8)
@@ -3024,7 +3056,7 @@ private struct MeetingChatCopyButton: View {
         }
         .buttonStyle(.transcriber(.quiet, compresses: false))
         .animation(reduceMotion ? nil : TranscriberMotion.reveal, value: copyID == nil)
-        .help(copyID == nil ? "Copy message" : "Message copied")
+        .transcriberHelp(copyID == nil ? "Copy message" : "Message copied")
         .task(id: copyID) {
             guard copyID != nil else { return }
             do { try await Task.sleep(for: Self.confirmation) } catch { return }
@@ -3131,6 +3163,38 @@ enum MeetingChatScopePresentation {
         case let (.some(start), nil): return "From \(start)"
         case let (nil, .some(end)): return "Through \(end)"
         default: return nil
+        }
+    }
+}
+
+/// Keeps an untouched draft's scope following the page the person is on, while the chat surface
+/// is open. Folded away it reads nothing, so a hidden composer follows no page change.
+private struct SuggestedScopeDraftObserver: View {
+    let appState: AppState
+    let coordinator: MeetingChatCoordinator
+    let isActive: Bool
+
+    private var suggestedScope: MeetingChatScope {
+        MeetingChatScopePolicy.suggestedScope(
+            tab: appState.selectedTab,
+            navigation: appState.meetingsNavigationState,
+            searchActive: appState.isSearchActive,
+            folderID: appState.selectedFolderID)
+    }
+
+    var body: some View {
+        if isActive {
+            Color.clear
+                .frame(width: 0, height: 0)
+                .onChange(of: suggestedScope, initial: true) { _, scope in
+                    guard scope == suggestedScope else { return }
+                    coordinator.prepareContextualDraft(scope: scope)
+                }
+                .accessibilityHidden(true)
+        } else {
+            Color.clear
+                .frame(width: 0, height: 0)
+                .accessibilityHidden(true)
         }
     }
 }

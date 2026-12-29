@@ -51,11 +51,11 @@ Every picture of the [Recording](../README.md) page, drawn from invented data.
 
 `10c-meeting-processing-discard.png`
 
-## Notch quill listening
+## Notch computer use listening
 
-![notch quill listening](48-notch-quill-listening.png)
+![notch computer use listening](48-notch-computer-use-listening.png)
 
-`48-notch-quill-listening.png`
+`48-notch-computer-use-listening.png`
 
 ## Notch live instruction
 
@@ -158,6 +158,30 @@ Every picture of the [Recording](../README.md) page, drawn from invented data.
 ![floating transcript states](floating-transcript-states.png)
 
 `floating-transcript-states.png`
+
+## Recorder hidden card
+
+![recorder hidden card](recorder-hidden-card.png)
+
+`recorder-hidden-card.png`
+
+## Recorder hidden places
+
+![recorder hidden places](recorder-hidden-places.png)
+
+`recorder-hidden-places.png`
+
+## Recorder hidden
+
+![recorder hidden](recorder-hidden.png)
+
+`recorder-hidden.png`
+
+## Recorder hide
+
+![recorder hide](recorder-hide.png)
+
+`recorder-hide.png`
 
 ## Recorder warning
 

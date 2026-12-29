@@ -131,6 +131,8 @@ enum StatusPanelMenu {
         case .recordScreen, .preparingScreen: return "record.circle"
         case .stopScreen: return "stop.circle"
         case .discard, .discardProcessing: return "xmark.bin"
+        case .hideWindow: return "eye.slash"
+        case .showWindow: return "eye"
         }
     }
 }
@@ -152,6 +154,8 @@ extension StatusBarRecordingRow {
         case .discard: return "discard"
         case .start: return "start"
         case .discardProcessing: return "discard-processing"
+        case .hideWindow: return "hide-window"
+        case .showWindow: return "show-window"
         }
     }
 }

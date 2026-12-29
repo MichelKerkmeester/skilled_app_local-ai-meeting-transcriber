@@ -47,7 +47,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-The packet is planned and the removal order runs in its background lane. No commit of the removal has landed in this worktree yet. The check script `scripts/check-removal.py` stands and scans the whole tracked tree.
+Both features are removed in six steps on the layout-cut lane: search and texts, the typeahead feature, the input method and build, the voice assistant, models and settings, and docs. The shared writing transformation keeps a neutral name and Computer Use gains its own writing model settings with the previous defaults. `scripts/check-removal.py` scans the whole tracked tree.
 
 ### Files Changed
 
@@ -62,7 +62,7 @@ The packet is planned and the removal order runs in its background lane. No comm
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The documents were written from the approved plan and the removal order on 2026-12-28. No code was removed here; the six commit steps and the tests belong to the removal lane.
+The removal order ran on the layout-cut lane after merges of join-1225 and layout-mtg, committed per step. Builds and picture draws ran through the shared lane slot; the final suite run is recorded in the lane report.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -85,8 +85,9 @@ The documents were written from the approved plan and the removal order on 2026-
 | Check | Result |
 |---|---|
 | `loop.cjs check` on the parent loops | Not applicable; this packet keeps its own checks |
-| `check-removal.py` on the present tree | Fails as expected; the removal is not built yet |
-| Packet validation | Pending |
+| `check-removal.py` on the final tree | Prints `removal violations=0` with four kept groups (licence lines, old packets, published changelog entries) |
+| Packet validation | `RESULT: PASSED`, errors 0, after the generated metadata refresh |
+| Final suite run | Full run 9,445 tests with 11 batches traced to removed-feature expectations; targeted rerun of the 14 affected suites on the rebuilt copy prints `RESULT PASSED` (330 tests) |
 <!-- /ANCHOR:verification -->
 
 ---

@@ -11,6 +11,11 @@ import AppKit
 import SwiftUI
 import TranscriberCore
 
+extension PerformanceCounters.Name {
+    /// The Chat page body was described again.
+    static let chatPageBodyRuns = PerformanceCounters.Name(rawValue: "chatPageBodyRuns")
+}
+
 // MARK: - 1. LAYOUT PLAN
 /// How the page shares its width: the list and the right pane fold away below their
 /// thresholds, in unzoomed points of content, and a folded pane opens over the
@@ -610,11 +615,22 @@ struct ChatPageView: View {
     }
 
     var body: some View {
-        GeometryReader { proxy in
+        let _ = PerformanceCounters.count(.chatPageBodyRuns)
+        return GeometryReader { proxy in
             let zoom = TranscriberTheme.zoom.factor
             let unzoomed = zoom > 0 ? proxy.size.width / zoom : proxy.size.width
             let plan = ChatPageLayoutPlan.plan(unzoomedWidth: unzoomed, paneRequested: paneRequested, listRequested: listRequested,
                                                  isStartPage: isStartPage, startListOpen: effectiveStartListOpen)
+            let paneShows = paneVisible(plan)
+            let historyWidth = plan.showsList
+                ? ChatPopoverMetrics.live.historyWidth(window: proxy.size.width, chosenWidth: chosenHistoryWidth)
+                : 0
+            let paneWidth = paneShows
+                ? ChatPopoverMetrics.live.inspectorWidth(surface: proxy.size.width, chosenWidth: chosenPaneWidth)
+                : 0
+            let columnWidth = proxy.size.width
+                - (plan.showsList ? historyWidth + TranscriberTheme.hairline : 0)
+                - (paneShows && !plan.paneOverlays ? paneWidth : 0)
             VStack(spacing: 0) {
                 pageBar(plan: plan)
                 HStack(spacing: 0) {
@@ -626,8 +642,7 @@ struct ChatPageView: View {
                             showsActionBar: false,
                             pageRows: true,
                             onNewChat: { startNewChat() })
-                            .frame(width: ChatPopoverMetrics.live.historyWidth(window: proxy.size.width,
-                                                                                 chosenWidth: chosenHistoryWidth))
+                            .frame(width: historyWidth)
                             .overlay(alignment: .trailing) {
                                 chatHistoryDivider(window: proxy.size.width)
                             }
@@ -639,21 +654,19 @@ struct ChatPageView: View {
                             .frame(width: TranscriberTheme.hairline)
                             .accessibilityHidden(true)
                     }
-                    conversation
-                    if paneVisible(plan), !plan.paneOverlays {
+                    conversation(width: columnWidth)
+                    if paneShows, !plan.paneOverlays {
                         pane(overlays: false)
-                            .frame(width: ChatPopoverMetrics.live.inspectorWidth(surface: proxy.size.width,
-                                                                                   chosenWidth: chosenPaneWidth))
+                            .frame(width: paneWidth)
                             .overlay(alignment: .leading) {
                                 chatPaneDivider(window: proxy.size.width)
                             }
                     }
                 }
                 .overlay(alignment: .trailing) {
-                    if paneVisible(plan), plan.paneOverlays {
+                    if paneShows, plan.paneOverlays {
                         pane(overlays: true)
-                            .frame(width: ChatPopoverMetrics.live.inspectorWidth(surface: proxy.size.width,
-                                                                                   chosenWidth: chosenPaneWidth))
+                            .frame(width: paneWidth)
                     }
                 }
             }
@@ -759,7 +772,7 @@ struct ChatPageView: View {
         plan.showsPane && (paneRequested || paneTab == .settings || paneTurn != nil)
     }
 
-    private var conversation: some View {
+    private func conversation(width: CGFloat) -> some View {
         EquatableMeetingChatPageView(content: MeetingChatView(
             appState: appState,
             controller: controller,
@@ -769,7 +782,8 @@ struct ChatPageView: View {
             findRequest: findRequest,
             onEscape: nil,
             surface: .page,
-            onOpenChatSettings: { openSettingsTab() }))
+            onOpenChatSettings: { openSettingsTab() },
+            hostWidth: width))
             .equatable()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -785,7 +799,7 @@ struct ChatPageView: View {
                         TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                     }
                     .buttonStyle(.transcriberIcon(size: .regular))
-                    .help("Close")
+                    .transcriberHelp("Close")
                     .accessibilityLabel("Close")
                 }
             }

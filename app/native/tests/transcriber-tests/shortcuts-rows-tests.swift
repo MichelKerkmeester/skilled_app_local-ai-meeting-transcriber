@@ -30,7 +30,6 @@ struct ShortcutsRowsTests {
         }
         #expect(help(.meetingRecording) == "Start or stop recording from any app.")
         #expect(help(.dictation) == "Speak and insert text where you type.")
-        #expect(help(.quil) == "Rewrite the text you selected.")
         #expect(help(.computerUse) == "Say a task for the computer to carry out.")
         func screenHelp(_ title: String, _ area: ShortcutsArea) -> String? {
             ShortcutsTableLogic.screenEntries.first { $0.title == title && $0.area == area }?.help
@@ -80,14 +79,14 @@ struct ShortcutsRowsTests {
         // A fresh install is at its defaults, and dictation alone starts on.
         #expect(ShortcutAssignment.tableOrder.allSatisfy { !ShortcutsTableLogic.isChanged($0, config: config) })
         #expect(passes(.dictation, .free) == false)
-        #expect(passes(.quil, .free) && passes(.meetingRecording, .free) && passes(.computerUse, .free))
+        #expect(passes(.meetingRecording, .free) && passes(.computerUse, .free))
         // Fails when a fixed row counts as changed or free.
         let fixed = entries.first(where: { $0.isFixed })!
         #expect(!ShortcutsTableLogic.filterMatches(fixed, filter: .changed, config: config))
         #expect(!ShortcutsTableLogic.filterMatches(fixed, filter: .free, config: config))
 
-        config.enableQuilMode = true
-        #expect(passes(.quil, .changed) && !passes(.quil, .free))
+        config.enableComputerUseHotkey = true
+        #expect(passes(.computerUse, .changed) && !passes(.computerUse, .free))
         config.meetingRecordingHotkey = .combination(modifiers: [.control], keyCode: 2)
         #expect(passes(.meetingRecording, .changed))
         // Turning dictation off is a change from its starting on state.
@@ -98,15 +97,14 @@ struct ShortcutsRowsTests {
     @Test("the filters narrow together with the search and keep the area order")
     func filtersWithSearch() {
         var config = AppConfig()
-        config.enableQuilMode = true
+        config.enableComputerUseHotkey = true
         let entries = ShortcutsTableLogic.entries(config: config, menu: menu)
         func titles(_ query: String, _ filter: ShortcutsFilter) -> [String] {
             ShortcutsTableLogic.sections(entries, query: query, config: config, filter: filter).flatMap { $0.entries.map(\.title) }
         }
-        #expect(titles("quill", .changed) == ["Hold to edit with Quill"])
-        // The computer use row stands in the Quill area and is off, so Free keeps it.
-        #expect(titles("quill", .free) == ["Hold for a computer use command"])
-        #expect(titles("", .changed) == ["Hold to edit with Quill"])
+        #expect(titles("computer", .changed) == ["Hold for a computer use command"])
+        #expect(titles("computer", .free) == [])
+        #expect(titles("", .changed) == ["Hold for a computer use command"])
         #expect(!titles("", .free).isEmpty)
         #expect(titles("zzqx", .all).isEmpty)
     }
@@ -116,7 +114,6 @@ struct ShortcutsRowsTests {
     @Test("a shortcut splits into one part per key, with a bare modifier as one wide part")
     func capParts() {
         #expect(HotkeyConfig.meetingRecordingDefault.capParts == ["⇧", "⌘", "R"])
-        #expect(HotkeyConfig.quilDefault.capParts == ["fn"])
         #expect(HotkeyConfig.default.capParts == ["Right ⌥"])
         #expect(HotkeyConfig.combination(modifiers: [.command], keyCode: 49).capParts == ["⌘", "Space"])
         #expect(HotkeyConfig.combination(modifiers: [.control, .option], keyCode: 15).capParts == ["⌃", "⌥", "R"])
@@ -159,8 +156,8 @@ struct ShortcutsRowsTests {
         try database.migrateIfNeeded()
         let configStore = makeTestConfigStore(supportDirectory: directory)
         var config = AppConfig()
-        config.enableQuilMode = true
-        config.quilHotkey = .combination(modifiers: [.command], keyCode: 38)
+        config.enableComputerUseHotkey = true
+        config.computerUseHotkey = .combination(modifiers: [.command], keyCode: 38)
         configStore.save(config)
         let controller = TranscriberController(runtime: .init(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
                                                dictationStore: database, configStore: configStore)
@@ -169,18 +166,18 @@ struct ShortcutsRowsTests {
         let probe = RenderedViewProbe(
             ShortcutsView(appState: controller.appState, controller: controller, pageQuery: query)
                 .environment(\.settingsPageQuery, query)
-                .environment(\.shortcutsRenderPreview, ShortcutsRenderPreview(selection: "global-quil")),
+                .environment(\.shortcutsRenderPreview, ShortcutsRenderPreview(selection: "global-computerUse")),
             width: 1225, height: 800)
         defer { probe.close() }
         await probe.settle()
 
-        let clear = try #require(probe.nodes.first { $0.label == "Clear Hold to edit with Quill" })
+        let clear = try #require(probe.nodes.first { $0.label == "Clear Hold for a computer use command" })
         #expect(clear.press())
         await probe.settle(40)
         // Fails when Clear erases the stored key instead of turning the shortcut off.
-        #expect(controller.appState.config.enableQuilMode == false)
-        #expect(controller.appState.config.quilHotkey == config.quilHotkey)
-        #expect(probe.nodes.contains { $0.label == "Add shortcut for Hold to edit with Quill" })
+        #expect(controller.appState.config.enableComputerUseHotkey == false)
+        #expect(controller.appState.config.computerUseHotkey == config.computerUseHotkey)
+        #expect(probe.nodes.contains { $0.label == "Add shortcut for Hold for a computer use command" })
     }
 
     @Test("Add shortcut asks for a missing permission before it records, and turns on with the saved key")
@@ -204,7 +201,7 @@ struct ShortcutsRowsTests {
         var config = AppConfig()
         #expect(ShortcutsTableLogic.isResetAllDisabled(config: config, isPending: false))
         #expect(ShortcutsTableLogic.isResetAllDisabled(config: config, isPending: true))
-        config.quilHotkey = .combination(modifiers: [.command], keyCode: 38)
+        config.computerUseHotkey = .combination(modifiers: [.command], keyCode: 38)
         #expect(!ShortcutsTableLogic.isResetAllDisabled(config: config, isPending: false))
         config = AppConfig()
         config.hotkeyTriggerThresholdMS += 1
@@ -220,9 +217,9 @@ struct ShortcutsRowsTests {
         try database.migrateIfNeeded()
         let configStore = makeTestConfigStore(supportDirectory: directory)
         var config = AppConfig()
-        config.enableQuilMode = true
+        config.enableComputerUseHotkey = true
         config.enableMeetingRecordingHotkey = true
-        config.quilHotkey = .combination(modifiers: [.command], keyCode: 38)
+        config.computerUseHotkey = .combination(modifiers: [.command], keyCode: 38)
         config.meetingRecordingHotkey = .combination(modifiers: [.control], keyCode: 2)
         config.dictationCombinationActivation = .toggle
         config.hotkeyTriggerThresholdMS = 999
@@ -236,11 +233,9 @@ struct ShortcutsRowsTests {
         let restored = controller.appState.config
         #expect(restored.dictationHotkey == .default)
         #expect(restored.dictationCombinationActivation == HotkeyMonitor.CombinationActivation.pushToTalk)
-        #expect(restored.quilHotkey == HotkeyConfig.quilDefault && !restored.enableQuilMode)
         #expect(restored.computerUseHotkey == HotkeyConfig.computerUseDefault && !restored.enableComputerUseHotkey)
         #expect(restored.meetingRecordingHotkey == HotkeyConfig.meetingRecordingDefault && !restored.enableMeetingRecordingHotkey)
         #expect(restored.hotkeyTriggerThresholdMS == HotkeyTriggerTiming.defaultThresholdMilliseconds)
-        #expect(restored.quilHotkeyTriggerThresholdMS == HotkeyTriggerTiming.defaultThresholdMilliseconds)
         #expect(restored.computerUseHotkeyTriggerThresholdMS == HotkeyTriggerTiming.defaultThresholdMilliseconds)
         #expect(restored.meetingRecordingHotkeyTriggerThresholdMS == HotkeyTriggerTiming.defaultMeetingThresholdMilliseconds)
         #expect(ShortcutsTableLogic.isResetAllDisabled(config: restored, isPending: false))

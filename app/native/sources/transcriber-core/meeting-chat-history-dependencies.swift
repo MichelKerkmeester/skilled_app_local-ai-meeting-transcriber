@@ -67,21 +67,10 @@ extension MeetingChatSQL {
         switch kind {
         case "sqlMeeting": rules = [("meetings","source_id","id","title,start_time,raw_transcript,manual_notes,formatted_notes,deleted_at,meeting_status")]
         case "dictations","commands": rules = [("dictations","source_id","id","raw_text,timestamp,source,target_app_name,target_app_bundle_id,deleted_at")]
-        case "quill": rules = [("quill_conversations","parent_id","id","deleted_at"),("quill_conversation_turns","source_id","turn_id","body")]
-        case "cotypist": rules = [("cotypist_sessions","parent_id","id","deleted_at"),("cotypist_suggestions","source_id","id","accepted_text,timestamp,session_id")]
-        case "quillSession": rules = [("quill_conversations","parent_id","id","timestamp,deleted_at"),("quill_conversation_turns","parent_id","conversation_id","body,conversation_id")]
-        case "cotypistSession": rules = [("cotypist_sessions","parent_id","id","timestamp,target_app_name,target_app_bundle_id,deleted_at"),("cotypist_suggestions","parent_id","session_id","accepted_text,session_id,timestamp")]
         case "chat": rules = [("meeting_chat_sessions","source_id","id","body,updated_at"),("meeting_chat_turns","parent_id","session_id","body,state")]
         default: return
         }
         for (table, field, column, updates) in rules {
-            if (kind == "quillSession" || kind == "cotypistSession") {
-                // New turns in a session can change an already issued source.
-                try execute("""
-                    CREATE TRIGGER IF NOT EXISTS chat_history_\(kind)_\(table)_ins AFTER INSERT ON \(table)
-                    BEGIN DELETE FROM meeting_chat_history_dependencies WHERE kind='\(kind)' AND \(field)=CAST(NEW.\(column) AS TEXT); END
-                    """, db: db)
-            }
             for (event, operation) in [("del","DELETE"),("upd","UPDATE OF " + updates)] {
                 try execute("""
                     CREATE TRIGGER IF NOT EXISTS chat_history_\(kind)_\(table)_\(event) AFTER \(operation) ON \(table)

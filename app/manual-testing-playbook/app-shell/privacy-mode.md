@@ -39,7 +39,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 2: the search row shows **Privacy** with a switch in the off position.
-- Step 3: the switch moves to the on position and a quiet line appears at the top of the list, under the table head, reading **Only meetings and their recordings are saved on this Mac. Cotypist is paused.** Scrolling the list takes it away with the rows.
+- Step 3: the switch moves to the on position and a quiet line appears at the top of the list, under the table head, reading **Only meetings and their recordings are saved on this Mac.** Scrolling the list takes it away with the rows.
 - Step 4: the Dictations page opens normally.
 - Step 5: the switch is still on and the line about saved activity is still shown.
 - Step 6: the switch moves to the off position and the line disappears.

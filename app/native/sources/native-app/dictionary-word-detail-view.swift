@@ -71,7 +71,7 @@ struct DictionaryWordDetailView: View {
                 }
                 .buttonStyle(.transcriber(.secondary, size: .compact))
                 .fixedSize(horizontal: true, vertical: false)
-                .help(DictionaryPageCopy.edit)
+                .transcriberHelp(DictionaryPageCopy.edit)
                 .accessibilityLabel(DictionaryPageCopy.edit))
         }
         return AnyView(HStack(spacing: TranscriberTheme.spacing8) {
@@ -80,13 +80,13 @@ struct DictionaryWordDetailView: View {
             }
             .buttonStyle(.transcriber(.secondary, size: .compact))
             .fixedSize(horizontal: true, vertical: false)
-            .help(DictionaryPageCopy.cancel)
+            .transcriberHelp(DictionaryPageCopy.cancel)
             Button(action: onSave) {
                 TranscriberButtonLabel(DictionaryPageCopy.save)
             }
             .buttonStyle(.transcriber(.secondary, size: .compact))
             .fixedSize(horizontal: true, vertical: false)
-            .help(DictionaryPageCopy.save)
+            .transcriberHelp(DictionaryPageCopy.save)
         })
     }
 
@@ -211,14 +211,13 @@ struct DictionaryWordDetailView: View {
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .frame(width: DictionaryWordRowMetrics.labelWidth, alignment: .leading)
-                    .lineLimit(1)
+                    .transcriberCut(label)
                     .fixedSize()
                 if tags.isEmpty {
                     Text(value ?? DictionaryPageCopy.WordDetail.add)
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(value == nil ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                        .transcriberCut(value ?? DictionaryPageCopy.WordDetail.add)
                 } else {
                     // A tag reads as the chip the edit rows draw, not as plain words.
                     HStack(spacing: TranscriberTheme.spacing4) {
@@ -230,7 +229,7 @@ struct DictionaryWordDetailView: View {
                             Text("+\(tags.count - DictionaryListLogic.visibleTagLimit)")
                                 .font(TranscriberTheme.metadata())
                                 .foregroundStyle(TranscriberTheme.textLabel)
-                                .lineLimit(1)
+                                .transcriberCut("+\(tags.count - DictionaryListLogic.visibleTagLimit)")
                         }
                     }
                     .accessibilityHidden(true)
@@ -247,7 +246,7 @@ struct DictionaryWordDetailView: View {
             .modifier(SidebarRowFeedback(isSelected: false,
                                          forcesHover: pictureHoveredCell != nil && pictureHoveredCell == cell))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
         .padding(.horizontal, -TranscriberTheme.spacing12)
         .accessibilityLabel("\(label), \(value ?? DictionaryPageCopy.WordDetail.notSet)")
         .accessibilityHint(DictionaryPageCopy.edit)
@@ -274,12 +273,11 @@ struct DictionaryWordDetailView: View {
                     Text(sentence.title)
                         .font(TranscriberTheme.captionSemibold())
                         .foregroundStyle(TranscriberTheme.textPrimary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                        .transcriberCut(sentence.title)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.transcriber(.quiet))
-                .help(DictionaryPageCopy.WordDetail.open(sentence.title))
+                .transcriberHelp(DictionaryPageCopy.WordDetail.open(sentence.title))
                 .accessibilityAddTraits(.isLink)
                 Spacer(minLength: 0)
                 Text(Self.meetingDay(sentence.startTime))
@@ -376,7 +374,7 @@ struct DictionaryWordDetailView: View {
                                         TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                                     }
                                     .buttonStyle(.transcriberIcon(size: .compact))
-                                    .help(DictionaryPageCopy.WordDetail.remove(form.spelling))
+                                    .transcriberHelp(DictionaryPageCopy.WordDetail.remove(form.spelling))
                                     .accessibilityLabel(DictionaryPageCopy.WordDetail.remove(form.spelling))
                                 }
                             }
@@ -424,7 +422,7 @@ struct DictionaryWordDetailView: View {
                 .font(TranscriberTheme.caption())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .frame(width: DictionaryWordRowMetrics.labelWidth, alignment: .leading)
-                .lineLimit(1)
+                .transcriberCut(label)
                 .fixedSize()
             content()
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -455,9 +453,9 @@ struct DictionaryWordDetailView: View {
                 Text(draft?.category?.title ?? DictionaryPageCopy.WordDetail.none)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
+                    .transcriberCut(draft?.category?.title ?? DictionaryPageCopy.WordDetail.none)
                 Spacer(minLength: 0)
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -545,7 +543,7 @@ private struct DictionaryTagsFieldEditor: View {
                     TranscriberButtonLabel(DictionaryPageCopy.List.addTagTitle, leading: .plus)
                 }
                 .buttonStyle(.transcriber(.quiet, size: .compact))
-                .help(DictionaryPageCopy.WordDetail.addATag)
+                .transcriberHelp(DictionaryPageCopy.WordDetail.addATag)
                 .accessibilityLabel(DictionaryPageCopy.List.addTagTitle)
             } else {
                 DictionaryTagsCell(tags: form.tags, showsAdd: true, onOpen: { isAddingTag = true },

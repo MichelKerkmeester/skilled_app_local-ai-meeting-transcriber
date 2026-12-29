@@ -218,7 +218,7 @@ struct TranscriberReorderableRow: View {
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: rem(TranscriberListMetrics.reorderHandleWidth), height: rem(TranscriberListMetrics.actionPanelRowHeight))
                 .contentShape(Rectangle())
-                .help(handleHelp ?? "")
+                .transcriberHelp(handleHelp ?? "")
                 .accessibilityHidden(true)
             if !checkboxTrails {
                 labelledCheckbox

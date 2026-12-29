@@ -14,8 +14,6 @@ extension GlobalSearchKind {
         case .dictation: SearchCopy.Kind.dictations
         case .meeting: SearchCopy.Kind.meetings
         case .command: SearchCopy.Kind.commands
-        case .quill: SearchCopy.Kind.quill
-        case .cotypist: SearchCopy.Kind.cotypist
         case .chat: SearchCopy.Kind.chats
         }
     }
@@ -25,8 +23,6 @@ extension GlobalSearchKind {
         case .dictation: "mic"
         case .meeting: "person.wave.2"
         case .command: "cursorarrow"
-        case .quill: "pencil.tip"
-        case .cotypist: "text.cursor"
         case .chat: "bubble.left.and.bubble.right"
         }
     }
@@ -416,6 +412,8 @@ struct GlobalSearchPanel: View {
     @State private var recentsVersion = 0
     /// The measured height of the kinds under the recent lists, in unzoomed points.
     @State private var startBlockHeight = GlobalSearchPanelLayout.startBlockHeight
+    /// The start line and its buttons alone, with the room over and under them.
+    @State private var startOnlyHeight = GlobalSearchPanelLayout.startBlockHeight
     /// The moment the rows call today. Only the screenshot reference sets one.
     @Environment(\.meetingsTodayNow) private var fixedNow
     @State private var opening = false
@@ -486,6 +484,9 @@ struct GlobalSearchPanel: View {
                                                         startBlock: startBlockHeight, extraLines: extra)
         }
         if showsEmptyBlock { return GlobalSearchPanelLayout.emptyHeight(extraLines: extra) }
+        if showsStartChoices, preview.text == nil, model.error == nil, !showsPeopleList {
+            return GlobalSearchPanelLayout.startHeight(startBlock: startOnlyHeight, extraLines: extra)
+        }
         let showsPeople = preview.text == nil && model.error == nil && showsPeopleList && !model.people.isEmpty
         return GlobalSearchPanelLayout.height(
             sections: showsResults ? GlobalSearchRowLogic.sections(model.results).count : 0,
@@ -590,7 +591,7 @@ struct GlobalSearchPanel: View {
                     Button { backToPeople() } label: {
                         Label { Text(person.displayName) } icon: { TranscriberIcon(.caretLeft, size: TranscriberTheme.glyphMedium) }
                             .padding(.horizontal, TranscriberTheme.spacing8)
-                    }.buttonStyle(.transcriber(.quiet)).help(SearchCopy.backToPeople)
+                    }.buttonStyle(.transcriber(.quiet)).transcriberHelp(SearchCopy.backToPeople)
                 }
                 Spacer()
             }
@@ -642,7 +643,12 @@ struct GlobalSearchPanel: View {
                 recentList
             } else if showsStartChoices {
                 startChoices
-                    .frame(maxHeight: .infinity)
+                    .padding(.vertical, TranscriberTheme.spacing20)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                        startOnlyHeight = $0 / TranscriberTheme.zoom.factor
+                    }
+                    .frame(maxHeight: .infinity, alignment: .top)
             } else if model.results.isEmpty {
                 if model.isLoading {
                     waitingView
@@ -1076,7 +1082,7 @@ struct GlobalSearchPanel: View {
             HStack(spacing: TranscriberTheme.spacing6) {
                 TranscriberStoredIcon(symbol: scope.symbol, size: TranscriberTheme.glyphSmall)
                     .accessibilityHidden(true)
-                Text(scope.label).font(TranscriberTheme.captionMedium()).lineLimit(1)
+                Text(scope.label).font(TranscriberTheme.captionMedium()).transcriberCut(scope.label)
             }
             .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
         }
@@ -1145,15 +1151,16 @@ struct GlobalSearchPanel: View {
     /// The one empty, no results and error part of the app, at its shared place and gaps.
     private func emptyBlock(symbol: String, title: String, detail: String, button: String,
                             action: @escaping () -> Void) -> some View {
-        TranscriberEmptyState(symbol: symbol, title: title, detail: detail) {
+        TranscriberEmptyState(symbol: symbol, title: title, detail: detail, layout: .leading) {
             Button(action: action) { TranscriberButtonLabel(button) }
                 .buttonStyle(.transcriber(.secondary, size: .regular))
         }
         // The panel is as high as its shortest list, so a long query ends in dots on the title's
         // one line and the button stays in sight. The field above still shows all of it.
         .lineLimit(1)
-        .padding(.horizontal, TranscriberTheme.spacing24)
-        .transcriberEmptyPlacement()
+        .padding(.horizontal, TranscriberTheme.spacing16)
+        .padding(.top, TranscriberTheme.spacing20)
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     private func clearFilters() {

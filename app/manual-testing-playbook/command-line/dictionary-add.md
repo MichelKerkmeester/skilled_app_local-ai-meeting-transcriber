@@ -23,7 +23,7 @@ Preconditions:
 - In one Terminal window, `S` holds the path of that lane folder. Type `S=`, drag the lane folder from Finder into the window and press Return. Every `transcriber-cli` step carries `--support-dir "$S"`, and no step runs without it.
 - `transcriber-cli dictionary --help` lists `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply`, so the installed tool has the dictionary commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
-- In the lane app, the **Dictionary** page lists none of the words `Caivex`, `Plinthwick` and `Quillmere`, and no word carries the tag `lantern`.
+- In the lane app, the **Dictionary** page lists none of the words `Caivex`, `Plinthwick` and `Falconmere`, and no word carries the tag `lantern`.
 - The lane app is open on its **Dictionary** page, with no text in the search field at the top of the page.
 
 - Feature ID: MUE-236
@@ -40,9 +40,9 @@ Preconditions:
 5. Run `transcriber-cli dictionary add Caivex Plinthwick --threshold 90 --tag lantern --support-dir "$S"`.
 6. Look at the **Dictionary** page of the lane app without clicking anything.
 7. Run `transcriber-cli dictionary add caivex --dry-run --support-dir "$S"`.
-8. Run `transcriber-cli dictionary add Quillmere --threshold 99 --dry-run --support-dir "$S"`.
+8. Run `transcriber-cli dictionary add Falconmere --threshold 99 --dry-run --support-dir "$S"`.
 9. Run `transcriber-cli dictionary add "   " --dry-run --support-dir "$S"`.
-10. Run `transcriber-cli dictionary add Quillmere --threshold high --dry-run --support-dir "$S"`.
+10. Run `transcriber-cli dictionary add Falconmere --threshold high --dry-run --support-dir "$S"`.
 11. In the lane app, open **Settings**, change one setting you can set back, for example one under **Appearance**, then set it back.
 12. Run `transcriber-cli dictionary show Caivex --support-dir "$S"`.
 13. Run `transcriber-cli dictionary remove Caivex Plinthwick --dry-run --support-dir "$S"`.

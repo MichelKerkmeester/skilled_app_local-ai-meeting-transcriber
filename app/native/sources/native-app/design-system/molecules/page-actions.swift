@@ -66,7 +66,7 @@ struct TranscriberPageActions: View {
                 Text(title)
                     .font(TranscriberTheme.font(size: NotesEditorMetrics.headingSize, weight: .semibold))
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
+                    .transcriberCut(title)
                 Spacer(minLength: TranscriberTheme.spacing8)
             }
             ForEach(actions) { action in
@@ -91,9 +91,9 @@ struct TranscriberPageActions: View {
                 }
                 Text(action.title)
                     .font(TranscriberTheme.font(size: NotesEditorMetrics.pageActionFontSize, weight: .medium))
-                    .lineLimit(1)
+                    .transcriberCut(action.title)
                 if action.showsChevron {
-                    TranscriberIcon(.caretDown, size: rem(NotesEditorMetrics.dueChipGlyphSize))
+                    TranscriberTriggerCaret(size: rem(NotesEditorMetrics.dueChipGlyphSize))
                 }
             }
             .foregroundStyle(ink)
@@ -110,7 +110,7 @@ struct TranscriberPageActions: View {
         .buttonStyle(.transcriber(.quiet, disabledPlate: false))
         .disabled(!action.isEnabled)
         .fixedSize()
-        .help(action.help ?? action.title)
+        .transcriberHelp(action.help ?? action.title)
         // Spoken by the word on it, so Voice Control presses what a person reads. The longer
         // sentence stays as the hint.
         .accessibilityLabel(action.title)

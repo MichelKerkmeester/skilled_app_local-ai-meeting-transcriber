@@ -33,7 +33,7 @@ Read-only evidence for the Skilled Transcriber app fork in this repository. This
 ## 2. SMART ROUTING
 
 The `sk-code` hub routes a request here when the `TRANSCRIBER` surface detection matches, through the path markers or content markers in `graph-metadata.json`.
-This surface covers `app/`, the packages under `app/native/`, the input method sources at `app/native/sources/cotypist-input-method/` and `scripts/app.sh`.
+This surface covers `app/`, the packages under `app/native/` and `scripts/app.sh`.
 The operator-facing skill lives in `sk-cli--skilled-transcriber/` at the repository root.
 
 Read [`ROUTER.md`](./ROUTER.md) before selecting skill-local resources and open only the matched files.
@@ -118,4 +118,5 @@ The frontmatter allows `Read`, `Bash`, `Grep` and `Glob` only. The surface never
 - Templates: `assets/templates/`.
 - Changelog: `changelog/v0.1.5.0.md` (earlier entries in `changelog/`).
 - Playbook: `manual-testing-playbook/manual-testing-playbook.md`.
+- Speed measurement: `references/speed.md`.
 - Benchmark layout: `benchmark/README.md`.

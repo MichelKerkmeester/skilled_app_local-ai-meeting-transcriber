@@ -164,7 +164,7 @@ struct PasteShortcutControl: View {
                 ShortcutKeyCaps(parts: Self.keyParts(for: appState.config.pasteShortcut.chordLabel),
                                 leadingAligned: true)
                 Spacer(minLength: TranscriberTheme.spacing8)
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(recorder.isRecording ? TranscriberTheme.textTertiary : TranscriberTheme.textSecondary)
                     .accessibilityHidden(true)
             }

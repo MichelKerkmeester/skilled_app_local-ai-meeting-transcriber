@@ -1,6 +1,6 @@
 # Meeting now overlay
 
-The full-display Meeting now veil for a due calendar meeting.
+The every-display Meeting now veil for a due calendar meeting.
 
 ![Meeting now overlay gallery](meeting-now-overlay.png)
 
@@ -16,7 +16,7 @@ The full-display Meeting now veil for a due calendar meeting.
 
 ### Use it for
 
-- The due-meeting veil inside `MeetingDisplayPanel`.
+- The due-meeting veil inside the `MeetingDisplayPanel` set that `VeilDisplays` owns.
 
 ### Use something else
 
@@ -37,8 +37,11 @@ The full-display Meeting now veil for a due calendar meeting.
 
 ### Veil
 
-- A borderless veil covers the active display above every app and the menu bar.
+- A borderless veil covers every display in `NSScreen.screens` above every app and the menu bar, with a mirrored display counted once.
+- Every display shows the same background and the same full card with working buttons.
+- The meeting can be answered on the display the person looks at.
 - Decorative artwork surrounds a 472 point raised card with a 28 point inset, 20 point corner radius and 24 point outer clearance.
+- Each display fits its own card. A portrait, wide, scaled or small display keeps the whole card inside its frame.
 - A blur theme shows the blurred desktop with Reduce transparency off.
 - With Reduce transparency on, the sharp desktop shows through a 75 percent dark layer with no blur view.
 - A preview without a desktop keeps its opaque ground.
@@ -71,8 +74,9 @@ The full-display Meeting now veil for a due calendar meeting.
 
 ## Sizes
 
-- It grows with the main window zoom above 100 percent where the display holds it. It keeps actual size otherwise.
+- Each display sizes its own card. It grows with the main window zoom above 100 percent where that display holds it and keeps actual size otherwise.
 - On a display narrower than the card, it shrinks with 24 points of clearance on each side.
+- A portrait, short or small display keeps the card and its clearance inside the display's frame.
 - The artwork stays at actual size.
 
 ## States
@@ -86,25 +90,39 @@ The full-display Meeting now veil for a due calendar meeting.
 
 ### Keyboard capture
 
-- The veil takes keyboard and pointer together without activating the app. Nothing reaches the covered app and that app stays frontmost behind it.
-- When another app comes forward, the veil takes the keyboard back and waits for Tab.
+- The panels share one state. A capture mode picked on one panel shows on all.
+- Any action on any panel or Escape closes every panel at once.
+- The veil takes keyboard and pointer together without activating the app. Nothing reaches a covered app and that app stays frontmost behind it.
+- Exactly one panel holds the keyboard: the panel under the pointer at the start, then the panel that was clicked. The panels never take the key back from each other.
+- When another app comes forward, the key panel takes the keyboard back and waits for Tab.
 - It leaves the keyboard to its own open menu, a macOS password prompt and an app alert. It returns when the alert closes.
-- A window, the desktop or a search panel on another display is not covered and keeps the keyboard.
+
+### Displays and cost
+
+- A window, the desktop or a search panel on a display without a veil keeps the keyboard.
+- A covered window is judged against every veil frame.
+- A display that comes, goes, moves or changes size gets a panel, loses its panel or gets its new frame.
+- When the key display goes, another panel of the set takes the keyboard.
+- With no screens the set waits. It comes back with the first screen while the meeting is still due.
+- Only the key panel runs the moving artwork.
+- The others draw the same artwork still and start moving when they become key.
+- The countdown runs on every panel from one clock, with one sound and one VoiceOver speaker for the set.
 
 ## Keyboard and VoiceOver
 
 ### Keyboard
 
 - `Escape`: closes an open action panel first. Otherwise it dismisses only the veil.
+- Escape is handled once by the panel that is key and closes the whole set.
 - `Escape` and Dismiss share a dismiss-only result and never end an established recording.
-- `Tab`: enters the card. Before that every key but Escape stops at the veil, so a leftover Return or Space never joins or records.
+- `Tab`: enters the card on the key panel. Before that every key but Escape stops at the veil, so a leftover Return or Space never joins or records.
 - The first stopped key brings `Press Tab to use the keyboard` in a capsule 12 points under the card.
 - No button moves when the capsule comes or goes. Tab takes it away.
 
 ### VoiceOver
 
-- VoiceOver enters on the title only.
-- It announces the status line only when the status moves between upcoming, final seconds and started.
+- VoiceOver enters on the title of the key panel only.
+- It announces the status line only when the status moves between upcoming, final seconds and started, once for the set.
 - VoiceOver hears the keyboard hint capsule once.
 - Every action is a visible native control.
 
@@ -112,7 +130,7 @@ The full-display Meeting now veil for a due calendar meeting.
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 15 properties</b></summary>
+<summary><b>All 18 properties</b></summary>
 
 | Property | Type | Default | Meaning |
 |---|---|---|---|
@@ -122,6 +140,9 @@ The full-display Meeting now veil for a due calendar meeting.
 | `microphoneBlocked` | `Bool` | `false` | Whether the microphone stands blocked. |
 | `previewOptions` | `Bool` | `false` | Whether the overlay previews its alternatives. |
 | `previewKeyboardHint` | `Bool` | `false` | Draws the held-key explanation at rest, for a render that cannot press a key. |
+| `animatesArtwork` | `Bool` | `true` | Whether this panel runs the moving artwork. Only the panel that holds the keyboard moves. |
+| `announces` | `Bool` | `true` | Whether this card speaks for the set. Only the key panel moves VoiceOver and announces. |
+| `playsSound` | `Bool` | `true` | Whether the card opens and closes the overlay sound. A set plays one sound from its owner. |
 | `onReview` | `() -> Void` | `{}` | Called when the reader reviews the request. |
 | `captureModeNotice` | `String?` | `nil` | The notice words for the capture mode, when one stands. |
 | `showsCaptureModeSwitch` | `Bool` | `MeetingNowCapabilities.hasCaptureModeSwitch` | Whether the overlay shows the capture mode switch. |
@@ -139,7 +160,7 @@ The full-display Meeting now veil for a due calendar meeting.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 46 tokens</b></summary>
+<summary><b>All 45 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -157,7 +178,6 @@ The full-display Meeting now veil for a due calendar meeting.
 | `stateOverlayPressed` | `0.11` | A neutral overlay over a filled face while pressed. |
 | `stateOverlayHover` | `0.06` | Shared neutral hover and pressed feedback steps for button fills, so every kind moves by the same two amounts. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `MeetingNowMetrics.optionsWidth` | `200` | The width of the alternatives panel on the Meeting now card. |
 | `MeetingNowMetrics.optionsHang` | `46` | How far the alternatives panel hangs back over the Meeting now card. |
 | `controlHeight` | `28 px` | The height of a regular control. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
@@ -204,3 +224,4 @@ The full-display Meeting now veil for a due calendar meeting.
 ## Notes for engineers
 
 - The behaviour model is `MeetingNowLogic` in `meeting-now-overlay.swift`.
+- `VeilDisplays` in `veil-displays.swift` owns one panel per display, the key panel, the shared clock, the sound session and the display observers. The controller asks it to show, hide and return its frames.

@@ -63,7 +63,7 @@ struct TargetApplicationIconView: View {
         .frame(width: size, height: size)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
-        .help(accessibilityText)
+        .transcriberHelp(accessibilityText)
     }
 }
 
@@ -118,7 +118,7 @@ struct TargetApplicationFilterMenu: View {
                     )
                     Text(selection.name)
                         .font(TranscriberTheme.metadata())
-                        .lineLimit(1)
+                        .transcriberCut(selection.name)
                 } else {
                     TranscriberTheme.menuLabelSymbol("square.grid.2x2")
                         .font(TranscriberTheme.symbolFont(size: TargetApplicationIconMetrics.filterSymbolSize))
@@ -133,7 +133,7 @@ struct TargetApplicationFilterMenu: View {
             .clipShape(Capsule())
             .fixedSize()
         }
-        .help(helpText)
+        .transcriberHelp(helpText)
         .accessibilityLabel(StatusCopy.destinationApplicationFilterLabel)
         .accessibilityValue(selection?.name ?? "All apps")
     }

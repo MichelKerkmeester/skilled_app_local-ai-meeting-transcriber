@@ -25,18 +25,6 @@ enum SetupGuideCopy {
         static let attemptedDropDetail = "If it appears above, turn on its switch"
     }
 
-    /// The words of the Cotypist setup guide.
-    enum Cotypist {
-        static let title = "Turn on Cotypist"
-        static let closeAccessibilityLabel = "Close Cotypist setup guide"
-        static let stepInputSources = "Next to **Input Sources**, click **Edit…**"
-        static let stepAddInputSource = "Click **+** at the bottom left, then **English**"
-        static let emptyListNote = "List empty? Click another language, then English again."
-        static let stepChooseSource = "Choose this, then click **Add**:"
-        static let logOutNote = "Not in the list? macOS lists new input sources after you log out and back in. Then turn Cotypist on again."
-        static let turnsOnNote = "Cotypist turns on as soon as it's added"
-    }
-
     /// The words of the iPhone and iPad sync card and its pairing sheet.
     enum IPhoneBridge {
         static let cancel = "Cancel"

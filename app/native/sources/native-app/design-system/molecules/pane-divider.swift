@@ -147,7 +147,7 @@ struct TranscriberPaneDivider: View {
                 isHovering = hovering
                 if dragIndex == nil { (hovering ? NSCursor.resizeUpDown : NSCursor.arrow).set() }
             }
-            .help(helpText)
+            .transcriberHelp(helpText)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityLabel ?? "Resize pane")
             .accessibilityValue(shownLabel)
@@ -217,7 +217,7 @@ struct TranscriberPaneDivider: View {
             Text(shownLabel)
                 .font(TranscriberTheme.metadata())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut(shownLabel)
                 .padding(.horizontal, TranscriberTheme.spacing8)
                 .padding(.vertical, TranscriberTheme.spacing2)
                 .background(TranscriberTheme.backgroundRaised)
@@ -563,7 +563,7 @@ struct TranscriberPanelWidthDivider: View {
                 DragHandCursorOwner.shared.setDividerHovered(hovering, for: cursorIdentifier)
             }
             .onDisappear { DragHandCursorOwner.shared.remove(identifier: cursorIdentifier) }
-            .help(helpText)
+            .transcriberHelp(helpText)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label)
             .accessibilityValue(TranscriberPanelWidthLogic.accessibilityValue(width: shownValue))
@@ -619,7 +619,7 @@ struct TranscriberPanelWidthDivider: View {
         return Text(text)
             .font(TranscriberTheme.metadata())
             .foregroundStyle(TranscriberTheme.textPrimary)
-            .lineLimit(1)
+            .transcriberCut(text)
             .fixedSize()
             .padding(.horizontal, TranscriberTheme.spacing8)
             .padding(.vertical, TranscriberTheme.spacing2)

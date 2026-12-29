@@ -323,7 +323,7 @@ enum SetupSheetStateShots {
     /// The last step under a title of two lines, with the longest summary service name the app can show.
     private static func longFinish(_ name: String, _ state: String) -> Shot {
         seeded(onboarding(name, OnboardingFlow.finishStep, state) {
-            $0.userName = "Alexandria-Catherine-Quillfeather-Holten"
+            $0.userName = "Alexandria-Catherine-Fennbrook-Holten"
         }) { fixture in
             fixture.controller.updateConfig { $0.meetingSummaryBackend = MeetingSummaryBackendOption.gemmaMLX.backend }
         }
@@ -571,7 +571,7 @@ enum SetupSheetStateShots {
     private static var longContactDraft: NewMeetingContactDraft {
         var draft = NewMeetingContactDraft()
         draft.givenName = "Alexandria-Catherine"
-        draft.familyName = "Quillfeather-Holt"
+        draft.familyName = "Fennbrook-Holt"
         draft.emailAddress = "alexandria.catherine@example.com"
         return draft
     }

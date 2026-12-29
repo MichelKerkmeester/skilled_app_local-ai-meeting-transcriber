@@ -3,7 +3,8 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 // The floating recorder of a meeting: one line with the time, the sound, Pause and Stop, and a card
-// with the title, Open, Mark and Note while the pointer is on it. It stays at actual size under the
+// with the title, Open, Mark and Note while the pointer is on it. A hidden recorder is a small dot in
+// the same place, and the pointer on it opens the same card. It stays at actual size under the
 // main window zoom: lengths here are plain points and theme sizes come from `TranscriberTheme.fixed`.
 // The view only draws. The controller owns the window, and every button calls what the menu bar calls.
 import AppKit
@@ -16,7 +17,13 @@ import TranscriberCore
 
 /// The controls of the recorder, in the order the Tab key walks them.
 enum MeetingRecorderControl: CaseIterable, Equatable {
-    case open, mark, note, pause, stop
+    /// `hide` hides a shown window and keeps a hidden one shown, at the same place.
+    case open, hide, transcript, mark, note, pause, stop
+}
+
+/// What the recorder's window shows.
+enum MeetingRecorderForm: Equatable {
+    case dot, line, card
 }
 
 /// The keys the recorder answers while it holds the keyboard.
@@ -52,6 +59,16 @@ enum MeetingRecorderLayout {
     static let noteWidth: CGFloat = 64
     static let cardHeight = 2 * padding + headingHeight + partGap + waveHeight + partGap + controlHeight
     static let noteRowHeight = gap + controlHeight
+    /// The plate of the hidden recorder, and the area that takes the pointer.
+    static let dotPlate = controlHeight
+    static let iconWidth = controlHeight
+    /// As wide as its words in the compact button type, with that size's side room. The native
+    /// face follows the window zoom and the recorder does not, so the factor comes off again.
+    static var transcriptWidth: CGFloat {
+        let words = (LiveTranscriptCopy.Recorder.showTranscript as NSString)
+            .size(withAttributes: [.font: TranscriberTheme.nativeCaptionMedium]).width
+        return ceil(words / TranscriberTheme.zoom.factor) + 2 * TranscriberControlSize.compact.sidePadding
+    }
     /// How long the card takes to grow between its line and its expanded face.
     static let expandDuration = 0.16
 
@@ -63,7 +80,7 @@ enum MeetingRecorderLayout {
     /// The frame of a control, with the origin at the top left. A card that opens downward mirrors its
     /// rows, so Pause and Stop stay where they were on the line.
     static func frame(of control: MeetingRecorderControl, width: CGFloat, expanded: Bool, upward: Bool,
-                      noteOpen: Bool) -> CGRect? {
+                      noteOpen: Bool, pointerOver: Bool = false, offersTranscript: Bool = false) -> CGRect? {
         let height = height(expanded: expanded, noteOpen: noteOpen)
         let inset = expanded ? padding : lineInset
         let actionsY = !expanded ? lineInset : (upward ? height - padding - controlHeight : padding)
@@ -83,6 +100,19 @@ enum MeetingRecorderLayout {
             let headingY = upward ? inset : height - padding - headingHeight
             return CGRect(x: width - padding - openWidth, y: headingY + (headingHeight - controlHeight) / 2,
                           width: openWidth, height: controlHeight)
+        case .hide:
+            guard expanded else {
+                guard pointerOver else { return nil }
+                return CGRect(x: pauseX - gap - iconWidth, y: actionsY, width: iconWidth, height: controlHeight)
+            }
+            let headingY = upward ? inset : height - padding - headingHeight
+            return CGRect(x: width - padding - openWidth - gap - iconWidth,
+                          y: headingY + (headingHeight - controlHeight) / 2, width: iconWidth, height: controlHeight)
+        case .transcript:
+            guard expanded, offersTranscript else { return nil }
+            let soundY = upward ? padding + headingHeight + partGap
+                : padding + controlHeight + (noteOpen ? noteRowHeight : 0) + partGap
+            return CGRect(x: width - padding - transcriptWidth, y: soundY, width: transcriptWidth, height: waveHeight)
         }
     }
 
@@ -126,6 +156,26 @@ enum MeetingRecorderPlacement {
             }
             origin = CGPoint(x: center.x - size.width / 2, y: center.y - size.height / 2)
         }
+        return clamped(NSRect(origin: origin, size: size), in: visibleFrame)
+    }
+
+    /// The dot of a hidden recorder stands where the line would: on the same screen and anchor, with
+    /// the same top under the camera housing, or on the place a drag left it.
+    static func dotFrame(anchor: IndicatorAnchor, savedCenter: CGPoint?, visibleFrame: NSRect,
+                         screenFrame: NSRect, topInset: CGFloat) -> NSRect {
+        let size = NSSize(width: MeetingRecorderLayout.dotPlate, height: MeetingRecorderLayout.dotPlate)
+        let center: CGPoint
+        if anchor == .notch {
+            let line = lineFrame(anchor: anchor, savedCenter: nil, visibleFrame: visibleFrame,
+                                 screenFrame: screenFrame, topInset: topInset)
+            center = CGPoint(x: screenFrame.midX, y: line.maxY - size.height / 2)
+        } else if anchor == .custom, let savedCenter {
+            center = savedCenter
+        } else {
+            center = FloatingIndicatorController.anchorCenter(anchor == .custom ? .midTrailing : anchor,
+                                                              in: visibleFrame, size: size)
+        }
+        let origin = CGPoint(x: center.x - size.width / 2, y: center.y - size.height / 2)
         return clamped(NSRect(origin: origin, size: size), in: visibleFrame)
     }
 
@@ -176,6 +226,12 @@ enum MeetingRecorderPlacement {
 final class MeetingRecorderModel {
     var width = MeetingRecorderLayout.width
     var isExpanded = false
+    /// Whether this meeting's window is hidden, so its resting form is the dot.
+    var isHidden = false
+    /// The pointer is on the line, which then offers to hide the window.
+    var isPointerOver = false
+    /// The card of a hidden window offers the transcript, which does not open by itself there.
+    var offersTranscript = false
     var opensUpward = true
     var isPaused = false
     var isStarting = false
@@ -204,10 +260,15 @@ final class MeetingRecorderModel {
     @ObservationIgnored var onPause: () -> Void = {}
     @ObservationIgnored var onStop: () -> Void = {}
     @ObservationIgnored var onOpen: () -> Void = {}
+    @ObservationIgnored var onSetHidden: (Bool) -> Void = { _ in }
+    @ObservationIgnored var onShowTranscript: () -> Void = {}
+    /// A press on the dot, which opens the card at once.
+    @ObservationIgnored var onReveal: () -> Void = {}
     /// The window takes or gives back the keyboard and its size with the field.
     @ObservationIgnored var onNoteOpenChanged: (Bool) -> Void = { _ in }
     @ObservationIgnored var onClose: () -> Void = {}
 
+    var form: MeetingRecorderForm { isExpanded ? .card : (isHidden ? .dot : .line) }
     var height: CGFloat { MeetingRecorderLayout.height(expanded: isExpanded, noteOpen: isNoteOpen) }
 
     func clock(at now: Date) -> String {
@@ -217,7 +278,8 @@ final class MeetingRecorderModel {
     func isEnabled(_ control: MeetingRecorderControl) -> Bool {
         switch control {
         case .pause, .stop, .mark, .note: return !isStarting
-        case .open: return true
+        case .open, .hide: return true
+        case .transcript: return offersTranscript
         }
     }
 
@@ -225,6 +287,11 @@ final class MeetingRecorderModel {
         guard isEnabled(control) else { return }
         switch control {
         case .open: onOpen()
+        case .hide:
+            // A note typed before the window leaves goes into the meeting.
+            if !isHidden { commitNote(leaving: true) }
+            onSetHidden(!isHidden)
+        case .transcript: onShowTranscript()
         case .mark: mark()
         case .note: isNoteOpen ? closeNote() : openNote()
         case .pause: onPause()
@@ -323,6 +390,9 @@ final class MeetingRecorderModel {
         noteFailed = false
         noteMeetingID = nil
         isExpanded = false
+        isHidden = false
+        isPointerOver = false
+        offersTranscript = false
         isMarked = false
         focus = nil
         notice = nil
@@ -342,6 +412,33 @@ struct MeetingRecorderView: View {
     private var m: TranscriberMetrics { .fixed }
 
     var body: some View {
+        if model.form == .dot {
+            hiddenDot
+        } else {
+            window
+        }
+    }
+
+    /// The hidden recorder: a plate in the recorder's dark with the mark, amber while paused.
+    private var hiddenDot: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { timeline in
+            Button { model.onReveal() } label: {
+                dot
+                    .frame(width: Layout.dotPlate, height: Layout.dotPlate)
+                    .background(TranscriberTheme.backgroundBase, in: Circle())
+                    .overlay { Circle().strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: m.hairline) }
+                    .contentShape(Circle())
+            }
+            // The label draws the whole plate, so the style only has to answer the press.
+            .buttonStyle(.transcriber(.quiet, compresses: false, usesDefaultHeight: false))
+            .accessibilityLabel(LiveTranscriptCopy.Recorder.hiddenLabel)
+            .accessibilityValue(model.isStarting ? "" : model.clock(at: timeline.date))
+        }
+        .help(LiveTranscriptCopy.Recorder.showWindow)
+        .environment(\.transcriberZoomExempt, true)
+    }
+
+    private var window: some View {
         content
             // The card keeps its transport row in place by standing on the line's edge. The line
             // itself stands in the middle of its plate, as its frames in `Layout.frame` say.
@@ -368,13 +465,13 @@ struct MeetingRecorderView: View {
             VStack(spacing: 0) {
                 if model.opensUpward {
                     heading
-                    sound.padding(.top, Layout.partGap)
+                    soundRow.padding(.top, Layout.partGap)
                     if model.isNoteOpen { noteField.padding(.top, Layout.gap) }
                     actions.padding(.top, model.isNoteOpen ? Layout.gap : Layout.partGap)
                 } else {
                     actions
                     if model.isNoteOpen { noteField.padding(.top, Layout.gap) }
-                    sound.padding(.top, Layout.partGap)
+                    soundRow.padding(.top, Layout.partGap)
                     heading.padding(.top, Layout.partGap)
                 }
             }
@@ -391,7 +488,7 @@ struct MeetingRecorderView: View {
                 Text(LiveTranscriptCopy.Recorder.starting)
                     .font(m.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
+                    .transcriberCut(LiveTranscriptCopy.Recorder.starting)
                     .padding(.leading, Layout.gap)
                 Spacer(minLength: Layout.partGap)
             } else {
@@ -399,6 +496,9 @@ struct MeetingRecorderView: View {
                     .frame(minWidth: Layout.timeWidth, alignment: .leading)
                     .padding(.leading, Layout.gap)
                 sound.padding(.horizontal, Layout.partGap)
+            }
+            if model.isPointerOver {
+                hideButton.padding(.trailing, Layout.gap)
             }
             transport
         }
@@ -412,9 +512,8 @@ struct MeetingRecorderView: View {
                 Text(model.title)
                     .font(m.headline())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help(model.title)
+                    .transcriberCut(model.title)
+                    .transcriberHelp(model.title)
                 HStack(spacing: m.spacing4) {
                     if model.isStarting {
                         Text(LiveTranscriptCopy.Recorder.starting)
@@ -427,8 +526,11 @@ struct MeetingRecorderView: View {
                 .foregroundStyle(TranscriberTheme.textSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            button(.open, width: Layout.openWidth, kind: .quiet, bordered: true, label: LiveTranscriptCopy.Recorder.openLabel) {
-                label(LiveTranscriptCopy.Recorder.open, icon: .caretRight)
+            HStack(spacing: Layout.gap) {
+                hideButton
+                button(.open, width: Layout.openWidth, kind: .quiet, bordered: true, label: LiveTranscriptCopy.Recorder.openLabel) {
+                    label(LiveTranscriptCopy.Recorder.open, icon: .caretRight)
+                }
             }
         }
         .frame(height: Layout.headingHeight)
@@ -448,8 +550,37 @@ struct MeetingRecorderView: View {
                 .font(font)
                 .monospacedDigit()
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut(model.clock(at: timeline.date))
                 .fixedSize()
+        }
+    }
+
+    private var hideButton: some View {
+        button(.hide, width: Layout.iconWidth, kind: .quiet,
+               label: model.isHidden ? LiveTranscriptCopy.Recorder.keepShown : LiveTranscriptCopy.Recorder.hideWindow) {
+            TranscriberIcon(model.isHidden ? .pushPinSimple : .eyeSlash, size: m.glyphSmall)
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// The card's sound row, with the way to the transcript at its end where the card offers it.
+    private var soundRow: some View {
+        HStack(spacing: Layout.partGap) {
+            sound
+            if model.offersTranscript {
+                Button { model.perform(.transcript) } label: {
+                    Text(LiveTranscriptCopy.Recorder.showTranscript)
+                        .font(m.captionMedium())
+                        .foregroundStyle(TranscriberTheme.textPrimary)
+                        .lineLimit(1)
+                        .frame(width: Layout.transcriptWidth, height: Layout.waveHeight)
+                }
+                .buttonStyle(.transcriber(.quiet, size: .compact, bordered: true))
+                .transcriberFocusRing(RoundedRectangle(cornerRadius: m.cornerMedium),
+                                      isFocused: model.focus == .transcript, showsForPointer: true)
+                .help(LiveTranscriptCopy.Recorder.showTranscript)
+            }
         }
     }
 
@@ -465,9 +596,9 @@ struct MeetingRecorderView: View {
                     .font(m.captionMedium())
                     .foregroundStyle(model.noteFailed || model.noticeDetail != nil
                         ? TranscriberTheme.warningText : TranscriberTheme.textPrimary)
-                    .lineLimit(2)
+                    .transcriberCut(notice, lines: 2)
                     .fixedSize(horizontal: false, vertical: true)
-                    .help(model.noteFailed ? notice : model.noticeDetail ?? notice)
+                    .transcriberHelp(model.noteFailed ? notice : model.noticeDetail ?? notice)
             }
             .frame(maxWidth: .infinity, minHeight: Layout.waveHeight, maxHeight: Layout.waveHeight, alignment: .leading)
         } else if model.isStarting {
@@ -517,7 +648,7 @@ struct MeetingRecorderView: View {
                 .accessibilityHidden(true)
             Text(title)
                 .font(m.captionSemibold())
-                .lineLimit(1)
+                .transcriberCut(title)
         }
         .foregroundStyle(TranscriberTheme.textPrimary)
     }
@@ -533,7 +664,7 @@ struct MeetingRecorderView: View {
         .disabled(!model.isEnabled(control))
         .transcriberFocusRing(RoundedRectangle(cornerRadius: m.cornerMedium), isFocused: model.focus == control,
                               showsForPointer: true)
-        .help(spoken)
+        .transcriberHelp(spoken)
         .accessibilityLabel(spoken)
     }
 

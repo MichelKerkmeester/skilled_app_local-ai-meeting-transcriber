@@ -95,11 +95,9 @@ Native Markdown for answers with headings, lists, quotes, rules, code and aligne
 
 ### Parts
 
-- [Quill answer panel](../quill-answer-panel/README.md)
 - [Reasoning](../reasoning/README.md)
 
 ### Other files
 
-- Activity list components file: `activity-list-components.swift`
 - Notes drawn blocks file: `notes-drawn-blocks.swift`
 <!-- component-pages:where-used:end -->

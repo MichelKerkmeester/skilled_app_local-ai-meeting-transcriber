@@ -246,9 +246,6 @@ enum InsightsCopy {
         static let showFewerRows = "Show fewer rows"
         static let showEveryRow = "Show every row"
         static let endpointNotRecorded = "Endpoint not recorded"
-        static let wordsWrittenForYou = "Words written for you"
-        static let suggestionsAccepted = "Suggestions accepted"
-        static let ofSuggestionsShown = "Of suggestions shown"
         static let dictationsByModel = "Dictations by model"
         static let noDictationsYet = "No dictations yet"
         static let dictateOnceForApps = "Dictate once to see your apps here."
@@ -256,7 +253,6 @@ enum InsightsCopy {
         static let mostUsedWords = "Most-used words"
         static let dictations = "Dictations"
         static let noWordsInPeriod = "No words to show for this period yet."
-        static let typingSuggestions = "Typing suggestions"
 
         static func onDeviceRoute(_ backend: String) -> String { "On-device · \(backend)" }
 
@@ -264,8 +260,6 @@ enum InsightsCopy {
             let noun = sessions == 1 ? "session" : "sessions"
             return "Model not recorded for \(sessions.formatted()) earlier or synced \(noun). New dictations on this Mac will appear here by model."
         }
-
-        static func takenLastDays(_ days: Int) -> String { "Taken, last \(days) days" }
 
         static func firstDictationRow(_ words: Int) -> String {
             "1 session · \(words.formatted()) words"
@@ -332,7 +326,6 @@ enum InsightsCopy {
             case .apps: return "Sessions and words in each app"
             case .meetingTypes: return "Meetings by type with counts"
             case .models: return "Sessions and words by model"
-            case .typingSuggestions: return "Accepted typing suggestions and their rate"
             case .achievements: return "Badges for meetings, hours, words and more"
             case .words: return "Words you dictate most often"
             case .allTimeTotals: return "Words, meetings and pace since you started"

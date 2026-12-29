@@ -493,12 +493,12 @@ struct TranscriptionCoordinatorIdleTests {
         #expect(prepares.read() == 1)
 
         // The recording gate holds the plan ready, as a finished preparation leaves it.
-        let plan = GemmaPreparationPlan(dictation: .e2b, cleanup: nil, quill: nil)
+        let plan = GemmaPreparationPlan(dictation: .e2b, cleanup: nil, writing: nil)
         #expect(!gate.request(plan, prepare: {}, ready: {}, failed: { _ in Issue.record("Unexpected failure") }))
         await gate.waitForPreparation()
         #expect(gate.readyKey == plan.key)
         // A plan for another model is ready too and must survive the release.
-        let other = GemmaPreparationPlan(dictation: nil, cleanup: nil, quill: nil, localCleanupKey: "invented")
+        let other = GemmaPreparationPlan(dictation: nil, cleanup: nil, writing: nil, localCleanupKey: "invented")
         #expect(!gate.request(other, prepare: {}, ready: {}, failed: { _ in Issue.record("Unexpected failure") }))
         await gate.waitForPreparation()
 
@@ -646,6 +646,175 @@ struct TranscriptionCoordinatorIdleTests {
         clock.advance(by: 1_800)
         await coordinator.idleKeeper.checkIdle()
         #expect(await coordinator.idleKeeper.snapshot().releaseCount == 1)
+        await coordinator.testingDrainIdleRelease()
+        #expect(gemmaShutdowns.read() == 1)
+        await coordinator.idleKeeper.cancelScheduledCheck()
+    }
+
+    private func gemmaChatConfig() -> AppConfig {
+        var config = AppConfig()
+        config.meetingSummaryBackend = MeetingSummaryBackendOption.gemmaMLX.backend
+        config.gemmaChatModel = Gemma4LiteRTModel.e4b.nativeChatModelID
+        return config
+    }
+
+    private func gemmaChatRequest(_ config: AppConfig) -> MeetingNativeToolRequest {
+        MeetingNativeToolRequest(
+            base: MeetingTextGenerationRequest(system: "Reply with one word.", user: "Hello.", config: config),
+            inputItems: Data("[]".utf8), tools: Data("[]".utf8), allowTools: false
+        )
+    }
+
+    private func gemmaChatClient(
+        hub: ModelUseHub,
+        config: AppConfig,
+        generate: @escaping @Sendable (MeetingNativeToolRequest, GemmaChatCapabilities) async throws -> MeetingNativeToolResponse
+    ) -> MeetingTextGenerationClient {
+        var client = MeetingTextGenerationClient()
+        client.gemmaCapabilities = GemmaChatCapabilities(model: .e4b, contextTokens: 131_072, nativeTools: true)
+        client.modelUseHub = hub
+        client.gemmaNative = generate
+        return client
+    }
+
+    @Test("chat starts the idle countdown and the next use after a release starts it again")
+    @MainActor
+    func chatStartsIdleCountdown() async throws {
+        let clock = InventedClock(start)
+        let hub = ModelUseHub()
+        let shutdowns = LockedCounter()
+        let coordinator = TranscriptionCoordinator(
+            foregroundActivity: { false },
+            modelUseHub: hub,
+            gemmaSharedEnginesBusy: { false },
+            gemmaSharedShutdown: { shutdowns.increment() },
+            modelIdleClock: clock.read,
+            modelIdleInterval: 1_800
+        )
+        let config = gemmaChatConfig()
+        let request = gemmaChatRequest(config)
+        let response = MeetingNativeToolResponse(outputItems: Data(), calls: [], text: "Hello")
+        let client = gemmaChatClient(hub: hub, config: config) { _, _ in response }
+
+        _ = try await client.generateNative(request)
+        #expect(await coordinator.idleKeeper.snapshot().activeUseCount == 0)
+        clock.advance(by: 1_860)
+        await coordinator.idleKeeper.checkIdle()
+        #expect(await coordinator.idleKeeper.snapshot().releaseCount == 1)
+        await coordinator.testingDrainIdleRelease()
+        #expect(shutdowns.read() == 1)
+
+        _ = try await client.generateNative(request)
+        clock.advance(by: 1_860)
+        await coordinator.idleKeeper.checkIdle()
+        #expect(await coordinator.idleKeeper.snapshot().releaseCount == 2)
+        await coordinator.testingDrainIdleRelease()
+        #expect(shutdowns.read() == 2)
+        await coordinator.idleKeeper.cancelScheduledCheck()
+    }
+
+    @Test("a running chat keeps its model, and cancelled or failed chats end their use and start the countdown")
+    @MainActor
+    func chatHoldsModelThroughCancelAndError() async throws {
+        let clock = InventedClock(start)
+        let hub = ModelUseHub()
+        let shutdowns = LockedCounter()
+        let coordinator = TranscriptionCoordinator(
+            foregroundActivity: { false },
+            modelUseHub: hub,
+            gemmaSharedEnginesBusy: { false },
+            gemmaSharedShutdown: { shutdowns.increment() },
+            modelIdleClock: clock.read,
+            modelIdleInterval: 1_800
+        )
+        let config = gemmaChatConfig()
+        let request = gemmaChatRequest(config)
+        let response = MeetingNativeToolResponse(outputItems: Data(), calls: [], text: "Hello")
+
+        let gate = TestGate()
+        let held = gemmaChatClient(hub: hub, config: config) { _, _ in
+            await gate.wait()
+            return response
+        }
+        let running = Task { try await held.generateNative(request) }
+        for _ in 0..<200 {
+            if await coordinator.idleKeeper.snapshot().activeUseCount > 0 { break }
+            await Task.yield()
+        }
+        #expect(await coordinator.idleKeeper.snapshot().activeUseCount == 1)
+        clock.advance(by: 3_600)
+        await coordinator.idleKeeper.checkIdle()
+        #expect(await coordinator.idleKeeper.snapshot().releaseCount == 0)
+        gate.openGate()
+        _ = try await running.value
+        #expect(await coordinator.idleKeeper.snapshot().activeUseCount == 0)
+        clock.advance(by: 1_800)
+        await coordinator.idleKeeper.checkIdle()
+        #expect(await coordinator.idleKeeper.snapshot().releaseCount == 1)
+        await coordinator.testingDrainIdleRelease()
+
+        let failing = gemmaChatClient(hub: hub, config: config) { _, _ in throw InventedFailure() }
+        do {
+            _ = try await failing.generateNative(request)
+            Issue.record("the invented chat should fail")
+        } catch is InventedFailure {}
+        #expect(await coordinator.idleKeeper.snapshot().activeUseCount == 0)
+        clock.advance(by: 1_800)
+        await coordinator.idleKeeper.checkIdle()
+        #expect(await coordinator.idleKeeper.snapshot().releaseCount == 2)
+        await coordinator.testingDrainIdleRelease()
+
+        let cancelling = gemmaChatClient(hub: hub, config: config) { _, _ in
+            try await Task.sleep(for: .seconds(30))
+            return response
+        }
+        let cancellingTask = Task { try await cancelling.generateNative(request) }
+        for _ in 0..<200 {
+            if await coordinator.idleKeeper.snapshot().activeUseCount > 0 { break }
+            await Task.yield()
+        }
+        cancellingTask.cancel()
+        do {
+            _ = try await cancellingTask.value
+            Issue.record("the cancelled chat should throw")
+        } catch is CancellationError {}
+        #expect(await coordinator.idleKeeper.snapshot().activeUseCount == 0)
+        clock.advance(by: 1_800)
+        await coordinator.idleKeeper.checkIdle()
+        #expect(await coordinator.idleKeeper.snapshot().releaseCount == 3)
+        await coordinator.testingDrainIdleRelease()
+        #expect(shutdowns.read() == 3)
+        await coordinator.idleKeeper.cancelScheduledCheck()
+    }
+
+    @Test("a release skipped because a shared engine is busy is planned again")
+    @MainActor
+    func busySharedEngineReleaseIsPlannedAgain() async throws {
+        let clock = InventedClock(start)
+        let gemmaShutdowns = LockedCounter()
+        let busyFlag = LockedCounter()
+        let coordinator = TranscriptionCoordinator(
+            foregroundActivity: { false },
+            gemmaSharedEnginesBusy: { busyFlag.read() == 0 },
+            gemmaSharedShutdown: { gemmaShutdowns.increment() },
+            modelIdleClock: clock.read,
+            modelIdleInterval: 1_800
+        )
+        await coordinator.testingInstallASR(prepare: { _ in }, infer: { _, _ in
+            .init(text: "invented text", segments: [])
+        })
+        try await coordinator.preloadRequired(backend: .gemma4E2BLiteRT, includeMeetingHelpers: false)
+        await coordinator.testingDrainModelUses()
+        clock.advance(by: 1_800)
+        await coordinator.idleKeeper.checkIdle()
+        #expect(await coordinator.idleKeeper.snapshot().releaseCount == 1)
+        await coordinator.testingDrainIdleRelease()
+        #expect(gemmaShutdowns.read() == 0)
+        #expect(await coordinator.idleKeeper.snapshot().busyRetryDelay == 120)
+        busyFlag.increment()
+        clock.advance(by: 60)
+        await coordinator.idleKeeper.checkIdle()
+        #expect(await coordinator.idleKeeper.snapshot().releaseCount == 2)
         await coordinator.testingDrainIdleRelease()
         #expect(gemmaShutdowns.read() == 1)
         await coordinator.idleKeeper.cancelScheduledCheck()

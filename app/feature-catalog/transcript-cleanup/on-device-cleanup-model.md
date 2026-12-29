@@ -43,7 +43,7 @@ The app carries the archived GGUF descriptors `qwen08` and `qwen` in `managed-cl
 | `native/sources/native-app/cleanup-model-release.swift` | Shared | line 61: artifact maps a catalog release onto a ManagedCleanupModel |
 | `native/sources/transcriber-core/retired-feature-cleanup.swift` | Shared | RetiredFeatureCleanup deletes the files of the retired cleanup model on the first launch |
 | `native/sources/native-app/settings-view.swift` | Handler | Draws the "Cleanup model" row or the "View cleanup models" button when no model fits |
-| `native/sources/native-app/settings-definitions.swift` | Shared | line 88: cleanupModelDefinitions builds the choices for the `cleanup_on_device_model` setting |
+| `native/sources/native-app/settings-definitions.swift` | Shared | line 87: cleanupModelDefinitions builds the choices for the `cleanup_on_device_model` setting |
 
 ### Validation And Tests
 

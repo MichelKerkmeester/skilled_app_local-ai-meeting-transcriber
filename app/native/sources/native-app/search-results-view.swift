@@ -49,7 +49,7 @@ struct SearchResultsView: View {
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.accentText)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.transcriberPlain)
             .accessibilityLabel(SearchCopy.clearSearch)
         }
         .padding(.horizontal, TranscriberTheme.spacing20)
@@ -81,7 +81,7 @@ struct SearchResultsView: View {
             // An unselected tab has a clear fill, which would leave its padding unclickable.
             .contentShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.transcriberPlain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -175,7 +175,7 @@ private struct SearchDictationRow: View {
                     terms: terms, font: TranscriberTheme.callout()))
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .font(TranscriberTheme.callout())
-                    .lineLimit(3)
+                    .transcriberCut(GlobalSearchMatchText.excerptWindow(record.rawText, terms: terms), lines: 3)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
@@ -195,7 +195,7 @@ private struct SearchDictationRow: View {
                             .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                     }
                     .buttonStyle(.transcriber(.quiet))
-                    .help(SearchCopy.Results.copyCUATrace)
+                    .transcriberHelp(SearchCopy.Results.copyCUATrace)
                 }
 
                 Button(action: onCopy) {
@@ -204,7 +204,7 @@ private struct SearchDictationRow: View {
                         .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
                 }
                 .buttonStyle(.transcriber(.quiet))
-                .help(SearchCopy.copy)
+                .transcriberHelp(SearchCopy.copy)
                 .accessibilityLabel(SearchCopy.copy)
             }
             .opacity(isHovered ? 1 : 0)
@@ -217,6 +217,7 @@ private struct SearchDictationRow: View {
             withAnimation(.easeInOut(duration: TranscriberMotion.hoverDuration)) { isHovered = hovering }
         }
         .onTapGesture(perform: onCopy)
+        .transcriberPointer()
     }
 
 }
@@ -236,7 +237,7 @@ private struct SearchMeetingRow: View {
             Text(TranscriberSearchHighlightLogic.attributed(record.title, terms: terms, font: TranscriberTheme.headline()))
                 .font(TranscriberTheme.headline())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut(record.title)
             HStack(spacing: TranscriberTheme.spacing8) {
                 Text(MeetingBrowserLogic.formatStartTime(record.startTime))
                     .font(TranscriberTheme.caption())
@@ -255,7 +256,7 @@ private struct SearchMeetingRow: View {
                     terms: terms, font: TranscriberTheme.callout()))
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(2)
+                    .transcriberCut(GlobalSearchMatchText.excerptWindow(matchField, terms: terms), lines: 2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -267,6 +268,7 @@ private struct SearchMeetingRow: View {
             withAnimation(.easeInOut(duration: TranscriberMotion.hoverDuration)) { isHovered = hovering }
         }
         .onTapGesture(perform: onSelect)
+        .transcriberPointer()
     }
 
     private func bestMatchField() -> String {

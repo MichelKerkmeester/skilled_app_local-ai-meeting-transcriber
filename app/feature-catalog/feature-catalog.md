@@ -820,6 +820,22 @@ See [`meeting-recording/pause-resume-recording.md`](meeting-recording/pause-resu
 
 ---
 
+### Hide the recording window
+
+#### Description
+
+The floating recording window can be a small dot during a meeting, by a button for this meeting or by a setting for every new one.
+
+#### Current Reality
+
+Fork feature. It starts at `setRecorderHidden` in `floating-indicator-controller.swift`.
+
+#### Source Files
+
+See [`meeting-recording/hide-recording-window.md`](meeting-recording/hide-recording-window.md) for full implementation and test file listings.
+
+---
+
 ### Live meeting or In person
 
 #### Description
@@ -1482,11 +1498,11 @@ See [`meeting-detection/meeting-links-only.md`](meeting-detection/meeting-links-
 
 #### Description
 
-The Meeting now overlay is a veil over the whole active display, above every app and the menu bar, when a calendar meeting is about to start or already running.
+The Meeting now overlay is a veil over every display, above every app and the menu bar, when a calendar meeting is about to start or already running.
 
 #### Current Reality
 
-Added by the fork feature `meeting-now-overlay`. It starts at `MeetingNowLogic` and `MeetingNowOverlay` in `design-system/organisms/meeting-now-overlay.swift`, which hosts the theme artwork in `overlay-artwork/` behind one opaque card, inside `MeetingDisplayPanel`, the borderless panel that covers the active display.
+Added by the fork feature `meeting-now-overlay`. It starts at `MeetingNowLogic` and `MeetingNowOverlay` in `design-system/organisms/meeting-now-overlay.swift`, which hosts the theme artwork in `overlay-artwork/` behind one opaque card, inside a set of `MeetingDisplayPanel` panels that `VeilDisplays` in `veil-displays.swift` owns, one borderless panel per display with one key panel, one shared clock, one sound and one VoiceOver speaker.
 
 #### Source Files
 
@@ -1564,7 +1580,7 @@ See [`meetings-library/meetings-list-keyboard.md`](meetings-library/meetings-lis
 
 #### Description
 
-The Meetings page's activity scope shows meetings, dictations, Quill conversations and Cotypist sessions in one day-grouped keyboard list of one-line rows, with search, filters and a gray line of figures. It replaced the Timeline page.
+The Meetings page's activity scope shows meetings and dictations in one day-grouped keyboard list of one-line rows, with search, filters and a gray line of figures. It replaced the Timeline page.
 
 #### Current Reality
 
@@ -2774,7 +2790,7 @@ See [`transcript-cleanup/app-formatting-settings.md`](transcript-cleanup/app-for
 
 #### Description
 
-The global search panel searches dictations, meetings, commands, Quill, Cotypist and chats from one field.
+The global search panel searches dictations, meetings, commands and chats from one field.
 
 #### Current Reality
 
@@ -2882,88 +2898,6 @@ See [`search-and-insights/contribution-milestone.md`](search-and-insights/contri
 
 ---
 
-## 13. TYPING SUGGESTIONS
-
-### Inline typing suggestions
-
-#### Description
-
-While you type in any app, Cotypist shows the next words after the caret as ghost text that a Tab press inserts.
-
-#### Current Reality
-
-Upstream feature. It starts at `CotypistService` in `cotypist-service.swift`.
-
-#### Source Files
-
-See [`typing-suggestions/cotypist-suggestions.md`](typing-suggestions/cotypist-suggestions.md) for full implementation and test file listings.
-
----
-
-### Suggestion model
-
-#### Description
-
-Cotypist runs a local base model on this Mac to continue the text before the caret, with a prompt cache that survives between keystrokes.
-
-#### Current Reality
-
-Upstream feature. It starts at `CotypistEngine` in `cotypist-engine.swift`.
-
-#### Source Files
-
-See [`typing-suggestions/cotypist-engine.md`](typing-suggestions/cotypist-engine.md) for full implementation and test file listings.
-
----
-
-### Add the Cotypist input source
-
-#### Description
-
-Turning Cotypist on selects its input source and downloads the model when it is missing, with a floating guide in System Settings until the source has been added.
-
-#### Current Reality
-
-Upstream feature. It starts at `CotypistSetup` in `cotypist-setup.swift`.
-
-#### Source Files
-
-See [`typing-suggestions/cotypist-setup.md`](typing-suggestions/cotypist-setup.md) for full implementation and test file listings.
-
----
-
-### Keep suggestions quiet in apps
-
-#### Description
-
-Cotypist keeps quiet in the applications the user adds to a list, where each app is its own saved setting.
-
-#### Current Reality
-
-Upstream feature. It starts at `CotypistQuietApps` in `cotypist-quiet-apps.swift`.
-
-#### Source Files
-
-See [`typing-suggestions/cotypist-quiet-apps.md`](typing-suggestions/cotypist-quiet-apps.md) for full implementation and test file listings.
-
----
-
-### Suggestion length and frequency
-
-#### Description
-
-The suggestion length and frequency settings set how many words Cotypist shows and how sure the model must be before it shows anything.
-
-#### Current Reality
-
-Upstream feature. It starts at `CotypistShaper` in `cotypist-shaper.swift`.
-
-#### Source Files
-
-See [`typing-suggestions/cotypist-shaping.md`](typing-suggestions/cotypist-shaping.md) for full implementation and test file listings.
-
----
-
 ## 14. COMPUTER USE
 
 ### Computer use agent
@@ -3059,54 +2993,6 @@ Upstream feature. It starts at `ComputerUseLocalPlanner` in `computer-use-local-
 #### Source Files
 
 See [`computer-use/computer-use-local-planner.md`](computer-use/computer-use-local-planner.md) for full implementation and test file listings.
-
----
-
-### Quill rewrites selected text
-
-#### Description
-
-Quill turns a spoken instruction into one replacement for the highlighted text or one insertion at the cursor.
-
-#### Current Reality
-
-Upstream feature. It starts at `QuilTransformationPrompt` in `quil-transformation.swift`.
-
-#### Source Files
-
-See [`computer-use/quill-rewrite.md`](computer-use/quill-rewrite.md) for full implementation and test file listings.
-
----
-
-### Quill assistant window
-
-#### Description
-
-The Quill assistant window shows the answer below the notch with the spoken question, a Copy button and a Follow up button.
-
-#### Current Reality
-
-Upstream feature. It starts at `QuillAssistantView` in `design-system/organisms/quill-answer-panel.swift`.
-
-#### Source Files
-
-See [`computer-use/quill-assistant.md`](computer-use/quill-assistant.md) for full implementation and test file listings.
-
----
-
-### Quill instruction preview
-
-#### Description
-
-The Quill instruction preview shows the transcribed instruction below the notch while the edit is still running.
-
-#### Current Reality
-
-Upstream feature. It starts at `QuilInstructionPreview` in `quil-instruction-preview.swift`.
-
-#### Source Files
-
-See [`computer-use/quill-instruction-preview.md`](computer-use/quill-instruction-preview.md) for full implementation and test file listings.
 
 ---
 
@@ -3924,7 +3810,7 @@ The sidebar lists the app screens and the meeting folders and changes the screen
 
 #### Current Reality
 
-Upstream feature that the fork features `people-page` and `raycast-layout-search-sidebar` changed. It starts at `SidebarView` in `sidebar-view.swift`, and the sections, keys and row accessories start at `SidebarSection` in `sidebar-order.swift`. The compact rail scrolls the selected Terminal row into view, and the overlay opens on the row of the page behind it.
+Upstream feature that the fork features `people-page` and `raycast-layout-search-sidebar` changed. It starts at `SidebarView` in `sidebar-view.swift`, the groups at `SidebarLayout` in `sidebar-layout.swift` and the keys and row accessories at `SidebarShortcuts` in `sidebar-order.swift`. The compact rail scrolls the selected Terminal row into view, and the overlay opens on the row of the page behind it.
 
 #### Source Files
 
@@ -3932,15 +3818,15 @@ See [`app-shell/sidebar.md`](app-shell/sidebar.md) for full implementation and t
 
 ---
 
-### Reorder sidebar items and sections
+### Group and reorder sidebar rows
 
 #### Description
 
-A person drags sidebar rows or whole sections, or uses their menus and VoiceOver actions, and the app keeps both orders.
+A person makes their own sidebar groups and moves rows and groups by dragging, menus, keys or VoiceOver, and the app keeps the layout.
 
 #### Current Reality
 
-Upstream feature that the fork feature `raycast-layout-search-sidebar` changed: a row moves within its sidebar section and a heading moves its whole section. `SidebarOrder` stores row and section tokens, and `allSections` and `numberedDisplayOrder` drive the column, rail and keys. It starts at `SidebarOrder` in `sidebar-order.swift`.
+Upstream feature that the fork feature `raycast-layout-search-sidebar` changed: the fixed sidebar sections give way to one Menu list and the person's own groups, with Chat and Terminal fixed above Settings. `SidebarLayout` stores the rows, groups and folds. It starts at `SidebarLayout` in `sidebar-layout.swift`.
 
 #### Source Files
 
@@ -4128,7 +4014,7 @@ See [`app-shell/connector.md`](app-shell/connector.md) for full implementation a
 
 #### Description
 
-The app plays cue sounds for dictation, Quill and model preparation events, and the meeting overlay plays synthesized chimes, Mac system sounds, custom audio files or a Spotify song with an optional music pause and Spotify start.
+The app plays cue sounds for dictation and model preparation events, and the meeting overlay plays synthesized chimes, Mac system sounds, custom audio files or a Spotify song with an optional music pause and Spotify start.
 
 #### Current Reality
 

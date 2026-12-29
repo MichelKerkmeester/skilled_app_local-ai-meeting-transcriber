@@ -30,7 +30,7 @@ struct TranscriberAvatar: View {
             .textCase(.uppercase)
             .font(m.font(size: fontSize))
             // Wide letters shrink to fit the circle instead of losing the second one to an ellipsis.
-            .lineLimit(1)
+            .transcriberCut(Self.initials(name))
             .minimumScaleFactor(0.7)
             .foregroundStyle(TranscriberTheme.textPrimary)
             .frame(width: m.rem(size), height: m.rem(size))

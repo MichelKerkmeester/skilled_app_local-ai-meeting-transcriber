@@ -35,10 +35,23 @@ enum MeetingPageStateShots {
 
     // MARK: - 1. FINISHED MEETING
 
+    /// Faces at rest carry no menu trigger, so the card opens through the action VoiceOver offers on each face.
+    private static func showPersonCard(in window: NSWindow) {
+        NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+        Task { @MainActor in
+            for _ in 0..<60 {
+                for face in window.contentView.map(RenderedAccessibilityNode.all) ?? []
+                where face.runAction(named: TranscriberAvatarStackLogic.cardActionName) { return }
+                try? await Task.sleep(for: .milliseconds(20))
+            }
+            Issue.record("the title row has no face that shows its card")
+        }
+    }
+
     private static func finished() -> [Shot] {
         [
-            notes("04y-meeting-people-panel", "A finished meeting with a face under the pointer: the person actions open from the faces in the title row") { _ in }
-                .opening { fixture, window in fixture.openItemContextMenu(in: window, where: { $0.hasPrefix("avatar-") }) },
+            notes("04y-meeting-people-panel", "A finished meeting with the card of one person open from the faces in the title row") { _ in }
+                .opening { _, window in showPersonCard(in: window) },
             Shot(name: "04y2-meeting-people-sheet", state: "The People sheet: everyone in the meeting with a way to remove them, Add person, Find participants and Done",
                  size: NSSize(width: 480, height: 460), prepare: { _ = try? $0.prepareBoardNotesMeeting() }, view: { fixture in
                 AnyView(MeetingPeopleSheet(meetingID: fixture.appState.selectedMeetingID ?? 0, controller: fixture.controller))

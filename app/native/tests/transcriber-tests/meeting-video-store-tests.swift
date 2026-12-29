@@ -24,6 +24,17 @@ struct MeetingVideoStoreTests {
             #expect(!FileManager.default.fileExists(atPath: try videos.url(for: video.path).path))
         }
     }
+    @Test func aLibraryThatCannotBeOpenedReportsItsOwnError() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        // Many times, because reading a closed connection only crashes when its memory is used again.
+        for _ in 0..<50 {
+            let error = try #require(throws: NSError.self) {
+                _ = try MeetingVideoStore(databaseURL: folder.appendingPathComponent("missing.db"), root: folder)
+            }
+            #expect(error.code == Int(SQLITE_CANTOPEN))
+            #expect(error.localizedDescription == "unable to open database file")
+        }
+    }
     @Test func completedVideoSurvivesDatabaseFailureAndRecovers() throws {
         try withStore { store, db, _ in
             let item = MeetingVideoClip(kind: .meetingVideo, meetingID: 42, source: "Display", path: "recover.mp4")

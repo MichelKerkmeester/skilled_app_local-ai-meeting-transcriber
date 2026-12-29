@@ -185,7 +185,7 @@ enum DictionaryListLogic {
                               mark: row.isOn ? .on : .off) { onToggle(row) }
         }
         let add = rows.filter(\.isAdd).map { row in
-            TranscriberAction(id: "\(id)-add", title: row.title, symbol: "plus", symbolInMarkColumn: true, perform: onAdd)
+            TranscriberAction(id: "\(id)-add", title: row.title, symbol: "plus", perform: onAdd)
         }
         // Switches keep the panel open. Add tag stands apart, since it closes it for the editor.
         return [

@@ -55,7 +55,7 @@ The tree shows the main entries. The folder holds more files than it lists.
 
 | File | Responsibility |
 |---|---|
-| `dictation-store.swift` | `DictationStore` creates the database schema and reads and writes dictations, meetings, folders, participants, Quill conversations and sync rows. |
+| `dictation-store.swift` | `DictationStore` creates the database schema and reads and writes dictations, meetings, folders, participants and sync rows. |
 | `folder-change-store.swift` | Checked folder creates, renames, moves, deletes and meeting filing in one transaction, with before and after snapshots and mode 0600 JSON backups that carry no meeting titles. |
 | `folder-order-config-file.swift` | Reads and writes only `folder_order`, using the shared byte-preserving settings writer. |
 | `folder-tree.swift` | `FolderTree` orders a broken tree without hiding rows and moves a folder branch before or after a sibling. |

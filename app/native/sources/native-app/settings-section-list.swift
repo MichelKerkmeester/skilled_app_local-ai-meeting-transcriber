@@ -76,7 +76,7 @@ struct SettingsSearchSection: Hashable, Identifiable {
         }
     }
 
-    /// The group heading a result list prints, such as "Experimental / Quill · 4".
+    /// The group heading a result list prints, such as "Experimental / Computer Use · 4".
     var groupTitle: String {
         SettingsSearchTaxonomy.groupTitle(path: pathTitle, count: hitCount)
     }
@@ -112,7 +112,7 @@ struct SettingsSearchHeader: Equatable {
         self.clearHint = SettingsCopy.Search.clearHint
     }
 
-    /// The header names the query and its result records, such as `7 results for “quill”`, with a
+    /// The header names the query and its result records, such as `7 results for “planner”`, with a
     /// singular form for one hit, because it counts result records rather than match occurrences.
     var title: String {
         "\(total) \(total == 1 ? "result" : "results") for “\(query)”"
@@ -209,7 +209,7 @@ enum SettingsSearchIndex {
             .init("Capture mode", detail: "Live meeting records the call and your mic, In person the mic only. Each meeting can switch on its Today card or while it records.", setting: "meeting_capture_mode"),
         ]),
         .init(heading: "Before a meeting", destination: .pane(.meetings), rows: [
-            .init("Show a full-screen notice", detail: "Get a reminder before a meeting on your calendar.", setting: "meeting_now_overlay", terms: "Meeting overlay"),
+            .init("Show a full-screen notice", detail: "See a reminder on every display before a calendar meeting.", setting: "meeting_now_overlay", terms: "Meeting overlay"),
             .init("Reminder time", detail: "Count back from the start time on your calendar.", setting: "meeting_now_lead_time", terms: "Overlay lead time"),
         ]),
         .init(heading: "During a meeting", destination: .pane(.meetings), rows: [
@@ -322,6 +322,8 @@ enum SettingsSearchIndex {
         ]),
         .init(heading: "Recording indicator", destination: .pane(.appearance), rows: [
             .init("Keep visible when idle", detail: "When off, appears only during recording and processing.", setting: "show_floating_indicator"),
+            .init("During a meeting", detail: "Show window keeps the recording line. Small dot hides it.",
+                  setting: "during_meeting", terms: "Hide recording window dot"),
             .init("Position", setting: "indicator_position"),
             .init("Notch style", detail: "How a meeting is shown: one line under the notch, or two wings beside the camera.", setting: "notch_style"),
             .init("Show keyboard shortcut on hover", setting: "show_hotkey_hover"),
@@ -332,21 +334,8 @@ enum SettingsSearchIndex {
             .init("Planner provider", setting: "cua_backend"),
             .init("Planner model", setting: "cua_model"),
             .init("Execution timeout", detail: "Limits desktop observation and actions. Model thinking and time spent answering questions are excluded."),
-        ]),
-        .init(heading: "Quill", destination: .pane(.experimental), rows: [
-            .init("Rewrite selected text", detail: "Highlight text to transform it. With no selection, Quill generates and pastes at the cursor.", setting: "quill"),
-            .init("Play Quill sounds", setting: "quill_sound"),
-            .init("Writing model source", detail: "Shared by Quill and Computer Use writing tasks.", setting: "quill_source"),
-            .init("Writing model", setting: "quill_local_model"),
-        ]),
-        .init(heading: "Cotypist", destination: .pane(.experimental), rows: [
-            .init("Typeahead suggestions", setting: "cotypist_enabled"),
-            .init("Suggestion length", setting: "cotypist_length"),
-            .init("How often to suggest", detail: "Fewer shows only suggestions the model is sure of.", setting: "cotypist_frequency"),
-            .init("Pause before completing", setting: "cotypist_word_pause"),
-            .init("Finish half-typed words", setting: "cotypist_complete_words"),
-            .init("Use on-screen text", detail: "Reads the window around the text field. Off while a meeting records.", setting: "cotypist_screen_context"),
-            .init("Quiet in these apps", detail: "Cotypist won't suggest anything in apps you add here."),
+            .init("Writing model source", detail: "Used by Computer Use writing tasks.", setting: "computer_use_writing_source"),
+            .init("Writing model", setting: "computer_use_writing_local_model"),
         ]),
         .init(heading: "Transcription", destination: .models(.dictation), rows: [
             .init("Parakeet"),
@@ -354,8 +343,6 @@ enum SettingsSearchIndex {
         ]),
         .init(heading: "Live meetings", destination: .models(.streaming)),
         .init(heading: "Cleanup", destination: .models(.postProcessing)),
-        .init(heading: "Quill", destination: .models(.quill)),
-        .init(heading: "Cotypist", destination: .models(.cotypist)),
     ]
 
     /// The entries with the models a query names added under their Models category, by the names
@@ -422,7 +409,7 @@ enum SettingsSearchIndex {
     /// rows. A row matches on its label, its description, the label of the setting definition it
     /// draws (`settingLabels`, keyed by setting id), its section heading and its page, so
     /// "floating" finds "Keep visible when idle" through "Always show floating indicator".
-    /// Hidden headings (Cotypist when it is unavailable) never match.
+    /// Hidden headings never match.
     static func sections(_ query: String, hiding hidden: Set<String> = [],
                          settingLabels: [String: String] = [:],
                          in entries: [SettingsSearchEntry] = entries) -> [SettingsSearchSection] {
@@ -742,9 +729,8 @@ struct SettingsSearchResults: View {
                 Text(model.label)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textSecondary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help(model.label)
+                    .transcriberCut(model.label)
+                    .transcriberHelp(model.label)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             if let reason {

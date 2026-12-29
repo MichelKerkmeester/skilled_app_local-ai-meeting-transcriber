@@ -69,7 +69,7 @@ struct TranscriberTimeLink: View {
                 action()
                 return .handled
             }
-            .help(TranscriberTimeLinkLogic.help(time: time, verb: verb))
+            .transcriberHelp(TranscriberTimeLinkLogic.help(time: time, verb: verb))
             .accessibilityLabel(TranscriberTimeLinkLogic.accessibilityLabel(time: time, verb: verb))
         } else {
             pill
@@ -95,7 +95,7 @@ struct TranscriberTimeLink: View {
                                         weight: .medium))
                 .monospacedDigit()
                 .foregroundStyle(isActive ? TranscriberTheme.textPrimary : TranscriberTheme.textSecondary)
-                .lineLimit(1)
+                .transcriberCut(time)
         }
         .padding(.horizontal, action == nil ? 0 : rem(isChip ? NotesEditorMetrics.timestampChipPaddingX : MeetingPageMetrics.timeLinkPaddingX))
         .padding(.vertical, action == nil || isChip ? 0 : rem(MeetingPageMetrics.timeLinkPaddingY))

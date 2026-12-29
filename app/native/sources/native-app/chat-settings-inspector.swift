@@ -90,7 +90,7 @@ struct ChatSettingsInspector: View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             TranscriberFormSectionHeader(ChatCopy.Common.meetingContext)
             Button(action: onChooseScope) { TranscriberMenuFieldLabel(glyph: scopeGlyph, text: scopeLabel) }
-                .buttonStyle(.plain)
+                .buttonStyle(.transcriberPlain)
                 .accessibilityIdentifier(ChatPopoverIdentifiers.scope)
                 .accessibilityLabel(ChatCopy.Common.meetingContextLabel(scopeLabel))
                 .accessibilityHint(ChatCopy.Inspector.chooseScopeHint)
@@ -248,7 +248,7 @@ struct ChatSettingsInspector: View {
             }
             .buttonStyle(.transcriber(.quiet, size: .regular))
             .disabled(settings == nil && instructions == loadedInstructions)
-            .help(ChatCopy.Inspector.followDefaultHelp)
+            .transcriberHelp(ChatCopy.Inspector.followDefaultHelp)
             Spacer(minLength: 0)
             Button {
                 commitInstructions()
@@ -259,7 +259,7 @@ struct ChatSettingsInspector: View {
             // Bordered and dim until this chat differs from the default, then filled, as Save is.
             .buttonStyle(.transcriber(canSaveDefault ? .primary : .secondary, size: .regular))
             .disabled(!canSaveDefault)
-            .help(ChatCopy.Inspector.saveDefaultHelp)
+            .transcriberHelp(ChatCopy.Inspector.saveDefaultHelp)
         }
     }
 

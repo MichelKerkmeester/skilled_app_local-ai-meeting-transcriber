@@ -44,6 +44,137 @@ struct TranscriberFolderTreeRowContent: Equatable {
     var spoken: String
 }
 
+// MARK: - 2b. ROW LAYOUT
+/// Lays the flexible Name cell out beside the fixed trailing columns. The remaining inset width is
+/// proposed here on every layout, so a width step changes no stored content value.
+struct TranscriberFolderTreeRowLayout: Layout {
+    struct Column: Equatable {
+        let width: CGFloat
+        let alignment: Alignment
+    }
+
+    let gap: CGFloat
+    let horizontalInset: CGFloat
+    let trailing: [Column]
+    /// The Name width the table names for a row measured without an offered width, such as a
+    /// fixed-size gallery row. A width proposal always takes the remaining room instead.
+    let intrinsicNameWidth: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let totalWidth = proposal.width ?? (2 * horizontalInset + intrinsicNameWidth
+            + trailing.reduce(0) { $0 + $1.width }
+            + gap * CGFloat(max(subviews.count - 1, 0)))
+        let widths = columnWidths(totalWidth: totalWidth)
+        let height = proposal.height ?? subviews.enumerated().map { index, subview in
+            subview.sizeThatFits(ProposedViewSize(width: widths[index], height: nil)).height
+        }.max() ?? 0
+        return CGSize(width: totalWidth, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews,
+                       cache: inout ()) {
+        guard !subviews.isEmpty else { return }
+        let widths = columnWidths(totalWidth: bounds.width)
+        var x = bounds.minX + horizontalInset
+        for (index, subview) in subviews.enumerated() {
+            if index > 0 { x += gap }
+            let width = widths[index]
+            let measured = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
+            let height = min(measured.height, bounds.height)
+            let y = bounds.minY + (bounds.height - height) / 2
+            subview.place(at: CGPoint(x: x, y: y), anchor: .topLeading,
+                          proposal: ProposedViewSize(width: width, height: height))
+            x += width
+        }
+    }
+
+    /// The remaining room after the fixed trailing cells and every gap, zero at the least.
+    func columnWidths(totalWidth: CGFloat) -> [CGFloat] {
+        let fixed = trailing.reduce(0) { $0 + $1.width }
+        let gaps = CGFloat(trailing.count) * gap
+        let name = max(totalWidth - 2 * horizontalInset - gaps - fixed, 0)
+        return [name] + trailing.map(\.width)
+    }
+
+}
+
+// MARK: - 3. EQUATABLE ROW TEXT
+/// The name and its count, which depend on no width. Its body runs again only when the words, the
+/// column, the zoom, the selection or the interaction state changes.
+private struct TranscriberFolderTreeRowNameText: View, Equatable {
+    let content: TranscriberFolderTreeRowContent
+    let column: FoldersColumn
+    let width: CGFloat?
+    let isSelected: Bool
+    let isHovering: Bool
+    let zoom: CGFloat
+
+    var body: some View {
+        let _ = PerformanceCounters.count(.folderTreeRowBodyRuns)
+        return HStack(spacing: TranscriberTheme.spacing8) {
+            // One type role for a folder, a meeting and the older row, so a name reads at the
+            // same step whatever stands above or below it.
+            Text(content.name)
+                .font(TranscriberTheme.captionMedium())
+                .foregroundStyle(content.kind == .more ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
+                .transcriberCut(content.name)
+            if let count = content.count {
+                Text("\(count)")
+                    .font(TranscriberTheme.metadata())
+                    .monospacedDigit()
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .fixedSize()
+            }
+        }
+    }
+}
+
+/// A trailing text cell at its fixed width. Its input excludes the flexible Name width, so a
+/// width step leaves it standing while the layout places it.
+private struct TranscriberFolderTreeRowFigure: View, Equatable {
+    let content: TranscriberFolderTreeRowContent
+    let column: FoldersColumn
+    let width: CGFloat
+    let isSelected: Bool
+    let isHovering: Bool
+    let zoom: CGFloat
+
+    var body: some View {
+        let _ = PerformanceCounters.count(.folderTreeRowBodyRuns)
+        let text = column == .dateTime ? content.dateTime : content.length
+        return Text(text)
+            .font(TranscriberTheme.metadata())
+            .monospacedDigit()
+            .foregroundStyle(isSelected ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+            .transcriberCut(text)
+            .fixedSize()
+            .frame(width: width, alignment: .trailing)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The open task badge of a row, at its fixed column width.
+private struct TranscriberFolderTreeRowTasks: View, Equatable {
+    let content: TranscriberFolderTreeRowContent
+    let column: FoldersColumn
+    let width: CGFloat
+    let isSelected: Bool
+    let isHovering: Bool
+    let zoom: CGFloat
+
+    var body: some View {
+        let _ = PerformanceCounters.count(.folderTreeRowBodyRuns)
+        return ZStack {
+            if content.openTasks > 0 {
+                TranscriberBadge(text: "\(content.openTasks) open", tabularDigits: true).fixedSize()
+            }
+        }
+        .frame(width: width, alignment: .trailing)
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - 4. ROW VIEW
 struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
     let content: TranscriberFolderTreeRowContent
     let layout: TranscriberTableColumnLayout<FoldersColumn>
@@ -62,21 +193,30 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
     var drop: TranscriberDragMark? = nil
     @State private var isHovering = false
 
+    private var trailingColumns: [TranscriberTableColumn<FoldersColumn>] {
+        layout.columns.filter { $0.key != .name }
+    }
+
+    private var isInteracting: Bool { isHovering || forceHover }
+
     var body: some View {
-        let _ = PerformanceCounters.count(.folderTreeRowBodyRuns)
+        let _ = PerformanceCounters.count(.folderTreeRowShellRuns)
         let light = drop?.light
-        HStack(spacing: rem(TranscriberInlineTableMetrics.columnGap)) {
-            ForEach(layout.columns) { column in
-                // A frame around nothing takes no room, so the stack stands in for an empty cell
-                // and its column keeps its place. It draws nothing, unlike a clear ground.
-                ZStack { cell(column.key) }
-                    .frame(width: layout.width(column.key), alignment: column.alignment)
-                    // The words of a drop take the cells of the day and time and the length.
+        return TranscriberFolderTreeRowLayout(
+            gap: rem(TranscriberInlineTableMetrics.columnGap),
+            horizontalInset: rem(TranscriberInlineTableMetrics.horizontalInset),
+            trailing: trailingColumns.map {
+                .init(width: layout.width($0.key) ?? 0, alignment: $0.alignment)
+            },
+            intrinsicNameWidth: layout.width(.name) ?? 0
+        ) {
+            nameCell
+                .frame(maxWidth: .infinity, alignment: .leading)
+            ForEach(trailingColumns) { column in
+                trailingCell(column)
                     .opacity(isCovered(column.key, by: light) ? 0 : 1)
             }
-            Spacer(minLength: 0)
         }
-        .padding(.horizontal, rem(TranscriberInlineTableMetrics.horizontalInset))
         .frame(height: rem(TranscriberFolderTreeRowMetrics.height.height))
         .overlay(alignment: .trailing) {
             if let light, hasTrailingCells {
@@ -102,9 +242,10 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
         }
         .contentShape(Rectangle())
         .onTapGesture(count: 2, perform: onOpen)
+        .transcriberPointer()
         .simultaneousGesture(TapGesture().onEnded { onSelect() })
         .onHover { isHovering = $0 }
-        .help(content.name)
+        .transcriberHelp(content.name)
         .accessibilityElement(children: .contain)
     }
 
@@ -121,7 +262,7 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
         Text(light.words)
             .font(TranscriberTheme.metadata().weight(.semibold))
             .foregroundStyle(light.takesDrop ? TranscriberTheme.accentText : TranscriberTheme.textSecondary)
-            .lineLimit(1)
+            .transcriberCut(light.words)
             .fixedSize()
     }
 
@@ -143,31 +284,26 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
     }
 
     @ViewBuilder
-    private func cell(_ column: FoldersColumn) -> some View {
-        switch column {
-        case .name: nameCell
+    private func trailingCell(_ column: TranscriberTableColumn<FoldersColumn>) -> some View {
+        switch column.key {
         case .tasks:
-            Group {
-                if content.openTasks > 0 {
-                    TranscriberBadge(text: "\(content.openTasks) open", tabularDigits: true).fixedSize()
-                }
-            }
-            .accessibilityHidden(true)
+            let width = layout.width(column.key) ?? 0
+            TranscriberFolderTreeRowTasks(content: content, column: column.key, width: width,
+                                          isSelected: isSelected, isHovering: isInteracting,
+                                          zoom: TranscriberTheme.zoom.factor)
+                .equatable()
         case .people:
-            people().fixedSize()
-        case .dateTime: figure(content.dateTime)
-        case .length: figure(content.length)
+            ZStack { people().fixedSize() }
+                .frame(width: layout.width(column.key), alignment: column.alignment)
+        case .dateTime, .length:
+            let width = layout.width(column.key) ?? 0
+            TranscriberFolderTreeRowFigure(content: content, column: column.key, width: width,
+                                           isSelected: isSelected, isHovering: isInteracting,
+                                           zoom: TranscriberTheme.zoom.factor)
+                .equatable()
+        case .name:
+            EmptyView()
         }
-    }
-
-    private func figure(_ text: String) -> some View {
-        Text(text)
-            .font(TranscriberTheme.metadata())
-            .monospacedDigit()
-            .foregroundStyle(isSelected ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
-            .lineLimit(1)
-            .fixedSize()
-            .accessibilityHidden(true)
     }
 
     private var nameCell: some View {
@@ -177,11 +313,17 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
             if let editor {
                 editor
             } else {
-                nameWords
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(content.spoken)
-                    .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-                    .accessibilityAction(.default, onOpen)
+                HStack(spacing: TranscriberTheme.spacing8) {
+                    TranscriberFolderTreeRowNameText(
+                        content: content, column: .name, width: nil, isSelected: isSelected,
+                        isHovering: isInteracting, zoom: TranscriberTheme.zoom.factor)
+                        .equatable()
+                    marks()
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(content.spoken)
+                .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+                .accessibilityAction(.default, onOpen)
             }
             if let light = drop?.light, !hasTrailingCells { words(of: light) }
             Spacer(minLength: 0)
@@ -220,34 +362,16 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
                     .accessibilityHidden(true)
             }
         case .more:
-            TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+            TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .accessibilityHidden(true)
-        }
-    }
-
-    private var nameWords: some View {
-        HStack(spacing: TranscriberTheme.spacing8) {
-            // One type role for a folder, a meeting and the older row, so a name reads at the
-            // same step whatever stands above or below it.
-            Text(content.name)
-                .font(TranscriberTheme.captionMedium())
-                .foregroundStyle(content.kind == .more ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            if let count = content.count {
-                Text("\(count)")
-                    .font(TranscriberTheme.metadata())
-                    .monospacedDigit()
-                    .foregroundStyle(TranscriberTheme.textTertiary)
-                    .fixedSize()
-            }
-            marks()
         }
     }
 }
 
 extension PerformanceCounters.Name {
-    /// A row of the folder tree drew its body.
+    /// A row of the folder tree drew its unchanged content.
     static let folderTreeRowBodyRuns = PerformanceCounters.Name(rawValue: "folderTreeRowBodyRuns")
+    /// A row of the folder tree described its layout shell.
+    static let folderTreeRowShellRuns = PerformanceCounters.Name(rawValue: "folderTreeRowShellRuns")
 }

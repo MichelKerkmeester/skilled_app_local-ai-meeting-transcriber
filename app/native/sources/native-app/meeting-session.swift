@@ -2738,7 +2738,7 @@ final class MeetingSession {
     ) async -> [SpeechSegment] {
         fputs("[meeting] no system chunks survived, falling back to full-session system transcription\n", stderr)
         do {
-            let result = try await transcriptionCoordinator.transcribeMeeting(
+            let result = try await transcriptionCoordinator.transcribeSystemFallback(
                 at: systemAudioURL,
                 backend: currentBackend(),
                 cohereLanguage: config.resolvedCohereLanguage,

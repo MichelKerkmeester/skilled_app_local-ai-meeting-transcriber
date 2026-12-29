@@ -37,7 +37,7 @@ public struct TranscriberAttachment: View {
                 TranscriberPhosphorIcon(icon, size: theme.glyphSmall).foregroundStyle(ink).accessibilityHidden(true)
             }
             AttachmentTitleLayout(maximum: theme.metric(maximumTitleWidth)) {
-                Text(title).font(theme.caption()).lineLimit(1).truncationMode(.tail)
+                Text(title).font(theme.caption()).transcriberCut(title)
                     .foregroundStyle(isEnabled ? AnyShapeStyle(.primary) : AnyShapeStyle(ink))
             }
             Button(action: onRemove) {
@@ -45,7 +45,7 @@ public struct TranscriberAttachment: View {
                     .frame(width: theme.metric(Self.removeSide), height: theme.metric(Self.removeSide))
             }
             .buttonStyle(.transcriber(.quiet, compresses: false, disabledPlate: false))
-            .help("Remove \(title)")
+            .transcriberHelp("Remove \(title)")
             .accessibilityLabel("Remove \(title)")
         }
         .padding(.leading, theme.spacing8)

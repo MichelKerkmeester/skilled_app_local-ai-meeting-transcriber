@@ -76,8 +76,6 @@ public enum LegacyIdentityTable {
         (decode("cXdlbjM1LTJiLW11ZXNsaS1jbGVhbnVwLXYxMi1tbHgtOGJpdA=="), ModelSourceTable.qwen2BCleanupV12MLX),
         (decode("cXdlbjM1LTAuOGItbXVlc2xpLWNsZWFudXAtdjE0LW1seC04Yml0"), ModelSourceTable.qwen08CleanupV14MLX),
         (decode("cXdlbjM1LTJiLW11ZXNsaS1jbGVhbnVwLXYxNC1tbHgtOGJpdA=="), ModelSourceTable.qwen2BCleanupV14MLX),
-        (decode("cXdlbjM1LTAuOGItYmFzZS1jb3R5cGlzdC1tbHgtNGJpdA=="), ModelSourceTable.qwen08Cotypist),
-        (decode("cXdlbjM1LTJiLWJhc2UtY290eXBpc3QtbWx4LTRiaXQ="), ModelSourceTable.qwen2BCotypist),
     ]
 
     // MARK: - 2.3 LOOKUPS

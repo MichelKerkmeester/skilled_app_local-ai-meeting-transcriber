@@ -55,7 +55,7 @@ The player stands at the foot of the transcript while its rows scroll, behind on
 | `native/sources/native-app/design-system/molecules/transcript-turn.swift` | Shared | line 17: TranscriberTranscriptTurn draws one saved gutter turn or live turn with its time link and highlight slot |
 | `native/sources/native-app/design-system/molecules/search-highlight.swift` | Shared | line 239: TranscriberSearchHighlight and TranscriberSearchHighlightLogic draw every transcript find match |
 | `native/sources/native-app/design-system/atoms/time-link.swift` | Shared | line 40: TranscriberTimeLink draws the notes time pill and seeks in place, while a saved transcript row carries its plain time |
-| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 783: MeetingSpeakerChip.title supplies the display name for the speaker column |
+| `native/sources/native-app/meeting-speaker-assignment-view.swift` | Handler | line 782: MeetingSpeakerChip.title supplies the display name for the speaker column |
 | `native/sources/native-app/meeting-page-models.swift` | Handler | line 270: MeetingDocumentTabsPolicy gives the tabs to a finished meeting only |
 | `native/sources/native-app/controller.swift` | Handler | `saveTranscriptEdit` stores transcript edits |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | `updateRawTranscript` writes the raw transcript column while it still holds the text the edit knows |

@@ -17,7 +17,7 @@ The one-row formatting bar that floats over selected text in the notes document.
 ### Use it for
 
 - Its notes editor surface. Keep page-local copies out of screens.
-- A notes column narrower than 460 points (`NotesEditorMetrics.selectionBubbleWidth`).
+- A notes column narrower than the Selection bubble.
 - A template layout at any width.
 
 ### Use something else
@@ -30,8 +30,9 @@ The one-row formatting bar that floats over selected text in the notes document.
 |---|---|---|
 | Block type | The current block type button with a caret | No |
 | Inline marks | Bold, Italic, Underline, Strikethrough, Inline code and Link, in that order | No |
+| Text color | The color button, right after Link | Yes in a template layout |
 | Lists | The Bulleted list and Numbered list commands | Yes |
-| More formatting | Its button and the skills and blocks that do not fit in the row | No |
+| More formatting | Its button and the tools and blocks that do not fit in the row | No |
 | Ask | The Ask button with its word | Yes in a template layout |
 
 ### Layout
@@ -51,8 +52,8 @@ The one-row formatting bar that floats over selected text in the notes document.
 
 ### More formatting
 
-- More formatting starts with Improve writing, Proofread, Shorten and Make action item.
-- It then holds the blocks that do not fit.
+- It holds the tools that left the row, then the blocks.
+- Each row has a tooltip with its name and its key or typing sign.
 
 ## States
 
@@ -66,7 +67,7 @@ The one-row formatting bar that floats over selected text in the notes document.
 ### Overflow
 
 - In a narrower column the list commands and the marks move into More formatting, one at a time in `overflowOrder`.
-- The order is Numbered, Bulleted, Link, Inline code, Strikethrough, Underline, Italic and Bold.
+- The order is Numbered, Bulleted, Link, Inline code, Strikethrough, Text color, Underline, Italic and Bold.
 - No control loses its word and Ask never leaves.
 - `NotesToolbarModel.fittingSteps` lists the rows. The view draws the widest one that fits.
 
@@ -76,7 +77,7 @@ The one-row formatting bar that floats over selected text in the notes document.
 
 ### Template layout
 
-- In a template layout, Insert timestamp, the Ask button and the four writing skills of More formatting all stay out.
+- In a template layout, Insert timestamp, the color button and the Ask button stay out.
 - A template layout clips nothing, so its bar may reach past the last line.
 
 ### Panels
@@ -92,8 +93,8 @@ The one-row formatting bar that floats over selected text in the notes document.
 - `Command-U`: Underline.
 - `Shift-Command-S`: Strikethrough.
 - `Command-E`: Inline code.
-- `Command-K`: Link. It applies to selected text even though its help names no key, because Command-K opens Actions elsewhere on the page.
-- The help text of a mark names its key, except Link's help.
+- `Command-K`: Link, on selected text. Elsewhere Command-K opens Actions, so other rows name no key.
+- The help text of a mark names its key.
 - Every control is a Button with a tooltip.
 
 ### VoiceOver
@@ -125,7 +126,7 @@ The one-row formatting bar that floats over selected text in the notes document.
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `NotesEditorMetrics.toolbarSeparatorHeight` | `14` | The height of a notes toolbar group separator. |
-| `NotesEditorMetrics.toolbarSeparatorGap` | `8` | The gap around a notes toolbar group separator. |
+| `NotesEditorMetrics.toolbarSeparatorGap` | `6` | The gap around a notes toolbar group separator. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 | `NotesEditorMetrics.toolbarPaddingX` | `6` | The horizontal padding inside the notes toolbar bar. |
 | `NotesEditorMetrics.toolbarHeight` | `32` | The height of the notes toolbar bar. |

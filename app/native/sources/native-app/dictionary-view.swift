@@ -425,7 +425,7 @@ struct DictionaryView: View {
                         .font(TranscriberTheme.caption())
                         .foregroundStyle(TranscriberTheme.textTertiary)
                         .monospacedDigit()
-                        .lineLimit(1)
+                        .transcriberCut(DictionaryReviewCopy.reviewedToday(reviewedTodayCount))
                         .fixedSize()
                         .accessibilityIdentifier("dictionary.review.today")
                 }
@@ -693,8 +693,9 @@ struct DictionaryView: View {
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .monospacedDigit()
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .transcriberCut(DictionaryPageCopy.footer(words: state.index.groups.count,
+                                               corrections: model.total(of: state.index),
+                                               since: model.summary.since))
                     .frame(maxWidth: .infinity, minHeight: rem(DictionaryRowMetrics.footerHeight), alignment: .leading)
                     .padding(.horizontal, gutter)
                     .padding(.bottom, TranscriberTheme.spacing12)
@@ -713,9 +714,9 @@ struct DictionaryView: View {
                     .frame(width: DictionaryBrowserMetrics.boxSlotWidth, alignment: .leading)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.transcriberPlain)
             .disabled(state.order.isEmpty)
-            .help(mark == .on ? DictionaryPageCopy.Browser.clearShownMarks
+            .transcriberHelp(mark == .on ? DictionaryPageCopy.Browser.clearShownMarks
                               : DictionaryPageCopy.Browser.selectShownWords)
             .accessibilityLabel(DictionaryPageCopy.Browser.shownWordsMarked)
             .accessibilityValue(mark == .on ? DictionaryPageCopy.Browser.selected
@@ -743,7 +744,7 @@ struct DictionaryView: View {
         } label: {
             HStack(spacing: TranscriberTheme.spacing2) {
                 Text(key.title)
-                    .lineLimit(1)
+                    .transcriberCut(key.title)
                 if isActive {
                     TranscriberIcon(browser.sort.ascending ? .arrowUp : .arrowDown, size: TranscriberTheme.glyphMicro)
                         .accessibilityHidden(true)
@@ -754,8 +755,8 @@ struct DictionaryView: View {
             .frame(width: width, alignment: alignment)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .help(DictionaryPageCopy.Page.sortBy(key.title))
+        .buttonStyle(.transcriberPlain)
+        .transcriberHelp(DictionaryPageCopy.Page.sortBy(key.title))
         .accessibilityLabel(DictionaryPageCopy.Page.sortBy(key.title))
         .accessibilityValue(isActive ? key.directionTitle(ascending: browser.sort.ascending) : "")
     }
@@ -1929,7 +1930,7 @@ struct DictionaryGroupRow: View {
                 .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize))
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .monospacedDigit()
-                .lineLimit(1)
+                .transcriberCut("\(count)")
                 .frame(width: columns.corrections, alignment: .trailing)
         }
         .padding(.horizontal, TranscriberTheme.spacing8)
@@ -1983,7 +1984,7 @@ struct DictionaryGroupRow: View {
             .lineLimit(1)
             .truncationMode(.tail)
             .frame(width: width, alignment: .leading)
-            .help(text)
+            .transcriberHelp(text)
     }
 
     /// The word's tags as flat badges, as drawn. Whole chips stand to the column width and the
@@ -2004,7 +2005,7 @@ struct DictionaryGroupRow: View {
                 Text(DictionaryPageCopy.Table.moreTags(tags.count - shown))
                     .font(TranscriberTheme.metadata())
                     .foregroundStyle(countHovered ? TranscriberTheme.textPrimary : TranscriberTheme.textLabel)
-                    .lineLimit(1)
+                    .transcriberCut(DictionaryPageCopy.Table.moreTags(tags.count - shown))
                     .padding(.horizontal, TranscriberTheme.spacing4)
                     .padding(.vertical, TranscriberTheme.spacing2)
                     .background(countHovered ? TranscriberTheme.backgroundHover : Color.clear,
@@ -2013,7 +2014,7 @@ struct DictionaryGroupRow: View {
             }
         }
         .frame(width: width, alignment: .leading)
-        .help(tags.isEmpty ? "" : DictionaryPageCopy.Table.tags(tags.joined(separator: ", ")))
+        .transcriberHelp(tags.isEmpty ? "" : DictionaryPageCopy.Table.tags(tags.joined(separator: ", ")))
         .accessibilityHidden(true)
     }
 
@@ -2024,7 +2025,7 @@ struct DictionaryGroupRow: View {
         TranscriberMenuPanelHost.shared.present(
             TranscriberMenuPanelRequest(title: DictionaryPageCopy.List.tagsFor(group.word), sections: sections,
                                         variant: .list, onClose: onTagsPanelClose),
-            anchor: .list(trigger: rowAnchor.screenFrame), parent: rowAnchor.window)
+            anchor: rowAnchor.listAnchor(), parent: rowAnchor.window)
     }
 }
 
@@ -2065,7 +2066,7 @@ struct DictionaryMatchCell: View {
                 .font(TranscriberTheme.captionMedium())
                 .foregroundStyle(TranscriberTheme.textSecondary)
                 .monospacedDigit()
-                .lineLimit(1)
+                .transcriberCut(spec.percent)
                 .fixedSize()
             HStack(spacing: TranscriberTheme.spacing4) {
                 if showsBand {
@@ -2074,11 +2075,11 @@ struct DictionaryMatchCell: View {
                     Text(spec.band)
                         .font(TranscriberTheme.metadata())
                         .foregroundStyle(TranscriberTheme.textTertiary)
-                        .lineLimit(1)
+                        .transcriberCut(spec.band)
                         .fixedSize()
                 }
                 // The value opens its panel, and the caret says so at rest.
-                TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -2092,6 +2093,7 @@ struct DictionaryMatchCell: View {
         .focusEffectDisabled()
         .focused(focus, equals: focusValue)
         .onTapGesture { onOpen() }
+        .transcriberPointer()
         .onKeyPress(.leftArrow) {
             onStep(-1)
             return .handled
@@ -2106,7 +2108,7 @@ struct DictionaryMatchCell: View {
         }
         .modifier(DictionaryMatchPanelHost(isPresented: $isPresented, threshold: threshold, onCommit: onSet))
         // A narrow column draws the percent alone, so the help names the band with it.
-        .help(showsBand ? DictionaryListLogic.matchTermExplanation
+        .transcriberHelp(showsBand ? DictionaryListLogic.matchTermExplanation
               : DictionaryPageCopy.Match.help(percent: spec.percent, band: spec.band))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(DictionaryPageCopy.List.matchTerm)
@@ -2141,7 +2143,7 @@ struct DictionaryTagsCell: View {
             case .countButton:
                 TranscriberTagGroup(tags: tags.map { TranscriberTagGroup.Tag(id: $0, label: $0) }, isOpen: isOpen,
                                     onOpen: onOpen)
-                    .help(tags.joined(separator: ", "))
+                    .transcriberHelp(tags.joined(separator: ", "))
             case .chips(let shown):
                 TranscriberTagGroup(
                     title: tags.isEmpty ? DictionaryPageCopy.Row.noTags : DictionaryPageCopy.WordDetail.tags(tags.joined(separator: ", ")),
@@ -2276,7 +2278,7 @@ struct DictionaryNewWordRow: View {
         .fixedSize()
         .modifier(DictionaryMatchPanelHost(isPresented: $isMatchPresented, threshold: draft.threshold,
                                            onCommit: { draft.threshold = $0 }))
-        .help(DictionaryListLogic.createRowMatchHelp)
+        .transcriberHelp(DictionaryListLogic.createRowMatchHelp)
         .accessibilityLabel(DictionaryPageCopy.Match.accessibilityLabel(spec.percent, spec.band))
     }
 
@@ -2440,7 +2442,7 @@ private struct DictionaryMatchPanelHost: ViewModifier {
         let draft = DictionaryMatchDraft(threshold)
         self.draft = draft
         TranscriberCustomPanelHost.shared.present(width: DictionaryMatchPanel.width,
-                                                  anchor: .list(trigger: anchor.screenFrame), parent: anchor.window,
+                                                  anchor: anchor.listAnchor(), parent: anchor.window,
                                                   onDismiss: {
             // Saved here as well, for a row that scrolled out of the list under its open panel.
             self.draft = nil

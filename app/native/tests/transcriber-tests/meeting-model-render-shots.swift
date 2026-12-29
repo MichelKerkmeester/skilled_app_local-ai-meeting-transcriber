@@ -114,6 +114,23 @@ enum MeetingModelShots {
                 Issue.record("the Actions panel has no Transcription models row that opens")
             }
         }
+        // The model choice of a coming meeting stands in its panel, so its block is pressed first.
+        func openNextEventModels(in window: NSWindow) {
+            NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+            Task { @MainActor in
+                var chosen = false
+                for _ in 0..<100 {
+                    if !chosen, let content = window.contentView {
+                        chosen = RenderedAccessibilityNode.all(content).contains {
+                            $0.text.contains { $0.contains("Quillet weekly sync") } && $0.press()
+                        }
+                    }
+                    if chosen, TranscriberMenuTriggerRegistry.shared.open(matching: { $0 == "week-event-models" }, in: window) { return }
+                    try? await Task.sleep(for: .milliseconds(20))
+                }
+                Issue.record(chosen ? "the panel of the coming meeting has no model menu" : "the week shows no block of the coming meeting")
+            }
+        }
         // The Connection row stands under this heading, below the fold at 150 percent.
         func revealMistral(_ fixture: Fixture) {
             fixture.appState.settingsSearchAnchor = SettingsSearchIndex.anchor(SettingsCopy.Mistral.heading)
@@ -149,17 +166,15 @@ enum MeetingModelShots {
                 $0.seedTodayEvents()
                 $0.openPanel = .actions
             }.opening { _, window in openTranscriptionModels(in: window) },
-            page("01s-meetings-models-next-event", "The next calendar event in the folded header with its own model choice, and the menu that changes it for that event alone") { fixture in
+            page("01s-meetings-models-next-event", "The next calendar event chosen on the week, its panel with its own model choice, and the menu that changes it for that event alone") { fixture in
                 fixture.seedModelLibrary()
                 connect(fixture)
                 fixture.showToday()
                 fixture.seedTodayEvents()
-                // The event's model menu is the glyph menu in the folded header.
-                fixture.controller.updateConfig { $0.meetingsTodayFolded = true }
                 if let event = fixture.appState.visibleUpcomingCalendarEvents.first {
                     fixture.controller.storeMeetingModelChoice(.init(finalID: MeetingFinalModel.mistralID), for: .event(event))
                 }
-            }.opening(opening("today-folded-models")),
+            }.opening { _, window in openNextEventModels(in: window) },
             page("04r-meeting-model-made-by", "A finished meeting whose header names the model that made its transcript, with a failed pass that offers Retry") { fixture in
                 let id = fixture.transcriptMeetingID
                 fixture.controller.recordTranscriptModel(meetingID: id, model: MeetingFinalModel.id(for: .parakeetUnified))

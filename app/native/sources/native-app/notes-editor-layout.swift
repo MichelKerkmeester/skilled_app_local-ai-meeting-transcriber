@@ -327,12 +327,6 @@ enum NotesEditorLayout {
         return pageHeight.map { max(min(below, $0 - m.rem(height)), -m.rem(topGap)) } ?? below
     }
 
-    /// Whether the column holds the bar with its row of writing skills. In a narrower one the bar has
-    /// one row, and the skills lead its More formatting panel.
-    static func showsSkillRow(columnWidth: CGFloat, metrics m: TranscriberMetrics = .live) -> Bool {
-        columnWidth >= m.rem(NotesEditorMetrics.selectionBubbleWidth)
-    }
-
     /// The card of a suggestion ends on the right edge of the column and starts one step in.
     static func suggestionCardWidth(columnWidth: CGFloat, metrics m: TranscriberMetrics = .live) -> CGFloat {
         max(columnWidth - m.rem(NotesEditorMetrics.suggestionCardInset), 0)

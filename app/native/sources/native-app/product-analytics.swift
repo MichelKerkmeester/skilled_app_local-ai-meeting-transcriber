@@ -8,7 +8,7 @@ import Foundation
 /// cannot be passed through this API. SDK work runs on a bounded utility queue.
 enum AnalyticsFeature: String, Sendable, CaseIterable {
     case onboarding, model_setup, dictation, meeting, meeting_transcription, meeting_summary
-    case chat, quill, computer_use, cotypist, search, workflow
+    case chat, computer_use, search, workflow
     case cleanup, bridge, icloud_sync
 }
 enum AnalyticsOutcome: String, Sendable { case success, cancelled, failed, blocked, discarded, partial }

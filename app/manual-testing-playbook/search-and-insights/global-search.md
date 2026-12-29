@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the global search panel finds the fixture meeting from two words that sit far apart in its transcript, and that the same two words inside quote marks find nothing. It also checks that the command line search returns the same meeting for those two words. The panel is the one place that searches dictations, meetings, commands, Quill, Cotypist and chats together.
+This scenario checks that the global search panel finds the fixture meeting from two words that sit far apart in its transcript, and that the same two words inside quote marks find nothing. It also checks that the command line search returns the same meeting for those two words. The panel is the one place that searches dictations, meetings, commands and chats together.
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - The fixture recording exists: record the fixture script through the app, or use an earlier fixture recording that is still in the library.
 - The fixture meeting shows **Completed** in **Meetings**, so its transcript is stored.
-- No other meeting, dictation, command, Quill conversation, Cotypist session or chat holds Kestrelite or south.
+- No other meeting, dictation, command or chat holds Kestrelite or south.
 
 - Feature ID: MUE-139
 - Feature Name: Global search panel
@@ -55,7 +55,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the panel fades in over the dimmed window, with no slide, and a scope menu that reads **All kinds · By date** right of the search field. The field shows only a blinking caret, with no colored ring or border, a left-aligned line reading **Search everything, or start with** stands above the kind buttons Dictations, Meetings, People, Commands, Quill, Cotypist and Chats, and the bottom bar reads **Type to search** with **Actions** and its **⌘** **K** key caps. On a Mac with earlier searches or opened meetings, **Last searches** and **Last opened** stand above the sentence and the first row is selected. The panel centres over the content beside the sidebar, and stands at its full height at once with no growth as the lists arrive.
+- Step 1: the panel fades in over the dimmed window, with no slide, and a scope menu that reads **All kinds · By date** right of the search field. The field shows only a blinking caret, with no colored ring or border, a left-aligned line reading **Search everything, or start with** stands above the kind buttons Dictations, Meetings, People, Commands and Chats, and the bottom bar reads **Type to search** with **Actions** and its **⌘** **K** key caps. On a Mac with earlier searches or opened meetings, **Last searches** and **Last opened** stand above the sentence and the first row is selected. The panel centres over the content beside the sidebar, and stands at its full height at once with no growth as the lists arrive.
 - Step 2: after a moment one row appears, selected, with the waveform icon on its left.
 - Step 3: the row is two lines: the fixture meeting title, under it one sentence that holds `Kestrelite` without a time stamp or speaker name, and on the right the match count in gray, such as **2 matches**, and **Today** or the date in their own columns. The row may show before its count, and the count fills in right after.
 - Step 4: the list is replaced by the title **No matches for “"Kestrelite south"”** (the typed query with its quote marks) and the detail line **Try other words.**

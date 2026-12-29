@@ -632,7 +632,7 @@ struct VoiceTestTests {
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("sources/native-app/controller.swift"), encoding: .utf8)
         let stops = source.components(separatedBy: "stopVoiceTestForMicrophoneUse()").count - 1
-        #expect(stops >= 6)
+        #expect(stops >= 5)
         #expect(source.contains("func voiceTestMicrophoneBlockReason()"))
     }
 

@@ -124,7 +124,9 @@ struct MeetingCrashRecoveryTests {
             meetingMicRecorder: RouteAwareMeetingMicRecorder(systemDefaultRecorder:
                 StreamingMeetingMicRecorderAdapter(recorder: producer, kind: .systemDefaultStreaming)),
             systemAudioCapture: ContractSystemAudio(), captureMode: mode,
-            aec: MeetingNeuralAec(preloadedProcessor: ContractAecProcessor())
+            aec: MeetingNeuralAec(preloadedProcessor: ContractAecProcessor()),
+            // Synthetic timestamps stay behind the meeting clock, so a slow machine makes no gap.
+            microphoneClock: { .max / 2 }
         )
     }
 
@@ -140,6 +142,8 @@ struct MeetingCrashRecoveryTests {
         let start = MicrophoneCaptureAudio.frame(atHostTime: mach_absolute_time()) - 8 * 16_000
         for index in 0..<250 {
             try producer.emit(Array(repeating: 4, count: 512), at: start + Int64(index * 512))
+            // Synthetic audio arrives faster than real time, so drain each block before the pool fills.
+            producer.drainAcceptedAudio()
         }
         // Read what a crash would leave now, with the writer still open and its header still empty.
         var written = Data()
@@ -183,6 +187,8 @@ struct MeetingCrashRecoveryTests {
         let start = MicrophoneCaptureAudio.frame(atHostTime: mach_absolute_time()) - 8 * 16_000
         for index in 0..<250 {
             try producer.emit(Array(repeating: 4, count: 512), at: start + Int64(index * 512))
+            // Synthetic audio arrives faster than real time, so drain each block before the pool fills.
+            producer.drainAcceptedAudio()
         }
         try await waitUntil {
             session.testingPipelineBarrier()
@@ -215,6 +221,8 @@ struct MeetingCrashRecoveryTests {
         for offset in stride(from: 0, to: total, by: 1_024) {
             let count = min(1_024, total - offset)
             try producer.emit(Array(repeating: 4, count: count), at: start + Int64(offset))
+            // Synthetic audio arrives faster than real time, so drain each block before the pool fills.
+            producer.drainAcceptedAudio()
         }
         producer.drainAcceptedAudio()
         try await waitUntil {

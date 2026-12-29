@@ -90,13 +90,12 @@ struct StandardMenuShortcutTests {
 
         let dictations = try requiredItem(viewMenu.item(withTitle: "Dictations"), message: "Missing Dictations command")
         #expect(dictations.action == #selector(AppDelegate.showDictations(_:)))
-        let saved = UserDefaults.standard.string(forKey: SidebarOrder.preferenceKey) ?? ""
-        #expect(dictations.keyEquivalent == sidebarKey(.dictations, in: saved))
+        #expect(dictations.keyEquivalent == sidebarKey(.dictations))
         #expect(dictations.keyEquivalentModifierMask == NSEvent.ModifierFlags.command)
 
         let meetings = try requiredItem(viewMenu.item(withTitle: "Meetings"), message: "Missing Meetings command")
         #expect(meetings.action == #selector(AppDelegate.showMeetings(_:)))
-        #expect(meetings.keyEquivalent == sidebarKey(.meetings, in: saved))
+        #expect(meetings.keyEquivalent == sidebarKey(.meetings))
         #expect(meetings.keyEquivalentModifierMask == NSEvent.ModifierFlags.command)
     }
 
@@ -210,9 +209,9 @@ struct StandardMenuShortcutTests {
         #expect(AppDelegate.meetingCommandsEnabled(isMeetingRecording: true))
     }
 
-    /// The digit a destination's row shows, which follows the saved sidebar order.
-    private func sidebarKey(_ tab: DashboardTab, in saved: String) -> String? {
-        guard case .character(let key)? = SidebarShortcuts.shortcut(for: tab, in: saved)?.key else { return nil }
+    /// The digit a destination's row shows.
+    private func sidebarKey(_ tab: DashboardTab) -> String? {
+        guard case .character(let key)? = SidebarShortcuts.shortcut(for: tab)?.key else { return nil }
         return key
     }
 

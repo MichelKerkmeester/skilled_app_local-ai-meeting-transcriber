@@ -473,7 +473,7 @@ struct FloatingMeetingTranscriptPanelView: View {
             .buttonStyle(.transcriber(.quiet, size: .compact))
             // The words start on the panel's capture line, with the hover plate's room around them.
             .padding(.leading, TranscriberTheme.fixed.spacing2)
-            .help(LiveTranscriptCopy.Shared.openMeetingNotes)
+            .transcriberHelp(LiveTranscriptCopy.Shared.openMeetingNotes)
             Spacer(minLength: 0)
             status
             if let mode = model.captureMode.mode {
@@ -489,16 +489,16 @@ struct FloatingMeetingTranscriptPanelView: View {
             }
             .buttonStyle(.transcriber(.quiet, size: .compact))
             .accessibilityLabel(model.isPaused ? LiveTranscriptCopy.Shared.resumeMeeting : LiveTranscriptCopy.Shared.pauseMeeting)
-            .help(model.isPaused ? LiveTranscriptCopy.Shared.resumeMeeting : LiveTranscriptCopy.Shared.pauseMeeting)
+            .transcriberHelp(model.isPaused ? LiveTranscriptCopy.Shared.resumeMeeting : LiveTranscriptCopy.Shared.pauseMeeting)
             Button(action: onDismiss) {
-                TranscriberIcon(.caretDown, size: TranscriberTheme.fixed.glyphSmall)
+                TranscriberTriggerCaret(size: TranscriberTheme.fixed.glyphSmall)
                     .foregroundStyle(TranscriberTheme.textSecondary)
                     .frame(width: TranscriberTheme.fixed.spacing24, height: TranscriberTheme.fixed.spacing24)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.transcriber(.quiet, size: .compact))
             .accessibilityLabel(LiveTranscriptCopy.Panel.hideLiveTranscript)
-            .help(LiveTranscriptCopy.Panel.hideLiveTranscript)
+            .transcriberHelp(LiveTranscriptCopy.Panel.hideLiveTranscript)
             Button(action: copyTranscript) {
                 TranscriberIcon((model.didCopy) ? .check : .copy, size: TranscriberTheme.fixed.glyphSmall)
                     .foregroundStyle(model.didCopy ? TranscriberTheme.success : TranscriberTheme.textSecondary)
@@ -512,7 +512,7 @@ struct FloatingMeetingTranscriptPanelView: View {
                 partialYou: model.presentation.partialYou,
                 partialOthers: model.presentation.partialOthers
             ))
-            .help(LiveTranscriptCopy.Shared.copyTranscript)
+            .transcriberHelp(LiveTranscriptCopy.Shared.copyTranscript)
         }
         .padding(.horizontal, TranscriberTheme.fixed.spacing16)
         .frame(height: FloatingMeetingTranscriptLayout.headerHeight)
@@ -618,12 +618,12 @@ struct FloatingMeetingTranscriptPanelView: View {
                 Text(word)
                     .font(TranscriberTheme.fixed.caption())
                     .foregroundStyle(model.isPaused ? TranscriberTheme.warningText : TranscriberTheme.textSecondary)
-                    .lineLimit(1)
+                    .transcriberCut(word)
             }
             if let notice = model.captureMode.notice {
                 TranscriberIcon(.warning, size: TranscriberTheme.fixed.glyphSmall, weight: .state, label: notice)
                     .foregroundStyle(TranscriberTheme.warningText)
-                    .help(notice)
+                    .transcriberHelp(notice)
             }
         }
         .fixedSize()

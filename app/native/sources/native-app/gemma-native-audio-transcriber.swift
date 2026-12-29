@@ -137,6 +137,18 @@ actor GemmaNativeAudioTranscriber {
     // must not share mutable MLX state while generation is consuming its cache.
     private var busy = false
     private var waiters: [CheckedContinuation<Void, Never>] = []
+    private func leased<T>(_ operation: () async throws -> T) async throws -> T {
+        let lease = await ModelUseHub.shared.beginUse()
+        do {
+            let value = try await operation()
+            await ModelUseHub.shared.endUse(lease)
+            return value
+        } catch {
+            await ModelUseHub.shared.endUse(lease)
+            throw error
+        }
+    }
+
     private func acquire() async {
         if busy { await withCheckedContinuation { waiters.append($0) } }
         else { busy = true }
@@ -158,12 +170,18 @@ actor GemmaNativeAudioTranscriber {
         vad = nil
     }
     func prepare(model: Gemma4LiteRTModel) async throws {
+        try await leased { try await self.prepareLeased(model: model) }
+    }
+    private func prepareLeased(model: Gemma4LiteRTModel) async throws {
         await acquire(); defer { release() }
         try Task.checkCancellation()
         try await prepareLocked(model: model)
     }
     /// Bounded kernel warm-up; synthetic input is never logged as user audio or pasted.
     func prepareForInteraction(model: Gemma4LiteRTModel, audio: Bool, text: Bool) async throws {
+        try await leased { try await self.prepareForInteractionLeased(model: model, audio: audio, text: text) }
+    }
+    private func prepareForInteractionLeased(model: Gemma4LiteRTModel, audio: Bool, text: Bool) async throws {
         await acquire(); defer { release() }
         try Task.checkCancellation()
         try await prepareLocked(model: model)
@@ -186,7 +204,7 @@ actor GemmaNativeAudioTranscriber {
         if text && !warmedText {
             let prompt = model.isCleanupOnly
                 ? CleanupMLXEvaluation.Model.gemma.prompt("The model is ready.", context: nil)
-                : Self.framed(system: QuilTransformationPrompt.system, user: QuilTransformationPrompt.userPrompt(selectedText: "The model is ready.", instruction: "Convert to uppercase."))
+                : Self.framed(system: WritingTransformationPrompt.system, user: WritingTransformationPrompt.userPrompt(selectedText: "The model is ready.", instruction: "Convert to uppercase."))
             let ids = state.context.tokenizer.encode(text: prompt, addSpecialTokens: false)
             _ = try await generateRaw(input: LMInput(tokens: MLXArray(ids)), model: model, context: state.context, block: mtpBlock, maxTokens: 4)
             warmedText = true; didWork = true
@@ -243,6 +261,9 @@ actor GemmaNativeAudioTranscriber {
     /// Reuses the resident target and its serialization gate. The SDK owns native
     /// Gemma4 tool parsing; rejected/partial output never reaches tool execution.
     func generateChat(_ request: MeetingNativeToolRequest, capabilities: GemmaChatCapabilities) async throws -> MeetingNativeToolResponse {
+        try await leased { try await self.generateChatLeased(request, capabilities: capabilities) }
+    }
+    private func generateChatLeased(_ request: MeetingNativeToolRequest, capabilities: GemmaChatCapabilities) async throws -> MeetingNativeToolResponse {
         await acquire(); defer { release() }
         try Task.checkCancellation()
         try await prepareLocked(model: capabilities.model)
@@ -319,6 +340,12 @@ actor GemmaNativeAudioTranscriber {
     }
 
     func transcribe(wavURL: URL, model: Gemma4LiteRTModel, mtpBlockOverride: Int? = nil, systemPrompt: String? = nil, userPrompt: String? = nil, maxOutputTokens: Int = Int(Gemma4LiteRTTranscriber.maxOutputTokens), toolsJSON: String? = nil) async throws -> Result {
+        try await leased {
+            try await self.transcribeLeased(wavURL: wavURL, model: model, mtpBlockOverride: mtpBlockOverride,
+                systemPrompt: systemPrompt, userPrompt: userPrompt, maxOutputTokens: maxOutputTokens, toolsJSON: toolsJSON)
+        }
+    }
+    private func transcribeLeased(wavURL: URL, model: Gemma4LiteRTModel, mtpBlockOverride: Int? = nil, systemPrompt: String? = nil, userPrompt: String? = nil, maxOutputTokens: Int = Int(Gemma4LiteRTTranscriber.maxOutputTokens), toolsJSON: String? = nil) async throws -> Result {
         await acquire(); defer { release() }
         try Task.checkCancellation()
         let start = Date()
@@ -380,7 +407,7 @@ actor GemmaNativeAudioTranscriber {
         do {
             if systemPrompt != nil {
                 try Self.validateCompletion(raw, completed: info.stopReason == .stop)
-                text = try QuilTransformationOutput.validated(raw)
+                text = try WritingTransformationOutput.validated(raw)
             } else { text = try GemmaNativeAudioPolicy.validatedOutput(raw, completed: info.stopReason == .stop) }
         }
         catch {
@@ -452,6 +479,9 @@ actor GemmaNativeAudioTranscriber {
         let fallback: String?
     }
     func generatePrompt(_ prompt: String, model: Gemma4LiteRTModel, maxTokens: Int, mtpBlockOverride: Int? = nil) async throws -> TextResult {
+        try await leased { try await self.generatePromptLeased(prompt, model: model, maxTokens: maxTokens, mtpBlockOverride: mtpBlockOverride) }
+    }
+    private func generatePromptLeased(_ prompt: String, model: Gemma4LiteRTModel, maxTokens: Int, mtpBlockOverride: Int? = nil) async throws -> TextResult {
         await acquire(); defer { release() }
         try Task.checkCancellation()
         try await prepareLocked(model: model)
@@ -479,6 +509,12 @@ actor GemmaNativeAudioTranscriber {
     }
     func generateToolResponse(systemPrompt: String, userPrompt: String, model: Gemma4LiteRTModel, toolsJSON: String, maxOutputTokens: Int = 768) async throws -> String {
         guard !model.isCleanupOnly else { throw GemmaToolCalling.invalid() }
+        return try await leased {
+            try await self.generateToolResponseLeased(systemPrompt: systemPrompt, userPrompt: userPrompt,
+                model: model, toolsJSON: toolsJSON, maxOutputTokens: maxOutputTokens)
+        }
+    }
+    private func generateToolResponseLeased(systemPrompt: String, userPrompt: String, model: Gemma4LiteRTModel, toolsJSON: String, maxOutputTokens: Int = 768) async throws -> String {
         await acquire(); defer { release() }
         try Task.checkCancellation()
         try await prepareLocked(model: model)
@@ -551,7 +587,7 @@ actor GemmaNativeAudioTranscriber {
     func generateFromAudio(wavURL: URL, systemPrompt: String, userPrompt: String, model: Gemma4LiteRTModel, maxOutputTokens: Int32) async throws -> String {
         guard !model.isCleanupOnly else { throw GemmaNativeAudioError.invalidResponse }
         let result = try await transcribe(wavURL: wavURL, model: model, systemPrompt: systemPrompt, userPrompt: userPrompt, maxOutputTokens: Int(maxOutputTokens))
-        guard !result.skippedSilence else { throw QuilTransformationError.emptyInstruction }
+        guard !result.skippedSilence else { throw WritingTransformationError.emptyInstruction }
         return result.text
     }
     func cleanTranscript(_ text: String, systemPrompt: String, appContext: String?, model: Gemma4LiteRTModel, maxOutputTokens: Int32 = Gemma4LiteRTTranscriber.maxCleanupOutputTokens) async throws -> (text: String, rawOutput: String, processingTime: Double, didFallback: Bool) {

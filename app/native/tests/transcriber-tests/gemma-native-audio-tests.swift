@@ -15,22 +15,20 @@ struct GemmaNativeAudioTests {
     }
     @Test func optionalCleanupAvailability() {
         let lite = PostProcessorOption.defaultOption
-        #expect(LocalCleanupPreparationPolicy.option(enabled: true, forQuill: false,
+        #expect(LocalCleanupPreparationPolicy.option(enabled: true,
             isHosted: false, backend: .bodhanFlex, available: nil) == nil)
-        #expect(LocalCleanupPreparationPolicy.option(enabled: true, forQuill: false,
+        #expect(LocalCleanupPreparationPolicy.option(enabled: true,
             isHosted: true, backend: .bodhanFlex, available: lite) == nil)
-        #expect(LocalCleanupPreparationPolicy.option(enabled: true, forQuill: false,
+        #expect(LocalCleanupPreparationPolicy.option(enabled: true,
             isHosted: false, backend: .bodhanFlex, available: lite) == lite)
-        #expect(LocalCleanupPreparationPolicy.option(enabled: true, forQuill: true,
-            isHosted: false, backend: .bodhanFlex, available: lite) == nil)
-        #expect(LocalCleanupPreparationPolicy.option(enabled: false, forQuill: false,
+        #expect(LocalCleanupPreparationPolicy.option(enabled: false,
             isHosted: false, backend: .bodhanFlex, available: lite) == nil)
     }
 
     @Test @MainActor func optionalCleanupFailureDoesNotBlockRecording() async throws {
         enum Failure: Error { case missingWeights }
         let gate = GemmaRecordingPreparationGate()
-        let plan = GemmaPreparationPlan(dictation: nil, cleanup: nil, quill: nil, localCleanupKey: "lite")
+        let plan = GemmaPreparationPlan(dictation: nil, cleanup: nil, writing: nil, localCleanupKey: "lite")
         var ready = false
         var failed = false
         let initiallyAllowed = gate.request(plan, prepare: {
@@ -371,9 +369,9 @@ struct GemmaNativeAudioTests {
                     let start = Date()
                     do {
                         if c.kind == "audio" {
-                            let user = QuilTransformationPrompt.userPrompt(selectedText: c.selected!, instruction: "Carry out the spoken instruction in the attached audio.", appContext: c.context)
+                            let user = WritingTransformationPrompt.userPrompt(selectedText: c.selected!, instruction: "Carry out the spoken instruction in the attached audio.", appContext: c.context)
                             let result = try await engine.transcribe(wavURL: URL(fileURLWithPath: c.wav!), model: model, mtpBlockOverride: block,
-                                systemPrompt: QuilTransformationPrompt.audioSystem, userPrompt: user, maxOutputTokens: Int(QuilModelPolicy.gemmaMaximumOutputTokens))
+                                systemPrompt: WritingTransformationPrompt.audioSystem, userPrompt: user, maxOutputTokens: Int(WritingModelPolicy.gemmaMaximumOutputTokens))
                             if c.expected == "" { #expect(result.skippedSilence && result.text.isEmpty) }
                             else {
                                 #expect(!result.text.isEmpty)
@@ -386,13 +384,13 @@ struct GemmaNativeAudioTests {
                                 prompt = GemmaNativeAudioTranscriber.framed(system: nil, user: Gemma4LiteRTTranscriber.cleanupRequest(c.input!, systemPrompt: "unused for fine-tune", appContext: c.context, model: model))
                                 #expect(prompt == CleanupMLXEvaluation.Model.gemma.prompt(c.input!, context: c.context))
                             } else {
-                                prompt = GemmaNativeAudioTranscriber.framed(system: QuilTransformationPrompt.system, user: QuilTransformationPrompt.userPrompt(selectedText: c.selected!, instruction: c.instruction!, appContext: c.context))
-                                #expect(prompt == GemmaMTPEvaluation.quillPrompt(selected: c.selected!, instruction: c.instruction!, appContext: c.context))
+                                prompt = GemmaNativeAudioTranscriber.framed(system: WritingTransformationPrompt.system, user: WritingTransformationPrompt.userPrompt(selectedText: c.selected!, instruction: c.instruction!, appContext: c.context))
+                                #expect(prompt == GemmaMTPEvaluation.writingPrompt(selected: c.selected!, instruction: c.instruction!, appContext: c.context))
                             }
                             let result = try await engine.generatePrompt(prompt, model: model, maxTokens: c.kind == "cleanup" ? 1024 : 4096, mtpBlockOverride: block)
                             #expect(result.completed && !result.raw.isEmpty)
                             if block > 1 { #expect((result.proposed ?? 0) > 0); #expect(result.fallback == nil) }
-                            if c.kind == "text" { _ = try QuilTransformationOutput.validated(result.raw) }
+                            if c.kind == "text" { _ = try WritingTransformationOutput.validated(result.raw) }
                             else { #expect(!TranscriberCleanupV2Prompt.guardResult(result.raw, input: c.input!, generationCompleted: result.completed).didFallback) }
                             try save(c, model, "mlx", block, result.raw, result.seconds)
                         }
@@ -421,28 +419,28 @@ struct GemmaNativeAudioTests {
         await engine.shutdown()
         for model in [Gemma4LiteRTModel.e2b, .e4b] {
             let c = cases.first { $0.id == "audio-uppercase" }!
-            let user = QuilTransformationPrompt.userPrompt(selectedText: c.selected!, instruction: c.instruction!, appContext: c.context)
-            let text = try await engine.generateText(systemPrompt: QuilTransformationPrompt.system, userPrompt: user, model: model, maxOutputTokens: QuilModelPolicy.gemmaMaximumOutputTokens)
-            #expect(try QuilTransformationOutput.validated(text) == c.expected)
-            let audioUser = QuilTransformationPrompt.userPrompt(selectedText: c.selected!, instruction: "Carry out the spoken instruction in the attached audio.", appContext: c.context)
-            let audio = try await engine.generateFromAudio(wavURL: URL(fileURLWithPath: c.wav!), systemPrompt: QuilTransformationPrompt.audioSystem, userPrompt: audioUser, model: model, maxOutputTokens: QuilModelPolicy.gemmaMaximumOutputTokens)
+            let user = WritingTransformationPrompt.userPrompt(selectedText: c.selected!, instruction: c.instruction!, appContext: c.context)
+            let text = try await engine.generateText(systemPrompt: WritingTransformationPrompt.system, userPrompt: user, model: model, maxOutputTokens: WritingModelPolicy.gemmaMaximumOutputTokens)
+            #expect(try WritingTransformationOutput.validated(text) == c.expected)
+            let audioUser = WritingTransformationPrompt.userPrompt(selectedText: c.selected!, instruction: "Carry out the spoken instruction in the attached audio.", appContext: c.context)
+            let audio = try await engine.generateFromAudio(wavURL: URL(fileURLWithPath: c.wav!), systemPrompt: WritingTransformationPrompt.audioSystem, userPrompt: audioUser, model: model, maxOutputTokens: WritingModelPolicy.gemmaMaximumOutputTokens)
             #expect(audio == c.expected)
             let silence = cases.first { $0.id == "audio-silence" }!
             do {
-                _ = try await engine.generateFromAudio(wavURL: URL(fileURLWithPath: silence.wav!), systemPrompt: QuilTransformationPrompt.audioSystem, userPrompt: audioUser, model: model, maxOutputTokens: QuilModelPolicy.gemmaMaximumOutputTokens)
-                Issue.record("Silent Quill instruction accepted")
-            } catch QuilTransformationError.emptyInstruction { }
+                _ = try await engine.generateFromAudio(wavURL: URL(fileURLWithPath: silence.wav!), systemPrompt: WritingTransformationPrompt.audioSystem, userPrompt: audioUser, model: model, maxOutputTokens: WritingModelPolicy.gemmaMaximumOutputTokens)
+                Issue.record("Silent writing instruction accepted")
+            } catch WritingTransformationError.emptyInstruction { }
             await engine.shutdown()
         }
     }
 
     @Test func missingOptionalModelsDoNotBlockDictation() async throws {
         var prepared: [Gemma4LiteRTModel] = []
-        let optional = GemmaPreparationPlan(dictation: nil, cleanup: .transcriberCleanupV2, quill: .e4b)
+        let optional = GemmaPreparationPlan(dictation: nil, cleanup: .transcriberCleanupV2, writing: .e4b)
         try await optional.prepare(optionalModelAvailable: { _ in false }, using: { prepared.append($0.model) },
             optionalFailure: { _, _ in Issue.record("Unavailable optional model was loaded") })
         #expect(prepared.isEmpty)
-        let required = GemmaPreparationPlan(dictation: .e2b, cleanup: .transcriberCleanupV2, quill: .e4b)
+        let required = GemmaPreparationPlan(dictation: .e2b, cleanup: .transcriberCleanupV2, writing: .e4b)
         try await required.prepare(optionalModelAvailable: { _ in false }, using: { prepared.append($0.model) },
             optionalFailure: { _, _ in Issue.record("Required model was treated as optional") })
         #expect(prepared == [.e2b])
@@ -452,33 +450,33 @@ struct GemmaNativeAudioTests {
         #expect(prepared == [.transcriberCleanupV2])
     }
     @Test func preparationPlanDeduplicatesModels() {
-        let same = GemmaPreparationPlan(dictation: .e2b, cleanup: .transcriberCleanupV2, quill: .e2b)
+        let same = GemmaPreparationPlan(dictation: .e2b, cleanup: .transcriberCleanupV2, writing: .e2b)
         #expect(same.entries.count == 2)
         #expect(same.entries[0].audio && same.entries[0].text)
-        let different = GemmaPreparationPlan(dictation: .e2b, cleanup: .transcriberCleanupV2, quill: .e4b)
+        let different = GemmaPreparationPlan(dictation: .e2b, cleanup: .transcriberCleanupV2, writing: .e4b)
         #expect(different.entries.count == 3)
         #expect(different.entries.map(\.model) == [.e2b, .transcriberCleanupV2, .e4b])
         #expect(different.key != same.key)
     }
     @Test func localCleanupParticipatesInReadinessWithoutGemma() {
-        let disabled = GemmaPreparationPlan(dictation: nil, cleanup: nil, quill: nil)
+        let disabled = GemmaPreparationPlan(dictation: nil, cleanup: nil, writing: nil)
         #expect(disabled.isEmpty)
         for option in PostProcessorOption.all {
-            let local = GemmaPreparationPlan(dictation: nil, cleanup: nil, quill: nil, localCleanupKey: option.id)
+            let local = GemmaPreparationPlan(dictation: nil, cleanup: nil, writing: nil, localCleanupKey: option.id)
             #expect(!local.isEmpty)
             #expect(local.entries.isEmpty)
             #expect(local.additionalPreparationKey == nil)
             #expect(local.key != disabled.key)
         }
-        let lite = GemmaPreparationPlan(dictation: nil, cleanup: nil, quill: nil, localCleanupKey: PostProcessorOption.finetunedV4.id)
-        let pro = GemmaPreparationPlan(dictation: nil, cleanup: nil, quill: nil, localCleanupKey: PostProcessorOption.qwenV12.id)
+        let lite = GemmaPreparationPlan(dictation: nil, cleanup: nil, writing: nil, localCleanupKey: PostProcessorOption.finetunedV4.id)
+        let pro = GemmaPreparationPlan(dictation: nil, cleanup: nil, writing: nil, localCleanupKey: PostProcessorOption.qwenV12.id)
         #expect(lite.key != pro.key)
     }
 
     @MainActor @Test func localCleanupBlocksMicrophoneAndDiscardsStalePreparation() async {
         let gate = GemmaRecordingPreparationGate()
-        let lite = GemmaPreparationPlan(dictation: nil, cleanup: nil, quill: nil, localCleanupKey: "lite")
-        let pro = GemmaPreparationPlan(dictation: nil, cleanup: nil, quill: nil, localCleanupKey: "pro")
+        let lite = GemmaPreparationPlan(dictation: nil, cleanup: nil, writing: nil, localCleanupKey: "lite")
+        let pro = GemmaPreparationPlan(dictation: nil, cleanup: nil, writing: nil, localCleanupKey: "pro")
         var release: CheckedContinuation<Void, Never>?
         var readyCount = 0
         #expect(!gate.request(lite, prepare: { await withCheckedContinuation { release = $0 } },
@@ -501,7 +499,7 @@ struct GemmaNativeAudioTests {
 
     @MainActor @Test func microphoneGateBlocksUntilReadyWithoutQueuingStart() async {
         let gate = GemmaRecordingPreparationGate()
-        let plan = GemmaPreparationPlan(dictation: .e2b, cleanup: nil, quill: .e4b)
+        let plan = GemmaPreparationPlan(dictation: .e2b, cleanup: nil, writing: .e4b)
         var continuation: CheckedContinuation<Void, Never>?
         var microphoneStarts = 0, readySignals = 0, preparations = 0
         let prepare: @MainActor () async throws -> Void = {
@@ -528,8 +526,8 @@ struct GemmaNativeAudioTests {
     @MainActor @Test func failedAndStalePreparationCannotAdmitRecording() async {
         struct Failure: Error {}
         let gate = GemmaRecordingPreparationGate()
-        let a = GemmaPreparationPlan(dictation: .e2b, cleanup: nil, quill: nil)
-        let b = GemmaPreparationPlan(dictation: .e4b, cleanup: nil, quill: nil)
+        let a = GemmaPreparationPlan(dictation: .e2b, cleanup: nil, writing: nil)
+        let b = GemmaPreparationPlan(dictation: .e4b, cleanup: nil, writing: nil)
         var ready = 0, failures = 0
         #expect(!gate.request(a, prepare: { throw Failure() }, ready: { ready += 1 }, failed: { _ in failures += 1 }))
         await gate.waitForPreparation()
@@ -546,14 +544,14 @@ struct GemmaNativeAudioTests {
     }
     @MainActor @Test func switchingPreparedModesRetainsReadinessUntilInvalidation() async {
         let gate = GemmaRecordingPreparationGate()
-        let dictation = GemmaPreparationPlan(dictation: .e2b, cleanup: .transcriberCleanupV2, quill: .e4b)
-        let quill = GemmaPreparationPlan(dictation: .e2b, cleanup: nil, quill: .e4b, requireQuill: true)
+        let dictation = GemmaPreparationPlan(dictation: .e2b, cleanup: .transcriberCleanupV2, writing: .e4b)
+        let writing = GemmaPreparationPlan(dictation: .e2b, cleanup: nil, writing: .e4b, requireWriting: true)
         var preparations = 0
-        for plan in [dictation, quill] {
+        for plan in [dictation, writing] {
             #expect(!gate.request(plan, prepare: { preparations += 1 }, ready: {}, failed: { _ in Issue.record("Unexpected failure") }))
             await gate.waitForPreparation()
         }
-        for plan in [dictation, quill, dictation] {
+        for plan in [dictation, writing, dictation] {
             #expect(gate.request(plan, prepare: { preparations += 1 }, ready: {}, failed: { _ in Issue.record("Unexpected failure") }))
         }
         #expect(preparations == 2)
@@ -565,9 +563,9 @@ struct GemmaNativeAudioTests {
     @MainActor @Test func sharedEngineUnloadInvalidatesAllPreparedModes() async {
         let gate = GemmaRecordingPreparationGate()
         let coordinator = TranscriptionCoordinator(nativeGemmaReadinessInvalidated: { gate.invalidate() })
-        let dictation = GemmaPreparationPlan(dictation: .e2b, cleanup: nil, quill: nil)
-        let quill = GemmaPreparationPlan(dictation: .e2b, cleanup: nil, quill: .e4b, requireQuill: true)
-        for plan in [dictation, quill] {
+        let dictation = GemmaPreparationPlan(dictation: .e2b, cleanup: nil, writing: nil)
+        let writing = GemmaPreparationPlan(dictation: .e2b, cleanup: nil, writing: .e4b, requireWriting: true)
+        for plan in [dictation, writing] {
             #expect(!gate.request(plan, prepare: {}, ready: {}, failed: { _ in Issue.record("Unexpected failure") }))
             await gate.waitForPreparation()
             #expect(gate.request(plan, prepare: {}, ready: {}, failed: { _ in }))
@@ -575,14 +573,14 @@ struct GemmaNativeAudioTests {
         // Deleting even an unselected Gemma model uses this shared unload path.
         await coordinator.unloadGemma4LiteRTTranscriber()
         #expect(gate.readyKey == nil && gate.pendingKey == nil)
-        for plan in [dictation, quill] {
+        for plan in [dictation, writing] {
             #expect(!gate.request(plan, prepare: {}, ready: {}, failed: { _ in }))
             await gate.waitForPreparation()
         }
         // A preparation suspended during unload cannot republish stale readiness.
         var suspended: CheckedContinuation<Void, Never>?
         var finished = false
-        let other = GemmaPreparationPlan(dictation: .e4b, cleanup: nil, quill: nil)
+        let other = GemmaPreparationPlan(dictation: .e4b, cleanup: nil, writing: nil)
         #expect(!gate.request(other, prepare: { await withCheckedContinuation { suspended = $0 }; finished = true },
             ready: { Issue.record("Stale preparation marked ready") }, failed: { _ in }))
         while suspended == nil { await Task.yield() }
@@ -593,7 +591,7 @@ struct GemmaNativeAudioTests {
     }
     @Test func optionalPreparationFailureDoesNotBlockRequiredDictation() async throws {
         enum Failure: Error { case invalidArtifact }
-        let plan = GemmaPreparationPlan(dictation: .e2b, cleanup: .transcriberCleanupV2, quill: .e4b)
+        let plan = GemmaPreparationPlan(dictation: .e2b, cleanup: .transcriberCleanupV2, writing: .e4b)
         var attempted: [Gemma4LiteRTModel] = []
         var failed: [Gemma4LiteRTModel] = []
         try await plan.prepare(using: { entry in
@@ -613,10 +611,10 @@ struct GemmaNativeAudioTests {
         #expect(attempted == [.e2b])
     }
 
-    @MainActor @Test func nonGemmaQuillDependencyBlocksUntilPreparationCompletes() async {
+    @MainActor @Test func nonGemmaWritingDependencyBlocksUntilPreparationCompletes() async {
         let gate = GemmaRecordingPreparationGate()
-        let plan = GemmaPreparationPlan(dictation: nil, cleanup: nil, quill: nil,
-            additionalPreparationKey: "quill-asr:whisper:base")
+        let plan = GemmaPreparationPlan(dictation: nil, cleanup: nil, writing: nil,
+            additionalPreparationKey: "writing-asr:whisper:base")
         #expect(plan.entries.isEmpty && !plan.isEmpty)
         var resume: CheckedContinuation<Void, Never>?
         var ready = false
@@ -631,29 +629,29 @@ struct GemmaNativeAudioTests {
         #expect(gate.request(plan, prepare: { Issue.record("Ready backend reloaded") }, ready: {}, failed: { _ in }))
     }
 
-    @Test func quillInteractionRequiresItsModelWithoutHostedCredentials() async throws {
+    @Test func writingInteractionRequiresItsModelWithoutHostedCredentials() async throws {
         enum Failure: Error { case invalidArtifact }
-        // Hosted dictation credentials are not inputs to a local Quill plan.
-        let ordinary = GemmaPreparationPlan(dictation: nil, cleanup: nil, quill: .e4b)
-        let quill = GemmaPreparationPlan(dictation: nil, cleanup: nil, quill: .e4b, requireQuill: true)
-        #expect(ordinary.key != quill.key)
-        #expect(quill.entries[0].required && quill.entries[0].audio)
+        // Hosted dictation credentials are not inputs to a local writing plan.
+        let ordinary = GemmaPreparationPlan(dictation: nil, cleanup: nil, writing: .e4b)
+        let writing = GemmaPreparationPlan(dictation: nil, cleanup: nil, writing: .e4b, requireWriting: true)
+        #expect(ordinary.key != writing.key)
+        #expect(writing.entries[0].required && writing.entries[0].audio)
         var attempted = false
         do {
-            try await quill.prepare(optionalModelAvailable: { _ in false }, using: { _ in
+            try await writing.prepare(optionalModelAvailable: { _ in false }, using: { _ in
                 attempted = true
                 throw Failure.invalidArtifact
-            }, optionalFailure: { _, _ in Issue.record("Quill's required model was treated as optional") })
-            Issue.record("Quill must not record with a failed model")
+            }, optionalFailure: { _, _ in Issue.record("The required writing model was treated as optional") })
+            Issue.record("Writing must not record with a failed model")
         } catch Failure.invalidArtifact { }
         #expect(attempted)
-        let directAudio = GemmaPreparationPlan(dictation: .e2b, cleanup: nil, quill: .e2b, requireQuill: true)
+        let directAudio = GemmaPreparationPlan(dictation: .e2b, cleanup: nil, writing: .e2b, requireWriting: true)
         #expect(directAudio.entries.count == 1)
         #expect(directAudio.entries[0].audio && directAudio.entries[0].text && directAudio.entries[0].required)
     }
 
     @Test func optionalPreparationCancellationStillPropagates() async throws {
-        let plan = GemmaPreparationPlan(dictation: nil, cleanup: .transcriberCleanupV2, quill: .e4b)
+        let plan = GemmaPreparationPlan(dictation: nil, cleanup: .transcriberCleanupV2, writing: .e4b)
         do {
             try await plan.prepare(using: { _ in throw CancellationError() },
                 optionalFailure: { _, _ in Issue.record("Cancellation was swallowed") })
@@ -666,7 +664,7 @@ struct GemmaNativeAudioTests {
         try requireLastingModelHome()
         Memory.cacheLimit = 256 * 1024 * 1024
         let coordinator = TranscriptionCoordinator()
-        let plan = GemmaPreparationPlan(dictation: .e2b, cleanup: .transcriberCleanupV2, quill: .e4b)
+        let plan = GemmaPreparationPlan(dictation: .e2b, cleanup: .transcriberCleanupV2, writing: .e4b)
         try await coordinator.prepareNativeGemmaModels(plan, progress: { print("WARMUP_STAGE \($0)") })
         let warmStart = Date()
         try await coordinator.prepareNativeGemmaModels(plan, progress: { print("WARM_REUSE \($0)") })

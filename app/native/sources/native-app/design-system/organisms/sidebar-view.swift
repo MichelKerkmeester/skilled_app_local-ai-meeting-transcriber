@@ -13,17 +13,10 @@ import UniformTypeIdentifiers
 enum SidebarRailLogic {
     static let scrollAnchor: UnitPoint = .center
 
-    /// The destinations that scroll, in the order the rail draws them. Chat stands where the App
-    /// section stands, Terminal follows Chat with no number or saved place and only Settings stays
-    /// pinned.
-    static func scrollingTabs(from saved: String) -> [DashboardTab] {
-        var tabs = SidebarOrder.numberedDisplayOrder(from: saved)
-        if let chat = tabs.firstIndex(of: .meetingChat) {
-            tabs.insert(.terminal, at: chat + 1)
-        } else {
-            tabs.append(.terminal)
-        }
-        return tabs
+    /// The destinations that scroll, in the order the rail draws them. Chat, Terminal and
+    /// Settings stay pinned at the foot.
+    static func scrollingTabs(in layout: SidebarLayout) -> [DashboardTab] {
+        layout.allRows
     }
 
     static func scrollTarget(selected: DashboardTab, in visible: [DashboardTab]) -> DashboardTab? {
@@ -66,7 +59,7 @@ struct SidebarToggleButton: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(SidebarRowButtonStyle())
-            .help(helpText)
+            .transcriberHelp(helpText)
             .accessibilityLabel(accessibilityTitle)
             .accessibilityIdentifier(Self.accessibilityIdentifier)
         }
@@ -93,24 +86,6 @@ struct SidebarView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.meetingRecordingElapsedText) private var pinnedElapsedText
     @Environment(\.sidebarRenderState) private var renderState
-    @AppStorage(SidebarOrder.preferenceKey) private var storedSidebarOrder = ""
-    /// The order a move made while a reference picture supplies its own.
-    @State private var renderedSidebarOrder: String?
-    /// A reference picture supplies its order through the render state, never through the
-    /// operator's preference domain. The running app keeps writing the same preference value.
-    private var savedSidebarOrder: String {
-        get { renderedSidebarOrder ?? renderState?.sidebarOrder ?? storedSidebarOrder }
-        nonmutating set {
-            if renderState?.sidebarOrder != nil {
-                renderedSidebarOrder = newValue
-            } else {
-                storedSidebarOrder = newValue
-            }
-        }
-    }
-    private var savedSidebarOrderBinding: Binding<String> {
-        Binding(get: { savedSidebarOrder }, set: { savedSidebarOrder = $0 })
-    }
     @Environment(DashboardSidebarPresentation.self) private var dashboardSidebar: DashboardSidebarPresentation?
     /// Holds the folds where a column is drawn without a window around it.
     @State private var ownFolds = DashboardSidebarPresentation(store: .standard)
@@ -124,6 +99,22 @@ struct SidebarView: View {
     /// How each selectable row of the full list stands, for the reveal of the selected one.
     @State private var rowStandings = SidebarRowStandings()
     private var folds: DashboardSidebarPresentation { dashboardSidebar ?? ownFolds }
+    /// The groups as they are drawn, worked out once per change of the layout or the typing.
+    @State private var groupsMemo = SidebarGroupsMemo()
+    /// A reference picture supplies its own layout, never the operator's.
+    private var groups: SidebarGroupsPresentation {
+        groupsMemo.presentation(layout: renderState?.layout ?? folds.layout,
+                                edit: renderState?.groupEdit ?? folds.groupEdit)
+    }
+    private var layout: SidebarLayout { groups.layout }
+    private var groupEdit: SidebarGroupEdit? { renderState?.groupEdit ?? folds.groupEdit }
+    private var layoutNotice: SidebarLayoutNotice? { renderState?.layoutNotice ?? folds.layoutNotice }
+    private var isDraggingRow: Bool { renderState?.isDraggingRow ?? SidebarDragState.shared.isDraggingRow }
+    @State private var groupNameText = ""
+    @State private var groupNameWarning: String?
+    @State private var hoveredGroup: Int?
+    @State private var rowsHeight: CGFloat = 0
+    @FocusState private var groupNameFocused: Bool
     private var meetingsExpanded: Bool {
         get { folds.showsMeetingFolders }
         nonmutating set { folds.showsMeetingFolders = newValue }
@@ -153,7 +144,7 @@ struct SidebarView: View {
     @State private var hoveredSettingsRow = false
     /// The destination holding keyboard focus, which shows the same shortcut hint as hover.
     @FocusState private var focusedTab: DashboardTab?
-    @FocusState private var focusedSection: SidebarSection?
+    @FocusState private var focusedGroup: Int?
     /// The folder row holding keyboard focus, which the arrow keys walk through the tree.
     @FocusState private var focusedFolder: Int64?
     @FocusState private var renameFocused: Bool
@@ -210,6 +201,17 @@ struct SidebarView: View {
             if isOverlay { focusSelectedRow() }
         }
         .onChange(of: appState.folders) { _, folders in folds.reconcileOpenFolders(with: folders) }
+        .background {
+            SidebarUndoKeyMonitor(isActive: layoutNotice != nil) { folds.undoLayout() }
+        }
+        // A drag that ends outside every drop place tells nobody, so the release ends it here.
+        .task(id: isDraggingRow) { @MainActor in
+            guard isDraggingRow, renderState == nil else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(100))
+                if NSEvent.pressedMouseButtons & 1 == 0 { return SidebarDragSession.clear() }
+            }
+        }
         // A press in the page moves the reader there without moving the focus, since a list row
         // answers a tap and takes no focus itself. The hold has to end with that press.
         .background { SidebarPagePressMonitor(isActive: holdsKeys) { holdsKeys = false } }
@@ -226,7 +228,7 @@ struct SidebarView: View {
 
     private var focusedMenuItemID: String? {
         SidebarItemMenu.itemID(focusedFolder: focusedFolder ?? focusedGrip, focusedTab: focusedTab,
-                               focusedSection: focusedSection)
+                               focusedGroup: focusedGroup)
     }
 
     /// The overlay opens on the row of the page behind it, or on its close button when no row
@@ -235,7 +237,8 @@ struct SidebarView: View {
         switch SidebarOverlayFocus.target(selectedTab: appState.selectedTab, selectedFolderID: appState.selectedFolderID,
                                           folders: appState.folders) {
         case .folder(let id): focusedFolder = id
-        case .tab(let tab): focusedTab = tab
+        case .tab(let tab):
+            if let group = layout.group(of: tab), group.isFolded { focusedGroup = group.id } else { focusedTab = tab }
         case nil: toggleFocus?.wrappedValue = toggleFocusValue
         }
     }
@@ -286,7 +289,7 @@ struct SidebarView: View {
                 TranscriberIcon(.microphone, size: TranscriberTheme.glyphMedium)
                     .frame(width: isCollapsed ? nil : sidebarIconColumnWidth)
                 if !isCollapsed {
-                    Text(TranscriberCreationActions.newMeetingTitle).font(TranscriberTheme.callout()).lineLimit(1)
+                    Text(TranscriberCreationActions.newMeetingTitle).font(TranscriberTheme.callout()).transcriberCut(TranscriberCreationActions.newMeetingTitle)
                     Spacer(minLength: 0)
                     TranscriberShortcutHint(shortcut: MeetingsBottomEdge.newMeetingShortcut)
                 }
@@ -301,7 +304,7 @@ struct SidebarView: View {
         }
         .buttonStyle(SidebarRowButtonStyle())
         .disabled(busy)
-        .help("\(TranscriberCreationActions.newMeetingTitle) (\(MeetingsBottomEdge.newMeetingShortcut.label))")
+        .transcriberHelp("\(TranscriberCreationActions.newMeetingTitle) (\(MeetingsBottomEdge.newMeetingShortcut.label))")
         .accessibilityLabel(TranscriberCreationActions.newMeetingTitle)
         .accessibilityIdentifier("dashboard.sidebar.startMeeting")
         .padding(.horizontal, sidebarRowOuterPadding)
@@ -329,7 +332,7 @@ struct SidebarView: View {
             .buttonStyle(SidebarRowButtonStyle())
             // Behind the button's own plate, so hover and press stay visible on the pill.
             .background(TranscriberTheme.surfaceSelected, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
-            .help(!isCollapsed && cutName == .liveMeeting ? "" : "Open \(title), \(status.lowercased())")
+            .transcriberHelp(!isCollapsed && cutName == .liveMeeting ? "" : "Open \(title), \(status.lowercased())")
             .onHover { hovering in
                 hoversLiveMeeting = hovering
                 forgetName()
@@ -351,7 +354,7 @@ struct SidebarView: View {
                         .frame(maxHeight: isCollapsed ? nil : .infinity)
                 }
                 .buttonStyle(.transcriber(.secondary, shape: .rounded(TranscriberTheme.cornerSmall), usesDefaultHeight: isCollapsed))
-                .help("Stop meeting")
+                .transcriberHelp("Stop meeting")
                 .accessibilityLabel("Stop meeting")
             }
         }
@@ -381,8 +384,7 @@ struct SidebarView: View {
                 Text(title)
                     .font(TranscriberTheme.captionMedium())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .transcriberCut(title)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background { nameProbe(for: .liveMeeting, name: title, font: TranscriberTheme.nativeCaptionMedium) }
                 HStack(spacing: TranscriberTheme.spacing6) {
@@ -439,23 +441,20 @@ struct SidebarView: View {
                 TranscriberIcon(.magnifyingGlass, size: TranscriberTheme.glyphMedium)
                     .foregroundStyle(TranscriberTheme.textRow)
                     .frame(width: SidebarViewMetrics.railItem.width, height: SidebarViewMetrics.railItem.height)
-            }.buttonStyle(SidebarRowButtonStyle()).help(SidebarShortcuts.searchHelp(on: appState.selectedTab))
+            }.buttonStyle(SidebarRowButtonStyle()).transcriberHelp(SidebarShortcuts.searchHelp(on: appState.selectedTab))
                 .accessibilityLabel(SidebarShortcuts.searchLabel)
                 .featureTourTarget(.searchSidebar)
 
             ScrollViewReader { proxy in
                 SidebarFadingScroll(surface: surface, cue: .caret, cuesAbove: true) {
-                    // The groups of the full sidebar in the same order, each under a short rule.
+                    // The rows of the full sidebar in the same order, each group under a short rule.
+                    // A folded group shows every icon, since the rail has no heading to open it.
                     VStack(spacing: TranscriberTheme.spacing8) {
-                        ForEach(SidebarOrder.allSections(from: savedSidebarOrder), id: \.section) { group in
+                        ForEach(groups.railBlocks, id: \.id) { block in
                             railRule
-                            if group.section == .app {
-                                collapsedChatItems
-                            } else {
-                                ForEach(group.tabs, id: \.rawValue) { tab in
-                                    collapsedItem(tab: tab, icon: tab.sidebarIcon, label: tab.sidebarLabel)
-                                        .id(SidebarRowKey.tab(tab))
-                                }
+                            ForEach(block.rows, id: \.rawValue) { tab in
+                                collapsedItem(tab: tab, icon: tab.sidebarIcon, label: tab.sidebarLabel)
+                                    .id(SidebarRowKey.tab(tab))
                             }
                         }
                     }
@@ -476,6 +475,14 @@ struct SidebarView: View {
                 .modifier(SidebarTourScroll(row: tourRailRow, proxy: proxy))
             }
             Spacer(minLength: 0)
+            VStack(spacing: TranscriberTheme.spacing8) {
+                railRule
+                ForEach(SidebarFixedRows.tabs(privateMode: appState.privateMode), id: \.rawValue) { tab in
+                    collapsedItem(tab: tab, icon: tab.sidebarIcon, label: tab.sidebarLabel)
+                        .id(SidebarRowKey.row(for: tab))
+                }
+                railRule
+            }
             collapsedSettingsItem
                 .padding(.bottom, TranscriberTheme.spacing16)
         }
@@ -503,7 +510,7 @@ struct SidebarView: View {
     /// plate alike, sits centred in view at any zoom, while Settings stays pinned at the foot.
     private func scrollRail(_ proxy: ScrollViewProxy) {
         guard let target = SidebarRailLogic.scrollTarget(selected: appState.selectedTab,
-                                                         in: SidebarRailLogic.scrollingTabs(from: savedSidebarOrder)) else { return }
+                                                         in: SidebarRailLogic.scrollingTabs(in: layout)) else { return }
         proxy.scrollTo(SidebarRowKey.row(for: target), anchor: SidebarRailLogic.scrollAnchor)
     }
 
@@ -512,7 +519,7 @@ struct SidebarView: View {
             .modifier(SidebarToggleFocus(focus: toggleFocus, value: toggleFocusValue))
     }
 
-    private func collapsedItem(tab: DashboardTab, icon: String, label: String, tooltip: String? = nil) -> some View {
+    private func collapsedItem(tab: DashboardTab, icon: String, label: String) -> some View {
         Button {
             onDestinationChosen()
             if let feature = NewFeature.sidebar(tab) {
@@ -546,9 +553,10 @@ struct SidebarView: View {
         }
         .buttonStyle(SidebarRowButtonStyle(isSelected: appState.selectedTab == tab))
         .focused($focusedTab, equals: tab)
-        .modifier(OptionalSidebarReorderModifier(tab: tab, label: label, savedOrder: savedSidebarOrderBinding))
-        .help(tooltip ?? SidebarShortcuts.help(for: tab, label: label, in: savedSidebarOrder))
-        .accessibilityLabel(label)
+        .modifier(SidebarOptionalReorder(tab: tab, label: label, layout: layout, commands: layoutCommands))
+        .transcriberHelp(SidebarWords.railHelp(label, group: groups.groupNames[tab],
+                                               shortcut: SidebarShortcuts.shortcut(for: tab)))
+        .accessibilityLabel(groups.groupNames[tab].map { "\(label), in \($0)" } ?? label)
         .accessibilityAddTraits(appState.selectedTab == tab ? .isSelected : [])
         // The rail has no room for the elapsed time, so the Meetings icon carries
         // the dot alone and the recording stays visible while collapsed.
@@ -573,15 +581,14 @@ struct SidebarView: View {
         // A pinned footer of fixed rows can take the whole column at a large zoom
         // step, leaving the navigation block no height. Below the height that keeps
         // a few rows visible beside the footer, the same rows scroll as one column
-        // so every row stays reachable.
-        GeometryReader { proxy in
-            if proxy.size.height >= pinnedFooterMinimumHeight {
-                pinnedFooterSidebar
-            } else {
-                scrollingSidebar
-            }
+        // so every row stays reachable. Only the height predicate feeds the choice,
+        // so a width step leaves the chosen column standing.
+        SidebarFooterHeightHost(minimumPinnedHeight: pinnedFooterMinimumHeight) {
+            pinnedFooterSidebar
+        } scrolling: {
+            scrollingSidebar
         }
-        .frame(maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(surface)
         .onAppear {
             guard let renderState else { return }
@@ -639,6 +646,15 @@ struct SidebarView: View {
                     VStack(alignment: .leading, spacing: sidebarRowSpacing) {
                         navigationRows
                     }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
+                }
+                // The New group row comes under the pointer in the free room below the list, and
+                // takes none of it at rest.
+                .overlay {
+                    if !isDraggingRow, groupEdit == nil {
+                        SidebarFreeRoom(taken: rowsHeight, rowHeight: sidebarRowHeight,
+                                        isForced: renderState?.showsNewGroupRow ?? false) { newGroupRow }
+                    }
                 }
                 .scrollIndicators(.automatic)
                 .scrollBounceBehavior(.basedOnSize)
@@ -646,7 +662,11 @@ struct SidebarView: View {
                 .modifier(SidebarTourScroll(row: SidebarRowKey.tourRow(appState.activeFeatureTourTarget), proxy: proxy))
             }
             .frame(maxHeight: .infinity)
-            // The Settings row stays at the foot of the column, below the scrolling rows.
+            // The notice, the preparation card, Chat, Terminal and Settings stay at the foot of
+            // the column, below the scrolling rows.
+            layoutNoticeCard
+            modelPreparationStatus
+            fixedFoot
             settingsFoot
         }
         .frame(maxHeight: .infinity)
@@ -667,6 +687,9 @@ struct SidebarView: View {
                         searchBar
                             .id(SidebarRowKey.search)
                         navigationRows
+                        layoutNoticeCard
+                        modelPreparationStatus
+                        fixedFoot
                         settingsFoot
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -688,11 +711,12 @@ struct SidebarView: View {
             || SidebarRowKey.tourRow(appState.activeFeatureTourTarget) != nil
         return SidebarRowReveal(
             focused: forcedFocus ?? (focusedFolder ?? focusedGrip).map(SidebarRowKey.folder)
-                ?? focusedTab.map(SidebarRowKey.row(for:)),
+                ?? focusedGroup.map(SidebarRowKey.group) ?? focusedTab.map(SidebarRowKey.row(for:)),
             order: order,
             selectedTab: appState.selectedTab,
             selected: isHeld ? nil : SidebarFocusReveal.selectedRow(
-                tab: appState.selectedTab, folderID: appState.selectedFolderID, folders: appState.folders, in: order),
+                tab: appState.selectedTab, folderID: appState.selectedFolderID, folders: appState.folders, in: order,
+                group: layout.group(of: appState.selectedTab)?.id),
             standings: rowStandings,
             isKeyboard: focusModality.lastInput == .keyboard,
             isForced: forcedFocus != nil,
@@ -703,22 +727,27 @@ struct SidebarView: View {
         )
     }
 
-    /// The rows of the scrolling list from top to bottom, headed by the first section's title.
+    /// The rows of the scrolling list from top to bottom, headed by the label or heading over each
+    /// part.
     private func rowOrder(includesSettings: Bool) -> [SidebarRowKey] {
         let folders = meetingsExpanded ? folderTreePresentation.visibleFolders : []
-        let groups = SidebarOrder.allSections(from: savedSidebarOrder)
         var rows: [SidebarRowKey] = []
-        for (index, group) in groups.enumerated() {
-            rows.append(index == 0 ? .top : .section(group.section))
-            for tab in group.tabs {
+        func add(_ tabs: [DashboardTab]) {
+            for tab in tabs {
                 rows.append(.tab(tab))
                 if tab == .meetings { rows += folders.map { .folder($0.id) } }
-                if tab == .meetingChat, AgentTerminalScreenPolicy.sidebarItemVisible(privateMode: appState.privateMode) {
-                    rows.append(.terminal)
-                }
             }
         }
-        if includesSettings { rows.append(.tab(.settings)) }
+        if !layout.menu.isEmpty { rows.append(.menu) }
+        add(layout.menu)
+        for group in layout.groups {
+            rows.append(.group(group.id))
+            if !isFolded(group) { add(group.rows) }
+        }
+        if includesSettings {
+            rows += SidebarFixedRows.tabs(privateMode: appState.privateMode).map(SidebarRowKey.row(for:))
+            rows.append(.tab(.settings))
+        }
         return rows
     }
 
@@ -735,66 +764,408 @@ struct SidebarView: View {
     private var pinnedFooterMinimumHeight: CGFloat { rem(360) }
 
     private var navigationRows: some View {
-        let groups = SidebarOrder.allSections(from: savedSidebarOrder)
-        return VStack(alignment: .leading, spacing: sidebarRowSpacing) {
-            ForEach(groups, id: \.section) { group in
-                sectionBlock(group, isFirst: group.section == groups.first?.section)
+        VStack(alignment: .leading, spacing: sidebarRowSpacing) {
+            menuBlock
+            ForEach(layout.groups) { group in
+                groupBlock(group)
             }
+            if isDraggingRow { newGroupSlot }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// One heading and all its rows form the drop target. App carries its preparation card and
-    /// window rows, while the other groups draw their saved destinations and the Meetings tree.
-    @ViewBuilder
-    private func sectionBlock(_ group: (section: SidebarSection, tabs: [DashboardTab]), isFirst: Bool) -> some View {
-        let renderedDrop = renderState?.sectionDrop
+    /// The rows without a group, which always stand first. The label leaves with the last of
+    /// them and comes back as a place to drop on while a row is dragged.
+    private var menuBlock: some View {
         VStack(alignment: .leading, spacing: sidebarRowSpacing) {
-            if group.section == .app {
-                modelPreparationStatus
+            if !layout.menu.isEmpty || isDraggingRow {
+                menuLabel
+                    .id(SidebarRowKey.menu)
             }
-            sectionHeader(group.section)
-                .id(isFirst ? SidebarRowKey.top : .section(group.section))
-            if group.section == .app {
-                chatWindowItems
+            ForEach(layout.menu, id: \.rawValue) { tab in
+                destinationRow(tab)
+            }
+        }
+        .modifier(SidebarGroupDropModifier(group: nil, layout: layout, apply: layoutCommands.apply,
+                                           markerInset: sidebarRowOuterPadding))
+    }
+
+    private var menuLabel: some View {
+        Text(SidebarWords.menu)
+            .font(TranscriberTheme.metadata())
+            .foregroundStyle(TranscriberTheme.textTertiary)
+            .padding(.leading, sidebarRowHorizontalPadding)
+            .frame(maxWidth: .infinity, minHeight: sidebarRowHeight, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+            .modifier(SidebarPlaceDropModifier { tab in
+                layoutCommands.apply(layout.moving(tab, toStartOf: nil))
+            })
+            .padding(.horizontal, sidebarRowOuterPadding)
+            .padding(.top, SidebarViewMetrics.headingTopInset)
+            .modifier(SidebarWholeRow(room: sidebarRowSpacing + sidebarRowHeight))
+    }
+
+    @ViewBuilder
+    private func destinationRow(_ tab: DashboardTab) -> some View {
+        if tab == .meetings {
+            meetingsSection
+        } else {
+            sidebarItem(tab: tab, icon: tab.sidebarIcon, label: tab.sidebarLabel)
+                .id(SidebarRowKey.tab(tab))
+                .modifier(SidebarStandingReport(row: .tab(tab), standings: rowStandings))
+        }
+    }
+
+    /// A folded group that holds the row the feature tour points at is drawn open for that step.
+    private func isFolded(_ group: SidebarGroup) -> Bool {
+        guard group.isFolded else { return false }
+        return !group.rows.contains { $0.sidebarFeatureTourTarget != nil
+            && $0.sidebarFeatureTourTarget == appState.activeFeatureTourTarget }
+    }
+
+    /// One heading or name field and the group's rows, which form one target for a dragged group.
+    private func groupBlock(_ group: SidebarGroup) -> some View {
+        let folded = isFolded(group)
+        let isNaming = groupEdit == .rename(group.id) || group.id == groups.draftID
+        let renderedDrop = renderState?.groupDrop
+        return VStack(alignment: .leading, spacing: sidebarRowSpacing) {
+            if isNaming {
+                groupNameField(group)
+                    .id(SidebarRowKey.group(group.id))
             } else {
-                ForEach(group.tabs, id: \.rawValue) { tab in
-                    if tab == .meetings {
-                        meetingsSection
-                    } else {
-                        sidebarItem(tab: tab, icon: tab.sidebarIcon, label: tab.sidebarLabel)
-                            .id(SidebarRowKey.tab(tab))
-                            .modifier(SidebarStandingReport(row: .tab(tab), standings: rowStandings))
+                groupHeading(group, isFolded: folded)
+                    .id(SidebarRowKey.group(group.id))
+                    .modifier(SidebarStandingReport(row: .group(group.id), standings: rowStandings))
+            }
+            if !folded {
+                if group.rows.isEmpty {
+                    if !isNaming { emptyGroupHint(group) }
+                } else {
+                    ForEach(group.rows, id: \.rawValue) { tab in
+                        destinationRow(tab)
                     }
                 }
             }
         }
-        .modifier(SidebarSectionDropModifier(
-            section: group.section, savedOrder: savedSidebarOrderBinding, markerInset: sidebarRowOuterPadding,
-            renderedInsertionAfter: renderedDrop?.section == group.section ? renderedDrop?.after : nil
+        .modifier(SidebarGroupDropModifier(
+            group: group.id, layout: layout, apply: layoutCommands.apply, markerInset: sidebarRowOuterPadding,
+            renderedInsertionAfter: renderedDrop?.group == group.id ? renderedDrop?.after : nil
         ))
     }
 
-    /// A small gray header over a group of rows, as Raycast lists draw them. While a status card
-    /// shows in the list, the head keeps a 4 u gap above it, so the card tightens a gap before it
-    /// pushes any row out.
-    private func sectionHeader(_ section: SidebarSection) -> some View {
-        let topInset = appState.modelPreparationTitle != nil
-            ? TranscriberTheme.spacing4 : SidebarViewMetrics.sectionHeaderTopInset
-        return Text(section.title)
+    /// The group's name as the person typed it. A click folds or opens, the arrow and the three
+    /// dots come under the pointer, and a folded group says what it hides.
+    private func groupHeading(_ group: SidebarGroup, isFolded: Bool) -> some View {
+        let showsControls = hoveredGroup == group.id || focusedGroup == group.id
+            || renderState?.hoveredGroup == group.id
+        let holdsPage = isFolded && group.rows.contains(appState.selectedTab)
+        let holdsRecording = isFolded && group.rows.contains(.meetings)
+            && appState.isMeetingRecording && !appState.isMeetingCaptureEnding
+        return Button {
+            toggleGroup(group)
+        } label: {
+            HStack(spacing: TranscriberTheme.spacing4) {
+                Text(group.name)
+                    .font(TranscriberTheme.metadata())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .transcriberCut(group.name)
+                if showsControls || isFolded {
+                    TranscriberIcon(isFolded ? .caretRight : .caretDown, size: TranscriberTheme.glyphSmall)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                }
+                Spacer(minLength: 0)
+                if holdsRecording {
+                    Circle()
+                        .fill(appState.isMeetingRecordingPaused ? TranscriberTheme.transcribing : TranscriberTheme.recording)
+                        .frame(width: SidebarViewMetrics.railDotSide, height: SidebarViewMetrics.railDotSide)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.leading, sidebarRowHorizontalPadding)
+            // The dots take their room only while they show, so a name is not cut for nothing.
+            .padding(.trailing, showsControls ? SidebarViewMetrics.groupActionsWidth : sidebarRowHorizontalPadding)
+            .frame(maxWidth: .infinity, minHeight: sidebarRowHeight, alignment: .leading)
+            .contentShape(Rectangle())
+            .modifier(SidebarGroupDragSourceModifier(group: group.id, name: group.name))
+        }
+        .buttonStyle(SidebarRowButtonStyle(isSelected: holdsPage))
+        .focused($focusedGroup, equals: group.id)
+        .onKeyPress(keys: SidebarGroupKeys.keys) { press in handleGroupKey(press, group: group) }
+        .accessibilityLabel(SidebarWords.groupLabel(group.name, rows: group.rows.count, isFolded: isFolded)
+            + (holdsRecording ? ", recording" : ""))
+        .accessibilityHint(SidebarWords.groupReorderHint)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityActions {
+            Button(SidebarWords.rename) { folds.renameGroup(group.id) }
+            Button(isFolded ? SidebarWords.openGroup : SidebarWords.foldGroup) { toggleGroup(group) }
+            Button(SidebarWords.moveGroupUp) { layoutCommands.apply(layout.steppingGroup(group.id, by: -1)) }
+            Button(SidebarWords.moveGroupDown) { layoutCommands.apply(layout.steppingGroup(group.id, by: 1)) }
+            Button(SidebarWords.removeGroup) { folds.removeGroup(group.id) }
+        }
+        .overlay(alignment: .trailing) {
+            if showsControls {
+                Button {
+                    let request = TranscriberMenuPanelRequest(title: group.name, sections: groupMenuSections(group),
+                                                              variant: .context)
+                    TranscriberMenuPanelHost.shared.present(request, anchor: .pointer(NSEvent.mouseLocation))
+                } label: {
+                    TranscriberIcon(.dotsThree, size: TranscriberTheme.glyphSmall)
+                        .foregroundStyle(TranscriberTheme.textSecondary)
+                        .frame(width: SidebarViewMetrics.groupActionsWidth, height: sidebarRowHeight)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(SidebarRowButtonStyle())
+                .accessibilityLabel(SidebarWords.groupActions)
+            }
+        }
+        .onHover { inside in
+            if inside {
+                hoveredGroup = group.id
+            } else if hoveredGroup == group.id {
+                hoveredGroup = nil
+            }
+        }
+        .transcriberItemContextMenu(
+            itemID: SidebarItemMenu.itemID(group: group.id),
+            title: group.name,
+            lazySections: { groupMenuSections(group) }
+        )
+        // A row dropped on the heading becomes the group's first, or its last while it is folded.
+        .modifier(SidebarPlaceDropModifier(drop: { tab in
+            layoutCommands.apply(isFolded ? layout.moving(tab, toEndOf: group.id)
+                                 : layout.moving(tab, toStartOf: group.id))
+        }, markerInset: sidebarRowOuterPadding, renderedMark: renderState?.markedHeading == group.id))
+        // A meeting held over a folded group opens it, so a folder inside can take the drop.
+        .folderDropPlate(session: appState.folderDrag) { groupDropPlate(group, isFolded: isFolded) }
+        .padding(.horizontal, sidebarRowOuterPadding)
+        .padding(.top, SidebarViewMetrics.headingTopInset)
+        // A heading over rows the window cuts names nothing, so it leaves with its first row.
+        .modifier(SidebarWholeRow(room: isFolded ? 0 : sidebarRowSpacing + sidebarRowHeight))
+    }
+
+    private func groupDropPlate(_ group: SidebarGroup, isFolded: Bool) -> FolderDropPlate {
+        let id = group.id
+        let opens = isFolded && group.rows.contains(.meetings)
+        return FolderDropPlate(
+            spot: opens ? FolderDropSpot(surface: .sidebar, folderID: nil, sidebarGroup: id) : nil,
+            surface: .sidebar,
+            opening: FolderDropOpening(
+                isClosed: { folds.layout.group(id)?.isFolded == true },
+                open: { folds.setLayout(folds.layout.settingFold(id, false)) },
+                close: { folds.setLayout(folds.layout.settingFold(id, true)) }))
+    }
+
+    private func toggleGroup(_ group: SidebarGroup) {
+        layoutCommands.apply(layout.settingFold(group.id, !group.isFolded))
+    }
+
+    private func groupMenuSections(_ group: SidebarGroup) -> [TranscriberActionSection] {
+        let index = layout.groups.firstIndex { $0.id == group.id } ?? 0
+        return SidebarGroupActions.sections(
+            for: group, isFirst: index == 0, isLast: index == layout.groups.count - 1,
+            commands: SidebarGroupActions.Commands(
+                rename: { folds.renameGroup(group.id) },
+                toggle: { toggleGroup(group) },
+                step: { layoutCommands.apply(layout.steppingGroup(group.id, by: $0)) },
+                remove: { folds.removeGroup(group.id) },
+                reset: layoutCommands.reset))
+    }
+
+    /// The field in the heading's place. Return saves, Escape undoes and an empty name undoes too.
+    @ViewBuilder
+    private func groupNameField(_ group: SidebarGroup) -> some View {
+        let shown = renderState?.groupNameText ?? groupNameText
+        let warning = renderState.flatMap { _ in
+            !shown.isEmpty && layout.isNameTaken(shown, excluding: group.id) ? SidebarWords.nameInUse : nil
+        } ?? groupNameWarning
+        TextField("", text: renderState == nil ? $groupNameText : .constant(shown))
+            .textFieldStyle(.plain)
+            .focused($groupNameFocused)
+            // A picture opens on a name being typed but cannot focus its field.
+            .transcriberField(SidebarWords.groupName, value: shown, isFocused: groupNameFocused || renderState != nil,
+                              font: TranscriberTheme.callout())
+            .onAppear {
+                groupNameText = group.name
+                groupNameWarning = nil
+                groupNameFocused = true
+            }
+            .onSubmit { commitGroupName(group) }
+            .onExitCommand {
+                folds.cancelGroupEdit()
+                if group.id != groups.draftID { focusedGroup = group.id }
+            }
+            .onChange(of: groupNameText) { groupNameWarning = nil }
+            .padding(.horizontal, sidebarRowOuterPadding)
+            .padding(.top, SidebarViewMetrics.headingTopInset + TranscriberTheme.spacing4)
+            .modifier(SidebarWholeRow(keepsDrawn: true))
+        // The reason takes one line under the field and editing continues.
+        if let warning {
+            Text(warning)
+                .font(TranscriberTheme.metadata())
+                .foregroundStyle(TranscriberTheme.warningText)
+                .transcriberCut(warning)
+                // Clear of the focus ring that the field draws outside itself.
+                .padding(.top, TranscriberTheme.spacing4)
+                .padding(.horizontal, sidebarRowOuterPadding + sidebarRowHorizontalPadding)
+                .modifier(SidebarWholeRow(keepsDrawn: true))
+        }
+    }
+
+    private func commitGroupName(_ group: SidebarGroup) {
+        if let reason = folds.commitGroupName(groupNameText) {
+            groupNameWarning = reason
+            AccessibilityNotification.Announcement(reason).post()
+        }
+    }
+
+    private func emptyGroupHint(_ group: SidebarGroup) -> some View {
+        Text(SidebarWords.dragHere)
             .font(TranscriberTheme.metadata())
             .foregroundStyle(TranscriberTheme.textTertiary)
-            .padding(.leading, sidebarRowOuterPadding + sidebarRowHorizontalPadding)
-            .padding(.top, topInset)
-            .padding(.bottom, SidebarViewMetrics.sectionHeaderBottomInset)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: sidebarRowHeight)
+            .modifier(SidebarPlaceDropModifier(drop: { tab in
+                layoutCommands.apply(layout.moving(tab, toEndOf: group.id))
+            }, markerInset: sidebarRowOuterPadding))
+            .modifier(SidebarWholeRow())
+    }
+
+    /// The row under the pointer in the free room below the list.
+    private var newGroupRow: some View {
+        Button { folds.requestNewGroup() } label: {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                TranscriberIcon(.plus, size: TranscriberTheme.glyphMedium)
+                    .frame(width: sidebarIconColumnWidth)
+                Text(SidebarWords.newGroup)
+                    .font(TranscriberTheme.callout())
+                    .transcriberCut(SidebarWords.newGroup)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(TranscriberTheme.textRow)
+            .padding(.horizontal, sidebarRowHorizontalPadding)
+            .frame(maxWidth: .infinity, minHeight: sidebarRowHeight)
             .contentShape(Rectangle())
-            .modifier(SidebarSectionDragSourceModifier(section: section))
-            .modifier(SidebarSectionReorderModifier(section: section, savedOrder: savedSidebarOrderBinding))
-            .focused($focusedSection, equals: section)
-            .accessibilityAddTraits(.isHeader)
-            // A heading over rows the window cuts names nothing, so it leaves with its first row.
-            .modifier(SidebarWholeRow(room: sidebarRowSpacing + sidebarRowHeight))
+        }
+        .buttonStyle(SidebarRowButtonStyle())
+        .padding(.horizontal, sidebarRowOuterPadding)
+    }
+
+    /// The place a dragged row makes a new group at, shown only while a row is dragged.
+    private var newGroupSlot: some View {
+        HStack(spacing: TranscriberTheme.spacing8) {
+            TranscriberIcon(.plus, size: TranscriberTheme.glyphMedium)
+            Text(SidebarWords.newGroup)
+                .font(TranscriberTheme.callout())
+                .transcriberCut(SidebarWords.newGroup)
+        }
+        .foregroundStyle(TranscriberTheme.textRow)
+        .frame(maxWidth: .infinity, minHeight: sidebarRowHeight)
+        .overlay {
+            RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
+                .strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
+        }
+        .modifier(SidebarPlaceDropModifier { tab in folds.requestNewGroup(with: tab) })
+        .padding(.horizontal, sidebarRowOuterPadding)
+        .padding(.top, SidebarViewMetrics.headingTopInset)
+    }
+
+    @ViewBuilder
+    private var layoutNoticeCard: some View {
+        if let notice = layoutNotice {
+            // The panel form wraps its words and puts Undo under them in a column this narrow. It
+            // reports no state, so it stays neutral and its words read in the primary ink.
+            TranscriberNotice(style: .neutral, presentation: .panel, message: notice.message,
+                              actionTitle: SidebarWords.undo, action: { folds.undoLayout() },
+                              onDismiss: { folds.dismissLayoutNotice() }, help: notice.message,
+                              titleTakesInk: true)
+                .padding(.horizontal, sidebarRowOuterPadding)
+                .padding(.vertical, TranscriberTheme.spacing4)
+                .task(id: notice.id) {
+                    AccessibilityNotification.Announcement("\(notice.message) \(SidebarWords.undo)").post()
+                    try? await Task.sleep(for: .seconds(FilingNotice.successSeconds))
+                    if !Task.isCancelled { folds.dismissLayoutNotice(notice.id) }
+                }
+        }
+    }
+
+    /// Chat and Terminal, fixed above Settings between two hairlines. With neither row the upper
+    /// hairline goes too.
+    @ViewBuilder
+    private var fixedFoot: some View {
+        let tabs = SidebarFixedRows.tabs(privateMode: appState.privateMode)
+        if !tabs.isEmpty {
+            VStack(alignment: .leading, spacing: sidebarRowSpacing) {
+                footRule
+                ForEach(tabs, id: \.rawValue) { tab in
+                    sidebarItem(tab: tab, icon: tab.sidebarIcon, label: tab.sidebarLabel)
+                        .id(SidebarRowKey.row(for: tab))
+                }
+            }
+        }
+    }
+
+    private var footRule: some View {
+        Rectangle()
+            .fill(TranscriberTheme.listHairline)
+            .frame(height: TranscriberTheme.hairline)
+            .padding(.horizontal, sidebarRowOuterPadding + sidebarRowHorizontalPadding)
+            .padding(.vertical, TranscriberTheme.spacing6)
+            .accessibilityHidden(true)
+    }
+
+    private var layoutCommands: SidebarRowActions.Commands {
+        let folds = folds
+        let animation = navigationAnimation
+        return SidebarRowActions.Commands(
+            apply: { next in withAnimation(animation) { folds.setLayout(next) } },
+            newGroup: { folds.requestNewGroup(with: $0) },
+            reset: {
+                withAnimation(animation) { folds.resetLayout() }
+                // The notice with Undo stands in the full sidebar alone.
+                if folds.style == .rail { folds.toggle() }
+            })
+    }
+
+    // MARK: Keys
+
+    private func focus(_ row: SidebarRowKey) {
+        switch row {
+        case .tab(let tab): focusedTab = tab
+        case .terminal: focusedTab = .terminal
+        case .folder(let id): focusedFolder = id
+        case .group(let id): focusedGroup = id
+        case .top, .menu, .search: break
+        }
+    }
+
+    /// Up and Down walk every row and heading, the fixed rows and Settings included.
+    private func walk(from row: SidebarRowKey, by step: Int) -> KeyPress.Result {
+        let order = rowOrder(includesSettings: true).filter { $0 != .menu }
+        guard let index = order.firstIndex(of: row), order.indices.contains(index + step) else { return .ignored }
+        focus(order[index + step])
+        return .handled
+    }
+
+    private func handleRowKey(_ press: KeyPress, tab: DashboardTab) -> KeyPress.Result {
+        guard press.key == .upArrow || press.key == .downArrow else { return .ignored }
+        let step = press.key == .upArrow ? -1 : 1
+        if press.modifiers.contains([.command, .option]) {
+            guard SidebarLayout.rows.contains(tab) else { return .ignored }
+            layoutCommands.apply(layout.stepping(tab, by: step))
+            return .handled
+        }
+        guard press.modifiers.isDisjoint(with: [.command, .option, .control]) else { return .ignored }
+        return walk(from: .row(for: tab), by: step)
+    }
+
+    private func handleGroupKey(_ press: KeyPress, group: SidebarGroup) -> KeyPress.Result {
+        switch SidebarGroupKeys.step(press.key, modifiers: press.modifiers, isFolded: group.isFolded) {
+        case .focus(let step): return walk(from: .group(group.id), by: step)
+        case .move(let step): layoutCommands.apply(layout.steppingGroup(group.id, by: step))
+        case .toggle: toggleGroup(group)
+        case .rename: folds.renameGroup(group.id)
+        case nil: return .ignored
+        }
+        return .handled
     }
 
     /// A hairline over the one Settings row at the foot of the column.
@@ -822,7 +1193,7 @@ struct SidebarView: View {
             Text("Transcriber")
                 .font(TranscriberTheme.paneTitle())
                 .foregroundStyle(TranscriberTheme.textPrimary)
-                .lineLimit(1)
+                .transcriberCut("Transcriber")
                 .fixedSize()
                 .frame(maxWidth: .infinity, alignment: .leading)
             sidebarToggleButton
@@ -894,11 +1265,12 @@ struct SidebarView: View {
                     } label: {
                         TranscriberIcon(meetingsExpanded ? .caretDown : .caretRight, size: TranscriberTheme.glyphSmall)
                             .foregroundStyle(isSelected ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
-                            .frame(width: SidebarViewMetrics.folderDisclosureWidth)
+                            .frame(width: SidebarViewMetrics.folderDisclosureTarget)
                             .frame(maxHeight: .infinity)
                     }
                     .buttonStyle(SidebarRowButtonStyle())
-                    .help(meetingsExpanded ? "Collapse meeting folders" : "Expand meeting folders")
+                    .padding(.horizontal, -SidebarViewMetrics.folderDisclosureOverhang)
+                    .transcriberHelp(meetingsExpanded ? "Collapse meeting folders" : "Expand meeting folders")
                     .accessibilityLabel(meetingsExpanded ? "Collapse meeting folders" : "Expand meeting folders")
                 } else {
                     Color.clear
@@ -924,7 +1296,7 @@ struct SidebarView: View {
                         Text("Meetings")
                             .font(TranscriberTheme.callout())
                             .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
-                            .lineLimit(1)
+                            .transcriberCut("Meetings")
                             .fixedSize()
                             .padding(.leading, TranscriberTheme.spacing6)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -941,8 +1313,9 @@ struct SidebarView: View {
                 }
                 .buttonStyle(SidebarHeaderButtonStyle(isPressed: $meetingsHeaderPressed))
                 .focused($focusedTab, equals: .meetings)
-                .onKeyPress(keys: SidebarTreeKeys.keys) { press in handleTreeKey(press.key, on: nil) }
-                .modifier(SidebarReorderModifier(tab: .meetings, label: "Meetings", savedOrder: savedSidebarOrderBinding, acceptsDrop: false))
+                .onKeyPress(keys: SidebarTreeKeys.keys) { press in handleTreeKey(press, on: nil) }
+                .modifier(SidebarReorderModifier(tab: .meetings, label: "Meetings", layout: layout,
+                                                 commands: layoutCommands, acceptsDrop: false))
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
                 .accessibilityValue(SidebarTreeKeys.heldText(heldSelection) ?? "")
                 .overlay(alignment: .trailing) {
@@ -954,7 +1327,7 @@ struct SidebarView: View {
                                 .frame(maxHeight: .infinity)
                         }
                         .buttonStyle(SidebarRowButtonStyle())
-                        .help("New Meeting Folder")
+                        .transcriberHelp("New Meeting Folder")
                         .accessibilityLabel("New meeting folder")
                         // An unseen copy of the count column, so the button keeps to the gap the
                         // row leaves for it however wide the count is.
@@ -971,7 +1344,7 @@ struct SidebarView: View {
             .id(SidebarRowKey.tab(.meetings))
             .modifier(SidebarStandingReport(row: .tab(.meetings), standings: rowStandings))
             .onHover { hovering in trackHover(.meetings, hovering) }
-            .help(SidebarShortcuts.help(for: .meetings, label: "Meetings", in: savedSidebarOrder))
+            .transcriberHelp(SidebarShortcuts.help(for: .meetings, label: "Meetings"))
             .padding(.horizontal, sidebarRowOuterPadding)
             .featureTourTarget(.meetingsSidebar)
             .modifier(SidebarWholeRow())
@@ -997,7 +1370,7 @@ struct SidebarView: View {
                                 Text(renameWarning)
                                     .font(TranscriberTheme.metadata())
                                     .foregroundStyle(TranscriberTheme.warningText)
-                                    .lineLimit(1)
+                                    .transcriberCut(renameWarning)
                                     // Clear of the focus ring that the field draws outside itself.
                                     .padding(.top, TranscriberTheme.spacing4)
                                     .padding(.leading, SidebarTreeLayout.iconLeading(depth: depth) + sidebarRowHorizontalPadding)
@@ -1050,7 +1423,8 @@ struct SidebarView: View {
                 .padding(.horizontal, sidebarRowOuterPadding)
             }
         }
-        .modifier(SidebarDropModifier(tab: .meetings, savedOrder: savedSidebarOrderBinding, markerInset: sidebarRowOuterPadding))
+        .modifier(SidebarRowDropModifier(tab: .meetings, layout: layout, apply: layoutCommands.apply,
+                                         markerInset: sidebarRowOuterPadding))
     }
 
     private func folderMenuSections(_ folder: MeetingFolder) -> [TranscriberActionSection] {
@@ -1142,7 +1516,7 @@ struct SidebarView: View {
             Text(label)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
-                .lineLimit(1)
+                .transcriberCut(label)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background { nameProbe(for: .folder(id), name: label, font: TranscriberTheme.nativeCallout) }
                 .padding(.leading, TranscriberTheme.spacing6)
@@ -1242,6 +1616,7 @@ struct SidebarView: View {
                                          drawsFocus: renderState?.focusedFolderID == folder.id))
             .contentShape(Rectangle())
             .onTapGesture(perform: chooseDestination)
+            .transcriberPointer()
             .onLongPressGesture(minimumDuration: .infinity, perform: {}, onPressingChanged: { isPressing in
                 if isPressing {
                     pressedFolder = folder.id
@@ -1252,7 +1627,7 @@ struct SidebarView: View {
             })
             // The row stays a gesture so folder drag/drop and context menus keep working; it is
             // one keyboard/VoiceOver element. The disclosure overlay below remains its own Button.
-            .help(cutName == .folder(folder.id) ? "" : [path, SidebarTreeKeys.heldText(heldSelection)].compactMap { $0 }.joined(separator: ", "))
+            .transcriberHelp(cutName == .folder(folder.id) ? "" : [path, SidebarTreeKeys.heldText(heldSelection)].compactMap { $0 }.joined(separator: ", "))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(path), \(count) \(count == 1 ? "meeting" : "meetings")")
             .transcriberRowActivation(isSelected: isSelected, action: chooseDestination)
@@ -1264,7 +1639,7 @@ struct SidebarView: View {
                 // first text field of the page instead, such as the meeting title.
                 if NSApp.isFullKeyboardAccessEnabled { focusedFolder = folder.id }
             }
-            .onKeyPress(keys: SidebarTreeKeys.keys) { press in handleTreeKey(press.key, on: folder.id) }
+            .onKeyPress(keys: SidebarTreeKeys.keys) { press in handleTreeKey(press, on: folder.id) }
             .overlay(alignment: .leading) {
                 // The grip takes the empty leading slot on hover, on focus and while the row drags,
                 // so a parent keeps its chevron until the drag starts. It opens the folder panel and
@@ -1293,22 +1668,22 @@ struct SidebarView: View {
                     .buttonStyle(SidebarRowButtonStyle())
                     .dragHandCursor(identifier: cursorHandle)
                     .focused($focusedGrip, equals: folder.id)
-                    .onKeyPress(keys: SidebarTreeKeys.keys) { press in handleTreeKey(press.key, on: folder.id) }
+                    .onKeyPress(keys: SidebarTreeKeys.keys) { press in handleTreeKey(press, on: folder.id) }
                     .offset(x: SidebarTreeLayout.slotLeading(depth: depth))
                     .onHover { hoverFolder(folder.id, $0) }
-                    .help("Folder actions or drag to reorder")
+                    .transcriberHelp("Folder actions or drag to reorder")
                     .accessibilityLabel("Folder actions for \(label)")
                 } else if let disclosureIcon, let disclosureAction {
                     // Stands in the row's leading slot, over the row's own target.
                     Button(action: disclosureAction) {
                         TranscriberStoredIcon(symbol: disclosureIcon, size: TranscriberTheme.glyphSmall)
                             .foregroundStyle(TranscriberTheme.textTertiary)
-                            .frame(width: SidebarViewMetrics.folderDisclosureWidth, height: SidebarViewMetrics.folderDisclosureHeight)
+                            .frame(width: SidebarViewMetrics.folderDisclosureTarget, height: SidebarViewMetrics.folderDisclosureHeight)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(SidebarRowButtonStyle())
-                    .offset(x: SidebarTreeLayout.slotLeading(depth: depth))
-                    .help(disclosureIcon == "chevron.right" ? "Show subfolders" : "Hide subfolders")
+                    .offset(x: SidebarTreeLayout.slotLeading(depth: depth) - SidebarViewMetrics.folderDisclosureOverhang)
+                    .transcriberHelp(disclosureIcon == "chevron.right" ? "Show subfolders" : "Hide subfolders")
                     .accessibilityLabel(disclosureIcon == "chevron.right" ? "Show subfolders of \(label)" : "Hide subfolders of \(label)")
                 }
             }
@@ -1444,7 +1819,12 @@ struct SidebarView: View {
     }
 
     /// The tree keys on a folder row, or on the Meetings row that heads the tree when `id` is nil.
-    private func handleTreeKey(_ key: KeyEquivalent, on id: Int64?) -> KeyPress.Result {
+    private func handleTreeKey(_ press: KeyPress, on id: Int64?) -> KeyPress.Result {
+        let key = press.key
+        // The move keys belong to rows and groups. A folder is moved by its own menu.
+        if press.modifiers.contains([.command, .option]) {
+            return id == nil ? handleRowKey(press, tab: .meetings) : .ignored
+        }
         let tree = folderTreePresentation
         let step = SidebarTreeKeys.step(key, on: id, visible: meetingsExpanded ? tree.visibleFolders : [],
                                         childrenByParent: tree.childrenByParent, collapsed: tree.collapsedFolderIDs,
@@ -1459,7 +1839,9 @@ struct SidebarView: View {
         case .toggleTree:
             withAnimation(navigationAnimation) { meetingsExpanded.toggle() }
         case nil:
-            return .ignored
+            // Past the ends of the tree the arrows go on to the rows around it.
+            guard key == .upArrow || key == .downArrow else { return .ignored }
+            return walk(from: id.map(SidebarRowKey.folder) ?? .tab(.meetings), by: key == .upArrow ? -1 : 1)
         }
         return .handled
     }
@@ -1525,12 +1907,12 @@ struct SidebarView: View {
                     Text(title)
                         .font(TranscriberTheme.sectionHeading())
                         .foregroundStyle(TranscriberTheme.textSecondary)
-                        .lineLimit(1)
+                        .transcriberCut(title)
                     if let detail = appState.modelPreparationDetail, !detail.isEmpty {
                         Text(detail)
                             .font(TranscriberTheme.metadata())
                             .foregroundStyle(TranscriberTheme.textTertiary)
-                            .lineLimit(1)
+                            .transcriberCut(detail)
                     }
                 }
 
@@ -1560,19 +1942,20 @@ struct SidebarView: View {
             isPointerHovered: hoveredTab == tab,
             forcedHoverPlate: renderState?.hoveredTab == tab,
             isKeyboardFocused: focusedTab == tab && focusModality.lastInput == .keyboard,
-            savedSidebarOrder: savedSidebarOrder,
+            layout: layout,
             appState: appState, controller: controller,
             wordCounts: dictionaryWordCountMemo,
             focusedTab: $focusedTab,
-            savedSidebarOrderBinding: savedSidebarOrderBinding,
+            commands: layoutCommands,
             onDestinationChosen: onDestinationChosen,
+            onKey: { press in handleRowKey(press, tab: tab) },
             onHover: { hovering in trackHover(tab, hovering) })
             .equatable()
     }
 
     /// One destination row of the column, equatable on everything it draws from, so a page
     /// switch redraws only the two rows whose plate changes and leaves the rest standing. The
-    /// focus and order bindings and the actions stay out of the comparison: they address the
+    /// focus binding and the actions stay out of the comparison: they address the
     /// column's own storage, the same storage on every pass, so an older binding or action
     /// does what a newer one does. What the row reads itself from the app state, the counts
     /// and the environment still reaches its body directly, so a count change draws the row
@@ -1585,13 +1968,14 @@ struct SidebarView: View {
         let isPointerHovered: Bool
         let forcedHoverPlate: Bool
         let isKeyboardFocused: Bool
-        let savedSidebarOrder: String
+        let layout: SidebarLayout
         let appState: AppState
         let controller: TranscriberController
         let wordCounts: DictionaryWordCountMemo
         var focusedTab: FocusState<DashboardTab?>.Binding
-        var savedSidebarOrderBinding: Binding<String>
+        let commands: SidebarRowActions.Commands
         let onDestinationChosen: () -> Void
+        let onKey: (KeyPress) -> KeyPress.Result
         let onHover: (Bool) -> Void
 
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -1608,7 +1992,7 @@ struct SidebarView: View {
                 && left.isPointerHovered == right.isPointerHovered
                 && left.forcedHoverPlate == right.forcedHoverPlate
                 && left.isKeyboardFocused == right.isKeyboardFocused
-                && left.savedSidebarOrder == right.savedSidebarOrder
+                && left.layout == right.layout
                 && left.appState === right.appState
                 && left.controller === right.controller
                 && left.wordCounts === right.wordCounts
@@ -1653,12 +2037,13 @@ struct SidebarView: View {
                         in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
             .focused(focusedTab, equals: tab)
             .onHover { hovering in onHover(hovering) }
-            .help(SidebarShortcuts.help(for: tab, label: label, in: savedSidebarOrder))
+            .onKeyPress(keys: [.upArrow, .downArrow]) { press in onKey(press) }
+            .transcriberHelp(SidebarShortcuts.help(for: tab, label: label))
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .padding(.horizontal, rowPadding)
             .featureTourTarget(tab.sidebarFeatureTourTarget)
-            .modifier(OptionalSidebarReorderModifier(tab: tab, label: label, savedOrder: savedSidebarOrderBinding,
-                                                     markerInset: rowPadding))
+            .modifier(SidebarOptionalReorder(tab: tab, label: label, layout: layout, commands: commands,
+                                             markerInset: rowPadding))
             .modifier(SidebarWholeRow())
         }
 
@@ -1675,8 +2060,7 @@ struct SidebarView: View {
                     ? CalendarPageModel.upcomingTodayCount(
                         events: appState.todayBandEvents, meetings: appState.meetingRows,
                         knownAs: appState.calendarMeetingNames, now: Date())
-                    : 0,
-                savedOrder: savedSidebarOrder)
+                    : 0)
             return Group {
                 switch accessory {
                 case .shortcut(let shortcut):
@@ -1684,7 +2068,7 @@ struct SidebarView: View {
                         .accessibilityHidden(true)
                 case .count(let count):
                     Text(SidebarCount.formatted(count))
-                        .lineLimit(1)
+                        .transcriberCut(SidebarCount.formatted(count))
                         .fixedSize()
                         .font(TranscriberTheme.metadata())
                         .monospacedDigit()
@@ -1731,7 +2115,7 @@ struct SidebarView: View {
                     Text(DashboardTab.settings.sidebarLabel)
                         .font(TranscriberTheme.callout())
                         .foregroundStyle(isSelected ? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
-                        .lineLimit(1)
+                        .transcriberCut(DashboardTab.settings.sidebarLabel)
                         .fixedSize(horizontal: true, vertical: false)
                         .padding(.leading, rem(SidebarUpdateRowLogic.rowGap))
                         .layoutPriority(2)
@@ -1749,7 +2133,7 @@ struct SidebarView: View {
             .buttonStyle(SidebarRowButtonStyle(isSelected: isSelected))
             .focused($focusedTab, equals: .settings)
             .onHover { hoveredSettingsRow = $0 }
-            .help(settingsUpdateStatus?.help ?? "Settings (\(SidebarShortcuts.settings.label))")
+            .transcriberHelp(settingsUpdateStatus?.help ?? "Settings (\(SidebarShortcuts.settings.label))")
             .accessibilityLabel(DashboardTab.settings.sidebarLabel)
             .accessibilityValue(SidebarUpdateRowLogic.accessibilityValue(updateLabel: settingsUpdateStatus?.accessibleName,
                                                                           tooltip: settingsUpdateStatus?.help))
@@ -1815,7 +2199,7 @@ struct SidebarView: View {
         }
         .buttonStyle(SidebarRowButtonStyle(isSelected: isSelected))
         .focused($focusedTab, equals: .settings)
-        .help(settingsUpdateStatus?.help ?? "Settings (\(SidebarShortcuts.settings.label))")
+        .transcriberHelp(settingsUpdateStatus?.help ?? "Settings (\(SidebarShortcuts.settings.label))")
         .accessibilityLabel(DashboardTab.settings.sidebarLabel)
         .accessibilityValue(settingsUpdateStatus?.accessibleName ?? "")
         .accessibilityIdentifier("sidebar.settings")
@@ -1831,31 +2215,6 @@ struct SidebarView: View {
             }
         }
         .featureTourTarget(DashboardTab.settings.sidebarFeatureTourTarget)
-    }
-
-    /// Chat opens the separate chat window rather than a page, so the library stays where it was.
-    /// Terminal opens its own page in the main window, with the meeting list beside the shell.
-    /// The row stands in every mode. The page says why no shell runs while private mode is on.
-    @ViewBuilder
-    private var chatWindowItems: some View {
-        sidebarItem(tab: .meetingChat, icon: DashboardTab.meetingChat.sidebarIcon, label: DashboardTab.meetingChat.sidebarLabel)
-            .id(SidebarRowKey.tab(.meetingChat))
-            .modifier(SidebarStandingReport(row: .tab(.meetingChat), standings: rowStandings))
-        if AgentTerminalScreenPolicy.sidebarItemVisible(privateMode: appState.privateMode) {
-            sidebarItem(tab: .terminal, icon: DashboardTab.terminal.sidebarIcon, label: DashboardTab.terminal.sidebarLabel)
-                .id(SidebarRowKey.terminal)
-                .modifier(SidebarStandingReport(row: .terminal, standings: rowStandings))
-        }
-    }
-
-    @ViewBuilder
-    private var collapsedChatItems: some View {
-        collapsedItem(tab: .meetingChat, icon: DashboardTab.meetingChat.sidebarIcon, label: DashboardTab.meetingChat.sidebarLabel)
-            .id(SidebarRowKey.tab(.meetingChat))
-        if AgentTerminalScreenPolicy.sidebarItemVisible(privateMode: appState.privateMode) {
-            collapsedItem(tab: .terminal, icon: DashboardTab.terminal.sidebarIcon, label: DashboardTab.terminal.sidebarLabel)
-                .id(SidebarRowKey.terminal)
-        }
     }
 
     private var navigationAnimation: Animation? {
@@ -2328,15 +2687,56 @@ private struct SidebarToggleFocus: ViewModifier {
 }
 #endif
 
+// MARK: - 9b. SIDEBAR FOOTER HEIGHT
+/// Chooses the pinned footer column above the minimum height and the scrolling column below it.
+/// The two columns are alternatives, so only the chosen one is measured and placed, and a width
+/// step never builds the other.
+struct SidebarFooterHeightLayout {
+    static func pinsFooter(height: CGFloat, minimum: CGFloat) -> Bool {
+        height >= minimum
+    }
+}
+
+/// Chooses the pinned footer column above the minimum height and the scrolling column below.
+/// The geometry closure reads only the height predicate, so a width step reaches no new choice
+/// and rebuilds no column content.
+private struct SidebarFooterHeightHost<Pinned: View, Scrolling: View>: View {
+    let minimumPinnedHeight: CGFloat
+    @ViewBuilder let pinned: () -> Pinned
+    @ViewBuilder let scrolling: () -> Scrolling
+    @State private var pinsFooter = true
+
+    var body: some View {
+        Group {
+            if pinsFooter {
+                pinned()
+            } else {
+                scrolling()
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: Bool.self) { proxy in
+            SidebarFooterHeightLayout.pinsFooter(
+                height: proxy.size.height, minimum: minimumPinnedHeight)
+        } action: { pins in
+            if pinsFooter != pins { pinsFooter = pins }
+        }
+    }
+}
+
 // MARK: - 10. SIDEBAR VIEW METRICS
 /// Local lengths for the sidebar header, brand mark and status rows. The theme applies the window
 /// zoom when it reads a length.
 private enum SidebarViewMetrics {
-    static var sectionHeaderTopInset: CGFloat { TranscriberTheme.spacing10 }
-    static var sectionHeaderBottomInset: CGFloat { TranscriberTheme.spacing3 }
+    /// The room over a label or heading, which parts it from the rows above.
+    static var headingTopInset: CGFloat { TranscriberTheme.spacing4 }
+    static var groupActionsWidth: CGFloat { rem(24) }
     static var meetingsHeaderActionWidth: CGFloat { rem(24) }
     static var folderDepthIndent: CGFloat { rem(TranscriberStep.space12) }
     static var folderDisclosureWidth: CGFloat { rem(20) }
+    /// The arrow's own target, which reaches past its slot so the row keeps its columns.
+    static var folderDisclosureTarget: CGFloat { rem(24) }
+    static var folderDisclosureOverhang: CGFloat { (folderDisclosureTarget - folderDisclosureWidth) / 2 }
     static var folderDisclosureHeight: CGFloat { rem(TranscriberRowHeight.sidebar.height) }
     static var heldSelectionGlyph: CGFloat { TranscriberTheme.glyphMicro }
     static var heldSelectionWidth: CGFloat { rem(10) }
@@ -2623,6 +3023,10 @@ struct TranscriberOverlayScroller: NSViewRepresentable {
         @available(*, unavailable)
         required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
+        isolated deinit {
+            NotificationCenter.default.removeObserver(self)
+        }
+
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
         override func viewDidMoveToWindow() {
@@ -2644,7 +3048,8 @@ struct TranscriberOverlayScroller: NSViewRepresentable {
 enum SidebarRowKey: Hashable {
     case top
     case search
-    case section(SidebarSection)
+    case menu
+    case group(Int)
     case tab(DashboardTab)
     case folder(Int64)
     case terminal
@@ -2683,7 +3088,7 @@ enum SidebarFocusReveal {
     /// selected folder that a fold hides leaves the plate on its nearest shown parent, and a
     /// folded tree leaves it on the Meetings row.
     static func selectedRow(tab: DashboardTab, folderID: Int64?, folders: [MeetingFolder],
-                            in order: [SidebarRowKey]) -> SidebarRowKey? {
+                            in order: [SidebarRowKey], group: Int? = nil) -> SidebarRowKey? {
         if tab == .meetings {
             let parents = Dictionary(folders.map { ($0.id, $0.parentID) }, uniquingKeysWith: { first, _ in first })
             var cursor = folderID
@@ -2694,7 +3099,9 @@ enum SidebarFocusReveal {
             }
         }
         let row = SidebarRowKey.row(for: tab)
-        return order.contains(row) ? row : nil
+        if order.contains(row) { return row }
+        // A folded group carries the plate of the page it hides.
+        return group.map(SidebarRowKey.group).flatMap { order.contains($0) ? $0 : nil }
     }
 
     /// Where the list scrolls so the selected row rests whole and clear of the fade, or nil while
@@ -2993,11 +3400,11 @@ enum SidebarItemMenu {
     /// Apart from the page's row of the same folder, which has fewer actions and its own name field.
     static func itemID(folder id: Int64) -> String { "sidebar-folder-\(id)" }
     static func itemID(tab: DashboardTab) -> String { "sidebar-tab-\(tab.rawValue)" }
-    static func itemID(section: SidebarSection) -> String { "sidebar-section-\(section.rawValue)" }
+    static func itemID(group: Int) -> String { "sidebar-group-\(group)" }
 
     static func itemID(focusedFolder: Int64?, focusedTab: DashboardTab?,
-                       focusedSection: SidebarSection? = nil) -> String? {
-        focusedSection.map(itemID(section:)) ?? focusedFolder.map(itemID(folder:)) ?? focusedTab.map(itemID(tab:))
+                       focusedGroup: Int? = nil) -> String? {
+        focusedGroup.map(itemID(group:)) ?? focusedFolder.map(itemID(folder:)) ?? focusedTab.map(itemID(tab:))
     }
 }
 
@@ -3013,9 +3420,8 @@ enum SidebarOverlayFocus {
         if selectedTab == .meetings, let selectedFolderID, folders.contains(where: { $0.id == selectedFolderID }) {
             return .folder(selectedFolderID)
         }
-        return SidebarOrder.displayOrder(from: "").contains(selectedTab)
-            || SidebarOrder.footer.contains(selectedTab)
-            || selectedTab == .terminal
+        return SidebarLayout.rows.contains(selectedTab)
+            || selectedTab == .meetingChat || selectedTab == .settings || selectedTab == .terminal
             ? .tab(selectedTab) : nil
     }
 }
@@ -3080,6 +3486,203 @@ struct SidebarPagePressMonitor: NSViewRepresentable {
     }
 }
 
+// MARK: - SIDEBAR GROUPS
+/// The layout as the sidebar draws it: with the group being named, the rail's parts and the group
+/// name of each row.
+struct SidebarGroupsPresentation {
+    struct RailBlock {
+        let id: Int
+        let rows: [DashboardTab]
+    }
+
+    let layout: SidebarLayout
+    /// The id of the group that exists only while its first name is typed.
+    let draftID: Int?
+    let groupNames: [DashboardTab: String]
+    /// The rows without a group and each group that holds a row.
+    let railBlocks: [RailBlock]
+
+    init(layout stored: SidebarLayout, edit: SidebarGroupEdit?) {
+        if case .new(let tab) = edit {
+            draftID = stored.nextGroupID
+            layout = stored.addingDraft(named: "", with: tab)
+        } else {
+            draftID = nil
+            layout = stored
+        }
+        groupNames = Dictionary(uniqueKeysWithValues: layout.groups.flatMap { group in
+            group.rows.map { ($0, group.name) }
+        })
+        railBlocks = ([RailBlock(id: 0, rows: layout.menu)]
+            + layout.groups.map { RailBlock(id: $0.id, rows: $0.rows) }).filter { !$0.rows.isEmpty }
+    }
+}
+
+/// Keeps the last presentation, so a pass of body that changes neither input does no work.
+@MainActor
+final class SidebarGroupsMemo {
+    private var last: (layout: SidebarLayout, edit: SidebarGroupEdit?, value: SidebarGroupsPresentation)?
+    /// How often the groups were actually worked out. A test reads it, nothing in the app does.
+    private(set) var buildCount = 0
+
+    func presentation(layout: SidebarLayout, edit: SidebarGroupEdit?) -> SidebarGroupsPresentation {
+        if let last, last.layout == layout, last.edit == edit { return last.value }
+        let value = SidebarGroupsPresentation(layout: layout, edit: edit)
+        last = (layout, edit, value)
+        buildCount += 1
+        return value
+    }
+}
+
+/// The keys of a focused heading.
+enum SidebarGroupKeys {
+    enum Step: Equatable {
+        case focus(Int)
+        case move(Int)
+        case toggle
+        case rename
+    }
+
+    static let keys: Set<KeyEquivalent> = [.upArrow, .downArrow, .leftArrow, .rightArrow, .space, .return]
+
+    static func step(_ key: KeyEquivalent, modifiers: EventModifiers, isFolded: Bool) -> Step? {
+        let moves = modifiers.contains([.command, .option])
+        guard moves || modifiers.isDisjoint(with: [.command, .option, .control]) else { return nil }
+        switch key {
+        case .upArrow: return moves ? .move(-1) : .focus(-1)
+        case .downArrow: return moves ? .move(1) : .focus(1)
+        case .leftArrow: return !moves && !isFolded ? .toggle : nil
+        case .rightArrow: return !moves && isFolded ? .toggle : nil
+        case .space: return moves ? nil : .toggle
+        case .return: return moves ? nil : .rename
+        default: return nil
+        }
+    }
+}
+
+/// The menu of a group heading, from its three dots, a right click or the menu keys.
+@MainActor
+enum SidebarGroupActions {
+    struct Commands {
+        let rename: () -> Void
+        let toggle: () -> Void
+        let step: (Int) -> Void
+        let remove: () -> Void
+        let reset: () -> Void
+    }
+
+    static func sections(for group: SidebarGroup, isFirst: Bool, isLast: Bool,
+                         commands: Commands) -> [TranscriberActionSection] {
+        [
+            TranscriberActionSection(id: "group", title: group.name, actions: [
+                TranscriberAction(id: "group-rename", title: SidebarWords.rename, symbol: "pencil",
+                                  shortcut: .returnKey, shortcutIsMenuOwned: true, perform: commands.rename),
+                TranscriberAction(id: "group-fold",
+                                  title: group.isFolded ? SidebarWords.openGroup : SidebarWords.foldGroup,
+                                  symbol: group.isFolded ? "chevron.down" : "chevron.right",
+                                  perform: commands.toggle),
+                TranscriberAction(id: "group-up", title: SidebarWords.moveUp, symbol: "arrow.up",
+                                  shortcut: SidebarRowActions.moveUpShortcut, isEnabled: !isFirst,
+                                  shortcutIsMenuOwned: true) { commands.step(-1) },
+                TranscriberAction(id: "group-down", title: SidebarWords.moveDown, symbol: "arrow.down",
+                                  shortcut: SidebarRowActions.moveDownShortcut, isEnabled: !isLast,
+                                  shortcutIsMenuOwned: true) { commands.step(1) },
+            ]),
+            TranscriberActionSection(id: "group-remove", actions: [
+                TranscriberAction(id: "group-remove", title: SidebarWords.removeGroup, symbol: "xmark",
+                                  perform: commands.remove),
+            ]),
+            SidebarRowActions.resetSection(commands.reset),
+        ]
+    }
+}
+
+/// The reorder parts of a row, for a row that moves. Chat and Terminal are fixed and get none.
+struct SidebarOptionalReorder: ViewModifier {
+    let tab: DashboardTab
+    let label: String
+    let layout: SidebarLayout
+    let commands: SidebarRowActions.Commands
+    var markerInset: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        if SidebarLayout.rows.contains(tab) {
+            content.modifier(SidebarReorderModifier(tab: tab, label: label, layout: layout, commands: commands,
+                                                    markerInset: markerInset))
+        } else {
+            content
+        }
+    }
+}
+
+/// The free room below a list that fits, which shows its row while the pointer is over it.
+private struct SidebarFreeRoom<Row: View>: View {
+    let taken: CGFloat
+    let rowHeight: CGFloat
+    let isForced: Bool
+    @ViewBuilder let row: () -> Row
+    @State private var isHovered = false
+
+    var body: some View {
+        GeometryReader { proxy in
+            if proxy.size.height - taken >= rowHeight {
+                VStack(spacing: 0) {
+                    Color.clear
+                        .frame(height: taken)
+                        .allowsHitTesting(false)
+                    ZStack(alignment: .top) {
+                        Color.clear.contentShape(Rectangle())
+                        if isHovered || isForced { row() }
+                    }
+                    .onHover { isHovered = $0 }
+                }
+            }
+        }
+    }
+}
+
+/// Takes Command-Z while a removal or a reset can still be undone, before the Edit menu does.
+/// A field that is being typed in keeps its own undo.
+private struct SidebarUndoKeyMonitor: NSViewRepresentable {
+    let isActive: Bool
+    let onUndo: () -> Void
+
+    func makeNSView(context: Context) -> MonitorView { MonitorView() }
+
+    func updateNSView(_ view: MonitorView, context: Context) { view.configure(isActive: isActive, onUndo: onUndo) }
+
+    static func dismantleNSView(_ view: MonitorView, coordinator: ()) { view.configure(isActive: false, onUndo: {}) }
+
+    @MainActor
+    final class MonitorView: NSView {
+        private var onUndo: () -> Void = {}
+        private var monitor: Any?
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        func configure(isActive: Bool, onUndo: @escaping () -> Void) {
+            self.onUndo = onUndo
+            if isActive {
+                guard monitor == nil else { return }
+                monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+                    let taken = MainActor.assumeIsolated { () -> Bool in
+                        guard let self, let window = self.window, event.window === window,
+                              !(window.firstResponder is NSTextView),
+                              event.modifierFlags.intersection([.command, .shift, .option, .control]) == .command,
+                              event.charactersIgnoringModifiers?.lowercased() == "z" else { return false }
+                        self.onUndo()
+                        return true
+                    }
+                    return taken ? nil : event
+                }
+            } else if let monitor {
+                NSEvent.removeMonitor(monitor)
+                self.monitor = nil
+            }
+        }
+    }
+}
+
 // MARK: - SIDEBAR FOLDER RENAME
 enum SidebarFolderRename {
     static func trimmed(_ name: String) -> String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -3097,9 +3700,9 @@ enum SidebarFolderRename {
 }
 
 // MARK: - SIDEBAR RENDER STATE
-/// The section and edge a reference picture marks during a section drag.
-struct SidebarSectionDropRenderState: Equatable {
-    var section: SidebarSection
+/// The group and edge a reference picture marks during a group drag.
+struct SidebarGroupDropRenderState: Equatable {
+    var group: Int
     var after: Bool
 }
 
@@ -3115,8 +3718,16 @@ struct SidebarRenderState: Equatable {
     var focusMovesUp = false
     var hoveredTab: DashboardTab? = nil
     var hoveredFolderID: Int64? = nil
-    var sidebarOrder: String? = nil
-    var sectionDrop: SidebarSectionDropRenderState? = nil
+    var layout: SidebarLayout? = nil
+    var groupEdit: SidebarGroupEdit? = nil
+    var groupNameText: String? = nil
+    var hoveredGroup: Int? = nil
+    var showsNewGroupRow = false
+    var isDraggingRow: Bool? = nil
+    var layoutNotice: SidebarLayoutNotice? = nil
+    var groupDrop: SidebarGroupDropRenderState? = nil
+    /// The heading a dragged row is over.
+    var markedHeading: Int? = nil
 }
 
 private struct SidebarRenderStateKey: EnvironmentKey {

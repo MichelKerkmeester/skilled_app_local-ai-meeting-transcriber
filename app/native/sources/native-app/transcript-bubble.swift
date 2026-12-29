@@ -81,8 +81,8 @@ struct TranscriptBubbleCopyButton: View {
                 .frame(width: metrics.controlHeight, height: metrics.controlHeight)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .help(MeetingPlayerCopy.TranscriptBubble.copyMessage)
+        .buttonStyle(.transcriberPlain)
+        .transcriberHelp(MeetingPlayerCopy.TranscriptBubble.copyMessage)
         .opacity(isVisible ? 1 : 0)
         .allowsHitTesting(isVisible)
         .accessibilityHidden(!isVisible)

@@ -27,7 +27,7 @@ A read-only `sk-code` surface for the Skilled Transcriber app fork. It carries t
 - swift-testing conventions, the filtered gate and the screenshot render harness.
 - Build, install and land rules.
 - Privacy boundaries and docs alignment.
-- App internals, debugging and verification.
+- App internals, debugging, verification and speed measurement.
 
 ### How routing works
 
@@ -39,6 +39,7 @@ A read-only `sk-code` surface for the Skilled Transcriber app fork. It carries t
 - [`ROUTER.md`](./ROUTER.md): machine-readable intent signals, resource map and router pseudocode.
 - [`graph-metadata.json`](./graph-metadata.json): advisor identity and surface detection.
 - [`references/verification.md`](./references/verification.md): the checks before a completion claim.
+- [`references/speed.md`](./references/speed.md): how an agent measures release speed and memory with the marks and the hidden walk.
 - [`changelog/v0.1.0.0.md`](./changelog/v0.1.0.0.md): first release.
 - [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md): routing and verification scenarios.
 - [`benchmark/README.md`](./benchmark/README.md): run layout.

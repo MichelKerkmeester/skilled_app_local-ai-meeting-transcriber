@@ -341,8 +341,8 @@ struct MeetingPageTests {
         let rail = try Self.source("design-system/organisms/context-rail.swift")
         #expect(rail.contains("SidebarFadingScroll(surface: TranscriberTheme.backgroundBase"))
         #expect(rail.contains("cue: .words(leadingInset: rem(MeetingPageMetrics.railPaddingHorizontal))"))
-        // The person, chapter and related rows, their three headings and Show more.
-        #expect(rail.components(separatedBy: ".modifier(SidebarWholeRow(").count - 1 == 7)
+        // The person, chapter and related rows, their three headings, the folder link and Show more.
+        #expect(rail.components(separatedBy: ".modifier(SidebarWholeRow(").count - 1 == 8)
     }
 
     @Test("The meetings with the same people stand first, then the folder, without doubles and in pages")

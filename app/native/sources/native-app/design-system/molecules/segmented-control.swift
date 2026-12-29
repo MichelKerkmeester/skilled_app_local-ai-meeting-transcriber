@@ -249,7 +249,7 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
         .focused($focusedOption, equals: option)
         .segmentedControlKeys(option, selection: $selection, focused: $focusedOption, options: options)
         // An icon-only segment names itself on hover, as a macOS toolbar glyph button does.
-        .help(title(option).isEmpty ? (accessibilityTitle(option) ?? "") : "")
+        .transcriberHelp(title(option).isEmpty ? (accessibilityTitle(option) ?? "") : "")
         .accessibilityLabel(accessibilityTitle(option) ?? title(option))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityValue(isUnset ? Text("Default") : Text(""))
@@ -319,7 +319,7 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
                                   suppressesFocusRing: showsGroupFocusRing))
         .focused($focusedOption, equals: option)
         .segmentedControlKeys(option, selection: $selection, focused: $focusedOption, options: options)
-        .help(key.map { "\(name) (\($0.label))" } ?? name)
+        .transcriberHelp(key.map { "\(name) (\($0.label))" } ?? name)
         .accessibilityLabel(name)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }

@@ -710,7 +710,7 @@ struct DictionaryCLIWriteTests {
         let changing = DictionaryWriteProbe()
         changing.beforeSwap = {
             guard let snapshot = try? DictionaryConfigFile.read(fixture.configURL),
-                  let saved = try? DictionaryConfigFile.render(snapshot.words + [CustomWord(word: "Quillmere", replacement: nil)], over: snapshot) else { return }
+                  let saved = try? DictionaryConfigFile.render(snapshot.words + [CustomWord(word: "Falconmere", replacement: nil)], over: snapshot) else { return }
             try? saved.bytes.write(to: fixture.configURL)
         }
         try recordFailure(changing, "Brindlewood")
@@ -746,7 +746,7 @@ struct DictionaryCLIWriteTests {
         probe.duringWait = { _ in
             guard var current = DictionaryConfigFile.readBack(fixture.configURL),
                   let snapshot = try? DictionaryConfigFile.read(fixture.configURL) else { return }
-            current.append(CustomWord(word: "Quillmere", replacement: nil))
+            current.append(CustomWord(word: "Falconmere", replacement: nil))
             _ = try? DictionaryConfigFile.write(current, over: snapshot)
         }
 
@@ -755,7 +755,7 @@ struct DictionaryCLIWriteTests {
         #expect(payload.verified == true)
         #expect(!payload.retried)
         #expect(probe.waits == [1.5])
-        #expect(try stored(fixture).map(\.word) == ["zebra", "Caivex", "plinth arcade", "Nova", "Quillmere"])
+        #expect(try stored(fixture).map(\.word) == ["zebra", "Caivex", "plinth arcade", "Nova", "Falconmere"])
     }
 
     @Test("a retry whose change no longer applies reports that refusal instead of config_overwritten")
@@ -940,14 +940,14 @@ struct DictionaryCLIWriteTests {
         let fixture = try DictionaryCLIFixture(words: words)
         defer { fixture.remove() }
         let original = try fixture.configBytes()
-        let file = try writeFile(fixture, "import.json", #"[{"word": "Okapi"}, {"word": "Quillmere"}]"#)
+        let file = try writeFile(fixture, "import.json", #"[{"word": "Okapi"}, {"word": "Falconmere"}]"#)
         let probe = DictionaryWriteProbe()
         probe.running = true
         probe.duringWait = { count in
             guard count == 1 else { return }
             try? original.write(to: fixture.configURL)
             guard let snapshot = try? DictionaryConfigFile.read(fixture.configURL) else { return }
-            _ = try? DictionaryConfigFile.write(snapshot.words + [CustomWord(word: "Quillmere", replacement: nil)], over: snapshot)
+            _ = try? DictionaryConfigFile.write(snapshot.words + [CustomWord(word: "Falconmere", replacement: nil)], over: snapshot)
         }
 
         let (payload, _) = try importing(fixture, probe, [file.path])
@@ -958,7 +958,7 @@ struct DictionaryCLIWriteTests {
         let counts: [Int] = [summary.addedCount, summary.updatedCount, summary.skippedCount]
         #expect(counts == [1, 0, 1])
         #expect(payload.added.map(\.word) == ["Okapi"])
-        #expect(try stored(fixture).map(\.word) == ["zebra", "Caivex", "plinth arcade", "Quillmere", "Okapi"])
+        #expect(try stored(fixture).map(\.word) == ["zebra", "Caivex", "plinth arcade", "Falconmere", "Okapi"])
     }
 
     @Test("export refuses to write a file from an unreadable dictionary, dry run or not, and returns the default words flagged without --output")
@@ -1217,7 +1217,7 @@ struct DictionaryCLIWriteTests {
             guard count == 1 else { return }
             try? original.write(to: fixture.configURL)
             guard let snapshot = try? DictionaryConfigFile.read(fixture.configURL) else { return }
-            _ = try? DictionaryConfigFile.write(snapshot.words + [CustomWord(word: "Quillmere", replacement: nil)], over: snapshot)
+            _ = try? DictionaryConfigFile.write(snapshot.words + [CustomWord(word: "Falconmere", replacement: nil)], over: snapshot)
         }
 
         let (payload, _) = try add(fixture, probe, ["Okapi"])
@@ -1225,8 +1225,8 @@ struct DictionaryCLIWriteTests {
         #expect(payload.retried)
         #expect(payload.verified == true)
         #expect(payload.added.map(\.word) == ["Okapi"])
-        #expect(payload.before.map(\.word) == ["zebra", "Caivex", "plinth arcade", "Quillmere"])
-        #expect(try stored(fixture).map(\.word) == ["zebra", "Caivex", "plinth arcade", "Quillmere", "Okapi"])
+        #expect(payload.before.map(\.word) == ["zebra", "Caivex", "plinth arcade", "Falconmere"])
+        #expect(try stored(fixture).map(\.word) == ["zebra", "Caivex", "plinth arcade", "Falconmere", "Okapi"])
     }
 
     @Test("a retry of an import merges the file as it was read before the first write")

@@ -738,10 +738,10 @@ enum AboutAcknowledgements {
             copyright: "IBM and Mistral AI"
         ),
         AboutAcknowledgement(
-            id: "cleanup-cotypist",
+            id: "cleanup-models",
             group: .models,
-            name: "Cleanup and Cotypist models",
-            summary: "Fine-tuned Qwen, Gemma and s1-mini models downloaded on demand for cleanup and typeahead; each model card governs its terms.",
+            name: "Cleanup models",
+            summary: "Fine-tuned Qwen, Gemma and s1-mini models downloaded on demand for cleanup; each model card governs its terms.",
             license: "Qwen 3.5 Apache-2.0; Gemma 4 license; and s1-mini license",
             copyright: "Qwen, Google and superwhisper"
         ),
@@ -1213,13 +1213,18 @@ struct AboutNoticesView: View {
         .accessibilityLabel(AboutCopy.Notices.done)
     }
 
+    private var jumpPanelWidth: CGFloat {
+        TranscriberMenuPanelLayout.listWidth(sections: AboutNoticesLayout.jumpSections(current: currentSection.id))
+    }
+
     /// The jump menu drawn by the shared action panel, offering every section of the notices.
     private func jumpPanel(proxy: ScrollViewProxy) -> some View {
         SettingsJumpPanelFit(surface: Self.sheetSpace) { maximumHeight in
             TranscriberActionPanel(sections: AboutNoticesLayout.jumpSections(current: currentSection.id),
                               selectedID: currentSection.id,
                               query: .constant(""),
-                              width: AboutAcknowledgementsMetrics.jumpPanelWidth,
+                              showsRowReturnHint: false,
+                              width: jumpPanelWidth,
                               showsFilterField: false,
                               maximumHeight: maximumHeight,
                               onRun: { action in
@@ -1231,7 +1236,7 @@ struct AboutNoticesView: View {
                 }
             })
         }
-        .frame(width: rem(AboutAcknowledgementsMetrics.jumpPanelWidth))
+        .frame(width: rem(jumpPanelWidth))
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityIdentifier("about.notices.jumpPanel")
     }
@@ -1387,7 +1392,7 @@ struct AboutNoticesView: View {
                 TranscriberButtonLabel(AboutCopy.Notices.openLink, trailing: .arrowUpRight)
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
-            .help("Opens \(term.name) terms in your browser")
+            .transcriberHelp("Opens \(term.name) terms in your browser")
             .accessibilityLabel("Open \(term.name) terms in browser")
             .accessibilityHint(AboutCopy.Notices.externalLinkHint)
         }
@@ -1410,8 +1415,6 @@ private extension View {
 private enum AboutAcknowledgementsMetrics {
     static let documentBodyFontSize: CGFloat = TranscriberStep.text12
     static let noticePathFontSize: CGFloat = TranscriberStep.text11
-    /// The jump menu's width in unzoomed points, as its board draws it.
-    static let jumpPanelWidth: CGFloat = 330
 
     static var sectionHeadingLeadingInset: CGFloat { rem(TranscriberStep.space2) }
 }

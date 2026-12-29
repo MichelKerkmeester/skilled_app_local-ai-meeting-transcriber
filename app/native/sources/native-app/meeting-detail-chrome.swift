@@ -65,6 +65,8 @@ struct MeetingDetailChromeState: Equatable {
     var isCapturing = false
     var isPaused = false
     var isPreparing = false
+    /// Whether the floating recording window is hidden, nil where it cannot be told.
+    var isWindowHidden: Bool? = nil
     /// The mode the live meeting records in as the controller reads it back, nil when this
     /// meeting is not the one capturing.
     var captureMode: MeetingCaptureMode? = nil
@@ -147,7 +149,7 @@ enum MeetingDetailPrimaryAction: Equatable {
 struct MeetingDetailActionItem: Equatable {
     enum ID: String, CaseIterable {
         case copy, notes, transcript, ask
-        case resume, followUp, pauseRecording, switchCaptureMode, stopRecording, markMoment, recordScreen
+        case resume, followUp, recordingWindow, pauseRecording, switchCaptureMode, stopRecording, markMoment, recordScreen
         case playPause, export, regenerate, regenerateWith, applyRestore, template, retranscribe, repairTranscript, edit
         case keepAudio
         case addNotes, addToNotes
@@ -233,6 +235,12 @@ enum MeetingDetailActionLogic {
                                                  title: state.isPaused ? "Resume recording" : "Pause recording",
                                                  symbol: state.isPaused ? "play.fill" : "pause.fill",
                                                  isEnabled: canControl))
+            if let hidden = state.isWindowHidden {
+                items.append(MeetingDetailActionItem(id: .recordingWindow,
+                                                     title: hidden ? LiveTranscriptCopy.Recorder.showWindow
+                                                         : LiveTranscriptCopy.Recorder.hideWindow,
+                                                     symbol: hidden ? "eye" : "eye.slash", isEnabled: canControl))
+            }
             if let mode = state.captureMode {
                 items.append(MeetingDetailActionItem(id: .switchCaptureMode,
                                                      title: MeetingCaptureModeControl.switchTitle(from: mode),

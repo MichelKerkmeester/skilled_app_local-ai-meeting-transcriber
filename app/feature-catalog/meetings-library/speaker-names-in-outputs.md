@@ -52,7 +52,7 @@ A name belongs to the speaker label, so an applied name from one audio route nam
 | `native/sources/native-app/speaker-name-chat-input.swift` | Shared | line 15: attachingNames reads the applied names for each meeting a chat turn cites |
 | `native/sources/native-app/speaker-name-citation-text.swift` | Shared | line 15: displayedExcerpt shows the named excerpt only while the cited text sits in the current transcript |
 | `native/sources/native-app/speaker-name-history-sql.swift` | Shared | line 14: SpeakerNameHistorySQL names the meeting rows the history query tool exposes |
-| `native/sources/native-app/chat-history-sql.swift` | Handler | line 245: nameMeetingSpeakers replaces the meeting text rows before the model SQL runs |
+| `native/sources/native-app/chat-history-sql.swift` | Handler | line 237: nameMeetingSpeakers replaces the meeting text rows before the model SQL runs |
 | `native/sources/transcriber-cli/cli.swift` | Script | line 306: MeetingDetailPayload resolves the names into the transcript the command line prints |
 | `native/sources/transcriber-cli/transcribe-command.swift` | Script | line 518: summaryTranscript names the summary input only when the transcription already has a saved meeting |
 

@@ -102,8 +102,8 @@ immediately revokes earlier session tokens. Writes admitted before the switch
 can finish in the background. Turning the flag off never makes a private
 or revoked session saveable. No token enters exports or CloudKit.
 
-Normal dictations, recovery retries, Quill turns/late previews, CUA commands and
-traces, and Cotypist suggestions refuse local content writes under this policy.
+Normal dictations, recovery retries, CUA commands and traces refuse local
+content writes under this policy.
 Already-saved records from other devices sync normally, including iPhone dictations.
 Meeting records, notes and audio/video retain their existing
 storage behavior. Existing history is not deleted. Settings/preferences remain
@@ -117,9 +117,7 @@ in-memory workspace is isolated by privacy epoch and discarded on mode changes
 or process exit. Existing durable chat sessions are not copied into it. Chat
 source validation still applies; private answers must not reuse deleted evidence.
 
-Cotypist pauses without changing its enablement preference.
-Dictation and Quill recovery backups
-are suppressed; temporary working audio follows normal completion/cancellation
+Dictation recovery backups are suppressed; temporary working audio follows normal completion/cancellation
 cleanup. Content-bearing debug logs stay suppressed for the rest of a process
 that has entered Privacy mode. No lifecycle events leave the Mac; unsaved
 private dictations do not contribute to the saved-word baseline or daily word
@@ -262,9 +260,7 @@ see [MedASR setup](../sk-cli--skilled-transcriber/references/app/medasr.md).
 
 - SQLite foreign keys are enabled, the journal mode is WAL, and connections use
   a five-second busy timeout.
-- `dictations` and `meetings` are the timeline history roots, joined by
-  `cotypist_sessions` (experimental typeahead, bundled in all builds and
-  enabled in Settings) and local-only `quill_conversations`. Chat threads are
+- `dictations` and `meetings` are the timeline history roots. Chat threads are
   separate durable records in `meeting_chat_sessions`; Timeline remains a query,
   not a separate table.
 - History deletion is soft at first through `deleted_at`. Old tombstones are
@@ -291,8 +287,7 @@ see [MedASR setup](../sk-cli--skilled-transcriber/references/app/medasr.md).
   field.
 - People, folders, computer-use traces, live checkpoints, resume snapshots,
   media paths and video records, chat history and memory, import provenance,
-  destination-app attribution, Cotypist typeahead history, and Insights data are
-  local-only.
+  destination-app attribution and Insights data are local-only.
 - Global search uses the local FTS5 projections described below; legacy scoped
   searches may still use parameterized `LIKE` queries. Ask Meetings has a separate
   FTS5 index, `meeting_chat_fts`, over revisioned meeting passages. Its FTS shadow
@@ -327,8 +322,6 @@ erDiagram
     dictations ||--o| bodhan_wbcs_measurements : "has speech measurement"
     meetings ||--o{ dictionary_corrections : "was corrected in"
     dictations ||--o{ dictionary_corrections : "was corrected in"
-    cotypist_sessions ||--o{ cotypist_suggestions : "groups suggestions in one app"
-    quill_conversations ||--o{ quill_conversation_turns : "orders local exchanges"
 
     meeting_chat_sessions ||--o{ meeting_chat_turns : "orders exchanges"
     meeting_chat_sessions ||--o{ meeting_chat_session_meetings : "anchors or selects"
@@ -353,13 +346,13 @@ independently from soft-deleted source history.
 
 #### `dictations`
 
-One row per completed dictation, voice note, iPhone import, Quill text edit
-or computer-use command that becomes history.
+One row per completed dictation, voice note, iPhone import or computer-use
+command that becomes history.
 
 - Primary key: `id`
 - Content: `raw_text`, `app_context`, `word_count`, `duration_seconds`
 - Timing: `timestamp`, `started_at`, `ended_at`, `created_at`
-- Origin/type: `source` (`dictation`, `cua`, `quil` or `ios` in current flows)
+- Origin/type: `source` (`dictation`, `cua` or `ios` in current flows)
 - Local destination attribution: `target_app_name`, `target_app_bundle_id`
 - Transcription provenance: `transcription_backend`, `transcription_model`,
   `transcription_model_name`, `transcription_endpoint` (nullable, added by the
@@ -648,39 +641,6 @@ when their evidence becomes invalid. Physical FK cascades alone are insufficient
 because citations and memory also live inside JSON bodies. Never bypass these
 paths with direct SQL writes to a user's database.
 
-### Quill conversations
-
-Quill assistant history is local-only and separate from meeting chat and synced
-text records. One expandable Timeline entry represents a conversation, including
-ordinary question/answer turns and follow-ups that never edit another app.
-
-- `quill_conversations`: integer primary key `id`, unique UUID `session_id`,
-  ISO-8601 first-turn `timestamp`, `source = 'quill'`, and nullable `deleted_at`.
-- `quill_conversation_turns`: integer `seq` for exchange order, unique UUID
-  `turn_id` (request identity), cascading `conversation_id` FK, and typed JSON
-  `body` (`QuillHistoryTurn`: id, optional question, answer, timestamp, backend,
-  model). Missing question text stays null until a matching late preview arrives.
-- `appendQuillTurn` atomically creates the session and inserts an idempotent turn.
-  `updateQuillQuestion` updates only a matching live turn. Neither operation can
-  restore a deleted conversation. Projected turn identity matches the JSON id.
-- `deleteQuillConversation` removes all turn bodies and keeps only the session
-  identity/timestamp tombstone to reject delayed callbacks. There is no sync or
-  tombstone-retention purge requirement for these small local identities.
-- Timeline date/origin filters and pagination include these entries. Questions
-  have no destination app, so app-filtered views exclude them. Existing text-edit
-  dictation records remain unchanged. Conversation deletion does not delete those
-  separate editing records.
-- Full exchanges survive restart; the six-turn model-context limit is unrelated
-  to durable history. Dismiss/New conversation rotates the in-memory session UUID
-  without deleting history. Writes and their Timeline refresh run off the main
-  actor, in order; shutdown drains queued writes. UI reports persistence errors.
-- No Quill history or provider metadata is added to CloudKit, Insights or
-  exports. Question and answer text does appear in general search (the
-  `global_search_quill_v2` projection over `quill_conversations` and
-  `quill_conversation_turns`) and in `transcriber-cli history sample/read`
-  output, without provider metadata. No recordings, selections, app context,
-  or raw provider tool payloads are stored in these tables.
-
 ### Local media and import provenance
 
 | Table | Purpose and deletion behavior |
@@ -707,44 +667,6 @@ Bodhan speech windows: a dictation primary/FK, version, language-sample BLOB, an
 optional run-length BLOB. It survives later text edits because it describes the
 original speech. Deletion removes it. Unlike the Insights token caches, it cannot
 be reconstructed from edited transcript text; older dictations are not backfilled.
-
-### Cotypist typeahead history
-
-Experimental. The helper ships in all builds by default
-(`TRANSCRIBER_INCLUDE_COTYPIST=0` omits it). The tables are written when the
-user enables Cotypist typeahead suggestions in Settings. Written by
-`DictationStore.recordCotypistSuggestion` when the Cotypist input method
-reports what happened to a suggestion it showed.
-Local-only: neither table has sync identity or participates in iCloud sync.
-
-#### `cotypist_suggestions`
-
-- One row per suggestion shown: `suggestion_text` (model output), `accepted_text`
-  (what Tab or ⌥→ inserted, empty when not taken), `outcome`
-  (`accepted`/`partial`/`ignored`/`dismissed`), `trigger` (`boundary`/`mid-word`),
-  word counts, first-word log-probability, stage latencies, `context_source` and `model`
-- `context_before` is the user's own text: the sentence the suggestion continued,
-  at most about 120 characters. It is stored only for accepted and partial
-  suggestions, the ones the timeline shows; it is blank otherwise.
-- `target_app_name` and `target_app_bundle_id` are likewise stored only for accepted
-  and partial suggestions. A suggestion that wasn't taken keeps no app; one shown
-  while an app's session is open (started by an accepted suggestion) counts toward
-  that session's "shown" total through `session_id`.
-- `session_id` is set when an app's session is open (see below); `NULL` otherwise
-- Retention: rows with nothing accepted are pruned after 90 days and capped at the
-  newest 5,000. Accepted rows live as long as their session.
-
-#### `cotypist_sessions`
-
-- A run of Cotypist use in one app, the timeline record. An accepted suggestion
-  joins the app's open session or starts one; a suggestion that wasn't taken only
-  counts toward an open session. Ten minutes without a suggestion in that app
-  (`last_activity_at`, Unix time) closes it.
-- `timestamp` (ISO-8601 start), `target_app_name`, `target_app_bundle_id`, `source`
-  (`cotypist`) and `deleted_at` mirror the dictation columns so the timeline's date,
-  origin and app filters apply unchanged; `deleted_at` stays `NULL`.
-- Removing a session from the timeline hard-deletes it and its suggestions in one
-  transaction, text included. There are no tombstones to keep for sync.
 
 ### Organization and state
 
@@ -915,7 +837,7 @@ CloudKit serialization, exports, or meeting-agent retrieval scope.
   history APIs. Source IDs are used to navigate back to the authoritative store.
 - `global_search_fts`: external-content FTS5 over title/text, maintained by
   insert/update/delete triggers on `global_search_documents`.
-- `global_search_<source>_v1` (or `_v2` for meetings, Quill and Chat): versioned
+- `global_search_<source>_v1` (or `_v2` for meetings and Chat): versioned
   projection views and source-table triggers. Each available source is backfilled transactionally once. Subsequent
   writes refresh only the affected parent document. Schema-version checks discover
   Chat tables created after first search without reindexing all history.
@@ -939,9 +861,8 @@ permission to rebuild. Unrecoverable corruption remains an explicit save error.
 
 Sources are dictations, CUA **input commands only**, meetings (title, transcript,
 manual/generated notes and active participant names and emails as one result),
-Quill conversations, accepted Cotypist text and Chat conversations. CUA traces/results, unaccepted
-Cotypist suggestions, chat drafts/provider fields and rolling model memory are
-deliberately excluded.
+Chat conversations. CUA traces/results, chat drafts/provider fields and
+rolling model memory are deliberately excluded.
 
 Source deletion/soft deletion updates the index in the same SQLite transaction.
 Chat `sourceDeleted` turns are excluded and invalidated answers disappear through
@@ -1027,8 +948,7 @@ text preview to the system clipboard at the user's request.
 `transcriber-cli history read` calls `TranscriberHistoryReader.read`. App Chat
 discovery and pagination use `ChatLibraryTools` with `GlobalSearchIndex.historyIDs`.
 Its document loader uses `TranscriberHistoryReader.read` with `fullText: true` for
-dictations, commands and chat, but direct `DictationStore` reads for Quill and
-Cotypist. These paths have different bounds and validation and are not one shared
+dictations, commands and chat. These paths have different bounds and validation and are not one shared
 app/CLI sampler. They reuse existing source tables, not a copied history database.
 `TranscriberHistorySource` preserves the existing
 history object's JSON keys and kind values; its revision includes the entire
@@ -1058,7 +978,7 @@ identities and propagates them to subsequent turns using that conversation.
 Source changes invalidate derived turns.
 
 
-General Chat history discovery uses `global_search_documents` and its FTS index. The temporary result handles and cursors live only for a provider attempt. The existing `meeting_chat_history_dependencies` table also accepts `quillSession` and `cotypistSession` for whole-source reads. Source invalidation applies to the saved answer and dependent conversation history. The dependency-removal trigger computes the transitive chat dependency closure before clearing answers; it does not rely on SQLite recursive triggers being enabled. The transaction-local worklist `meeting_chat_history_invalidations` snapshots affected turn/session IDs before any mutation, restricts rolling-summary and generated-title cleanup to those sessions, and is emptied before the trigger returns; it stores no content and is not a retrieval source. Trigger replacement runs in a write transaction so concurrent source mutations cannot bypass invalidation during migration.
+General Chat history discovery uses `global_search_documents` and its FTS index. The temporary result handles and cursors live only for a provider attempt. The existing `meeting_chat_history_dependencies` table also accepts whole-source reads. Source invalidation applies to the saved answer and dependent conversation history. The dependency-removal trigger computes the transitive chat dependency closure before clearing answers; it does not rely on SQLite recursive triggers being enabled. The transaction-local worklist `meeting_chat_history_invalidations` snapshots affected turn/session IDs before any mutation, restricts rolling-summary and generated-title cleanup to those sessions, and is emptied before the trigger returns; it stores no content and is not a retrieval source. Trigger replacement runs in a write transaction so concurrent source mutations cannot bypass invalidation during migration.
 
 General Chat SQL materializes permitted columns into an ephemeral SQLite database. SQL meeting dependencies use kind `sqlMeeting`; edits or deletion invalidate dependent chat answers. No model-authored statement executes on a user database. Materialization, query execution and dependency publication share a ten-second work deadline and a 100,000-row projection ceiling (at most one extra row detects overflow); failed/cancelled dependency publication rolls back. The writer transaction has a two-second sub-budget and reuses its insert statement. These limits return an explicit query error, never partial aggregate results.
 

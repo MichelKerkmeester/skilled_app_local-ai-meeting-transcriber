@@ -50,7 +50,6 @@ The largest parts of the design system, placed whole on a page.
 - [`call-notice.md`](call-notice/README.md): Call notice (`TranscriberCallNotice`) in `call-notice.swift`.
 - [`meeting-now-overlay.md`](meeting-now-overlay/README.md): Meeting now overlay (`MeetingNowOverlay`) in `meeting-now-overlay.swift`.
 - [`notch-instruction.md`](notch-instruction/README.md): Notch instruction (`NotchLiveInstructionView`) in `notch-instruction.swift`.
-- [`quill-answer-panel.md`](quill-answer-panel/README.md): Quill answer panel (`QuillAssistantView`) in `quill-answer-panel.swift`.
 - [`recording-indicator-style-picker.md`](recording-indicator-style-picker/README.md): Recording indicator style picker (`RecordingIndicatorStylePicker`) in `recording-indicator-picker.swift`.
 - [`reasoning.md`](reasoning/README.md): Reasoning (`TranscriberReasoning`) in `reasoning.swift`.
 - [`markdown-box.md`](markdown-box/README.md): Markdown box (`TranscriberMarkdownBox`) in `markdown-layout.swift`.

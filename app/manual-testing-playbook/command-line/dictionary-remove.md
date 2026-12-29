@@ -23,7 +23,7 @@ Preconditions:
 - In one Terminal window, `S` holds the path of that lane folder. Type `S=`, drag the lane folder from Finder into the window and press Return. Every `transcriber-cli` step carries `--support-dir "$S"`, and no step runs without it.
 - `transcriber-cli dictionary --help` lists `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply`, so the installed tool has the dictionary commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
-- In the lane app, the **Dictionary** page lists none of the words `Caivex`, `Plinthwick`, `Zentrabox` and `Quillmere`, and no word carries the tag `lantern`.
+- In the lane app, the **Dictionary** page lists none of the words `Caivex`, `Plinthwick`, `Zentrabox` and `Falconmere`, and no word carries the tag `lantern`.
 - The lane app is open on its **Dictionary** page, with no text in the search field at the top of the page.
 
 - Feature ID: MUE-238
@@ -40,7 +40,7 @@ Preconditions:
 5. Run `transcriber-cli dictionary show Zentrabox --support-dir "$S"`.
 6. Run `transcriber-cli dictionary remove <id> plinthwick --support-dir "$S"` and note `backupPath`.
 7. Look at the **Dictionary** page of the lane app without clicking anything.
-8. Run `transcriber-cli dictionary remove Quillmere --dry-run --support-dir "$S"`.
+8. Run `transcriber-cli dictionary remove Falconmere --dry-run --support-dir "$S"`.
 9. Run `transcriber-cli dictionary remove --dry-run --support-dir "$S"`.
 10. Run `transcriber-cli dictionary add Plinthwick Zentrabox --tag lantern --dry-run --support-dir "$S"`.
 11. Run `transcriber-cli dictionary add Plinthwick Zentrabox --tag lantern --support-dir "$S"`.

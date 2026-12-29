@@ -129,7 +129,7 @@ struct MeetingChatSourcesView: View {
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                         HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
                             TranscriberIcon(.fileText, size: TranscriberTheme.glyphMedium).foregroundStyle(TranscriberTheme.textSecondary)
-                            Text(group.title).font(TranscriberTheme.font(.callout).weight(.medium)).lineLimit(2)
+                            Text(group.title).font(TranscriberTheme.font(.callout).weight(.medium)).transcriberCut(group.title, lines: 2)
                             Spacer(minLength: 0)
                             Text(TranscriberDateFormatting.listDate(group.startDate))
                                 .font(TranscriberTheme.font(.caption2)).foregroundStyle(TranscriberTheme.textSecondary).fixedSize()
@@ -140,7 +140,7 @@ struct MeetingChatSourcesView: View {
                                 metadata: passage.citation.kind.label + (passage.citation.timestamp.map { " · \($0)" } ?? ""),
                                 preview: preview,
                                 action: { onSelect(passage.citation) })
-                                .help(ChatCopy.Citation.readPassage(number: passage.number, title: group.title))
+                                .transcriberHelp(ChatCopy.Citation.readPassage(number: passage.number, title: group.title))
                                 .accessibilityLabel(ChatCopy.Citation.passageLabel(number: passage.number, kind: passage.citation.kind.label, timestamp: passage.citation.timestamp, preview: preview))
                                 .accessibilityIdentifier("meeting-chat-passage-\(passage.citation.sourceKey)")
                         }

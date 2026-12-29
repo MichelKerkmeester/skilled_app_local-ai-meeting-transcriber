@@ -51,8 +51,6 @@ struct InsightsCardLayoutTests {
                                        words: 12_000, backend: "whisper")],
             appUsage: [InsightsUsage(id: "notes", name: "Notes", sessions: 80, words: 12_000)],
             meetingTypeUsage: [InsightsUsage(id: "standup", name: "Standup", sessions: 45, words: 6_000)],
-            cotypist: InsightsCotypistTotals(wordsAccepted: 420, suggestionsAccepted: 61,
-                                             acceptanceRate: 0.4, rateDays: 14)
         )
     }
 
@@ -87,19 +85,18 @@ struct InsightsCardLayoutTests {
             [.dailyActivity, .ranking],
             [.streak, .apps],
             [.meetingTypes, .models],
-            [.typingSuggestions],
             [.achievements],
             [.words],
             [.allTimeTotals],
             [.curiosities],
         ])
-        // Daily activity takes two of three beside the ranking, and the model and typing
-        // cards end the single cards in a row the next wide card closes.
+        // Daily activity takes two of three beside the ranking, and the model card
+        // ends the single cards in a row the next wide card closes.
         #expect(layout.packedRows(available: Set(InsightsCard.allCases), columns: 3) == [
             [.periodTotals],
             [.dailyActivity, .ranking],
             [.streak, .apps, .meetingTypes],
-            [.models, .typingSuggestions],
+            [.models],
             [.achievements],
             [.words],
             [.allTimeTotals],
@@ -124,7 +121,6 @@ struct InsightsCardLayoutTests {
             [.periodTotals],
             [.dailyActivity, .ranking],
             [.streak, .meetingTypes, .models],
-            [.typingSuggestions],
             [.achievements],
             [.words],
             [.allTimeTotals],
@@ -150,8 +146,8 @@ struct InsightsCardLayoutTests {
         #expect(middle.order.firstIndex(of: .meetingTypes) == 7)
 
         let last = standard.moving(.curiosities, by: -1)
-        #expect(last.order.firstIndex(of: .curiosities) == 11)
-        #expect(last.order.firstIndex(of: .allTimeTotals) == 12)
+        #expect(last.order.firstIndex(of: .curiosities) == 10)
+        #expect(last.order.firstIndex(of: .allTimeTotals) == 11)
         #expect(standard.moving(.curiosities, by: 1) == standard)
 
         let hidden = standard.hiding(.streak)
@@ -252,7 +248,7 @@ struct InsightsCardLayoutTests {
         )
         let layout = isolated.store.load()
         #expect(layout.order == [
-            .dailyActivity, .ranking, .streak, .wordScale, .apps, .meetingTypes, .models, .typingSuggestions,
+            .dailyActivity, .ranking, .streak, .wordScale, .apps, .meetingTypes, .models,
             .achievements, .words, .periodTotals, .allTimeTotals, .curiosities,
         ])
         #expect(layout.hidden == [.words, .wordScale])
@@ -268,7 +264,7 @@ struct InsightsCardLayoutTests {
         defer { isolated.defaults.removePersistentDomain(forName: isolated.suite) }
         // The eleven cards and one hidden card of a layout saved before the ranking and Words per day.
         isolated.defaults.set(
-            "{\"order\":[\"words\",\"streak\",\"periodTotals\",\"curiosities\",\"dailyActivity\",\"apps\",\"meetingTypes\",\"models\",\"typingSuggestions\",\"achievements\",\"allTimeTotals\"],\"hidden\":[\"models\"]}",
+            "{\"order\":[\"words\",\"streak\",\"periodTotals\",\"curiosities\",\"dailyActivity\",\"apps\",\"meetingTypes\",\"models\",\"achievements\",\"allTimeTotals\"],\"hidden\":[\"models\"]}",
             forKey: InsightsLayoutStore.preferenceKey
         )
         let layout = isolated.store.load()
@@ -276,7 +272,7 @@ struct InsightsCardLayoutTests {
         // missing from a saved order does, and stays hidden until it is added.
         #expect(layout.order == [
             .wordScale, .words, .ranking, .streak, .periodTotals, .curiosities, .dailyActivity, .apps,
-            .meetingTypes, .models, .typingSuggestions, .achievements, .allTimeTotals,
+            .meetingTypes, .models, .achievements, .allTimeTotals,
         ])
         #expect(layout.hidden == [.models, .wordScale])
     }
@@ -354,7 +350,7 @@ struct InsightsCardLayoutTests {
 
     @Test("a lone half-width card takes the whole row")
     func loneHalfWidthCardTakesWholeRow() async throws {
-        let hidden = Set(InsightsCard.allCases.filter { $0 != .typingSuggestions })
+        let hidden = Set(InsightsCard.allCases.filter { $0 != .models })
         let isolated = try isolatedStore(InsightsCardLayout(hidden: hidden))
         defer { isolated.defaults.removePersistentDomain(forName: isolated.suite) }
         let pasteboard = NSPasteboard.withUniqueName()
@@ -364,14 +360,14 @@ struct InsightsCardLayoutTests {
                                       height: 1800 * TranscriberTheme.zoom.factor)
         defer { probe.close() }
         await probe.settle(16)
-        let card = try #require(probe.node(label: InsightsCopy.CardEditing.cardLabel(InsightsCard.typingSuggestions.title))).frame
+        let card = try #require(probe.node(label: InsightsCopy.CardEditing.cardLabel(InsightsCard.models.title))).frame
         let expected = InsightsPageLogic.column(detailWidth: 1000 * TranscriberTheme.zoom.factor).content
         #expect(abs(card.width - expected) <= 2, "card \(card.width), row \(expected)")
     }
 
     @Test("a lone card shares the whole row in three columns")
     func loneCardSharesWholeRowInThreeColumns() async throws {
-        let hidden = Set(InsightsCard.allCases.filter { $0 != .typingSuggestions })
+        let hidden = Set(InsightsCard.allCases.filter { $0 != .models })
         let isolated = try isolatedStore(InsightsCardLayout(hidden: hidden))
         defer { isolated.defaults.removePersistentDomain(forName: isolated.suite) }
         let pasteboard = NSPasteboard.withUniqueName()
@@ -381,7 +377,7 @@ struct InsightsCardLayoutTests {
                                       height: 1800 * TranscriberTheme.zoom.factor)
         defer { probe.close() }
         await probe.settle(16)
-        let card = try #require(probe.node(label: InsightsCopy.CardEditing.cardLabel(InsightsCard.typingSuggestions.title))).frame
+        let card = try #require(probe.node(label: InsightsCopy.CardEditing.cardLabel(InsightsCard.models.title))).frame
         let expected = InsightsPageLogic.column(detailWidth: 1920 * TranscriberTheme.zoom.factor).content
         #expect(abs(card.width - expected) <= 2, "card \(card.width), row \(expected)")
     }
@@ -652,7 +648,7 @@ struct InsightsCardLayoutTests {
         })
         #expect(sections[0].actions[0].isEnabled)
         sections[0].actions[0].perform()
-        #expect(layout.order.firstIndex(of: .words) == 9)
+        #expect(layout.order.firstIndex(of: .words) == 8)
         sections[1].actions[0].perform()
         #expect(layout.hidden == [.words, .wordScale])
     }

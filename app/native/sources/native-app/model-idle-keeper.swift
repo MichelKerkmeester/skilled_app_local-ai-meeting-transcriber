@@ -30,6 +30,7 @@ actor ModelIdleKeeper {
         let isReleasing: Bool
         let releaseCount: Int
         let busyRetryDelay: TimeInterval
+        let isCheckScheduled: Bool
     }
 
     private struct ReleaseOperation {
@@ -117,8 +118,16 @@ actor ModelIdleKeeper {
             lastUseEndedAt: lastUseEndedAt,
             isReleasing: releaseOperation != nil,
             releaseCount: releaseCount,
-            busyRetryDelay: busyRetryDelay
+            busyRetryDelay: busyRetryDelay,
+            isCheckScheduled: checkTask != nil
         )
+    }
+
+    /// Plans another check when a release left work it could not finish yet.
+    func retryAfterBusyRelease() {
+        guard activeUseCount == 0 else { return }
+        scheduleCheck(after: busyRetryDelay)
+        busyRetryDelay = min(busyRetryDelay * 2, maximumBusyRetryInterval)
     }
 
     /// Stops the scheduled check, for a teardown that must not release anything.

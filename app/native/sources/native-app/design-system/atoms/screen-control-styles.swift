@@ -28,6 +28,7 @@ struct ChatHeaderIconButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         ChatHeaderIconButtonFace(configuration: configuration, hovering: hovering, filled: filled)
+            .transcriberClickable()
     }
 }
 
@@ -63,6 +64,7 @@ struct InsightsStatButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         InsightsStatTile(configuration: configuration, reduceMotion: reduceMotion)
+            .transcriberClickable()
     }
 }
 
@@ -89,6 +91,7 @@ struct SidebarRowButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .modifier(SidebarRowFeedback(isSelected: isSelected, isPressed: configuration.isPressed))
+            .transcriberClickable()
     }
 }
 
@@ -100,6 +103,7 @@ struct SidebarHeaderButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         SidebarHeaderButtonBody(configuration: configuration, isPressed: $isPressed)
+            .transcriberClickable()
     }
 }
 
@@ -164,6 +168,7 @@ struct TranscriberUnderlineTabButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         TranscriberUnderlineTabChrome(configuration: configuration, showsFocus: showsFocus)
+            .transcriberClickable()
     }
 }
 
@@ -218,6 +223,8 @@ struct TranscriberTriggerButtonStyle: ButtonStyle {
             configuration: configuration, isOpen: isOpen, isFocused: isFocused, isHovering: isHovering,
             isEnabled: isEnabled, isFormField: isFormField, minHeight: height.map { rem($0) } ?? rem(size.height),
             cornerRadius: corner.map { rem($0) } ?? TranscriberTheme.cornerMedium)
+            .preference(key: TranscriberTriggerSurfaceKey.self, value: true)
+            .transcriberClickable()
     }
 
     /// The one fill of the face. An open trigger looks pressed, and a focused one keeps that fill
@@ -299,6 +306,7 @@ struct ZoomedCheckboxStyle: ToggleStyle {
 
         func makeBody(configuration: ButtonStyleConfiguration) -> some View {
             Box(isOn: isOn, showsLabel: showsLabel, configuration: configuration)
+                .transcriberClickable()
         }
     }
 
@@ -379,6 +387,7 @@ struct ChatComposerButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         Face(fill: fill, configuration: configuration)
+            .transcriberClickable()
     }
 
     private struct Face: View {
@@ -414,6 +423,7 @@ struct ChatComposerButtonStyle: ButtonStyle {
 struct ShortcutRecorderButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         ShortcutRecorderChrome(configuration: configuration)
+            .transcriberClickable()
     }
 }
 
@@ -436,5 +446,6 @@ struct MeetingsWeekPickerDayStyle: ButtonStyle {
         configuration.label
             .background(hovering || configuration.isPressed ? TranscriberTheme.backgroundHover : Color.clear)
             .onHover { hovering = $0 }
+            .transcriberClickable()
     }
 }

@@ -42,6 +42,17 @@ struct MenuPanelTriggerTests {
         #expect(TranscriberMenuTriggerLayout.popUpWidth(choices: long, width: 140) == 140)
     }
 
+    @Test("the closed pop-up is as wide as its longest name drawn whole")
+    @MainActor
+    func popUpWidthHoldsTheDrawnName() {
+        for title in ["GPT-6.1 Sol (default)", "No added limit (default)", "General meeting notes"] {
+            let choices = [TranscriberAction(id: title, title: title, symbol: "")]
+            let button = TranscriberPopUpButton(itemID: "width-test", choices: choices, selectedIndex: 0, onSelect: { _ in })
+            let drawn = NSHostingView(rootView: button).fittingSize.width / TranscriberTheme.zoom.factor
+            #expect(TranscriberMenuTriggerLayout.popUpWidth(choices: choices, width: nil) >= drawn.rounded(.down))
+        }
+    }
+
     @Test("The pull-down variant picks the List variant without a field and the field variant when it has one")
     func variantResolution() {
         #expect(TranscriberMenuPanelVariant.resolved(placeholder: "Search actions…", footer: nil, notice: false) == .list)
@@ -50,7 +61,7 @@ struct MenuPanelTriggerTests {
         #expect(TranscriberMenuPanelVariant.resolved(placeholder: "Search actions…", footer: nil, notice: true) == .listWithField)
     }
 
-    @Test("A pop-up with a divider opens two radio sections and offsets rows below the separator")
+    @Test("A pop-up with a divider opens two radio sections")
     func popUpDivider() {
         var picked: [Int] = []
         let sections = TranscriberMenuTriggerLogic.popUpSections(id: "apps", choices: choices(), selectedIndex: 1,
@@ -60,34 +71,9 @@ struct MenuPanelTriggerTests {
         #expect(sections[1].actions.count == 3)
         let ids = sections.flatMap(\.actions).map(\.id)
         #expect(ids == choices().map(\.id))
-        #expect(TranscriberMenuTriggerLogic.separatorHeight(forRowIndex: 0, dividerBeforeIndex: 1) == 0)
-        #expect(TranscriberMenuTriggerLogic.separatorHeight(forRowIndex: 1, dividerBeforeIndex: 1) > 0)
         let noDivider = TranscriberMenuTriggerLogic.popUpSections(id: "apps", choices: choices(), selectedIndex: 1,
                                                              dividerBeforeIndex: nil) { picked.append($0) }
         #expect(noDivider.count == 1)
-        var described = choices()
-        described[0].subtitle = "One line about the row"
-        #expect(TranscriberMenuTriggerLogic.describedRowsHeight(choices: described, upTo: 0) == 0)
-        #expect(TranscriberMenuTriggerLogic.describedRowsHeight(choices: described, upTo: 1)
-            == TranscriberListMetrics.actionPanelTwoLineRowHeight - TranscriberListMetrics.actionPanelRowHeight)
-    }
-
-    @Test("A pop-up anchor puts the chosen row over the trigger even with a mark column")
-    func popUpAnchor() {
-        let trigger = CGRect(x: 100, y: 400, width: 180, height: 28)
-        let rows = TranscriberMenuTriggerLogic.popUpActions(choices: choices(), selectedIndex: 2) { _ in }
-        let sections = [TranscriberActionSection(id: "choices", actions: rows, kind: .radio)]
-        let anchor = TranscriberMenuTriggerLayout.popUpAnchor(trigger: trigger, chosenRowIndex: 2, sections: sections)
-        guard case .popUp(let anchorRect, let offset, let titleInset) = anchor else {
-            Issue.record("pop-up anchor expected")
-            return
-        }
-        #expect(anchorRect == trigger)
-        #expect(titleInset == TranscriberMenuPanelLayout.popUpTitleOffset(showsMarkColumn: true))
-        let placed = TranscriberMenuPanelLayout.place(anchor: anchor, panelSize: CGSize(width: 220, height: 200),
-                                                  visibleFrame: CGRect(x: 0, y: 0, width: 1440, height: 900))
-        let rowCenter = placed.origin.y + 200 - offset
-        #expect(abs(rowCenter - trigger.midY) < 0.01)
     }
 
     @Test("The trigger registry opens the matching trigger in its own window")
@@ -114,14 +100,6 @@ struct MenuPanelTriggerTests {
     func unzoomedTriggerWidth() {
         #expect(TranscriberMenuTriggerLayout.unzoomedWidth(of: CGRect(x: 40, y: 0, width: 300, height: 28), zoom: 1.25) == 240)
         #expect(TranscriberMenuTriggerLayout.unzoomedWidth(of: .zero, zoom: 1) == 0)
-        let rows = [TranscriberActionSection(id: "s", actions: [TranscriberAction(id: "a", title: "Lite", symbol: "circle")], kind: .radio)]
-        #expect(TranscriberMenuPanelLayout.listWidth(sections: rows, width: nil, triggerWidth: 300) == 300)
-        // The pop-up list grows by the shift that lines its title up, so it ends at the trigger's
-        // right edge.
-        let inset = TranscriberMenuPanelLayout.popUpTitleOffset(showsMarkColumn: true, showsIcons: false)
-        let floor = TranscriberMenuTriggerLayout.popUpListFloor(triggerWidth: 274, titleInset: inset)
-        #expect(floor - (inset - TranscriberMenuPanelLayout.popUpTriggerTitleInset) == 274)
-        #expect(TranscriberMenuTriggerLayout.popUpListFloor(triggerWidth: 274, titleInset: 4) == 274)
     }
 
     private func callName(enclosing match: Range<String.Index>, in text: String) -> String? {
@@ -165,26 +143,6 @@ struct MenuPanelTriggerTests {
             if swapsInMenuRow { offenders.append(file) }
         }
         #expect(offenders.sorted() == [])
-    }
-
-    @Test("A pop-up whose choices share one symbol drops the icon slot and lines its title up without it")
-    func sharedSymbolDropsIconSlot() throws {
-        let plain = ["Automatic", "Built-in microphone", "AirPods"].map { TranscriberAction(id: $0, title: $0, symbol: "circle") }
-        let rows = TranscriberMenuTriggerLogic.popUpActions(choices: plain, selectedIndex: 0) { _ in }
-        #expect(rows.allSatisfy { $0.symbol.isEmpty })
-        let sections = [TranscriberActionSection(id: "choices", actions: rows, kind: .radio)]
-        #expect(!TranscriberMenuPanelLayout.showsIcons(sections))
-        let anchor = TranscriberMenuTriggerLayout.popUpAnchor(trigger: CGRect(x: 0, y: 0, width: 200, height: 28),
-                                                         chosenRowIndex: 0, sections: sections)
-        guard case .popUp(_, _, let titleInset) = anchor else {
-            Issue.record("pop-up anchor expected")
-            return
-        }
-        #expect(titleInset == TranscriberMenuPanelLayout.popUpTitleOffset(showsMarkColumn: true, showsIcons: false))
-        #expect(titleInset < TranscriberMenuPanelLayout.popUpTitleOffset(showsMarkColumn: true))
-        // Distinct symbols mean something about each choice, so they stay.
-        let kept = TranscriberMenuTriggerLogic.popUpActions(choices: choices(), selectedIndex: 1) { _ in }
-        #expect(kept.map(\.symbol) == choices().map(\.symbol))
     }
 
     @Test("A trigger's anchor reports the trigger's whole frame, not a point at its centre")
@@ -275,5 +233,14 @@ struct MenuPanelListRestTests {
             TranscriberAction(id: "plain", title: "Plain", symbol: ""), hidden,
         ])]
         #expect(!Logic.showsMarkColumn(Logic.filtered(sections, query: "")))
+    }
+}
+
+extension MenuPanelTriggerTests {
+    @Test("A pop-up whose choices share one symbol drops the icon slot")
+    func sharedSymbolDropsIconSlot() {
+        let plain = ["Automatic", "Built-in microphone"].map { TranscriberAction(id: $0, title: $0, symbol: "circle") }
+        let rows = TranscriberMenuTriggerLogic.popUpActions(choices: plain, selectedIndex: 0) { _ in }
+        #expect(rows.allSatisfy { $0.symbol.isEmpty })
     }
 }

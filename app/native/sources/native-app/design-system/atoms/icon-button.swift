@@ -61,6 +61,9 @@ struct TranscriberIconButtonStyle: ButtonStyle {
             disabledPlate: disabledPlate,
             verticalHitOutset: TranscriberHitFloor.verticalOutset(height: size.height)
         )
+            .preference(key: TranscriberTriggerSurfaceKey.self,
+                        value: tone == .primary || tone == .secondary || tone == .raised)
+            .transcriberClickable()
     }
 }
 
@@ -113,6 +116,7 @@ extension LabelStyle where Self == TranscriberIconLabelStyle {
 struct TranscriberPlayerButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         TranscriberPlayerButtonChrome(configuration: configuration)
+            .transcriberClickable()
     }
 }
 

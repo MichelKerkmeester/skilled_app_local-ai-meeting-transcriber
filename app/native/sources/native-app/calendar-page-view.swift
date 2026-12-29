@@ -760,22 +760,21 @@ struct CalendarPageView: View {
                         Text(title)
                             .font(TranscriberTheme.title2Semibold())
                             .foregroundStyle(TranscriberTheme.textPrimary)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                        TranscriberIcon(.caretDown, size: TranscriberTheme.glyphSmall)
+                            .transcriberCut(title)
+                        TranscriberTriggerCaret(size: TranscriberTheme.glyphSmall)
                             .foregroundStyle(TranscriberTheme.textTertiary)
                     }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.transcriber(.quiet, shape: .rounded(TranscriberTheme.cornerSmall), compresses: false))
-                .help(CalendarCopy.Page.chooseADay)
+                .transcriberHelp(CalendarCopy.Page.chooseADay)
                 .accessibilityLabel(CalendarCopy.Page.dayPickerLabel(title: title, facts: facts))
                 if !facts.isEmpty {
                     ViewThatFits(in: .horizontal) {
                         Text(facts)
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textTertiary)
-                            .lineLimit(1)
+                            .transcriberCut(facts)
                             .padding(.top, TranscriberTheme.spacing2)
                         Color.clear.frame(width: 0, height: 0)
                     }
@@ -794,7 +793,7 @@ struct CalendarPageView: View {
             }
             .buttonStyle(.transcriber(.secondary, size: .regular))
             .disabled(isTodayAnchor)
-            .help(CalendarCopy.Page.backToTodayHelp)
+            .transcriberHelp(CalendarCopy.Page.backToTodayHelp)
             .accessibilityLabel(CalendarCopy.Page.backToToday)
             arrowButton(.caretRight, label: nextLabel) {
                 if segment == .day { moveDay(by: 1) } else { movePeriod(by: 1) }
@@ -823,7 +822,7 @@ struct CalendarPageView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.transcriberIcon(size: .regular))
-        .help(label)
+        .transcriberHelp(label)
         .accessibilityLabel(label)
     }
 
@@ -845,10 +844,9 @@ struct CalendarPageView: View {
                 Text(CalendarCopy.Page.failureLine(failure))
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .transcriberCut(CalendarCopy.Page.failureLine(failure))
             }
-            .help(failure)
+            .transcriberHelp(failure)
             .padding(.horizontal, TranscriberTheme.spacing20)
             .padding(.top, TranscriberTheme.spacing8)
             .accessibilityElement(children: .ignore)
