@@ -341,6 +341,11 @@ struct SidebarView: View {
             .accessibilityLabel("\(title), \(status.lowercased())")
             .accessibilityHint("Opens the meeting")
             .accessibilityIdentifier("dashboard.sidebar.liveMeeting")
+            .interfaceFact("row", element: "live pill", text: title,
+                           font: TranscriberTheme.nativeFont(size: TranscriberStep.text13),
+                           textSize: Double(TranscriberTheme.textSize(TranscriberStep.text13)),
+                           inkColor: TranscriberTheme.textPrimary, semantic: "name",
+                           pointer: "arrow", container: "sidebar.livePill", enabled: true)
             if live {
                 Button { controller.requestStopMeetingRecording() } label: {
                     // The filled red stop stays in the recording bar alone; here the coral glyph
@@ -356,6 +361,9 @@ struct SidebarView: View {
                 .buttonStyle(.transcriber(.secondary, shape: .rounded(TranscriberTheme.cornerSmall), usesDefaultHeight: isCollapsed))
                 .transcriberHelp("Stop meeting")
                 .accessibilityLabel("Stop meeting")
+                .interfaceFact("button", element: "Stop meeting",
+                               inkColor: TranscriberTheme.textPrimary, semantic: "buttonLabel",
+                               pointer: "arrow", container: "sidebar.livePill", enabled: true)
             }
         }
         // The pill sets the height of the row, and Stop fills it.

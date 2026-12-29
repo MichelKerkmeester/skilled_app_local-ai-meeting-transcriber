@@ -39,7 +39,7 @@ On Stop the capture lifecycle freezes a native drain range before it invalidates
 |---|---|---|
 | `native/sources/native-app/meeting-mic-recording.swift` | Shared | line 50: MeetingMicRecording declares the recorder contract the session uses |
 | `native/sources/native-app/meeting-mic-recording.swift` | Shared | line 209: RouteAwareMeetingMicRecorder builds the graph for the chosen input and swaps it on route changes |
-| `native/sources/native-app/controller.swift` | Handler | line 10979: installMeetingCapture creates the recorder and assigns the meeting input route |
+| `native/sources/native-app/controller.swift` | Handler | line 10998: installMeetingCapture creates the recorder and assigns the meeting input route |
 | `native/sources/native-app/settings-view.swift` | Handler | Renders the "Microphone" row in the "During a meeting" section of the Meetings settings pane with its "Automatic" choice |
 
 ### Validation And Tests

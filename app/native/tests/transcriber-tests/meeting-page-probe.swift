@@ -200,6 +200,22 @@ struct MeetingPageProbe {
 
     func settle(_ rounds: Int = 8) async { await probe.settle(rounds) }
 
+#if DEBUG
+    /// The facts the page reported while the finder held its gate open.
+    var facts: [InterfaceFactRecord] { probe.facts }
+#endif
+
+    /// The probe window, for checks that ask who holds the keyboard or take a picture.
+    var hostWindow: NSWindow { probe.window }
+
+    var allNodes: [RenderedAccessibilityNode] { probe.nodes }
+
+    func snapshot() -> NSBitmapImageRep? { probe.snapshot() }
+
+    var isTypingTarget: Bool { probe.isTypingTarget }
+
+    var responderName: String { probe.responderName }
+
     func close() {
         probe.close()
         try? FileManager.default.removeItem(at: library.support)

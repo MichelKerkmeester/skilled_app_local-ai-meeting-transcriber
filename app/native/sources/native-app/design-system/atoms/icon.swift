@@ -91,14 +91,19 @@ private struct TranscriberIconAccessibility<Glyph: View>: View {
     @ViewBuilder let glyph: () -> Glyph
 
     var body: some View {
-        if let label {
-            glyph()
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(label)
-                .accessibilityAddTraits(.isImage)
-        } else {
-            glyph().accessibilityHidden(true)
+        Group {
+            if let label {
+                glyph()
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(label)
+                    .accessibilityAddTraits(.isImage)
+            } else {
+                glyph().accessibilityHidden(true)
+            }
         }
+        .interfaceFact("icon", element: label ?? "decorative glyph", semantic: "icon",
+                       hasWord: false, hasAccessibleLabel: label != nil,
+                       detail: label == nil ? "decorative" : "labelled")
     }
 }
 

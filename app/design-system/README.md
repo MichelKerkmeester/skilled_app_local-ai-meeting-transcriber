@@ -104,6 +104,7 @@ Open [design-system.html](design-system.html) in a browser. For a local preview,
 | [Controls](guides/controls.md) | Control feedback, menus, editable tables, guided forms and pickers |
 | [Brand](guides/brand.md) | Visible name and brand artwork |
 | [Constraints](guides/constraints.md) | Source of truth, component manifest and activity pages |
+| [Interface finder](guides/interface-finder.md) | How to run the hidden-window finder and read its weighted findings |
 
 ## All parts
 

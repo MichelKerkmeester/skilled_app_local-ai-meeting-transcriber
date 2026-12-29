@@ -35,7 +35,7 @@ The tour shows a step at a time and lets the user move through it or skip it. Be
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/controller.swift` | Handler | line 1691: showWhatsNew starts the latest tour from the menu command |
+| `native/sources/native-app/controller.swift` | Handler | line 1710: showWhatsNew starts the latest tour from the menu command |
 | `native/sources/native-app/feature-tour.swift` | Shared | line 159: FeatureTourCatalog declares the latest tour steps |
 | `native/sources/native-app/app-delegate.swift` | Handler | line 207: showWhatsNew forwards the application menu command |
 | `native/sources/native-app/status-bar-controller.swift` | Handler | Adds the menu bar menu item that calls the controller |

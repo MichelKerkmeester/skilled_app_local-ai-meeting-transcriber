@@ -14,8 +14,6 @@ extension PerformanceCounters.Name {
     static let meetingsWeekTimelineBodyRuns = PerformanceCounters.Name(rawValue: "meetingsWeekTimelineBodyRuns")
     /// One day column of the week strip described its unchanged content again.
     static let meetingsWeekDayColumnBodyRuns = PerformanceCounters.Name(rawValue: "meetingsWeekDayColumnBodyRuns")
-    /// One day column of the week strip described its layout shell again.
-    static let meetingsWeekDayColumnShellRuns = PerformanceCounters.Name(rawValue: "meetingsWeekDayColumnShellRuns")
     /// One block of the week strip described its body again.
     static let meetingsWeekBlockBodyRuns = PerformanceCounters.Name(rawValue: "meetingsWeekBlockBodyRuns")
     /// The week strip header was described again.
@@ -336,25 +334,40 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
     private var dayColumns: some View {
         let columnWidth = MeetingsWeekLogic.columnWidth(
             pageWidth: pageWidth, shownCount: shownDays.count)
+        let actions = MeetingsWeekDayActions(
+            onSelectCard: onSelectCard, onActivateCard: onActivateCard, onJoinCard: onJoinCard,
+            onOpenCalendarDay: onOpenCalendarDay, menuItemID: menuItemID, menuSections: menuSections)
         return HStack(alignment: .top, spacing: 0) {
             ForEach(Array(shownDays.enumerated()), id: \.element.id) { index, day in
-                MeetingsWeekDayColumn(
-                    day: day, now: now, today: today, showsLeadingLine: index > 0,
-                    ringed: firstBusyDay.map { Calendar.current.isDate($0, inSameDayAs: day.date) } ?? false,
-                    columnWidth: columnWidth,
-                    singleDayCard: singleDay,
-                    folderColours: folderColours, folderNames: folderNames,
-                    chosenCardID: chosenCardID, hoveredCardID: renderState?.hoveredCard,
-                    joinsCard: joinsCard,
-                    onSelectCard: onSelectCard, onActivateCard: onActivateCard,
-                    onJoinCard: onJoinCard,
-                    onOpenCalendarDay: onOpenCalendarDay,
-                    menuItemID: menuItemID, menuSections: menuSections)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                MeetingsWeekDayContent(
+                    presentation: presentation(of: day, index: index, columnWidth: columnWidth))
+                    .equatable()
             }
         }
+        .environment(\.meetingsWeekDayColumnWidth, columnWidth)
+        .environment(\.meetingsWeekDayActions, actions)
         .padding(.horizontal, TranscriberTheme.spacing12)
         .frame(height: stripHeight, alignment: .top)
+    }
+
+    /// The actual display choices one day column draws at this width.
+    private func presentation(of day: MeetingsWeekPreparedDay, index: Int,
+                             columnWidth: CGFloat) -> WeekPresentation {
+        let blocks = day.shown.map { card in
+            WeekBlockPresentation(
+                card: card, folderColour: folderColours[card.id] ?? .rest,
+                folderName: folderNames[card.id], isSelected: chosenCardID == card.id,
+                isHovered: renderState?.hoveredCard == card.id, showsJoin: joinsCard(card))
+        }
+        // The name stands whole beside the number or not at all, so a narrow column shows
+        // the number alone instead of a name broken across lines.
+        let showsName = day.weekdayWidth + 20 + TranscriberTheme.spacing4 <= columnWidth
+        return WeekPresentation(
+            day: day, now: now,
+            isToday: Calendar.current.isDate(day.date, inSameDayAs: today),
+            ringed: firstBusyDay.map { Calendar.current.isDate($0, inSameDayAs: day.date) } ?? false,
+            showsLeadingLine: index > 0, showsWeekdayName: showsName,
+            singleDayCard: singleDay, zoom: TranscriberTheme.zoom.factor, blocks: blocks)
     }
 
     private var monthPicker: some View {
@@ -490,77 +503,12 @@ extension EnvironmentValues {
     }
 }
 
-// MARK: - 5. DAY COLUMN
-private struct MeetingsWeekDayColumn: View {
-    let day: MeetingsWeekPreparedDay
-    let now: Date
-    let today: Date
-    let showsLeadingLine: Bool
-    let ringed: Bool
-    let columnWidth: CGFloat
-    let singleDayCard: Bool
-    let folderColours: [TodayCardID: CalendarFolderColour]
-    let folderNames: [TodayCardID: String]
-    let chosenCardID: TodayCardID?
-    let hoveredCardID: TodayCardID?
-    let joinsCard: (TodayCard) -> Bool
-    let onSelectCard: (TodayCard) -> Void
-    let onActivateCard: (TodayCard) -> Void
-    let onJoinCard: (TodayCard) -> Void
-    let onOpenCalendarDay: (Date) -> Void
-    let menuItemID: (TodayCard) -> String
-    let menuSections: (TodayCard) -> [TranscriberActionSection]
-    @State private var hovering = false
-    private var calendar: Calendar { .current }
-
-    var body: some View {
-        let _ = PerformanceCounters.count(.meetingsWeekDayColumnShellRuns)
-        let presentation = presentation()
-        return MeetingsWeekDayContent(presentation: presentation)
-            .equatable()
-            .environment(\.meetingsWeekDayColumnWidth, columnWidth)
-            .environment(\.meetingsWeekDayActions, actions)
-            .padding(.horizontal, TranscriberTheme.spacing4)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(hovering ? TranscriberTheme.backgroundHover.opacity(TranscriberTheme.opacityMedium) : Color.clear)
-            .overlay(alignment: .leading) {
-                if showsLeadingLine {
-                    Rectangle().fill(TranscriberTheme.listHairline).frame(width: 1)
-                }
-            }
-            .onHover { hovering = $0 }
-    }
-
-    private var actions: MeetingsWeekDayActions {
-        MeetingsWeekDayActions(
-            onSelectCard: onSelectCard, onActivateCard: onActivateCard, onJoinCard: onJoinCard,
-            onOpenCalendarDay: onOpenCalendarDay, menuItemID: menuItemID, menuSections: menuSections)
-    }
-
-    /// The actual choices the width proposes. A width within one presentation yields the same value,
-    /// so the day content keeps its body while only the cards refit their local geometry.
-    private func presentation() -> WeekPresentation {
-        let blocks = day.shown.map { card in
-            WeekBlockPresentation(
-                card: card, folderColour: folderColours[card.id] ?? .rest,
-                folderName: folderNames[card.id], isSelected: chosenCardID == card.id,
-                isHovered: hoveredCardID == card.id, showsJoin: joinsCard(card))
-        }
-        // The name stands whole beside the number or not at all, so a narrow column shows
-        // the number alone instead of a name broken across lines.
-        let showsName = day.weekdayWidth + 20 + TranscriberTheme.spacing4 <= columnWidth
-        return WeekPresentation(
-            day: day, now: now, isToday: calendar.isDate(day.date, inSameDayAs: today),
-            ringed: ringed, showsLeadingLine: showsLeadingLine, showsWeekdayName: showsName,
-            singleDayCard: singleDayCard, zoom: TranscriberTheme.zoom.factor, blocks: blocks)
-    }
-}
-
 // MARK: - 6. DAY CONTENT
 /// One day column's content, compared on its presentation alone. A width step that keeps the
 /// presentation leaves this body standing while the cards and overflow row refit at the leaf.
 private struct MeetingsWeekDayContent: View, Equatable {
     let presentation: WeekPresentation
+    @State private var hovering = false
 
     static func == (left: Self, right: Self) -> Bool {
         left.presentation == right.presentation
@@ -582,7 +530,15 @@ private struct MeetingsWeekDayContent: View, Equatable {
                     accessibilityLabel: day.accessibilityLabel)
             }
         }
+        .padding(.horizontal, TranscriberTheme.spacing4)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(hovering ? TranscriberTheme.backgroundHover.opacity(TranscriberTheme.opacityMedium) : Color.clear)
+        .overlay(alignment: .leading) {
+            if presentation.showsLeadingLine {
+                Rectangle().fill(TranscriberTheme.listHairline).frame(width: 1)
+            }
+        }
+        .onHover { hovering = $0 }
     }
 
     private func dayHeader(_ day: MeetingsWeekPreparedDay) -> some View {

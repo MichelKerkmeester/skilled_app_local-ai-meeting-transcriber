@@ -1608,6 +1608,22 @@ See [`meetings-library/meeting-folders.md`](meetings-library/meeting-folders.md)
 
 ---
 
+### Import files as meetings
+
+#### Description
+
+File import reads markdown, text, VTT and SRT files or a folder into a preview of meetings with dates, notes, transcripts, warnings and content identity, then stores accepted items in the Imported folder.
+
+#### Current Reality
+
+Added by the fork feature `file-import`. It starts at `FileImport` in `file-import.swift`. `FileImportReader` reads files and folders off the main thread with limits and cancellation. `FileImportPreview` is the type the page reads and edits before `DictationStore.importFiles` stores accepted rows in one transaction under a content hash identity. No model summary runs and the export format stays unchanged.
+
+#### Source Files
+
+See [`meetings-library/import-files.md`](meetings-library/import-files.md) for full implementation and test file listings.
+
+---
+
 ### Folder browser
 
 #### Description
@@ -3640,6 +3656,22 @@ See [`command-line/settings.md`](command-line/settings.md) for full implementati
 
 ---
 
+### Import files from the command line
+
+#### Description
+
+The import command reads markdown, text, VTT and SRT files or a folder with the same reader as the app, prints the preview and writes only with `--yes`.
+
+#### Current Reality
+
+Added by the fork feature `file-import`. It starts at `ImportCommand` in `import-command.swift`. `ImportCLI` shares `FileImportReader` and `DictationStore.importFiles`, refuses bad paths and limits with `invalid_input`, and reads the new meetings back after a confirmed write.
+
+#### Source Files
+
+See [`command-line/import.md`](command-line/import.md) for full implementation and test file listings.
+
+---
+
 ### List dictations
 
 #### Description
@@ -4383,6 +4415,8 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `cli-dictionary` | [Try the dictionary on a text](command-line/dictionary-apply.md) | fork-added |
 | `cli-meeting-folders` | [Manage meeting folders from the command line](command-line/folders.md) | fork-added |
 | `cli-settings` | [Read and change app settings from the command line](command-line/settings.md) | fork-added |
+| `file-import` | [Import files as meetings](meetings-library/import-files.md) | fork-added |
+| `file-import` | [Import files from the command line](command-line/import.md) | fork-added |
 | `main-window-zoom` | [Main window zoom](app-shell/zoom.md) | fork-added |
 | `agent-terminal` | [Agent terminal](app-shell/agent-terminal.md) | fork-added |
 | `two-channel-recording` | [Recording file format](meeting-recording/recording-format.md) | fork-changed |

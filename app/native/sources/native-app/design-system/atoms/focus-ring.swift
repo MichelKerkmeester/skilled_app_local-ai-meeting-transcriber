@@ -71,7 +71,10 @@ private struct TranscriberFocusRingModifier<S: InsettableShape>: ViewModifier {
     func body(content: Content) -> some View {
         content.overlay {
             if isVisible {
-                ring.allowsHitTesting(false)
+                ring
+                    .allowsHitTesting(false)
+                    .interfaceFact("focusRing", element: "focus ring", semantic: "focusRing",
+                                   focused: true)
             }
         }
     }

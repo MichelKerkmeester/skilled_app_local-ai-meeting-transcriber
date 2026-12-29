@@ -39,12 +39,12 @@ A plain Stop registers a `MeetingStopInFlight` with a `MeetingStopPhase` per mee
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/controller.swift` | Handler | line 11668: discardMeetingWithConfirmation opens the live discard sheet |
-| `native/sources/native-app/controller.swift` | Handler | line 11748: discardProcessingMeetingWithConfirmation opens the sheet for a stop still processing |
-| `native/sources/native-app/controller.swift` | Handler | line 11801: discardAlert builds the sheet with Cancel on Return and the destructive button last |
-| `native/sources/native-app/controller.swift` | Handler | line 11787: passMeetingStopPersistGate throws for a discarded stop in the same turn as the save |
-| `native/sources/native-app/controller.swift` | Handler | line 11902: discardMeetingRecording stops the capture and resolves the row |
-| `native/sources/native-app/controller.swift` | Handler | line 12202: resolveProcessingMeetingAfterDiscard removes the saved recording, the clips and the row |
+| `native/sources/native-app/controller.swift` | Handler | line 11687: discardMeetingWithConfirmation opens the live discard sheet |
+| `native/sources/native-app/controller.swift` | Handler | line 11772: discardProcessingMeetingWithConfirmation opens the sheet for a stop still processing |
+| `native/sources/native-app/controller.swift` | Handler | line 11820: discardAlert builds the sheet with Cancel on Return and the destructive button last |
+| `native/sources/native-app/controller.swift` | Handler | line 11806: passMeetingStopPersistGate throws for a discarded stop in the same turn as the save |
+| `native/sources/native-app/controller.swift` | Handler | line 11921: discardMeetingRecording stops the capture and resolves the row |
+| `native/sources/native-app/controller.swift` | Handler | line 12221: resolveProcessingMeetingAfterDiscard removes the saved recording, the clips and the row |
 | `native/sources/native-app/meeting-copy.swift` | Shared | line 107: Discard holds the one name in each casing |
 | `native/sources/native-app/meeting-discard.swift` | Shared | line 14: MeetingDiscardSheet holds the titles, buttons and answers |
 | `native/sources/native-app/meeting-discard.swift` | Shared | line 89: MeetingStopPhase decides whether a processing stop can still be discarded |

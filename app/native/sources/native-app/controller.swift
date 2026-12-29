@@ -1616,6 +1616,25 @@ public final class TranscriberController: NSObject {
         return report
     }
 
+    /// Reads files or a folder into the preview the sheet shows, with earlier imports marked.
+    func fileImportPreview(urls: [URL]) async throws -> FileImportPreview {
+        let snapshot = (try? dictationStore.fileImportLibrarySnapshot()) ?? .empty
+        return try await FileImportReader.readAsync(urls: urls, library: snapshot)
+    }
+
+    /// Stores accepted file import items without a model call, a hook or an auto-export.
+    func importFileMeetings(_ items: [FileImportPreviewItem]) async throws -> FileImportReport {
+        let databaseURL = dictationStore.resolvedDatabaseURL
+        let report = try await Task.detached(priority: .userInitiated) {
+            try DictationStore(databaseURL: databaseURL).importFiles(items)
+        }.value
+        if report.imported > 0 {
+            syncAppState()
+            scheduleICloudSyncAfterLocalChange()
+        }
+        return report
+    }
+
     func meeting(id: Int64) -> MeetingRecord? {
         if let row = appState.meetingRows.first(where: { $0.id == id }) {
             return row

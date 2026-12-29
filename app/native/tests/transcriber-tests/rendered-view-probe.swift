@@ -158,6 +158,48 @@ final class RenderedViewProbe<Content: View> {
         }
     }
 
+#if DEBUG
+    /// The facts the render tree reported while the finder held its gate open.
+    var facts: [InterfaceFactRecord] {
+        InterfaceFactCenter.shared.facts
+    }
+#endif
+
+    /// A snapshot of the hidden window's content, for a finding picture.
+    func snapshot() -> NSBitmapImageRep? {
+        guard let view = window.contentView else { return nil }
+        view.layoutSubtreeIfNeeded()
+        let bounds = view.bounds
+        guard bounds.width > 0, bounds.height > 0,
+              let rep = view.bitmapImageRepForCachingDisplay(in: bounds) else { return nil }
+        view.cacheDisplay(in: bounds, to: rep)
+        return rep
+    }
+
+    /// Whether the window hands the keyboard to a text input right now.
+    var isTypingTarget: Bool {
+        if let text = window.firstResponder as? NSTextView {
+            return text.isEditable || text.isFieldEditor
+        }
+        return window.firstResponder is NSTextField || window.firstResponder is NSTextView
+    }
+
+    /// The window's first responder, named for a finding.
+    var responderName: String {
+        guard let responder = window.firstResponder else { return "none" }
+        return String(describing: type(of: responder))
+    }
+
+    /// A node's frame in the hosted view's top-left coordinates, matching the fact records.
+    func localFrame(_ node: RenderedAccessibilityNode) -> CGRect? {
+        let screen = node.frame
+        guard !screen.isNull, screen.width > 0, screen.height > 0 else { return nil }
+        let local = window.convertFromScreen(screen)
+        return CGRect(x: local.minX - host.frame.minX,
+                      y: host.frame.maxY - local.maxY,
+                      width: local.width, height: local.height)
+    }
+
     func close() {
         guard !closed else { return }
         closed = true

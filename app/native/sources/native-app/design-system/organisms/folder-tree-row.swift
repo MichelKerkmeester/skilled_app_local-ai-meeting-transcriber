@@ -83,11 +83,8 @@ struct TranscriberFolderTreeRowLayout: Layout {
         for (index, subview) in subviews.enumerated() {
             if index > 0 { x += gap }
             let width = widths[index]
-            let measured = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
-            let height = min(measured.height, bounds.height)
-            let y = bounds.minY + (bounds.height - height) / 2
-            subview.place(at: CGPoint(x: x, y: y), anchor: .topLeading,
-                          proposal: ProposedViewSize(width: width, height: height))
+            subview.place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading,
+                          proposal: ProposedViewSize(width: width, height: nil))
             x += width
         }
     }

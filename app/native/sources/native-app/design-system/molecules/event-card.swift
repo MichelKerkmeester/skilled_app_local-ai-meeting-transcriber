@@ -655,6 +655,12 @@ struct TranscriberEventCard: View {
                     .allowsHitTesting(false)
             }
         }
+        .interfaceFact("eventCard", element: title, text: title,
+                       font: .systemFont(ofSize: TranscriberTheme.textSize(titleTextSize),
+                                         weight: titleTextWeight),
+                       textSize: Double(TranscriberTheme.textSize(titleTextSize)),
+                       inkColor: lineTitleInk, semantic: "name", pointer: "arrow",
+                       hasTooltip: helpText != nil)
     }
 
     /// The time text that stands in a manual room, range first and start second.
@@ -694,6 +700,12 @@ struct TranscriberEventCard: View {
                     .font(lineTitleFont)
                     .foregroundStyle(lineTitleInk)
                     .transcriberCut(line)
+                    .interfaceFact("eventTitle", element: title, text: title,
+                                   font: .systemFont(ofSize: TranscriberTheme.textSize(titleTextSize),
+                                                     weight: titleTextWeight),
+                                   textSize: Double(TranscriberTheme.textSize(titleTextSize)),
+                                   inkColor: lineTitleInk, semantic: "name", pointer: "arrow",
+                                   hasTooltip: helpText != nil, clipped: line != title)
             }
         }
     }

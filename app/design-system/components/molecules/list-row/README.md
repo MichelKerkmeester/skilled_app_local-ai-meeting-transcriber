@@ -272,13 +272,13 @@ The one-line keyboard list item, the taller setup row and the display-only row.
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `TranscriberListMetrics.rowHeight` | `TranscriberRowHeight.list.height` | The height of a list row. |
 | `TranscriberListMetrics.avatarRowHeight` | `TranscriberRowHeight.twoLine.height` | A row carrying an avatar stack grows to leave room for the faces and their hover ring. |
+| `TranscriberListMetrics.titleSize` | `TranscriberStep.text13` | The font size of a list row title. |
 | `spacing10` | `10 px` | A gap or inset of 10 points on the shared spacing scale. |
 | `caption` | `fontSize 12 px, fontWeight 400` | The caption type role at 12 points with regular weight. |
 | `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
 | `TranscriberListMetrics.leadingTextWidth` | `56` | The width of the leading text column in a list row. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 | `TranscriberListMetrics.stackedTitleSize` | `TranscriberStep.text14` | A stacked two-line row title, such as the speaker picker's person name. |
-| `TranscriberListMetrics.titleSize` | `TranscriberStep.text13` | The font size of a list row title. |
 | `TranscriberListMetrics.leastTitleWidth` | `96` | What a one line row keeps of a long title before its folder chip has to leave. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `TranscriberListMetrics.caretHitSize` | `24` | - |

@@ -300,17 +300,27 @@ extension View {
                 if let trailingAccessory { trailingAccessory }
             }
             .font(font ?? m.body())
+            let reported = content.interfaceFact(
+                "field", element: accessibilityLabel ?? placeholder ?? "",
+                text: value.isEmpty ? (placeholder ?? "") : value,
+                font: TranscriberTheme.nativeFont(size: font == nil ? TranscriberStep.text14 : TranscriberStep.text12, weight: .regular,
+                                                  scale: m.factor),
+                textSize: Double(TranscriberTheme.textSize(font == nil ? TranscriberStep.text14 : TranscriberStep.text12, factor: m.factor)),
+                inkColor: TranscriberFieldStyle.ink(isPlaceholder: value.isEmpty,
+                                                    looksEnabled: looksEnabled),
+                semantic: value.isEmpty ? "hint" : "value", pointer: "text",
+                focused: isFocused && looksEnabled, enabled: looksEnabled)
             Group {
             if chrome == .bare {
                 // A bare field draws no face of its own; the bar's hairline is its boundary.
-                content
+                reported
                     .frame(minHeight: m.rem(minHeight ?? size.height))
             } else {
                 // The one field face, so a native field and a field that draws its own text read as
                 // one kind of control. A search field shows focus with its caret alone.
-                content.transcriberFieldFace(isFocused: isFocused, isInvalid: isInvalid,
-                                             showsRing: chrome == .boxed,
-                                             horizontalPadding: horizontalPadding, minHeight: minHeight, size: size)
+                reported.transcriberFieldFace(isFocused: isFocused, isInvalid: isInvalid,
+                                              showsRing: chrome == .boxed,
+                                              horizontalPadding: horizontalPadding, minHeight: minHeight, size: size)
             }
             }
             // The text cursor covers the whole field, its padding and icon too.

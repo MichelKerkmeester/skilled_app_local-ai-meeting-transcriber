@@ -276,6 +276,14 @@ struct TranscriberSearchField: View {
                 TranscriberSearchClearButton(action: clear, showsPlain: showsPlainClearButton)
             }
         }
+        .interfaceFact("searchField", element: accessibilityLabel ?? placeholder,
+                       text: text.isEmpty ? placeholder : text,
+                       font: font.nativeFont(scale: TranscriberTheme.zoom.factor),
+                       textSize: Double(TranscriberTheme.textSize(font.size)),
+                       inkColor: text.isEmpty ? TranscriberFieldStyle.placeholderColor : TranscriberFieldStyle.valueColor,
+                       semantic: text.isEmpty ? "hint" : "value", pointer: "text",
+                       container: accessibilityIdentifier, focused: isFocused.wrappedValue,
+                       enabled: true)
     }
 
     private func escapeField() {

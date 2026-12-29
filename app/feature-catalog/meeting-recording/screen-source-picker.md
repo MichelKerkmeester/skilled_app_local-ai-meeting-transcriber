@@ -37,7 +37,7 @@ The picker shows the heading "Choose what to record" and the segmented control "
 |---|---|---|
 | `native/sources/native-app/meeting-screen-source-picker.swift` | Handler | line 37: MeetingScreenSourcePicker lays out the source grid, the announcement toggle and the two buttons |
 | `native/sources/native-app/meeting-screen-recording-controller.swift` | Handler | line 168: requestRecording builds the sources and presents the sheet before any capture starts |
-| `native/sources/native-app/controller.swift` | Handler | line 10206: startMeetingScreenRecording checks the active meeting and starts the request |
+| `native/sources/native-app/controller.swift` | Handler | line 10225: startMeetingScreenRecording checks the active meeting and starts the request |
 | `native/sources/native-app/meeting-media-view.swift` | Handler | line 178: MeetingScreenRecordingRow shows the progress of the choice and the "Review permissions" action |
 
 ### Validation And Tests

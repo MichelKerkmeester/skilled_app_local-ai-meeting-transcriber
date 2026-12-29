@@ -39,9 +39,9 @@ The search field, "Search meetings…", narrows the rows through `titleQuery`, m
 |---|---|---|
 | `native/sources/native-app/meetings-view.swift` | Handler | line 14: MeetingBrowserFilter declares the date choices and their labels |
 | `native/sources/native-app/sync-origin-display.swift` | Handler | `RecordOriginFilter.label` names each source in the scope menu |
-| `native/sources/native-app/folders-page.swift` | Handler | line 2348: foldersActionSections holds the sort field and direction under "Sort by" and "Order" |
+| `native/sources/native-app/folders-page.swift` | Handler | line 2349: foldersActionSections holds the sort field and direction under "Sort by" and "Order" |
 | `native/sources/native-app/meetings-list-layout.swift` | Shared | line 1659: FolderSortKey and FolderSort define the five sort keys and both directions |
-| `native/sources/native-app/folders-page.swift` | Handler | line 1621: foldersFilterSections builds the Filter menu sections for Sort by, Order, Date, scope, Sources and Privacy |
+| `native/sources/native-app/folders-page.swift` | Handler | line 1622: foldersFilterSections builds the Filter menu sections for Sort by, Order, Date, scope, Sources and Privacy |
 | `native/sources/native-app/controller.swift` | Handler | `filterMeetings` stores the origin and refreshes the meeting rows |
 | `native/sources/native-app/app-state.swift` | Shared | `meetingOriginFilter` holds the selected source |
 

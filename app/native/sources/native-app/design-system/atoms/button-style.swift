@@ -203,6 +203,12 @@ struct TranscriberButtonLabel: View {
         }
         .font(font ?? size.font(m))
         .padding(.horizontal, m.rem(size.sidePadding))
+        .interfaceFact("buttonLabel", element: title, text: title,
+                       font: TranscriberTheme.nativeFont(size: size == .large ? TranscriberStep.text13 : TranscriberStep.text12, weight: .medium,
+                                                         scale: m.factor),
+                       textSize: Double(TranscriberTheme.textSize(size == .large ? TranscriberStep.text13 : TranscriberStep.text12, factor: m.factor)),
+                       ink: "primary", semantic: "buttonLabel", pointer: "arrow",
+                       focused: false, enabled: true)
     }
 }
 
@@ -371,6 +377,11 @@ struct TranscriberButtonChrome: View {
             .contentShape(TranscriberButtonHitShape(face: face, outset: m.rem(hitOutset),
                                                     verticalOutset: m.rem(verticalHitOutset)))
             .onHover { isHovered = $0 }
+            .interfaceFact("button", element: "button", inkColor: foreground,
+                           semantic: "buttonLabel", pointer: "arrow",
+                           reactiveInset: Double(m.rem(hitOutset)),
+                           focused: showsFocus, enabled: isStyleEnabled,
+                           detail: String(describing: kind))
     }
 
     @ViewBuilder

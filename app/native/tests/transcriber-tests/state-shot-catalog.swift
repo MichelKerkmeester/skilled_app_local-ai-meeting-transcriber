@@ -73,6 +73,12 @@ enum StateShotCatalog {
         }
     }
 
+    /// Every screen and component name the picture catalog can draw. The finder checks its reach
+    /// list against this set so a surface cannot stay unvisited without a named reason.
+    static var screenNames: Set<String> {
+        Set(screens().map(\.name))
+    }
+
     /// The galleries of surfaces that float outside the window and keep their size at every zoom.
     /// A run at another zoom fails when one of them changes by a byte.
     private static let floating: Set<String> = [

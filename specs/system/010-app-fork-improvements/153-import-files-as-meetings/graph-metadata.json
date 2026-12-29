@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/153-import-files-as-meetings",
+  "spec_folder": "system/010-app-fork-improvements/153-import-files-as-meetings",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "import files as meetings",
+      "import markdown text vtt and srt files",
+      "import files preview and identity",
+      "import files as meetings plan",
+      "import files as meetings tasks",
+      "import files as meetings acceptance criteria",
+      "import files as meetings implementation summary"
+    ],
+    "key_topics": [
+      "import",
+      "files",
+      "meetings",
+      "markdown",
+      "text",
+      "vtt",
+      "srt",
+      "preview",
+      "identity",
+      "plan",
+      "tasks",
+      "acceptance"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/transcriber-core/file-import.swift",
+      "app/native/sources/transcriber-core/file-import-reader.swift",
+      "app/native/sources/transcriber-core/storage-models.swift",
+      "app/native/sources/transcriber-core/dictation-store.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/transcriber-cli/import-command.swift",
+      "app/native/sources/transcriber-cli/cli.swift",
+      "app/native/tests/transcriber-tests/file-import-reading-tests.swift",
+      "app/native/tests/transcriber-tests/file-import-store-tests.swift",
+      "app/native/tests/transcriber-tests/file-import-command-tests.swift",
+      "app/feature-catalog/meetings-library/import-files.md",
+      "app/manual-testing-playbook/meetings-library/import-files.md",
+      "app/feature-catalog/command-line/import.md",
+      "app/manual-testing-playbook/command-line/import.md",
+      "app/feature-catalog/feature-catalog.md"
+    ],
+    "entities": [],
+    "causal_summary": "Skilled Transcriber imports meetings from Granola CSV or ZIP exports and from audio files, but a person with Markdown notes, plain text notes, VTT or SRT transcripts cannot bring them into the library",
+    "created_at": "2026-12-28T16:31:57Z",
+    "last_save_at": "2026-12-28T17:28:42.189Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f4a8aeec303b73561791d4dfbd14666114e8e35b4792d50c49db47fa1482bb16",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0472a8709ed07dfa0e6a775a94658157ccc1ff1a7558ae099ed5af9ae7597088",
+      "plan.md": "2a54ed69edf95d6fb238b3f06748fbf8c55cc0a528997c902eab0fc4a1178082",
+      "tasks.md": "b3f76bcf9e2ebef77836ab5f38356ece936f0999140ede5a806b0ed0aaadf3dd",
+      "implementation-summary.md": "ed97941d6256f0473a98bfcf59caf08712f6fd819620cb4f281407ab9c78f177"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

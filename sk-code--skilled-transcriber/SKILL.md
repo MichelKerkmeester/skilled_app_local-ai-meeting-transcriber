@@ -75,6 +75,15 @@ The frontmatter allows `Read`, `Bash`, `Grep` and `Glob` only. The surface never
 - Add a new test suite to `GATE_TEST_FILTERS` in `scripts/gate-config.sh` and to one shard's filter list in `app/scripts/run_ci_test_shard.sh` in the same commit.
 - Keep fixtures synthetic and never commit meeting content, names or email addresses.
 - Verify against the commit and app lane that actually ran.
+- Run the interface finder for a UI rule check: `InterfaceFinderTests` stays outside
+  `GATE_TEST_FILTERS` until the pages are clean. Set `TRANSCRIBER_FINDER=1` and run it through
+  the shared pool with `TRANSCRIBER_FINDER_PAGE` for one surface or without it for the full walk.
+  Read `findings.json` and `findings.md` in the folder of `TRANSCRIBER_FINDER_OUT`. Weight
+  P0 is a function out of reach, P1 a broken rule and P2 taste. Open every P1 picture and mark
+  it true or false. A reasoned exception stands in `app/native/tests/transcriber-tests/finder-exceptions.json`
+  and a stale exception fails. The seven rules, the ink roles per kind and the fact layer live in
+  `app/design-system/guides/interface-finder.md`. Facts stay Debug-only: `interfaceFact` compiles
+  to the view itself in Release.
 
 ### NEVER
 

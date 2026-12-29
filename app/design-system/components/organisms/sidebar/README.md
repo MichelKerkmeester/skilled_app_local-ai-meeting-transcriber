@@ -285,13 +285,13 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `cornerSmall` | `6 px` | The corner of a button, chip or badge. |
+| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
 | `transcribing` | `#FFC531` | Transcriber extension amber: transcribing and processing. |
 | `recording` | `#FF6363` | Live state, recording dots, waveforms and badges. |
 | `metadataMonospaced` | `fontSize 11 px, fontWeight 500, fontDesign monospaced` | The metadataMonospaced type role at 11 points with medium weight in a monospaced design. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
 | `captionMedium` | `fontSize 12 px, fontWeight 500` | The captionMedium type role at 12 points with medium weight. |
-| `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `warningText` | `#FFC531` | Warning labels and the call countdown strip. |
 | `metadata` | `fontSize 11 px, fontWeight 500` | The metadata type role at 11 points with medium weight. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |

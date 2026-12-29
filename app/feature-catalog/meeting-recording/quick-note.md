@@ -33,7 +33,7 @@ The person clicks **Start meeting** at the top of the sidebar, presses Command-N
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/controller.swift` | Handler | line 10538: startQuickNoteMeeting starts a meeting titled Meeting |
+| `native/sources/native-app/controller.swift` | Handler | line 10557: startQuickNoteMeeting starts a meeting titled Meeting |
 | `native/sources/native-app/meetings-view.swift` | Handler | The "Start meeting" action passes the selected folder to startQuickNoteMeeting |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | The private `DashboardStartMeetingShortcutView` button calls `startMeetingFromCurrentPage` and declares `.keyboardShortcut("n", modifiers: .command)` |
 | `native/sources/native-app/design-system/organisms/sidebar-view.swift` | Shared | `SidebarCaptureLogic.folderForNewMeeting` returns the selected folder only on the Meetings tab |

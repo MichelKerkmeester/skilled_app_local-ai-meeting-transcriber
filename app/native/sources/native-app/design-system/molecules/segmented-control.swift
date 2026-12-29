@@ -228,6 +228,14 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
                 if !title(option).isEmpty {
                     Text(title(option))
                         .font(m.captionMedium())
+                        .interfaceFact("segmentLabel", element: title(option), text: title(option),
+                                       font: TranscriberTheme.nativeFont(size: TranscriberStep.text12, weight: .medium,
+                                                                         scale: m.factor),
+                                       textSize: Double(TranscriberTheme.textSize(TranscriberStep.text12, factor: m.factor)),
+                                       inkColor: isSelected ? selectedForeground(unset: isUnset, isControlEnabled: isControlEnabled)
+                                           : isControlEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary,
+                                       semantic: isSelected ? "chosenTab" : "tabUnchosen",
+                                       pointer: "arrow", enabled: isControlEnabled)
                 }
             }
             // Quiet buttons keep the label's own color, so it is set here for both states.
@@ -301,6 +309,14 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
                     // The tinted plate takes its ink from the tint, not from the switch kind above.
                     .foregroundStyle(isSelected ? (isControlEnabled ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
                                      : isControlEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary)
+                    .interfaceFact("segmentLabel", element: title(option), text: title(option),
+                                   font: TranscriberTheme.nativeFont(size: TranscriberStep.text12, weight: .medium,
+                                                                     scale: m.factor),
+                                   textSize: Double(TranscriberTheme.textSize(TranscriberStep.text12, factor: m.factor)),
+                                   inkColor: isSelected ? (isControlEnabled ? TranscriberTheme.accentText : TranscriberTheme.textTertiary)
+                                       : isControlEnabled ? TranscriberTheme.textSecondary : TranscriberTheme.textTertiary,
+                                   semantic: isSelected ? "chosenTab" : "tabUnchosen",
+                                   pointer: "arrow", enabled: isControlEnabled)
                 if let key {
                     TranscriberShortcutHint(shortcut: key)
                 }

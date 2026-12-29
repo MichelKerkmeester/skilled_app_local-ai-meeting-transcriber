@@ -41,6 +41,7 @@ public enum MeetingSource: String, Codable, Sendable {
     case iOS = "ios"
     case audioImport = "audio_import"
     case granolaImport = "granola_import"
+    case fileImport = "file_import"
 }
 
 // MARK: - 7. RECORD ORIGIN FILTER

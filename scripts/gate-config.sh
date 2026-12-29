@@ -513,6 +513,10 @@ GATE_TEST_FILTERS=(
   TranscriberBridgeDeviceIdentityTests
   MeetingContactIdentityTests
   GranolaImportTests
+  FileImportReadingTests
+  FileImportExportTests
+  FileImportStoreTests
+  FileImportCommandTests
   GlobalSearchPresentationTests
   OverlayDismissLayerTests
   PasteShortcutTests

@@ -14,7 +14,8 @@
       "width steps spec",
       "width steps plan",
       "width steps tasks",
-      "width steps acceptance criteria"
+      "width steps acceptance criteria",
+      "width steps implementation summary"
     ],
     "key_topics": [
       "width",
@@ -24,38 +25,49 @@
       "tasks",
       "acceptance",
       "criteria",
+      "implementation",
+      "summary",
       "moving",
       "divider",
-      "resizing",
-      "window",
-      "list"
+      "resizing"
     ],
     "importance_tier": "important",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/design-system/organisms/folder-tree-row.swift",
+      "app/native/sources/native-app/meetings-week-view.swift",
+      "app/native/sources/native-app/design-system/organisms/sidebar-view.swift",
+      "app/native/sources/native-app/speed-walk.swift",
+      "app/native/tests/transcriber-tests/width-steps-tests.swift",
+      "app/scripts/speed/README.md",
+      "app/design-system/DESIGN.md",
+      "app/feature-catalog/app-shell/settings-window.md"
     ],
     "entities": [],
     "causal_summary": "Moving the divider or resizing the window can make the list and calendar stutter",
     "created_at": "2026-12-28T20:05:41Z",
-    "last_save_at": "2026-12-28T20:12:55.326Z",
+    "last_save_at": "2026-12-29T02:12:16.229Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5b6d777a1f732619dc9e277de8d8437a5d908399547ae7d2d9d47e4203478359",
+    "source_fingerprint": "sha256:0918170258715e43b174f353dc084526ae5f89432203bcdfe599792114a7b562",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "eb7b67fc0ce64db14bc12a5eafe63c240452cced79105536b365b1a72f171906",
       "plan.md": "b1d9541e2838c4549c71d45a00661da4c03d931a992fb8416ccf6821f22d4f8d",
-      "tasks.md": "a9adf66c7367a658ebf761cd408904edd5fd88cfbc31d02c88255667cd3e290d"
+      "tasks.md": "7b8f35107376e185735a338596216f7136d54c5cef4014912c4c87c6cc269e03",
+      "implementation-summary.md": "c94bbb3d9620b2dab9ea77fd774a43884c42d649a76f7197aa35083d504157d2"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -36,6 +36,10 @@ case "${shard}" in
       GlobalSearchWorkerTests
       GlobalSearchPresentationTests
       GranolaImportTests
+      FileImportReadingTests
+      FileImportExportTests
+      FileImportStoreTests
+      FileImportCommandTests
       ComputerUseSettingsTests
       ComputerUseLocalPlannerTests
       ComputerUseLocalPlannerBenchmarkTests

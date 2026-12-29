@@ -57,7 +57,7 @@ A split button is one face with one hairline between its halves, which are squar
 | `native/sources/native-app/overlay-theme-preview.swift` | Handler | OverlayThemePreview renders MeetingNowOverlay directly for connector previews |
 | `native/sources/native-app/overlay-artwork/urgency-motion.swift` | Shared | OverlayUrgency, OverlayMoment and OverlayMotion run the urgency clock, entrance effects and Reduce Motion rules |
 | `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1221: transcriberKeyMonitorsSuspended and accessibilityHidden quiet the dashboard while the veil is up |
-| `native/sources/native-app/controller.swift` | Handler | line 5159: checkMeetingNowOverlay evaluates the policy and schedules one timer; presentMeetingNowOverlay, dismissMeetingNowOverlay, snoozeMeetingNowOverlay and meetingNowOverlayDidAct own the lifecycle and panel suppression |
+| `native/sources/native-app/controller.swift` | Handler | line 5178: checkMeetingNowOverlay evaluates the policy and schedules one timer; presentMeetingNowOverlay, dismissMeetingNowOverlay, snoozeMeetingNowOverlay and meetingNowOverlayDidAct own the lifecycle and panel suppression |
 | `native/sources/native-app/app-state.swift` | Shared | line 391: meetingNowOverlay publishes the candidate to the window |
 | `native/sources/native-app/models.swift` | Shared | line 2247: showMeetingNowOverlay and line 2426: meetingNowLeadTime store the settings with their coding keys and defaults |
 | `native/sources/native-app/settings-definitions.swift` | Shared | line 172: toggle declares `meeting_now_overlay`; line 675: menu declares `meeting_now_lead_time` |

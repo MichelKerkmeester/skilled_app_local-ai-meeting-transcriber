@@ -23,7 +23,11 @@ struct TranscriberListScreen<Search: View, Content: View, Footer: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             search
+                .interfaceFact("region", element: "listScreen.search", semantic: "listScreenSearch",
+                               container: "listScreen.search")
             content
+                .interfaceFact("region", element: "listScreen.content", semantic: "listScreenContent",
+                               container: "listScreen.content")
             footer
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

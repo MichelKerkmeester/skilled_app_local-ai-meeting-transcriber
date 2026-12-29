@@ -38,6 +38,7 @@ The `connector/` folder holds the local theme connector. `server.swift` has the 
 | `dictionary-command.swift` | Defines `DictionaryCommand` with its `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply` subcommands, the payloads `DictionaryListPayload`, `DictionaryWritePayload`, `DictionaryExportPayload` and `DictionaryApplyPayload`, and `DictionaryCLI`, which reads and writes `config.json` through `DictionaryConfigFile`, filters and sorts through `DictionaryBrowser` and tries a text through `MeetingTranscriptDictionary`. A write makes a dated backup, posts the cross-process dictionary notice and reads the file back. `DictionaryWriteEnvironment` lets a test stand in the clock, the running app and the notice. |
 | `folders-command.swift` | Defines `FoldersCommand` with `list`, `create`, `rename`, `move`, `reorder`, `file` and `delete`, and `FoldersCLI`, which calls the checked store writes and the one-key order writer. Every write takes `--dry-run` and answers with `before` and `after`. Folder backups hold folder rows and touched meeting placements without titles. Reorder also copies `config.json`, changes only `folder_order` and reads it back with one retry. Delete without `--confirm` lists meeting ids and subfolder parents and writes nothing. Rename and delete warn with filing rule numbers only. `FoldersWriteEnvironment` lets a test stand in the clock, the running app and the notice. |
 | `settings-command.swift` | Defines `SettingsCommand` with `list`, `get`, `set` and `reset`, and `SettingsCLI`, which reads values from `SettingsCatalog` in TranscriberCore, refuses secret, path, deletion, permission and download rows, hands a write to the running app through `SettingsApplyRelay` or writes one key of `config.json` through the shared one-key writer, and reads the change back. `SettingsWriteEnvironment` lets a test stand in the clock, the running app and the relay. |
+| `import-command.swift` | Defines `ImportCommand` and `ImportCLI`, which reads `.md`, `.txt`, `.vtt` and `.srt` files or a folder through `FileImportReader` in TranscriberCore, prints the preview without `--yes`, stores ready items with `DictationStore.importFiles` on `--yes` in one transaction in the Imported folder, and reads the new meetings back. |
 | `ui-command.swift` | Defines `UICommand` with its `snapshot`, `tree`, `focus`, `key`, `click`, `navigate` and `windows` subcommands, their `spec` entries, `UIInspectionClient`, which posts one request to the running app and waits for its reply file, and `UICLIFailure` with the exit status of each code. The request, reply and parsing types live in `transcriber-core/ui-inspection.swift`, and the app side in `native-app/ui-inspection-server.swift`. |
 | `connector/server.swift` | Defines `ConnectorServer`, the local MCP JSON-RPC server over stdio, and `ConnectorCommand`, the `connector` subcommand with its optional `--defaults-suite` option. |
 | `connector/tools.swift` | Defines `ConnectorTools`, the eight theme tools on Veil's theme tool shape, their input schemas, dispatch and the theme format guide. |
@@ -180,6 +181,16 @@ Keys, tokens, sign-ins and paths to private files show as set or not set. They a
 
 To undo a closed-app write, close Skilled Transcriber, copy the backup `backupPath` names over `config.json` and keep its mode, then reopen Skilled Transcriber or run `settings get`. Or run `settings reset <id> --yes`. A relay write has no backup file. Its undo is `set` back to the old value or `reset`.
 
+## 4C. IMPORT COMMAND
+
+```text
+transcriber-cli import <path>... [--yes] [--db-path <path>] [--support-dir <dir>]
+```
+
+The command uses the same `FileImportReader` as the app and prints the `ImportPayload` JSON envelope. Each item carries its title, date and confidence, date source, suggested date, notes, transcript, duration, people, tags, identity, warnings, already-imported mark and readiness. Skipped files stand in their own list and count. The limits are 50 MB and 10,000 files.
+
+Without `--yes` nothing is written and `confirmationCommand` names the confirming call. With `--yes` the command calls `DictationStore.importFiles`, which writes the meetings, provenance and participants in one transaction in the top-level Imported folder, skips content already imported or not ready, and reads each new meeting back with source `file_import`. A missing path or an empty list exits 4 with `invalid_input`. No model summary or title runs and nothing is sent anywhere.
+
 ## 5. UI COMMANDS
 
 The `ui` commands ask the running Skilled Transcriber to picture, describe or drive its own windows, so an agent can check the real app without computer-use tools. The app draws and clicks in its own process, which holds the Screen Recording and Accessibility grants, so macOS shows no window picker for an unsigned helper.
@@ -225,6 +236,7 @@ transcriber-cli ui click --label Ask
 | `DictionaryCommand` | `dictionary` | Holds `list`, `show`, `add`, `edit`, `remove`, `import`, `export` and `apply`. |
 | `FoldersCommand` | `folders` | Holds `list`, `create`, `rename`, `move`, `reorder`, `file` and `delete`. |
 | `SettingsCommand` | `settings` | Holds `list`, `get`, `set` and `reset`. |
+| `ImportCommand` | `import` | Previews files or a folder and stores ready meetings with `--yes`. |
 | `DictationsCommand` | `dictations` | Holds `list` and `get`. |
 | `HistoryCommand` | `history` | Holds `sample` and `read`. |
 | `SkillsCommand` | `skills` | Holds `list` and `get`. |

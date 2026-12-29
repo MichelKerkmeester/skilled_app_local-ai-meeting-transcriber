@@ -1,0 +1,56 @@
+[
+  {
+    "check": "menuWiderThanContent",
+    "page": "menu:menu-columns",
+    "rule": 1,
+    "reason": "The menu gallery canvas shows two columns side by side, so the panel width holds both columns and not one page dropdown."
+  },
+  {
+    "check": "menuWiderThanContent",
+    "page": "menu:menu-keyboard",
+    "rule": 1,
+    "reason": "The keyboard menu gallery reserves room for its filter field, which is the shared list-with-field width."
+  },
+  {
+    "check": "menuWiderThanContent",
+    "page": "menu:menu-lists",
+    "rule": 1,
+    "reason": "The menu lists gallery lays four example menus on one wide canvas, so its panel width is the canvas measure."
+  },
+  {
+    "check": "menuWiderThanContent",
+    "page": "menu:page-menu",
+    "rule": 1,
+    "reason": "The page menu gallery draws several menus in one canvas, so its measured width is the canvas column."
+  },
+  {
+    "check": "neighbourHeightOrCentre",
+    "page": "menu:menu-columns",
+    "rule": 2,
+    "reason": "The two-column menu gallery stacks two independent row lists, so rows in different columns are not side-by-side peers."
+  },
+  {
+    "check": "neighbourHeightOrCentre",
+    "page": "recording",
+    "rule": 2,
+    "reason": "The sidebar recording pill stop and the meeting back breadcrumb stand in different columns across the sidebar edge."
+  },
+  {
+    "check": "cutTextWithoutFullTooltip",
+    "page": "meetings:today",
+    "rule": 4,
+    "reason": "Sidebar folder names show their full name in the SidebarNameTip overlay rather than an accessibility help value."
+  },
+  {
+    "check": "storedMarkdownMarks",
+    "page": "templates",
+    "rule": 4,
+    "reason": "The template instructions accessibility value keeps its Markdown source while the screen draws the rendered blocks."
+  },
+  {
+    "check": "storedMarkdownMarks",
+    "page": "menu:menu-columns",
+    "rule": 4,
+    "reason": "The block menu help text shows Markdown syntax examples for the block kinds, not stored meeting text."
+  }
+]

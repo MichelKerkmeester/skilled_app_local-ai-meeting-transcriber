@@ -1633,7 +1633,7 @@ Desired user-visible outcome: The overlay appears at the lead time with the titl
 
 ---
 
-## 11. MEETINGS LIBRARY (`MUE-078..MUE-092`, `MUE-141`, `MUE-212..MUE-220`, `MUE-244`, `MUE-247..MUE-248`, `MUE-253`, `MUE-257`, `MUE-273`)
+## 11. MEETINGS LIBRARY (`MUE-078..MUE-092`, `MUE-141`, `MUE-212..MUE-220`, `MUE-244`, `MUE-247..MUE-248`, `MUE-253`, `MUE-257`, `MUE-273`, `MUE-277`)
 
 ### MUE-078 | Meetings screen
 
@@ -2098,6 +2098,22 @@ Desired user-visible outcome: Today and another day show their blocks and cards.
 #### Test Execution
 > **Feature File:** [MUE-273](meetings-library/calendar-day.md)
 > **Catalog:** [meetings-library/calendar-day.md](../feature-catalog/meetings-library/calendar-day.md)
+
+### MUE-277 | Import files as meetings
+
+#### Description
+Markdown, text, VTT and SRT files and a folder read into a preview with dates, notes, transcripts, warnings and content identity, and accepted items store in the Imported folder once per content hash.
+
+#### Scenario Contract
+Prompt: `I want to import my markdown notes and transcript files as meetings and see which ones are ready before they are added.`
+
+Needs: none
+
+Desired user-visible outcome: The preview shows dates with their confidence, notes, transcripts, pairing and warnings, the confirmed import adds meetings in Imported, repeats skip, a same-name change becomes a new meeting and a deleted import stays deleted.
+
+#### Test Execution
+> **Feature File:** [MUE-277](meetings-library/import-files.md)
+> **Catalog:** [meetings-library/import-files.md](../feature-catalog/meetings-library/import-files.md)
 
 ### MUE-248 | Meetings list keyboard and actions
 
@@ -3265,7 +3281,7 @@ Desired user-visible outcome: The imported meeting shows **Imported from Granola
 
 ---
 
-## 21. COMMAND LINE (`MUE-169..MUE-182`, `MUE-221..MUE-241`, `MUE-243`, `MUE-249`, `MUE-272`, `MUE-274`)
+## 21. COMMAND LINE (`MUE-169..MUE-182`, `MUE-221..MUE-241`, `MUE-243`, `MUE-249`, `MUE-272`, `MUE-274`, `MUE-276`)
 
 ### MUE-169 | Show the command spec
 
@@ -3858,6 +3874,22 @@ Desired user-visible outcome: List groups rows by section with values and defaul
 #### Test Execution
 > **Feature File:** [MUE-274](command-line/settings.md)
 > **Catalog:** [command-line/settings.md](../feature-catalog/command-line/settings.md)
+
+### MUE-276 | Import files from the command line
+
+#### Description
+The import command previews invented files without writing, writes only with `--yes`, stores ready items in Imported and skips repeated content.
+
+#### Scenario Contract
+Prompt: `I want to preview file imports from the command line before anything is added to the library.`
+
+Needs: none
+
+Desired user-visible outcome: Preview writes nothing and names the confirming command, `--yes` stores and verifies the meeting in Imported, a repeat skips, a same-name change warns and adds a new meeting, and bad calls refuse with `invalid_input`.
+
+#### Test Execution
+> **Feature File:** [MUE-276](command-line/import.md)
+> **Catalog:** [command-line/import.md](../feature-catalog/command-line/import.md)
 
 ### MUE-243 | Remove an unused person
 
@@ -4701,3 +4733,5 @@ Retired ids, never given to another scenario: `MUE-147`, `MUE-148`, `MUE-149`, `
 | MUE-272 | Manage meeting folders from the command line | Command line | [MUE-272](command-line/folders.md) |
 | MUE-274 | Read and change app settings from the command line | Command line | [MUE-274](command-line/settings.md) |
 | MUE-273 | Calendar day | Meetings library | [MUE-273](meetings-library/calendar-day.md) |
+| MUE-277 | Import files as meetings | Meetings library | [MUE-277](meetings-library/import-files.md) |
+| MUE-276 | Import files from the command line | Command line | [MUE-276](command-line/import.md) |

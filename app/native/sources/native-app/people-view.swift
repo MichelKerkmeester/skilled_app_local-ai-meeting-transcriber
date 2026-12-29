@@ -329,12 +329,18 @@ struct PeopleView: View {
                 if !isEmptyCollection {
                     searchRow(inset: searchInset)
                         .frame(width: searchWidth, alignment: .leading)
+                        .interfaceFact("region", element: "people.searchRow",
+                                       semantic: "peopleSearchRow",
+                                       container: "people.pageContent")
                 }
             }, content: {
                 HStack(spacing: 0) {
                     tableColumn(state, panelOpen: person != nil && !covers)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .accessibilityHidden(covers)
+                        .interfaceFact("region", element: "people.table",
+                                       semantic: "peopleTable",
+                                       container: "people.pageContent")
                     if let person, !covers { personPanel(person, width: width) }
                 }
             })

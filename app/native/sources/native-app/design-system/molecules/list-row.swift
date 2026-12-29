@@ -589,6 +589,13 @@ struct TranscriberListRow: View {
         .overlay(alignment: .top) {
             if showsDropLine { TranscriberDropLine() }
         }
+        .interfaceFact("row", element: String(title), text: String(title),
+                       font: TranscriberTheme.nativeFont(size: TranscriberListMetrics.titleSize,
+                                                         weight: .medium, scale: TranscriberTheme.zoom.factor),
+                       textSize: Double(TranscriberTheme.textSize(TranscriberListMetrics.titleSize)),
+                       inkColor: ink(titleInk), semantic: "value", pointer: "arrow",
+                       container: "listRow", enabled: !looksDisabled,
+                       detail: isInteractive ? "interactive" : "static")
     }
 
     /// The folder of a row whose chip left, drawing nothing and taking no room.
@@ -646,6 +653,11 @@ struct TranscriberListRow: View {
                         .font(TranscriberTheme.font(size: size, weight: titleWeight))
                         .foregroundStyle(ink(titleInk))
                         .transcriberCut(String(title))
+                        .interfaceFact("rowTitle", element: String(title), text: String(title),
+                                       font: TranscriberTheme.nativeFont(size: size, weight: .medium,
+                                                                         scale: TranscriberTheme.zoom.factor),
+                                       textSize: Double(TranscriberTheme.textSize(size)),
+                                       inkColor: ink(titleInk), semantic: "value")
                     lineText(lines.below, font: belowFont)
                         .font(belowFont)
                         .foregroundStyle(ink(TranscriberTheme.textSecondary))
@@ -660,6 +672,12 @@ struct TranscriberListRow: View {
                     .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: titleWeight))
                     .foregroundStyle(ink(titleInk))
                     .transcriberCut(String(title))
+                    .interfaceFact("rowTitle", element: String(title), text: String(title),
+                                   font: TranscriberTheme.nativeFont(size: TranscriberListMetrics.titleSize,
+                                                                     weight: .medium,
+                                                                     scale: TranscriberTheme.zoom.factor),
+                                   textSize: Double(TranscriberTheme.textSize(TranscriberListMetrics.titleSize)),
+                                   inkColor: ink(titleInk), semantic: "value")
                     .frame(width: titleColumnWidth, alignment: .leading)
                     .transcriberAsksAtMost(folderName == nil ? nil : rem(TranscriberListMetrics.leastTitleWidth))
                     .layoutPriority(2)
@@ -917,6 +935,12 @@ struct TranscriberListRow: View {
                 .font(TranscriberTheme.font(size: TranscriberListMetrics.titleSize, weight: titleWeight))
                 .foregroundStyle(ink(titleInk))
                 .transcriberCut(String(title))
+                .interfaceFact("rowTitle", element: String(title), text: String(title),
+                               font: TranscriberTheme.nativeFont(size: TranscriberListMetrics.titleSize,
+                                                                 weight: .medium,
+                                                                 scale: TranscriberTheme.zoom.factor),
+                               textSize: Double(TranscriberTheme.textSize(TranscriberListMetrics.titleSize)),
+                               inkColor: ink(titleInk), semantic: "value")
             inlineText(lines.inline)
         }
     }

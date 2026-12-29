@@ -8735,6 +8735,148 @@ extension DictationStore {
     }
 }
 
+extension DictationStore {
+    /// The identities and file names of earlier file imports, for the preview's duplicate and same-name warnings.
+    public func fileImportLibrarySnapshot() throws -> FileImportLibrarySnapshot {
+        let db = try openDatabase()
+        defer { sqlite3_close(db) }
+        let hasTable = try MeetingChatSQL.rows(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'meeting_imports'",
+            db: db
+        ) { _ in true }.first ?? false
+        guard hasTable else { return .empty }
+        var identities: Set<String> = []
+        var names: [String: Set<String>] = [:]
+        for row in try MeetingChatSQL.rows(
+            "SELECT document_id, workspace_name FROM meeting_imports WHERE provider = 'file'",
+            db: db
+        ) { (MeetingChatSQL.text($0, 0), MeetingChatSQL.text($0, 1)) } {
+            identities.insert(row.0)
+            if !row.1.isEmpty { names[row.1, default: []].insert(row.0) }
+        }
+        return FileImportLibrarySnapshot(importedIdentities: identities, identitiesByFileName: names)
+    }
+
+    /// Stores accepted file import items and their provenance in one transaction.
+    /// Repeats and deleted imports stay skipped, and the Imported folder is made only for a new meeting.
+    public func importFiles(_ items: [FileImportPreviewItem]) throws -> FileImportReport {
+        guard items.count <= FileImport.maximumFiles else {
+            throw FileImportError.invalid("Import up to 10,000 files at a time.")
+        }
+        let db = try openDatabase()
+        defer { sqlite3_close(db) }
+        try exec("BEGIN IMMEDIATE", db: db)
+        var committed = false
+        defer { if !committed { try? exec("ROLLBACK", db: db) } }
+        try exec("""
+            CREATE TABLE IF NOT EXISTS meeting_imports (
+                meeting_id INTEGER NOT NULL REFERENCES meetings(id) ON DELETE CASCADE,
+                provider TEXT NOT NULL,
+                document_id TEXT NOT NULL,
+                workspace_name TEXT NOT NULL,
+                owner_email TEXT NOT NULL,
+                imported_at REAL NOT NULL,
+                PRIMARY KEY (provider, document_id)
+            )
+            """, db: db)
+        func prepare(_ sql: String) throws -> OpaquePointer? {
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { throw lastError(db) }
+            return statement
+        }
+        func text(_ value: String, _ index: Int32, _ statement: OpaquePointer?) {
+            SQLiteText.bind(value, at: index, in: statement)
+        }
+        var destinationFolderID: Int64?
+        func importFolder() throws -> Int64 {
+            if let destinationFolderID { return destinationFolderID }
+            let find = try prepare("SELECT id FROM meeting_folders WHERE name = ? AND parent_id IS NULL ORDER BY id LIMIT 1")
+            defer { sqlite3_finalize(find) }
+            text("Imported", 1, find)
+            let step = sqlite3_step(find)
+            if step == SQLITE_ROW {
+                let id = sqlite3_column_int64(find, 0)
+                destinationFolderID = id
+                return id
+            }
+            guard step == SQLITE_DONE else { throw lastError(db) }
+            let create = try prepare("INSERT INTO meeting_folders (name, parent_id) VALUES (?, NULL)")
+            defer { sqlite3_finalize(create) }
+            text("Imported", 1, create)
+            guard try GlobalSearchIndex.stepSourceWrite(create) == SQLITE_DONE else { throw lastError(db) }
+            let id = sqlite3_last_insert_rowid(db)
+            destinationFolderID = id
+            return id
+        }
+        let exists = try prepare("""
+            SELECT 1 FROM meetings WHERE cloud_record_name = ?
+            UNION ALL SELECT 1 FROM meeting_imports WHERE provider = 'file' AND document_id = ? LIMIT 1
+            """)
+        defer { sqlite3_finalize(exists) }
+        let insert = try prepare("""
+            INSERT INTO meetings (title, start_time, end_time, duration_seconds, raw_transcript,
+                formatted_notes, manual_notes, word_count, source, folder_id, meeting_status,
+                updated_at, sync_dirty, cloud_record_name)
+            VALUES (?, ?, ?, ?, ?, ?, '', ?, 'file_import', ?, 'completed', ?, 1, ?)
+            """)
+        defer { sqlite3_finalize(insert) }
+        let provenance = try prepare("""
+            INSERT INTO meeting_imports (meeting_id, provider, document_id, workspace_name, owner_email, imported_at)
+            VALUES (?, 'file', ?, ?, '', ?)
+            """)
+        defer { sqlite3_finalize(provenance) }
+        var imported = 0, skipped = 0
+        var meetingIDs: [Int64] = []
+        for item in items {
+            guard item.isReadyToImport else { skipped += 1; continue }
+            let syncIdentity = "meeting-file-\(item.identity)"
+            sqlite3_reset(exists); sqlite3_clear_bindings(exists)
+            text(syncIdentity, 1, exists); text(item.identity, 2, exists)
+            let step = sqlite3_step(exists)
+            if step == SQLITE_ROW { skipped += 1; continue }
+            guard step == SQLITE_DONE else { throw lastError(db) }
+            let meetingDate = item.date ?? Date()
+            let duration = item.durationSeconds
+            let endDate = duration > 0 ? meetingDate.addingTimeInterval(duration) : nil
+            let notes = item.notes
+            let transcript = item.transcript
+            let words = Self.countWords(in: transcript) + Self.countWords(in: notes)
+            sqlite3_reset(insert); sqlite3_clear_bindings(insert)
+            text(item.title, 1, insert)
+            text(formatISODate(meetingDate), 2, insert)
+            if let endDate { text(formatISODate(endDate), 3, insert) } else { sqlite3_bind_null(insert, 3) }
+            sqlite3_bind_double(insert, 4, duration)
+            text(transcript, 5, insert)
+            text(notes, 6, insert)
+            sqlite3_bind_int64(insert, 7, Int64(words))
+            sqlite3_bind_int64(insert, 8, try importFolder())
+            sqlite3_bind_double(insert, 9, Date().timeIntervalSince1970)
+            text(syncIdentity, 10, insert)
+            guard try GlobalSearchIndex.stepSourceWrite(insert) == SQLITE_DONE else { throw lastError(db) }
+            let meetingID = sqlite3_last_insert_rowid(db)
+            sqlite3_reset(provenance); sqlite3_clear_bindings(provenance)
+            sqlite3_bind_int64(provenance, 1, meetingID)
+            text(item.identity, 2, provenance)
+            text(item.sourceName, 3, provenance)
+            sqlite3_bind_double(provenance, 4, Date().timeIntervalSince1970)
+            guard try GlobalSearchIndex.stepSourceWrite(provenance) == SQLITE_DONE else { throw lastError(db) }
+            let people = item.people.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+            if !people.isEmpty {
+                let drafts = people.enumerated().map { index, name in
+                    MeetingParticipantDraft(participantIdentifier: "import:\(meetingID):\(index)", displayName: name)
+                }
+                try upsertMeetingParticipants(meetingID: meetingID, participants: drafts, source: .manual, db: db)
+            }
+            imported += 1
+            meetingIDs.append(meetingID)
+        }
+        sqlite3_reset(exists)
+        try exec("COMMIT", db: db)
+        committed = true
+        return FileImportReport(imported: imported, skipped: skipped, meetingIDs: meetingIDs, folderName: imported > 0 ? "Imported" : nil)
+    }
+}
+
 // MARK: - INSIGHTS RANKING
 extension DictationStore {
     /// The meetings of the period with who was in them, read from this Mac's library alone. It reads
