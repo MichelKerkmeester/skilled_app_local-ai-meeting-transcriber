@@ -5,6 +5,8 @@
 - 29 December, 19:20: the wanted 12 workers are used only as far as builds keep up. More workers alone do not make it faster.
 - Round 1: "Save & Process" keeps its capitals, because the owner wrote it so.
 - Round 1: one short form for a meeting length, "25m", on every page.
+- Round 2: the first start said "Everything stays on this Mac". Summaries go to a service by default, so the words now say what is true.
+- Round 2: an imported recording gets the date of its file when that is earlier than today.
 
 ## Left to the owner
 
@@ -23,3 +25,13 @@
   10. A template error marks the block itself.
   11. The setup steps get an arrow, since they can be pressed.
   12. Settings in a small window names the page three times.
+- From interface round 2, full text in `L/live/uiux/round-2.md`, list B:
+  1. Say in the transcript when no audio was kept, with a button to keep it from now on.
+  2. The first start asks for the sign-in that summaries need.
+  3. After naming a speaker, offer to write the summary again.
+  4. Choose several meetings and move them at once.
+  5. Find meetings with open tasks through Filter and a sortable column.
+  6. Copy a transcript line with speaker, date and time.
+  7. Share from the Export menu.
+  8. After an import, offer folder and people at once.
+  9. A recording goes before a running import.

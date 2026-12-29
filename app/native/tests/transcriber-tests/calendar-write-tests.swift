@@ -14,7 +14,7 @@ import TranscriberCore
 
 /// Holds invented events and answers as a provider would, or drops or refuses on demand.
 @MainActor
-private final class FakeCalendarProvider {
+final class FakeCalendarProvider {
     struct Request {
         let method: String
         let path: String
@@ -129,7 +129,7 @@ private final class FakeCalendarProvider {
 }
 
 @MainActor
-private final class FakeMacStore: CalendarMacEventStore {
+final class FakeMacStore: CalendarMacEventStore {
     var events: [String: CalendarFields] = [:]
     private(set) var saves: [(fields: CalendarFields, id: String?, span: EKSpan)] = []
     private(set) var removals: [(id: String, span: EKSpan)] = []
@@ -154,7 +154,7 @@ private final class FakeMacStore: CalendarMacEventStore {
 // MARK: Fixtures
 
 @MainActor
-private enum WriteFixture {
+enum WriteFixture {
     static let google = CalendarAccount(id: "google:me@example.com", email: "me@example.com", provider: .google)
     static let outlook = CalendarAccount(id: "ms:me@example.com", email: "me@example.com", provider: .microsoft)
     static let utc = TimeZone(identifier: "UTC")!

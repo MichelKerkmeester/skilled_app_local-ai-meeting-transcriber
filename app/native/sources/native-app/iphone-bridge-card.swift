@@ -270,9 +270,8 @@ struct IPhoneBridgeCard: View {
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .transcriberCut(bridgeTitle)
                 .transcriberHelp(bridgeSubtitle)
-            Button(action: primaryAction) { TranscriberButtonLabel(buttonTitle, size: .compact) }
-                .buttonStyle(.transcriber(.quiet, size: .compact, extendsHitArea: true))
-                .font(TranscriberTheme.captionSemibold())
+            Button(action: primaryAction) { TranscriberButtonLabel(buttonTitle, size: .regular) }
+                .buttonStyle(.transcriber(.quiet, size: .regular))
                 .fixedSize()
                 .disabled(actionDisabled)
                 .transcriberHelp(buttonHelp)

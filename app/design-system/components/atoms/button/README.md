@@ -303,11 +303,13 @@ The one primary, secondary, tertiary or destructive action control of the app.
 ### Other files
 
 - About acknowledgements file: `about-acknowledgements.swift`, through .transcriber(...)
-- Activity list layout file: `activity-list-layout.swift`, through .transcriber(...)
 - Calendar detail pane file: `calendar-detail-pane.swift`, through .transcriber(...)
 - Calendar event editing file: `calendar-event-editing.swift`, through .transcriber(...)
 - Calendar integration views file: `calendar-integration-views.swift`, through .transcriber(...)
+- Calendar screen event form file: `calendar-screen-event-form.swift`, through .transcriber(...)
+- Calendar screen guest field file: `calendar-screen-guest-field.swift`, through .transcriber(...)
 - Calendar screen head file: `calendar-screen-head.swift`, through .transcriber(...)
+- Calendar screen question card file: `calendar-screen-question-card.swift`
 - Chat answer parts file: `chat-answer-parts.swift`, through .transcriber(...)
 - Chat docked column file: `chat-docked-column.swift`, through .transcriber(...)
 - Chat note suggestion file: `chat-note-suggestion.swift`, through .transcriber(...)

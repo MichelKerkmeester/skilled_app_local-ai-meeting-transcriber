@@ -14,7 +14,8 @@
       "calendar questions and states spec",
       "calendar questions and states plan",
       "calendar questions and states tasks",
-      "calendar questions and states acceptance criteria"
+      "calendar questions and states acceptance criteria",
+      "calendar questions and states implementation summary"
     ],
     "key_topics": [
       "calendar",
@@ -25,41 +26,46 @@
       "tasks",
       "acceptance",
       "criteria",
+      "implementation",
+      "summary",
       "change",
-      "mail",
-      "guests",
-      "touch"
+      "mail"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/calendar-screen-commit.swift",
+      "app/native/sources/native-app/calendar-screen-question-card.swift",
+      "app/native/tests/transcriber-tests/calendar-screen-commit-tests.swift",
       "app/native/sources/native-app/design-system/molecules/sheet-footer.swift",
       "app/native/sources/native-app/calendar-event-editing.swift",
-      "scripts/gate-config.sh",
-      "app/scripts/run_ci_test_shard.sh"
+      "scripts/gate-config.sh"
     ],
     "entities": [],
     "causal_summary": "A change can mail guests or touch a whole series without anyone meaning it",
     "created_at": "2026-12-29T05:12:35.083Z",
-    "last_save_at": "2026-12-29T06:02:31.237Z",
+    "last_save_at": "2026-12-29T18:50:03.173Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9e8fbbbebbf7caf80fce8185408fb3fcfb569b387a47706bd65d3fead83f6e1b",
+    "source_fingerprint": "sha256:3731ee4cc95d5f124738e98a3ff67ca8248b0aef62ec608e6dc02a0ae16d5510",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "2a5656a1b258977ca9e22ae92612cd54decf4ebbbd50e2db98fd897a476c9876",
+      "spec.md": "1df7414157bcefd1314faabc77550388e8733a0863b0108f509c90152d175d85",
       "plan.md": "d591937b0f97cc31ea21993dbfb430af3a42cda52ed42e4594e914341217a471",
-      "tasks.md": "91b52f0892dae58a22dc4743a30ec71d07f374a0701a619d906bd68e355ac372"
+      "tasks.md": "536379776471061fb8a4bbb998972a67589a4bf2f17a5e19f3951e897685fc72",
+      "implementation-summary.md": "192854666ea2850bbb960613981e0c26bc76a0b9725b456e9df715db90a02553"
     },
     "last_active_child_id": null,
     "last_active_at": null

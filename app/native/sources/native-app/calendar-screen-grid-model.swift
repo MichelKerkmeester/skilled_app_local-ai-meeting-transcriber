@@ -124,7 +124,8 @@ enum CalendarScreenGridModel {
     ) -> [CalendarScreenGridDay] {
         var blocks = stored(inputs: inputs, now: now, calendar: calendar)
         apply(proposals, to: &blocks)
-        if let draft, !draft.event.isAllDay {
+        // An event under edit keeps the block it has.
+        if let draft, draft.original == nil, !draft.event.isAllDay {
             var block = CalendarScreenGridBlock(
                 id: .event("draft"), title: name(draft.event.title), start: draft.event.start, end: draft.event.end)
             block.isActive = true

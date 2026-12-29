@@ -232,7 +232,11 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - Calendar detail pane file: `calendar-detail-pane.swift`
 - Calendar event editing file: `calendar-event-editing.swift`
 - Calendar integration views file: `calendar-integration-views.swift`
+- Calendar screen commit file: `calendar-screen-commit.swift`
+- Calendar screen event form file: `calendar-screen-event-form.swift`
+- Calendar screen guest field file: `calendar-screen-guest-field.swift`
 - Calendar screen head file: `calendar-screen-head.swift`
+- Calendar screen question card file: `calendar-screen-question-card.swift`
 - Chat answer parts file: `chat-answer-parts.swift`
 - Chat docked column file: `chat-docked-column.swift`
 - Chat note suggestion file: `chat-note-suggestion.swift`

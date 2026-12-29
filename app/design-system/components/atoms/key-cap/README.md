@@ -157,6 +157,8 @@ A drawn key that names a keyboard shortcut in three styles.
 
 ### Other files
 
+- Calendar screen event form file: `calendar-screen-event-form.swift`
+- Calendar screen question card file: `calendar-screen-question-card.swift`
 - Meetings today overview file: `meetings-today-overview.swift`
 - Recording confirmation file: `recording-confirmation.swift`
 <!-- component-pages:where-used:end -->

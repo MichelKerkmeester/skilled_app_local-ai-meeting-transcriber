@@ -255,6 +255,15 @@ enum PersonDetailsLogic {
 
     static func labelColumnWidth(factor: CGFloat) -> CGFloat { labelWidth * factor }
 
+    /// The least room, before the zoom, that an input beside its label holds a short value in.
+    static let leastValueWidth: CGFloat = 128
+
+    /// Whether the labels of the open form stand over their inputs, because a form this wide would
+    /// cut ordinary values beside the label column. Zero stands for no measure yet.
+    static func stacksLabels(formWidth: CGFloat, factor: CGFloat, gap: CGFloat) -> Bool {
+        formWidth > 0 && formWidth < (labelWidth + leastValueWidth) * factor + gap
+    }
+
     static let privacyLine = PeopleCopy.DetailsTab.privacyLine
     static let storageLine = PeopleCopy.DetailsTab.storageLine
     static let unavailableLine = PeopleCopy.DetailsTab.unavailableLine
@@ -847,6 +856,12 @@ private struct PersonDetailsEditor: View {
     /// The own field last removed in this form, with its place, for its undo line.
     @State private var removedField: (field: PersonDetailsDraft.Custom, index: Int)?
     @State private var appliedRemovalID: UUID?
+    @State private var formWidth: CGFloat = 0
+
+    private var stacksLabels: Bool {
+        PersonDetailsLogic.stacksLabels(formWidth: formWidth, factor: TranscriberTheme.zoom.factor,
+                                        gap: TranscriberTheme.spacing8)
+    }
 
     var body: some View {
         Group {
@@ -857,6 +872,7 @@ private struct PersonDetailsEditor: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { formWidth = $0 }
         .transcriberMenuAnchor(windowModel)
         .onChange(of: pendingFocusToken) { _, _ in applyPendingFocus() }
         .onChange(of: focus) { _, field in moveCursorToEnd(field) }
@@ -1056,7 +1072,8 @@ private struct PersonDetailsEditor: View {
     private func inlineCustomEditor(_ custom: PersonDetailsDraft.Custom, showsRemove: Bool) -> some View {
         let field = PersonDetailsField.custom(custom.id)
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
+            // The fields stand under their names, so the cross lines up with them from the foot.
+            HStack(alignment: .bottom, spacing: TranscriberTheme.spacing8) {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                     Text(PeopleCopy.DetailsTab.fieldLabel)
                         .font(TranscriberTheme.caption())
@@ -1103,8 +1120,7 @@ private struct PersonDetailsEditor: View {
                     } label: {
                         TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                     }
-                    .buttonStyle(.transcriberIcon(size: .compact))
-                    .padding(.top, TranscriberTheme.spacing16)
+                    .buttonStyle(.transcriberIcon(size: .regular))
                     .transcriberHelp(PeopleCopy.DetailsTab.removeField)
                     .accessibilityLabel(PeopleCopy.DetailsTab.removeFieldLabel(removedName(custom)))
                 }
@@ -1250,12 +1266,16 @@ private struct PersonDetailsEditor: View {
 
     private func row(_ label: String, _ field: PersonDetailsField,
                      @ViewBuilder editor: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
-            HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+        // A layout that changes its shape keeps the input it holds, so the keyboard stays in it.
+        let shape = stacksLabels
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: TranscriberTheme.spacing2))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: TranscriberTheme.spacing8))
+        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
+            shape {
                 Text(label)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
-                    .frame(width: PersonDetailsMetrics.labelWidth, alignment: .leading)
+                    .frame(width: stacksLabels ? nil : PersonDetailsMetrics.labelWidth, alignment: .leading)
                     .padding(.leading, PersonDetailsMetrics.labelInset)
                     .transcriberCut(label)
                     .transcriberHelp(label)
@@ -1263,9 +1283,10 @@ private struct PersonDetailsEditor: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .frame(minHeight: PersonDetailsMetrics.rowHeight)
+            .padding(.vertical, stacksLabels ? TranscriberTheme.spacing4 : 0)
             if let message = draft.errors[field.errorKey] {
                 PeopleErrorLine(message: message)
-                    .padding(.leading, PersonDetailsMetrics.valueColumn)
+                    .padding(.leading, stacksLabels ? 0 : PersonDetailsMetrics.valueColumn)
             }
         }
     }
@@ -1325,7 +1346,10 @@ private struct PersonDetailsEditor: View {
 
     private func customRow(index: Int, custom: PersonDetailsDraft.Custom) -> some View {
         let field = PersonDetailsField.custom(custom.id)
-        return HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+        let shape = stacksLabels
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: TranscriberTheme.spacing4))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: TranscriberTheme.spacing8))
+        return shape {
             TextField("", text: customBinding(custom.id, \.label))
                 .textFieldStyle(.plain)
                 .font(TranscriberTheme.caption())
@@ -1334,38 +1358,41 @@ private struct PersonDetailsEditor: View {
                 .transcriberField(PeopleCopy.DetailsTab.label, value: custom.label, isFocused: focus == field,
                                   isInvalid: false, font: TranscriberTheme.caption(),
                                   accessibilityLabel: PeopleCopy.DetailsTab.fieldLabel)
-                .frame(width: PersonDetailsMetrics.labelWidth)
+                .frame(width: stacksLabels ? nil : PersonDetailsMetrics.labelWidth)
                 .padding(.leading, PersonDetailsMetrics.labelInset)
-            TextField("", text: customBinding(custom.id, \.value))
-                .textFieldStyle(.plain)
-                .font(TranscriberTheme.caption())
-                .focused($customValueFocus, equals: field)
-                .transcriberField(PeopleCopy.DetailsTab.value, value: custom.value,
-                                  isFocused: customValueFocus == field,
-                                  isInvalid: draft.errors[field.errorKey] != nil, font: TranscriberTheme.caption(),
-                                  accessibilityLabel: PeopleCopy.DetailsTab.fieldValue(
-                                    label: custom.label.isEmpty ? PeopleCopy.DetailsTab.newField : custom.label))
-                .frame(maxWidth: .infinity)
-            Button {
-                // A filled field asks first. An empty one goes at once, and its undo line
-                // stands in the group either way.
-                let filled = !custom.label.trimmingCharacters(in: .whitespaces).isEmpty
-                    || !custom.value.trimmingCharacters(in: .whitespaces).isEmpty
-                if filled {
-                    pendingRemoval = custom
-                } else {
-                    removeCustom(custom)
+            HStack(alignment: .center, spacing: TranscriberTheme.spacing8) {
+                TextField("", text: customBinding(custom.id, \.value))
+                    .textFieldStyle(.plain)
+                    .font(TranscriberTheme.caption())
+                    .focused($customValueFocus, equals: field)
+                    .transcriberField(PeopleCopy.DetailsTab.value, value: custom.value,
+                                      isFocused: customValueFocus == field,
+                                      isInvalid: draft.errors[field.errorKey] != nil, font: TranscriberTheme.caption(),
+                                      accessibilityLabel: PeopleCopy.DetailsTab.fieldValue(
+                                        label: custom.label.isEmpty ? PeopleCopy.DetailsTab.newField : custom.label))
+                    .frame(maxWidth: .infinity)
+                Button {
+                    // A filled field asks first. An empty one goes at once, and its undo line
+                    // stands in the group either way.
+                    let filled = !custom.label.trimmingCharacters(in: .whitespaces).isEmpty
+                        || !custom.value.trimmingCharacters(in: .whitespaces).isEmpty
+                    if filled {
+                        pendingRemoval = custom
+                    } else {
+                        removeCustom(custom)
+                    }
+                } label: {
+                    TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                 }
-            } label: {
-                TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
+                .buttonStyle(.transcriberIcon(size: .regular))
+                .padding(.trailing, PersonDetailsMetrics.labelInset)
+                .transcriberHelp(PeopleCopy.DetailsTab.removeField)
+                .accessibilityLabel(PeopleCopy.DetailsTab.removeFieldLabel(
+                    custom.label.isEmpty ? PeopleCopy.DetailsTab.newField : custom.label))
             }
-            .buttonStyle(.transcriberIcon(size: .compact))
-            .padding(.trailing, PersonDetailsMetrics.labelInset)
-            .transcriberHelp(PeopleCopy.DetailsTab.removeField)
-            .accessibilityLabel(PeopleCopy.DetailsTab.removeFieldLabel(
-                custom.label.isEmpty ? PeopleCopy.DetailsTab.newField : custom.label))
         }
         .frame(minHeight: PersonDetailsMetrics.rowHeight)
+        .padding(.vertical, stacksLabels ? TranscriberTheme.spacing4 : 0)
     }
 
     private func customBinding(_ id: UUID,

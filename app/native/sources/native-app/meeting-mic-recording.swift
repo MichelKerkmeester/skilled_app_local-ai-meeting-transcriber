@@ -229,6 +229,31 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
         case callback
         case nonZeroSamples
     }
+    /// A replacement took over from a child that had delivered nothing for a second or more, after
+    /// an overflow, a failure or a health recovery. Its worker may still hold captured speech. That
+    /// child keeps delivery until it has stopped, the deadline passes or the lifecycle moves on, and
+    /// the replacement's blocks wait here behind it, so each block arrives once and in capture order.
+    private struct HandoffDrain {
+        let token = UUID()
+        let oldID: UUID
+        let replacementID: UUID
+        /// The capture frame of the replacement's first block. The old child gives nothing from here on.
+        let replacementStart: Int64
+        /// The end of the old child's audio handed to the meeting so far.
+        var oldEnd: Int64
+        /// Old speech was left out for its age and nothing has followed the gap yet.
+        var cutForAge = false
+        var staged: [MicrophoneCaptureAudio]
+        var stagedCount: Int
+        /// From this capture frame on, the replacement's first block would be too old to place.
+        var deadline: Int64 { replacementStart + RouteAwareMeetingMicRecorder.drainMaximumAge }
+    }
+    /// How old a block may be when it reaches the meeting after a takeover. The retained recording
+    /// pads a side that lags `MeetingRecordingWriter.maximumLead` (five seconds), and audio behind that
+    /// padding would stand too late; half a second stays for the queue and the echo canceller.
+    static let drainMaximumAge = Int64(MeetingRecordingWriter.maximumLead) - 8_000
+    /// Replacement audio held before it may own delivery: five seconds at 16 kHz.
+    private static let stagingLimit = 5 * 16_000
     typealias RecorderFactory = () -> MeetingMicRecording
     typealias HandoffTimeoutScheduler = (TimeInterval, DispatchWorkItem) -> Void
 
@@ -290,6 +315,9 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
     private let delivery = MeetingMicrophoneDelivery()
     private let handoffTimeout: TimeInterval
     private let scheduleHandoffTimeout: HandoffTimeoutScheduler
+    private let scheduleDrainDeadline: HandoffTimeoutScheduler
+    /// The capture clock in 16 kHz frames, the clock of every block's start frame.
+    private let captureClock: () -> Int64
     private let lock = OSAllocatedUnfairLock(initialState: State())
 
     private struct State {
@@ -301,6 +329,11 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
         var pendingAudio: [MicrophoneCaptureAudio] = []
         var pendingAudioCount = 0
         var pendingAudioOverflow = false
+        /// Set while a replaced child that had gone quiet may still hand over what its worker holds.
+        var drain: HandoffDrain?
+        /// The end of the last block of the child that delivered it, cleared at Resume: the place the
+        /// active child had reached when a replacement takes over.
+        var lastDelivered: (id: UUID, end: Int64)?
         // Only this former active child may flush accepted buffers during Stop.
         // Pending graphs never gain a final-delivery entitlement.
         var drainingChildID: UUID?
@@ -370,7 +403,9 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
             attributes: .concurrent
         ),
         handoffTimeout: TimeInterval = 5,
-        handoffTimeoutScheduler: HandoffTimeoutScheduler? = nil
+        handoffTimeoutScheduler: HandoffTimeoutScheduler? = nil,
+        drainDeadlineScheduler: HandoffTimeoutScheduler? = nil,
+        captureClock: @escaping () -> Int64 = { MicrophoneCaptureAudio.frame(atHostTime: mach_absolute_time()) }
     ) {
         self.seededSystemDefaultRecorder = systemDefaultRecorder
         self.seededAppScopedRecorder = appScopedRecorder
@@ -384,6 +419,10 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
         self.scheduleHandoffTimeout = handoffTimeoutScheduler ?? { delay, workItem in
             lifecycleQueue.asyncAfter(deadline: .now() + delay, execute: workItem)
         }
+        self.scheduleDrainDeadline = drainDeadlineScheduler ?? { delay, workItem in
+            lifecycleQueue.asyncAfter(deadline: .now() + delay, execute: workItem)
+        }
+        self.captureClock = captureClock
         delivery.deliver = { [weak self] audio in self?.onRawPCMSamplesStorage?(audio) }
     }
 
@@ -418,6 +457,8 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
             // requestStop schedules native retirement before issuing its
             // synchronous invalidation. Preserve the child if Stop already
             // removed it from active while its driver is still draining.
+            // The replacement's held audio goes first; the old worker's later blocks would follow it.
+            finishDrainLocked(&state)
             state.drainingChildID = state.active?.id ?? state.drainingChildID
             state.invalidated = true
             state.lifecycleState = .stopping
@@ -472,6 +513,8 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
             let result = lock.withLock { state -> (MeetingMicRecording?, Child?) in
                 guard state.lifecycleState == .running || state.lifecycleState == .failed else { return (nil, nil) }
                 state.shouldRecoverOnResume = state.lifecycleState == .failed
+                // Held replacement audio was captured before the pause and belongs before its fence.
+                finishDrainLocked(&state)
                 state.lifecycleState = .paused
                 state.generation &+= 1
                 let pending = state.pending
@@ -493,6 +536,8 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
                 guard state.lifecycleState == .paused else { return nil }
                 let shouldRecover = state.shouldRecoverOnResume
                 state.shouldRecoverOnResume = false
+                // Audio from before the pause says nothing about a child that goes quiet after it.
+                state.lastDelivered = nil
                 state.lifecycleState = shouldRecover ? .failed : .running
                 return (state.active?.recorder, shouldRecover)
             }
@@ -513,6 +558,7 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
             let children = lock.withLock { state -> (Child?, Child?) in
                 state.lifecycleState = .stopping
                 state.generation &+= 1
+                finishDrainLocked(&state)
                 let result = (state.active, state.pending)
                 state.drainingChildID = state.active?.id
                 state.active = nil
@@ -554,6 +600,7 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
                 // removing its child: queued replacement audio must not reopen it.
                 delivery.cancel()
                 state.drainingChildID = nil
+                state.drain = nil
                 state.lifecycleState = .stopping
                 state.generation = state.generation &+ 1
                 let result = (state.active, state.pending)
@@ -806,27 +853,49 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
     }
 
     private func receive(_ audio: MicrophoneCaptureAudio, from childID: UUID) {
-        let role = lock.withLock { state -> (active: Bool, promote: Bool, overflow: Bool, generation: UInt64) in
+        // Read outside the lock. Only a takeover from a quiet child looks at it.
+        let now = captureClock()
+        let role = lock.withLock { state -> (deliver: MicrophoneCaptureAudio?, promote: Bool, overflow: Bool, generation: UInt64) in
+            if var drain = state.drain, !audio.samples.isEmpty {
+                if drain.oldID == childID {
+                    // Speech the old worker held: placed once, before the replacement's, or not at all.
+                    let part = now < drain.deadline ? Self.drainedPart(of: audio, drain: &drain, now: now) : nil
+                    state.drain = drain
+                    return (part, false, false, state.generation)
+                }
+                if drain.replacementID == childID {
+                    if now >= drain.deadline || audio.samples.count > Self.stagingLimit - drain.stagedCount {
+                        // Waiting longer would move this audio behind the recording's padding.
+                        finishDrainLocked(&state, appending: audio)
+                    } else {
+                        drain.staged.append(audio)
+                        drain.stagedCount += audio.samples.count
+                        state.drain = drain
+                    }
+                    return (nil, false, false, state.generation)
+                }
+            }
             if state.active?.id == childID || state.drainingChildID == childID {
-                return (true, false, false, state.generation)
+                if !audio.samples.isEmpty { state.lastDelivered = (childID, audio.endFrame) }
+                return (audio, false, false, state.generation)
             }
             guard !state.invalidated, state.pending?.id == childID,
                   !state.pendingAudioOverflow, !audio.samples.isEmpty else {
-                return (false, false, false, state.generation)
+                return (nil, false, false, state.generation)
             }
             if state.pendingAudio.isEmpty, state.pendingSignalRequirement == .nonZeroSamples,
-               !audio.samples.contains(where: { $0 != 0 }) { return (false, false, false, state.generation) }
-            guard audio.samples.count <= 5 * 16_000 - state.pendingAudioCount else {
+               !audio.samples.contains(where: { $0 != 0 }) { return (nil, false, false, state.generation) }
+            guard audio.samples.count <= Self.stagingLimit - state.pendingAudioCount else {
                 state.pendingAudioOverflow = true
-                return (false, false, true, state.generation)
+                return (nil, false, true, state.generation)
             }
             let first = state.pendingAudio.isEmpty
             state.pendingAudio.append(audio)
             state.pendingAudioCount += audio.samples.count
-            return (false, first, false, state.generation)
+            return (nil, first, false, state.generation)
         }
-        if role.active {
-            delivery.receive(audio, from: childID)
+        if let deliver = role.deliver {
+            delivery.receive(deliver, from: childID)
         } else if role.promote || role.overflow {
             lifecycleQueue.async { [weak self] in
                 if role.overflow {
@@ -836,6 +905,48 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
                     self?.completePendingHandoff(childID: childID, generation: role.generation)
                 }
             }
+        }
+    }
+
+    /// The part of a held block that may still join the meeting: captured before the replacement's
+    /// first block, and young enough that the recording writer has not padded the microphone side
+    /// in its place. A cut for age leaves at least a quarter second, a gap the session sees and fills,
+    /// so what is kept stands at its own frame in the live text and in the recording. The cut may end
+    /// several small blocks later, so it is remembered until speech follows it.
+    private static func drainedPart(of audio: MicrophoneCaptureAudio, drain: inout HandoffDrain,
+                                    now: Int64) -> MicrophoneCaptureAudio? {
+        var lower = audio.startFrame
+        if lower < now - drainMaximumAge { drain.cutForAge = true }
+        if drain.cutForAge {
+            lower = max(lower, now - drainMaximumAge, drain.oldEnd + MeetingCaptureGap.smallest)
+        }
+        let upper = min(audio.endFrame, drain.replacementStart)
+        guard lower < upper else { return nil }
+        var part = audio
+        part.samples = Array(audio.samples[Int(lower - audio.startFrame)..<Int(upper - audio.startFrame)])
+        part.startFrame = lower
+        drain.cutForAge = false
+        drain.oldEnd = upper
+        return part
+    }
+
+    /// The replacement owns delivery from here, its held audio first. Enqueues only, so it may run
+    /// under the state lock like a promotion; a later old block finds itself rejected by delivery.
+    private func finishDrainLocked(_ state: inout State, appending audio: MicrophoneCaptureAudio? = nil) {
+        guard var drain = state.drain else { return }
+        state.drain = nil
+        if let audio { drain.staged.append(audio) }
+        delivery.activate(drain.replacementID, audio: drain.staged)
+        if let last = drain.staged.last { state.lastDelivered = (drain.replacementID, last.endFrame) }
+    }
+
+    /// Ends the wait when the old child has stopped (`oldID`) or the deadline of one takeover passed.
+    private func finishDrain(oldID: UUID? = nil, token: UUID? = nil) {
+        lock.withLock { state in
+            guard let drain = state.drain,
+                  oldID.map({ $0 == drain.oldID }) ?? true,
+                  token.map({ $0 == drain.token }) ?? true else { return }
+            finishDrainLocked(&state)
         }
     }
 
@@ -891,17 +1002,31 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
                 error: NSError(domain: "MeetingMicrophoneDelivery", code: 1))
             return
         }
-        let transition = lock.withLock { state -> (completed: Bool, old: Child?) in
+        let now = captureClock()
+        let transition = lock.withLock { state -> (completed: Bool, old: Child?, drain: HandoffDrain?) in
             guard !state.invalidated, state.generation == generation,
                   state.lifecycleState == .running || state.lifecycleState == .failed,
                   state.pending?.id == childID,
                   let candidate = state.pending, candidate.startupSucceeded,
-                  !state.pendingAudio.isEmpty,
-                  !state.pendingAudioOverflow else { return (false, nil) }
+                  let replacementStart = state.pendingAudio.first?.startFrame,
+                  !state.pendingAudioOverflow else { return (false, nil, nil) }
             let old = state.active
-            // Enqueue before publishing active: subsequent callbacks cannot
-            // overtake the staged first blocks. This does not wait on delivery.
-            delivery.activate(candidate.id, audio: state.pendingAudio)
+            // Retirement holds back every new handoff while a drain waits, so this finds none.
+            finishDrainLocked(&state)
+            if let old, let last = state.lastDelivered, last.id == old.id,
+               replacementStart - last.end >= MeetingCaptureGap.smallestOpen,
+               now < replacementStart + Self.drainMaximumAge {
+                // The old child had gone quiet, so its worker may hold speech from before this
+                // block. It keeps delivery for now; the replacement's blocks wait behind it.
+                state.drain = HandoffDrain(
+                    oldID: old.id, replacementID: candidate.id, replacementStart: replacementStart,
+                    oldEnd: last.end, staged: state.pendingAudio, stagedCount: state.pendingAudioCount
+                )
+            } else {
+                // Enqueue before publishing active: subsequent callbacks cannot
+                // overtake the staged first blocks. This does not wait on delivery.
+                delivery.activate(candidate.id, audio: state.pendingAudio)
+            }
             state.pendingAudio.removeAll()
             state.pendingAudioCount = 0
             if let old {
@@ -912,15 +1037,24 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
             // The active graph now carries the default it was built for.
             state.requestedDefaultInputDeviceID = nil
             state.lifecycleState = .running
-            return (true, old)
+            return (true, old, state.drain)
         }
         guard transition.completed else { return }
         // Close admission synchronously, without waiting for native teardown.
-        // Old queued/native tails are no longer meeting input after promotion,
-        // matching main's identity-based switch. Cleanup does not gate new audio.
+        // Old native tails are no longer meeting input after promotion, matching
+        // main's identity-based switch. Only blocks an old worker accepted before
+        // it went quiet may still follow, during a drain. Cleanup does not gate new audio.
         transition.old?.recorder.invalidateForTeardown()
         onHandoffOutcome?(.promoted)
         fputs("[meeting-mic] handoff promoted: replacement is now capturing\n", stderr)
+        if let drain = transition.drain {
+            fputs("[meeting-mic] the replaced microphone was quiet; its held audio may follow\n", stderr)
+            // A worker that never wakes holds the replacement back no longer than this.
+            scheduleDrainDeadline(
+                Double(drain.deadline - now) / 16_000,
+                DispatchWorkItem { [weak self, token = drain.token] in self?.finishDrain(token: token) }
+            )
+        }
         retireAfterHandoffAsync(transition.old)
     }
 
@@ -999,7 +1133,10 @@ final class RouteAwareMeetingMicRecorder: MeetingMicRecording {
         lock.withLock { _ = $0.retiringIDs.insert(child.id) }
         graphOperations.enter()
         cleanupQueue.async { [self] in
+            // Stop delivers every block the old worker accepted, through receive(). Then the
+            // replacement's held audio follows it.
             let url = child.recorder.stop()
+            finishDrain(oldID: child.id)
             child.recorder.cancel()
             if let url { try? FileManager.default.removeItem(at: url) }
             lock.withLock { _ = $0.retiringIDs.remove(child.id) }

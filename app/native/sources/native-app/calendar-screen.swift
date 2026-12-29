@@ -101,13 +101,18 @@ struct CalendarScreen: View {
     @State private var columnWidthPreview: CGFloat? = nil
     @State private var columnResizeFocused = false
 
-    /// Tests hand in a model of their own, so they never read or write stored choices.
-    init(appState: AppState, controller: TranscriberController, model: CalendarScreenModel? = nil) {
+    /// Tests hand in a model of their own, so they never read or write stored choices, and a
+    /// picture hands in a gate that already holds its question.
+    init(
+        appState: AppState, controller: TranscriberController, model: CalendarScreenModel? = nil,
+        gate: CalendarScreenCommit? = nil
+    ) {
         self.appState = appState
         self.controller = controller
         let model = model ?? CalendarScreenModel()
         _model = State(initialValue: model)
-        _gate = State(initialValue: CalendarScreenCommit(appState: appState, controller: controller, model: model))
+        _gate = State(initialValue: gate
+            ?? CalendarScreenCommit(appState: appState, controller: controller, model: model))
     }
 
     private var calendar: Calendar { .current }
@@ -138,8 +143,9 @@ struct CalendarScreen: View {
         .task(id: "\(rangeKey)-\(model.reloadToken)") { await load() }
         .task(id: nowTick) { await tickMinute() }
         .onChange(of: day) { _, day in
-            // Another day forgets the chosen item, unless the choice is that day itself.
-            if case .day(let chosen) = model.panelContent, calendar.isDate(chosen, inSameDayAs: day) {} else {
+            // Another day forgets the chosen item, unless the choice is that day itself. A form
+            // stays, so another week can be looked at while it is filled in.
+            if case .day(let chosen) = model.panelContent, calendar.isDate(chosen, inSameDayAs: day) {} else if !model.holdsDraft {
                 model.clearChoice()
             }
             model.isPickerOpen = false
@@ -215,7 +221,8 @@ struct CalendarScreen: View {
         }
         .overlay { CalendarScreenQuestionView(context: context) }
         .transcriberKeyMonitor(isActive: true, takesSideArrows: !panelResizeFocused && !columnResizeFocused, onTypeSelect: { text in
-            guard !panel.isOpen,
+            // A stray letter must not switch the view under a form that is being filled in.
+            guard !panel.isOpen, !model.holdsDraft,
                   let action = CalendarPageKeyLogic.action(
                     typedText: text, segment: model.mode.keySegment, pickerOpen: model.isPickerOpen) else { return false }
             return perform(action, context: context, root: root)
@@ -379,7 +386,7 @@ struct CalendarScreen: View {
 
     private func setMode(_ mode: CalendarScreenMode) {
         model.mode = mode
-        model.clearChoice()
+        if !model.holdsDraft { model.clearChoice() }
     }
 
     private func goToday(now: Date) {
@@ -441,7 +448,7 @@ struct CalendarScreen: View {
             case .week: setMode(.week)
             case .month: setMode(.month)
             }
-        case .closePane: model.clearChoice()
+        case .closePane: model.dismissChoice()
         case .closePicker: model.isPickerOpen = false
         case .openDay: setMode(.day)
         case .joinNext, .openChosen, .commitPicker, .movePicker, .moveBlock: return false

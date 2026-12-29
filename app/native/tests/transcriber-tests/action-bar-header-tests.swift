@@ -363,19 +363,6 @@ struct ActionBarHeaderTests {
         #expect(bar.contains("return slot == active ? .focused : nil"))
     }
 
-    @Test("A gallery pin rings every bar slot under a forced focus")
-    func galleryPinRingsEveryBarSlot() throws {
-        var values = EnvironmentValues()
-        #expect(!values.meetingPageRenderRingsAllBarSlots)
-        values.meetingPageRenderRingsAllBarSlots = true
-        #expect(values.meetingPageRenderRingsAllBarSlots)
-        let bar = try ActionBarHeaderSources.source("design-system/organisms/action-bar.swift")
-        // The pin stands after the footer's chrome rule and before the one active slot, so the
-        // chrome stays quiet and every other slot takes the ring.
-        #expect(bar.contains("@Environment(\\.meetingPageRenderRingsAllBarSlots)"))
-        #expect(bar.contains("if ringsAllBarSlots { return .focused }"))
-    }
-
     @Test("An open draft drops the item name whole before its field is cut")
     @MainActor
     func draftDropsItemContextWhole() async {

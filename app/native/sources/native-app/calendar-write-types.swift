@@ -9,6 +9,8 @@ import Foundation
 struct CalendarDraftGuest: Equatable, Sendable {
     var email: String
     var isOptional = false
+    /// The name the page shows. No provider is sent it.
+    var name: String? = nil
 }
 
 /// What a draft says about repeating.

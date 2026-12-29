@@ -913,6 +913,11 @@ extension PeopleTableTests {
     @MainActor
     func drawingColumnsStandAtDrawingWidths() async throws {
         _ = NSApplication.shared
+        // The header leaves the room of an always visible scroll bar, which the Mac shows while a
+        // mouse is connected or the setting asks for it. The rows of this probe stand in a plain
+        // scroll view, so the floating bars of a trackpad Mac are pinned while it measures.
+        ShotScrollBars.show(.overlay)
+        defer { ShotScrollBars.show(nil) }
         let factor = TranscriberTheme.zoom.factor
         let avery = person("a", "Avery Quinn", email: "avery.quinn@example.com", source: .contacts,
                            meetings: 12, samples: 3)

@@ -111,6 +111,7 @@ The one switch style of the app.
 ### Other files
 
 - Calendar event editing file: `calendar-event-editing.swift`, through .transcriberSwitch
+- Calendar screen event form file: `calendar-screen-event-form.swift`, through .transcriberSwitch
 - Chat settings inspector file: `chat-settings-inspector.swift`, through .transcriberSwitch
 - Insights card editing file: `insights-card-editing.swift`, through .transcriberSwitch
 - Mistral connection settings file: `mistral-connection-settings.swift`, through .transcriberSwitch

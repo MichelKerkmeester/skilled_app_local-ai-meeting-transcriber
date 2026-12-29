@@ -72,7 +72,7 @@ struct DictionaryWordDetailView: View {
                 Button(action: onEdit) {
                     TranscriberButtonLabel(DictionaryPageCopy.edit, leading: .pencilSimple)
                 }
-                .buttonStyle(.transcriber(.secondary, size: .compact))
+                .buttonStyle(.transcriber(.secondary, size: .regular))
                 .fixedSize(horizontal: true, vertical: false)
                 .transcriberHelp(DictionaryPageCopy.edit)
                 .accessibilityLabel(DictionaryPageCopy.edit))
@@ -81,13 +81,13 @@ struct DictionaryWordDetailView: View {
             Button(action: onCancel) {
                 TranscriberButtonLabel(DictionaryPageCopy.cancel)
             }
-            .buttonStyle(.transcriber(.secondary, size: .compact))
+            .buttonStyle(.transcriber(.secondary, size: .regular))
             .fixedSize(horizontal: true, vertical: false)
             .transcriberHelp(DictionaryPageCopy.cancel)
             Button(action: onSave) {
                 TranscriberButtonLabel(DictionaryPageCopy.save)
             }
-            .buttonStyle(.transcriber(.secondary, size: .compact))
+            .buttonStyle(.transcriber(.secondary, size: .regular))
             .fixedSize(horizontal: true, vertical: false)
             .transcriberHelp(DictionaryPageCopy.save)
         })
@@ -362,7 +362,7 @@ struct DictionaryWordDetailView: View {
                                     } label: {
                                         TranscriberIcon(.x, size: TranscriberTheme.glyphSmall)
                                     }
-                                    .buttonStyle(.transcriberIcon(size: .compact))
+                                    .buttonStyle(.transcriberIcon(size: .regular))
                                     .transcriberHelp(DictionaryPageCopy.WordDetail.remove(form.spelling))
                                     .accessibilityLabel(DictionaryPageCopy.WordDetail.remove(form.spelling))
                                 }

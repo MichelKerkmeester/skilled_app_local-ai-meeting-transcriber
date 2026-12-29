@@ -167,8 +167,12 @@ final class MicrophoneCaptureTimeline {
 
 // MARK: - 7. MEETING MICROPHONE DELIVERY
 /// Serializes source selection with delivery, independently of native teardown.
-/// Like main's route switch, a ready replacement owns delivery immediately;
-/// old callbacks arriving after that boundary are rejected, not spliced in.
+/// Like main's route switch, a ready replacement owns delivery as soon as the
+/// route activates it; old callbacks arriving after that boundary are rejected,
+/// not spliced in. The route activates at once, except after a takeover from a
+/// child that had gone quiet: that child first hands over what its worker held,
+/// trimmed by the route to before the replacement's first block, then the
+/// replacement's held blocks follow in one activation.
 /// FIFO ownership—not timestamps—establishes uniqueness. This deliberately
 /// makes no gap-free/overlap-free guarantee across different microphones.
 /// Calls carrying audio come from processing workers, never native callbacks.

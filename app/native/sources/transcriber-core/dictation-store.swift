@@ -340,6 +340,7 @@ public final class DictationStore {
         );
         """
         try exec(foldersSQL, db: db)
+        try exec(Self.calendarFolderTableSQL, db: db)
 
         if sqlite3_exec(db, "ALTER TABLE meetings ADD COLUMN folder_id INTEGER REFERENCES meeting_folders(id)", nil, nil, nil) != SQLITE_OK {
             // Column may already exist.

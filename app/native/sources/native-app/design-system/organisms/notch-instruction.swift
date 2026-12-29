@@ -232,9 +232,9 @@ struct NotchLiveInstructionView: View {
             HStack(spacing: TranscriberTheme.fixed.spacing12) {
                 Spacer(minLength: TranscriberTheme.fixed.spacing8)
                 Button(action: onCancel) {
-                    TranscriberButtonLabel(NotchInstructionLogic.dismissTitle, size: .compact)
+                    TranscriberButtonLabel(NotchInstructionLogic.dismissTitle)
                 }
-                .buttonStyle(.transcriber(.quiet, size: .compact))
+                .buttonStyle(.transcriber(.quiet, size: .regular))
                 // Dismiss is a quiet word beside the one bright filled action.
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .focused($focusedControl, equals: .cancel)

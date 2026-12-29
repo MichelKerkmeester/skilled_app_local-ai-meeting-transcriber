@@ -14,7 +14,8 @@
       "calendar new event and folder spec",
       "calendar new event and folder plan",
       "calendar new event and folder tasks",
-      "calendar new event and folder acceptance criteria"
+      "calendar new event and folder acceptance criteria",
+      "calendar new event and folder implementation summary"
     ],
     "key_topics": [
       "calendar",
@@ -26,40 +27,48 @@
       "tasks",
       "acceptance",
       "criteria",
-      "settings",
-      "guests",
-      "repeat"
+      "implementation",
+      "summary",
+      "settings"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/database-schema.md",
+      "app/native/sources/native-app/calendar-screen-event-form.swift",
+      "app/native/sources/native-app/calendar-screen-guest-field.swift",
+      "app/native/sources/native-app/calendar-event-folder.swift",
+      "app/native/tests/transcriber-tests/calendar-screen-form-tests.swift",
+      "app/native/tests/transcriber-tests/calendar-event-folder-tests.swift",
       "app/native/sources/transcriber-core/dictation-store.swift",
       "app/native/sources/native-app/controller.swift",
-      "scripts/gate-config.sh",
-      "app/scripts/run_ci_test_shard.sh"
+      "scripts/gate-config.sh"
     ],
     "entities": [],
     "causal_summary": "A new event is made in Settings, has no guests or repeat, and nothing says where its recording goes",
     "created_at": "2026-12-29T05:12:34.854Z",
-    "last_save_at": "2026-12-29T06:01:44.095Z",
+    "last_save_at": "2026-12-29T18:50:00.570Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ea35af523188788d64339ee5e9fcf974d8c467034f25dc2b7f80816ae1b697ba",
+    "source_fingerprint": "sha256:842c9452c3f9d761de5970aa4fb43248845706aecc0151cfa74cda9916844e49",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0a59840b0aa101e98fcdbc1291b6e252c62db6f1a65357bf0f6faff723c1e48d",
+      "spec.md": "4c17050d37a39d02c25655d795b2fa39a6a66932523d06bc3ea9b47300f6a710",
       "plan.md": "4fa7233b26519852f4e2f6549afaa516d999240d133d06a72da10b67ba9d8821",
-      "tasks.md": "dfaca527b62420a854417e5391f0b608be7095f03dbe5867c647557491727e14"
+      "tasks.md": "93c3e96b525b4ddd50f740c571e8148d28cb586e116571f530421b6232eac392",
+      "implementation-summary.md": "9c6a90a8df1fda0b35a25fae5286f83e86213640919639883774aa16cb062995"
     },
     "last_active_child_id": null,
     "last_active_at": null

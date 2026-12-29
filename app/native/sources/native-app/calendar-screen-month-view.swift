@@ -343,6 +343,7 @@ struct CalendarScreenMonthView: View {
         let search = context.model.searchText
         let found = !search.isEmpty && block.title.localizedCaseInsensitiveContains(search)
         let pick = { context.model.choose(.block(block.id)) }
+        let sections = block.event.map { CalendarScreenBlockMenu.sections(for: $0, context: context) } ?? []
         return TranscriberEventCard(
             title: block.title,
             isSelected: context.model.chosenBlockID == block.id || found,
@@ -364,6 +365,9 @@ struct CalendarScreenMonthView: View {
                 trailing: block.trailing, folder: block.folderName),
             onSelect: pick,
             onActivate: pick)
+            .transcriberItemContextMenu(
+                itemID: "calendar-screen-month-\(block.id)", title: block.title, sections: sections,
+                isEnabled: !sections.isEmpty)
     }
 
     private func moreLine(_ day: Date, count: Int) -> some View {

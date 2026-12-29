@@ -112,6 +112,10 @@ The well of a multi-line field and of read-only text shown in its place.
 - Meeting templates screen: `meeting-templates-view.swift`, through .transcriberTextArea(...)
 - Person card screen: `person-card-view.swift`, through .transcriberTextArea(...)
 
+### Other files
+
+- Calendar screen event form file: `calendar-screen-event-form.swift`, through .transcriberTextArea(...)
+
 ### Note
 
 - Manifest note: Applied through the transcriberTextArea(isFocused:isInvalid:) view modifier.

@@ -112,8 +112,8 @@ struct CalendarScreenFrameTests {
 
     // MARK: Gate
 
-    @Test("a proposal holds its slots, event, kind and copy flag, and the gate drops it")
-    func stubGateDropsProposals() throws {
+    @Test("a proposal holds its slots, event, kind and copy flag, and one with no account writes nothing")
+    func gateTurnsAwayAnUnknownAccount() throws {
         let fixture = try Fixture.make()
         let model = CalendarScreenModel(store: nil)
         let gate = CalendarScreenCommit(appState: fixture.appState, controller: fixture.controller, model: model)

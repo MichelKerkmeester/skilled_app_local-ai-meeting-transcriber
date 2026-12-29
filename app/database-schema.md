@@ -306,6 +306,7 @@ erDiagram
 
     meeting_folders ||--o{ meeting_folders : "contains child folders"
     meeting_folders ||--o{ meetings : "organizes"
+    meeting_folders ||--o{ calendar_event_folders : "files ahead"
     meetings ||--o{ meetings : "has follow-ups"
     meetings ||--o{ meeting_participants : "has local people"
     meeting_people ||--o{ meeting_participants : "participates"
@@ -680,6 +681,15 @@ Stores the local nested Meetings sidebar hierarchy.
 - Ordering: local AppConfig JSON `folder_order`, a list of folder IDs. `FolderTree.ordered` and `TranscriberController.treeOrderedFolders` apply that order depth-first, using ascending ID order for missing IDs. The legacy `sort_order` SQL column remains and is copied into folder backups, but does not drive current app or CLI ordering.
 - Meetings reference folders through `meetings.folder_id`
 - Local-only; folder membership is not part of `SyncTextRecord`
+
+#### `calendar_event_folders`
+
+The folder chosen ahead of time for the recording of a calendar event.
+
+- `event_key`: the occurrence identity key, or `v1|series|...` for a whole series
+- `folder_id -> meeting_folders.id`, removed with its folder. NULL says one occurrence is filed nowhere
+- An occurrence row goes before the row of its series. Read when a recording starts from the event
+- Local-only; not part of `SyncTextRecord`
 
 #### `cloud_sync_state`
 

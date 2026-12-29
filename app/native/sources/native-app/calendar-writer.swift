@@ -131,7 +131,7 @@ final class CalendarWriter {
     }
 
     /// An all day draft ends at the midnight after its last day, as an all day event does.
-    static func normalized(_ draft: CalendarEventDraft, calendar: Calendar = .current) -> CalendarEventDraft {
+    nonisolated static func normalized(_ draft: CalendarEventDraft, calendar: Calendar = .current) -> CalendarEventDraft {
         guard draft.isAllDay else { return draft }
         var draft = draft
         let first = calendar.startOfDay(for: draft.start)

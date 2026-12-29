@@ -48,12 +48,12 @@ Notes keep every non-transcript word as Markdown. Tags and unknown frontmatter k
 | `native/sources/transcriber-core/file-import.swift` | Shared | line 356: FileImportPreview holds the items and skipped files |
 | `native/sources/transcriber-core/file-import-reader.swift` | Shared | line 9: FileImportReader walks files and folders with limits and cancellation |
 | `native/sources/transcriber-core/storage-models.swift` | Shared | line 39: MeetingSource.fileImport is the stored source value |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 8799: importFiles stores accepted items in one transaction |
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 8741: fileImportLibrarySnapshot supplies earlier identities and file names |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 8800: importFiles stores accepted items in one transaction |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 8742: fileImportLibrarySnapshot supplies earlier identities and file names |
 | `native/sources/native-app/import-meetings-view.swift` | Handler | line 31: ImportMeetingsView draws the sheet |
 | `native/sources/native-app/import-meetings-model.swift` | Shared | line 65: ImportPreview holds what was read, its edits and the number to be stored |
 | `native/sources/native-app/meetings-page-alerts.swift` | Handler | line 67: MeetingsPageDrop opens the sheet and draws the outline |
-| `native/sources/native-app/controller.swift` | Handler | line 1626: importFileMeetings stores items without a hook or auto-export |
+| `native/sources/native-app/controller.swift` | Handler | line 1628: importFileMeetings stores items without a hook or auto-export |
 
 ### Validation And Tests
 

@@ -110,6 +110,7 @@ A person's initials in a neutral Iron circle at one of four size steps.
 ### Other files
 
 - Avatar stack reading file: `design-system/molecules/avatar-stack-reading.swift`
+- Calendar screen guest field file: `calendar-screen-guest-field.swift`
 - Chat docked column file: `chat-docked-column.swift`
 - Chat source pane file: `chat-source-pane.swift`
 - Folders panel file: `folders-panel.swift`

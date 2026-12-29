@@ -407,15 +407,22 @@ private final class ModelsPageWidthFixture {
     /// The whole hosting view, with every finite accessibility frame relative to the window.
     func snapshot(host: NSView, window: NSWindow) -> PageSnapshot? {
         NSApp.accessibilitySetValue(true, forAttribute: enhancedAttribute)
-        let origin = window.contentRect(forFrameRect: window.frame).origin
+        let content = window.contentRect(forFrameRect: window.frame)
+        let origin = content.origin
+        // A node is compared by the part a person sees. Rows a lazy list keeps outside the window
+        // stand where its estimate of the unseen rows puts them, and that estimate depends on how
+        // many rows were measured before, which a busy Mac changes while the picture stays equal.
+        let visible = CGRect(origin: .zero, size: content.size)
         var nodes: [PageNode] = []
         for element in HostedNode.all(host) {
             let screen = element.frame
             guard screen.minX.isFinite, screen.maxX.isFinite,
                   screen.minY.isFinite, screen.maxY.isFinite else { continue }
-            nodes.append(PageNode(label: element.label, identifier: element.identifier,
-                                  frame: CGRect(x: screen.minX - origin.x, y: screen.minY - origin.y,
-                                                width: screen.width, height: screen.height),
+            let frame = CGRect(x: screen.minX - origin.x, y: screen.minY - origin.y,
+                               width: screen.width, height: screen.height)
+            let seen = frame.intersection(visible)
+            guard !seen.isNull else { continue }
+            nodes.append(PageNode(label: element.label, identifier: element.identifier, frame: seen,
                                   kind: String(describing: type(of: element.node))))
         }
         nodes.sort { a, b in

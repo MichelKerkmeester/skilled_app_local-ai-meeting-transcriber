@@ -127,6 +127,12 @@ struct CalendarScreenDraft: Equatable {
     var target: CalendarEventWriteTarget? = nil
     /// The folder the recording of this event is to be filed in.
     var folderID: Int64? = nil
+    /// The event being edited. Nil while a new one is made.
+    var original: UnifiedCalendarEvent? = nil
+    /// The person chose a folder, or took it off.
+    var setsFolder = false
+    /// The proposal the form last sent, so the gate can close the form it came from.
+    var saving: UUID? = nil
 
     init(slot: CalendarEditSlot) {
         var draft = CalendarEventDraft()
@@ -189,13 +195,15 @@ struct CalendarEditProposal: Equatable, Identifiable {
     var draft: CalendarEventDraft?
     var target: CalendarEventWriteTarget?
     var folderID: Int64?
+    /// True when `folderID` is a choice to keep, also when it is nil.
+    var setsFolder = false
     var response: CalendarEventResponse?
 
     init(
         kind: CalendarEditKind, event: UnifiedCalendarEvent? = nil, old: CalendarEditSlot? = nil,
         new: CalendarEditSlot? = nil, isCopy: Bool = false, draft: CalendarEventDraft? = nil,
         target: CalendarEventWriteTarget? = nil, folderID: Int64? = nil,
-        response: CalendarEventResponse? = nil, id: UUID = UUID()
+        response: CalendarEventResponse? = nil, setsFolder: Bool = false, id: UUID = UUID()
     ) {
         self.id = id
         self.kind = kind
@@ -207,6 +215,7 @@ struct CalendarEditProposal: Equatable, Identifiable {
         self.target = target
         self.folderID = folderID
         self.response = response
+        self.setsFolder = setsFolder
     }
 }
 
@@ -273,6 +282,11 @@ final class CalendarScreenModel {
         isPickerOpen = false
     }
 
+    /// Keeps what the form holds, without reopening the panel.
+    func updateDraft(_ draft: CalendarScreenDraft) {
+        if case .draft = panelContent { panelContent = .draft(draft) }
+    }
+
     func startDraft(in slot: CalendarEditSlot) {
         choose(.draft(CalendarScreenDraft(slot: slot)))
     }
@@ -281,6 +295,20 @@ final class CalendarScreenModel {
     func clearChoice() {
         panelContent = .idle
         if panelRestsHidden { panelRequest = false }
+    }
+
+    /// Leaving a form of an event goes back to that event, and leaving anything else clears.
+    func dismissChoice() {
+        if case .draft(let draft) = panelContent, let event = draft.original {
+            panelContent = .block(.event(CalendarAnswers.key(event)))
+        } else {
+            clearChoice()
+        }
+    }
+
+    var holdsDraft: Bool {
+        if case .draft = panelContent { return true }
+        return false
     }
 
     func showPanel() {

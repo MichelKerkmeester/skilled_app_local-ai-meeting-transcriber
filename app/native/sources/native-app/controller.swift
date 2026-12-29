@@ -568,6 +568,8 @@ public final class TranscriberController: NSObject {
     /// What the Mac and each account last said, and what was already done with their meetings.
     /// `CalendarMeetings` decides from these what is shown and what may be acted on.
     var calendarAnswers = CalendarAnswers()
+    /// The write layer of the Calendar page, kept here so undo still works after the page was left.
+    var calendarScreenWriter: CalendarWriter?
     private(set) var calendarKeys = CalendarMeetingKeys()
     /// The meetings of a series on the Mac that stored ones were compared with, by `CalendarAnswers.key`.
     private var followedSeriesKeys: Set<String> = []
@@ -9697,7 +9699,7 @@ public final class TranscriberController: NSObject {
                 calendarOccurrence: occurrence
             )
             persistCalendarAttendees(event.attendees, meetingID: meetingID)
-            if let folderID {
+            if let folderID = folderID ?? CalendarEventFolder.folderID(for: occurrence, store: dictationStore) {
                 try? dictationStore.moveMeeting(id: meetingID, toFolder: folderID)
             }
             scheduleICloudSyncAfterLocalChange()
@@ -10427,7 +10429,9 @@ public final class TranscriberController: NSObject {
                     selectedTemplateKind: templateSnapshot.kind,
                     selectedTemplatePrompt: templateSnapshot.prompt,
                     selectedTemplateSkeleton: templateSnapshot.skeleton,
-                    folderID: inheritedFolderID,
+                    // A folder the caller names goes before the one chosen for the event.
+                    folderID: inheritedFolderID
+                        ?? CalendarEventFolder.folderID(for: calendarOccurrence, store: dictationStore),
                     followUpToID: followUpToID,
                     calendarOccurrence: calendarOccurrence,
                     captureMode: resolvedCaptureMode

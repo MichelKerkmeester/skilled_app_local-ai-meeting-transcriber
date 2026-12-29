@@ -167,6 +167,7 @@ The closed value control that opens the Menu panel's List variant with the chose
 ### Other files
 
 - Calendar event editing file: `calendar-event-editing.swift`
+- Calendar screen event form file: `calendar-screen-event-form.swift`
 - Calendar screen head file: `calendar-screen-head.swift`
 - Meeting chat scope picker file: `meeting-chat-scope-picker.swift`
 - Paste shortcut control file: `paste-shortcut-control.swift`

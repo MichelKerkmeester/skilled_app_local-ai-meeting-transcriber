@@ -29,6 +29,11 @@ enum CalendarScreenPanelCopy {
     static let alsoPossible = "Also possible"
     static let pickWritable = "Pick a calendar you can already write to."
     static let calendar = "Calendar"
+    static let noAccounts = "No accounts connected"
+    static let connectSentence = "Connect Google or Microsoft to see and change their events. "
+        + "Recorded meetings still show."
+    static let connectGoogle = "Connect Google"
+    static let connectMicrosoft = "Connect Microsoft"
 
     static func answered(_ response: CalendarEventResponse) -> String {
         switch response {

@@ -18,6 +18,8 @@ struct CalendarScreenPanelView: View {
     @State private var allGuestsOf: TodayCardID? = nil
     /// The earlier meetings of the next event's series, when that event lies past the shown range.
     @State private var nextSeries: [MeetingRecord] = []
+    /// The folder chosen for the event that stands in the panel.
+    @State private var chosenFolder: (key: String, id: Int64?)? = nil
 
     private var model: CalendarScreenModel { context.model }
     private var appState: AppState { context.appState }
@@ -42,6 +44,7 @@ struct CalendarScreenPanelView: View {
             content(source: source, width: proxy.size.width)
         }
         .task(id: nextKey(source)) { await loadNextSeries(source) }
+        .task(id: folderKey(source)) { loadFolder(source) }
         .onDisappear { player.stop() }
     }
 
@@ -60,6 +63,8 @@ struct CalendarScreenPanelView: View {
             dayPane(CalendarScreenPanelModel.dayList(date, in: source), width: width)
         case .draft(let draft):
             draftPane(draft, width: width)
+                // Another event's form starts fresh.
+                .id(draft.original.map(CalendarAnswers.key) ?? "new")
         }
     }
 
@@ -281,14 +286,22 @@ struct CalendarScreenPanelView: View {
     private func facts(_ detail: CalendarPanelDetail) -> some View {
         let listsGuests = !(detail.event?.guests.isEmpty ?? true) && (detail.kind == .coming || detail.kind == .past)
         let showsPeople = detail.people != nil && !listsGuests
-        if showsPeople || detail.folderName != nil {
+        let chosen = chosenFolder(for: detail)
+        let folderName = chosen.flatMap { id in appState.folders.first { $0.id == id }?.name } ?? detail.folderName
+        // An event that cannot be edited here still takes a folder, since that writes to no calendar.
+        let picksFolder = detail.event != nil && detail.meetingID == nil && !detail.canEdit && detail.kind == .coming
+        if picksFolder, let event = detail.event {
+            rule
+            folderPicker(event, chosen: chosen)
+        }
+        if showsPeople || folderName != nil {
             rule
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing10) {
                 if showsPeople, let people = detail.people {
                     line(.users, people,
                          note: detail.accepted > 0 ? CalendarScreenPanelCopy.accepted(detail.accepted) : nil)
                 }
-                if let folder = detail.folderName { line(.folderSimple, folder) }
+                if let folder = folderName, !picksFolder { line(.folderSimple, folder) }
             }
         }
         if let event = detail.event {
@@ -309,6 +322,47 @@ struct CalendarScreenPanelView: View {
                 if let reminder = CalendarScreenPanelModel.reminderWords(event.reminders) { line(.bell, reminder) }
                 if let notes = event.notes, !notes.isEmpty { line(.textAlignLeft, notes, lines: 4) }
             }
+        }
+    }
+
+    // MARK: Folder
+
+    private func chosenFolder(for detail: CalendarPanelDetail) -> Int64? {
+        guard let event = detail.event, chosenFolder?.key == CalendarAnswers.key(event) else { return nil }
+        return chosenFolder?.id
+    }
+
+    private func folderPicker(_ event: UnifiedCalendarEvent, chosen: Int64?) -> some View {
+        let folders = CalendarScreenFormModel.folderChoices(appState.folders)
+        let selected = chosen.flatMap { id in folders.firstIndex { $0.id == id } }
+        return TranscriberPopUpButton(
+            itemID: "calendar-screen.folder", label: CalendarScreenFormCopy.folderLabel,
+            choices: ([CalendarScreenFormCopy.noFolder] + folders.map(\.path)).enumerated().map {
+                TranscriberAction(id: "folder-\($0.offset)", title: $0.element, symbol: "")
+            },
+            selectedIndex: selected.map { $0 + 1 } ?? 0,
+            closedTitle: selected.map { CalendarScreenFormCopy.folder(folders[$0].path) }, isFormField: true
+        ) { index in
+            let id = index == 0 ? nil : folders[index - 1].id
+            CalendarEventFolder.choose(
+                id, for: event.resolvedCalendarOccurrence, wholeSeries: true, store: controller.dictationStore)
+            chosenFolder = (CalendarAnswers.key(event), id)
+        }
+    }
+
+    private func folderEvent(_ source: CalendarPanelSource) -> UnifiedCalendarEvent? {
+        guard case .block(let id) = model.panelContent else { return nil }
+        return CalendarScreenPanelModel.detail(of: id, in: source)?.event
+    }
+
+    private func folderKey(_ source: CalendarPanelSource) -> String {
+        "\(folderEvent(source).map(CalendarAnswers.key) ?? "")-\(model.reloadToken)"
+    }
+
+    private func loadFolder(_ source: CalendarPanelSource) {
+        chosenFolder = folderEvent(source).map { event in
+            (CalendarAnswers.key(event), CalendarEventFolder.folderID(
+                for: event.resolvedCalendarOccurrence, store: controller.dictationStore))
         }
     }
 
@@ -398,6 +452,9 @@ struct CalendarScreenPanelView: View {
                     recordingCard(live)
                     rule
                 }
+                if lacksAccounts {
+                    connectCard
+                }
                 if let next = idle.next {
                     nextSection(next)
                 } else {
@@ -423,6 +480,33 @@ struct CalendarScreenPanelView: View {
             .padding(TranscriberTheme.spacing20)
         }
         .scrollBounceBehavior(.basedOnSize)
+    }
+
+    /// Nothing is connected, so there is nothing to read or add but the Mac's own calendars.
+    private var lacksAccounts: Bool {
+        !appState.calendarAccounts.contains { $0.isEnabled && $0.provider != .apple }
+    }
+
+    private var connectCard: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+            Text(CalendarScreenPanelCopy.noAccounts)
+                .font(TranscriberTheme.calloutMedium())
+                .foregroundStyle(TranscriberTheme.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            paragraph(CalendarScreenPanelCopy.connectSentence)
+            buttonRow {
+                Button { Task { await controller.connectGoogleCalendarAccount() } } label: {
+                    TranscriberButtonLabel(CalendarScreenPanelCopy.connectGoogle)
+                }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+                if appState.microsoftCalendarConfigured {
+                    Button { Task { await controller.connectMicrosoftCalendarAccount() } } label: {
+                        TranscriberButtonLabel(CalendarScreenPanelCopy.connectMicrosoft)
+                    }
+                    .buttonStyle(.transcriber(.secondary, size: .regular))
+                }
+            }
+        }
     }
 
     private func recordingCard(_ live: CalendarPanelLive) -> some View {
@@ -542,32 +626,42 @@ struct CalendarScreenPanelView: View {
         }
     }
 
-    /// The head of a new event. The form stands here once it exists. An account that may only
-    /// read asks for editing here, with the chosen time kept.
+    /// The form of a new or edited event. An account that may only read asks for editing here
+    /// first, with the chosen time kept.
+    @ViewBuilder
     private func draftPane(_ draft: CalendarScreenDraft, width: CGFloat) -> some View {
-        let time = CalendarScreenPanelModel.facts(
-            start: draft.event.start, end: draft.event.end, isAllDay: draft.event.isAllDay, calendar: context.calendar)
-        let targets = controller.calendarWriteTargets()
-        let consent = appState.calendarAccountWriteConsent
-        let accounts = appState.calendarAccounts.filter { $0.isEnabled && $0.provider != .apple }
-        // Editing is asked for the chosen calendar's account, or when no account may write yet.
-        let asks = draft.target.map(\.account).flatMap { consent[$0.id] == true ? nil : $0 }
-            ?? (accounts.contains { consent[$0.id] == true } ? nil : accounts.first)
-        let kept = CalendarScreenPanelModel.keptTime(
-            start: draft.event.start, end: draft.event.end, calendar: context.calendar)
-        return pane(title: asks == nil ? CalendarScreenPanelCopy.newEvent : CalendarScreenPanelCopy.allowEditingTitle,
-                    width: width) {
-            factsLine(asks.map { "\($0.email) · \(CalendarCopy.Integration.viewOnly)" } ?? time, hex: nil)
-                .padding(.top, TranscriberTheme.spacing4)
-        } content: {
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-                if let asks {
+        if let asks = consentAsked(draft) {
+            let targets = controller.calendarWriteTargets()
+            let kept = CalendarScreenPanelModel.keptTime(
+                start: draft.event.start, end: draft.event.end, calendar: context.calendar)
+            pane(title: CalendarScreenPanelCopy.allowEditingTitle, width: width) {
+                factsLine("\(asks.email) · \(CalendarCopy.Integration.viewOnly)", hex: nil)
+                    .padding(.top, TranscriberTheme.spacing4)
+            } content: {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
                     consentCard(asks)
                     paragraph(CalendarScreenPanelCopy.chosenTimeKept(kept))
                     if !targets.isEmpty { writableChoice(draft, targets: targets) }
                 }
             }
+        } else {
+            CalendarScreenEventForm(context: context, draft: draft)
         }
+    }
+
+    /// The account to ask: the chosen calendar's, or the first one when no calendar at all
+    /// takes a new event yet.
+    private func consentAsked(_ draft: CalendarScreenDraft) -> CalendarAccount? {
+        guard draft.original == nil else { return nil }
+        let consent = appState.calendarAccountWriteConsent
+        if let chosen = draft.target?.account {
+            return chosen.provider == .apple || consent[chosen.id] == true ? nil : chosen
+        }
+        let accounts = appState.calendarAccounts.filter { $0.isEnabled && $0.provider != .apple }
+        let sources = CalendarScreenTargets.sources(appState: appState, controller: controller, store: .standard)
+        let mac = Set(CalendarScreenColumnModel.writableMac(sources).map(\.id))
+        if let id = CalendarScreenColumnModel.defaultCalendarID(sources), mac.contains(id) { return nil }
+        return accounts.contains { consent[$0.id] == true } ? nil : accounts.first
     }
 
     private func consentCard(_ account: CalendarAccount) -> some View {

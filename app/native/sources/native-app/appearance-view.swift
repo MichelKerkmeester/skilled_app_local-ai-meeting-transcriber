@@ -233,7 +233,7 @@ struct AppearanceThemesView: View {
 
 /// One theme tile: the artwork thumbnail, the name, an In use badge on the active theme and a
 /// delete action for the user's own themes.
-private struct AppearanceThemeTile: View {
+struct AppearanceThemeTile: View {
     let theme: OverlayTheme
     let isSelected: Bool
     let onSelect: () -> Void
@@ -261,6 +261,7 @@ private struct AppearanceThemeTile: View {
                             TranscriberBadge(text: SettingsCopy.AppearanceView.inUseBadge, tone: .accent)
                         }
                     }
+                    .frame(minHeight: rem(TranscriberBadge.height))
                     Text(theme.tier.label)
                         .font(TranscriberTheme.metadata())
                         .foregroundStyle(TranscriberTheme.textTertiary)

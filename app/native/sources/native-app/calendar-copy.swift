@@ -225,7 +225,8 @@ enum CalendarCopy {
         static let kindUpcoming = "upcoming"
 
         static func failureLine(_ failure: String) -> String {
-            "\(failure). Recorded meetings still show."
+            // A system reason usually brings its own full stop.
+            "\(failure.hasSuffix(".") ? String(failure.dropLast()) : failure). Recorded meetings still show."
         }
 
         static func dayPickerLabel(title: String, facts: String) -> String {

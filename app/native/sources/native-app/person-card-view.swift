@@ -534,13 +534,13 @@ struct PersonPanelView: View {
                 Button(action: onCancelDetails) {
                     TranscriberButtonLabel(PeopleCopy.cancel)
                 }
-                .buttonStyle(.transcriber(.secondary, size: .compact))
+                .buttonStyle(.transcriber(.secondary, size: .regular))
                 .fixedSize(horizontal: true, vertical: false)
                 .transcriberHelp(PeopleCopy.cancel)
                 Button(action: onSaveDetails) {
                     TranscriberButtonLabel(PeopleCopy.save)
                 }
-                .buttonStyle(.transcriber(.secondary, size: .compact))
+                .buttonStyle(.transcriber(.secondary, size: .regular))
                 .fixedSize(horizontal: true, vertical: false)
                 .disabled(!detailsSaveReady)
                 .transcriberHelp(PeopleCopy.save)
@@ -551,7 +551,7 @@ struct PersonPanelView: View {
             Button(action: tab == .details ? { onBeginDetailsEdit(nil) } : onEdit) {
                 TranscriberButtonLabel(PeopleCopy.edit, leading: .pencilSimple)
             }
-            .buttonStyle(.transcriber(.secondary, size: .compact))
+            .buttonStyle(.transcriber(.secondary, size: .regular))
             .fixedSize(horizontal: true, vertical: false)
             .focused($detailsEditFocused)
             .transcriberHelp(title)

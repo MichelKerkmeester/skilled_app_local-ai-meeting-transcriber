@@ -1462,12 +1462,12 @@ struct TemplatesPage: View {
                                           actionTitle: TemplatesCopy.Page.undo,
                                           action: { restoreRemovedBlock(backup) })
                             .padding(.horizontal, TranscriberTheme.spacing20)
-                            .padding(.top, TranscriberTheme.spacing12)
+                            .padding(.vertical, TranscriberTheme.spacing12)
                     }
                     if let reason = blocksUnavailableReason {
                         TranscriberNotice(style: .info, presentation: .panel, message: reason)
                             .padding(.horizontal, TranscriberTheme.spacing20)
-                            .padding(.top, TranscriberTheme.spacing12)
+                            .padding(.vertical, TranscriberTheme.spacing12)
                     }
                     // Both faces stay mounted while the other shows, as the two layout editors
                     // do, so a switch back keeps each face its place in the draft.
@@ -3338,8 +3338,10 @@ struct TemplatesPage: View {
         narrowShowsDetail = true
         blocksMode = .blocks
         blocksState.reset()
-        editingName = false
         removedBlockBackup = nil
+        // A copy is renamed first, so its name opens with the keyboard in it.
+        editingName = true
+        DispatchQueue.main.async { nameFocused = true }
     }
 
     private func startDraft(from definition: MeetingTemplateDefinition) {

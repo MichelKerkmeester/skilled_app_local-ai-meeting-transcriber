@@ -157,6 +157,11 @@ struct MeetingPageProbe {
         return CGRect(x: local.minX, y: probe.window.frame.height - local.maxY, width: local.width, height: local.height)
     }
 
+    /// The page as drawn, with its size in points, to read the ink of its words.
+    func picture() -> (NSBitmapImageRep, CGSize)? {
+        probe.snapshot().map { ($0, probe.window.frame.size) }
+    }
+
     /// The text view of the notes editor.
     var editor: NSTextView? {
         func find(_ view: NSView) -> NSTextView? {

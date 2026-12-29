@@ -184,6 +184,7 @@ A date entry control with its own calendar panel and a typed date entry.
 ### Other files
 
 - Calendar event editing file: `calendar-event-editing.swift`
+- Calendar screen event form file: `calendar-screen-event-form.swift`
 - Meeting chat scope picker file: `meeting-chat-scope-picker.swift`
 <!-- component-pages:where-used:end -->
 

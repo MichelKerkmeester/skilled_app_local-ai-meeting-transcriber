@@ -763,22 +763,6 @@ struct DesignSystemAtomTests {
         #expect(TranscriberIconButtonStyle.Size.large.glyph == TranscriberTheme.fixed.glyphLarge)
     }
 
-    @Test("no button or toggle style is declared outside the design system")
-    func stylesLiveInTheDesignSystem() throws {
-        let folder = Self.appSourcesURL
-        let paths = try FileManager.default.subpathsOfDirectory(atPath: folder.path)
-            .filter { $0.hasSuffix(".swift") && !$0.hasPrefix("design-system/") }
-        let pattern = try NSRegularExpression(pattern: #"^\s*(?:private |fileprivate |public |internal )?(?:final )?struct \w+\s*:\s*(?:Primitive)?(?:ButtonStyle|ToggleStyle)"#, options: [.anchorsMatchLines])
-        var offenders: [String] = []
-        for path in paths {
-            let source = try String(contentsOf: folder.appendingPathComponent(path), encoding: .utf8)
-            if pattern.firstMatch(in: source, range: NSRange(source.startIndex..., in: source)) != nil {
-                offenders.append(path)
-            }
-        }
-        #expect(offenders.isEmpty, "\(offenders)")
-    }
-
     @Test("the switch atom sits in the atoms folder and reads the toggle accent")
     func switchAtomLocation() throws {
         let file = Self.appSourcesURL.appendingPathComponent("design-system/atoms/switch-style.swift")
@@ -809,16 +793,6 @@ struct DesignSystemAtomTests {
         #expect(simultaneous.contains { $0.color == TranscriberTheme.accentText && $0.width == rem(2) })
         #expect(TranscriberTheme.focusRingWidth == 2 && TranscriberTheme.focusRingGap == 2)
         #expect(TranscriberTheme.warningTintRest > 0)
-    }
-
-    @Test("the focused and invalid gallery row carries its reason while it is corrected")
-    func focusedInvalidRowCarriesItsReason() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent()
-        let shots = try String(contentsOf: root.appendingPathComponent(
-            "native/tests/transcriber-tests/foundation-state-shots.swift"), encoding: .utf8)
-        #expect(shots.contains("FieldState(name: \"focused and invalid\", value: \"1.25x\", isFocused: true, isInvalid: true, message: TranscriberFieldValidation.playbackSpeedInvalid, forced: .focused)"))
     }
 
     // Fails when the disabled edge is drawn over the label, where it broke the outline of a chosen

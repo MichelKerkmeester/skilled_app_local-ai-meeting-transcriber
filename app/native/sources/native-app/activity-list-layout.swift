@@ -671,8 +671,8 @@ extension ActivityNotice {
 
 /// The Dismiss of a notice. It stays at actual size with its notice on a zoom exempt surface.
 struct ActivityNoticeCloseButton: View {
-    /// The smallest hit target a control may take, at actual size.
-    static let minimumSide: CGFloat = 24
+    /// The size of the button it stands beside, so the two share one height and one centre line.
+    static let size = TranscriberControlSize.regular
     let help: String
     let action: () -> Void
     @Environment(\.transcriberZoomExempt) private var exempt
@@ -682,10 +682,10 @@ struct ActivityNoticeCloseButton: View {
         Button(action: action) {
             TranscriberIcon(.x, size: m.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textRow)
-                .frame(width: m.rem(Self.minimumSide), height: m.rem(Self.minimumSide))
+                .frame(width: m.rem(Self.size.height), height: m.rem(Self.size.height))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriber(.quiet))
+        .buttonStyle(.transcriberIcon(size: Self.size))
         .transcriberHelp(help)
         .accessibilityLabel(help)
     }

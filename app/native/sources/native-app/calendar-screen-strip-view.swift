@@ -116,6 +116,12 @@ struct CalendarScreenBarRows: View {
     var rowLimit = Int.max
     let context: CalendarScreenContext
 
+    private func menu(_ id: String) -> [TranscriberActionSection] {
+        let events = context.data.allDayEvents + context.data.inputs.events
+        guard let event = events.first(where: { CalendarAnswers.key($0) == id }) else { return [] }
+        return CalendarScreenBlockMenu.sections(for: event, context: context)
+    }
+
     var body: some View {
         ZStack(alignment: .topLeading) {
             Color.clear.frame(width: columnWidth * CGFloat(layout.columnCount), height: 0)
@@ -130,6 +136,9 @@ struct CalendarScreenBarRows: View {
                         isChosen: context.model.chosenBlockID == .event(item.id) || isFound(item),
                         startsEarlier: bar.startsEarlier, endsLater: bar.endsLater,
                         onSelect: { context.model.choose(.block(.event(item.id))) })
+                        .transcriberItemContextMenu(
+                            itemID: "calendar-screen-bar-\(item.id)", title: item.title, sections: menu(item.id),
+                            isEnabled: !menu(item.id).isEmpty)
                         .frame(width: max(columns * columnWidth - leading - trailing, 0),
                                height: rem(CalendarScreenBarMetrics.height))
                         .offset(x: CGFloat(bar.firstColumn) * columnWidth + leading,

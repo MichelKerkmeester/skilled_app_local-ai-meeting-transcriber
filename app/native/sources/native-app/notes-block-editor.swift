@@ -4335,7 +4335,7 @@ struct NotesBlockEditor: View {
         return HStack(spacing: TranscriberTheme.spacing8) {
             Button { chooseTaskOrder(byOwner: !isGrouped) } label: {
                 TranscriberButtonLabel(isGrouped ? NotesTaskOrder.inOrderTitle : NotesTaskOrder.byOwnerTitle, size: .compact)
-                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .foregroundStyle(TranscriberTheme.textPrimary)
                     .frame(width: NotesEditorLayout.taskOrderButtonWidth())
                     .frame(minHeight: rem(NotesEditorMetrics.handleGripWidth))
             }

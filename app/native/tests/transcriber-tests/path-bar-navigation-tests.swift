@@ -826,12 +826,25 @@ struct PathBarNavigationTests {
         defer { page.close() }
         page.controller.showMeetingDocument(id: page.olderID)
         await page.settle(20)
+        // A loaded machine lays the row out late, so the resting row is read only once its edges
+        // and pixels stood still for three reads in a row, at most four seconds.
+        var still = 0
+        var last = (page.rowEdges, page.rowPicture())
+        for _ in 0..<80 where still < 3 {
+            try? await Task.sleep(for: .milliseconds(50))
+            let now = (page.rowEdges, page.rowPicture())
+            still = now.0 == last.0 && now.1 == last.1 ? still + 1 : 0
+            last = now
+        }
         let edges = page.rowEdges
         let resting = page.rowPicture()
         #expect(edges.count > 6)
-        let part = try #require(page.part("Meetings"))
+        _ = try #require(page.part("Meetings"))
         // A loaded machine can drop the first synthetic move, so the pointer is moved until it shows.
-        for _ in 0..<20 where page.rowPicture() == resting { await page.point(at: part) }
+        // The part is read again each time: a row drawn again leaves an older node without a frame.
+        for _ in 0..<20 where page.rowPicture() == resting {
+            if let part = page.part("Meetings") { await page.point(at: part) }
+        }
         // Without a visible change the pointer never reached the part and the edges prove nothing.
         #expect(page.rowPicture() != resting,
                 "window shown \(page.window.isVisible), tracking areas \(page.host.trackingAreas.count), pointer \(NSEvent.mouseLocation)")

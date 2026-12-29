@@ -732,7 +732,10 @@ struct MeetingNowOverlayLifecycleTests {
         #expect(!veil.covers(CGRect(x: 6000, y: 6000, width: 400, height: 200)))
     }
 
-    @Test("a set of six panels opened and closed two hundred times leaves nothing behind")
+    /// Every round keeps a weak hold on each panel and view it made, so one that leaks in any
+    /// round is counted at the end. Twenty-five rounds find a leak per round as surely as two
+    /// hundred did, in an eighth of the time.
+    @Test("a set of six panels opened and closed twenty-five times leaves nothing behind")
     @MainActor
     func sixPanelSetLeavesNothingBehind() async throws {
         let (controller, directory) = try makeVeilController(requiringScreen: false)
@@ -746,7 +749,7 @@ struct MeetingNowOverlayLifecycleTests {
         var weakPanels: [WeakBox<MeetingDisplayPanel>] = []
         var weakViews: [WeakBox<NSView>] = []
         var leakedKeyMonitors = 0
-        for round in 0..<200 {
+        for round in 0..<25 {
             let veil = VeilDisplays(displayProvider: { displays }, pointerProvider: { pointer },
                                     panelFactory: { HiddenVeilPanel(frame: $0, content: $1) },
                                 soundOpen: { _, _, _ in }, soundClose: {})

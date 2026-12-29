@@ -335,7 +335,7 @@ struct TranscriberNotice: View {
                 ActivityNoticeCloseButton(help: dismissHelp ?? "Dismiss", action: onDismiss)
                     // The hit target is taller than a text line. Without this it would push the words
                     // down, and the card would be deeper above them than below.
-                    .padding(.vertical, -m.spacing6)
+                    .padding(.vertical, -m.spacing8)
                     // The mark stands on the middle of the first line, where the leading glyph stands.
                     .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + m.spacing4 }
             }
@@ -641,7 +641,7 @@ struct TranscriberNotice: View {
             if let onDismiss {
                 ActivityNoticeCloseButton(help: dismissHelp ?? "Dismiss", action: onDismiss)
                     // The panel's mark: a hit target taller than a line must not push the words down.
-                    .padding(.vertical, -TranscriberTheme.spacing6)
+                    .padding(.vertical, -TranscriberTheme.spacing8)
                     .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + TranscriberTheme.spacing4 }
             }
         }

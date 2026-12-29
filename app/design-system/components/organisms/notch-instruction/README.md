@@ -43,7 +43,7 @@ The live instruction panel under the notch for working and review states.
 - A request scrolls beyond 64 points and its last line fades.
 - A reason keeps two lines and its full text in its help.
 - Review in app is the sole primary action with its arrow, grouped with Dismiss on one baseline.
-- Cancel is a compact secondary button. Dismiss is a compact quiet button.
+- Cancel is a compact secondary button. Dismiss is a quiet button, compact alone and regular beside Review in app.
 
 ### Surface
 

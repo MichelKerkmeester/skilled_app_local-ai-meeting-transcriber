@@ -93,6 +93,7 @@ One notice model for inline updates, errors, success and progress states, for an
 - The panel is a `cornerPanel` card with a `glyphSmall` glyph on the first text line.
 - One action sits at the right end of the first line on its first baseline, before any close button.
 - The close mark stands on the middle of that line where the glyph stands. It adds no height.
+- The close button is a regular icon button, 28 points square. It shares the height and centre line of the action.
 - The words wrap before the button moves. It goes under them only with less than 200 points.
 
 ### Bar and banner
@@ -274,6 +275,8 @@ One notice model for inline updates, errors, success and progress states, for an
 - Activity list layout file: `activity-list-layout.swift`
 - Calendar event editing file: `calendar-event-editing.swift`
 - Calendar integration views file: `calendar-integration-views.swift`
+- Calendar screen commit file: `calendar-screen-commit.swift`
+- Calendar screen event form file: `calendar-screen-event-form.swift`
 - Floating meeting transcript panel file: `floating-meeting-transcript-panel.swift`
 - Meeting audio warning notice file: `meeting-audio-warning-notice.swift`
 - Meeting page models file: `meeting-page-models.swift`

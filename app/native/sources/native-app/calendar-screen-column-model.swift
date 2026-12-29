@@ -98,6 +98,13 @@ enum CalendarScreenColumnModel {
         return sources.isReading ? CalendarScreenColumnCopy.loadingCalendars : CalendarScreenColumnCopy.noCalendarsRead
     }
 
+    /// The Mac's calendars that take a new event.
+    static func writableMac(_ sources: CalendarColumnSources) -> [AvailableCalendar] {
+        sources.macCalendars.filter {
+            !readOnlyMacTypes.contains($0.typeLabel) && !sources.disabledIDs.contains($0.id)
+        }
+    }
+
     /// The person's choice while it can still take an event. Until then the first account's
     /// primary calendar, and with no account the Mac's only calendar that takes events.
     static func defaultCalendarID(_ sources: CalendarColumnSources) -> String? {
@@ -105,9 +112,7 @@ enum CalendarScreenColumnModel {
         let accountWritable = accounts.flatMap { account in
             sources.accountCalendars.filter { $0.accountID == account.id && $0.canWrite }
         }.filter { !sources.disabledIDs.contains($0.id) }
-        let macWritable = sources.macCalendars.filter {
-            !readOnlyMacTypes.contains($0.typeLabel) && !sources.disabledIDs.contains($0.id)
-        }
+        let macWritable = writableMac(sources)
         let writable = accountWritable.map(\.id) + macWritable.map(\.id)
         if let stored = sources.storedDefaultID, writable.contains(stored) { return stored }
         if let primary = accountWritable.first(where: \.isPrimary) { return primary.id }

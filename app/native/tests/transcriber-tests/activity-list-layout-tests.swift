@@ -462,9 +462,9 @@ extension ActivityRowTests {
         #expect(top >= 0 && top < rem(TranscriberListMetrics.rowHeight) / 2, "the text starts \(top) down")
     }
 
-    @Test("The notice close button keeps a 24 point target and the Dictations bar counts the whole filtered library")
+    @Test("The notice close button keeps a regular target and the Dictations bar counts the whole filtered library")
     func noticeCloseTargetAndDictationsBarTotal() throws {
-        #expect(ActivityNoticeCloseButton.minimumSide == 24)
+        #expect(ActivityNoticeCloseButton.size == .regular)
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
@@ -472,7 +472,7 @@ extension ActivityRowTests {
         #expect(view.contains("total: appState.filteredDictationStats.totalSessions"))
         #expect(!view.contains("total: appState.dictationRows.count"))
         let layout = try String(contentsOf: root.appendingPathComponent("native/sources/native-app/activity-list-layout.swift"), encoding: .utf8)
-        #expect(layout.contains("m.rem(Self.minimumSide)"))
+        #expect(layout.contains("m.rem(Self.size.height)"))
         #expect(!layout.contains("m.rem(22)"))
     }
 

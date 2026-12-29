@@ -110,6 +110,12 @@ final class CalendarEventEditorModel {
     var canEdit: Bool { isWriteConsented }
     var showsEditActions: Bool { isWriteConsented && event.canModify }
     var showsDeleteAction: Bool { showsEditActions }
+    /// Outlook mails the guests when the organizer deletes, so the question must not read as quiet.
+    var deleteNotice: String? {
+        let event = currentEvent
+        return event.source == .microsoftCalendar && event.isOrganizer && event.hasOtherGuests
+            ? CalendarCopy.Write.outlookMails : nil
+    }
     var showsRSVP: Bool { isWriteConsented && event.myResponse != nil }
     /// Text that cannot be read keeps Save on, because pressing it is what says so.
     var canSave: Bool { !typed.endsTooEarly(in: draft) }
@@ -495,6 +501,16 @@ struct CalendarEventPopover: View {
     }
 
     private func deleteConfirmation(_ event: UnifiedCalendarEvent) -> some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+            if let notice = model.deleteNotice {
+                Text(notice)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            deleteChoices(event)
+        }
+    }
+
+    private func deleteChoices(_ event: UnifiedCalendarEvent) -> some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             Text(event.isRecurring ? CalendarCopy.EventEditor.deleteOccurrenceQuestion : CalendarCopy.EventEditor.deleteEventQuestion)
             Spacer()

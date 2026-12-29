@@ -186,8 +186,12 @@ enum CalendarScreenPanelModel {
     private static func allow(_ event: UnifiedCalendarEvent, into detail: inout CalendarPanelDetail,
                               source: CalendarPanelSource) {
         detail.event = event
-        // The Mac's calendars cannot change a participant, and the app does not write them yet.
-        guard event.source != .eventKit else { return }
+        // A Mac calendar takes changes and copies, and no answer: it cannot change a participant.
+        guard event.source != .eventKit else {
+            detail.canEdit = event.canModify
+            detail.canCopy = event.canModify
+            return
+        }
         let consented = event.accountID.map(source.consentedAccounts.contains) ?? false
         detail.viewOnly = !consented
         detail.canAnswer = consented && event.myResponse != nil

@@ -413,6 +413,7 @@ private final class PerformanceBudget {
     /// It is nil for a step that proves its work in another way.
     private func step(
         _ name: String, budget: Double?,
+        restsBeforeEachRepeat: Bool = true,
         reset: () async throws -> Void = {},
         arrived: (Int) -> Bool? = { _ in nil },
         action: (Int) async throws -> Void
@@ -425,9 +426,11 @@ private final class PerformanceBudget {
         var instructions: [Double] = []
         var times: [Double] = []
         for repeatIndex in 0..<6 {
+            // A step without a reset starts where the rest after its last repeat left it, so a
+            // second rest before the action would only wait. A reset moves the page and rests.
             try await reset()
             draw()
-            try await settle()
+            if restsBeforeEachRepeat || repeatIndex == 0 { try await settle() }
             if measured, let already = arrived(repeatIndex) {
                 try #require(!already, "\(name): already there before repeat \(repeatIndex)")
             }
@@ -606,7 +609,7 @@ private final class PerformanceBudget {
         try await settle()
         let editor = try #require(window.firstResponder as? NSTextView)
         let word = Array("agenda")
-        let letter = try await step("letter in the list search", budget: Budget.letterInListSearch, arrived: { index in
+        let letter = try await step("letter in the list search", budget: Budget.letterInListSearch, restsBeforeEachRepeat: false, arrived: { index in
             editor.string == String(word[...index])
         }) { index in
             editor.insertText(String(word[index]), replacementRange: NSRange(location: NSNotFound, length: 0))
@@ -621,7 +624,7 @@ private final class PerformanceBudget {
         let mainThread = PerformanceCounters.mainThread(library)
         let searchesBefore = PerformanceCounters.value(.globalSearch, scope: library)
         let onMainBefore = PerformanceCounters.value(.globalSearch, scope: mainThread)
-        _ = try await step("letter in global search", budget: Budget.letterInGlobalSearch) { index in
+        _ = try await step("letter in global search", budget: Budget.letterInGlobalSearch, restsBeforeEachRepeat: false) { index in
             let query = GlobalSearchQuery(
                 text: String("agenda".prefix(index + 1)),
                 from: day.addingTimeInterval(-90 * 86_400), until: day.addingTimeInterval(86_400))
@@ -654,7 +657,7 @@ private final class PerformanceBudget {
         }
         try #require(arrowDown(), "no list took the arrow key")
         let chosenBeforeArrows = state.foldersPage.chosen
-        let arrow = try await step("arrow key in the list", budget: Budget.arrowKey) { _ in
+        let arrow = try await step("arrow key in the list", budget: Budget.arrowKey, restsBeforeEachRepeat: false) { _ in
             try #require(arrowDown(), "the list did not take the arrow key")
         }
         // The key moves the highlight on the folders list, so the steps above did their work.
@@ -682,7 +685,7 @@ private final class PerformanceBudget {
             list.reflectScrolledClipView(list.contentView)
         }
         scrollList(to: 0)
-        _ = try await step("scroll the list by 600 points", budget: Budget.scrollList) { index in
+        _ = try await step("scroll the list by 600 points", budget: Budget.scrollList, restsBeforeEachRepeat: false) { index in
             scrollList(to: CGFloat(index + 1) * 600)
         }
         // Rows that turn out taller than expected may move the list a little.
@@ -715,7 +718,7 @@ private final class PerformanceBudget {
         scrollFeed(to: 0)
         try await showList()
 
-        let refresh = try await step("unchanged refresh", budget: Budget.unchangedRefresh) { _ in
+        let refresh = try await step("unchanged refresh", budget: Budget.unchangedRefresh, restsBeforeEachRepeat: false) { _ in
             controller.syncAppState()
         }
         limit("connections on an unchanged refresh", refresh.connections, atMost: Budget.connections)
@@ -760,7 +763,7 @@ private final class PerformanceBudget {
         try await settle()
         let chatEditor = try #require(window.firstResponder as? NSTextView)
         let chatWord = Array("agenda")
-        let chatLetter = try await step("letter in the chat search", budget: Budget.letterInChatSearch, arrived: { index in
+        let chatLetter = try await step("letter in the chat search", budget: Budget.letterInChatSearch, restsBeforeEachRepeat: false, arrived: { index in
             chatEditor.string == String(chatWord[...index])
         }) { index in
             chatEditor.insertText(String(chatWord[index]), replacementRange: NSRange(location: NSNotFound, length: 0))
@@ -835,7 +838,7 @@ private final class PerformanceBudget {
                              startTime: "2026-12-10T11:03:00Z", durationSeconds: 1_500,
                              folderID: nil, hasRecording: true)
         })
-        let terminalLetter = try await step("letter in the terminal list search", budget: Budget.terminalListSearch) { index in
+        let terminalLetter = try await step("letter in the terminal list search", budget: Budget.terminalListSearch, restsBeforeEachRepeat: false) { index in
             _ = TerminalMeetingListLogic.matching(terminalSearchItems, query: String("agenda".prefix(index + 1)))
         }
         limit("connections on a letter in the terminal list search", terminalLetter.connections, atMost: Budget.connections)

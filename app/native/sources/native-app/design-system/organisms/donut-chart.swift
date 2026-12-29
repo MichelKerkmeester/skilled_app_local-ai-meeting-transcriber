@@ -253,7 +253,9 @@ struct TranscriberDonutChart<Footer: View>: View {
                         .transcriberCut(slice.label)
                         // A form on trial asks for the whole name, so a narrow card refuses it.
                         .fixedSize(horizontal: wholeNames, vertical: false)
-                    Spacer(minLength: TranscriberTheme.spacing8)
+                    // The row spacing already parts name and count, so the spacer takes only
+                    // what the name leaves.
+                    Spacer(minLength: 0)
                     Text(slice.value.formatted())
                         .font(TranscriberTheme.calloutMedium())
                         .monospacedDigit()
