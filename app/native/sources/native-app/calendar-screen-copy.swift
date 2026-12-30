@@ -19,6 +19,7 @@ enum CalendarScreenCopy {
     static let panelAreaLabel = "Details panel"
 
     static let todayLetter = "T"
+    static func joinHelp(_ action: String, _ title: String) -> String { "\(action): \(title)" }
     static let newEvent = "New event"
     static let search = "Search calendar"
     static let shortcuts = "Keyboard shortcuts"

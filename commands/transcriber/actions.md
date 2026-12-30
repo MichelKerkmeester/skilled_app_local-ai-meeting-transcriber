@@ -26,6 +26,8 @@ Gathers unticked items so none stays behind in one meeting.
 
 - Ticks nothing off. That needs the item named and a yes.
 - An item without an owner is listed as unassigned.
+- Check the Do not share mark first: a meeting whose JSON carries `"sharing": {"allowed": false}` is marked.
+- Marked meetings give no action items here. Say how many were left out and why.
 
 ---
 

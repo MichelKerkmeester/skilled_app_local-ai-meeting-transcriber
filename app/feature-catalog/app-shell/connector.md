@@ -44,7 +44,7 @@ A user meets it indirectly through the themes it changes: the connector edits th
 | `native/sources/transcriber-cli/connector/theme-store.swift` | Shared | line 65: ConnectorThemeStore reads and writes the overlay theme library, line 28: ThemeLibrarySync keeps sync off by default |
 | `native/sources/native-app/overlay-theme-preview.swift` | Shared | line 12: OverlayThemePreview renders a sample-data preview, line 13: sampleTitle names the invented sample meeting, line 39: png renders the PNG |
 | `native/sources/native-app/overlay-theme.swift` | Shared | line 653: OverlayThemeCatalog exposes the theme library and selection to the CLI target |
-| `native/sources/transcriber-cli/cli.swift` | Handler | line 409: TranscriberCLI registers ConnectorCommand in its subcommand list and spec payload |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 416: TranscriberCLI registers ConnectorCommand in its subcommand list and spec payload |
 
 ### Validation And Tests
 

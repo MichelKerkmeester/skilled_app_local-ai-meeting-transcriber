@@ -49,20 +49,20 @@ A refused call or unknown window name exits 4 with `invalid_input`. A valid wind
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/transcriber-cli/ui-command.swift` | Handler | line 14: UICommand declares the seven commands and their spec entries |
-| `native/sources/transcriber-cli/ui-command.swift` | Shared | line 74: send makes the private reply folder, posts the request and waits for the reply |
+| `native/sources/transcriber-cli/ui-command.swift` | Shared | line 75: send makes the private reply folder, posts the request and waits for the reply |
 | `native/sources/transcriber-cli/ui-command.swift` | Shared | line 45: exitCode maps each failure code to its exit status |
-| `native/sources/transcriber-cli/ui-command.swift` | Handler | line 175: UISnapshotCommand checks the output path and prints the privacy warning |
-| `native/sources/transcriber-cli/ui-command.swift` | Handler | line 269: UIClickCommand takes exactly one of the identifier, the label and the point |
+| `native/sources/transcriber-cli/ui-command.swift` | Handler | line 176: UISnapshotCommand checks the output path and prints the privacy warning |
+| `native/sources/transcriber-cli/ui-command.swift` | Handler | line 270: UIClickCommand takes exactly one of the identifier, the label and the point |
 | `native/sources/transcriber-core/ui-inspection.swift` | Shared | line 25: isEnabled reads the environment variable and the default |
 | `native/sources/transcriber-core/ui-inspection.swift` | Shared | line 35: isAcceptableReplyPath admits only reply.json in a real transcriber-ui folder |
-| `native/sources/transcriber-core/ui-inspection.swift` | Shared | line 249: textLines prints one indented line per element |
-| `native/sources/transcriber-core/ui-inspection.swift` | Shared | line 396: UIKeyCombo parses a combo into modifiers, a key code and characters |
-| `native/sources/native-app/ui-inspection-server.swift` | Handler | line 57: start begins listening at launch with the switch read once |
-| `native/sources/native-app/ui-inspection-server.swift` | Handler | line 85: handle answers each request, or ignores it for another bundle id |
-| `native/sources/native-app/ui-inspection-server.swift` | Shared | line 211: write puts the reply in place without replacing one already there |
-| `native/sources/native-app/ui-inspection-server.swift` | Shared | line 290: snapshot draws the frame view into a PNG readable by the user alone |
-| `native/sources/native-app/ui-inspection-server.swift` | Shared | line 407: focus reads the responder, the ring and the focused element |
-| `native/sources/native-app/ui-inspection-server.swift` | Shared | line 477: clickTarget chooses an element's press or a mouse click at a point |
+| `native/sources/transcriber-core/ui-inspection.swift` | Shared | line 251: textLines prints one indented line per element |
+| `native/sources/transcriber-core/ui-inspection.swift` | Shared | line 398: UIKeyCombo parses a combo into modifiers, a key code and characters |
+| `native/sources/native-app/ui-inspection-server.swift` | Handler | line 59: start begins listening at launch with the switch read once |
+| `native/sources/native-app/ui-inspection-server.swift` | Handler | line 88: handle answers each request, or ignores it for another bundle id |
+| `native/sources/native-app/ui-inspection-server.swift` | Shared | line 223: write puts the reply in place without replacing one already there |
+| `native/sources/native-app/ui-inspection-server.swift` | Shared | line 287: snapshot draws the frame view into a PNG readable by the user alone |
+| `native/sources/native-app/ui-inspection-server.swift` | Shared | line 419: focus reads the responder, the ring and the focused element |
+| `native/sources/native-app/ui-inspection-server.swift` | Shared | line 489: clickTarget chooses an element's press or a mouse click at a point |
 | `native/sources/native-app/app-delegate.swift` | Handler | line 70: UIInspectionServer starts listening once the controller has started |
 
 ### Validation And Tests

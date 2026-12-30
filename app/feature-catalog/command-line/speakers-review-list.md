@@ -33,8 +33,8 @@ Each `SpeakerReviewBatchRow` carries `batchID`, `startedAt`, `meetingIDs`, `voic
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/speakers-review-command.swift` | Handler | line 752: SpeakersReviewListCommand declares the command and emits the rows |
-| `native/sources/transcriber-cli/speakers-review-command.swift` | Shared | line 514: reviewList maps each stored batch to a `SpeakerReviewBatchRow` |
+| `native/sources/transcriber-cli/speakers-review-command.swift` | Handler | line 760: SpeakersReviewListCommand declares the command and emits the rows |
+| `native/sources/transcriber-cli/speakers-review-command.swift` | Shared | line 521: reviewList maps each stored batch to a `SpeakerReviewBatchRow` |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 2379: speakerReviewBatches reads the batches of mixed route prints with their meetings and counts |
 
 ### Validation And Tests

@@ -511,6 +511,8 @@ struct CalendarScreenEventForm: View {
     }
 
     private func cancel() {
+        // Escape during a drag puts the block back and leaves the form as it is.
+        guard !model.drag.cancel() else { return }
         model.dismissChoice()
     }
 

@@ -30,9 +30,14 @@ public struct TranscriberHistoryAccess: Sendable {
         let meetingEnd = min(interval.end, meetingScope?.endDateExclusive ?? interval.end)
         let scope = MeetingChatScope(selection: meetingScope?.selection ?? .all,
             startDate: meetingStart, endDateExclusive: meetingEnd)
-        let meetings = kinds.contains(.meetings) && meetingStart < meetingEnd && scope.selection != .meetings([]) ? try MeetingChatRetrieval(databaseURL: databaseURL).retrieve(
+        var meetings = kinds.contains(.meetings) && meetingStart < meetingEnd && scope.selection != .meetings([]) ? try MeetingChatRetrieval(databaseURL: databaseURL).retrieve(
             question: query.isEmpty ? "Daily recap" : query,
             scope: scope, broadRecap: query.isEmpty).passages : []
+        let states = DictationStore(databaseURL: databaseURL, readOnly: true)
+            .meetingSharingStates(ids: Array(Set(meetings.map(\.meetingID))))
+        for index in meetings.indices {
+            meetings[index].sharing = MeetingSharingNote(states[meetings[index].meetingID] ?? .unknown)
+        }
         var history: [TranscriberHistorySource] = []
         if !kinds.subtracting([.meetings]).isEmpty {
             let reader = try TranscriberHistoryReader(databaseURL: databaseURL)

@@ -90,21 +90,33 @@ enum TranscriberCalendarLogic {
         return cells
     }
 
-    static func monthTitle(_ month: Date, calendar: Calendar, locale: Locale) -> String {
+    /// A new formatter costs far more than a date it writes, and a month names every one of its
+    /// days, so each form is made once. The cache and a configured formatter are safe to share.
+    private nonisolated(unsafe) static let formatters = NSCache<NSString, DateFormatter>()
+
+    private static func formatter(_ form: String, calendar: Calendar, locale: Locale,
+                                  configure: (DateFormatter) -> Void) -> DateFormatter {
+        let key = [form, "\(calendar.identifier)", calendar.timeZone.identifier, "\(calendar.firstWeekday)",
+                   calendar.locale?.identifier ?? "", locale.identifier].joined(separator: "|") as NSString
+        if let kept = formatters.object(forKey: key) { return kept }
         let formatter = DateFormatter()
         formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
         formatter.locale = locale
-        formatter.dateFormat = "LLLL yyyy"
-        return formatter.string(from: month)
+        configure(formatter)
+        formatters.setObject(formatter, forKey: key)
+        return formatter
+    }
+
+    static func monthTitle(_ month: Date, calendar: Calendar, locale: Locale) -> String {
+        formatter("month", calendar: calendar, locale: locale) { $0.dateFormat = "LLLL yyyy" }.string(from: month)
     }
 
     static func fullDateLabel(_ date: Date, calendar: Calendar, locale: Locale) -> String {
-        let formatter = DateFormatter()
-        formatter.calendar = calendar
-        formatter.locale = locale
-        formatter.dateStyle = .full
-        formatter.timeStyle = .none
-        return formatter.string(from: date)
+        formatter("day", calendar: calendar, locale: locale) {
+            $0.dateStyle = .full
+            $0.timeStyle = .none
+        }.string(from: date)
     }
 
     static func addingMonths(_ delta: Int, to month: Date, calendar: Calendar) -> Date {
@@ -1121,7 +1133,7 @@ struct TranscriberDateField: View {
                 .accessibilityLabel(calendarWords)
         }
         .padding(.horizontal, TranscriberTheme.spacing2)
-        .frame(width: fillsWidth ? nil : rem(resolvedWidth), height: rem(TranscriberMenuTriggerLayout.popUpHeight))
+        .frame(width: fillsWidth ? nil : rem(TranscriberStep.roomFor(resolvedWidth, gaps: 2)), height: rem(TranscriberMenuTriggerLayout.popUpHeight))
         .frame(maxWidth: fillsWidth ? .infinity : nil)
         .background {
             RoundedRectangle(cornerRadius: corner)

@@ -131,9 +131,9 @@ The closed value control that opens the Menu panel's List variant with the chose
 | `TranscriberListMetrics.actionPanelNoticeHeight` | `76` | The notice part above the list before it is measured: a two-line callout and its margins. |
 | `TranscriberListMetrics.actionPanelSearchHeight` | `34` | The height of the action panel search field. |
 | `TranscriberListMetrics.actionPanelHairline` | `1` | The hairline width in an action panel. |
-| `TranscriberListMetrics.menuBackRowHeight` | `36` | The height of the menu panel back row. |
+| `TranscriberListMetrics.menuBackRowHeight` | `TranscriberRowHeight.list.height` | The height of the menu panel back row. |
 | `TranscriberListMetrics.actionPanelPreviewHeight` | `58` | The preview part under the list before it is measured: two lines of text and padding. |
-| `TranscriberListMetrics.actionPanelBackRowHeight` | `36` | The back row of a panel child page, tall enough that its words stand clear of the top edge. |
+| `TranscriberListMetrics.actionPanelBackRowHeight` | `TranscriberRowHeight.list.height` | The back row of a panel child page, tall enough that its words stand clear of the top edge. |
 | `TranscriberListMetrics.actionPanelScrollCap` | `340` | The scroll list cap of an action panel before it grows into available room. |
 | `TranscriberListMetrics.actionPanelWidth` | `330` | The action panel's own numbers, shared by the panel and the anchored menu placement so the measured panel and its placement cannot drift apart. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |

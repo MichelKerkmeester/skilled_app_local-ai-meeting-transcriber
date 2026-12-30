@@ -544,9 +544,7 @@ struct MeetingChatView: View {
                     if showsHeader {
                         header
                             .zIndex(TranscriberLayer.raised.zIndex)
-                        Rectangle()
-                            .fill(TranscriberTheme.surfaceBorder)
-                            .frame(height: TranscriberTheme.hairline)
+                        TranscriberDivider()
                             .allowsHitTesting(false)
                     }
                     if isFinding { findBar }
@@ -991,9 +989,7 @@ struct MeetingChatView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(recent.enumerated()), id: \.element.id) { index, session in
                         if index > 0 {
-                            Rectangle()
-                                .fill(TranscriberTheme.listHairline)
-                                .frame(height: TranscriberTheme.hairline)
+                            TranscriberDivider(tone: .list)
                                 .allowsHitTesting(false)
                         }
                         Button { coordinator.selectChat(id: session.id) } label: {
@@ -2357,8 +2353,10 @@ struct MeetingChatView: View {
                                     turn: turn,
                                     isEnabled: !coordinator.isBusy && !coordinator.isUpdatingChat,
                                     onCopy: {
-                                        NSPasteboard.general.clearContents()
-                                        NSPasteboard.general.setString(MeetingChatExporter.clipboardText(turn: turn), forType: .string)
+                                        controller.shareAnswer(.copy, turn: turn) {
+                                            NSPasteboard.general.clearContents()
+                                            NSPasteboard.general.setString(MeetingChatExporter.clipboardText(turn: turn), forType: .string)
+                                        }
                                     },
                                     onRetry: {
                                         let config = requestConfig
@@ -2487,6 +2485,7 @@ struct MeetingChatView: View {
         } else if let session = coordinator.sessions.first(where: { $0.id == turn.sessionID }) {
             HStack(spacing: TranscriberTheme.spacing4) {
                 MeetingChatCopyButton(text: MeetingChatExporter.clipboardText(turn: turn))
+                    .environment(\.meetingCopyGate, .asking { controller.sharingState(of: turn) })
                     .focused(focus, equals: .copy)
                 TranscriberMenuTrigger(itemID: "chat.answer.export", title: "Export answer",
                                   sections: answerExportSections(turn: turn, session: session),
@@ -2507,8 +2506,10 @@ struct MeetingChatView: View {
     private func answerContextMenuSections(turn: MeetingChatTurn, session: MeetingChatSession) -> [TranscriberActionSection] {
         var sections: [TranscriberActionSection] = [TranscriberActionSection(id: "chat-answer-copy", actions: [
             TranscriberAction(id: "chat-copy-answer", title: "Copy answer", symbol: "doc.on.doc") {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(MeetingChatExporter.clipboardText(turn: turn), forType: .string)
+                controller.shareAnswer(.copy, turn: turn) {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(MeetingChatExporter.clipboardText(turn: turn), forType: .string)
+                }
             },
         ])]
         sections += answerExportSections(turn: turn, session: session)
@@ -2522,16 +2523,20 @@ struct MeetingChatView: View {
         if turn.editableDraft != nil {
             sections.append(TranscriberActionSection(id: "chat-draft-copy", actions: [
                 TranscriberAction(id: "chat-copy-edited-draft", title: "Copy edited draft", symbol: "doc.on.doc") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(MeetingChatExporter.clipboardText(turn: turn, useEditedDraft: true), forType: .string)
+                    controller.shareAnswer(.copy, turn: turn) {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(MeetingChatExporter.clipboardText(turn: turn, useEditedDraft: true), forType: .string)
+                    }
                 },
             ]))
         }
         let exportRows = MeetingChatExporter.exportChoices(hasEditedDraft: turn.editableDraft != nil).map { choice in
             TranscriberAction(id: choice.id, title: choice.title,
                          symbol: choice.format == .pdf ? "doc.richtext" : "doc.text") {
-                MeetingChatExporter.export(turn: turn, session: session, useEditedDraft: choice.useEditedDraft,
-                                           format: choice.format, databaseURL: coordinator.store.databaseURL)
+                controller.shareAnswer(.chatExport, turn: turn) {
+                    MeetingChatExporter.export(turn: turn, session: session, useEditedDraft: choice.useEditedDraft,
+                                               format: choice.format, databaseURL: coordinator.store.databaseURL)
+                }
             }
         }
         sections.append(TranscriberActionSection(id: "chat-export", actions: exportRows))
@@ -2830,7 +2835,18 @@ private struct MeetingChatComposerEditor: NSViewRepresentable {
         }
         override func keyDown(with event: NSEvent) {
             guard !hasMarkedText() else { super.keyDown(with: event); return }
-            if let key = MeetingChatComposerKeys.key(keyCode: event.keyCode, flags: event.modifierFlags), onKey?(key) == true { return }
+            let key = MeetingChatComposerKeys.key(keyCode: event.keyCode, flags: event.modifierFlags)
+            if let key, onKey?(key) == true { return }
+            // With no suggestion to take, Tab leaves the composer. The text view would type it
+            // and keep the keyboard for good.
+            if key == .tab {
+                if event.modifierFlags.contains(.shift) {
+                    window?.selectKeyView(preceding: self)
+                } else {
+                    window?.selectKeyView(following: self)
+                }
+                return
+            }
             super.keyDown(with: event)
         }
     }
@@ -3079,16 +3095,19 @@ private struct MeetingChatCopyButton: View {
     let text: String
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var copyID: UUID?
+    @Environment(\.meetingCopyGate) private var copyGate
 
     /// How long the button reads Copied.
     private static let confirmation: Duration = .seconds(2)
 
     var body: some View {
         Button {
-            NSPasteboard.general.clearContents()
-            if NSPasteboard.general.setString(text, forType: .string) {
-                ProductAnalytics.event(.chat, .result_action, fields: [.action: .copy])
-                copyID = UUID()
+            copyGate.run {
+                NSPasteboard.general.clearContents()
+                if NSPasteboard.general.setString(text, forType: .string) {
+                    ProductAnalytics.event(.chat, .result_action, fields: [.action: .copy])
+                    copyID = UUID()
+                }
             }
         } label: {
             ChatMessageActionLabel(title: copyID == nil ? "Copy" : "Copied", icon: copyID == nil ? .copy : .check,

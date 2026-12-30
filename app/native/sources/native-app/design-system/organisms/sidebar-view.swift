@@ -433,7 +433,8 @@ struct SidebarView: View {
             if let pinnedElapsedText {
                 Text(pinnedElapsedText)
             } else if let recorded = appState.meetingRecordedTime {
-                TimelineView(.periodic(from: .now, by: 1)) { context in
+                TimelineView(MeetingClockSchedule(every: 1, paused: appState.isMeetingRecordingPaused,
+                                                  recorded: recorded)) { context in
                     Text(recorded.clock(at: context.date))
                 }
             }
@@ -1117,9 +1118,7 @@ struct SidebarView: View {
     }
 
     private var footRule: some View {
-        Rectangle()
-            .fill(TranscriberTheme.listHairline)
-            .frame(height: TranscriberTheme.hairline)
+        TranscriberDivider(tone: .list)
             .padding(.horizontal, sidebarRowOuterPadding + sidebarRowHorizontalPadding)
             .padding(.vertical, TranscriberTheme.spacing6)
             .accessibilityHidden(true)
@@ -1184,9 +1183,7 @@ struct SidebarView: View {
     /// A hairline over the one Settings row at the foot of the column.
     private var settingsFoot: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
-                .frame(height: TranscriberTheme.hairline)
+            TranscriberDivider(tone: .list)
                 .padding(.horizontal, sidebarRowOuterPadding + sidebarRowHorizontalPadding)
                 .padding(.vertical, TranscriberTheme.spacing6)
                 .accessibilityHidden(true)
@@ -1505,9 +1502,7 @@ struct SidebarView: View {
         .overlay(alignment: .leading) {
             // A hairline under each parent's leading slot marks the rows nested below it.
             ForEach(SidebarTreeLayout.guideOffsets(depth: depth), id: \.self) { offset in
-                Rectangle()
-                    .fill(TranscriberTheme.listHairline)
-                    .frame(width: TranscriberTheme.hairline)
+                TranscriberDivider(orientation: .vertical, tone: .list)
                     .offset(x: offset)
                     .allowsHitTesting(false)
             }

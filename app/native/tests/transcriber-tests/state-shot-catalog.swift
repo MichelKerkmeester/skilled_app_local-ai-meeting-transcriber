@@ -15,6 +15,7 @@ enum StateShotCatalog {
             FoundationStateShots.screens(),
             MeetingsStateShots.screens(),
             MeetingPageStateShots.screens(),
+            MeetingSharingStateShots.screens(),
             NotesStateShots.screens(),
             FloatingStateShots.screens(),
             SettingsStateShots.screens(),

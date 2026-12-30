@@ -37,7 +37,7 @@ Save image renders the PNG, opens `NSSavePanel` for a PNG file and writes it wit
 |---|---|---|
 | `native/sources/native-app/insights-share-view.swift` | Handler | line 89: InsightsShareRenderer draws the aggregate PNG, with InsightsShareContent and the PNG file writer |
 | `native/sources/native-app/insights-view.swift` | Handler | line 2549: InsightsShareRenderer renders and saves the aggregate PNG through the Save image button |
-| `native/sources/transcriber-core/storage-models.swift` | Shared | line 1038: InsightsSnapshot supplies the aggregate numbers |
+| `native/sources/transcriber-core/storage-models.swift` | Shared | line 1051: InsightsSnapshot supplies the aggregate numbers |
 
 ### Validation And Tests
 

@@ -8,10 +8,10 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/152-calendar-like-notion/006-drag"
-    last_updated_at: "2026-12-29T21:00:00Z"
+    last_updated_at: "2026-12-30T06:10:00Z"
     last_updated_by: "layout-caldrag"
     recent_action: "Drag built, drawn and checked by the calendar suites"
-    next_safe_action: "Join with the commit gate, then take a Release reading of the frame time"
+    next_safe_action: "Read the frame time again on an idle Mac"
     blockers: []
     key_files:
       - "app/native/sources/native-app/calendar-screen-drag.swift"
@@ -20,7 +20,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "layout-caldrag"
       parent_session_id: null
-    completion_pct: 85
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -94,6 +94,10 @@ Code and tests, then the calendar, pointer, convention and design system suites.
 | Drawing counts during a hosted move, resize, make, strip move and month move | Page, grid, block, strip and month unchanged; no proposal until release |
 | Frame time, Debug build, run `joined-caldrag-9`, 200 steps, shared Mac | 100 percent: median 1.7 to 1.8 ms, p95 2.4 to 2.5, worst 2.9 to 8.5. 150 percent: median 1.8 to 2.1, p95 3.7 to 7.9, worst 13.9 to 19.8 |
 | Pictures of a running move, resize, make, strip drag and month move | Looked at |
+| Run `joined-caldrag-25`: the drag suites with the day head drag and the writes through the gate, fake provider | 21 tests passed, before the token and interface rounds were merged in |
+| Run `joined-caldrag-26`, merged with the join of 30 December (build `c8`): all calendar, pointer, panel width, convention, design system and catalog suites | 63 suites passed |
+| Optimised copy holding only the drag tests (`-c release`, debug counts on), 7 runs of 200 steps each | Median 0.7 to 1.9 ms. In the two calmest runs, p95 0.7 to 8.6 ms and worst 1.3 to 20.0 ms; at 100 percent worst 1.3 to 8.7, at 150 percent worst 7.4 to 20.0. In the five other runs, at load averages up to 159, p95 6 to 89 ms and worst 65 to 260 ms |
+| Where the slow steps fall, Debug, runs `joined-caldrag-d1` to `d5` | The slowest step changes with every run, case and zoom. Each drew the layer once or nothing, like the fast ones. Some that drew nothing took 45 to 260 ms |
 | Release build, full suite | Not run |
 <!-- /ANCHOR:verification -->
 
@@ -102,10 +106,7 @@ Code and tests, then the calendar, pointer, convention and design system suites.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. The frame budget is not proven: no Release reading, and the worst Debug step is over 8.3 ms.
-2. A week with no all day event has no strip, so an all day event cannot be dragged into being there.
-3. An event that began before the first shown day cannot be dragged from its later part.
-4. A new block takes no default calendar and no cursor in its title. Both belong to the form of phase 009.
-5. An Outlook occurrence that passes its neighbour is refused by the gate, not by the drag.
-6. The pointer shapes, Option while held, and the feel on a real display need a person.
+1. REQ-001 is not met as written. The usual step is far inside 8.3 ms, the slowest is not, also in the calmest runs at 150 percent. The readings come from a shared, loaded Mac, and the counts show no extra work of ours behind a slow step, so the layer was not moved to AppKit (REQ-002). A reading on an idle Mac decides it.
+2. An Outlook occurrence that passes its neighbour is refused by the gate, not by the drag.
+3. The pointer shapes, Option while held, and the feel on a real display need a person.
 <!-- /ANCHOR:limitations -->

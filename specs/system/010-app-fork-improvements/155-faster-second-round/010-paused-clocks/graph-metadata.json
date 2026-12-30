@@ -14,7 +14,8 @@
       "paused clocks spec",
       "paused clocks plan",
       "paused clocks tasks",
-      "paused clocks acceptance criteria"
+      "paused clocks acceptance criteria",
+      "paused clocks implementation summary"
     ],
     "key_topics": [
       "paused",
@@ -24,38 +25,41 @@
       "tasks",
       "acceptance",
       "criteria",
+      "implementation",
+      "summary",
       "recording",
       "pauses",
-      "clock",
-      "stops",
-      "changing"
+      "clock"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
     "entities": [],
     "causal_summary": "When a recording pauses, the clock stops changing",
     "created_at": "2026-12-29T07:47:53.568Z",
-    "last_save_at": "2026-12-29T09:31:29.487Z",
+    "last_save_at": "2026-12-30T07:38:13.728Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d0514ce86d8efb0220f233c952ee8fe45265940112a12137e77ed6d418098f1f",
+    "source_fingerprint": "sha256:ee017d4d7c93cb4a887ea860736554e66707ef37a3b758dc3fdfeeae769a3480",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e9e00720f1c337f51f7653dcd07670b27d6fbd3944d498e267f56c9c7f9dae4b",
+      "spec.md": "39d042ce6e2af1fb8a8178803eaf8f091b9d86b30ac24273f276636d0c684466",
       "plan.md": "4d983599c11e8501bfb3ac64203cff1b515f2038db112be9e514519d2bddbbd1",
-      "tasks.md": "2a6df17311644cb74616ffc8c4f5833d4001cdfc0c445ce5eb6a2bcc9eee4982"
+      "tasks.md": "2a6df17311644cb74616ffc8c4f5833d4001cdfc0c445ce5eb6a2bcc9eee4982",
+      "implementation-summary.md": "20a43fafa7ca25dd3b6790b6d7bb7bc49ba017db21d1521283f62f217a899118"
     },
     "last_active_child_id": null,
     "last_active_at": null

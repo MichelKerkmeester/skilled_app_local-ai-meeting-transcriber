@@ -1,0 +1,22 @@
+{
+  "specFolder": "system/010-app-fork-improvements/157-download-and-updates/001-decisions-and-free-signature",
+  "description": "Phase 1: decisions-and-free-signature",
+  "keywords": [
+    "phase",
+    "decisions-and-free-signature",
+    "decisions",
+    "free",
+    "signature"
+  ],
+  "lastUpdated": "2026-12-30T07:41:28.091Z",
+  "specId": "001",
+  "folderSlug": "decisions-and-free-signature",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "157-download-and-updates"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

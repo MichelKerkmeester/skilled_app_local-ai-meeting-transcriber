@@ -35,10 +35,11 @@ enum TranscriptFormatter {
         // Same rule as the reconciler, so turns it kept apart get distinct labels.
         if let localDiarization = SpeakerAttribution.localDiarization(from: micDiarizationSegments) {
             let micSpeakerLabelMap = speakerLabelMap(for: localDiarization, prefix: "Local speaker")
+            let intervals = SpeakerIntervals(localDiarization)
             taggedMic = displayMicSegments.map { segment in
                 let speaker = findSpeaker(
                     for: segment,
-                    in: localDiarization,
+                    in: intervals,
                     labelMap: micSpeakerLabelMap,
                     fallback: "Local speaker"
                 )
@@ -52,10 +53,11 @@ enum TranscriptFormatter {
         if let diarizationSegments, !diarizationSegments.isEmpty {
             let speakerLabelMap = speakerLabelMap(for: diarizationSegments, prefix: "Speaker")
 
+            let intervals = SpeakerIntervals(diarizationSegments)
             taggedSystem = systemSegments.map { segment in
                 let speaker = conservativeSpeakerAttribution
-                    ? recordedSpeaker(for: segment, in: diarizationSegments, labelMap: speakerLabelMap)
-                    : findSpeaker(for: segment, in: diarizationSegments, labelMap: speakerLabelMap, fallback: "Others")
+                    ? recordedSpeaker(for: segment, in: intervals, labelMap: speakerLabelMap)
+                    : findSpeaker(for: segment, in: intervals, labelMap: speakerLabelMap, fallback: "Others")
                 return TaggedSegment(segment: segment, speaker: speaker)
             }
         } else {
@@ -269,12 +271,12 @@ enum TranscriptFormatter {
     /// Find the best-matching speaker for an ASR segment by time overlap with diarization segments.
     private static func recordedSpeaker(
         for segment: SpeechSegment,
-        in diarizationSegments: [TimedSpeakerSegment],
+        in intervals: SpeakerIntervals,
         labelMap: [String: String]
     ) -> String {
         // File ASR may only provide window-level timestamps. Do not invent word
         // alignment or assign a mixed-speaker window entirely to its loudest voice.
-        let speakers = Set(diarizationSegments.filter {
+        let speakers = Set(intervals.near(segment.start, segment.end).filter {
             min(Double($0.endTimeSeconds), segment.end) > max(Double($0.startTimeSeconds), segment.start)
         }.map(\.speakerId))
         if speakers.count > 1 { return "Multiple speakers" }
@@ -284,14 +286,14 @@ enum TranscriptFormatter {
 
     private static func findSpeaker(
         for segment: SpeechSegment,
-        in diarizationSegments: [TimedSpeakerSegment],
+        in intervals: SpeakerIntervals,
         labelMap: [String: String],
         fallback: String
     ) -> String {
         if labelMap.count == 1 {
             return labelMap.values.first ?? fallback
         }
-        guard let speakerID = SpeakerAttribution.speakerID(for: segment, in: diarizationSegments) else {
+        guard let speakerID = intervals.speakerID(for: segment) else {
             return fallback
         }
         return labelMap[speakerID] ?? fallback

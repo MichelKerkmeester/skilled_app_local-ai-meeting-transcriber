@@ -27,8 +27,8 @@ Work in order after the entry condition. Check each item against recorded eviden
 ## Phase 2: Implementation
 
 - [x] T002 Build the SwiftUI layer and measure it. Proof: SwiftUI layer built; times in the implementation summary.
-- [ ] T003 Move the layer to AppKit only if the measure fails. Open: the measure that decides, a Release build, was not taken.
-- [ ] T004 Record both readings. Open: only the SwiftUI layer in a Debug build was read.
+- [ ] T003 Move the layer to AppKit only if the measure fails. Open: the optimised readings miss at worst on a loaded Mac, with no extra work behind the slow steps.
+- [ ] T004 Record both readings. Open: the SwiftUI layer is read in Debug and optimised builds, no AppKit layer exists.
 <!-- /ANCHOR:phase-2 -->
 
 <!-- ANCHOR:phase-3 -->
@@ -73,7 +73,7 @@ Use the [shared gates](../spec.md#shared-gates).
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every requirement has its proof. Open: REQ-001 and REQ-002 have no Release proof.
+- [ ] CHK-020 [P0] Every requirement has its proof. Open: REQ-001 is not met at worst in the readings, see the implementation summary.
 - [x] CHK-021 [P0] Name the tests that did not run. Proof: listed in the implementation summary.
 <!-- /ANCHOR:testing -->
 

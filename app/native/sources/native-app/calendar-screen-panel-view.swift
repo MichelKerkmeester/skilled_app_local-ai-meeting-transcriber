@@ -17,6 +17,8 @@ struct CalendarScreenPanelView: View {
     @State private var player = SpeakerSamplePlayer()
     @State private var tickFailure: String?
     @State private var failedTick: CalendarTaskLine?
+    /// Counts the tries, so a notice that reads the same as the last one is new and is said again.
+    @State private var tickTry = 0
     @State private var allGuestsOf: TodayCardID? = nil
     /// The earlier meetings of the next event's series, when that event lies past the shown range.
     @State private var nextSeries: [MeetingRecord] = []
@@ -66,7 +68,7 @@ struct CalendarScreenPanelView: View {
         case .draft(let draft):
             draftPane(draft, width: width)
                 // Another event's form starts fresh.
-                .id(draft.original.map(CalendarAnswers.key) ?? "new")
+                .id(draft.original.map(CalendarAnswers.key) ?? "new-\(model.drag.newBlocks)")
         }
     }
 
@@ -782,6 +784,7 @@ struct CalendarScreenPanelView: View {
                 TranscriberNotice(style: .failure, message: tickFailure,
                                   actionTitle: MeetingCopy.Shared.tryAgain,
                                   action: { if let failedTick { tick(failedTick) } })
+                    .id(tickTry)
             }
         }
     }
@@ -793,6 +796,7 @@ struct CalendarScreenPanelView: View {
             // A failure stays until another try or another tick answers it.
             tickFailure = await controller.toggleCalendarTask(task)
             failedTick = tickFailure == nil ? nil : task
+            tickTry += 1
             model.reload()
         }
     }

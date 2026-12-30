@@ -101,6 +101,21 @@ class CollectTests(unittest.TestCase):
             actions = subprocess.run([*run, "--open-actions"], capture_output=True, text=True)
             self.assertEqual(actions.stdout, "No open action items.\n")
 
+    def test_a_marked_meeting_is_left_out_and_counted(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "transcriber.db"
+            db = make_library(path)
+            db.execute("ALTER TABLE meetings ADD COLUMN do_not_share INTEGER NOT NULL DEFAULT 0")
+            db.execute("INSERT INTO meetings (id, title, formatted_notes) VALUES (1, 'Open', 'Text')")
+            db.execute("INSERT INTO meetings (id, title, formatted_notes, do_not_share) VALUES (2, 'Held', 'Text', 1)")
+            db.commit()
+            db.close()
+            run = [sys.executable, "-I", str(ROOT / "scripts" / "collect_meetings.py"), "--db", str(path), "--full"]
+            digest = subprocess.run(run, capture_output=True, text=True)
+            self.assertIn("Open (id 1", digest.stdout, digest.stderr)
+            self.assertNotIn("Held", digest.stdout)
+            self.assertIn("Left out 1 meeting(s) marked Do not share", digest.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

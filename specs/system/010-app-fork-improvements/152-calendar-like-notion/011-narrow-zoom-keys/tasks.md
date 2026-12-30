@@ -28,8 +28,8 @@ Work in order after the entry condition. Check each item against recorded eviden
 
 - [x] T002 Add keys and actions.
 - [x] T003 Add the folds.
-- [ ] T004 Read the accessibility tree and fix gaps.
-- [ ] T005 Walk the seven rules with long names, many calendars, empty and full weeks.
+- [x] T004 Read the accessibility tree and fix gaps. (the two screen reader tests of `CalendarReach widths`, joined-calask-16)
+- [x] T005 Walk the seven rules with long names, many calendars, empty and full weeks. (pictures of runs k2 to k6 and n1, opened)
 <!-- /ANCHOR:phase-2 -->
 
 <!-- ANCHOR:phase-3 -->

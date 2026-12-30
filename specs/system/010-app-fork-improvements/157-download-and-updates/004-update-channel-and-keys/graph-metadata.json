@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/157-download-and-updates/004-update-channel-and-keys",
+  "spec_folder": "system/010-app-fork-improvements/157-download-and-updates/004-update-channel-and-keys",
+  "parent_id": "system/010-app-fork-improvements/157-download-and-updates",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "download and updates update channel and keys spec",
+      "download and updates update channel and keys plan",
+      "download and updates update channel and keys tasks",
+      "download and updates update channel and keys acceptance criteria",
+      "download and updates update channel and keys implementation summary"
+    ],
+    "key_topics": [
+      "download",
+      "channel",
+      "keys",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "automatic",
+      "only"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/004-update-channel-and-keys/spec.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/004-update-channel-and-keys/plan.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/004-update-channel-and-keys/tasks.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/004-update-channel-and-keys/acceptance-criteria.md",
+      "app/native/Package.resolved",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/spec.md",
+      "app/scripts/merge_appcast_item.py"
+    ],
+    "entities": [],
+    "causal_summary": "Automatic updates are only as trustworthy as their signing key and feed",
+    "created_at": "2026-12-30T07:41:32Z",
+    "last_save_at": "2026-12-30T07:55:53.515Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:8e68e3a6a38d1bb25359b14d666981c32a9f449781d791c69434a88cc6c8a0ac",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9ec4ce3a384ef8ed80f43009fc3521206d926ef853eede9592182bd62cf7b9f3",
+      "plan.md": "c200413770f2d252d096d27377d11502e16600e84edb52034c027219d0b2847e",
+      "tasks.md": "7b2cc58eb519cfd4cc1f1add1252b4a2b8e8861847dd340e4a9f31bfe9def38e",
+      "implementation-summary.md": "81080ecccba444fc20903b110c23379b1baf579d7ac720ad759b178a6f657e65"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

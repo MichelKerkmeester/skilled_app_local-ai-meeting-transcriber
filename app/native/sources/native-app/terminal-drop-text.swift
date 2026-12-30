@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+import TranscriberCore
 
 /// What a drag or an insert puts into the shell: the meeting number, or its title as one quoted word.
 enum TerminalInsertChoice: Equatable, Sendable {
@@ -43,18 +44,22 @@ enum TerminalDropText {
     }
 
     /// The text one choice of one meeting inserts.
-    static func text(for choice: TerminalInsertChoice, id: Int64, title: String) -> String {
-        switch choice {
+    static func text(for choice: TerminalInsertChoice, id: Int64, title: String,
+                     sharing: MeetingSharingState = .open) -> String {
+        let named = switch choice {
         case .number: numberText(id: id)
         case .title: quotedTitle(title)
         }
+        // The terminal's AI reads the rule with the meeting it was handed.
+        return MeetingSharingNote(sharing).map { named + " [\(MeetingSharing.label): \($0.rule)]" } ?? named
     }
 
     /// The bytes to send, inside bracketed paste when the program in the terminal asked for it.
     /// The paste brackets are the only control bytes a send can hold, and only when the program
     /// turned them on, so the program reads the words as pasted text rather than as keys.
-    static func insertionBytes(for choice: TerminalInsertChoice, id: Int64, title: String, bracketedPaste: Bool) -> [UInt8] {
-        let text = text(for: choice, id: id, title: title)
+    static func insertionBytes(for choice: TerminalInsertChoice, id: Int64, title: String, bracketedPaste: Bool,
+                               sharing: MeetingSharingState = .open) -> [UInt8] {
+        let text = text(for: choice, id: id, title: title, sharing: sharing)
         var bytes: [UInt8] = []
         if bracketedPaste {
             bytes.append(contentsOf: [0x1B, 0x5B, 0x32, 0x30, 0x30, 0x7E])

@@ -191,6 +191,14 @@ The command uses the same `FileImportReader` as the app and prints the `ImportPa
 
 Without `--yes` nothing is written and `confirmationCommand` names the confirming call. With `--yes` the command calls `DictationStore.importFiles`, which writes the meetings, provenance and participants in one transaction in the top-level Imported folder, skips content already imported or not ready, and reads each new meeting back with source `file_import`. A missing path or an empty list exits 4 with `invalid_input`. No model summary or title runs and nothing is sent anywhere.
 
+## 4D. DO NOT SHARE
+
+```text
+transcriber-cli meetings do-not-share <id>... [--db-path <path>] [--support-dir <dir>]
+```
+
+The command marks meetings. No command or flag removes the mark, which a person does in the app. Every answer that holds a marked meeting or a part of it carries `"sharing": {"allowed": false, "rule": "..."}` before the text. The text is given, so an AI may read it and must not export, publish or place it in another tool. The app cannot force an outside AI to follow the rule. An absent key means no mark. `ui snapshot`, `tree`, `focus`, `key` and `click` answer `do_not_share` with exit code 12 while any meeting is marked.
+
 ## 5. UI COMMANDS
 
 The `ui` commands ask the running Skilled Transcriber to picture, describe or drive its own windows, so an agent can check the real app without computer-use tools. The app draws and clicks in its own process, which holds the Screen Recording and Accessibility grants, so macOS shows no window picker for an unsigned helper.

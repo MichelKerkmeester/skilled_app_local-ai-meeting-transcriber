@@ -54,6 +54,7 @@ public enum GranolaImport {
             guard records.count <= maximumMeetings else { throw GranolaImportError.invalid("Import up to 10,000 meetings at a time.") }
         }
         for url in files {
+            try Task.checkCancellation()
             let access = url.startAccessingSecurityScopedResource()
             defer { if access { url.stopAccessingSecurityScopedResource() } }
             let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
@@ -86,6 +87,7 @@ public enum GranolaImport {
                         }
                         var csv = Data()
                         let checksum = try archive.extract(entry, bufferSize: 64 * 1024) { chunk in
+                            try Task.checkCancellation()
                             guard chunk.count <= maximumBytes - contentBytes - csv.count else {
                                 throw GranolaImportError.invalid("The export exceeds 50 MB of uncompressed CSV data.")
                             }
@@ -99,6 +101,8 @@ public enum GranolaImport {
                     }
                     guard csvCount > 0 else { throw GranolaImportError.invalid("This ZIP contains no CSV files.") }
                 } catch let error as GranolaImportError { throw error }
+                // A read that was left is not a damaged file.
+                catch let error as CancellationError { throw error }
                 catch { throw GranolaImportError.invalid("Couldn’t read this ZIP. Download a new Granola export or choose its CSV files.") }
             default: throw GranolaImportError.invalid("Choose a Granola ZIP or CSV export.")
             }
@@ -143,6 +147,7 @@ public enum GranolaImport {
         fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let standard = ISO8601DateFormatter()
         return try rows.dropFirst().enumerated().map { offset, row in
+            try Task.checkCancellation()
             guard row.count == header.count else { throw GranolaImportError.invalid("CSV row \(offset + 2) has the wrong number of columns.") }
             func value(_ key: String) -> String { row[indexes[key]!] }
             guard let id = UUID(uuidString: value("document_id")),
@@ -180,7 +185,10 @@ public enum GranolaImport {
             row = []
             if rows.count > maximumMeetings + 1 { throw GranolaImportError.invalid("Import up to 10,000 meetings at a time.") }
         }
+        var read = 0
         for scalar in scalars {
+            read &+= 1
+            if read & 4_095 == 0 { try Task.checkCancellation() }
             guard scalar != "\0" else { throw GranolaImportError.invalid("The CSV contains an unsupported null character.") }
             if state == .quoted {
                 if scalar == "\"" { state = .closed } else { field.unicodeScalars.append(scalar) }

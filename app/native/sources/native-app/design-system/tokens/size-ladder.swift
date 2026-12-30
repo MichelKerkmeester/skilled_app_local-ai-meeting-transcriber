@@ -30,10 +30,10 @@ enum TranscriberRowHeight: CaseIterable {
 
     var height: CGFloat {
         switch self {
-        case .sidebar: return 28
-        case .menu: return 32
-        case .list: return 36
-        case .twoLine: return 44
+        case .sidebar: return TranscriberControlSize.regular.height
+        case .menu: return TranscriberControlSize.regular.height + TranscriberStep.space4
+        case .list: return TranscriberControlSize.large.height
+        case .twoLine: return TranscriberControlSize.large.height + TranscriberStep.space8
         }
     }
 }

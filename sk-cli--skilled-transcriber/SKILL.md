@@ -102,6 +102,10 @@ A recap is decision-first and short, with owners and the meeting each point came
 - `status.sh` shows missing recordings or a failed `quick_check`.
 - The same symptom survives three fixes.
 
+### Do Not Share
+
+A meeting can be marked Do not share. Every CLI command that gives such a meeting, or a part of it, prints `"sharing": {"allowed": false, "rule": "..."}` before its text, and `spec` and `info` explain the rule. Check it before any write. Never export, publish or place any part of a marked meeting in another tool, such as ClickUp or Notion. Leave it out, say that it was left out and why, and name the count when a recap spans several meetings. Set the mark with `transcriber-cli meetings do-not-share ID`. Only the person removes it, in the app. Never remove or work around it through the database, a script or UI automation.
+
 ---
 
 ## 5. SUCCESS CRITERIA

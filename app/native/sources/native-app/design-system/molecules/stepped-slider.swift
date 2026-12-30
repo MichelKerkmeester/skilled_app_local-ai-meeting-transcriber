@@ -62,6 +62,7 @@ struct TranscriberSteppedSlider<Value: Hashable>: View {
     @FocusState private var focused: Bool
     @State private var codeGaveFocus = false
     @AccessibilityFocusState private var axFocused: Bool
+    @Environment(\.transcriberLooksEnabled) private var looksEnabled
 
     private var index: Int? { selection.flatMap { value in steps.firstIndex { $0.value == value } } }
     private var valueTitle: String { index.map { steps[$0].title } ?? unsetTitle }
@@ -83,7 +84,7 @@ struct TranscriberSteppedSlider<Value: Hashable>: View {
                 if picked != index { selection = steps[picked].value }
             }
                 .frame(height: TranscriberTheme.spacing24)
-                .opacity(isEnabled ? 1 : TranscriberTheme.disabledGraphic)
+                .opacity(isEnabled && looksEnabled ? 1 : TranscriberTheme.disabledGraphic)
             if showsHeading {
                 HStack {
                     Text(steps.first?.title ?? "")

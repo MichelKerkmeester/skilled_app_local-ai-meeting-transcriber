@@ -2072,9 +2072,7 @@ struct TemplatesPage: View {
                 ZStack(alignment: .topLeading) {
                     // The boundary rule stands inside the width the fit names, at the trailing edge
                     // of the editor, under the edge that stands on the same boundary.
-                    Rectangle()
-                        .fill(TranscriberTheme.listHairline)
-                        .frame(width: TranscriberTheme.hairline)
+                    TranscriberDivider(orientation: .vertical, tone: .list)
                         .frame(maxHeight: .infinity)
                         .offset(x: width - TemplatePanelLayout.drawnWidth(
                             TemplatePanelLayout.fit(pageWidth: width, storedBlocks: nil,
@@ -2314,9 +2312,7 @@ struct TemplatesPage: View {
 
                 if let kept = keptDraftOffer {
                     libraryDraftOffer(kept)
-                    Rectangle()
-                        .fill(TranscriberTheme.listHairline)
-                        .frame(height: TranscriberTheme.hairline)
+                    TranscriberDivider(tone: .list)
                         // The room under the rule belongs to the heading below it, so
                         // the heading keeps more room over it than under it.
                         .padding(.top, TranscriberTheme.spacing16)
@@ -2351,9 +2347,7 @@ struct TemplatesPage: View {
         .frame(maxHeight: .infinity)
         .overlay(alignment: .trailing) {
             if showsDivider {
-                Rectangle()
-                    .fill(TranscriberTheme.listHairline)
-                    .frame(width: TranscriberTheme.hairline)
+                TranscriberDivider(orientation: .vertical, tone: .list)
                     .frame(maxHeight: .infinity)
                     .allowsHitTesting(false)
             }

@@ -1289,9 +1289,11 @@ struct GlobalSearchPanel: View {
         case .open, .showMeetings: openSelection()
         case .copyText:
             guard let text = preview.text, preview.error == nil else { return }
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(text, forType: .string)
-            copied = true
+            previewCopyGate.run {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(text, forType: .string)
+                copied = true
+            }
         case .backToResults: preview.clear()
         case .backToPeople: backToPeople()
         case .showMore: loadMore()
@@ -1411,15 +1413,23 @@ struct GlobalSearchPanel: View {
         Task { await model.loadMore(request, using: controller.globalSearchWorker) }
     }
 
+    /// The preview of a meeting's text asks before it is copied, as the meeting itself does.
+    private var previewCopyGate: MeetingCopyGate {
+        guard let source = preview.source, source.kind == .meeting, let id = Int64(source.sourceID) else { return .open }
+        return controller.copyGate(meetingIDs: [id])
+    }
+
     private func previewView(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
             HStack {
                 Button { preview.clear() } label: { TranscriberButtonLabel(SearchCopy.backToResults) }
                 Spacer()
                 Button {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(text, forType: .string)
-                    copied = true
+                    previewCopyGate.run {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(text, forType: .string)
+                        copied = true
+                    }
                 } label: { TranscriberButtonLabel(copied ? SearchCopy.copied : SearchCopy.copyText) }
                     .disabled(preview.error != nil)
             }.buttonStyle(.transcriber(.quiet, size: .regular))

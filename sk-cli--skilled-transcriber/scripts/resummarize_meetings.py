@@ -461,6 +461,8 @@ def generate_one(meeting_id: int, con: sqlite3.Connection, templates: Dict[str, 
     """
     cli = args.cli
     meeting = run_cli(["meetings", "get", str(meeting_id)], cli, args.db)["data"]
+    if meeting.get("sharing"):
+        raise RuntimeError("marked Do not share, so no summary file is written; resummarize it in Skilled Transcriber")
     template, folder = template_for_meeting(con, meeting_id, templates, args.daily_folder)
     transcript = meeting.get("rawTranscript") or ""
     if not transcript.strip():

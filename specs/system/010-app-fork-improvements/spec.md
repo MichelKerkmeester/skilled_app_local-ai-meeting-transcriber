@@ -316,6 +316,8 @@ This table is the audit trail across all phases. Each child's `plan.md` and `tas
 | 152 | 152-calendar-like-notion/ | Twelve phases rebuild the Calendar page close to Notion Calendar with drag, a right panel, guests, repeat and the mail question | Planned. Waits for the calendar value code of 146. |
 | 154 | 154-less-work-per-click/ | Eight phases reduce repeated work on clicks, search, resizing, scrolling, recording and idle refresh | Width and list search joined. Quiet timings pending for the other six. |
 | 155 | 155-faster-second-round/ | Prove speed changes on a busy Mac, then test nine ways to save time or energy across the app | Planned. Measurement comes first. |
+| 157 | 157-download-and-updates/ | Ten phases: a free DMG with automatic Sparkle updates first (free signature decision, free signing and DMG, first launch, update channel and keys, in-app updates, one release command and CI, VM proof, public page), then the company's account, Developer ID, notarization and the move of free installs | Planned on 2026-12-30, not built. 156 belongs to another lane. |
+| 156 | 156-do-not-share/ | A meeting marked Do not share is refused or asked about on every way out, and AIs get the rule with its text | Built in its lane, not joined. |
 
 ### Phase Transition Rules
 

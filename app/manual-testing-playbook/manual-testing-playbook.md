@@ -2115,6 +2115,22 @@ Desired user-visible outcome: The preview shows dates with their confidence, not
 > **Feature File:** [MUE-277](meetings-library/import-files.md)
 > **Catalog:** [meetings-library/import-files.md](../feature-catalog/meetings-library/import-files.md)
 
+### MUE-278 | Do not share
+
+#### Description
+A marked meeting refuses export, asks before a copy, carries the rule in the command line and loses the mark only after a question.
+
+#### Scenario Contract
+Prompt: `This meeting must not end up anywhere else. Mark it and show me what still works.`
+
+Needs: none
+
+Desired user-visible outcome: The sign stands in the list and on the page, Export says nothing was exported, a copy asks each time and only the app removes the mark.
+
+#### Test Execution
+> **Feature File:** [MUE-278](meetings-library/do-not-share.md)
+> **Catalog:** [meetings-library/do-not-share.md](../feature-catalog/meetings-library/do-not-share.md)
+
 ### MUE-248 | Meetings list keyboard and actions
 
 #### Description
@@ -4733,5 +4749,6 @@ Retired ids, never given to another scenario: `MUE-147`, `MUE-148`, `MUE-149`, `
 | MUE-272 | Manage meeting folders from the command line | Command line | [MUE-272](command-line/folders.md) |
 | MUE-274 | Read and change app settings from the command line | Command line | [MUE-274](command-line/settings.md) |
 | MUE-273 | Calendar day | Meetings library | [MUE-273](meetings-library/calendar-day.md) |
+| MUE-278 | Do not share | Meetings library | [MUE-278](meetings-library/do-not-share.md) |
 | MUE-277 | Import files as meetings | Meetings library | [MUE-277](meetings-library/import-files.md) |
 | MUE-276 | Import files from the command line | Command line | [MUE-276](command-line/import.md) |

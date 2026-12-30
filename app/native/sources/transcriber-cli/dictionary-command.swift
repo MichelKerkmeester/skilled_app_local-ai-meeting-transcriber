@@ -1177,7 +1177,9 @@ struct DictionaryApplyCommand: ParsableCommand {
 
     func run() throws {
         let (payload, warnings) = try output()
-        emitSuccess(command: "transcriber-cli dictionary apply", data: payload, dbPath: CLIContext(options: global).databaseURL, warnings: warnings)
+        let context = CLIContext(options: global)
+        let state = payload.meetingID.map { context.store.meetingSharingState(id: $0) } ?? .open
+        emitSuccess(command: "transcriber-cli dictionary apply", data: Marked(payload, state), dbPath: context.databaseURL, warnings: warnings)
     }
 }
 

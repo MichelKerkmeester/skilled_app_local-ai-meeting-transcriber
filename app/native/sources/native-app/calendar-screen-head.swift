@@ -18,6 +18,8 @@ struct CalendarScreenHead: View {
     /// The column stands beside the grid or over it.
     let columnShown: Bool
     let panelShown: Bool
+    /// The meeting to join from the head, when nothing else on the page offers it.
+    var join: Join? = nil
     let onColumn: () -> Void
     let onTitle: () -> Void
     let onAsk: () -> Void
@@ -27,19 +29,27 @@ struct CalendarScreenHead: View {
     let onStep: (Int) -> Void
     let onPanel: () -> Void
 
+    struct Join {
+        /// The action and the meeting it joins.
+        let help: String
+        let run: () -> Void
+    }
+
     enum Form: CaseIterable {
         /// `tight` leaves the panel button to the Actions panel, and `tightest` the view and the
-        /// arrows too, so a head of any width keeps every control whole.
-        case full, folded, short, tight, tightest
+        /// arrows too, so a head of any width keeps every control whole. `tightJoin` stands in for
+        /// `tight` beside a join button: the Today button gives way, which its key and the Actions
+        /// panel still do, so the view and the arrows stay.
+        case full, folded, short, tight, tightJoin, tightest
 
         var folds: Bool { self != .full }
-        var isShort: Bool { self == .short || self == .tight || self == .tightest }
-        var showsPanelButton: Bool { self != .tight && self != .tightest }
+        var isShort: Bool { self != .full && self != .folded }
+        var showsPanelButton: Bool { self == .full || self == .folded || self == .short }
     }
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            ForEach(Form.allCases, id: \.self) { row($0) }
+            ForEach(Form.allCases.filter { join != nil || $0 != .tightJoin }, id: \.self) { row($0) }
         }
         .padding(.horizontal, rem(CalendarScreenLayout.headInset))
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -60,6 +70,12 @@ struct CalendarScreenHead: View {
                     .fixedSize()
             }
             Spacer(minLength: TranscriberTheme.spacing12)
+            if let join {
+                wordButton(CalendarCopy.EventEditor.join,
+                           shortcut: form.folds ? nil : TranscriberShortcut("t", .command), action: join.run)
+                    .transcriberHelp(join.help)
+                    .accessibilityLabel(join.help)
+            }
             if !form.folds {
                 wordButton(CalendarScreenCopy.ask, shortcut: TranscriberShortcut("j", .command), action: onAsk)
                 wordButton(CalendarScreenCopy.actions, shortcut: TranscriberShortcut("k", .command), action: onActions)
@@ -70,14 +86,7 @@ struct CalendarScreenHead: View {
             }
             if form != .tightest {
                 viewMenu
-                Button(action: onToday) {
-                    // The key's letter stands for the word where the word has no room.
-                    TranscriberButtonLabel(form == .tight ? CalendarScreenCopy.todayLetter : CalendarCopy.Shared.today)
-                }
-                .buttonStyle(.transcriber(.secondary, size: .regular))
-                .fixedSize()
-                .transcriberHelp(CalendarCopy.Page.backToTodayHelp)
-                .accessibilityLabel(CalendarCopy.Shared.today)
+                if form != .tightJoin { todayButton(form) }
                 iconButton(.caretLeft, label: stepLabel(-1)) { onStep(-1) }
                 iconButton(.caretRight, label: stepLabel(1)) { onStep(1) }
             }
@@ -89,6 +98,17 @@ struct CalendarScreenHead: View {
                            edge: .trailing, action: onPanel)
             }
         }
+    }
+
+    private func todayButton(_ form: Form) -> some View {
+        Button(action: onToday) {
+            // The key's letter stands for the word where the word has no room.
+            TranscriberButtonLabel(form == .tight ? CalendarScreenCopy.todayLetter : CalendarCopy.Shared.today)
+        }
+        .buttonStyle(.transcriber(.secondary, size: .regular))
+        .fixedSize()
+        .transcriberHelp(CalendarCopy.Page.backToTodayHelp)
+        .accessibilityLabel(CalendarCopy.Shared.today)
     }
 
     private func titleButton(_ text: String) -> some View {
@@ -104,13 +124,13 @@ struct CalendarScreenHead: View {
         .accessibilityLabel(CalendarCopy.Page.chooseADay + ", " + text)
     }
 
-    private func wordButton(_ word: String, shortcut: TranscriberShortcut, action: @escaping () -> Void) -> some View {
+    private func wordButton(_ word: String, shortcut: TranscriberShortcut?, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: TranscriberTheme.spacing6) {
                 Text(word)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                TranscriberShortcutHint(shortcut: shortcut)
+                if let shortcut { TranscriberShortcutHint(shortcut: shortcut) }
             }
             .padding(.horizontal, rem(TranscriberControlSize.regular.sidePadding))
             .fixedSize()

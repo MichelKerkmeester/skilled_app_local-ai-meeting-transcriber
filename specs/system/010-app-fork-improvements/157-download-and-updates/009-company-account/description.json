@@ -1,0 +1,21 @@
+{
+  "specFolder": "system/010-app-fork-improvements/157-download-and-updates/009-company-account",
+  "description": "Phase 9: company-account",
+  "keywords": [
+    "phase",
+    "company-account",
+    "company",
+    "account"
+  ],
+  "lastUpdated": "2026-12-30T07:41:28.091Z",
+  "specId": "009",
+  "folderSlug": "company-account",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "157-download-and-updates"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

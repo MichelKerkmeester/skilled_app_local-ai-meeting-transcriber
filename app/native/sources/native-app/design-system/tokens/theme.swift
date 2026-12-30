@@ -157,11 +157,16 @@ struct TranscriberMetrics: Equatable {
     /// The smaller and mid-step corners of the shared components: the mixed mark dash, the
     /// inline key cap and row swatch, the list row focus ring and selection plate, and the
     /// floating action panel.
+    /// The corner of a control or a row. Past half of the compact height the drawn edge breaks
+    /// into stubs, so a larger step stops there.
+    private func controlCorner(_ step: CGFloat) -> CGFloat {
+        rem(min(step, TranscriberControlSize.compact.height / 2))
+    }
     var cornerMicro: CGFloat { rem(TranscriberStep.corner1) }
     var cornerTiny: CGFloat { rem(TranscriberStep.corner4) }
-    var cornerSmall: CGFloat { rem(TranscriberStep.corner6) }
-    var cornerSelection: CGFloat { rem(TranscriberStep.corner8) }
-    var cornerMedium: CGFloat { rem(TranscriberStep.corner8) }
+    var cornerSmall: CGFloat { controlCorner(TranscriberStep.corner6) }
+    var cornerSelection: CGFloat { controlCorner(TranscriberStep.corner8) }
+    var cornerMedium: CGFloat { controlCorner(TranscriberStep.corner8) }
     var cornerPanel: CGFloat { rem(TranscriberStep.corner12) }
     var cornerLarge: CGFloat { rem(TranscriberStep.corner16) }
     var cornerXL: CGFloat { rem(TranscriberStep.corner20) }
@@ -169,33 +174,33 @@ struct TranscriberMetrics: Equatable {
     // Corners by part. A part names its own corner, so two parts that happen to share a length
     // can part ways without a search through every file.
     /// The corner of a button and a button with an icon.
-    var cornerButton: CGFloat { rem(TranscriberStep.corner8) }
+    var cornerButton: CGFloat { controlCorner(TranscriberStep.corner8) }
     /// The corner of a text button and a time link.
-    var cornerLink: CGFloat { rem(TranscriberStep.corner4) }
+    var cornerLink: CGFloat { controlCorner(TranscriberStep.corner4) }
     /// The corner of a tool icon that stands alone.
-    var cornerUtility: CGFloat { rem(TranscriberStep.corner6) }
+    var cornerUtility: CGFloat { controlCorner(TranscriberStep.corner6) }
     /// The corner of a field and a text area.
-    var cornerField: CGFloat { rem(TranscriberStep.corner8) }
+    var cornerField: CGFloat { controlCorner(TranscriberStep.corner8) }
     /// The corner of a close button.
-    var cornerClose: CGFloat { rem(TranscriberStep.corner8) }
+    var cornerClose: CGFloat { controlCorner(TranscriberStep.corner8) }
     /// The corner of the outer corners of a button group.
-    var cornerGroup: CGFloat { rem(TranscriberStep.corner8) }
+    var cornerGroup: CGFloat { controlCorner(TranscriberStep.corner8) }
     /// The corner of a closed pop-up, menu trigger or chip that opens a list.
-    var cornerTrigger: CGFloat { rem(TranscriberStep.corner8) }
+    var cornerTrigger: CGFloat { controlCorner(TranscriberStep.corner8) }
     /// The corner of a menu and the command panel.
-    var cornerMenu: CGFloat { rem(TranscriberStep.corner8) }
+    var cornerMenu: CGFloat { controlCorner(TranscriberStep.corner8) }
     /// The corner of a row of a menu.
-    var cornerMenuRow: CGFloat { rem(TranscriberStep.corner6) }
+    var cornerMenuRow: CGFloat { controlCorner(TranscriberStep.corner6) }
     /// The corner of the date field panel.
     var cornerDatePanel: CGFloat { rem(TranscriberStep.corner16) }
     /// The corner of a tag and a filter chip.
-    var cornerTag: CGFloat { rem(TranscriberStep.corner6) }
+    var cornerTag: CGFloat { controlCorner(TranscriberStep.corner6) }
     /// The corner of the count inside a chip.
     var cornerTagCount: CGFloat { rem(TranscriberStep.corner3) }
     /// The corner of a badge and the count in a tab.
-    var cornerBadge: CGFloat { rem(TranscriberStep.corner6) }
+    var cornerBadge: CGFloat { controlCorner(TranscriberStep.corner6) }
     /// The corner of a key cap.
-    var cornerKeyCap: CGFloat { rem(TranscriberStep.corner4) }
+    var cornerKeyCap: CGFloat { controlCorner(TranscriberStep.corner4) }
     /// The corner of a card and a group of settings.
     var cornerCard: CGFloat { rem(TranscriberStep.corner12) }
     /// The corner of a card inside another card.

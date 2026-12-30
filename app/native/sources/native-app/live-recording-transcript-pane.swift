@@ -43,6 +43,7 @@ struct LiveRecordingTranscriptPane: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.transcriberPageWidth) private var pageWidth
     @Environment(\.liveTranscriptRenderScrolledBack) private var rendersScrolledBack
+    @Environment(\.meetingCopyGate) private var copyGate
     @State private var following = TranscriptFollowingState()
     @State private var width: CGFloat = 0
     /// How tall the rows are and how tall the pane shows them, so short rows stand at the top.
@@ -185,9 +186,11 @@ struct LiveRecordingTranscriptPane: View {
     private var copyButton: some View {
         let title = showsCopied ? LiveTranscriptCopy.Shared.copied : LiveTranscriptCopy.Shared.copy
         return Button {
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(copyText, forType: .string)
-            copies += 1
+            copyGate.run {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(copyText, forType: .string)
+                copies += 1
+            }
         } label: {
             if !isOnlyPane, width >= rem(MeetingPageMetrics.liveCopyWordsWidth) {
                 TranscriberButtonLabel(title)

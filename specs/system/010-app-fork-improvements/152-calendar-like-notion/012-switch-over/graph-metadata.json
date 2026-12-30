@@ -45,13 +45,12 @@
       "app/design-system/DESIGN.md",
       "app/feature-catalog/meetings-library/calendar-day.md",
       "app/manual-testing-playbook/meetings-library/calendar-day.md",
-      "scripts/gate-config.sh",
-      "app/scripts/run_ci_test_shard.sh"
+      "scripts/gate-config.sh"
     ],
     "entities": [],
     "causal_summary": "Two pages stand side by side until someone checks the list and removes one",
     "created_at": "2026-12-29T05:12:35.625Z",
-    "last_save_at": "2026-12-29T05:16:42.860Z",
+    "last_save_at": "2026-12-30T07:42:26.276Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -60,7 +59,7 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:e4af9e9a81720ee28476b8f9510751516d2e93bda811fd4a74fa8cc944370923",
+    "source_fingerprint": "sha256:814acf049fa244b3441716f8145457a563e813ee758bf3603a15eec064f94703",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "4190c4c327322ce86c29594ed544249238538eba4d439ac0d81af1e9377654bc",

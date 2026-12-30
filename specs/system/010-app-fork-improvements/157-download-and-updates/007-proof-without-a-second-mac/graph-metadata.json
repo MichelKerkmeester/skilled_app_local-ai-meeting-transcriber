@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/157-download-and-updates/007-proof-without-a-second-mac",
+  "spec_folder": "system/010-app-fork-improvements/157-download-and-updates/007-proof-without-a-second-mac",
+  "parent_id": "system/010-app-fork-improvements/157-download-and-updates",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "download and updates proof without a second mac spec",
+      "download and updates proof without a second mac plan",
+      "download and updates proof without a second mac tasks",
+      "download and updates proof without a second mac acceptance criteria",
+      "download and updates proof without a second mac implementation summary"
+    ],
+    "key_topics": [
+      "download",
+      "proof",
+      "without",
+      "second",
+      "mac",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/007-proof-without-a-second-mac/spec.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/007-proof-without-a-second-mac/plan.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/007-proof-without-a-second-mac/tasks.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/007-proof-without-a-second-mac/acceptance-criteria.md",
+      "app/native/Package.resolved",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/spec.md"
+    ],
+    "entities": [],
+    "causal_summary": "There is no second Mac",
+    "created_at": "2026-12-30T07:41:36Z",
+    "last_save_at": "2026-12-30T07:56:00.837Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:1e415e6dc4367f35e9e8c7bee0e76940726f9d32733244dfd3c3b9ed599da0f8",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "684132374996a0c15bf214af793c58d05c7e45a547d58553b82c8170dda82440",
+      "plan.md": "fc35e7541c0802d1371e943923f45c33b01df6927e9f146fbed7545456bbc582",
+      "tasks.md": "0784e5b1a9cf445a35ee2370219b520de2bbe0b920336603bf975c56062bbfb3",
+      "implementation-summary.md": "c0bf7c5fbae5a7494cf4cefe114e066a1c3a5432438c03df66dd0f19b1c5142c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

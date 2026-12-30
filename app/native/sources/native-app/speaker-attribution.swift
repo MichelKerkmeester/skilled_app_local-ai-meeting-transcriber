@@ -46,14 +46,27 @@ enum SpeakerAttribution {
         for segment: SpeechSegment,
         in diarizationSegments: [TimedSpeakerSegment]
     ) -> String? {
-        let segStart = Float(segment.start)
+        let bounds = bounds(of: segment)
+        return speakerID(bounds, overlapping: diarizationSegments, nearestIn: diarizationSegments)
+    }
+
+    fileprivate static func bounds(of segment: SpeechSegment) -> (start: Float, end: Float) {
         // Ensure non-zero duration
-        let segEnd = Float(max(segment.end, segment.start + 0.1))
+        (Float(segment.start), Float(max(segment.end, segment.start + 0.1)))
+    }
+
+    /// `candidates` holds every interval that can overlap the turn, in the order of the whole list.
+    fileprivate static func speakerID(
+        _ turn: (start: Float, end: Float),
+        overlapping candidates: [TimedSpeakerSegment],
+        nearestIn diarizationSegments: [TimedSpeakerSegment]
+    ) -> String? {
+        let (segStart, segEnd) = turn
 
         // Sum per speaker: a turn spanning A–B–A belongs to A even when B has the
         // single longest diarized stretch.
         var overlapBySpeaker: [String: Float] = [:]
-        for diarSeg in diarizationSegments {
+        for diarSeg in candidates {
             let overlapStart = max(segStart, diarSeg.startTimeSeconds)
             let overlapEnd = min(segEnd, diarSeg.endTimeSeconds)
             let overlap = overlapEnd - overlapStart
@@ -95,5 +108,61 @@ enum SpeakerAttribution {
             return point - diarizationSegment.endTimeSeconds
         }
         return 0
+    }
+}
+
+/// The intervals of one route in time order, so a turn is matched against those near it and not
+/// against every one. Built for one pass over the turns and dropped after it.
+struct SpeakerIntervals {
+    let segments: [TimedSpeakerSegment]
+    /// Positions in `segments`, by start.
+    private let order: [Int]
+    private let starts: [Double]
+    /// The greatest end up to each position, so a long interval is not lost behind later short ones.
+    private let latestEnds: [Double]
+
+    init(_ segments: [TimedSpeakerSegment]) {
+        self.segments = segments
+        // A time that is not a number has no place in an order, so such a list is read whole.
+        guard segments.allSatisfy({ $0.startTimeSeconds.isFinite && $0.endTimeSeconds.isFinite }) else {
+            (order, starts, latestEnds) = ([], [], [])
+            return
+        }
+        let order = segments.indices.sorted { segments[$0].startTimeSeconds < segments[$1].startTimeSeconds }
+        var latest = -Double.infinity
+        self.order = order
+        starts = order.map { Double(segments[$0].startTimeSeconds) }
+        latestEnds = order.map {
+            latest = max(latest, Double(segments[$0].endTimeSeconds))
+            return latest
+        }
+    }
+
+    /// Every interval that can overlap the span, and maybe some that do not, in the order of
+    /// `segments`, so sums and ties come out as they do over the whole list.
+    func near(_ start: Double, _ end: Double) -> [TimedSpeakerSegment] {
+        guard !order.isEmpty, start.isFinite, end.isFinite else { return segments }
+        let low = Self.first(in: latestEnds) { $0 > start }
+        let high = Self.first(in: starts) { $0 >= end }
+        guard low < high else { return [] }
+        // Most of the list anyway: putting it back in order would cost more than reading it all.
+        guard high - low <= order.count / 2 else { return segments }
+        return order[low..<high].sorted().map { segments[$0] }
+    }
+
+    func speakerID(for segment: SpeechSegment) -> String? {
+        let turn = SpeakerAttribution.bounds(of: segment)
+        return SpeakerAttribution.speakerID(turn, overlapping: near(Double(turn.start), Double(turn.end)),
+                                            nearestIn: segments)
+    }
+
+    /// The first position of a rising list where `isPast` holds, or its length.
+    private static func first(in values: [Double], where isPast: (Double) -> Bool) -> Int {
+        var low = 0, high = values.count
+        while low < high {
+            let middle = (low + high) / 2
+            if isPast(values[middle]) { high = middle } else { low = middle + 1 }
+        }
+        return low
     }
 }

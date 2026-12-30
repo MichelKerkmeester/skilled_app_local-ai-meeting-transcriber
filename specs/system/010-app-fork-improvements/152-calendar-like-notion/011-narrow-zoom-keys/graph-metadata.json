@@ -47,7 +47,7 @@
     "entities": [],
     "causal_summary": "Each part is built alone",
     "created_at": "2026-12-29T05:12:35.362Z",
-    "last_save_at": "2026-12-30T01:45:31.016Z",
+    "last_save_at": "2026-12-30T06:05:21.134Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,12 +57,12 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e78b459d28a8f061f5f63cea1ac930ec8ce754b674d4fbaa929f3006ba125704",
+    "source_fingerprint": "sha256:760c1e35f68bb91eea03c7526ab76a8121decb7521887944b6620789c84dff20",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "c1a2478fe20e103104e6f2467caa31e09738cabe0455a008c40c5c0701df9df9",
       "plan.md": "6bd0b3be0686626128cc08c436223e7c712505a7598b594d4ed43042d72fb3e1",
-      "tasks.md": "00d031842f4b6f1590c92b84c28c1c11db26e4098c5f515c36b895bd1721c73b",
+      "tasks.md": "8344b047877b4d428444e189505d08245aca0349f0acb7380727e13d9730ccfa",
       "implementation-summary.md": "59f8d17f07f04928a4c54c99d704d59a467555966d49c6a4128b7002889313c4"
     },
     "last_active_child_id": null,

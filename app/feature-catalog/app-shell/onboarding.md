@@ -66,7 +66,7 @@ A speech model that cannot run is dimmed, and the line that says why keeps its r
 | `native/sources/native-app/onboarding-flow.swift` | Shared | line 7: OnboardingFlow orders the stored steps and line 256: SetupChecklistLogic derives the checklist steps, done marks and pending navigation |
 | `native/sources/native-app/onboarding-progress.swift` | Shared | line 91: OnboardingProgress stores the schema six resume file with done and skipped steps and line 35: the current schema version |
 | `native/sources/native-app/onboarding-window-controller.swift` | Handler | line 33: OnboardingWindowController builds the resizable window and hands the view the saved progress |
-| `native/sources/native-app/controller.swift` | Handler | line 6529: showOnboardingAgain reopens setup, line 6947: stopVoiceTestForMeetingStart stops the voice test, line 6952: stopVoiceTestForMicrophoneUse stops it for the other microphone owners and line 7172: completeOnboarding saves the choices once and opens the dashboard |
+| `native/sources/native-app/controller.swift` | Handler | line 6618: showOnboardingAgain reopens setup, line 6950: stopVoiceTestForMeetingStart stops the voice test, line 6955: stopVoiceTestForMicrophoneUse stops it for the other microphone owners and line 7175: completeOnboarding saves the choices once and opens the dashboard |
 | `native/sources/native-app/design-system/molecules/setup-steps.swift` | Shared | line 110: TranscriberSetupSteps draws the catalogued rail, line 58: TranscriberSetupStepsLogic resolves its states and line 340: TranscriberSetupChecklistRow draws one checklist row |
 
 ### Validation And Tests

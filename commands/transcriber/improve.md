@@ -35,6 +35,8 @@ Finds what is wrong in one meeting and applies the fixes you choose.
 - Never edits a transcript.
 - Never names a speaker on a voice match alone.
 - Writes nothing before a yes.
+- Check the Do not share mark first: a meeting whose JSON carries `"sharing": {"allowed": false}` is marked.
+- Improving a marked meeting inside the app is allowed. Copy nothing of it into a file or another tool, and say why when asked to.
 
 ---
 

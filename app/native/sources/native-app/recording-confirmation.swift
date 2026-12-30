@@ -91,6 +91,8 @@ struct TranscriberConfirmationContent: Equatable {
         case stop, discard, processing
         /// A delete question draws no glyph.
         case delete
+        /// A question about the Do not share mark, in the form of the delete question, with its sign.
+        case sharing
     }
 
     enum Role: Equatable {
@@ -142,7 +144,7 @@ struct TranscriberConfirmationContent: Equatable {
         switch glyph {
         case .stop: return TranscriberTheme.recording
         case .discard: return TranscriberTheme.destructiveText
-        case .processing, .delete: return TranscriberTheme.textRow
+        case .processing, .delete, .sharing: return TranscriberTheme.textRow
         }
     }
 
@@ -268,7 +270,7 @@ final class TranscriberConfirmationAlert: NSAlert {
     /// sheet may be wider than its host.
     static func cardWidth(content: TranscriberConfirmationContent? = nil, hostWidth: CGFloat,
                           hostIsPanel: Bool, screenWidth: CGFloat) -> CGFloat {
-        let preferred = content?.glyph == .delete
+        let preferred = content?.glyph == .delete || content?.glyph == .sharing
             ? TranscriberConfirmationMetrics.deleteWidth : TranscriberConfirmationMetrics.width
         let full = min(rem(preferred), screenWidth - TranscriberTheme.spacing32)
         guard !hostIsPanel, hostWidth >= rem(DashboardWindowLayout.minimumContentWidth) else { return full }
@@ -305,7 +307,7 @@ struct TranscriberConfirmationCard: View {
 
     var body: some View {
         Group {
-            if content.glyph == .delete { deleteQuestion } else { recordingQuestion }
+            if content.glyph == .delete || content.glyph == .sharing { deleteQuestion } else { recordingQuestion }
         }
         .padding(TranscriberTheme.spacing24)
         .frame(width: width, alignment: .leading)
@@ -348,11 +350,19 @@ struct TranscriberConfirmationCard: View {
     /// them for the focus ring.
     private var deleteQuestion: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(content.title)
-                .font(TranscriberTheme.title3Semibold())
-                .foregroundStyle(TranscriberTheme.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
+                if content.glyph == .sharing {
+                    TranscriberIcon(.prohibit, size: TranscriberTheme.glyphMedium)
+                        .foregroundStyle(content.glyphTint)
+                        .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + TranscriberTheme.spacing4 }
+                        .accessibilityHidden(true)
+                }
+                Text(content.title)
+                    .font(TranscriberTheme.title3Semibold())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            }
             if !content.message.isEmpty {
                 Text(content.message)
                     .font(TranscriberTheme.callout())
@@ -417,6 +427,7 @@ struct TranscriberConfirmationCard: View {
         case .discard: return .trash
         case .processing: return .arrowClockwise
         case .delete: return .trash
+        case .sharing: return .prohibit
         }
     }
 

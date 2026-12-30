@@ -31,7 +31,7 @@ The finished page carries the Notes and Transcript tabs in a second `Transcriber
 
 The notes surface is the always-editable notes block editor `NotesBlockEditor` with the compact `TranscriberNotesToolbar` floating over a text selection only, hover and focus `TranscriberBlockHandle`, action item rows with owner, due and timestamp chips, and a 720 point prose column. `MeetingNotesView` stays for read-only previews and imports. With no notes the area is the inline `TranscriberEmptyState`, one quiet line with no editor frame or toolbar, on the live, processing and finished pages. `TranscriberPageActions` and the 38 point `TranscriberActionBar` in the header keep the notes and transcript actions visible, with `Notes`, `Saved on this Mac`, Undo and Redo while an editor is open, Copy notes, Ask and Actions on the notes tab. `MeetingNotesStructure` parses decision times, action item owner and due metadata and chapter markers from stored notes without adding schema. `MeetingPageLayout` holds the 760 point narrow breakpoint, column widths and narrow rules.
 
-A finished meeting's notes take an outline at the left, headed In this note, with every heading and chapter line of the shown note in reading order. The section being read stands chosen and a press scrolls there. Below the fold width the outline stands as a menu over the note. A note without headings or chapters takes no outline and the note column takes its place. A time at the end of a sentence, decision or task opens the proof pane in place of the details pane: Said at the time with its speaker and section, the two lines before, the chosen line and the two after, Play, Close and Open the whole transcript. While the recording sounds Play reads Pause and stops it. A second press or Escape closes it, and the pressed time stands marked in the text. The summary request asks the model for a time per sentence and keeps a time only where a transcript line starts.
+A finished meeting's notes take an outline at the left, headed In this note, with every heading and chapter line of the shown note in reading order. The section being read stands chosen and a press scrolls there. Below the fold width the outline stands as a menu over the note. A note without headings or chapters takes no outline and the note column takes its place. A time at the end of a sentence, decision or task opens the proof pane in place of the details pane: Said at the time with its speaker and section, the two lines before, the chosen line and the two after, Play, Close and Open the whole transcript. While the recording sounds Play reads Pause and stops it. On a narrow page the pane stands under the note, and the page scrolls to it. A second press or Escape closes it, and the pressed time stands marked in the text. The summary request asks the model for a time per sentence and keeps a time only where a transcript line starts.
 
 The details pane at the right of the finished notes shows the count of people and open tasks, People with talk time bars, Facts and the Recording with its player, waveform and length, then the screen recording and the related meetings. The `TranscriberContextRail` between 284 and 344 points keeps that place on the transcript with people, chapters and related meetings, hides its sections when empty and hides below 760 points and on recording and processing.
 
@@ -51,21 +51,21 @@ The details rail has a draggable leading edge between 240 and 560 points. A pull
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 368: MeetingDetailView builds the approved page, its header and its actions |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2700: meetingPageContent composes the path bar, header, body and action bar |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2842: pageHeader draws the title, people control, metadata, duration and folder chip |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 3560: finishedPage lays out the player card, tabs, document and context rail |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4882: recordingPage draws the recording bar, layout chooser and the notes and live transcript panes |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 5217: processingPage draws the progress banner and editable My notes |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 365: MeetingDetailView builds the approved page, its header and its actions |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2708: meetingPageContent composes the path bar, header, body and action bar |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 2850: pageHeader draws the title, people control, metadata, duration and folder chip |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 3585: finishedPage lays out the player card, tabs, document and context rail |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4911: recordingPage draws the recording bar, layout chooser and the notes and live transcript panes |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 5246: processingPage draws the progress banner and editable My notes |
 | `native/sources/native-app/meeting-transcript-view.swift` | Handler | line 320: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
 | `native/sources/native-app/meeting-transcript-view.swift` | Shared | line 210: TranscriptPlayback places transcript times in the saved recording |
 | `native/sources/native-app/meeting-notes-view.swift` | Handler | line 8: MeetingNotesView draws read-only list previews and imported manual notes |
 | `native/sources/native-app/notes-block-editor.swift` | Handler | line 3443: NotesBlockEditor hosts the always-editable meeting notes surface |
 | `native/sources/native-app/meeting-page-models.swift` | Shared | line 14: MeetingPageLayout holds the breakpoints and narrow rules |
 | `native/sources/native-app/design-system/molecules/underline-tabs.swift` | Shared | line 221: TranscriberUnderlineTabs draws the document tabs with their Mist rule, key caps, tooltips and focus ring |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 368: MeetingDetailView builds the header, the content modes and the actions |
-| `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 124: MeetingDetailPrimaryAction picks what Shift-Command-C and the bar's Copy button copy. Return runs nothing. |
-| `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 186: MeetingDetailActionLogic lists the panel actions for each state |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 365: MeetingDetailView builds the header, the content modes and the actions |
+| `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 126: MeetingDetailPrimaryAction picks what Shift-Command-C and the bar's Copy button copy. Return runs nothing. |
+| `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 188: MeetingDetailActionLogic lists the panel actions for each state |
 | `native/sources/native-app/meeting-detail-chrome.swift` | Shared | line 15: MeetingDetailShortcuts names every key of the page |
 | `native/sources/native-app/design-system/atoms/time-link.swift` | Shared | line 40: TranscriberTimeLink draws the shared source-time control |
 | `native/sources/native-app/design-system/molecules/decision-row.swift` | Shared | line 11: TranscriberDecisionRow draws a numbered decision with its time link |

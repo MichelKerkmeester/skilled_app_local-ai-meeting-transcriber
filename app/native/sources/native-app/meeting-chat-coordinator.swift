@@ -1109,7 +1109,7 @@ final class MeetingChatCoordinator {
                 let documentTools = ChatDocumentTools(files: attachments.documents,
                     supportsVision: [.chatGPT, .openAI, .anthropic].contains(MeetingSummaryBackendOption.resolved(config.meetingSummaryBackend)),
                     maximumTextBytes: min(256_000, max(256, budget.maximumInputTokens * 3 / 4)))
-                let (evidence, history) = try await worker.evidence(for: turn)
+                var (evidence, history) = try await worker.evidence(for: turn)
                 let savedSummary = try await worker.rollingSummary(for: turn)
                 let plan = budget.plan(history: history, existingSummaryThroughOrdinal: savedSummary?.throughOrdinal)
                 var rollingSummary = savedSummary?.text
@@ -1136,6 +1136,7 @@ final class MeetingChatCoordinator {
                 let library = generalChat ? ChatLibraryTools(turn: turn, databaseURL: worker.store.databaseURL) : nil
                 var lastHistoryCursor: String?
                 var historyPages = 0
+                evidence.markedMeetingIDs = DictationStore(databaseURL: worker.store.databaseURL, readOnly: true).markedMeetingIDs()
                 let (answer, finalEvidence) = try await MeetingChatClient.run(question: turn.question,
                     evidence: evidence, history: plan.recentTurns, config: config, sessionID: turn.sessionID, generator: generator, skill: skill,
                     skillCatalog: TranscriberHistoryTask.catalog(custom: config.customMeetingTemplates),

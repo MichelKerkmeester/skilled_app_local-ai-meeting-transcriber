@@ -56,6 +56,8 @@ struct MeetingDetailChromeState: Equatable {
     var isGranolaImport = false
     var canResume = false
     var hasSavedRecording = false
+    /// Whether the meeting is marked Do not share.
+    var doNotShare = false
     var canDelete = true
     var canSummarize = true
     var canRetranscribe = false
@@ -157,7 +159,7 @@ struct MeetingDetailActionItem: Equatable {
         case addNotes, addToNotes
         case followingPlayback
         case undoNotes, redoNotes
-        case rename, move, people, showRecording, splitRecording
+        case rename, move, people, sharing, showRecording, splitRecording
         case previousMeeting, nextMeeting
         case discardRecording, discardProcessing, delete
     }
@@ -212,6 +214,9 @@ enum MeetingDetailActionLogic {
         var items = [
             MeetingDetailActionItem(id: .copy, title: primary.label, symbol: "doc.on.doc",
                                     shortcut: MeetingDetailShortcuts.copy, isEnabled: state.canCopy),
+            // Beside Copy, since both are about the meeting leaving the app.
+            MeetingDetailActionItem(id: .sharing, title: MeetingSharing.label, symbol: MeetingSharingCopy.symbol,
+                                    isChecked: state.doNotShare),
         ]
         if state.showsDocumentTabs {
             items.append(MeetingDetailActionItem(id: .notes, title: "Show notes", symbol: "doc.text",

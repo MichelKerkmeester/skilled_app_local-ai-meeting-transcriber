@@ -21,9 +21,9 @@ Every user gets this step. It has no setting, so the only way to see its effect 
 
 ## 2. HOW IT WORKS
 
-`FillerWordFilter.apply` removes two kinds of material from a text. It first deletes the multi-word phrases listed in `fillerPhrases`, comparing without regard to case. It then splits the remaining text on single spaces and drops every word that matches an entry of `fillers`. The entries cover uh, um, hmm, ah, err and the comma forms of a few of them.
+`FillerWordFilter.apply` removes two kinds of material from a text. It first deletes the multi-word phrases of `fillerPatterns`, as whole words and without regard to case. "sort of" and "kind of" stay when a word that introduces a thing stands directly before them, or with one word between, in the same clause, as in "what kind of car" or "a strange kind of car". Otherwise they go, so "this kind of works" also stays, because when in doubt the words stay. It then splits the remaining text on single spaces and drops every word that matches an entry of `fillers`. The entries cover uh, um, hmm, ah, err and the comma forms of a few of them.
 
-After the removal the filter collapses repeated spaces, trims the ends and capitalizes the first letter when it is lowercase. The word er is deliberately absent from `fillers` so that the Norwegian and Danish verb survives.
+After the removal the filter collapses repeated spaces, trims the ends and capitalizes the first letter when the first word has no capital of its own. Some words are kept. "er" is absent from `fillers` so that the Norwegian and Danish verb survives, "um" without a comma stays in a sentence that is clearly German or Portuguese, judged per sentence, and where German and English are doubtful it stays only beside German or Portuguese words. "mm" stays after a number, in digits or spelled out in English, Dutch or German, also after decimal and half forms such as "eight point five", "acht Komma fünf" and "two and a half".
 
 `finalizeDictationTranscript` calls `removeFillersWithLogging` whenever the cleanup step returns no result, so a dictation that skips the model still loses its fillers. A meeting transcript made from recorded audio passes through `cleanMeetingTranscript`, which removes engine artifacts and then fillers. A chunk whose final text comes from the live caption backend is used as it is. The streamed Nemotron stop applies `FillerWordFilter.apply` to its final text, except when the session recovered from a failure and keeps every word it heard.
 
@@ -35,9 +35,9 @@ After the removal the filter collapses repeated spaces, trims the ends and capit
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/filler-word-filter.swift` | Shared | line 10: FillerWordFilter holds the filler lists and rewrites the text |
+| `native/sources/native-app/filler-word-filter.swift` | Shared | line 11: FillerWordFilter holds the filler lists and rewrites the text |
 | `native/sources/native-app/transcription-runtime.swift` | Handler | line 1973: removeFillers applies the filter to a dictation or meeting transcript and keeps the segments |
-| `native/sources/native-app/controller.swift` | Handler | line 17094: finishNemotronStreamingStop filters the final text of a streamed dictation |
+| `native/sources/native-app/controller.swift` | Handler | line 17220: finishNemotronStreamingStop filters the final text of a streamed dictation |
 
 ### Validation And Tests
 

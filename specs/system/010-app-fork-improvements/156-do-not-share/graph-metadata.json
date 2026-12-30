@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/156-do-not-share",
+  "spec_folder": "system/010-app-fork-improvements/156-do-not-share",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "do not share mark",
+      "do not share plan",
+      "do not share tasks",
+      "do not share acceptance criteria",
+      "do not share implementation summary"
+    ],
+    "key_topics": [
+      "share",
+      "mark",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "meetings",
+      "must",
+      "reach",
+      "another"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/transcriber-core/meeting-sharing.swift",
+      "app/native/sources/transcriber-cli/sharing-command.swift",
+      "app/native/sources/native-app/meeting-sharing-actions.swift",
+      "app/native/sources/transcriber-core/dictation-store.swift",
+      "app/native/tests/transcriber-tests/meeting-sharing-tests.swift",
+      "app/native/tests/transcriber-tests/meeting-sharing-ways-out-tests.swift"
+    ],
+    "entities": [],
+    "causal_summary": "Some meetings must not reach another tool",
+    "created_at": "2026-12-30T12:00:00Z",
+    "last_save_at": "2026-12-30T08:15:54.657Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:78da0f2f495510857c61773abf052511c5ea67de96808d01d6c3ff35865efc08",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "7d41c24ca76a704de02a0db50766a11eb3338827cf41b393225b6d8d32e9769d",
+      "plan.md": "bd1e2c940618419fb928602f6d8e9e616e582d4f9ae567df78dbf383ecd8f6a9",
+      "tasks.md": "e367bef60418fd81da5159c6f6c8ebfae2cce2d803d0b90e8eec7644c804ea5e",
+      "implementation-summary.md": "fd85ca402df9da0c0b09b66e5acb43e8e1af570e2097d58179484fef15e39b0b"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

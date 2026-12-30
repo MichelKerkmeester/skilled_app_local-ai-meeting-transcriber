@@ -86,6 +86,9 @@ public struct SyncTextRecord: Identifiable, Codable, Sendable, Equatable {
     public var followUpToRecordName: String?
     /// The pauses of a meeting in their stored form. They place its lines in the recording.
     public var meetingPauses: String?
+    /// The "Do not share" mark and when it was last chosen. Nil from a device that never set it.
+    public var doNotShare: Bool?
+    public var doNotShareAt: Date?
 
     public init(
         id: String,
@@ -109,7 +112,9 @@ public struct SyncTextRecord: Identifiable, Codable, Sendable, Equatable {
         cloudChangeTag: String? = nil,
         cloudSystemFields: Data? = nil,
         followUpToRecordName: String? = nil,
-        meetingPauses: String? = nil
+        meetingPauses: String? = nil,
+        doNotShare: Bool? = nil,
+        doNotShareAt: Date? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -133,6 +138,8 @@ public struct SyncTextRecord: Identifiable, Codable, Sendable, Equatable {
         self.cloudSystemFields = cloudSystemFields
         self.followUpToRecordName = followUpToRecordName
         self.meetingPauses = meetingPauses
+        self.doNotShare = doNotShare
+        self.doNotShareAt = doNotShareAt
     }
 }
 
@@ -420,6 +427,8 @@ public struct MeetingRecord: Identifiable, Codable, Equatable, Sendable {
     /// The pauses the transcript lines count. Empty when the meeting had none, when it was recorded
     /// before they were stored, and for the session of a resumed meeting that a pass wrote.
     public let pauses: MeetingPauses
+    /// Marked "Do not share". A way out reads the store again, so this only draws the sign.
+    public let doNotShare: Bool
 
     public init(
         id: Int64,
@@ -449,7 +458,8 @@ public struct MeetingRecord: Identifiable, Codable, Equatable, Sendable {
         captureMode: MeetingCaptureMode? = nil,
         captureModeSegments: [MeetingCaptureModeSegment] = [],
         transcriptionModel: String? = nil,
-        pauses: MeetingPauses = MeetingPauses()
+        pauses: MeetingPauses = MeetingPauses(),
+        doNotShare: Bool = false
     ) {
         self.id = id
         self.title = title
@@ -479,6 +489,7 @@ public struct MeetingRecord: Identifiable, Codable, Equatable, Sendable {
         self.captureModeSegments = captureModeSegments
         self.transcriptionModel = transcriptionModel
         self.pauses = pauses
+        self.doNotShare = doNotShare
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -510,6 +521,7 @@ public struct MeetingRecord: Identifiable, Codable, Equatable, Sendable {
         case captureModeSegments
         case transcriptionModel
         case pauses
+        case doNotShare
     }
 
     public init(from decoder: Decoder) throws {
@@ -542,7 +554,8 @@ public struct MeetingRecord: Identifiable, Codable, Equatable, Sendable {
             captureMode: try c.decodeIfPresent(MeetingCaptureMode.self, forKey: .captureMode),
             captureModeSegments: (try? c.decode([MeetingCaptureModeSegment].self, forKey: .captureModeSegments)) ?? [],
             transcriptionModel: try c.decodeIfPresent(String.self, forKey: .transcriptionModel),
-            pauses: (try? c.decode(MeetingPauses.self, forKey: .pauses)) ?? MeetingPauses()
+            pauses: (try? c.decode(MeetingPauses.self, forKey: .pauses)) ?? MeetingPauses(),
+            doNotShare: (try? c.decode(Bool.self, forKey: .doNotShare)) ?? false
         )
     }
 

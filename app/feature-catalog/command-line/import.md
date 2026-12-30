@@ -30,7 +30,7 @@ With `--yes` it calls `DictationStore.importFiles`, checks that every returned m
 |---|---|---|
 | `native/sources/transcriber-cli/import-command.swift` | Handler | line 205: ImportCommand declares import with --yes |
 | `native/sources/transcriber-cli/import-command.swift` | Shared | line 65: ImportCLI previews and writes through FileImportReader and importFiles |
-| `native/sources/transcriber-cli/cli.swift` | Handler | line 409: TranscriberCLI registers the import command |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 416: TranscriberCLI registers the import command |
 | `native/sources/transcriber-core/file-import-reader.swift` | Shared | line 9: FileImportReader is the shared reader behind the app and command |
 
 ### Validation And Tests

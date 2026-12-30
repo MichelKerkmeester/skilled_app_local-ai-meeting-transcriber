@@ -351,7 +351,21 @@ struct PickerFieldBridge: NSViewRepresentable {
             // Another field that took the keyboard clears this state by itself. Writing false then
             // would take the keyboard away from that field.
             if !focused, field?.window?.firstResponder is NSText { return }
-            if focus.wrappedValue != focused { focus.wrappedValue = focused }
+            guard !focused, let field, field.window != nil else {
+                if focus.wrappedValue != focused { focus.wrappedValue = focused }
+                return
+            }
+            // Editing ends before the next control has the keyboard, and writing false at once
+            // takes it from that control too. The next turn knows who holds it, and gives it
+            // back to a control the write would have emptied.
+            DispatchQueue.main.async { [weak field] in
+                guard let field, let window = field.window, focus.wrappedValue else { return }
+                let holder = window.firstResponder
+                if holder === field || holder === field.currentEditor() { return }
+                focus.wrappedValue = false
+                guard let next = holder as? NSView else { return }
+                DispatchQueue.main.async { if window.firstResponder !== next { window.makeFirstResponder(next) } }
+            }
         }
         if coordinator.appliedFont != nativeFont {
             field.font = nativeFont

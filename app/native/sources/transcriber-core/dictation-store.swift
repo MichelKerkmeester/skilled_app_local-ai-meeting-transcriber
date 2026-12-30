@@ -120,7 +120,7 @@ public final class DictationStore {
     t.id, t.final_status, t.final_message, t.trace_json, t.created_at, d.original_text
     """
     private static let meetingColumns = """
-    id, title, start_time, duration_seconds, raw_transcript, formatted_notes, word_count, folder_id, calendar_event_id, mic_audio_path, system_audio_path, saved_recording_path, meeting_status, manual_notes, selected_template_id, selected_template_name, selected_template_kind, selected_template_prompt, selected_template_skeleton, source, follow_up_to_id, follow_up_to_record_name, calendar_occurrence_key, calendar_source, calendar_id, calendar_series_id, calendar_occurrence_start, visual_context, capture_mode, capture_mode_segments, transcription_model, meeting_pauses
+    id, title, start_time, duration_seconds, raw_transcript, formatted_notes, word_count, folder_id, calendar_event_id, mic_audio_path, system_audio_path, saved_recording_path, meeting_status, manual_notes, selected_template_id, selected_template_name, selected_template_kind, selected_template_prompt, selected_template_skeleton, source, follow_up_to_id, follow_up_to_record_name, calendar_occurrence_key, calendar_source, calendar_id, calendar_series_id, calendar_occurrence_start, visual_context, capture_mode, capture_mode_segments, transcription_model, meeting_pauses, do_not_share
     """
 
     public init() {
@@ -416,7 +416,9 @@ public final class DictationStore {
             "ALTER TABLE meetings ADD COLUMN meeting_pauses TEXT",
             "ALTER TABLE meeting_resume_snapshots ADD COLUMN meeting_pauses TEXT",
             "ALTER TABLE meetings ADD COLUMN keep_audio INTEGER NOT NULL DEFAULT 0",
-            "ALTER TABLE meetings ADD COLUMN audio_gap_state TEXT"
+            "ALTER TABLE meetings ADD COLUMN audio_gap_state TEXT",
+            "ALTER TABLE meetings ADD COLUMN do_not_share INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE meetings ADD COLUMN do_not_share_at REAL"
         ] {
             guard sqlite3_exec(db, sql, nil, nil, nil) != SQLITE_OK else { continue }
             // ADD COLUMN has no IF NOT EXISTS, so a duplicate column is the
@@ -6789,7 +6791,7 @@ public final class DictationStore {
                m.start_time, m.duration_seconds, m.word_count, m.source, m.meeting_status,
                m.updated_at, m.deleted_at, m.cloud_change_tag,
                COALESCE(m.follow_up_to_record_name, predecessor.cloud_record_name),
-               m.cloud_system_fields, m.meeting_pauses
+               m.cloud_system_fields, m.meeting_pauses, m.do_not_share, m.do_not_share_at
         FROM meetings AS m
         LEFT JOIN meetings AS predecessor ON predecessor.id = m.follow_up_to_id
         WHERE m.cloud_record_name IN (\(placeholders))
@@ -7281,7 +7283,7 @@ public final class DictationStore {
                m.start_time, m.duration_seconds, m.word_count, m.source, m.meeting_status,
                m.updated_at, m.deleted_at, m.cloud_change_tag,
                COALESCE(m.follow_up_to_record_name, predecessor.cloud_record_name),
-               m.cloud_system_fields, m.meeting_pauses
+               m.cloud_system_fields, m.meeting_pauses, m.do_not_share, m.do_not_share_at
         FROM meetings AS m
         LEFT JOIN meetings AS predecessor ON predecessor.id = m.follow_up_to_id
         WHERE m.sync_dirty = 1 AND m.cloud_record_name IS NOT NULL
@@ -7386,7 +7388,7 @@ public final class DictationStore {
                m.start_time, m.duration_seconds, m.word_count, m.source, m.meeting_status,
                m.updated_at, m.deleted_at, m.cloud_change_tag,
                COALESCE(m.follow_up_to_record_name, predecessor.cloud_record_name),
-               m.cloud_system_fields, m.meeting_pauses
+               m.cloud_system_fields, m.meeting_pauses, m.do_not_share, m.do_not_share_at
         FROM meetings AS m
         LEFT JOIN meetings AS predecessor ON predecessor.id = m.follow_up_to_id
         WHERE m.cloud_record_name IS NOT NULL
@@ -7902,7 +7904,10 @@ public final class DictationStore {
             cloudChangeTag: optionalStringColumn(statement, index: 12),
             cloudSystemFields: optionalDataColumn(statement, index: 14),
             followUpToRecordName: optionalStringColumn(statement, index: 13),
-            meetingPauses: pauses.json
+            meetingPauses: pauses.json,
+            // Sent only for a meeting whose mark was ever set, so others upload as before.
+            doNotShare: sqlite3_column_type(statement, 17) == SQLITE_NULL ? nil : sqlite3_column_int(statement, 16) != 0,
+            doNotShareAt: dateFromUnixColumn(statement, index: 17)
         )
     }
 
@@ -8077,10 +8082,29 @@ public final class DictationStore {
         return sqlite3_changes(db) > 0
     }
 
+    /// The newest choice of the mark wins by its own stamp, so a newer edit of the text on a device
+    /// that had not seen the mark cannot take it off.
+    private func mergeSyncedSharingMark(_ record: SyncTextRecord, db: OpaquePointer?) throws -> Bool {
+        guard let marked = record.doNotShare, let stamp = record.doNotShareAt else { return false }
+        var statement: OpaquePointer?
+        let sql = """
+        UPDATE meetings SET do_not_share = ?1, do_not_share_at = ?2
+        WHERE cloud_record_name = ?3 AND COALESCE(do_not_share_at, 0) < ?2
+        """
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { throw lastError(db) }
+        defer { sqlite3_finalize(statement) }
+        sqlite3_bind_int(statement, 1, marked ? 1 : 0)
+        sqlite3_bind_double(statement, 2, stamp.timeIntervalSince1970)
+        SQLiteText.bind(record.id, at: 3, in: statement)
+        guard try GlobalSearchIndex.stepSourceWrite(statement) == SQLITE_DONE else { throw lastError(db) }
+        return sqlite3_changes(db) > 0
+    }
+
     private func upsertSyncedMeeting(_ record: SyncTextRecord, db: OpaquePointer?) throws -> Bool {
+        let marked = try mergeSyncedSharingMark(record, db: db)
         if let localUpdatedAt = try localUpdatedAt(table: "meetings", recordName: record.id, db: db),
            localUpdatedAt > record.updatedAt.timeIntervalSince1970 {
-            return false
+            return marked
         }
 
         let start = record.startedAt ?? record.createdAt
@@ -8153,7 +8177,10 @@ public final class DictationStore {
         guard try GlobalSearchIndex.stepSourceWrite(statement) == SQLITE_DONE else {
             throw lastError(db)
         }
-        return sqlite3_changes(db) > 0
+        let changed = sqlite3_changes(db) > 0
+        // A meeting that arrives for the first time takes the mark after its row exists.
+        let markedNow = try mergeSyncedSharingMark(record, db: db)
+        return changed || marked || markedNow
     }
 
     private func normalizedFollowUpRecordName(_ followUpRecordName: String?, recordName: String) -> String? {
@@ -8272,7 +8299,8 @@ public final class DictationStore {
             captureMode: MeetingCaptureMode.stored(optionalStringColumn(statement, index: 28)),
             captureModeSegments: MeetingCaptureModeTrace.decode(optionalStringColumn(statement, index: 29)),
             transcriptionModel: optionalStringColumn(statement, index: 30),
-            pauses: MeetingPauses.decode(optionalStringColumn(statement, index: 31))
+            pauses: MeetingPauses.decode(optionalStringColumn(statement, index: 31)),
+            doNotShare: sqlite3_column_int(statement, 32) != 0
         )
     }
 

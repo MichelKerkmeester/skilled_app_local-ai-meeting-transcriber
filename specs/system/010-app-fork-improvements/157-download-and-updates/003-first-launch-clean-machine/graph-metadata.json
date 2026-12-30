@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/157-download-and-updates/003-first-launch-clean-machine",
+  "spec_folder": "system/010-app-fork-improvements/157-download-and-updates/003-first-launch-clean-machine",
+  "parent_id": "system/010-app-fork-improvements/157-download-and-updates",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "download and updates first launch clean machine spec",
+      "download and updates first launch clean machine plan",
+      "download and updates first launch clean machine tasks",
+      "download and updates first launch clean machine acceptance criteria",
+      "download and updates first launch clean machine implementation summary"
+    ],
+    "key_topics": [
+      "download",
+      "first",
+      "launch",
+      "clean",
+      "machine",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/003-first-launch-clean-machine/spec.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/003-first-launch-clean-machine/plan.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/003-first-launch-clean-machine/tasks.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/003-first-launch-clean-machine/acceptance-criteria.md",
+      "app/native/Package.resolved",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/spec.md"
+    ],
+    "entities": [],
+    "causal_summary": "A stranger meets the free build through a browser-quarantined DMG, a blocked first open and an Open Anyway rescue before the app can explain itself",
+    "created_at": "2026-12-30T07:41:31Z",
+    "last_save_at": "2026-12-30T07:55:51.054Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:665502afd6d320d3453372c76eda8ef4cbf7796c19572d8978bcccd55a19a8d3",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d7d83e9721d504ac83e5323c384bf35b7aa49b853bd04f39826f3d5836747e0c",
+      "plan.md": "b62ba9b1490ebf8b466bf0a33bd4bdb10f1bf00f6489122b536091f260728932",
+      "tasks.md": "7be5d738ce697e966f8503386d6def3a4edf97004e49e84428a1127f5c34360b",
+      "implementation-summary.md": "74e24f2dd952c916429bfa5790b9273b7ebf29eedffd89bc3cdcc455ee5035ce"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

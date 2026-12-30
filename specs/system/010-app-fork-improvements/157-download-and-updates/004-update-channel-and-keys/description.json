@@ -1,0 +1,22 @@
+{
+  "specFolder": "system/010-app-fork-improvements/157-download-and-updates/004-update-channel-and-keys",
+  "description": "Phase 4: update-channel-and-keys",
+  "keywords": [
+    "phase",
+    "update-channel-and-keys",
+    "update",
+    "channel",
+    "keys"
+  ],
+  "lastUpdated": "2026-12-30T07:41:33.658Z",
+  "specId": "004",
+  "folderSlug": "update-channel-and-keys",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "157-download-and-updates"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

@@ -1230,6 +1230,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         else:
             rendered = render_document(meeting, body, word_count)
         if args.output:
+            if meeting.get("sharing"):
+                print("Error: this meeting is marked Do not share, so no file is written.", file=sys.stderr)
+                return 12
             Path(args.output).write_text(rendered, encoding="utf-8")
         else:
             print(rendered)

@@ -104,7 +104,7 @@ struct NotesEditorMetrics {
     /// With less room than this left for the words, the chips of a task go on a line below them.
     static let taskTextMinimumWidth: CGFloat = 200
     static let taskOwnerChipWidth: CGFloat = 136
-    static let taskDueChipWidth: CGFloat = 90
+    static let taskDueChipWidth: CGFloat = TranscriberStep.roomFor(90, gaps: 2)
     static let chipHeight: CGFloat = 22
     static let ownerChipCorner: CGFloat = TranscriberStep.corner12
     static let ownerChipPaddingX: CGFloat = TranscriberStep.space6

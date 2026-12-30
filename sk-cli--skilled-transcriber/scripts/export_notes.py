@@ -128,6 +128,7 @@ class Meeting:
         self.title, self.notes, self.written = title or "", notes or "", written or ""
         self.start = parse_start(start)
         self.folder = folder
+        self.marked = False
 
     @property
     def date_line(self) -> str:
@@ -604,6 +605,16 @@ def load_index(db_path: Path) -> Dict[str, Entry]:
     return index
 
 
+def marked_ids(db: sqlite3.Connection) -> set:
+    """Ids of the meetings marked Do not share. An older library has no column, so it has none.
+
+    A read that fails raises, so nothing is written or printed when the mark is in doubt.
+    """
+    if "do_not_share" not in {column[1] for column in db.execute("PRAGMA table_info(meetings)")}:
+        return set()
+    return {row[0] for row in db.execute("SELECT id FROM meetings WHERE do_not_share <> 0")}
+
+
 def load_library(db_path: Path, out: Path) -> Library:
     """Read every live meeting and what tells its export from another one.
 
@@ -623,6 +634,7 @@ def load_library(db_path: Path, out: Path) -> Library:
             "ORDER BY julianday(start_time), id"
         ).fetchall()
         deleted = db.execute("SELECT start_time FROM meetings WHERE deleted_at IS NOT NULL").fetchall()
+        marked = marked_ids(db)
     finally:
         db.close()
     meetings, minutes = [], set()
@@ -636,6 +648,8 @@ def load_library(db_path: Path, out: Path) -> Library:
             minutes.add(int(parse_start(start).timestamp() // 60))
         except (AttributeError, ValueError):
             continue
+    for meeting in meetings:
+        meeting.marked = meeting.id in marked
     return Library(meetings, minutes, set(paths.values()), load_index(db_path), Record(out / RECORD_NAME), out)
 
 # ───────────────────────────────────────────────────────────────
@@ -1164,6 +1178,11 @@ def sweep(library: Library, out: Path, dry_run: bool) -> Tuple[List[str], int]:
     return list(held.values()) + report, unplaced
 
 
+def left_out_line(meeting_id: int) -> str:
+    """The report line of a meeting marked Do not share."""
+    return f"left out meeting {meeting_id}: marked Do not share, so no file is written and earlier files stay"
+
+
 def write_all(library: Library, out: Path, dry_run: bool) -> Tuple[List[str], int]:
     """Write every meeting's export at its path, then remove its older notes exports.
 
@@ -1182,9 +1201,10 @@ def write_all(library: Library, out: Path, dry_run: bool) -> Tuple[List[str], in
     exported = {f.meeting.id for f in found if f.meeting is not None and f.kind == NOTES}
     # A page without a summary replaces nothing, so it is only written for a meeting that has no export.
     spared = {m.id for m in library.meetings if m.failed and m.id in exported}
-    texts = {m.id: render(m) for m in library.meetings if m.writable and m.id not in spared}
+    texts = {m.id: render(m) for m in library.meetings if m.writable and not m.marked and m.id not in spared}
     paths, held = targets(library, out, found, set(texts) | exported, texts)
     report = list(held.values())
+    report += [left_out_line(m.id) for m in library.meetings if m.marked]
     unplaced, current = 0, set()
     for m in library.meetings:
         if m.id in spared & summaries:
@@ -1321,6 +1341,7 @@ def main() -> int:
         with alone(out):
             library = load_library(db_path, out)
             report, unplaced = (write_all if args.all else sweep)(library, out, args.dry_run)
+            report += [left_out_line(m.id) for m in library.meetings if m.marked and m.id == args.wait_for]
             if not args.dry_run:
                 library.record.save()
     except (sqlite3.Error, OSError) as exc:

@@ -14,7 +14,8 @@
       "chat validation spec",
       "chat validation plan",
       "chat validation tasks",
-      "chat validation acceptance criteria"
+      "chat validation acceptance criteria",
+      "chat validation implementation summary"
     ],
     "key_topics": [
       "chat",
@@ -24,38 +25,41 @@
       "tasks",
       "acceptance",
       "criteria",
+      "implementation",
+      "summary",
       "opening",
       "long",
-      "conversation",
-      "showing",
-      "next"
+      "conversation"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "blocked",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
     "entities": [],
     "causal_summary": "Opening a long conversation or showing its next progress update reads all its answers twice",
     "created_at": "2026-12-29T07:47:51.851Z",
-    "last_save_at": "2026-12-29T09:31:24.220Z",
+    "last_save_at": "2026-12-30T02:01:03.052Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a671e20ef9f330825b3cb78b15e23824335307969c5448a44882cdb2c1a1973a",
+    "source_fingerprint": "sha256:e34815193b27500bbc73a472eda709dcdb614df66b9b0166583df60bd33843ed",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d4c6c0de65a20f474184aaf52972789697f2876228a39f9600fa32da21e870cd",
+      "spec.md": "24d957385a313fb2dd53f090fcd451bae1b915e5937febf93b89e9d4f8797595",
       "plan.md": "bbb6903553e2c523a477a56b8d036915a1b506a75feacf72c5e11b6c65490f63",
-      "tasks.md": "8f8a4ab03b53725b88890e721b01f1ade9493a531b0096d05d01e091f3441d51"
+      "tasks.md": "8f8a4ab03b53725b88890e721b01f1ade9493a531b0096d05d01e091f3441d51",
+      "implementation-summary.md": "7f0b445c8b27f9acf1f3b92d9e56cb572812fa78ebaa03594ff6700690d78e7a"
     },
     "last_active_child_id": null,
     "last_active_at": null

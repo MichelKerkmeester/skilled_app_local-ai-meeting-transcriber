@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/157-download-and-updates/010-developer-id-and-move",
+  "spec_folder": "system/010-app-fork-improvements/157-download-and-updates/010-developer-id-and-move",
+  "parent_id": "system/010-app-fork-improvements/157-download-and-updates",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "download and updates developer id and move spec",
+      "download and updates developer id and move plan",
+      "download and updates developer id and move tasks",
+      "download and updates developer id and move acceptance criteria",
+      "download and updates developer id and move implementation summary"
+    ],
+    "key_topics": [
+      "download",
+      "developer",
+      "move",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "changing",
+      "apple"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/010-developer-id-and-move/spec.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/010-developer-id-and-move/plan.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/010-developer-id-and-move/tasks.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/010-developer-id-and-move/acceptance-criteria.md",
+      "app/native/Package.resolved",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/spec.md",
+      "app/scripts/release.sh",
+      "app/scripts/verify_update_flow.sh"
+    ],
+    "entities": [],
+    "causal_summary": "Changing the Apple signing identity is the one step that can ask for permissions and keychain access again, because macOS grants hang on the designated requirement",
+    "created_at": "2026-12-30T07:41:28Z",
+    "last_save_at": "2026-12-30T07:56:07.910Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f8ca40809365fce2743d0d256fa95670b8d30fc98743cb0fb89f6a063384f55e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4428979b9fdc4d4cc2af38acfcaaec0cdca6f35a805276d05850db02eb0910c3",
+      "plan.md": "ec8c0662aeb9fa454ad1a5d393365bd2e6a018ea0726a3995b0267ac3ff4b21d",
+      "tasks.md": "6f605f58c97af33fa0ca3f75d28f527044df2621690cba004c3c48ca300396b3",
+      "implementation-summary.md": "fb8cd97582765db73356e2e47e13ae25c0c73225b69f0381c5a2a9bddc428900"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

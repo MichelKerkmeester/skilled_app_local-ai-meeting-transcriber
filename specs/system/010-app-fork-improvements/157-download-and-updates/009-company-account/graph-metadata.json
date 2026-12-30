@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/157-download-and-updates/009-company-account",
+  "spec_folder": "system/010-app-fork-improvements/157-download-and-updates/009-company-account",
+  "parent_id": "system/010-app-fork-improvements/157-download-and-updates",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "download and updates company account spec",
+      "download and updates company account plan",
+      "download and updates company account tasks",
+      "download and updates company account acceptance criteria",
+      "download and updates company account implementation summary"
+    ],
+    "key_topics": [
+      "download",
+      "company",
+      "account",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "membership",
+      "comes"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/009-company-account/spec.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/009-company-account/plan.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/009-company-account/tasks.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/009-company-account/acceptance-criteria.md",
+      "app/native/Package.resolved",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/spec.md"
+    ],
+    "entities": [],
+    "causal_summary": "If a membership comes later it is the company's: the company's name is what people see as the developer, the company pays, and the keys must survive individual people",
+    "created_at": "2026-12-30T07:41:26Z",
+    "last_save_at": "2026-12-30T07:56:05.452Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:98712df5ee19517daa1c6d96d3a39b628bdee2ea442bba41ffc508d11983b5f8",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c1820f1d4d2df2bdf84f3c0189a1dab1a9d21cae3f0a14e81bd5ad9e58378c18",
+      "plan.md": "ae2c74621008317b50905233accff841dc8e411094fe99d6688ce719999415ca",
+      "tasks.md": "ba631e59127dd6ff060c963f52aec0e5cc2a29c892c32c2374fd23382f701a1a",
+      "implementation-summary.md": "4bc528211f18b4f72436a1619926aa0b9b67fdb62d7c0199487c3344dfd0bad3"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -42,13 +42,12 @@
       "app/native/sources/native-app/calendar-screen-strip-view.swift",
       "app/native/sources/native-app/calendar-screen-month-view.swift",
       "app/native/tests/transcriber-tests/calendar-screen-strip-month-tests.swift",
-      "scripts/gate-config.sh",
-      "app/scripts/run_ci_test_shard.sh"
+      "scripts/gate-config.sh"
     ],
     "entities": [],
     "causal_summary": "All day events are not shown anywhere today, and the month needs the new colours and states",
     "created_at": "2026-12-29T05:12:33.565Z",
-    "last_save_at": "2026-12-29T08:18:54.912Z",
+    "last_save_at": "2026-12-30T07:42:21.430Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -58,7 +57,7 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:738e334c67fd6eb295e975896f67da98d6a3ba6e48e3fd4a1c0c4d2c0d05c515",
+    "source_fingerprint": "sha256:c11df3f033f59271b5e137675fcf49945fa6f15a262761fd8c7c8d20779d40ca",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "63538222548714b48672f894660e330f514e4f61b69a7d7a92af48e6e91c0740",

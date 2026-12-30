@@ -12,8 +12,7 @@ _memory:
     last_updated_by: "layout-spd2"
     recent_action: "Header child built, counted, compared; no gain; taken out"
     next_safe_action: "Revisit after the folders page owner allows the page input change"
-    blockers:
-      - "folders-page.swift is held by another lane"
+    blockers: []
     key_files:
       - "app/native/sources/native-app/meetings-week-view.swift"
       - "app/native/tests/transcriber-tests/width-steps-tests.swift"
@@ -38,8 +37,8 @@ _memory:
 | Field | Value |
 |---|---|
 | **Spec Folder** | 003-meetings-shell |
-| **Status** | Blocked |
-| **Completed** | 2026-12-29, tried and taken out. No product change |
+| **Status** | In Progress |
+| **Completed** | 2026-12-30, both parts tried or measured. No product change |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -56,6 +55,15 @@ The tried change moved the week header into a child view compared on its titles,
 days, hidden count and picker state, so a width step proposes it the new width without
 describing its buttons again. The change is kept as `L/live/spd2/003-taken-out.patch` (L is the
 lanes folder of the layout work).
+
+**The page part, measured on 30 December and not written.** A temporary counter in
+`makeFoldersContext` split each call into the parts that depend on the width and the rest (the
+content input and its cache check, the week choice and prepared week, the selected meeting, the
+search input). Over 362 calls in the test suites (`runs/joined/joined-spd2-155a`, counter removed
+afterwards) the width-free part had a median of 0.75 M instructions and the width part 0.23 M. A
+resize step of the budget costs 232 M and a drag step 443 M, so moving the width-free part out of
+the GeometryReader could save about 0.3 percent at most, under the control gaps of 0.8 to 5
+percent. No gain can be shown, so no change was made.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -108,7 +116,7 @@ of a drag step is saved, which is not a real gain by the owner's rule, so the ch
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **The wanted change is in `folders-page.swift`.** It builds the page inputs and the folders
+1. **The page part is not worth its change**, see above; a past week in a library with hundreds of busy days was not measured. Earlier note: It builds the page inputs and the folders
    context inside the GeometryReader on every width step (`makeFoldersContext(width:)`). Moving
    the width-free inputs above the GeometryReader is the larger part of this step. The owner of
    that file can make it, or allow this lane to.

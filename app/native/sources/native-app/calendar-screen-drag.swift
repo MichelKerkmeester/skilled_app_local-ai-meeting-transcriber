@@ -25,7 +25,7 @@ extension PerformanceCounters.Name {
 /// What the drag layer draws, in the coordinates of the area the drag began in.
 struct CalendarDragPreview: Equatable {
     enum Surface: Equatable {
-        case hours, strip, month
+        case hours, strip, month, heads
     }
 
     var surface: Surface
@@ -35,6 +35,8 @@ struct CalendarDragPreview: Equatable {
     var held: [CGRect] = []
     /// The cells a drop would reach.
     var targets: [CGRect] = []
+    /// A strip row drawn over the page, for a week that has no strip of its own.
+    var band: CGRect? = nil
     var title: String
     var time: String
     var hue: CalendarFolderColour = .rest
@@ -92,6 +94,8 @@ final class CalendarScreenDragSession {
 
     /// Keeps the counts of one page apart from those of another.
     @ObservationIgnored let scope = UUID().uuidString
+    /// Counts the new blocks, so the form of each one starts fresh with the cursor in its title.
+    @ObservationIgnored private(set) var newBlocks = 0
     @ObservationIgnored weak var scrollView: NSScrollView? = nil
     @ObservationIgnored private var track: (any CalendarDragTrack)? = nil
     /// Where the press of the gesture in hand began, also when it took hold of nothing.
@@ -109,6 +113,8 @@ final class CalendarScreenDragSession {
     }
 
     var isDragging: Bool { track != nil }
+
+    func countNewBlock() { newBlocks += 1 }
 
     /// One step of the pointer. `track` is asked once, with the first step of a press.
     func changed(press start: CGPoint, to point: CGPoint, copy: Bool, track make: () -> (any CalendarDragTrack)?) {
@@ -295,30 +301,46 @@ struct CalendarHoursBoard {
         let block = placed.block
         // A recording stands at the time it was made, and a block not written yet has no event.
         guard let event = block.event, block.meetingID == nil, !block.isActive, canDrag(event),
-              let slot = slot(start: event.startDate, end: event.endDate) else { return nil }
+              let (slot, lead) = slot(start: event.startDate, end: event.endDate) else { return nil }
         let isEdge = point.y >= frame.maxY - Self.edgeHeight(blockHeight: frame.height)
             && calendar.isDate(event.endDate.addingTimeInterval(-1), inSameDayAs: days[column].date)
         let grabbed = minute(at: point)
         let drag = isEdge
-            ? CalendarDrag.resize(slot, dayCount: days.count)
-            : CalendarDrag.move(slot, grabbedAt: grabbed, dayCount: days.count)
+            ? CalendarDrag.resize(slot, dayCount: days.count + lead)
+            : CalendarDrag.move(slot, grabbedAt: grabbed, dayCount: days.count + lead)
         var track = CalendarHoursTrack(board: self, drag: drag, pressColumn: column)
+        track.lead = lead
         track.event = event
         track.hue = block.hue
         track.title = block.title
         return track
     }
 
-    /// An event as wall clock minutes of the shown day it starts on.
-    private func slot(start: Date, end: Date) -> CalendarSlot? {
-        guard let day = days.firstIndex(where: { calendar.isDate($0.date, inSameDayAs: start) }) else { return nil }
+    /// An event as wall clock minutes of the day it starts on. The days of a drag may begin before
+    /// the shown ones: `lead` of them, for an event taken hold of in its later part, with a shown
+    /// week of room to carry it further back.
+    private func slot(start: Date, end: Date) -> (CalendarSlot, lead: Int)? {
         func minutes(_ date: Date) -> Int {
             let parts = calendar.dateComponents([.hour, .minute], from: date)
             return (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
         }
-        let later = calendar.dateComponents(
-            [.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: end)).day ?? 0
-        return CalendarSlot(day: day, start: minutes(start), end: later * CalendarDayLayout.minutesPerDay + minutes(end))
+        func count(from: Date, to: Date) -> Int? {
+            calendar.dateComponents(
+                [.day], from: calendar.startOfDay(for: from), to: calendar.startOfDay(for: to)).day
+        }
+        guard let first = days.first?.date, let day = count(from: first, to: start),
+              let later = count(from: start, to: end), day < days.count else { return nil }
+        let lead = day < 0 ? days.count - day : 0
+        let slot = CalendarSlot(
+            day: day + lead, start: minutes(start), end: later * CalendarDayLayout.minutesPerDay + minutes(end))
+        return (slot, lead)
+    }
+
+    /// The dates of the drag's days, the shown ones after `lead` earlier ones.
+    func dates(lead: Int) -> [Date] {
+        let shown = days.map(\.date)
+        guard lead > 0, let first = shown.first else { return shown }
+        return (1...lead).reversed().compactMap { calendar.date(byAdding: .day, value: -$0, to: first) } + shown
     }
 
     /// The part of a slot in each shown column, for a block over midnight or several days.
@@ -354,6 +376,8 @@ struct CalendarHoursTrack: CalendarDragTrack {
     var drag: CalendarDrag
     /// The column that was pressed, which for a block over midnight may not be the one it starts in.
     let pressColumn: Int
+    /// The days of the drag that stand before the first shown one.
+    var lead = 0
     var event: UnifiedCalendarEvent? = nil
     var hue: CalendarFolderColour = .rest
     var title = CalendarScreenGridCopy.newEvent
@@ -372,10 +396,10 @@ struct CalendarHoursTrack: CalendarDragTrack {
         var (column, minute) = board.column(under: point)
         if let original = drag.original {
             switch drag.kind {
-            case .move: column -= pressColumn - original.day
+            case .move: column += original.day - pressColumn
             // A block within one day ends in it, however far the pointer strays sideways.
             case .resize where original.end <= CalendarDayLayout.minutesPerDay: column = original.day
-            default: break
+            default: column += lead
             }
         }
         drag.drag(toDay: column, minute: minute)
@@ -386,16 +410,22 @@ struct CalendarHoursTrack: CalendarDragTrack {
     }
 
     private var dates: DateInterval? {
-        drag.dates(days: board.days.map(\.date), held: held, calendar: board.calendar)
+        drag.dates(days: board.dates(lead: lead), held: held, calendar: board.calendar)
     }
 
     func preview(isCopy: Bool) -> CalendarDragPreview {
         let slot = drag.current
         let moves = drag.kind == .move && !isCopy
         return CalendarDragPreview(
-            surface: .hours, blocks: board.frames(of: slot),
-            held: moves ? drag.original.map(board.frames(of:)) ?? [] : [],
+            surface: .hours, blocks: frames(slot),
+            held: moves ? drag.original.map(frames) ?? [] : [],
             title: title, time: dates.map(label) ?? "", hue: hue)
+    }
+
+    private func frames(_ slot: CalendarSlot) -> [CGRect] {
+        var shown = slot
+        shown.day -= lead
+        return board.frames(of: shown)
     }
 
     private func label(_ dates: DateInterval) -> String {
@@ -557,7 +587,47 @@ struct CalendarStripMoveTrack: CalendarDragTrack {
     func proposal(isCopy: Bool) -> CalendarEditProposal? { shift.proposal(by: column - pressColumn, isCopy: isCopy) }
 }
 
-// MARK: - 8. MONTH
+// MARK: - 8. DAY HEADS
+/// A drag along the day heads makes an all day event, which is the only way in a week that has no
+/// strip to drag in. The row it draws lies over the hours, so nothing under the pointer moves.
+struct CalendarHeadTrack: CalendarDragTrack {
+    private var make: CalendarStripMakeTrack
+    private let gutter: CGFloat
+    private let top: CGFloat
+    private let width: CGFloat
+
+    @MainActor
+    init?(context: CalendarScreenContext, width: CGFloat, height: CGFloat, at point: CGPoint) {
+        let gutter = rem(CalendarScreenLayout.gutter)
+        let days = context.span.days
+        guard !days.isEmpty, point.x >= gutter, width > gutter else { return nil }
+        let board = CalendarStripBoard(
+            days: days, layout: CalendarStripLayout(bars: [], columnCount: days.count), items: [:],
+            columnWidth: (width - gutter) / CGFloat(days.count), context: context)
+        let column = board.column(under: CGPoint(x: point.x - gutter, y: 0))
+        make = CalendarStripMakeTrack(board: board, anchor: column, column: column, row: 0)
+        self.gutter = gutter
+        self.top = height
+        self.width = width
+    }
+
+    var pointer: DragHandCursorPointer { .arrow }
+
+    mutating func move(to point: CGPoint) { make.move(to: CGPoint(x: point.x - gutter, y: 0)) }
+
+    func preview(isCopy: Bool) -> CalendarDragPreview {
+        var preview = make.preview(isCopy: isCopy)
+        preview.surface = .heads
+        let inset = TranscriberTheme.spacing2
+        preview.blocks = preview.blocks.map { $0.offsetBy(dx: gutter, dy: top + inset) }
+        preview.band = CGRect(x: 0, y: top, width: width, height: rem(CalendarScreenBarMetrics.pitch) + inset)
+        return preview
+    }
+
+    func proposal(isCopy: Bool) -> CalendarEditProposal? { make.proposal(isCopy: isCopy) }
+}
+
+// MARK: - 9. MONTH
 struct CalendarMonthBoard {
     let month: CalendarScreenMonth
     let gutter: CGFloat

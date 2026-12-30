@@ -1022,7 +1022,7 @@ struct SpeakersShowCommand: ParsableCommand {
                 try SpeakerCLI.show(context: context, meetingID: meetingID)
             }
         }
-        emitSuccess(command: "transcriber-cli speakers show", data: payload, dbPath: context.databaseURL, warnings: warnings)
+        emitSuccess(command: "transcriber-cli speakers show", data: SharingCLI.marked(payload, store: context.store, meetingID: meetingID), dbPath: context.databaseURL, warnings: warnings)
     }
 }
 

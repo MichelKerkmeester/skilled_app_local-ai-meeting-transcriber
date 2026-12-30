@@ -655,9 +655,11 @@ public struct MeetingSplitService {
              formatted_notes, manual_notes, word_count, folder_id, mic_audio_path, system_audio_path,
              saved_recording_path, meeting_status, source, selected_template_id, selected_template_name,
              selected_template_kind, selected_template_prompt, capture_mode, updated_at, sync_dirty,
-             selected_template_skeleton, transcription_model, meeting_pauses)
+             selected_template_skeleton, transcription_model, meeting_pauses, do_not_share, do_not_share_at)
             VALUES (?, ?, ?, ?, ?, ?, '', '', ?, ?, ?, ?, ?, 'completed', ?, ?, ?, ?, ?, ?, ?, 1, ?,
-                    (SELECT transcription_model FROM meetings WHERE id = \(original.id)), ?)
+                    (SELECT transcription_model FROM meetings WHERE id = \(original.id)), ?,
+                    (SELECT do_not_share FROM meetings WHERE id = \(original.id)),
+                    (SELECT do_not_share_at FROM meetings WHERE id = \(original.id)))
             """
             for (index, segment) in segments.enumerated() {
                 // The lines keep their clock times, so a part begins at the clock time of its cut.

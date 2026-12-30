@@ -27,6 +27,8 @@ Brings older summaries up to the current templates without losing the old ones.
 - Every summary is backed up before it changes.
 - Each meeting is one call to the summary backend set in the app. State the number first.
 - Leaves out summaries the operator edited, unless they are named.
+- Check the Do not share mark first: a meeting whose JSON carries `"sharing": {"allowed": false}` is marked.
+- The scripts write summaries to files, so they leave marked meetings out. Say which, and that the person can resummarize one in the app.
 
 ---
 

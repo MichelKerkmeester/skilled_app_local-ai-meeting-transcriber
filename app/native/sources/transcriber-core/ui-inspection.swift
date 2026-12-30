@@ -134,6 +134,8 @@ public struct UIInspectionReply: Codable, Equatable, Sendable {
     }
 
     public static let disabledCode = "ui_inspection_disabled"
+    /// A meeting is marked Do not share, so no picture, tree or driven input leaves the app.
+    public static let doNotShareCode = "do_not_share"
     public static let notFoundCode = "not_found"
     public static let invalidCode = "invalid_input"
     public static let failedCode = "ui_failed"

@@ -423,7 +423,7 @@ struct MeetingRecorderView: View {
 
     /// The hidden recorder: a plate in the recorder's dark with the mark, amber while paused.
     private var hiddenDot: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { timeline in
+        TimelineView(clockSchedule(every: 1)) { timeline in
             Button { model.onReveal() } label: {
                 dot
                     .frame(width: Layout.dotPlate, height: Layout.dotPlate)
@@ -547,7 +547,7 @@ struct MeetingRecorderView: View {
 
     /// The only part that draws again each second.
     private func time(font: Font) -> some View {
-        TimelineView(.periodic(from: .now, by: 0.5)) { timeline in
+        TimelineView(clockSchedule(every: 0.5)) { timeline in
             Text(model.clock(at: timeline.date))
                 .font(font)
                 .monospacedDigit()
@@ -555,6 +555,10 @@ struct MeetingRecorderView: View {
                 .transcriberCut(model.clock(at: timeline.date))
                 .fixedSize()
         }
+    }
+
+    private func clockSchedule(every interval: TimeInterval) -> MeetingClockSchedule {
+        MeetingClockSchedule(every: interval, paused: model.isPaused, recorded: model.recordedTime())
     }
 
     private var hideButton: some View {

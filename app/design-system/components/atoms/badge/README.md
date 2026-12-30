@@ -125,6 +125,7 @@ A small label that names a status, a source or a tag beside the content it descr
 - Chat skills manager screen: `chat-skills-manager-view.swift`
 - Components screen: `design-system/components-screen.swift`
 - Dictionary screen: `dictionary-view.swift`
+- Meeting detail screen: `meeting-detail-view.swift`
 - Meeting list item screen: `meeting-list-item-view.swift`
 - Meeting templates screen: `meeting-templates-view.swift`
 - Meetings reading screen: `meetings-reading-view.swift`

@@ -358,6 +358,77 @@ private final class PerformanceBudget {
         return text
     }
 
+    // MARK: Waste steps
+
+    /// Steps that run only when named, for a comparison of two builds. Each times work of its own,
+    /// so they cost the full budget run nothing.
+    private func wasteSteps() async throws {
+        // step 008
+        if only == "label the speakers of a long meeting" {
+            let turns = SpeedFixtures.turns(1_800)
+            let voices = SpeedFixtures.voices(1_800)
+            var transcript = ""
+            _ = try await step("label the speakers of a long meeting", budget: nil, restsBeforeEachRepeat: false, arrived: { index in
+                if !transcript.isEmpty {
+                    print("BUDGET results label the speakers \(index) digest=\(SpeedFixtures.digest(transcript))")
+                }
+                return nil
+            }) { _ in
+                let inputs = TranscriptReconciler.reconcile(micTurns: turns, systemSegments: [], diarizationSegments: nil,
+                                                            micDiarizationSegments: voices)
+                transcript = TranscriptFormatter.merge(
+                    micSegments: inputs.micSegments, systemSegments: inputs.systemSegments,
+                    diarizationSegments: inputs.diarizationSegments,
+                    micDiarizationSegments: inputs.micDiarizationSegments,
+                    meetingStart: Date(timeIntervalSince1970: 1_750_000_000))
+            }
+        }
+        // step 009
+        if only == "cancel a large import preview" {
+            let zip = home.appendingPathComponent("export.zip")
+            try SpeedFixtures.granolaZip(meetings: 4_000, at: zip)
+            var chosen = ImportChosenFiles()
+            chosen.add([zip])
+            let app = controller!
+            _ = try await step("cancel a large import preview", budget: nil) { _ in
+                let reading = Task { @MainActor in try await ImportPreview.read(chosen, controller: app) }
+                try await Task.sleep(for: .milliseconds(30))
+                reading.cancel()
+                _ = await reading.result
+            }
+        }
+        // step 010
+        if only == "rest on a paused recording" {
+            let start = Date(timeIntervalSinceNow: -90)
+            var time = MeetingRecordedTime(startedAt: start)
+            time.setPaused(true, at: start.addingTimeInterval(65))
+            let paused = time
+            func shown(_ view: some View) -> NSWindow {
+                let hosting = NSHostingView(rootView: view)
+                let window = NSWindow(contentRect: NSRect(x: -20_000, y: -20_000, width: 420, height: 80),
+                                      styleMask: [.borderless], backing: .buffered, defer: false)
+                window.isReleasedWhenClosed = false
+                window.contentView = hosting
+                hosting.layoutSubtreeIfNeeded()
+                return window
+            }
+            func recorder(hidden: Bool) -> MeetingRecorderModel {
+                let model = MeetingRecorderModel()
+                model.isHidden = hidden
+                model.isPaused = true
+                model.recordedTime = { paused }
+                return model
+            }
+            let windows = [shown(MeetingRecorderView(model: recorder(hidden: false))),
+                           shown(MeetingRecorderView(model: recorder(hidden: true))),
+                           shown(FoldersLiveClock(recorded: paused, start: start, isPaused: true))]
+            defer { for window in windows { window.contentView = nil } }
+            _ = try await step("rest on a paused recording", budget: nil) { _ in
+                try await Task.sleep(for: .seconds(4))
+            }
+        }
+    }
+
     // MARK: Measuring
 
     private func settle(_ milliseconds: Int = 500) async throws {
@@ -544,6 +615,7 @@ private final class PerformanceBudget {
         controller.syncAppState()
         draw()
         try await settle(2_000)
+        try await wasteSteps()
 
         let meetingsPage = try await step("go to Meetings", budget: Budget.goToMeetings, reset: {
             state.selectedTab = .people
@@ -674,6 +746,22 @@ private final class PerformanceBudget {
             _ = try await cache.waveform(for: recording)
         }
         try? FileManager.default.removeItem(at: longRecording)
+
+        // A letter typed into the middle of a line of 512 marked runs that touch, bold and italic
+        // in turn, as a densely coloured note line is.
+        let denseRuns = (0..<512).map { index in
+            NotesInlineRun(text: "ab cd ", styles: index % 2 == 0 ? .bold : .italic, link: nil,
+                           color: index % 3 == 0 ? "blue" : nil)
+        }
+        let dense = NotesInlineContent(runs: denseRuns, anchors: [])
+        let denseText = dense.plainText as NSString
+        var denseEdits = 0
+        _ = try await step("type into a densely marked line", budget: nil) { index in
+            let at = 1_536 + index * 6 + 2
+            let edited = dense.edited(to: denseText.replacingCharacters(in: NSRange(location: at, length: 0), with: "x"))
+            denseEdits += edited.runs.count
+        }
+        try #require(denseEdits > 0)
 
         try await showList()
         func arrowDown() -> Bool {

@@ -184,12 +184,18 @@ func emitJSON<T: Encodable>(_ value: T, dateEncodingStrategy: JSONEncoder.DateEn
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
     encoder.dateEncodingStrategy = dateEncodingStrategy
     do {
-        let data = try encoder.encode(value)
+        let data = printedSharingKey(try encoder.encode(value))
         FileHandle.standardOutput.write(data)
         FileHandle.standardOutput.write(Data("\n".utf8))
     } catch {
         fputs("Failed to encode JSON output: \(error)\n", stderr)
     }
+}
+
+/// The mark is encoded as `_sharing`, which sorts before every field of its object, and printed
+/// as `sharing`. A quote inside a JSON string is escaped, so only a key can match.
+func printedSharingKey(_ data: Data) -> Data {
+    Data(String(decoding: data, as: UTF8.self).replacingOccurrences(of: "\"_sharing\" :", with: "\"sharing\" :").utf8)
 }
 
 // MARK: - 13. ENSURE DATABASE AVAILABLE
@@ -393,6 +399,7 @@ struct DictationDetailPayload: Encodable {
 
 // MARK: - 22. COMMAND SPEC PAYLOAD
 struct CommandSpecPayload: Encodable {
+    let doNotShare = SharingCLI.explanation
     struct SpecCommand: Encodable {
         let name: String
         let usage: String
@@ -542,7 +549,7 @@ struct TranscriberCLI: AsyncParsableCommand {
             .init(name: "dictionary import", usage: "transcriber-cli dictionary import <file> [--dry-run] [--support-dir <dir>]", summary: "Merge a portable dictionary file or a Skilled Transcriber config.json as the Dictionary screen's import does, with added, updated, skipped and adjusted counts.", examples: ["transcriber-cli dictionary import words.json --dry-run"]),
             .init(name: "dictionary export", usage: "transcriber-cli dictionary export [--output <new-file>] [--dry-run] [--support-dir <dir>]", summary: "Write the Dictionary screen's portable JSON file to a new path, or return its words in data.words. Never changes config.json.", examples: ["transcriber-cli dictionary export", "transcriber-cli dictionary export --output words.json"]),
             .init(name: "dictionary apply", usage: "transcriber-cli dictionary apply (--text <text> | --stdin | --meeting <id>) [--only-changed] [--db-path <path>] [--support-dir <dir>]", summary: "List what the dictionary would replace in a text or a meeting transcript, line by line. Saves nothing.", examples: ["transcriber-cli dictionary apply --text \"we deployed kubernetes\"", "transcriber-cli dictionary apply --meeting 42 --only-changed"]),
-        ] + FoldersCommand.specEntries + SettingsCommand.specEntries + ImportCommand.specEntries + TemplatesCommand.specEntries + UICommand.specEntries + MeetingsEndCommandSpec.entries + ConnectorCommand.specEntries)
+        ] + FoldersCommand.specEntries + SettingsCommand.specEntries + ImportCommand.specEntries + TemplatesCommand.specEntries + UICommand.specEntries + MeetingsEndCommandSpec.entries + ConnectorCommand.specEntries + [MeetingsDoNotShareCommand.specEntry])
     }
 }
 
@@ -568,6 +575,7 @@ struct InfoCommand: ParsableCommand {
         let appBundlePath: String?
         let executablePath: String
         let schemaVersion = 1
+        let doNotShare = SharingCLI.explanation
     }
 
     func run() throws {
@@ -588,7 +596,7 @@ struct InfoCommand: ParsableCommand {
 
 // MARK: - 26. MEETINGS COMMAND
 struct MeetingsCommand: ParsableCommand {
-    static let configuration = CommandConfiguration(commandName: "meetings", abstract: "Inspect and update Skilled Transcriber meetings.", subcommands: [MeetingsListCommand.self, MeetingsGetCommand.self, MeetingsUpdateNotesCommand.self, MeetingsSearchCommand.self, MeetingsRepairTranscriptCommand.self, MeetingsSignalsCommand.self, MeetingsSplitCommand.self])
+    static let configuration = CommandConfiguration(commandName: "meetings", abstract: "Inspect and update Skilled Transcriber meetings.", subcommands: [MeetingsListCommand.self, MeetingsGetCommand.self, MeetingsUpdateNotesCommand.self, MeetingsSearchCommand.self, MeetingsRepairTranscriptCommand.self, MeetingsSignalsCommand.self, MeetingsSplitCommand.self, MeetingsDoNotShareCommand.self])
 }
 
 // MARK: - 27. MEETINGS LIST COMMAND
@@ -610,7 +618,7 @@ struct MeetingsListCommand: ParsableCommand {
         let (rows, warnings) = try withMigration(context) {
             try context.store.recentMeetings(limit: limit, folderID: folderID).map(MeetingListRow.init)
         }
-        emitSuccess(command: "transcriber-cli meetings list", data: rows, dbPath: context.databaseURL, warnings: warnings)
+        emitSuccess(command: "transcriber-cli meetings list", data: SharingCLI.marked(rows, store: context.store, meetingID: \.id), dbPath: context.databaseURL, warnings: warnings)
     }
 }
 
@@ -628,7 +636,7 @@ struct MeetingsGetCommand: ParsableCommand {
             throw CLIError.notFound("No meeting exists with id \(id).", fix: "Run `transcriber-cli meetings list` to find a valid ID.")
         }
         let speakerNames = (try? context.store.speakerDisplayNames(meetingID: meeting.id)) ?? [:]
-        emitSuccess(command: "transcriber-cli meetings get", data: MeetingDetailPayload(meeting, speakerNames: speakerNames), dbPath: context.databaseURL, warnings: warnings)
+        emitSuccess(command: "transcriber-cli meetings get", data: SharingCLI.marked(MeetingDetailPayload(meeting, speakerNames: speakerNames), store: context.store, meetingID: meeting.id), dbPath: context.databaseURL, warnings: warnings)
     }
 }
 
@@ -720,7 +728,7 @@ struct MeetingsSearchCommand: ParsableCommand {
         }
 
         let rows = try Self.rows(context: context, query: query, limit: limit, from: fromDate, until: untilDate)
-        emitSuccess(command: "transcriber-cli meetings search", data: rows, dbPath: context.databaseURL)
+        emitSuccess(command: "transcriber-cli meetings search", data: SharingCLI.marked(rows, store: context.store, meetingID: \.id), dbPath: context.databaseURL)
     }
 }
 
@@ -771,7 +779,7 @@ struct MeetingsUpdateNotesCommand: ParsableCommand {
             throw CLIError.databaseError("The meeting was updated but could not be reloaded.")
         }
         let speakerNames = (try? context.store.speakerDisplayNames(meetingID: updated.id)) ?? [:]
-        emitSuccess(command: "transcriber-cli meetings update-notes", data: MeetingDetailPayload(updated, speakerNames: speakerNames), dbPath: context.databaseURL, warnings: warnings)
+        emitSuccess(command: "transcriber-cli meetings update-notes", data: SharingCLI.marked(MeetingDetailPayload(updated, speakerNames: speakerNames), store: context.store, meetingID: updated.id), dbPath: context.databaseURL, warnings: warnings)
     }
 }
 
@@ -1014,6 +1022,6 @@ struct MeetingsSplitCommand: ParsableCommand {
         if payload.changed {
             TranscriberNotifications.postDataDidChange()
         }
-        emitSuccess(command: "transcriber-cli meetings split", data: payload, dbPath: context.databaseURL, warnings: warnings)
+        emitSuccess(command: "transcriber-cli meetings split", data: SharingCLI.marked(payload, store: context.store, meetingID: payload.meetingID), dbPath: context.databaseURL, warnings: warnings)
     }
 }

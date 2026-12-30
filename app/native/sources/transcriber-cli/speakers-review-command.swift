@@ -21,6 +21,12 @@ struct SpeakerReviewSuggestionRow: Encodable {
     let identifierOnly: Bool
     let score: Float?
     let confidence: String?
+    var sharing: MeetingSharingNote? = nil
+
+    private enum CodingKeys: String, CodingKey {
+        case meetingID, meetingTitle, label, route, state, personID, name, identifierOnly, score, confidence
+        case sharing = "_sharing"
+    }
 }
 
 struct SpeakerReviewRunPayload: Encodable {
@@ -442,7 +448,8 @@ extension SpeakerCLI {
                     name: person.name,
                     identifierOnly: person.identifierOnly,
                     score: suggestion.score,
-                    confidence: SpeakerRoster.confidence(for: suggestion.score, settings: settings).rawValue
+                    confidence: SpeakerRoster.confidence(for: suggestion.score, settings: settings).rawValue,
+                    sharing: MeetingSharingNote(store.meetingSharingState(id: suggestion.meetingID))
                 )
             }
             return payload(
@@ -548,7 +555,8 @@ extension SpeakerCLI {
                 name: person.name,
                 identifierOnly: person.identifierOnly,
                 score: row.score,
-                confidence: row.score.map { SpeakerRoster.confidence(for: $0, settings: settings).rawValue }
+                confidence: row.score.map { SpeakerRoster.confidence(for: $0, settings: settings).rawValue },
+                sharing: MeetingSharingNote(store.meetingSharingState(id: row.meetingID))
             )
         }
     }

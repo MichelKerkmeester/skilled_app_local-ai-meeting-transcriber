@@ -93,8 +93,81 @@ enum CalendarScreenReachShots {
         }
     }
 
+    /// Two accounts and the Mac with many calendars and long names, over a week with events.
+    private static func manyCalendars() -> Shot {
+        typealias Data = CalendarScreenColumnTests
+        let names = ["Team", "Product planning for the Telodo release", "Holidays", "Hiring", "Launches",
+                     "On call rota of the Halvik platform team", "Birthdays", "Brennix training", "Travel"]
+        let calendars = [Data.work, Data.other].flatMap { account in
+            names.enumerated().map { Data.calendar("\(account.id)-\($0.offset)", account, $0.element) }
+        }
+        let mac = (1...6).map {
+            AvailableCalendar(id: "mac\($0)", title: "Invented calendar \($0)", sourceTitle: "iCloud",
+                              colorHex: "#38B2AC", typeLabel: "CalDAV")
+        }
+        var shot = shot("many-calendars", "Many calendars with long names")
+        shot.prepare = { fixture in
+            fixture.appState.selectedTab = .calendar
+            fixture.appState.calendarPageDay = date(10)
+            fixture.appState.usesCalendarScreen = true
+            fixture.appState.calendarAccounts = [Data.work, Data.other]
+            fixture.appState.availableEventKitCalendars = mac
+            for account in [Data.work, Data.other] {
+                fixture.controller.calendarAnswers.setCalendars(
+                    calendars.filter { $0.accountID == account.id }, for: account.id)
+            }
+        }
+        return shot
+    }
+
+    private static func emptyWeek(_ name: String, _ mode: CalendarScreenMode, window: Double) -> Shot {
+        var shot = shot(name, "A week without events", window: window, mode: mode)
+        let input = CalendarPageRenderInput(now: date(10, 13, 35))
+        shot.view = { fixture in
+            let model = CalendarScreenModel(store: nil)
+            model.mode = mode
+            return AnyView(CalendarScreen(appState: fixture.appState, controller: fixture.controller, model: model)
+                .environment(\.calendarPageNow, input.now)
+                .environment(\.calendarPageRenderInput, input)
+                .environment(\.calendarScreenAllDayEvents, []))
+        }
+        return shot
+    }
+
+    /// A week without its panel while a meeting with a link is about to start, or a later week.
+    private static func joinShot(_ name: String, _ state: String, window: Double, day: Int) -> Shot {
+        var shot = shot(name, state, window: window, arrange: { $0.hidePanel(remembers: false) })
+        var input = CalendarPageRenderInput(now: date(10, 13, 35))
+        var soon = UnifiedCalendarEvent(
+            id: "soon", title: "Invented release call", startDate: date(day, 13, 45), endDate: date(day, 14, 30),
+            isAllDay: false, source: .googleCalendar)
+        soon.meetingURL = URL(string: "https://meet.example.com/invented")
+        input.events = [soon]
+        shot.prepare = { fixture in
+            fixture.appState.selectedTab = .calendar
+            fixture.appState.calendarPageDay = date(day)
+            fixture.appState.usesCalendarScreen = true
+        }
+        shot.view = { fixture in
+            let model = CalendarScreenModel(store: nil)
+            model.hidePanel(remembers: false)
+            return AnyView(CalendarScreen(appState: fixture.appState, controller: fixture.controller, model: model)
+                .environment(\.calendarPageNow, input.now)
+                .environment(\.calendarPageRenderInput, input)
+                .environment(\.calendarScreenAllDayEvents, []))
+        }
+        return shot
+    }
+
     static func screens() -> [Shot] {
         sizes() + [
+            joinShot("join-1440", "Join in the head of a week without its panel", window: 1440, day: 10),
+            joinShot("join-520", "Join in the head at 520 points", window: 520, day: 10),
+            joinShot("join-ahead", "Join on a week that lies ahead", window: 1440, day: 17),
+            manyCalendars(),
+            emptyWeek("empty-week", .week, window: 1440),
+            emptyWeek("empty-week-520", .week, window: 520),
+        ] + [
             shot("520", "The smallest window", window: 520, height: 600),
             shot("520-150", "The smallest window at 150 percent", window: 780, height: 900, zoom: .percent150),
             shot("760", "A narrow window", window: 760, height: 700),

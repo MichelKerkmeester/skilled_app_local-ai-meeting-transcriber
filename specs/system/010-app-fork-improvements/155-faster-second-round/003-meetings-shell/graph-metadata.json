@@ -32,7 +32,7 @@
       "hand"
     ],
     "importance_tier": "important",
-    "status": "blocked",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -43,7 +43,7 @@
     "entities": [],
     "causal_summary": "A divider can trail the hand even when no meeting row changes",
     "created_at": "2026-12-29T07:47:50.224Z",
-    "last_save_at": "2026-12-30T00:11:40.629Z",
+    "last_save_at": "2026-12-30T07:38:13.367Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -53,13 +53,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c10272401f530cf5262bcd2db81b6b7359e21790382e9a674ed0840197ab75d0",
+    "source_fingerprint": "sha256:aa7251fa4f10a753a62b3ffcbb70504090c96c119deb942526ed17c9ad1ca441",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "99d00fdad432478f6e6317aa75d0a2172f8315a63b97989be955b827d082c5a3",
+      "spec.md": "467f837b5239c531a0e95cf4eee54a2ee4bbbf5196ff4f18c983e7a148825699",
       "plan.md": "fb72c5a5ebb668782269623bf59e18204f21f4441b307fc3cbf5158a8cb76b79",
       "tasks.md": "28120b42b587718cfb10ba862b66a29b3cc33b058d6fea8a4cdb154cfe0bcc66",
-      "implementation-summary.md": "2778d1ac57d643a542767477f5565cbb3870be954c87d561a9fe26587fc55762"
+      "implementation-summary.md": "79b3fcca8a6a0385fcf727efb8a94bd5e3ac99f344313febe71b709d639d6e7e"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -102,15 +102,64 @@ struct CalendarScreenActions {
 
     // MARK: - 3. OPEN AND JOIN
 
-    /// The first coming event of the shown days that has a link to join.
+    /// How long before its start an event counts as one to join now.
+    static let joinSoon: TimeInterval = 15 * 60
+
+    /// The first event of the shown days a press can act on: a running one with a link to join,
+    /// else the next one, which without a link is added to the meetings.
     var nextJoin: UnifiedCalendarEvent? {
         blocks.filter { $0.meetingID == nil && !$0.isDeclined }
             .compactMap(\.event)
-            .first { $0.meetingURL != nil && $0.endDate > context.now }
+            .first { $0.endDate > context.now && ($0.meetingURL != nil || $0.startDate > context.now) }
+    }
+
+    /// The event of today with a link that runs now or starts within a quarter of an hour.
+    var joinableSoon: UnifiedCalendarEvent? {
+        CalendarScreenGridModel.days(
+            [context.calendar.startOfDay(for: context.now)], inputs: context.data.inputs, now: context.now,
+            proposals: model.pending, draft: nil, calendar: context.calendar)
+            .flatMap { $0.blocks.map(\.block) }
+            .filter { $0.meetingID == nil && !$0.isDeclined }
+            .compactMap(\.event)
+            .filter {
+                $0.meetingURL != nil && $0.endDate > context.now
+                    && $0.startDate.timeIntervalSince(context.now) <= Self.joinSoon
+            }
+            .min { $0.startDate < $1.startDate }
+    }
+
+    /// The meeting the head of a week or month offers. A range that holds today offers the one
+    /// to join now. A range that lies ahead offers its first link, on the month that of its day,
+    /// as the present page's bar does. A range that is over offers none.
+    var headJoinable: UnifiedCalendarEvent? {
+        if context.span.range.start > context.now {
+            return blocks.filter { $0.meetingID == nil && !$0.isDeclined }
+                .compactMap(\.event)
+                .first {
+                    $0.meetingURL != nil
+                        && (model.mode != .month || context.calendar.isDate($0.startDate, inSameDayAs: context.span.anchor))
+                }
+        }
+        return context.span.range.end > context.now ? joinableSoon : nil
+    }
+
+    /// What a press on the event does, in the words of the present page.
+    func primaryLabel(_ event: UnifiedCalendarEvent) -> String {
+        TodayEventPrimary.resolve(
+            hasMeetingURL: event.meetingURL != nil, joinDefault: context.data.inputs.joinDefault,
+            isRecordingBusy: context.data.inputs.isRecordingBusy).label
+    }
+
+    /// A double press on a block, or the default action of a screen reader.
+    @discardableResult
+    func activate(_ id: TodayCardID) -> Bool {
+        model.choose(.block(id))
+        return openChosen()
     }
 
     /// Joins a coming event, or adds one without a link to the meetings, as the present page does.
-    private func join(_ event: UnifiedCalendarEvent) -> Bool {
+    @discardableResult
+    func join(_ event: UnifiedCalendarEvent) -> Bool {
         let inputs = context.data.inputs
         guard event.endDate > context.now else { return false }
         switch TodayEventPrimary.resolve(

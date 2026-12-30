@@ -499,6 +499,86 @@ struct LibraryRefreshTests {
         await controller.historyStatsTask?.value
         #expect(controller.libraryRefreshCount == refreshes)
     }
+
+    // MARK: - UNCHANGED REFRESHES DERIVE NOTHING
+
+    @Test("ten unchanged refreshes derive names, folder order and figures zero times")
+    func unchangedSyncDerivesNothing() async throws {
+        let library = try LibraryRefreshTestLibrary()
+        defer { library.remove() }
+        // The app keeps a main-thread connection in start(), which this test does not run.
+        // Without it there is no version to keep results under and every refresh reads.
+        MainThreadReads.shared.keep(library.store.resolvedDatabaseURL)
+        defer { MainThreadReads.shared.stop() }
+        #expect(library.store.keptLibraryVersion() != nil, "the kept connection is there, or this test proves nothing")
+        let controller = library.controller, state = controller.appState
+        let folder = try library.store.createFolder(name: "Planning")
+        let id = try library.insertMeeting("Weekly planning", folderID: folder)
+        try library.store.attachMeetingParticipant(meetingID: id, participant: MeetingParticipantDraft(
+            participantIdentifier: "manual:fixture", displayName: "Fixture Person"))
+        await library.refresh()
+        await library.refresh()
+        #expect(state.meetingPeopleByMeeting[id] == ["Fixture Person"])
+
+        let scope = library.store.resolvedDatabaseURL.path
+        let namesBefore = PerformanceCounters.value(.participantNamesDerivation, scope: scope)
+        let foldersBefore = PerformanceCounters.value(.folderTreeOrdering, scope: scope)
+        let statsBefore = PerformanceCounters.value(.historyStatsRead, scope: scope)
+        let storeReadsBefore = PerformanceCounters.value(.syncAppStateStoreRead, scope: scope)
+        let refreshesBefore = controller.libraryRefreshCount
+        let counter = AnnouncementCounter {
+            _ = state.meetingPeopleByMeeting
+            _ = state.folders
+        }
+        for _ in 0..<10 { await library.refresh() }
+
+        #expect(controller.libraryRefreshCount == refreshesBefore + 10)
+        #expect(PerformanceCounters.value(.participantNamesDerivation, scope: scope) == namesBefore)
+        #expect(PerformanceCounters.value(.folderTreeOrdering, scope: scope) == foldersBefore)
+        #expect(PerformanceCounters.value(.historyStatsRead, scope: scope) == statsBefore)
+        #expect(PerformanceCounters.value(.syncAppStateStoreRead, scope: scope) == storeReadsBefore)
+        #expect(counter.count == 0)
+
+        // A section the app state took directly is put back from the kept result.
+        state.meetingPeopleByMeeting = [:]
+        state.folders = []
+        await library.refresh()
+        #expect(state.meetingPeopleByMeeting[id] == ["Fixture Person"])
+        #expect(state.folders.map(\.name) == ["Planning"])
+        #expect(PerformanceCounters.value(.participantNamesDerivation, scope: scope) == namesBefore)
+        #expect(PerformanceCounters.value(.folderTreeOrdering, scope: scope) == foldersBefore)
+    }
+
+    @Test("moving to a folder re-reads only that folder's meetings")
+    func folderChangeRereadsOnlyMeetings() async throws {
+        let library = try LibraryRefreshTestLibrary()
+        defer { library.remove() }
+        MainThreadReads.shared.keep(library.store.resolvedDatabaseURL)
+        defer { MainThreadReads.shared.stop() }
+        #expect(library.store.keptLibraryVersion() != nil, "the kept connection is there, or this test proves nothing")
+        let controller = library.controller, state = controller.appState
+        let folder = try library.store.createFolder(name: "Planning")
+        try library.insertMeeting("Inside", folderID: folder)
+        try library.insertMeeting("Outside")
+        await library.refresh()
+        await library.refresh()
+        #expect(Set(state.meetingRows.map(\.title)) == ["Inside", "Outside"])
+
+        let scope = library.store.resolvedDatabaseURL.path
+        let namesBefore = PerformanceCounters.value(.participantNamesDerivation, scope: scope)
+        let foldersBefore = PerformanceCounters.value(.folderTreeOrdering, scope: scope)
+        let statsBefore = PerformanceCounters.value(.historyStatsRead, scope: scope)
+        let storeReadsBefore = PerformanceCounters.value(.syncAppStateStoreRead, scope: scope)
+
+        state.selectedFolderID = folder
+        await library.refresh()
+
+        #expect(state.meetingRows.map(\.title) == ["Inside"])
+        #expect(PerformanceCounters.value(.syncAppStateStoreRead, scope: scope) == storeReadsBefore + 1)
+        #expect(PerformanceCounters.value(.participantNamesDerivation, scope: scope) == namesBefore)
+        #expect(PerformanceCounters.value(.folderTreeOrdering, scope: scope) == foldersBefore)
+        #expect(PerformanceCounters.value(.historyStatsRead, scope: scope) == statsBefore)
+    }
 }
 
 private final class ScanCounter {

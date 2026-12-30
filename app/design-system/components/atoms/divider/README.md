@@ -105,12 +105,15 @@ The one hairline rule between sections, rows and columns.
 - Folders screen: `folders-page.swift`
 - Import meetings screen: `import-meetings-view.swift`
 - Insights ranking screen: `insights-ranking-view.swift`
+- Meeting chat screen: `meeting-chat-view.swift`
+- Meeting detail screen: `meeting-detail-view.swift`
 - Meeting list item screen: `meeting-list-item-view.swift`
 - Meeting media screen: `meeting-media-view.swift`
 - Meeting notes screen: `meeting-notes-view.swift`
 - Meeting participants screen: `meeting-participants-view.swift`
 - Meeting templates blocks screen: `meeting-templates-blocks-view.swift`
 - Meeting templates manager screen: `meeting-templates-manager-view.swift`
+- Meeting templates screen: `meeting-templates-view.swift`
 - Meeting transcript player screen: `meeting-transcript-player-view.swift`
 - Meetings week screen: `meetings-week-view.swift`
 - Models compare screen: `models-compare-view.swift`
@@ -141,6 +144,7 @@ The one hairline rule between sections, rows and columns.
 - [Meeting now overlay](../../organisms/meeting-now-overlay/README.md)
 - [Model uses](../../molecules/model-uses/README.md)
 - [Notch instruction](../../organisms/notch-instruction/README.md)
+- [Notice](../../molecules/notice/README.md)
 - [Page bar](../../molecules/page-bar/README.md)
 - [Pane header](../../molecules/pane-header/README.md)
 - [Path bar](../../organisms/path-bar/README.md)
@@ -151,6 +155,7 @@ The one hairline rule between sections, rows and columns.
 - [Setup steps](../../molecules/setup-steps/README.md)
 - [Sheet footer](../../molecules/sheet-footer/README.md)
 - [Side panel](../../organisms/side-panel/README.md)
+- [Sidebar](../../organisms/sidebar/README.md)
 - [Skeleton row](../../molecules/skeleton-row/README.md)
 - [Starting bar](../../molecules/starting-bar/README.md)
 - [Underline tabs](../../molecules/underline-tabs/README.md)
@@ -159,6 +164,7 @@ The one hairline rule between sections, rows and columns.
 
 - About acknowledgements file: `about-acknowledgements.swift`
 - Calendar integration views file: `calendar-integration-views.swift`
+- Calendar screen drag layer file: `calendar-screen-drag-layer.swift`
 - Calendar screen event form file: `calendar-screen-event-form.swift`
 - Calendar screen question card file: `calendar-screen-question-card.swift`
 - Chat answer parts file: `chat-answer-parts.swift`

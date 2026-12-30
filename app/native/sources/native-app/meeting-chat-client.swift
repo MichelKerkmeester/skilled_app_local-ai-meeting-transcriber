@@ -122,6 +122,9 @@ enum MeetingChatHarnessError: Error, LocalizedError {
 
 // MARK: - 8. MEETING CHAT CLIENT
 enum MeetingChatClient {
+    /// Said whenever a marked meeting stands behind the answer.
+    static let sharingInstruction = "Some sources carry _sharing: their meeting is marked \(MeetingSharing.label). You may answer from it here. \(MeetingSharing.rule) If asked to, say that you will not, and why."
+
     static func makePrompt(question: String, evidence: MeetingChatEvidence, history: [MeetingChatTurn], rollingSummary: String? = nil, budget: MeetingChatContextBudget = .init(config: AppConfig()), validateBudget: Bool = true, attachmentContext: String = "") throws -> MeetingChatPrompt {
         guard question.count <= 2_000 else { throw MeetingChatError.questionTooLong }
         let system = """
@@ -135,9 +138,13 @@ enum MeetingChatClient {
         """
         let prior = promptHistory(history).map { MeetingChatHistory.promptBlock($0) }
         let sources: [[String: String]] = evidence.passages.map {
-            ["id": $0.sourceKey, "meeting_id": String($0.meetingID), "meeting_handle": "meeting:\($0.meetingID)", "title": utf8Prefix($0.title, limit: 300), "date": $0.startDate.ISO8601Format(),
-             "kind": $0.kind.label, "timestamp": $0.timestamp ?? "", "excerpt": SpeakerNameChatInput.excerpt($0, names: evidence.speakerNames)]
+            var source = ["id": $0.sourceKey, "meeting_id": String($0.meetingID), "meeting_handle": "meeting:\($0.meetingID)", "title": utf8Prefix($0.title, limit: 300), "date": $0.startDate.ISO8601Format(),
+                          "kind": $0.kind.label, "timestamp": $0.timestamp ?? "", "excerpt": SpeakerNameChatInput.excerpt($0, names: evidence.speakerNames)]
+            if evidence.isMarked($0.meetingID) { source["_sharing"] = MeetingSharing.rule }
+            return source
         }
+        let marked = evidence.passages.contains { evidence.isMarked($0.meetingID) }
+            || history.contains { $0.citations.contains { evidence.isMarked($0.meetingID) } }
         let sourceJSON = String(decoding: try JSONSerialization.data(withJSONObject: sources, options: [.sortedKeys]), as: UTF8.self)
         let user = """
         Current instant: \(Date().ISO8601Format()). Local time zone: \(TimeZone.current.identifier). Local week begins on ISO weekday \((Calendar.current.firstWeekday + 5) % 7 + 1) (Monday=1). Interpret dates from the user request. When discovery is available use search_history with kind meeting before concluding no meetings are available. Scope contains \(evidence.coverage.eligibleMeetingCount) eligible saved meetings; evidence covers \(evidence.coverage.evidenceMeetingCount). Partial recap: \(evidence.coverage.isPartialRecap).
@@ -152,7 +159,7 @@ enum MeetingChatClient {
         USER QUESTION:
         \(question)
         """
-        let prompt = MeetingChatPrompt(system: system, user: user)
+        let prompt = MeetingChatPrompt(system: marked ? system + "\n" + sharingInstruction : system, user: user)
         if validateBudget {
             guard evidence.passages.reduce(0, { $0 + $1.excerpt.utf8.count }) <= 12_000, MeetingChatContextBudget.estimateTokens(prompt.system + prompt.user) <= budget.maximumInputTokens else { throw MeetingChatError.promptTooLarge }
         }

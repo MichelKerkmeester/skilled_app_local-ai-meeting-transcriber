@@ -48,7 +48,7 @@ Every output-path refusal below is `invalid_input` with exit 4. A missing config
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1287: DictionaryExportCommand declares the command, its output option and the dry run flag |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1289: DictionaryExportCommand declares the command, its output option and the dry run flag |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 928: export encodes the words, refuses an existing file and writes or returns them |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 995: writeNewFile writes a temporary file and moves it into place only when no file is there |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 1038: takenTarget refuses a taken path and names a folder as one |

@@ -1323,6 +1323,11 @@ final class TranscriberICloudSyncEngine {
         cloud["summaryText"] = record.summaryText as NSString?
         cloud["manualNotes"] = record.manualNotes as NSString?
         cloud["meetingPauses"] = record.meetingPauses as NSString?
+        // Written only once chosen, so a record without a mark asks nothing new of the cloud schema.
+        if let marked = record.doNotShare, let stamp = record.doNotShareAt {
+            cloud["doNotShare"] = marked as NSNumber
+            cloud["doNotShareAt"] = stamp as NSDate
+        }
         return cloud
     }
 
@@ -1366,7 +1371,9 @@ final class TranscriberICloudSyncEngine {
             cloudChangeTag: record.recordChangeTag,
             cloudSystemFields: encodedSystemFields(for: record),
             followUpToRecordName: record["followUpToRecordName"] as? String,
-            meetingPauses: record["meetingPauses"] as? String
+            meetingPauses: record["meetingPauses"] as? String,
+            doNotShare: (record["doNotShare"] as? NSNumber)?.boolValue,
+            doNotShareAt: record["doNotShareAt"] as? Date
         )
     }
 
@@ -1633,6 +1640,8 @@ final class TranscriberICloudSyncEngine {
             "meetingStatus",
             "followUpToRecordName",
             "meetingPauses",
+            "doNotShare",
+            "doNotShareAt",
             "engineIdentifier",
             "createdAt",
             "updatedAt",

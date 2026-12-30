@@ -26,6 +26,8 @@ Turns the meetings of a period into a short recap you can act on.
 
 - Read only. Saving a recap anywhere needs its own yes.
 - Every point names its meeting.
+- Check the Do not share mark first: a meeting whose JSON carries `"sharing": {"allowed": false}` is marked.
+- A recap leaves out marked meetings and says how many, because they are marked Do not share. `collect_meetings.py` leaves them out and prints the count.
 
 ---
 

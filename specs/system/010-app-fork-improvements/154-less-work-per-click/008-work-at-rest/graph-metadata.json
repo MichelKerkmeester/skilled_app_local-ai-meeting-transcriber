@@ -14,7 +14,8 @@
       "work at rest spec",
       "work at rest plan",
       "work at rest tasks",
-      "work at rest acceptance criteria"
+      "work at rest acceptance criteria",
+      "work at rest implementation summary"
     ],
     "key_topics": [
       "work",
@@ -24,38 +25,43 @@
       "tasks",
       "acceptance",
       "criteria",
+      "implementation",
+      "summary",
       "app",
       "keep",
-      "doing",
-      "between",
-      "meetings"
+      "doing"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/tests/transcriber-tests/idle-calendar-tests.swift"
     ],
     "entities": [],
     "causal_summary": "The app can keep doing work between meetings even when calendars have not changed",
     "created_at": "2026-12-28T20:05:50Z",
-    "last_save_at": "2026-12-29T09:31:39.013Z",
+    "last_save_at": "2026-12-30T07:44:06.990Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5ee3e549a6ea3ef983959e90755f825d4316962aedd19ffaa925fa3ed9c15a43",
+    "source_fingerprint": "sha256:c400488a33a95efdb7fd953ac690d8fec27687a7392863e31fa04642e4f85043",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e8d2ca3a19c9a2961cb6315f746ab084745da64531acb15a466544386ac58f30",
+      "spec.md": "e0e9f1a58ecc8cc7f1678d852b1cabbb997e1e7fbe9dde69ad5eb00bc209433b",
       "plan.md": "ce8625fa0e9b792707804d91c303644e107dd377bca46bd86f8c6be0be75e2c2",
-      "tasks.md": "16804fac040373d02fa36dab0b2cb44c4fba7d49d3a4e517ec6b139203e2e7bc"
+      "tasks.md": "7684310ac7f8471fd6ea17513e7e5a090a0b363c850388ac2391b22880f6491e",
+      "implementation-summary.md": "49535f8021a3808d637342155dddb6d662ef52f91dbf73d8d83a44d23aba8d77"
     },
     "last_active_child_id": null,
     "last_active_at": null

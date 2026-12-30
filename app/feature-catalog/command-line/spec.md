@@ -35,8 +35,8 @@ When a caller passes an argument that the parser rejects, `TranscriberCLI.exit(w
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/cli.swift` | Handler | line 396: SpecCommand declares the `spec` command and emits the payload |
-| `native/sources/transcriber-cli/cli.swift` | Shared | line 395: CommandSpecPayload shapes the payload and its per-command entries |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 403: SpecCommand declares the `spec` command and emits the payload |
+| `native/sources/transcriber-cli/cli.swift` | Shared | line 401: CommandSpecPayload shapes the payload and its per-command entries |
 
 ### Validation And Tests
 

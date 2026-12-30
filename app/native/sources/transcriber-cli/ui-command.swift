@@ -48,6 +48,7 @@ struct UICLIFailure: Error, Equatable {
         case UIInspectionReply.notFoundCode: return 3
         case "app_unavailable": return 9
         case UIInspectionReply.disabledCode: return 10
+        case UIInspectionReply.doNotShareCode: return 12
         default: return 11
         }
     }

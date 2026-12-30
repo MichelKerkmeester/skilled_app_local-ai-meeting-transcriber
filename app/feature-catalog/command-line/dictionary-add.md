@@ -49,7 +49,7 @@ The payload carries `action`, `dryRun`, `changed`, `written`, `configPath`, `bac
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1184: DictionaryAddCommand declares the command, its replacement, threshold and tag options and the dry run flag |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1186: DictionaryAddCommand declares the command, its replacement, threshold and tag options and the dry run flag |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 751: adding trims each word and refuses a blank word, a word already present and a threshold outside the range |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 729: canonicalTags spells each tag as the dictionary already spells it |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 497: commit runs the dry run or the write, posts the notice, checks the file after a running app had time to react and retries once |

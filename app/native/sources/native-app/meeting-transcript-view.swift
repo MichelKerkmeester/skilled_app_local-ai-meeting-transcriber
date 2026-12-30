@@ -383,6 +383,7 @@ struct MeetingTranscriptView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.meetingPlayerRenderPreview) private var playerPreview
     @Environment(\.meetingTranscriptRenderFind) private var renderFind
+    @Environment(\.meetingCopyGate) private var copyGate
     @State private var messages: [TranscriptChatMessage]
     @State private var columnWidth: CGFloat = 0
     /// The room the widest shown name needs beside the face, in plain points. Measured once for
@@ -765,8 +766,10 @@ struct MeetingTranscriptView: View {
                     TranscriberAction(id: "copy", title: MeetingCopy.Transcript.copy, symbol: "doc.on.doc") {
                         let trimmed = message.text.trimmingCharacters(in: .whitespacesAndNewlines)
                         guard !trimmed.isEmpty else { return }
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(trimmed, forType: .string)
+                        copyGate.run {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(trimmed, forType: .string)
+                        }
                     },
                 ]
                 if let addToNotes {

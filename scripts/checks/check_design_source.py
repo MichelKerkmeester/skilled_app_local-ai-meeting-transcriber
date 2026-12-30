@@ -250,12 +250,6 @@ HAND_RULES_LEFT = {
     "calendar-screen-strip-view.swift": 1,
     "calendar-screen.swift": 2,
     "calendar-week-view.swift": 3,
-    "design-system/molecules/notice.swift": 1,
-    "design-system/organisms/editable-table.swift": 1,
-    "design-system/organisms/sidebar-view.swift": 3,
-    "meeting-chat-view.swift": 2,
-    "meeting-detail-view.swift": 4,
-    "meeting-templates-view.swift": 3,
 }
 
 
@@ -336,7 +330,6 @@ RAW_EXEMPT = ("design-system/tokens/", "design-system/components-screen.swift", 
 RAW_LEFT = {
     "calendar-page-view.swift": 1,
     "calendar-week-view.swift": 1,
-    "notch-instruction-preview.swift": 2,
 }
 
 

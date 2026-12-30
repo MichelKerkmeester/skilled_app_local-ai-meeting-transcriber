@@ -70,6 +70,16 @@ def connect_read_only(path: Path) -> sqlite3.Connection:
     return sqlite3.connect(f"file:{path}?mode=ro", uri=True)
 
 
+def marked_ids(db: sqlite3.Connection) -> set:
+    """Ids of the meetings marked Do not share. An older library has no column, so it has none.
+
+    A read that fails raises, so nothing is written or printed when the mark is in doubt.
+    """
+    if "do_not_share" not in {column[1] for column in db.execute("PRAGMA table_info(meetings)")}:
+        return set()
+    return {row[0] for row in db.execute("SELECT id FROM meetings WHERE do_not_share <> 0")}
+
+
 def folder_paths(db: sqlite3.Connection) -> Dict[int, str]:
     """Map folder id to its display path, such as 'Daily / Product'."""
     rows = db.execute("SELECT id, name, parent_id FROM meeting_folders").fetchall()
@@ -212,6 +222,7 @@ def collect(args: argparse.Namespace) -> List[dict]:
             if any(p.lower() == x or p.lower().startswith(x + " / ") for x in prefixes)
         }
 
+    marked, left_out = marked_ids(db), 0
     meetings = []
     for mid, title, start_time, duration, folder_id, notes, manual in db.execute(
         "SELECT id, title, start_time, duration_seconds, folder_id, formatted_notes, manual_notes "
@@ -226,6 +237,9 @@ def collect(args: argparse.Namespace) -> List[dict]:
             continue
         names = people.get(mid, [])
         if args.person and args.person.lower() not in (n.lower() for n in names):
+            continue
+        if mid in marked:
+            left_out += 1
             continue
         sections = split_sections(notes)
         for heading in UNREAD_ACTION_SECTIONS:
@@ -253,6 +267,9 @@ def collect(args: argparse.Namespace) -> List[dict]:
             ),
         })
     db.close()
+    if left_out:
+        print(f"Left out {left_out} meeting(s) marked Do not share: nothing of them may be exported, "
+              "published or placed in another tool.", file=sys.stderr)
     return meetings
 
 

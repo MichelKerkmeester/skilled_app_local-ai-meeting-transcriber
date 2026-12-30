@@ -35,8 +35,8 @@ Each accept is its own store transaction, and the command posts `com.skilled.tra
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/speakers-review-command.swift` | Handler | line 779: SpeakersReviewAcceptCommand declares the command, its batch argument and the dry run flag |
-| `native/sources/transcriber-cli/speakers-review-command.swift` | Shared | line 570: reviewDecide accepts each undecided suggestion of the batch and reports each result |
+| `native/sources/transcriber-cli/speakers-review-command.swift` | Handler | line 787: SpeakersReviewAcceptCommand declares the command, its batch argument and the dry run flag |
+| `native/sources/transcriber-cli/speakers-review-command.swift` | Shared | line 578: reviewDecide accepts each undecided suggestion of the batch and reports each result |
 | `native/sources/transcriber-core/speaker-assignment-service.swift` | Shared | line 60: accept confirms one suggested person and keeps its batch |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 2426: speakerBatchAssignments reads the rows of the batch |
 

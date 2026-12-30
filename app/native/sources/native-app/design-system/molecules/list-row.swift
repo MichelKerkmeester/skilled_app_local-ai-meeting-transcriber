@@ -45,7 +45,7 @@ enum TranscriberListMetrics {
     static let actionPanelWidth: CGFloat = 330
     static let actionPanelSearchHeight: CGFloat = 34
     /// The back row of a panel child page, tall enough that its words stand clear of the top edge.
-    static let actionPanelBackRowHeight: CGFloat = 36
+    static let actionPanelBackRowHeight: CGFloat = TranscriberRowHeight.list.height
     /// The shortest a bounded command list may become while its filter and footer stay visible.
     static let minimumActionPanelListHeight: CGFloat = 96
     /// The key line under a panel's list, the height of a compact control.

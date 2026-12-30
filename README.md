@@ -320,6 +320,7 @@ Run a shell or an AI agent next to your meetings, inside the app.
 - **Search everything** - Command F finds meetings, dictations, chats, people and commands
 - **Everything from the keyboard** - Command K shows every action on the page
 - **Privacy mode** - one switch keeps new activity temporary. Only meetings and their recordings are saved
+- **Do not share** - mark a meeting and the app will not export it, and tells every AI that reads it not to pass it on
 - **Bring your old meetings** - import audio files, Granola exports, notes and transcripts
 - **Automatic export** - each finished meeting lands in a folder you choose, as Markdown, PDF or both
 - **Run your own script** - start one after every meeting

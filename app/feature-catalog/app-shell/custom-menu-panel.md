@@ -57,9 +57,9 @@ Every control shows its pointer from the shared styles: a hand where a click act
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 9: TranscriberActionMark and TranscriberActionGroupKind extend the row and section model |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 882: TranscriberActionPanel draws the panel with back row, mark column and value text |
 | `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 27: TranscriberCalendarLogic holds the locale calendar, grid and typed date rules |
-| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 280: TranscriberDatePickerModel holds the open calendar state |
-| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 609: TranscriberCalendarPanelView draws the month grid and date entry |
-| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 1012: TranscriberDateField is the closed date field with calendar button |
+| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 292: TranscriberDatePickerModel holds the open calendar state |
+| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 621: TranscriberCalendarPanelView draws the month grid and date entry |
+| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 1024: TranscriberDateField is the closed date field with calendar button |
 | `native/sources/native-app/custom-panel.swift` | Shared | line 16: TranscriberFloatingPanelSurface draws the Menu panel surface around custom content |
 | `native/sources/native-app/folder-sections.swift` | Shared | line 12: TranscriberFolderSections builds one folder list for every folder picker |
 | `native/sources/native-app/status-panel-menu.swift` | Handler | line 31: StatusPanelMenu orders the status panel root and pages |

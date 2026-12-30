@@ -104,8 +104,10 @@ struct LiveTranscriptBubble: View {
                     TranscriberAction(id: "copy", title: LiveTranscriptCopy.Shared.copy, symbol: "doc.on.doc") {
                         let trimmed = lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
                         guard !trimmed.isEmpty else { return }
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(trimmed, forType: .string)
+                        MeetingCopyGate.live.run {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(trimmed, forType: .string)
+                        }
                     },
                 ])]
             )
@@ -128,6 +130,7 @@ struct LiveTranscriptBubble: View {
 
     private var copyButton: some View {
         TranscriptBubbleCopyButton(text: lines.joined(separator: "\n"), isVisible: isHovered, metrics: m)
+                .environment(\.meetingCopyGate, .live)
     }
 
     private var menuTitle: String {
@@ -552,11 +555,13 @@ struct LiveTranscriptView: View {
 
     private func copyTranscript() {
         guard !copyText.isEmpty else { return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(copyText, forType: .string)
-        didCopy = true
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-            didCopy = false
+        MeetingCopyGate.live.run {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(copyText, forType: .string)
+            didCopy = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                didCopy = false
+            }
         }
     }
 }

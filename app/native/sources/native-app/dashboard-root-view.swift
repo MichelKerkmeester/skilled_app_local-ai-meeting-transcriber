@@ -18,7 +18,7 @@ enum DashboardWindowLayout {
     static let minimumContentHeight: CGFloat = 600
     static let compactQuickNotesThreshold: CGFloat = 600
     /// The expanded sidebar column, Raycast's 196 point side list.
-    static let sidebarWidth: CGFloat = 196
+    static let sidebarWidth: CGFloat = TranscriberStep.roomFor(196, gaps: 10)
     /// The least and the most the expanded sidebar takes when its edge is pulled, in unzoomed points.
     static let sidebarMinimumWidth: CGFloat = 168
     static let sidebarMaximumWidth: CGFloat = 320
@@ -910,6 +910,7 @@ private struct DashboardHeaderView: View {
             headerBar
             // The meeting browser draws the notice under its own search rows.
             if !showsMeetingBrowser { FilingNoticeBar(appState: appState) }
+            MeetingSharingNoticeBar(appState: appState)
             MeetingAudioWarningPageHeadNotice(
                 appState: appState,
                 widthWithoutSidebar: usesCompactQuickNotes ? windowWidth : nil)

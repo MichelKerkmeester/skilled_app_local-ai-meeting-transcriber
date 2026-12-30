@@ -203,7 +203,7 @@ struct TranscriberTableHeader<Key: Hashable>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(TranscriberTheme.backgroundBase)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1)
+            TranscriberDivider(tone: .list)
                 .padding(.horizontal, hairlineInset)
                 .allowsHitTesting(false)
         }

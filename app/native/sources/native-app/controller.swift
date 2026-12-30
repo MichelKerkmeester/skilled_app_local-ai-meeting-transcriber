@@ -524,7 +524,7 @@ public final class TranscriberController: NSObject {
         set { storedMeetingChatCoordinator = newValue }
     }
     private let meetingHookDispatcher: MeetingHookDispatching
-    private let meetingMarkdownAutoExporter: MeetingMarkdownAutoExporting
+    let meetingMarkdownAutoExporter: MeetingMarkdownAutoExporting
     private let launchAtLoginCoordinator: LaunchAtLoginCoordinator
     private(set) lazy var transcriptionCoordinator = TranscriptionCoordinator(
         foregroundActivity: { [weak self] in
@@ -631,6 +631,19 @@ public final class TranscriberController: NSObject {
     private var authCredentialError: String?
     private var calendarCheckTimer: Timer?
     private var calendarMonitoringStarted = false
+    /// The available-calendars read in flight, with the generation it started under. Two callers
+    /// that arrive together join this one read instead of enumerating the calendars twice.
+    private var availableCalendarsInFlight: (token: UUID, generation: Int, task: Task<[AvailableCalendar], Never>)?
+    /// Moved by a calendar change and by a permission change, so a read that started before them
+    /// is stale: its caller publishes nothing and the next caller reads again.
+    private var availableCalendarsGeneration = 0
+    /// The times the available calendars were put into the app state, so a test can hold a
+    /// refresh to one assignment.
+    private(set) var availableCalendarsAssignmentCount = 0
+
+    func invalidateAvailableCalendarsRead() {
+        availableCalendarsGeneration &+= 1
+    }
     private var meetingStartingNowTimers = [String: Timer]()
     private var meetingNowTimer: Timer?
     var meetingNowDisplays: VeilDisplays?
@@ -701,6 +714,9 @@ public final class TranscriberController: NSObject {
     /// session-identity gate. Replaced on the next meeting start.
     private var micEpisodeTelemetryGate = RecentMeetingIdentityGate()
     private var liveMeetingTranscriptGeneration: UUID?
+    /// Saves the live lines of the meeting now capturing, off the main thread and in order.
+    /// Stop takes this one and seals it before the meeting is completed.
+    private var liveTranscriptWorker: LiveTranscriptWorker?
     private var lastRecordingTemplateSelection: (meetingID: Int64, template: MeetingTemplateSnapshot)?
     private var activeMeetingAudioWarning: ActiveMeetingAudioWarning?
     /// What else is wrong with the running capture, and the last microphone line beside it.
@@ -1104,6 +1120,10 @@ public final class TranscriberController: NSObject {
     func start() {
         hasStarted = true
         adoptMovedSkillPaths()
+        MeetingCopyGate.liveState = { [weak self] in
+            guard let self, let id = activeMeetingID else { return .open }
+            return sharingState(ofMeeting: id)
+        }
         (meetingHookDispatcher as? MeetingHookRunner)?.onFinish = { [weak self] in self?.appState.meetingHookProblem = $0 }
         refreshMeetingHookProblem()
         RetiredFeatureCleanup.run(supportDirectory: configStore.supportDirectory(),
@@ -1670,7 +1690,10 @@ public final class TranscriberController: NSObject {
 
     /// Reads files or a folder into the preview the sheet shows, with earlier imports marked.
     func fileImportPreview(urls: [URL]) async throws -> FileImportPreview {
-        let snapshot = (try? dictationStore.fileImportLibrarySnapshot()) ?? .empty
+        let databaseURL = dictationStore.resolvedDatabaseURL
+        let snapshot = await Task.detached(priority: .userInitiated) {
+            (try? DictationStore(databaseURL: databaseURL).fileImportLibrarySnapshot()) ?? .empty
+        }.value
         return try await FileImportReader.readAsync(urls: urls, library: snapshot)
     }
 
@@ -1711,7 +1734,28 @@ public final class TranscriberController: NSObject {
     private(set) var historyStatsTask: Task<Void, Never>?
     private var historyStatsRevision: UInt = 0
 
-    private func refreshHistoryStats() {
+    /// What one reading of the history figures depended on: the library version the kept
+    /// connection saw, the dictation filters, and the size of the dictionary, whose count is
+    /// one of the achievement figures. A refresh that finds all of it unchanged reads nothing.
+    private struct HistoryStatsKey: Equatable {
+        let version: KeptLibraryVersion?
+        let fromDate: String?
+        let toDate: String?
+        let origin: RecordOriginFilter
+        let application: DictationTargetApplication?
+        let customWordCount: Int
+    }
+
+    private var lastAppliedHistoryStatsKey: HistoryStatsKey?
+
+    private func refreshHistoryStats(libraryVersion: KeptLibraryVersion? = nil) {
+        let key = HistoryStatsKey(
+            version: libraryVersion,
+            fromDate: appState.dictationFromDate, toDate: appState.dictationToDate,
+            origin: appState.dictationOriginFilter, application: appState.dictationApplicationFilter,
+            customWordCount: config.customWords.count)
+        // Without a version nothing is known to be unchanged, so the figures are read.
+        if libraryVersion != nil, key == lastAppliedHistoryStatsKey, historyStatsTask == nil { return }
         historyStatsRevision &+= 1
         guard historyStatsTask == nil, !isShuttingDown else { return }
         historyStatsTask = Task { [weak self] in
@@ -1722,6 +1766,7 @@ public final class TranscriberController: NSObject {
                 let url = dictationStore.resolvedDatabaseURL
                 let from = appState.dictationFromDate, to = appState.dictationToDate
                 let origin = appState.dictationOriginFilter, app = appState.dictationApplicationFilter
+                PerformanceCounters.count(.historyStatsRead, scope: url.path)
                 let result = await Task.detached(priority: .utility) {
                     let store = DictationStore(databaseURL: url, readOnly: true)
                     let all = try? store.dictationStats()
@@ -1743,6 +1788,11 @@ public final class TranscriberController: NSObject {
                     totals[.streak] = all.longestStreakDays
                     totals[.terms] = config.customWords.count
                     refreshAchievements(totals)
+                    // Only a reading that took every figure may stand in for the next refresh.
+                    lastAppliedHistoryStatsKey = HistoryStatsKey(
+                        version: libraryVersion,
+                        fromDate: from, toDate: to, origin: origin, application: app,
+                        customWordCount: config.customWords.count)
                 }
                 return
             }
@@ -2118,6 +2168,23 @@ public final class TranscriberController: NSObject {
     /// Whole refreshes since the start, so a test can hold an action to one.
     private(set) var libraryRefreshCount = 0
 
+    /// The last folders and order the tree ordering ran on, and the order it produced. Putting the
+    /// folders into tree order walks every folder and looks each one up in the order list;
+    /// an unchanged refresh now hands back the order it already produced.
+    private var lastFolderOrderInput: [MeetingFolder]?
+    private var lastFolderOrder: [Int64]?
+    private var lastFolderOrderResult: [MeetingFolder] = []
+
+    private func treeOrderedFoldersKeepingOrder(_ folders: [MeetingFolder], order: [Int64]) -> [MeetingFolder] {
+        if lastFolderOrderInput == folders, lastFolderOrder == order { return lastFolderOrderResult }
+        PerformanceCounters.count(.folderTreeOrdering, scope: dictationStore.resolvedDatabaseURL.path)
+        let result = Self.treeOrderedFolders(folders, order: order)
+        lastFolderOrderInput = folders
+        lastFolderOrder = order
+        lastFolderOrderResult = result
+        return result
+    }
+
     /// The one refresh after a change. A window's reload is itself a refresh, so no caller runs both.
     func refreshLibrary() {
         if let historyWindowController {
@@ -2172,7 +2239,9 @@ public final class TranscriberController: NSObject {
             origin: appState.meetingOriginFilter, version: readVersion)
         appState.folderBrowserMeetings = folderRowsRead ?? []
         appState.browserPeople = (try? libraryReadCache.browserParticipants(version: readVersion)) ?? [:]
-        appState.meetingPeopleByMeeting = appState.browserPeople.mapValues { $0.map(\.displayName) }
+        // Derived with the participants read and kept with them, so an unchanged refresh
+        // does not walk every meeting's people again to rebuild the same names.
+        appState.meetingPeopleByMeeting = (try? libraryReadCache.browserParticipantNames(version: readVersion)) ?? [:]
         appState.eventCaptureModes = meetingCaptureModeChoices.modes
         publishMeetingCaptureMode()
         let counts = (try? libraryReadCache.meetingCounts(origin: appState.meetingOriginFilter, version: readVersion))
@@ -2194,7 +2263,7 @@ public final class TranscriberController: NSObject {
         }
         let order = config.folderOrder
         // Sort folders into a depth-first tree order so children appear beneath parents.
-        appState.folders = Self.treeOrderedFolders(allFolders, order: order)
+        appState.folders = treeOrderedFoldersKeepingOrder(allFolders, order: order)
         // A read that landed says which folders and meetings still stand, so the
         // page drops a scope or a choice that a delete took with it. Nothing
         // is touched while everything still stands, so an unchanged sync
@@ -2205,7 +2274,7 @@ public final class TranscriberController: NSObject {
                            meetingIDs: folderRowsRead.map { Set($0.map(\.id)) })
             if page != appState.foldersPage { appState.foldersPage = page }
         }
-        refreshHistoryStats()
+        refreshHistoryStats(libraryVersion: readVersion)
         publishSettingsState()
         appState.isMeetingRecording = isMeetingRecording()
         appState.isMeetingRecordingPaused = isMeetingRecordingPaused()
@@ -3128,7 +3197,7 @@ public final class TranscriberController: NSObject {
         }
     }
 
-    private func scheduleICloudSyncAfterLocalChange() {
+    func scheduleICloudSyncAfterLocalChange() {
         guard Thread.isMainThread else {
             DispatchQueue.main.async { [weak self] in
                 self?.scheduleICloudSyncAfterLocalChange()
@@ -4639,12 +4708,30 @@ public final class TranscriberController: NSObject {
     /// Refresh the EventKit-available calendars list without making the main
     /// actor wait for EventKit's synchronous calendar-store enumeration.
     func refreshAvailableEventKitCalendars() async {
-        let reader = calendarReader
-        let calendars = await Task.detached(priority: .utility) {
-            reader.availableCalendars()
-        }.value
-        guard !Task.isCancelled else { return }
-        appState.availableEventKitCalendars = calendars
+        let generation = availableCalendarsGeneration
+        let token: UUID
+        let read: Task<[AvailableCalendar], Never>
+        if let inFlight = availableCalendarsInFlight, inFlight.generation == generation {
+            token = inFlight.token
+            read = inFlight.task
+        } else {
+            let reader = calendarReader
+            token = UUID()
+            read = Task.detached(priority: .utility) { reader.availableCalendars() }
+            availableCalendarsInFlight = (token: token, generation: generation, task: read)
+        }
+        let calendars = await read.value
+        if availableCalendarsInFlight?.token == token { availableCalendarsInFlight = nil }
+        // A cancelled caller publishes nothing; the other caller sharing this read still does.
+        // A generation moved while reading means the calendars changed under this read, and the
+        // caller that moved it reads again.
+        guard !Task.isCancelled, generation == availableCalendarsGeneration else { return }
+        // The same calendars again are not assigned again. The caller goes on either way: an
+        // unchanged list can still mean changed events, which its own checks then take.
+        if appState.availableEventKitCalendars != calendars {
+            appState.availableEventKitCalendars = calendars
+            availableCalendarsAssignmentCount += 1
+        }
     }
 
     /// Reads the Mac's calendars, shows them with the account events known so far, and asks the
@@ -4929,6 +5016,7 @@ public final class TranscriberController: NSObject {
         calendarMonitor.onCalendarChanged = { [weak self] in
             guard let self else { return }
             Task { @MainActor in
+                self.invalidateAvailableCalendarsRead()
                 await self.refreshAvailableEventKitCalendars()
                 await self.refreshUpcomingCalendarEvents {
                     await self.reconcilePendingCalendarAttendees(
@@ -4971,6 +5059,7 @@ public final class TranscriberController: NSObject {
     /// Reconcile authorization immediately after an explicit grant or return from Settings.
     func calendarAccessDidChange() async {
         syncCalendarMonitor()
+        invalidateAvailableCalendarsRead()
         await refreshAvailableEventKitCalendars()
         await refreshCalendarEventsAndPrompts()
     }
@@ -9710,7 +9799,7 @@ public final class TranscriberController: NSObject {
 
     /// Puts a filing step in the window's undo history, so Command-Z still answers it after its
     /// notice is gone. Each step checks the library first, so a stale entry does nothing.
-    private func registerFilingUndo(_ name: String, _ undo: @escaping () -> Void) {
+    func registerFilingUndo(_ name: String, _ undo: @escaping () -> Void) {
         guard let manager = filingUndoManager(), !manager.isUndoing else { return }
         manager.registerUndo(withTarget: self) { _ in undo() }
         manager.setActionName(name)
@@ -11071,13 +11160,11 @@ public final class TranscriberController: NSObject {
         captureSpeakerIdentity(meetingID: meetingID, transcript: rawTranscript, routes: speakerRoutes)
         scheduleICloudSyncAfterLocalChange()
         adoptMovedSkillPaths()
-        meetingHookDispatcher.dispatchCompletedMeetingHook(
-            meetingID: meetingID,
+        handOffCompletedMeeting(
+            id: meetingID,
             completedAt: endTime,
-            details: MeetingHookDetails(title: title, startedAt: startTime, durationSeconds: endTime.timeIntervalSince(startTime), source: MeetingSource.audioImport.rawValue),
-            config: config
+            details: MeetingHookDetails(title: title, startedAt: startTime, durationSeconds: endTime.timeIntervalSince(startTime), source: MeetingSource.audioImport.rawValue)
         )
-        exportStoredMeetingIfConfigured(id: meetingID)
         return meetingID
     }
 
@@ -11363,8 +11450,10 @@ public final class TranscriberController: NSObject {
                         return self.liveMeetingTitle(id: meetingID)
                     }
                 }
-                meetingSession.onChunkTranscribed = { [weak self, weak meetingSession] segments, speaker in
-                    Task { @MainActor [weak self, weak meetingSession] in
+                let checkpointWorker = LiveTranscriptWorker(databaseURL: dictationStore.resolvedDatabaseURL)
+                liveTranscriptWorker = checkpointWorker
+                meetingSession.onChunkTranscribed = { [weak self, weak meetingSession, checkpointWorker] segments, speaker in
+                    Task { @MainActor [weak self, weak meetingSession, checkpointWorker] in
                         guard let self else { return }
                         // A stopped meeting still sends lines while it is processed, also after the next
                         // meeting has taken the live view. They are its only text until it is saved.
@@ -11398,12 +11487,21 @@ public final class TranscriberController: NSObject {
                             )
                         }
                         guard !entries.isEmpty else { return }
-                        do {
-                            try self.dictationStore.appendLiveTranscriptCheckpoints(meetingID: meetingID, entries: entries)
-                        } catch {
-                            fputs("[transcriber-native] failed to checkpoint live transcript for meeting \(meetingID): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
-                        }
-                        guard isShown else { return }
+                        // The lines are saved before they are shown, as before, but the save runs off
+                        // this thread: it opens a connection and commits, and a click during a chunk
+                        // must not wait for it. Chunks reach the worker in the order these main-thread
+                        // tasks run, which is the order they used to save in. A sealed worker has been
+                        // drained by Stop, which is about to complete the meeting and delete the
+                        // checkpoints, so nothing may land after that.
+                        let outcome = await checkpointWorker.appendLiveCheckpoints(meetingID: meetingID, entries: entries)
+                        guard outcome != .sealed else { return }
+                        // The save took time, so the meeting whose view these lines belong to may have
+                        // changed meanwhile. Checking again keeps stale lines out of the next view;
+                        // their checkpoint is already saved for the meeting they belong to.
+                        guard isShown, self.isCurrentLiveMeetingTranscriptSession(
+                            ownerID: meetingID,
+                            generation: transcriptGeneration
+                        ) else { return }
                         self.noteMeetingTranscriptActivity()
                         // Live view is arrival-order closed captions. Recovery reads checkpoints sorted
                         // by segment timestamps, so the durable fallback stays temporally ordered.
@@ -12612,6 +12710,7 @@ public final class TranscriberController: NSObject {
         meetingMonitor.suppressWhileActive()
         meetingMonitor.refreshState()
 
+        let stoppingCheckpointWorker = liveTranscriptWorker
         let stopTask = Task { [weak self] in
             guard let self else { return }
             defer { analytics?.finish(Task.isCancelled ? .cancelled : .failed) }
@@ -12693,6 +12792,9 @@ public final class TranscriberController: NSObject {
                 await MainActor.run {
                     self.setMeetingProcessingStatus("Finalizing")
                 }
+                // Every accepted line is saved before the completion below deletes the checkpoints
+                // it keeps them in. Lines still arriving take nothing from the sealed worker.
+                if let stoppingCheckpointWorker { await stoppingCheckpointWorker.seal() }
                 let preparedRecordingSave: PreparedMeetingRecordingSave
                 if let earlyRecordingSave {
                     preparedRecordingSave = earlyRecordingSave
@@ -13090,20 +13192,44 @@ public final class TranscriberController: NSObject {
         )
         let persisted = try? dictationStore.meeting(id: persistenceResult.meetingID)
         adoptMovedSkillPaths()
-        meetingHookDispatcher.dispatchCompletedMeetingHook(
-            meetingID: persistenceResult.meetingID,
+        handOffCompletedMeeting(
+            id: persistenceResult.meetingID,
             completedAt: result.endTime,
-            details: MeetingHookDetails(title: persisted?.title ?? result.title, startedAt: result.startTime, durationSeconds: result.durationSeconds, source: (persisted?.source ?? .meeting).rawValue),
-            config: config
+            details: MeetingHookDetails(title: persisted?.title ?? result.title, startedAt: result.startTime, durationSeconds: result.durationSeconds, source: (persisted?.source ?? .meeting).rawValue)
         )
-        exportStoredMeetingIfConfigured(id: persistenceResult.meetingID)
         return persistenceResult
+    }
+
+    /// Runs what a finished meeting goes to by itself: the hook and the automatic export. A meeting
+    /// marked Do not share goes to neither, and a notice says so.
+    func handOffCompletedMeeting(id: Int64, completedAt: Date, details: MeetingHookDetails) {
+        let state = sharingState(ofMeeting: id)
+        var exportHeld = false, hookHeld = false
+        if MeetingSharing.decide(.hook, state: state) == .allow {
+            meetingHookDispatcher.dispatchCompletedMeetingHook(meetingID: id, completedAt: completedAt, details: details, config: config)
+        } else {
+            hookHeld = config.meetingHookEnabled
+        }
+        if MeetingSharing.decide(.autoExport, state: state) == .allow {
+            exportStoredMeetingIfConfigured(id: id)
+        } else {
+            exportHeld = config.autoExportMarkdownEnabled
+        }
+        guard exportHeld || hookHeld else { return }
+        var message = MeetingSharingCopy.heldBack
+        if exportHeld, meetingMarkdownAutoExporter.earlierExport(meetingID: id) != nil {
+            message += " " + MeetingSharingCopy.olderFile
+        }
+        appState.filingNotice = FilingNotice(
+            title: exportHeld ? MeetingSharingCopy.notExported(details.title) : MeetingSharingCopy.notSent(details.title),
+            message: message, failed: false, offersAction: false)
     }
 
     /// Hands the text the library holds now to the automatic export. The exporter replaces the earlier
     /// file of the same meeting while nobody changed that file.
     private func exportStoredMeetingIfConfigured(id: Int64) {
-        guard config.autoExportMarkdownEnabled else { return }
+        guard config.autoExportMarkdownEnabled,
+              MeetingSharing.decide(.autoExport, state: sharingState(ofMeeting: id)) == .allow else { return }
         do {
             if let record = try dictationStore.meeting(id: id) {
                 meetingMarkdownAutoExporter.exportIfConfigured(meeting: record, config: config, speakerNames: speakerDisplayNames(meetingID: id))
@@ -19793,7 +19919,10 @@ extension TranscriberController {
 }
 
 extension TranscriberController {
-    func importedGranolaIDs(_ records: [GranolaImportRecord]) -> Set<String> {
-        (try? dictationStore.importedGranolaIDs(records)) ?? []
+    func importedGranolaIDs(_ records: [GranolaImportRecord]) async -> Set<String> {
+        let databaseURL = dictationStore.resolvedDatabaseURL
+        return await Task.detached(priority: .userInitiated) {
+            (try? DictationStore(databaseURL: databaseURL).importedGranolaIDs(records)) ?? []
+        }.value
     }
 }

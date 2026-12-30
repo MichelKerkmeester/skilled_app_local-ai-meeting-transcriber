@@ -1,0 +1,22 @@
+{
+  "specFolder": "system/010-app-fork-improvements/157-download-and-updates/005-updates-in-the-app",
+  "description": "Phase 5: updates-in-the-app",
+  "keywords": [
+    "phase",
+    "updates-in-the-app",
+    "updates",
+    "in",
+    "app"
+  ],
+  "lastUpdated": "2026-12-30T07:41:35.163Z",
+  "specId": "005",
+  "folderSlug": "updates-in-the-app",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "157-download-and-updates"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

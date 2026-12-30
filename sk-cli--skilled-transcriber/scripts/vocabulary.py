@@ -69,6 +69,16 @@ def load_custom_words(path: Path) -> List[dict]:
     return entries
 
 
+def marked_ids(db: sqlite3.Connection) -> set:
+    """Ids of the meetings marked Do not share. An older library has no column, so it has none.
+
+    A read that fails raises, so nothing is written or printed when the mark is in doubt.
+    """
+    if "do_not_share" not in {column[1] for column in db.execute("PRAGMA table_info(meetings)")}:
+        return set()
+    return {row[0] for row in db.execute("SELECT id FROM meetings WHERE do_not_share <> 0")}
+
+
 def connect_read_only(path: Path) -> sqlite3.Connection:
     """Open the library read-only, so a running Skilled Transcriber is never disturbed."""
     if not path.exists():
@@ -134,6 +144,11 @@ def scan(args: argparse.Namespace) -> int:
         "SELECT id, title, start_time, raw_transcript, formatted_notes FROM meetings "
         "WHERE deleted_at IS NULL ORDER BY julianday(start_time), id"
     ).fetchall()
+
+    marked = marked_ids(db)
+    if marked:
+        print(f"Left out {len(marked)} meeting(s) marked Do not share.", file=sys.stderr)
+        rows = [row for row in rows if row[0] not in marked]
 
     results = {term: {"replacement": terms[term], "transcript": 0, "notes": 0, "meetings": []} for term in terms}
     scanned = 0

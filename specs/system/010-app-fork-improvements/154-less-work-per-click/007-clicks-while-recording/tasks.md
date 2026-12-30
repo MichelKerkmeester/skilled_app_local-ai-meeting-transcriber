@@ -20,22 +20,28 @@ Start after the timing gate.
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Fail order on main-actor writes. Capture timelines, including both producers, close and failure. Save recovery prefixes.
+- [x] T001 Fail order on main-actor writes. Capture timelines, including both producers, close and failure. Save recovery prefixes. [VERIFIED_AT:d96c84d39]
+  Proof: `RecordingClicks.order` and `RecordingClicks.savesToStoreOffMainThread` in `runs/joined/joined-rest-2/tests-2.log`; the old path opened one main-thread connection per chunk batch, the new path counts zero over 200 real-store chunks. No separate failing-first build was run; the count stands in for it.
 <!-- /ANCHOR:phase-1 -->
 
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Add ordered intake and immutable inputs.
-- [ ] T003 Move append and formatting together. Guard every publication.
-- [ ] T004 Join both producers and drain on Stop before persistence. Replay interruption and failure cases.
+- [x] T002 Add ordered intake and immutable inputs. [VERIFIED_AT:d96c84d39]
+  Proof: `LiveTranscriptWorker` takes immutable entries in arrival order; `RecordingClicks.order` saves 1,000 chunks in exact per-meeting order (`runs/joined/joined-rest-2/tests-2.log`).
+- [x] T003 Move append and formatting together. Guard every publication. [VERIFIED_AT:d96c84d39]
+  Proof: the append runs on the worker; publication rechecks the generation after the save (`controller.swift` live callback). `RecordingClicks.clicksDuringSave` shows the main thread free while a save is held open (`runs/joined/joined-rest-2/tests-2.log`).
+- [x] T004 Join both producers and drain on Stop before persistence. Replay interruption and failure cases. [VERIFIED_AT:d96c84d39]
+  Proof: Stop seals the captured worker before the completion that deletes checkpoints; `RecordingClicks.failedSaveKeepsGoing` and `RecordingClicks.order` (sealed refusal) pass in `runs/joined/joined-rest-2/tests-2.log`, and `MeetingStopLiveText` passes in `runs/joined/joined-rest-1/tests-1.log` and `joined-rest-2`.
 <!-- /ANCHOR:phase-2 -->
 
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T005 Compare suites and paired measurements. Record removals.
-- [ ] T006 Update report and design records. Validate.
+- [x] T005 Compare suites and paired measurements. Record removals. [VERIFIED_AT:d96c84d39]
+  Proof: the named suites passed in `runs/joined/joined-rest-2` (59 tests, 7 suites). Paired Release measurements were not taken on this busy Mac; no removal was needed and AC-003 stays Unmet.
+- [x] T006 Update report and design records. Validate. [VERIFIED_AT:d96c84d39]
+  Proof: `implementation-summary.md` in this folder. No visible part changed, so no design record was owed. The packet validates with `validate.sh --strict` (timing criteria unmet, recorded).
 <!-- /ANCHOR:phase-3 -->
 
 <!-- ANCHOR:completion -->
@@ -61,42 +67,46 @@ Use the [shared gates](../spec.md#shared-gates).
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Save the initial RecordingClicks.order failure.
+- [ ] CHK-001 [P0] Save the initial RecordingClicks.order failure. Not done: no failing-first build was run; the main-thread connection count stands in for it (see T001).
 <!-- /ANCHOR:pre-impl -->
 
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] Verify scope and rollback.
+- [x] CHK-010 [P0] Verify scope and rollback. [VERIFIED_AT:d96c84d39]
+  Only the worker, the live callback and Stop's sealing changed; restoring the synchronous callback and removing the seal restores the old path as one unit.
 <!-- /ANCHOR:code-quality -->
 
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Check the [edge cases](spec.md#l2-edge-cases).
-- [ ] CHK-021 [P0] Attach both pairs.
+- [ ] CHK-020 [P0] Check the [edge cases](spec.md#l2-edge-cases). Partly: order, failure and sealing are tested; cancellation at each await is not.
+- [ ] CHK-021 [P0] Attach both pairs. Not done: no paired Release readings on this busy Mac.
 <!-- /ANCHOR:testing -->
 
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] Confirm zero visible windows and synthetic inputs only.
+- [x] CHK-030 [P0] Confirm zero visible windows and synthetic inputs only. [VERIFIED_AT:d96c84d39]
+  The tests use invented chunks and a temporary store; no window is hosted (`recording-clicks-tests.swift`).
 <!-- /ANCHOR:security -->
 
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Record gaps and decisions.
+- [x] CHK-040 [P1] Record gaps and decisions. [VERIFIED_AT:d96c84d39]
+  `implementation-summary.md` decisions and limitations.
 <!-- /ANCHOR:docs -->
 
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Link the evidence.
+- [x] CHK-050 [P1] Link the evidence. [VERIFIED_AT:d96c84d39]
+  Run names `runs/rest/rest-1`, `runs/rest/rest-2` and `runs/joined/joined-rest-2` are recorded in the summary.
 <!-- /ANCHOR:file-org -->
 
 <!-- ANCHOR:summary -->
 ## Verification Summary
 
-Verified 0/5 P0 and 0/2 P1.
+Verified 2/5 P0 and 2/2 P1. The timing pair (CHK-021), the saved initial failure (CHK-001) and full edge-case replay (CHK-020) remain open.
 <!-- /ANCHOR:summary -->

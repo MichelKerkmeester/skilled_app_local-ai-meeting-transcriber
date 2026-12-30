@@ -2,6 +2,7 @@
 // MODULE: Terminal Page View
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import TranscriberCore
 import AppKit
 import Observation
 import SwiftUI
@@ -423,14 +424,15 @@ struct TerminalPageView: View {
     private func insert(_ choice: TerminalInsertChoice, _ item: TerminalMeetingItem) {
         guard let tab = selectedTab else { return }
         guard let meeting = items.first(where: { $0.id == item.id }) else { return }
-        if tab.session.insertMeetingText(choice: choice, id: meeting.id, title: meeting.title) {
+        if tab.session.insertMeetingText(choice: choice, id: meeting.id, title: meeting.title,
+                                         sharing: controller.sharingState(ofMeeting: meeting.id)) {
             tab.session.focusTerminal()
         }
     }
 
     private func dropDelegate(for session: AgentTerminalSession) -> TerminalDropDelegate {
         let byID = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0) })
-        return TerminalDropDelegate(session: session) { id in byID[id] }
+        return TerminalDropDelegate(session: session, sharing: { [controller] in controller.sharingState(ofMeeting: $0) }) { id in byID[id] }
     }
 
     /// The face of the page while Privacy is on. It names why no shell runs and offers the two
@@ -491,6 +493,7 @@ struct TerminalPageView: View {
 /// the terminal view answers it by itself, and a drop while nothing runs inserts nothing.
 struct TerminalDropDelegate: DropDelegate {
     let session: AgentTerminalSession
+    let sharing: @MainActor (Int64) -> MeetingSharingState
     let lookup: @MainActor (Int64) -> TerminalMeetingItem?
 
     func validateDrop(info: DropInfo) -> Bool {
@@ -515,9 +518,9 @@ struct TerminalDropDelegate: DropDelegate {
             let choice = decoded?.choice ?? sessionChoice
             let id = decoded?.meetingID ?? sessionID
             guard let choice, let id else { return }
-            Task { @MainActor [session, lookup] in
+            Task { @MainActor [session, lookup, sharing] in
                 guard let item = lookup(id) else { return }
-                _ = session.insertMeetingText(choice: choice, id: item.id, title: item.title)
+                _ = session.insertMeetingText(choice: choice, id: item.id, title: item.title, sharing: sharing(item.id))
             }
         }
         return true

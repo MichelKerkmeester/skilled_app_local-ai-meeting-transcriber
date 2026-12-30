@@ -8,6 +8,12 @@ import TranscriberCore
 extension PerformanceCounters.Name {
     /// A read `syncAppState` really ran against the store, against a kept result it handed back.
     static let syncAppStateStoreRead = PerformanceCounters.Name(rawValue: "syncAppStateStoreRead")
+    /// The display names of the browser participants were derived again from the participants.
+    static let participantNamesDerivation = PerformanceCounters.Name(rawValue: "participantNamesDerivation")
+    /// The folders were put into tree order again.
+    static let folderTreeOrdering = PerformanceCounters.Name(rawValue: "folderTreeOrdering")
+    /// The history figures were read from the store again.
+    static let historyStatsRead = PerformanceCounters.Name(rawValue: "historyStatsRead")
 }
 
 /// Keeps the result of each read `syncAppState` repeats, with the key it was read under, and
@@ -85,6 +91,13 @@ final class LibraryReadCache {
 
     /// A read without arguments.
     private struct NoKey: Hashable {}
+
+    /// The participants and the names derived from them, kept together so the names are derived
+    /// once per read of the participants and not once per refresh.
+    private struct PeopleBox {
+        let people: [Int64: [MeetingParticipantDraft]]
+        let names: [Int64: [String]]
+    }
 
     /// The counts a refresh reads, boxed so the kept result has one concrete type.
     private struct CountsBox {
@@ -171,8 +184,20 @@ final class LibraryReadCache {
     }
 
     func browserParticipants(version: KeptLibraryVersion?) throws -> [Int64: [MeetingParticipantDraft]] {
+        try peopleBox(version: version).people
+    }
+
+    /// The display names of the browser participants, derived when the participants were read and
+    /// kept with them.
+    func browserParticipantNames(version: KeptLibraryVersion?) throws -> [Int64: [String]] {
+        try peopleBox(version: version).names
+    }
+
+    private func peopleBox(version: KeptLibraryVersion?) throws -> PeopleBox {
         try read(.browserPeople, version: version) {
-            try store.browserParticipants()
+            let people = try store.browserParticipants()
+            PerformanceCounters.count(.participantNamesDerivation, scope: store.resolvedDatabaseURL.path)
+            return PeopleBox(people: people, names: people.mapValues { $0.map(\.displayName) })
         }
     }
 

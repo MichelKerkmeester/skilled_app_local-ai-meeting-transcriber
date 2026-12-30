@@ -37,5 +37,5 @@ contextType: "implementation"
 
 **Closeable:** No
 
-The drag is built. AC-001 and AC-002 wait for a Release reading and for the owner to judge the feel.
+The drag is built. AC-001 and AC-002 stay pending: the optimised readings on a loaded Mac miss 8.3 ms at worst, and the owner has to judge the feel.
 <!-- /ANCHOR:closure -->

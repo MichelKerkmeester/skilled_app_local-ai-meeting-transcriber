@@ -24,6 +24,7 @@ Finds empty, overfull and overlapping folders, and rules that name a folder that
 **Limits:**
 
 - Changes nothing. A folder change is a separate request, and a delete needs its own yes.
+- Check the Do not share mark first: a meeting whose JSON carries `"sharing": {"allowed": false}` is marked. A review names it by id only.
 
 ---
 

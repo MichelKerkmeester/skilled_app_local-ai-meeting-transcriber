@@ -217,6 +217,23 @@ class ExportTreeTests(unittest.TestCase):
         self.assertEqual(self.files(), [SECOND, PLAIN])
         self.delete(1)
 
+    def test_a_marked_meeting_is_never_written_and_its_earlier_file_stays_as_it_was(self):
+        self.meeting(1)
+        self.run_script("--all")
+        before = self.text(self.files()[0])
+        first = self.files()
+        self.db.execute("ALTER TABLE meetings ADD COLUMN do_not_share INTEGER NOT NULL DEFAULT 0")
+        self.db.execute("UPDATE meetings SET do_not_share = 1, formatted_notes = 'changed after the mark' WHERE id = 1")
+        self.db.commit()
+        for options in (["--all"], ["--sweep"], ["--wait-for", "1", "--timeout", "0"]):
+            with self.subTest(options=options):
+                done = self.run_script(*options)
+                self.assertEqual(self.files(), first)
+                self.assertEqual(self.text(first[0]), before)
+                # A sweep writes nothing for anyone, so it has nothing to say.
+                if options != ["--sweep"]:
+                    self.assertIn("left out meeting 1: marked Do not share", done.stdout)
+
     def test_the_last_copy_of_a_deleted_meeting_survives_every_mode(self):
         for options in (["--sweep"], ["--all"], ["--wait-for", "2", "--timeout", "0"]):
             with self.subTest(options=options):

@@ -35,7 +35,7 @@ The write is the one `dictionary add` describes: a dated backup, a swap only of 
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1264: DictionaryImportCommand declares the command, its file argument and the dry run flag |
+| `native/sources/transcriber-cli/dictionary-command.swift` | Handler | line 1266: DictionaryImportCommand declares the command, its file argument and the dry run flag |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 907: importing reads the file, refuses a missing or unreadable one and merges it with its counts |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 409: DictionaryImportSummary holds the file and the four counts |
 | `native/sources/transcriber-cli/dictionary-command.swift` | Shared | line 497: commit writes the merged list with a backup and checks it stayed |

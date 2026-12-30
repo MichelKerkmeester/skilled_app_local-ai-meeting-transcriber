@@ -33,8 +33,8 @@ An agent reads it before it accepts or rejects a batch, so the operator sees eve
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/speakers-review-command.swift` | Handler | line 765: SpeakersReviewShowCommand declares the command and its batch argument and emits the payload |
-| `native/sources/transcriber-cli/speakers-review-command.swift` | Shared | line 556: reviewShow finds the batch and builds its rows with their confidence |
+| `native/sources/transcriber-cli/speakers-review-command.swift` | Handler | line 773: SpeakersReviewShowCommand declares the command and its batch argument and emits the payload |
+| `native/sources/transcriber-cli/speakers-review-command.swift` | Shared | line 564: reviewShow finds the batch and builds its rows with their confidence |
 | `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 2426: speakerBatchAssignments reads the name rows of one batch |
 
 ### Validation And Tests

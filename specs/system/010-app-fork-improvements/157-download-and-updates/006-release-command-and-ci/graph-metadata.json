@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/157-download-and-updates/006-release-command-and-ci",
+  "spec_folder": "system/010-app-fork-improvements/157-download-and-updates/006-release-command-and-ci",
+  "parent_id": "system/010-app-fork-improvements/157-download-and-updates",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "download and updates release command and ci spec",
+      "download and updates release command and ci plan",
+      "download and updates release command and ci tasks",
+      "download and updates release command and ci acceptance criteria",
+      "download and updates release command and ci implementation summary"
+    ],
+    "key_topics": [
+      "download",
+      "release",
+      "command",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "upstream",
+      "proves"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/006-release-command-and-ci/spec.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/006-release-command-and-ci/plan.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/006-release-command-and-ci/tasks.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/006-release-command-and-ci/acceptance-criteria.md",
+      "app/native/Package.resolved",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/spec.md",
+      "app/scripts/release.sh",
+      "app/scripts/verify_update_flow.sh",
+      "app/scripts/RELEASE_CHECKLIST.md"
+    ],
+    "entities": [],
+    "causal_summary": "The upstream release command proves a good shape (clean tree, exact `main`, draft-first publication, hosted re-download and hash compare, feed gate, resume) but every step assumes Developer ID, notarization, a runtime flag and a notary profile",
+    "created_at": "2026-12-30T07:41:35Z",
+    "last_save_at": "2026-12-30T07:55:58.353Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:d8d79dc481b5966d5c5d47e45a462cc7c613ca073761e329dcb79d1c64af301e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0cc93b1759fa8eb1e942395452a6c91f8ba97b981427882eb9fc353647cb6f49",
+      "plan.md": "a4b6c2e9e87f2183fe63dd49a0534e206ae7df13c9c81833d41ba896bd484722",
+      "tasks.md": "47f2c1260f2fa05cc773b760229bf95085fc34ececb8be98fbfdc444a7fec423",
+      "implementation-summary.md": "334a4600c142e81e1f4c4b7c45b0a3414f54c3407d032480a75a7e6e2fe90bf0"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

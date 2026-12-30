@@ -17,6 +17,11 @@ struct CalendarScreenDragLayer: View {
         if let preview = session.preview, preview.surface == surface {
             let _ = PerformanceCounters.count(.calendarDragLayerDrawing, scope: session.scope)
             ZStack(alignment: .topLeading) {
+                if let band = preview.band {
+                    place(band, TranscriberTheme.backgroundBase.overlay(alignment: .bottom) {
+                        TranscriberDivider(tone: .list)
+                    })
+                }
                 ForEach(Array(preview.targets.enumerated()), id: \.offset) { _, frame in
                     place(frame, Rectangle().strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline))
                 }
@@ -120,7 +125,33 @@ extension View {
     }
 }
 
-// MARK: - 3. SCROLL VIEW
+// MARK: - 3. DAY HEADS
+/// The day heads take the drag that makes an all day event. A click still opens the day.
+private struct CalendarHeadDragSurface: ViewModifier {
+    let context: CalendarScreenContext
+
+    @State private var size = CGSize.zero
+
+    private static let space = "calendar-screen-head-drag"
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
+            .calendarDragSurface(.heads, space: Self.space, context: context) { point in
+                CalendarHeadTrack(context: context, width: size.width, height: size.height, at: point)
+            }
+            // The row it draws reaches below the heads, over what comes after them.
+            .zIndex(TranscriberLayer.raised.zIndex)
+    }
+}
+
+extension View {
+    func calendarHeadDrag(context: CalendarScreenContext) -> some View {
+        modifier(CalendarHeadDragSurface(context: context))
+    }
+}
+
+// MARK: - 4. SCROLL VIEW
 /// Hands the session the scroll view around it, which SwiftUI cannot scroll by points on this system.
 struct CalendarDragScrollReader: NSViewRepresentable {
     let session: CalendarScreenDragSession

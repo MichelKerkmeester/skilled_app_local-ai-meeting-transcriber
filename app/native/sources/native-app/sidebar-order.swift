@@ -64,7 +64,7 @@ enum SidebarFixedRows {
 // MARK: - 2a. SIDEBAR METRICS
 /// The numbers of the sidebar column: Raycast's 28 point rows.
 enum SidebarMetrics {
-    static let rowHeight: CGFloat = 28
+    static let rowHeight: CGFloat = TranscriberRowHeight.sidebar.height
     /// The line that shows where a dragged destination would land, and how far it reaches past
     /// the row's edge to stand between two rows.
     static let dropMarkerHeight: CGFloat = 3

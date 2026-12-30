@@ -101,6 +101,8 @@ public struct CustomWordMatcher {
         let matchingThreshold: Double
         let tokens: [String]
         let tokenCharacters: [[Character]]
+        let tokenDigits: [String]
+        let tokenModelNumbers: [String?]
         let normalizedPhrase: String
 
         init?(id: UUID, word: String, replacement: String, matchingThreshold: Double) {
@@ -114,6 +116,8 @@ public struct CustomWordMatcher {
             // The characters of each token stay on the entry, so a comparison works on
             // ready characters rather than splitting the token string.
             tokenCharacters = tokens.map { Array($0) }
+            tokenDigits = tokens.map { $0.filter(\.isNumber) }
+            tokenModelNumbers = tokens.map { CustomWordMatcher.modelNumber(in: $0) }
             normalizedPhrase = tokens.joined(separator: " ")
         }
 
@@ -210,6 +214,8 @@ public struct CustomWordMatcher {
         let parts: TokenParts?
         let core: String
         let characters: [Character]
+        let digits: String
+        let modelNumber: String?
     }
 
     /// The entries that share a token count, in dictionary order, with the exact match
@@ -252,7 +258,9 @@ public struct CustomWordMatcher {
             prepared = words.map { word in
                 let parts = CustomWordMatcher.tokenParts(for: word)
                 let core = parts?.core.lowercased() ?? ""
-                return PreparedWord(parts: parts, core: core, characters: Array(core))
+                return PreparedWord(
+                    parts: parts, core: core, characters: Array(core), digits: core.filter(\.isNumber),
+                    modelNumber: CustomWordMatcher.modelNumber(in: core))
             }
 
             var groups: [Int: EntryGroup] = [:]
@@ -332,7 +340,7 @@ public struct CustomWordMatcher {
                 if bound < entry.matchingThreshold - CustomWordMatcher.boundSlack { return nil }
                 if bound <= bestScore - CustomWordMatcher.boundSlack { return nil }
                 let score = CustomWordMatcher.jaroWinkler(candidate, entryTokens[0], flags1: &candidateFlags, flags2: &entryFlags)
-                return score >= entry.matchingThreshold ? score : nil
+                return score >= entry.matchingThreshold && numbersAgree(at: index, entry: entry) ? score : nil
             }
 
             // Every token must reach the threshold, so one bounded token under it ends
@@ -352,7 +360,28 @@ public struct CustomWordMatcher {
                 guard score >= entry.matchingThreshold else { return nil }
                 sum += score
             }
-            return sum / Double(count)
+            return numbersAgree(at: index, entry: entry) ? sum / Double(count) : nil
+        }
+
+        /// A near match never changes one number into another: "GPT-5" is not a misheard "GPT-4".
+        /// Asked only of a pair that is close enough, so the others pay nothing.
+        private func numbersAgree(at index: Int, entry: Entry) -> Bool {
+            entry.tokenDigits.indices.allSatisfy { tokenIndex in
+                let heard = prepared[index + tokenIndex].digits, wanted = entry.tokenDigits[tokenIndex]
+                if heard.isEmpty && wanted.isEmpty { return true }
+                if heard.isEmpty != wanted.isEmpty {
+                    // One side carries the digits alone. A separated single number is the model
+                    // part of a name, so it is never added or dropped: "GPT" is not "GPT-5" and
+                    // "GPT-4" is not "GPT". A digit glued to letters is part of the word as
+                    // heard, and a dotted string of several numbers is an address-like token,
+                    // so neither counts as that model number.
+                    let model = heard.isEmpty
+                        ? entry.tokenModelNumbers[tokenIndex]
+                        : prepared[index + tokenIndex].modelNumber
+                    return model == nil
+                }
+                return heard == wanted
+            }
         }
     }
 
@@ -367,6 +396,30 @@ public struct CustomWordMatcher {
         }
 
         return true
+    }
+
+    /// The one separated number in a token, when the token holds exactly one digit run and a
+    /// separator or the start of the token stands before it, as the "5" in "gpt-5" and the
+    /// whole of "2026". A run glued to letters, as in "zorvanta2", and a token holding several
+    /// runs, as in "zorvanta-2.1.0", give nil.
+    private static func modelNumber(in core: String) -> String? {
+        var runs: [(digits: String, separated: Bool)] = []
+        var current = ""
+        var beforeRun: Character?
+        var previous: Character?
+        for character in core {
+            if character.isNumber {
+                if current.isEmpty { beforeRun = previous }
+                current.append(character)
+            } else if !current.isEmpty {
+                runs.append((current, beforeRun?.isLetter != true))
+                current = ""
+            }
+            previous = character
+        }
+        if !current.isEmpty { runs.append((current, beforeRun?.isLetter != true)) }
+        guard runs.count == 1, runs[0].separated else { return nil }
+        return runs[0].digits
     }
 
     private static func tokenParts(for token: String) -> TokenParts? {

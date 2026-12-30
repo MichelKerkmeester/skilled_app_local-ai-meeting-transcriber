@@ -148,7 +148,7 @@ One action item in the meeting notes reading surface, with a checkbox, owner and
 | `MeetingPageMetrics.actionTextSize` | `TranscriberStep.text13` | The font size of action item text. |
 | `NotesEditorMetrics.taskRowGap` | `TranscriberStep.space8` | The gap between task row parts. |
 | `NotesEditorMetrics.taskOwnerChipWidth` | `136` | The width of a task owner chip column. |
-| `NotesEditorMetrics.taskDueChipWidth` | `90` | The width of a task due chip column. |
+| `NotesEditorMetrics.taskDueChipWidth` | `TranscriberStep.roomFor(90, gaps: 2)` | The width of a task due chip column. |
 | `NotesEditorMetrics.ownerNameSize` | `TranscriberStep.text13` | The words of the owner and due chips, one size with the task they belong to. |
 | `NotesEditorMetrics.dueChipGlyphSize` | `10` | The size of a due chip glyph. |
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |

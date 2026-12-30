@@ -1,0 +1,22 @@
+{
+  "specFolder": "system/010-app-fork-improvements/157-download-and-updates/002-free-signing-and-dmg",
+  "description": "Phase 2: free-signing-and-dmg",
+  "keywords": [
+    "phase",
+    "free-signing-and-dmg",
+    "free",
+    "signing",
+    "dmg"
+  ],
+  "lastUpdated": "2026-12-30T07:41:32.277Z",
+  "specId": "002",
+  "folderSlug": "free-signing-and-dmg",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "157-download-and-updates"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

@@ -15,6 +15,13 @@ public struct MeetingChatPassage: Codable, Identifiable, Sendable {
     public var range: MeetingChatTextRange
     public var timestamp: String?
     public var revision: String
+    /// The mark of the passage's meeting, set as a reader hands the passage to an AI. Never cached.
+    public var sharing: MeetingSharingNote? = nil
+    // The underscore sorts the mark before the text in sorted JSON, and the command line strips it.
+    enum CodingKeys: String, CodingKey {
+        case id, sourceKey, meetingID, title, startDate, kind, excerpt, range, timestamp, revision
+        case sharing = "_sharing"
+    }
     public var citation: MeetingChatCitation {
         .init(sourceKey: sourceKey, meetingID: meetingID, title: title, startDate: startDate, kind: kind,
               excerpt: excerpt, range: range, timestamp: timestamp, revision: revision)
@@ -30,6 +37,10 @@ public struct MeetingChatEvidence: Sendable {
     /// Display names per meeting and transcript label, read for one request.
     /// Never stored, indexed or cited.
     public var speakerNames: [Int64: [String: String]]
+    /// The marked meetings of the library, so a passage of one reaches the model with the rule.
+    /// Nil when that could not be read, and then every source counts as marked.
+    public var markedMeetingIDs: Set<Int64>? = []
+    public func isMarked(_ meetingID: Int64) -> Bool { markedMeetingIDs?.contains(meetingID) ?? true }
     public init(scope: MeetingChatScope, passages: [MeetingChatPassage], dependencies: [MeetingChatDependency], coverage: MeetingChatCoverage, metrics: MeetingChatRetrievalMetrics = .init(), speakerNames: [Int64: [String: String]] = [:]) {
         self.scope = scope; self.passages = passages; self.dependencies = dependencies; self.coverage = coverage
         self.metrics = metrics

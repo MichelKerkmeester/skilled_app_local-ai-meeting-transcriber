@@ -52,7 +52,7 @@
     "entities": [],
     "causal_summary": "A new event is made in Settings, has no guests or repeat, and nothing says where its recording goes",
     "created_at": "2026-12-29T05:12:34.854Z",
-    "last_save_at": "2026-12-29T22:08:11.993Z",
+    "last_save_at": "2026-12-30T06:04:17.534Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -62,7 +62,7 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:2695a1deeb073ed5de4cde4eda095dc7686d278494b1bdb3ac28e12ec5159a6a",
+    "source_fingerprint": "sha256:57fda698bb2272169f5abb163230f1a1e4f1aefa91a04327a1114c4577b0e630",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "4c17050d37a39d02c25655d795b2fa39a6a66932523d06bc3ea9b47300f6a710",

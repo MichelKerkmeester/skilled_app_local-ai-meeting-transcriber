@@ -1046,6 +1046,7 @@ struct MeetingsView: View {
             chrome.peopleRequest = meeting.id
             controller.showMeetingDocument(id: meeting.id)
         })
+        actions.append(controller.sharingMenuAction(meetingID: meeting.id, marked: meeting.doNotShare))
         let canDelete = controller.canDeleteMeeting(meeting)
         var delete = TranscriberAction(id: "delete", title: "Delete meeting…", symbol: "trash",
                                        shortcut: MeetingsBottomEdge.deleteShortcut, role: .destructive,
@@ -1064,16 +1065,22 @@ struct MeetingsView: View {
     func copySummary(_ meeting: MeetingRecord) -> Bool {
         let copy = MeetingsPreviewCopy.copy(for: meeting)
         guard !copy.text.isEmpty else { return false }
-        NSPasteboard.general.clearContents()
-        guard NSPasteboard.general.setString(copy.text, forType: .string) else { return false }
-        showToast(copy.toast)
-        return true
+        var copied = false
+        controller.copyGate(meetingIDs: [meeting.id]).run {
+            NSPasteboard.general.clearContents()
+            guard NSPasteboard.general.setString(copy.text, forType: .string) else { return }
+            showToast(copy.toast)
+            copied = true
+        }
+        return copied
     }
 
     func copyNotes(_ meeting: MeetingRecord) {
-        controller.copyToClipboard(NotesColorMarkup.removing(from: MeetingDetailView.notesCopyContent(
-            for: meeting, speakerNames: controller.speakerDisplayNames(meetingID: meeting.id))))
-        showToast("Copied the notes")
+        controller.copyGate(meetingIDs: [meeting.id], copying: "notes").run {
+            controller.copyToClipboard(NotesColorMarkup.removing(from: MeetingDetailView.notesCopyContent(
+                for: meeting, speakerNames: controller.speakerDisplayNames(meetingID: meeting.id))))
+            showToast("Copied the notes")
+        }
     }
 
     /// A calendar event's actions in sections: the join rows and capture mode under the event
@@ -1984,10 +1991,12 @@ extension MeetingsView {
     func exportSections(_ meeting: MeetingRecord) -> [TranscriberActionSection] {
         let current: MeetingExportContent = MeetingsDetailPane.summaryTitle(meeting) == "Transcript" ? .transcript : .notes
         return MeetingExporter.exportSections(currentContent: current) { choice in
-            MeetingExporter.export(meeting: meeting, content: choice.content, format: choice.format,
-                                   notesOverride: choice.content == .notes
-                                       ? MeetingDetailView.notesExportOverride(for: meeting) : nil,
-                                   speakerNames: controller.speakerDisplayNames(meetingID: meeting.id))
+            controller.shareMeeting(.export, id: meeting.id) {
+                MeetingExporter.export(meeting: meeting, content: choice.content, format: choice.format,
+                                       notesOverride: choice.content == .notes
+                                           ? MeetingDetailView.notesExportOverride(for: meeting) : nil,
+                                       speakerNames: controller.speakerDisplayNames(meetingID: meeting.id))
+            }
         }
     }
 

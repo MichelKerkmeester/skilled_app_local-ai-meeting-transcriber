@@ -1608,6 +1608,22 @@ See [`meetings-library/meeting-folders.md`](meetings-library/meeting-folders.md)
 
 ---
 
+### Do not share
+
+#### Description
+
+A meeting can be marked Do not share. The app refuses or asks on every way out, and every AI that reads the meeting gets the rule before its text.
+
+#### Current Reality
+
+Added by the fork feature `do-not-share`. It starts at `MeetingSharing` in `meeting-sharing.swift`. An AI may read a marked meeting. The app blocks its own ways out and cannot force an outside AI to follow the rule.
+
+#### Source Files
+
+See [`meetings-library/do-not-share.md`](meetings-library/do-not-share.md) for full implementation and test file listings.
+
+---
+
 ### Import files as meetings
 
 #### Description
@@ -4415,6 +4431,7 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `cli-dictionary` | [Try the dictionary on a text](command-line/dictionary-apply.md) | fork-added |
 | `cli-meeting-folders` | [Manage meeting folders from the command line](command-line/folders.md) | fork-added |
 | `cli-settings` | [Read and change app settings from the command line](command-line/settings.md) | fork-added |
+| `do-not-share` | [Do not share](meetings-library/do-not-share.md) | fork-added |
 | `file-import` | [Import files as meetings](meetings-library/import-files.md) | fork-added |
 | `file-import` | [Import files from the command line](command-line/import.md) | fork-added |
 | `main-window-zoom` | [Main window zoom](app-shell/zoom.md) | fork-added |

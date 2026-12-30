@@ -138,9 +138,11 @@ final class FloatingMeetingTranscriptModel {
             partialOthers: presentation.partialOthers
         )
         guard !text.isEmpty else { return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
-        showCopyConfirmation()
+        MeetingCopyGate.live.run { [weak self] in
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(text, forType: .string)
+            self?.showCopyConfirmation()
+        }
     }
 
     func reset() {

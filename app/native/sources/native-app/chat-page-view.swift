@@ -946,22 +946,28 @@ struct ChatPageView: View {
            let session = coordinator.sessions.first(where: { $0.id == turn.sessionID }) {
             var answerActions: [TranscriberAction] = [
                 TranscriberAction(id: "chat-page-copy", title: "Copy answer", symbol: "doc.on.doc") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(MeetingChatExporter.clipboardText(turn: turn), forType: .string)
+                    controller.shareAnswer(.copy, turn: turn) {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(MeetingChatExporter.clipboardText(turn: turn), forType: .string)
+                    }
                 },
             ]
             if turn.editableDraft != nil {
                 answerActions.append(TranscriberAction(id: "chat-page-copy-draft", title: "Copy edited draft", symbol: "doc.on.doc") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(MeetingChatExporter.clipboardText(turn: turn, useEditedDraft: true), forType: .string)
+                    controller.shareAnswer(.copy, turn: turn) {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(MeetingChatExporter.clipboardText(turn: turn, useEditedDraft: true), forType: .string)
+                    }
                 })
             }
             sections.append(TranscriberActionSection(id: "chat-page-answer", title: "Answer", actions: answerActions))
             let exportRows = MeetingChatExporter.exportChoices(hasEditedDraft: turn.editableDraft != nil).map { choice in
                 TranscriberAction(id: "chat-page-" + choice.id, title: choice.title,
                              symbol: choice.format == .pdf ? "doc.richtext" : "doc.text") {
-                    MeetingChatExporter.export(turn: turn, session: session, useEditedDraft: choice.useEditedDraft,
-                                               format: choice.format, databaseURL: coordinator.store.databaseURL)
+                    controller.shareAnswer(.chatExport, turn: turn) {
+                        MeetingChatExporter.export(turn: turn, session: session, useEditedDraft: choice.useEditedDraft,
+                                                   format: choice.format, databaseURL: coordinator.store.databaseURL)
+                    }
                 }
             }
             sections.append(TranscriberActionSection(id: "chat-page-export", actions: exportRows))

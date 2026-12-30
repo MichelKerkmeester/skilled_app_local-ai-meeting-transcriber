@@ -163,7 +163,7 @@ Change the value at its one place and build. A screen never carries the number, 
 | Accent | The default accent in `tokens/theme.swift` | Selection marks, progress, the focus ring and links |
 | Rule color | The list hairline value in `tokens/theme.swift` | Table and pane rules |
 
-A size one part alone owns, such as a column or a panel width, stands under a name in that part and does not follow. A size several parts share for one meaning is in `TranscriberSharedSize`.
+The rows of the sidebar, menus and lists stand on the control heights. The sidebar, a date field, the due date column and the title bar of a finished meeting hold words, so they grow with the text step. A control corner stops at half of the compact height, where a larger one breaks its edge. A size one part alone owns, such as a column or a panel width, stands under a name in that part and does not follow. A size several parts share for one meaning is in `TranscriberSharedSize`.
 
 To see a change before making it, draw with `TRANSCRIBER_TOKEN_TRIAL=spacing=1.5` set, or the same for corner, type, control, accent or hairline. Spacing, corner and type multiply their steps, control adds points and the colors take six hex digits. Only a Debug build reads it.
 

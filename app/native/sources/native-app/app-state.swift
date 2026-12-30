@@ -214,6 +214,7 @@ final class AppState {
     /// alone.
     var sidebarHoldsKeys: Bool { !sidebarKeyHolders.isEmpty }
     var filingNotice: FilingNotice?
+    var sharingNotice: MeetingSharingNotice?
     var folders: [MeetingFolder] = []
     // A nil value means "All Meetings"
     var selectedFolderID: Int64?

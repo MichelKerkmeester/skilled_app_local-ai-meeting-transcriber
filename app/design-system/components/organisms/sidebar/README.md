@@ -287,7 +287,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
-| `SidebarMetrics.rowHeight` | `28` | The height of a sidebar row. |
+| `SidebarMetrics.rowHeight` | `TranscriberRowHeight.sidebar.height` | The height of a sidebar row. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |

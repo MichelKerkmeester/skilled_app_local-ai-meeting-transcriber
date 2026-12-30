@@ -64,6 +64,42 @@ struct CalendarScreenStripTests {
         #expect(day.blocks.isEmpty)
     }
 
+    @Test("reminders and automatic recording take no all day event, also one with a link")
+    func remindersSkipAllDay() {
+        var event = allDay("offsite", "Offsite", 10, 11)
+        event.meetingURL = URL(string: "https://meet.example.com/invented")
+        let now = date(10, 8)
+        #expect(selectCurrentOrNearbyCachedCalendarEvent(from: [event], now: now) == nil)
+        for lead: TimeInterval in [0, 86_400] {
+            for moment in [date(9, 23, 59), date(10), now] {
+                #expect(ScheduledMeetingNotificationPolicy.upcomingCandidates(
+                    from: [event], now: moment, hiddenEventIDs: [], leadTime: lead).isEmpty, "lead \(lead)")
+            }
+        }
+    }
+
+    @Test("the upcoming lists show a timed event and no all day one")
+    @MainActor
+    func upcomingListsSkipAllDay() throws {
+        let day = allDay("offsite", "Offsite", 10, 11)
+        var timed = UnifiedCalendarEvent(
+            id: "review", title: "Review", startDate: date(10, 15), endDate: date(10, 16), isAllDay: false,
+            source: .eventKit)
+        timed.meetingURL = URL(string: "https://meet.example.com/invented")
+        var later = allDay("fair", "Fair", 12, 13)
+        later.meetingURL = URL(string: "https://meet.example.com/invented")
+        let now = date(10, 8)
+        let events = [day, timed, later]
+        let today = TodayOverviewLogic.overview(
+            meetings: [], upcoming: events, now: now, calendar: .current)
+        #expect(today.cards.map(\.title) == ["Review"])
+        #expect(MeetingsWeekLogic.events(meetings: [], upcoming: events, now: now).map(\.title) == ["Review"])
+        #expect(TodayOverviewLogic.nextEventLine(upcoming: events, now: now, calendar: .current) == nil)
+        let state = try Fixture.make().appState
+        state.upcomingCalendarEvents = events
+        #expect(state.visibleUpcomingCalendarEvents.map(\.title) == ["Review"])
+    }
+
     @Test("bars keep one row, run past the week edge and count what lies below per day")
     func rows() {
         var events = [allDay("edge", "Leave", 3, 16)]

@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/157-download-and-updates",
+  "spec_folder": "system/010-app-fork-improvements/157-download-and-updates",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [
+    "system/010-app-fork-improvements/157-download-and-updates/001-decisions-and-free-signature",
+    "system/010-app-fork-improvements/157-download-and-updates/002-free-signing-and-dmg",
+    "system/010-app-fork-improvements/157-download-and-updates/003-first-launch-clean-machine",
+    "system/010-app-fork-improvements/157-download-and-updates/004-update-channel-and-keys",
+    "system/010-app-fork-improvements/157-download-and-updates/005-updates-in-the-app",
+    "system/010-app-fork-improvements/157-download-and-updates/006-release-command-and-ci",
+    "system/010-app-fork-improvements/157-download-and-updates/007-proof-without-a-second-mac",
+    "system/010-app-fork-improvements/157-download-and-updates/008-public-page-and-install",
+    "system/010-app-fork-improvements/157-download-and-updates/009-company-account",
+    "system/010-app-fork-improvements/157-download-and-updates/010-developer-id-and-move"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "download and updates phase parent spec"
+    ],
+    "key_topics": [
+      "download",
+      "phase",
+      "parent",
+      "spec",
+      "today",
+      "nothing",
+      "feature",
+      "specification",
+      "everyone",
+      "free",
+      "downloadable",
+      "dmg"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md"
+    ],
+    "entities": [],
+    "causal_summary": "Today there is nothing to download",
+    "created_at": "2026-12-30T07:41:26Z",
+    "last_save_at": "2026-12-30T07:55:43.773Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md"
+    ],
+    "source_fingerprint": "sha256:387aa866ba914435e0c449a40b499148fa4626f377b11de8e08baa5c7633c17d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "69f00551cd00f0e2a6da58f3a9f68b155598fab2cfc42a19c25b72bae03b28f3"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

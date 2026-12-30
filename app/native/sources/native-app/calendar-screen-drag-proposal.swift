@@ -19,6 +19,7 @@ struct CalendarDragPageReceiver: CalendarDragReceiver {
 
     func take(_ proposal: CalendarEditProposal) {
         if proposal.kind == .create, let slot = proposal.new {
+            model.drag.countNewBlock()
             model.startDraft(in: slot)
         } else {
             gate.submit(proposal)

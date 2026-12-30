@@ -553,10 +553,17 @@ extension ImportPreview {
         var result = ImportPreview()
         let granolaURLs = chosen.granolaURLs
         if !granolaURLs.isEmpty {
-            result.granola = try await Task.detached(priority: .userInitiated) {
+            // A detached task does not take the caller's cancellation, so Cancel is passed on.
+            let worker = Task.detached(priority: .userInitiated) {
                 try GranolaImport.read(files: granolaURLs)
-            }.value
-            result.importedGranola = controller.importedGranolaIDs(result.granola)
+            }
+            result.granola = try await withTaskCancellationHandler {
+                try await worker.value
+            } onCancel: {
+                worker.cancel()
+            }
+            try Task.checkCancellation()
+            result.importedGranola = await controller.importedGranolaIDs(result.granola)
         }
         if !chosen.textURLs.isEmpty {
             result.files = try await controller.fileImportPreview(urls: chosen.textURLs)

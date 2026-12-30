@@ -14,7 +14,8 @@
       "launch and refresh spec",
       "launch and refresh plan",
       "launch and refresh tasks",
-      "launch and refresh acceptance criteria"
+      "launch and refresh acceptance criteria",
+      "launch and refresh implementation summary"
     ],
     "key_topics": [
       "launch",
@@ -24,38 +25,44 @@
       "tasks",
       "acceptance",
       "criteria",
+      "implementation",
+      "summary",
       "owner",
       "wait",
-      "unrelated",
-      "lists",
-      "while"
+      "unrelated"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/library-read-cache.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/tests/transcriber-tests/library-refresh-tests.swift"
     ],
     "entities": [],
     "causal_summary": "The owner can wait for unrelated lists while opening the first page or changing folders",
     "created_at": "2026-12-28T20:05:46Z",
-    "last_save_at": "2026-12-29T09:31:34.783Z",
+    "last_save_at": "2026-12-30T07:44:34.641Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ba543ff2951dd3e8fe9407c17fa2cbe81f1bc51ec55d89d8cfafb5166acd33ff",
+    "source_fingerprint": "sha256:9df3549672a5230d7efabdf7785f1c1caa005a374a93e5cd0433472225580212",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ba6002e313b3712f40f6ee47a1ae54345de4713859fd0d3be4fb3d5dd29cd5a1",
+      "spec.md": "4819238fa6c8d68d8d9ad4d7305f0062eb678a66832e1bacf7f262341c843063",
       "plan.md": "b8fe705edc14219dbfdf21ff19432a964dd520d21766838b3a114c67a0a2edb8",
-      "tasks.md": "c5fac47d08eefe4745dce356cb3609fc7ef80c6dc267c590e59b905bbfe51a00"
+      "tasks.md": "04fa4016ff1d03c33bf64bfa694165642fd54aadcbe19fabe1ef8b4281951bab",
+      "implementation-summary.md": "2622053b6b0a18d6699e950417cd47cf692b7948b74fabb17cbe15a4baf25312"
     },
     "last_active_child_id": null,
     "last_active_at": null

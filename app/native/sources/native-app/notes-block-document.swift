@@ -2259,6 +2259,39 @@ extension NotesInlineContent {
             mapped.contentRange = NSRange(location: start, length: max(0, end - start))
             return mapped
         }.filter { $0.contentRange.length > 0 }
+        if let walked = Self.orderedRuns(mappedSpans, in: ns) { return walked }
+        return Self.unionRuns(mappedSpans, in: ns)
+    }
+
+    /// The runs of spans that stand in order without overlap, the common case after an edit:
+    /// plain text between them and each span with its own marks, in one walk. Nil when a span
+    /// overlaps the one before it or leaves the text, which the union below handles.
+    static func orderedRuns(_ spans: [NotesInlineSpan], in ns: NSString) -> [NotesInlineRun]? {
+        let length = ns.length
+        var runs: [NotesInlineRun] = []
+        runs.reserveCapacity(spans.count * 2 + 1)
+        var cursor = 0
+        for span in spans {
+            let range = span.contentRange
+            guard range.location >= cursor, NSMaxRange(range) <= length else { return nil }
+            if range.location > cursor {
+                runs.append(NotesInlineRun(text: ns.substring(with: NSRange(location: cursor, length: range.location - cursor)),
+                                           styles: [], link: nil, color: nil))
+            }
+            runs.append(NotesInlineRun(text: ns.substring(with: range), styles: span.styles, link: span.link, color: span.color))
+            cursor = NSMaxRange(range)
+        }
+        if cursor < length {
+            runs.append(NotesInlineRun(text: ns.substring(with: NSRange(location: cursor, length: length - cursor)),
+                                       styles: [], link: nil, color: nil))
+        }
+        return runs
+    }
+
+    /// The runs of any spans: every boundary cuts a run, and each run takes the marks of every
+    /// span over it.
+    static func unionRuns(_ mappedSpans: [NotesInlineSpan], in ns: NSString) -> [NotesInlineRun] {
+        let length = ns.length
         var boundaries = Set<Int>([0, length])
         for span in mappedSpans {
             boundaries.insert(min(max(0, span.contentRange.location), length))

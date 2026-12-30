@@ -2862,7 +2862,7 @@ struct FoldersLiveClock: View {
         if let pinnedNow {
             clockText(at: pinnedNow)
         } else {
-            TimelineView(.periodic(from: .now, by: 1)) { timeline in
+            TimelineView(MeetingClockSchedule(every: 1, paused: isPaused, recorded: recorded)) { timeline in
                 clockText(at: timeline.date)
             }
         }

@@ -18,7 +18,7 @@ contextType: "implementation"
 |---|---|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Planned |
+| **Status** | In Progress |
 | **Created** | 2026-12-29 |
 | **Branch** | `layout-speed2` |
 | **Parent Spec** | `../spec.md` |

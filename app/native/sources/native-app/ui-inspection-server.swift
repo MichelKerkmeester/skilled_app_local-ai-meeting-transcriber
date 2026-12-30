@@ -28,6 +28,8 @@ final class UIInspectionServer {
         /// Activates the app and makes the window key. A test passes a stand-in, because a test
         /// process cannot activate.
         var bringForward: @MainActor (NSWindow) -> Void = { UIInspector.bringForward($0) }
+        /// Whether the library holds a meeting marked Do not share.
+        var librarySharing: @MainActor () -> MeetingSharingState = { .open }
     }
 
     let isEnabled: Bool
@@ -58,7 +60,8 @@ final class UIInspectionServer {
         running?.stop()
         running = UIInspectionServer(isEnabled: enabledAtLaunch(), hooks: .init(
             mainWindow: { NSApp.windows.first { $0.delegate is RecentHistoryWindowController } },
-            navigate: { [weak controller] screen in controller?.openSidebarDestination(DashboardTab(inspectionScreen: screen)) }
+            navigate: { [weak controller] screen in controller?.openSidebarDestination(DashboardTab(inspectionScreen: screen)) },
+            librarySharing: { [weak controller] in controller?.dictationStore.librarySharingState() ?? .unknown }
         ))
     }
 
@@ -107,6 +110,15 @@ final class UIInspectionServer {
                     completion(UIInspectionReply(id: request.id, action: .init(performed: "navigate \(screen.rawValue)", method: "sidebar destination")))
                 }
             case .snapshot, .tree, .focus, .key, .click:
+                // Any window can show a marked meeting, and a driven click could answer "Copy
+                // anyway" or remove the mark, so none of these runs while a meeting is marked.
+                guard MeetingSharing.decide(.uiInspection, state: hooks.librarySharing()) == .allow else {
+                    completion(UIInspectionReply(id: request.id, failure: .init(
+                        code: UIInspectionReply.doNotShareCode,
+                        message: "A meeting is marked \(MeetingSharing.label), so \(AppIdentity.displayName) gives no picture or tree of its windows and takes no driven input.",
+                        fix: "Only the person can remove the mark, in the app. \(MeetingSharing.rule)")))
+                    return
+                }
                 let (window, name) = try resolve(request.window)
                 try run(request, window: window, name: name, completion: completion)
             }

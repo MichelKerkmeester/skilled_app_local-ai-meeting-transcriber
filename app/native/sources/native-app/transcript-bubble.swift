@@ -73,6 +73,7 @@ struct TranscriptBubbleCopyButton: View {
     let isVisible: Bool
     let metrics: TranscriberMetrics
     @State private var didCopy = false
+    @Environment(\.meetingCopyGate) private var copyGate
 
     var body: some View {
         Button(action: copy) {
@@ -91,11 +92,13 @@ struct TranscriptBubbleCopyButton: View {
     private func copy() {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(trimmed, forType: .string)
-        didCopy = true
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-            didCopy = false
+        copyGate.run {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(trimmed, forType: .string)
+            didCopy = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                didCopy = false
+            }
         }
     }
 }

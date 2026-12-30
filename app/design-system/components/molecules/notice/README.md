@@ -185,7 +185,7 @@ One notice model for inline updates, errors, success and progress states, for an
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 49 tokens</b></summary>
+<summary><b>All 48 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -231,7 +231,6 @@ One notice model for inline updates, errors, success and progress states, for an
 | `MeetingPageMetrics.processingTitleSize` | `TranscriberStep.text16` | The font size of the processing banner title. |
 | `MeetingPageMetrics.processingDetailSize` | `TranscriberStep.text13` | The font size of the processing banner detail line. |
 | `MeetingPageMetrics.processingActionHeight` | `28` | The height of the processing banner action. |
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
 | `MeetingPageMetrics.processingBannerPaddingX` | `TranscriberStep.space24` | The horizontal padding of the processing banner. |
 | `MeetingPageMetrics.processingBannerPaddingY` | `TranscriberStep.space16` | The vertical padding of the processing banner. |
 | `MeetingPageMetrics.processingStatusSize` | `TranscriberStep.text13` | The font size of processing status row text. |
@@ -285,6 +284,7 @@ One notice model for inline updates, errors, success and progress states, for an
 - Floating meeting transcript panel file: `floating-meeting-transcript-panel.swift`
 - Meeting audio warning notice file: `meeting-audio-warning-notice.swift`
 - Meeting page models file: `meeting-page-models.swift`
+- Meeting sharing actions file: `meeting-sharing-actions.swift`
 - Meeting start notices file: `meeting-start-notices.swift`
 - Voice test card file: `voice-test-card.swift`
 <!-- component-pages:where-used:end -->

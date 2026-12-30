@@ -100,7 +100,7 @@ struct MeetingDetailActionPanelTests {
         }
         let ids = MeetingDetailActionLogic.ids(state)
         #expect(ids == [
-            .copy, .notes, .transcript, .ask,
+            .copy, .sharing, .notes, .transcript, .ask,
             .resume, .followUp, .playPause, .splitRecording, .keepAudio,
             .export, .regenerate, .regenerateWith, .template, .retranscribe,
             .rename, .move, .people, .showRecording,
@@ -208,7 +208,7 @@ struct MeetingDetailActionPanelTests {
         }
         let ids = MeetingDetailActionLogic.ids(state)
         #expect(ids == [
-            .copy, .ask,
+            .copy, .sharing, .ask,
             .stopRecording, .pauseRecording, .markMoment, .recordScreen,
             .template,
             .rename, .move, .people,
@@ -245,7 +245,7 @@ struct MeetingDetailActionPanelTests {
     @Test("A processing meeting has nothing to export or regenerate yet, and one document")
     func processingMeeting() {
         let ids = MeetingDetailActionLogic.ids(DetailFixture.state(.processing))
-        #expect(ids == [.copy, .ask, .rename, .move, .people, .delete])
+        #expect(ids == [.copy, .sharing, .ask, .rename, .move, .people, .delete])
     }
 
     @Test("Regenerate waits for a configured provider and turns into Apply template when one is chosen")

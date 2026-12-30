@@ -57,6 +57,12 @@ enum TranscriberStep {
     static let text16: CGFloat = TranscriberTokenTrial.text(16)
     static let text20: CGFloat = TranscriberTokenTrial.text(20)
 
+    /// A width that holds words, so it grows with their size, and with the spacing step once
+    /// for each gap that stands in it. At the standard steps it is the width given.
+    static func roomFor(_ width: CGFloat, gaps: CGFloat = 0) -> CGFloat {
+        width * text13 / 13 + gaps * (space8 - 8)
+    }
+
     // ═══════════════════════════════════════════════════════════
     // MARK: - 4. GLYPH - Plain glyph sizes before a role names them
     // ═══════════════════════════════════════════════════════════

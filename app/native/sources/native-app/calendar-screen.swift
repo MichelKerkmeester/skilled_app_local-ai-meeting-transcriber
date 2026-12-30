@@ -304,6 +304,7 @@ struct CalendarScreen: View {
                 TranscriberCalendarLogic.weekNumber(of: $0, calendar: calendar)
             },
             mode: model.mode, shownDays: context.span.days.count, columnShown: columnShows, panelShown: panelShows,
+            join: headJoin(context, panelShows: panelShows),
             onColumn: { toggleColumn(folds: folds) },
             onTitle: { if !columnShows || folds { model.isPickerOpen.toggle() } },
             onAsk: { controller.showMeetingChatWindow() },
@@ -312,6 +313,15 @@ struct CalendarScreen: View {
             onToday: { goToday(now: context.now) },
             onStep: { step($0) },
             onPanel: { togglePanelShown(panelShows, covers: panelCovers) })
+    }
+
+    /// A week or month without its panel has no join button of its own, so the head shows one.
+    /// A day shows it on the block.
+    private func headJoin(_ context: CalendarScreenContext, panelShows: Bool) -> CalendarScreenHead.Join? {
+        let actions = CalendarScreenActions(context: context)
+        guard model.mode != .day, !panelShows, let event = actions.headJoinable else { return nil }
+        return CalendarScreenHead.Join(
+            help: CalendarScreenCopy.joinHelp(actions.primaryLabel(event), event.title)) { actions.join(event) }
     }
 
     @ViewBuilder
@@ -602,9 +612,10 @@ struct CalendarScreen: View {
                                   shortcut: TranscriberShortcut(key: .returnKey)) { actions.openChosen() },
             ]
         }
-        if actions.nextJoin != nil {
+        if let next = actions.nextJoin {
             calendarActions.append(TranscriberAction(
-                id: "join-next", title: CalendarScreenCopy.joinNext, symbol: "video",
+                id: "join-next", title: next.meetingURL == nil ? actions.primaryLabel(next) : CalendarScreenCopy.joinNext,
+                symbol: "video",
                 shortcut: TranscriberShortcut("t", .command)) { actions.joinNext() })
         }
         if gate.canUndo {

@@ -21,7 +21,8 @@ private struct ReachDragPage {
     let probe: RenderedViewProbe<AnyView>
     let event: UnifiedCalendarEvent
 
-    static func make(width: CGFloat = 1372) async throws -> ReachDragPage {
+    static func make(width: CGFloat = 1372, link: String? = nil, startsIn: TimeInterval = 3600,
+                     mode: CalendarScreenMode = .week) async throws -> ReachDragPage {
         let fixture = try Fixture.make()
         let provider = FakeCalendarProvider()
         fixture.controller.calendarAccountStore = CalendarAccountStore(
@@ -34,10 +35,13 @@ private struct ReachDragPage {
         var event = WriteFixture.unified(google: provider.events["evt1"]!)
         // The account was asked with leave to write, so the event is one's own to change.
         event.canModify = true
+        event.meetingURL = link.flatMap(URL.init(string:))
         fixture.appState.calendarPageDay = Calendar.current.startOfDay(for: event.startDate)
         let model = CalendarScreenModel(store: nil)
-        let now = event.startDate.addingTimeInterval(-3600)
-        let input = CalendarPageRenderInput(now: now, events: [event])
+        model.mode = mode
+        let now = event.startDate.addingTimeInterval(-startsIn)
+        var input = CalendarPageRenderInput(now: now, events: [event])
+        input.monthEvents = [event]
         let probe = RenderedViewProbe(
             AnyView(CalendarScreen(appState: fixture.appState, controller: fixture.controller, model: model)
                 .environment(\.calendarPageNow, now)
@@ -56,12 +60,12 @@ private struct ReachDragPage {
         return try #require(probe.localFrame(node))
     }
 
-    func mouse(_ type: NSEvent.EventType, _ point: CGPoint) async throws {
+    func mouse(_ type: NSEvent.EventType, _ point: CGPoint, clicks: Int = 1) async throws {
         let height = probe.window.contentView?.bounds.height ?? 0
         let event = try #require(NSEvent.mouseEvent(
             with: type, location: NSPoint(x: point.x, y: height - point.y), modifierFlags: [],
             timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: probe.window.windowNumber,
-            context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1))
+            context: nil, eventNumber: 0, clickCount: clicks, pressure: type == .leftMouseUp ? 0 : 1))
         probe.window.sendEvent(event)
         await probe.settle(2, milliseconds: 10)
     }
@@ -215,5 +219,194 @@ struct CalendarReachDragTests {
         try await page.drag(from: CGPoint(x: shown.midX, y: shown.midY), by: CGSize(width: 0, height: height))
         for _ in 0..<100 where page.provider.writes.isEmpty { await page.probe.settle(2, milliseconds: 10) }
         #expect(Self.start(page.provider.writes.first) == page.event.startDate.addingTimeInterval(3600))
+    }
+}
+
+@MainActor
+@Suite("CalendarReach open", .serialized)
+struct CalendarReachOpenTests {
+    private static let link = "https://meet.example.com/invented"
+
+    private func doublePress(_ page: ReachDragPage, at point: CGPoint) async throws {
+        for clicks in [1, 2] {
+            try await page.mouse(.leftMouseDown, point, clicks: clicks)
+            try await page.mouse(.leftMouseUp, point, clicks: clicks)
+        }
+        await page.probe.settle()
+    }
+
+    private func stored(_ page: ReachDragPage) throws -> Int {
+        try page.fixture.store.recentMeetings(limit: 500).filter { $0.title == page.event.title }.count
+    }
+
+    @Test("a double press and the screen reader's default action join a coming block, or add it",
+          arguments: [false, true])
+    func blockOpens(spoken: Bool) async throws {
+        for link in [Self.link, nil] {
+            let page = try await ReachDragPage.make(link: link)
+            defer { page.close() }
+            var opened: [URL] = []
+            page.fixture.controller.openMeetingURL = { opened.append($0) }
+            let before = try stored(page)
+            if spoken {
+                #expect(try #require(page.probe.node(containing: "Sample review, ")).press())
+                await page.probe.settle()
+            } else {
+                let block = try page.block()
+                try await doublePress(page, at: CGPoint(x: block.midX, y: block.midY))
+            }
+            if link == nil {
+                #expect(try stored(page) == before + 1)
+                #expect(opened.isEmpty)
+            } else {
+                #expect(opened.map(\.absoluteString) == [Self.link])
+            }
+        }
+    }
+
+    @Test("Command-T adds a next event without a link to the meetings")
+    func joinNextAdds() async throws {
+        let page = try await ReachDragPage.make()
+        defer { page.close() }
+        _ = page.probe.window.makeFirstResponder(nil)
+        let before = try stored(page)
+        try await page.press("t", 17, .command)
+        #expect(try stored(page) == before + 1)
+    }
+
+    @Test("the head of a folded week or month joins a meeting that starts soon, and only then",
+          arguments: [CalendarScreenMode.week, .month, .day])
+    func headJoin(mode: CalendarScreenMode) async throws {
+        for (startsIn, soon) in [(600.0, true), (7200.0, false)] {
+            let page = try await ReachDragPage.make(width: 956, link: Self.link, startsIn: startsIn, mode: mode)
+            defer { page.close() }
+            var opened: [URL] = []
+            page.fixture.controller.openMeetingURL = { opened.append($0) }
+            let button = page.probe.nodes.first {
+                ($0.label ?? "").hasSuffix(": Sample review") && ($0.label ?? "").hasPrefix("Join")
+            }
+            #expect((button != nil) == (soon && mode != .day), "starts in \(startsIn)")
+            guard let button else { continue }
+            #expect(button.press())
+            await page.probe.settle()
+            #expect(opened.map(\.absoluteString) == [Self.link])
+        }
+    }
+
+    @Test("beside the join button the narrowest window keeps its view menu and arrows")
+    func headJoinNarrow() async throws {
+        let page = try await ReachDragPage.make(width: 452, link: Self.link, startsIn: 600)
+        defer { page.close() }
+        #expect(page.probe.nodes.contains { ($0.label ?? "").hasPrefix("Join") })
+        for label in [CalendarCopy.Page.previousWeek, CalendarCopy.Page.nextWeek, CalendarCopy.Page.view] {
+            #expect(page.probe.node(containing: label) != nil, "no \(label)")
+        }
+    }
+
+    @Test("the head of a week that lies ahead joins its first link, and a week that is over offers none")
+    func headJoinOtherWeek() async throws {
+        // The shown week is the event's, eight days ahead of now or eight days behind it.
+        for (startsIn, ahead) in [(8 * 86_400.0, true), (-8 * 86_400.0, false)] {
+            let page = try await ReachDragPage.make(width: 956, link: Self.link, startsIn: startsIn)
+            defer { page.close() }
+            let button = page.probe.nodes.first {
+                ($0.label ?? "").hasPrefix("Join") && ($0.label ?? "").hasSuffix(": Sample review")
+            }
+            #expect((button != nil) == ahead, "ahead \(ahead)")
+        }
+    }
+
+    @Test("a double press on a month day and Return on the chosen day open that day", arguments: [true, false])
+    func monthOpensDay(byPress: Bool) async throws {
+        let page = try await ReachDragPage.make(mode: .month)
+        defer { page.close() }
+        let day = try #require(Calendar.current.date(byAdding: .day, value: 2,
+                                                     to: page.fixture.appState.calendarPageDay))
+        let label = day.formatted(.dateTime.weekday(.wide).day().month(.wide).year())
+        // The small month names its days by date alone, a cell of the month also says what it holds.
+        let number = try #require(page.probe.nodes.first {
+            ($0.label ?? "").hasPrefix(label) && ($0.label ?? "").contains(CalendarCopy.Month.noMeetings)
+        }, "no cell \(label)")
+        let frame = try #require(page.probe.localFrame(number))
+        // The named element is the whole cell, and its middle holds no line.
+        let empty = CGPoint(x: frame.midX, y: frame.midY)
+        if byPress {
+            try await doublePress(page, at: empty)
+        } else {
+            try await page.mouse(.leftMouseDown, empty)
+            try await page.mouse(.leftMouseUp, empty)
+            // A single press is held until it can no longer be the first of two.
+            for _ in 0..<100 where page.fixture.appState.calendarPageDay != day { await page.probe.settle(1) }
+            _ = page.probe.window.makeFirstResponder(nil)
+            try await page.press("\r", 36)
+        }
+        #expect(page.model.mode == .day)
+        #expect(page.fixture.appState.calendarPageDay == day)
+    }
+
+    @Test("one press on a suggested person adds them and leaves the caret in the guest field")
+    func guestKeepsCaret() async throws {
+        let fixture = try Fixture.make()
+        let meeting = try fixture.store.insertMeeting(
+            title: "Invented earlier talk", calendarEventID: nil,
+            startTime: Date(timeIntervalSince1970: 1_790_000_000),
+            endTime: Date(timeIntervalSince1970: 1_790_001_800), rawTranscript: "", formattedNotes: "",
+            micAudioPath: nil, systemAudioPath: nil)
+        try fixture.store.attachCalendarMeetingParticipants(meetingID: meeting, participants: [
+            MeetingParticipantDraft(participantIdentifier: "email:nora@example.com", displayName: "Nora Quill",
+                                    emailAddress: "nora@example.com"),
+        ])
+        let model = CalendarScreenModel(store: nil)
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        model.startDraft(in: CalendarEditSlot(start: now, end: now.addingTimeInterval(3600)))
+        let context = CalendarScreenContext(
+            appState: fixture.appState, controller: fixture.controller, model: model,
+            gate: CalendarScreenCommit(appState: fixture.appState, controller: fixture.controller, model: model),
+            span: CalendarScreenSpan.make(mode: .week, anchor: now, gridWidth: 900, calendar: .current),
+            data: CalendarScreenData(), now: now)
+        let probe = RenderedViewProbe(AnyView(GuestHost(context: context)), width: 320, height: 500)
+        defer { probe.close() }
+        await probe.settle()
+        TranscriberHeadlessPresentationOrderInTransparent(probe.window)
+        await probe.settle()
+
+        func click(_ frame: CGRect) async throws {
+            let height = probe.window.contentView?.bounds.height ?? 0
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                let event = try #require(NSEvent.mouseEvent(
+                    with: type, location: NSPoint(x: frame.midX, y: height - frame.midY), modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: probe.window.windowNumber,
+                    context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1))
+                probe.window.sendEvent(event)
+                await probe.settle(2, milliseconds: 20)
+            }
+        }
+        let field = try #require(probe.node(label: CalendarScreenFormCopy.guestLabel))
+        try await click(try #require(probe.localFrame(field)))
+        let editor = try #require(probe.window.firstResponder as? NSTextView, "the field took no caret")
+        editor.insertText("Nora", replacementRange: editor.selectedRange())
+        await probe.settle(20, milliseconds: 25)
+        let person = try #require(probe.node(containing: "Nora Quill"), "no suggestion")
+        try await click(try #require(probe.localFrame(person)))
+        await probe.settle()
+        guard case .draft(let draft) = model.panelContent else {
+            Issue.record("the form closed")
+            return
+        }
+        #expect(CalendarScreenGuestModel.list(draft).map(\.email) == ["nora@example.com"])
+        #expect(probe.isTypingTarget, "the caret left the field: \(probe.responderName)")
+    }
+}
+
+/// The guest field over the draft of a model, as the form holds it.
+private struct GuestHost: View {
+    let context: CalendarScreenContext
+
+    var body: some View {
+        if case .draft(let draft) = context.model.panelContent {
+            CalendarScreenGuestField(context: context, draft: draft, lastTime: [])
+                .padding()
+                .frame(maxHeight: .infinity, alignment: .top)
+        }
     }
 }

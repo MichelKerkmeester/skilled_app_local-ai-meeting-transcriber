@@ -1650,7 +1650,7 @@ extension MeetingsAreaDesignTests {
         }
         let page = try Self.source(
             "app/native/sources/native-app/folders-page.swift")
-        #expect(page.contains("TimelineView(.periodic(from: .now, by: 1))"))
+        #expect(page.contains("TimelineView(MeetingClockSchedule(every: 1, paused: isPaused, recorded: recorded))"))
         #expect(page.contains("timeline.date"))
         let actions = segment(page, "foldersActionSections", "foldersPanelOverlay")
         #expect(actions.contains("eventSections(event)"))

@@ -121,10 +121,12 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
     /// would arrive and never with a newline. The text is made by the one drop rule, and it goes
     /// inside bracketed paste when the program asked for it. False while nothing runs, so a drop
     /// on an idle or ended shell inserts nothing.
-    func insertMeetingText(choice: TerminalInsertChoice, id: Int64, title: String) -> Bool {
+    func insertMeetingText(choice: TerminalInsertChoice, id: Int64, title: String,
+                           sharing: MeetingSharingState = .unknown) -> Bool {
         guard state == .running, let view = terminalView else { return false }
         let bracketed = view.terminalStateSnapshot().bracketedPasteMode
-        view.send(TerminalDropText.insertionBytes(for: choice, id: id, title: title, bracketedPaste: bracketed))
+        view.send(TerminalDropText.insertionBytes(for: choice, id: id, title: title, bracketedPaste: bracketed,
+                                                  sharing: sharing))
         return true
     }
 

@@ -14,7 +14,8 @@
       "speaker lookup spec",
       "speaker lookup plan",
       "speaker lookup tasks",
-      "speaker lookup acceptance criteria"
+      "speaker lookup acceptance criteria",
+      "speaker lookup implementation summary"
     ],
     "key_topics": [
       "speaker",
@@ -24,38 +25,41 @@
       "tasks",
       "acceptance",
       "criteria",
+      "implementation",
+      "summary",
       "stop",
       "long",
-      "conversation",
-      "spend",
-      "time"
+      "conversation"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
     "entities": [],
     "causal_summary": "After Stop, a long conversation can spend time matching every turn against every speaker interval before the summary can start",
     "created_at": "2026-12-29T07:47:52.745Z",
-    "last_save_at": "2026-12-29T09:31:26.847Z",
+    "last_save_at": "2026-12-30T07:38:13.486Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:aa9d4807a16f0299025c69077385c20afbb86ba6c05fe87c874b0bff752aab17",
+    "source_fingerprint": "sha256:1f11b8183c5d46918ac02ca549ffe15963b003e60060e8c630dd09e1f3607f93",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8adc95855ff299ef81761e6441582071a7f34f304d132e679485154bf54fb11a",
+      "spec.md": "c5bc90b12f35d6fc85725055b666570eb85d0d54056faf1b8d3cf575d6d247f0",
       "plan.md": "c0f51eafa22567c001c6569567a8a1fe869a5c15fae361ceaea351b05bc06253",
-      "tasks.md": "e14112c624a0b12d19e98e6cbab0842c74292ebd655e4a51c5c1cffa1907a766"
+      "tasks.md": "e14112c624a0b12d19e98e6cbab0842c74292ebd655e4a51c5c1cffa1907a766",
+      "implementation-summary.md": "1ba8efb320bfe61acf59a86e906d38a03a1805b90979d558e6c67c8656bbcf32"
     },
     "last_active_child_id": null,
     "last_active_at": null

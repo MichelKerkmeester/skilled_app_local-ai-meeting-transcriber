@@ -27,6 +27,8 @@ Applies your filing rules and asks only about the meetings no rule decides.
 - Never closes the app while it records.
 - Never creates, renames or deletes a folder.
 - Moves nothing before a yes on the plan.
+- Check the Do not share mark first: a meeting whose JSON carries `"sharing": {"allowed": false}` is marked.
+- Filing a marked meeting is allowed. Its title, notes and transcript still go nowhere outside the app.
 
 ---
 

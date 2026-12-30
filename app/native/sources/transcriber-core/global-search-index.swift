@@ -243,6 +243,9 @@ public final class GlobalSearchIndex: @unchecked Sendable {
         }
     }
 
+    /// A test copies the library here, which leaves on disk what a process killed before its commit leaves.
+    nonisolated(unsafe) package static var installWillCommit: ((String) -> Void)?
+
     /// Idempotent lazy installation handles Chat tables created after first search.
     /// Each source backfills once. Subsequent source writes update affected documents in their transaction.
     public func installAvailableSources() throws {
@@ -271,7 +274,9 @@ public final class GlobalSearchIndex: @unchecked Sendable {
                     INSERT INTO global_search_fts(rowid,title,text) VALUES(NEW.rowid,NEW.title,NEW.text);
                 END;
                 """)
-            for source in Self.sources {
+            // A library with a people table searches a meeting by each person's own name.
+            let namesPeople = try exists("meeting_people") && hasColumn("meeting_participants", "person_id")
+            for source in Self.sources.map({ namesPeople && $0.prefix == "meeting" ? Self.namedMeetingSource : $0 }) {
                 // Replace the old unguarded JSON projections as well as their
                 // embedded trigger SQL on existing installations.
                 if source.version > 1 {
@@ -284,6 +289,7 @@ public final class GlobalSearchIndex: @unchecked Sendable {
                     try execute("DROP VIEW IF EXISTS \(oldView)")
                 }
                 guard try source.tables.allSatisfy({ try exists($0) }) else { continue }
+                if source.namesPeople { try nameMeetingsByPerson(source) }
                 let complete = try exists(source.view) && source.triggerNames.allSatisfy { try exists($0) }
                 if complete && source.prefix == "meeting" {
                     // Upgrade the participant UPDATE trigger in place. Identity-only
@@ -295,7 +301,7 @@ public final class GlobalSearchIndex: @unchecked Sendable {
                     let sql = sqlite3_step(statement) == SQLITE_ROW
                         ? sqlite3_column_text(statement, 0).map { String(cString: $0) } ?? "" : ""
                     sqlite3_finalize(statement)
-                    if !sql.contains("UPDATE OF display_name") {
+                    if !sql.contains("WHEN OLD.display_name") {
                         try execute("DROP TRIGGER IF EXISTS \(name)")
                         try execute(Self.sourceTrigger(source, table: "meeting_participants", key: "meeting_id", event: "UPDATE"))
                     }
@@ -324,9 +330,110 @@ public final class GlobalSearchIndex: @unchecked Sendable {
                     }
                 }
             }
+            Self.installWillCommit?(sqlite3_db_filename(db, "main").map { String(cString: $0) } ?? "")
             try execute("COMMIT")
             installedSchemaVersion = try schemaVersion()
         } catch { try? execute("ROLLBACK"); throw error }
+    }
+
+    private func hasColumn(_ table: String, _ column: String) throws -> Bool {
+        let s = try prepare("SELECT 1 FROM pragma_table_info(?) WHERE name=?")
+        defer { sqlite3_finalize(s) }; bind(table, s, 1); bind(column, s, 2)
+        return sqlite3_step(s) == SQLITE_ROW
+    }
+
+    /// Takes a library whose meeting view reads the name on each meeting's row to the view that reads
+    /// the person's. Only meetings whose names differ are written again, so no other transcript is
+    /// indexed a second time. It runs inside the installation's transaction.
+    private func nameMeetingsByPerson(_ source: Source) throws {
+        let statement = try prepare("SELECT sql FROM sqlite_master WHERE type='view' AND name=?")
+        bind(source.view, statement, 1)
+        let sql = sqlite3_step(statement) == SQLITE_ROW
+            ? sqlite3_column_text(statement, 0).map { String(cString: $0) } ?? "" : ""
+        sqlite3_finalize(statement)
+        if !sql.isEmpty && !sql.contains("meeting_people") {
+            // The triggers hold the old select as well, so they are made again with the view. An
+            // incomplete old projection may be stale anywhere and is left to the full rebuild.
+            let complete = try source.triggerNames.allSatisfy { try exists($0) }
+            for name in source.triggerNames { try execute("DROP TRIGGER IF EXISTS \(name)") }
+            try execute("DROP VIEW \(source.view)")
+            if complete {
+                try execute("CREATE VIEW \(source.view) AS \(source.select)")
+                for (table, key) in source.watches {
+                    for event in ["INSERT", "UPDATE", "DELETE"] {
+                        try execute(Self.sourceTrigger(source, table: table, key: key, event: event))
+                    }
+                }
+                try refreshMeetings("""
+                    SELECT p.meeting_id FROM meeting_participants p LEFT JOIN meeting_people person ON person.id=p.person_id
+                    WHERE p.is_suppressed=0 AND p.display_name IS NOT \(DictationStore.participantNameSQL(row: "p"))
+                    """, from: source)
+            }
+        }
+        try upgradePersonTriggers(source)
+    }
+
+    /// Makes the two person triggers again when an older library still carries the ones that
+    /// rewrote a meeting even though no shown name in it changed. A library already carrying
+    /// the current ones keeps them, so a second open writes nothing.
+    private func upgradePersonTriggers(_ source: Source) throws {
+        for (name, sql, current) in Self.personTriggers(source) {
+            let statement = try prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?")
+            bind(name, statement, 1)
+            let installed = sqlite3_step(statement) == SQLITE_ROW
+                ? sqlite3_column_text(statement, 0).map { String(cString: $0) } ?? "" : ""
+            sqlite3_finalize(statement)
+            if installed.isEmpty {
+                try execute(sql)
+            } else if !current(installed) {
+                try execute("DROP TRIGGER IF EXISTS \(name)")
+                try execute(sql)
+            }
+        }
+    }
+
+    private func refreshMeetings(_ ids: String, from source: Source) throws {
+        try execute("""
+            DELETE FROM global_search_documents WHERE identity IN (SELECT 'meeting:' || meeting_id FROM (\(ids)));
+            INSERT INTO global_search_documents(identity,kind,source_id,timestamp,title,text,app_name,bundle_id)
+                \(source.select) AND m.id IN (\(ids))
+            """)
+    }
+
+    /// The two changes of a shown name that change no participant column the other triggers watch:
+    /// the person is renamed, or a merge moves the row to a person with another name. Each trigger
+    /// carries its name and a check for its current form, so an older library is upgraded in place.
+    /// A meeting is rewritten only when a name it shows can change: a suppressed row shows nothing,
+    /// and a manual row chosen for one meeting shows its own name, not the person's. The shown name
+    /// below is the meeting select's own rule, with the person's name read by a subselect.
+    private static func personTriggers(_ source: Source) -> [(name: String, sql: String, current: (String) -> Bool)] {
+        func refresh(_ ids: String) -> String {
+            """
+            DELETE FROM global_search_documents WHERE identity IN (SELECT 'meeting:' || meeting_id FROM (\(ids)));
+            INSERT INTO global_search_documents(identity,kind,source_id,timestamp,title,text,app_name,bundle_id)
+                \(source.select) AND m.id IN (\(ids));
+            """
+        }
+        func shownName(_ row: String) -> String {
+            "CASE WHEN \(row).source='manual' AND \(row).participant_identifier NOT LIKE 'manual:%' "
+                + "THEN \(row).display_name ELSE COALESCE((SELECT display_name FROM meeting_people WHERE id=\(row).person_id), \(row).display_name) END"
+        }
+        let peopleName = "\(source.view)_meeting_people_UPDATE"
+        let personName = "\(source.view)_meeting_participants_PERSON"
+        return [
+            (peopleName, """
+            CREATE TRIGGER IF NOT EXISTS \(peopleName) AFTER UPDATE OF display_name ON meeting_people
+            WHEN OLD.display_name IS NOT NEW.display_name BEGIN
+                \(refresh("SELECT meeting_id FROM meeting_participants WHERE person_id=NEW.id AND is_suppressed=0 AND NOT (source='manual' AND participant_identifier NOT LIKE 'manual:%')"))
+            END
+            """, { $0.contains("is_suppressed=0") }),
+            (personName, """
+            CREATE TRIGGER IF NOT EXISTS \(personName) AFTER UPDATE OF person_id, source ON meeting_participants
+            WHEN OLD.is_suppressed=0 AND NEW.is_suppressed=0 AND \(shownName("OLD")) IS NOT \(shownName("NEW")) BEGIN
+                \(refresh("SELECT NEW.meeting_id AS meeting_id"))
+            END
+            """, { $0.contains("participant_identifier NOT LIKE 'manual:%'") }),
+        ]
     }
 
     /// Stable newest-first pages for one permitted class. Only identities leave this boundary;
@@ -506,7 +613,8 @@ public final class GlobalSearchIndex: @unchecked Sendable {
         let prefix: String
         let tables: [String]
         let watches: [(String, String)]
-        let select: String
+        var select: String
+        var namesPeople = false
         var version: Int { ["meeting", "chat"].contains(prefix) ? 2 : 1 }
         var view: String { "global_search_\(prefix)_v\(version)" }
         var triggerNames: [String] {
@@ -538,10 +646,25 @@ public final class GlobalSearchIndex: @unchecked Sendable {
                     \(source.select) AND \(source.primaryKey)=\(row).\(key);
                 """
         }.joined(separator: "\n")
-        let clause = source.prefix == "meeting" && table == "meeting_participants" && event == "UPDATE"
-            ? "UPDATE OF display_name, email_address, is_suppressed, meeting_id" : event
-        return "CREATE TRIGGER IF NOT EXISTS \(source.view)_\(table)_\(event) AFTER \(clause) ON \(table) BEGIN \(refresh) END"
+        var clause = "\(event) ON \(table)"
+        if source.prefix == "meeting" && table == "meeting_participants" && event == "UPDATE" {
+            // A write that leaves the indexed values as they were rewrites nothing.
+            let columns = ["display_name", "email_address", "is_suppressed", "meeting_id"]
+            clause = "UPDATE OF \(columns.joined(separator: ", ")) ON \(table) WHEN "
+                + columns.map { "OLD.\($0) IS NOT NEW.\($0)" }.joined(separator: " OR ")
+        }
+        return "CREATE TRIGGER IF NOT EXISTS \(source.view)_\(table)_\(event) AFTER \(clause) BEGIN \(refresh) END"
     }
+    /// The meeting source with each person's own name, for a library that has a people table.
+    private static let namedMeetingSource: Source = {
+        var source = sources.first { $0.prefix == "meeting" }!
+        source.namesPeople = true
+        source.select = source.select
+            .replacingOccurrences(of: "group_concat(p.display_name", with: "group_concat(\(DictationStore.participantNameSQL(row: "p"))")
+            .replacingOccurrences(of: "FROM meeting_participants p WHERE",
+                                  with: "FROM meeting_participants p LEFT JOIN meeting_people person ON person.id=p.person_id WHERE")
+        return source
+    }()
     private static func unix(_ expression: String) -> String { "coalesce((julianday(\(expression))-2440587.5)*86400.0,0)" }
     private static let sources: [Source] = [
         .init(prefix: "dictation", tables: ["dictations"], watches: [("dictations", "id")], select: """

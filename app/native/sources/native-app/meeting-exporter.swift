@@ -104,13 +104,14 @@ struct MeetingExporter {
 
     /// The Export page every meeting menu opens: the current document, then the full meeting, each
     /// as PDF and Markdown. The caller exports, since only it knows which notes text is on screen.
-    static func exportSections(currentContent: MeetingExportContent = .notes,
+    static func exportSections(currentContent: MeetingExportContent = .notes, offReason: String? = nil,
                                export: @escaping (MeetingExportChoice) -> Void) -> [TranscriberActionSection] {
         let choices = exportChoices(currentContent: currentContent)
         func rows(_ content: MeetingExportContent, prefix: String) -> [TranscriberAction] {
             choices.filter { $0.content == content }.map { choice in
                 TranscriberAction(id: "\(prefix)-\(choice.format.rawValue)", title: choice.title,
-                             symbol: choice.format == .pdf ? "doc.richtext" : "doc.text") { export(choice) }
+                             symbol: choice.format == .pdf ? "doc.richtext" : "doc.text",
+                             isEnabled: offReason == nil, help: offReason) { export(choice) }
             }
         }
         return [

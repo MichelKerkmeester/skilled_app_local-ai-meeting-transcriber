@@ -237,7 +237,7 @@ struct CalendarScreenGridView: View {
                 .compactMap { $0 }.joined(separator: ", "),
             accessibilityLabel: spoken(block, start: start, end: end),
             onSelect: { context.model.choose(.block(block.id)) },
-            onActivate: { context.model.choose(.block(block.id)) })
+            onActivate: { CalendarScreenActions(context: context).activate(block.id) })
             .transcriberItemContextMenu(
                 itemID: "calendar-screen-block-\(block.id)", title: block.title, sections: sections,
                 isEnabled: !sections.isEmpty)
@@ -351,6 +351,7 @@ struct CalendarScreenDayHeadView: View {
             }
         }
         .frame(height: rem(CalendarScreenGridMetrics.headHeight))
+        .calendarHeadDrag(context: context)
     }
 
     private func label(_ day: CalendarScreenGridDay) -> some View {
@@ -393,12 +394,8 @@ struct CalendarScreenDayHeadView: View {
     }
 
     private func fullDate(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.calendar = context.calendar
-        formatter.locale = context.calendar.locale
-        formatter.dateStyle = .full
-        formatter.timeStyle = .none
-        return formatter.string(from: date)
+        TranscriberCalendarLogic.fullDateLabel(
+            date, calendar: context.calendar, locale: context.calendar.locale ?? .current)
     }
 }
 

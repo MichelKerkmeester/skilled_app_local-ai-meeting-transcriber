@@ -45,6 +45,24 @@ struct MeetingRecordedTime: Equatable, Sendable {
     }
 }
 
+/// When a recording clock asks to be drawn again: every interval while the recording runs, and
+/// once while it is paused, since its reading stands still until the recording goes on.
+struct MeetingClockSchedule: TimelineSchedule {
+    private let ticks: PeriodicTimelineSchedule
+    let isStill: Bool
+
+    /// Still only when both say paused: the word and the recorded time are published one after
+    /// the other, and a clock that stopped between the two would show a time that still runs.
+    init(every interval: TimeInterval, paused: Bool, recorded: MeetingRecordedTime?, from start: Date = .now) {
+        ticks = PeriodicTimelineSchedule(from: start, by: interval)
+        isStill = paused && recorded?.isPaused == true
+    }
+
+    func entries(from startDate: Date, mode: TimelineScheduleMode) -> AnySequence<Date> {
+        isStill ? AnySequence([startDate]) : AnySequence(ticks.entries(from: startDate, mode: mode))
+    }
+}
+
 // MARK: - 2. CALL AUDIO LEVEL
 
 /// How loud the call audio is, from the samples as they arrive, on the microphone's scale: the root

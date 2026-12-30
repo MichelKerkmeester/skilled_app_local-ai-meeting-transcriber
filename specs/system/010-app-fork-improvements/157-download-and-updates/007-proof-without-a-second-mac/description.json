@@ -1,0 +1,24 @@
+{
+  "specFolder": "system/010-app-fork-improvements/157-download-and-updates/007-proof-without-a-second-mac",
+  "description": "Phase 7: proof-without-a-second-mac",
+  "keywords": [
+    "phase",
+    "proof-without-a-second-mac",
+    "proof",
+    "without",
+    "a",
+    "second",
+    "mac"
+  ],
+  "lastUpdated": "2026-12-30T07:41:37.757Z",
+  "specId": "007",
+  "folderSlug": "proof-without-a-second-mac",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "157-download-and-updates"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

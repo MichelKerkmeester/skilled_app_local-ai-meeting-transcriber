@@ -198,6 +198,23 @@ struct CalendarScreenDragTests {
             start: DragData.date(29, 9, month: 3), end: DragData.date(29, 10, month: 3)))
     }
 
+    @Test("an event that began before the first shown day is carried from its later part")
+    func laterPart() throws {
+        let night = DragData.event("night", from: DragData.date(6, 23), to: DragData.date(7, 1))
+        let board = Self.board([night])
+        let right = Self.drag(board, from: Self.point(0, 0, 30), to: Self.point(2, 0, 30))
+        #expect(right.proposals.first?.kind == .move)
+        #expect(right.proposals.first?.new == CalendarEditSlot(start: DragData.date(8, 23), end: DragData.date(9, 1)))
+        let up = Self.drag(board, from: Self.point(0, 0, 45), to: Self.point(0, 0))
+        #expect(up.proposals.first?.new == CalendarEditSlot(start: DragData.date(6, 22, 15), end: DragData.date(7, 0, 15)))
+        #expect(up.seen?.blocks.count == 1)
+        let edge = CGPoint(x: Self.point(0, 1).x, y: CalendarHoursBoard.y(60) - 3)
+        let longer = Self.drag(board, from: edge, to: Self.point(0, 2))
+        #expect(longer.proposals.first?.kind == .resize)
+        #expect(longer.proposals.first?.new == CalendarEditSlot(start: DragData.date(6, 23), end: DragData.date(7, 2)))
+        #expect(Self.drag(board, from: Self.point(0, 0, 30), to: Self.point(0, 0, 33)).proposals.isEmpty)
+    }
+
     // MARK: Strip and month
 
     private static func context(
@@ -381,13 +398,15 @@ struct CalendarScreenDragWindowTests {
         let block = try page.frame(of: "Invented own")
         let column = try page.frame(of: "Invented morning 10").minX - page.frame(of: "Invented morning 9").minX
         let hour = block.height + 2
+        let morning = try page.frame(of: "Invented morning 9")
 
         try await run(page, from: CGPoint(x: block.midX, y: block.minY + 10),
                       by: CGSize(width: column * 2, height: hour * 1.5), holds: "Invented own", picture: "drag-move")
         #expect(page.counts[.calendarDragProposal] == 1)
 
         // The account of these events is not set up, so the gate turns the move down and says so
-        // under the head, which moves the hours down. Each later drag aims at the page as it is now.
+        // over the page. The hours stay where they are, so the next drag starts where the eye is.
+        #expect(try page.frame(of: "Invented morning 9") == morning, "the refusal moved the hours")
         let moved = try page.frame(of: "Invented own")
         let resized = try await run(page, from: CGPoint(x: moved.midX, y: moved.maxY - 2),
                                     by: CGSize(width: 0, height: hour), holds: "Invented own", picture: "drag-resize")
@@ -449,6 +468,69 @@ struct CalendarScreenDragWindowTests {
         #expect(month.counts[.calendarDragProposal] == 1)
     }
 
+    @Test("a week without all day events is given one by a drag along the day heads, with nothing moving under it")
+    func heads() async throws {
+        let page = try await DragPage.make(events: Self.events)
+        defer { page.close() }
+        let block = try page.frame(of: "Invented own")
+        let morning = try page.frame(of: "Invented morning 8")
+        let column = try page.frame(of: "Invented morning 9").minX - morning.minX
+        // The heads stand between the title row and the hours.
+        // The heads stand right over the hours. The column names the same days, so no name finds them.
+        let hours = try #require(page.model.drag.scrollView)
+        let height = page.probe.window.contentView?.bounds.height ?? 0
+        let top = height - hours.convert(hours.bounds, to: nil).maxY
+        let headMiddle = top - rem(CalendarScreenGridMetrics.headHeight) / 2
+        let from = CGPoint(x: morning.midX, y: headMiddle)
+        try await page.mouse(.leftMouseDown, from)
+        let before = page.counts
+        for step in 1...6 {
+            try await page.mouse(.leftMouseDragged, CGPoint(x: from.x + column * 2 * CGFloat(step) / 6, y: from.y))
+        }
+        #expect(page.model.drag.preview?.surface == .heads)
+        #expect(page.model.drag.preview?.band != nil)
+        #expect(try page.frame(of: "Invented own") == block, "the hours moved under the pointer")
+        #expect(page.counts[.calendarGridDrawing] == before[.calendarGridDrawing])
+        #expect(page.counts[.calendarPageDrawing] == before[.calendarPageDrawing])
+        try page.picture("drag-heads")
+        try await page.mouse(.leftMouseUp, CGPoint(x: from.x + column * 2, y: from.y))
+        guard case .draft(let draft) = page.model.panelContent else {
+            Issue.record("the heads made no draft")
+            return
+        }
+        #expect(draft.event.isAllDay)
+        #expect(draft.event.start == DragData.date(8))
+        #expect(draft.event.end == DragData.date(11))
+        #expect(page.model.mode == .week, "the drag also opened a day")
+    }
+
+    @Test("a new block opens the form on the default calendar with the cursor in its title, each time")
+    func newBlockForm() async throws {
+        let fixture = try Fixture.make()
+        fixture.appState.calendarPageDay = DragData.date(10)
+        fixture.appState.availableEventKitCalendars = [AvailableCalendar(
+            id: "invented-home", title: "Invented home", sourceTitle: "Invented source", colorHex: "#33B679",
+            typeLabel: "CalDAV")]
+        let model = CalendarScreenModel(store: nil)
+        let probe = RenderedViewProbe(
+            CalendarScreen(appState: fixture.appState, controller: fixture.controller, model: model)
+                .environment(\.calendarPageNow, DragData.now)
+                .environment(\.calendarPageRenderInput, CalendarPageRenderInput(now: DragData.now, events: [])),
+            width: 1372, height: 900, actsAsKey: true)
+        defer { probe.close() }
+        await probe.settle()
+        let receiver = CalendarDragPageReceiver(model: model, gate: DragGateRecorder())
+        for day in [8, 9] {
+            receiver.take(CalendarEditProposal(
+                kind: .create, new: CalendarEditSlot(start: DragData.date(day, 9), end: DragData.date(day, 10))))
+            await probe.settle(12, milliseconds: 20)
+            #expect(probe.isTypingTarget, "block \(day) left the cursor elsewhere: \(probe.responderName)")
+            #expect(probe.strings.contains { $0.contains("Invented home") })
+            probe.window.makeFirstResponder(nil)
+            await probe.settle()
+        }
+    }
+
     @Test("a drag held at the foot of the hours scrolls them")
     func autoscroll() async throws {
         let page = try await DragPage.make(events: Self.events)
@@ -506,6 +588,8 @@ struct CalendarDragSpeedTests {
             try await page.mouse(.leftMouseDown, from)
             let drawn = page.counts[.calendarDragLayerDrawing] ?? 0
             var times: [Double] = []
+            // What each step drew, so a slow step can be told apart from one that did more work.
+            var work: [String] = []
             for step in 0..<200 {
                 // Down and back, so every step lands on another quarter of an hour.
                 let point = CGPoint(x: from.x, y: from.y + 24 + CGFloat(step % 9) * 14)
@@ -514,6 +598,7 @@ struct CalendarDragSpeedTests {
                     with: .leftMouseDragged, location: NSPoint(x: point.x, y: height - point.y), modifierFlags: [],
                     timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: page.probe.window.windowNumber,
                     context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+                let before = page.counts
                 let start = ContinuousClock.now
                 page.probe.window.sendEvent(event)
                 page.probe.window.contentView?.layoutSubtreeIfNeeded()
@@ -522,6 +607,13 @@ struct CalendarDragSpeedTests {
                 let spent = ContinuousClock.now - start
                 times.append(Double(spent.components.attoseconds) / 1e15 + Double(spent.components.seconds) * 1e3)
                 await Task.yield()
+                let after = page.counts
+                work.append(after.keys.sorted { $0.rawValue < $1.rawValue }
+                    .compactMap { key in
+                        let more = after[key, default: 0] - before[key, default: 0]
+                        return more == 0 ? nil : "\(key.rawValue)+\(more)"
+                    }
+                    .joined(separator: " "))
             }
             try #require(page.model.drag.preview != nil, "no drag ran for \(name)")
             // Without this the times could be of steps that drew nothing.
@@ -531,6 +623,10 @@ struct CalendarDragSpeedTests {
             let sorted = times.sorted()
             print("DRAGSPEED \(name) zoom \(zoom.rawValue): median \(sorted[100]) ms, p95 \(sorted[189]) ms, "
                   + "worst \(sorted[199]) ms")
+            let slowest = times.indices.sorted { times[$0] > times[$1] }.prefix(6)
+                .map { "step \($0) \(times[$0]) ms [\(work[$0])]" }
+            print("DRAGSLOW \(name) zoom \(zoom.rawValue): \(times.filter { $0 > 8.3 }.count) over 8.3 ms; "
+                  + slowest.joined(separator: "; "))
             // The tail belongs to whatever else the machine runs, so only the middle step is held to the frame.
             #expect(sorted[100] <= 8.3, "a usual step of \(name) is over one frame at 120 Hz")
         }

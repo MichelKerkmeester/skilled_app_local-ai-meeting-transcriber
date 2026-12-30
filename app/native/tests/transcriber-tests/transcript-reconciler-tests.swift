@@ -422,4 +422,194 @@ struct TranscriptReconcilerTests {
             qualityScore: 1.0
         )
     }
+
+    // MARK: - Dedupe equality against the plain all-pairs reading
+
+    @Test("dedupe matches the all-pairs reading on invented inputs")
+    func dedupeMatchesAllPairsReading() {
+        var cases: [[SpeechSegment]] = [
+            [],
+            [SpeechSegment(start: 0, end: 1, text: "yes")],
+            // Equal times, both copies of one short turn drop against each other.
+            [
+                SpeechSegment(start: 1, end: 2, text: "yes"),
+                SpeechSegment(start: 1, end: 2, text: "yes"),
+                SpeechSegment(start: 1, end: 2, text: "yes"),
+            ],
+            // Zero length turns at one time.
+            [
+                SpeechSegment(start: 2, end: 2, text: "yes"),
+                SpeechSegment(start: 2, end: 2, text: "yes right"),
+                SpeechSegment(start: 2, end: 2.04, text: "yes right now"),
+            ],
+            // Reversed order.
+            [
+                SpeechSegment(start: 5, end: 6, text: "yes"),
+                SpeechSegment(start: 1, end: 3, text: "yes right now"),
+                SpeechSegment(start: 1, end: 2, text: "yes"),
+            ],
+            // Missing and endless times.
+            [
+                SpeechSegment(start: .nan, end: 2, text: "yes"),
+                SpeechSegment(start: 0, end: .nan, text: "yes"),
+                SpeechSegment(start: 0, end: 2, text: "yes"),
+                SpeechSegment(start: 0, end: .infinity, text: "yes right"),
+                SpeechSegment(start: -.infinity, end: 2, text: "yes"),
+            ],
+            // Case and marks alone do not save a short duplicate.
+            [
+                SpeechSegment(start: 0, end: 2, text: "YES."),
+                SpeechSegment(start: 0.5, end: 2.5, text: "yes"),
+                SpeechSegment(start: 0, end: 2, text: "caf\u{301}"),
+                SpeechSegment(start: 0, end: 2, text: "caf\u{00e9} au lait"),
+                SpeechSegment(start: 0, end: 2, text: "\u{0915}\u{093f}"),
+                SpeechSegment(start: 0, end: 2, text: "\u{0915}"),
+            ],
+            // Visible length at the twelve-character edge.
+            [
+                SpeechSegment(start: 0, end: 2, text: "abcdefghijk"),
+                SpeechSegment(start: 0, end: 2, text: "abcdefghijkl"),
+                SpeechSegment(start: 0, end: 2, text: "abcdefghij"),
+            ],
+            // Overlap at exactly half, and spans at the half-cover edge.
+            [
+                SpeechSegment(start: 0, end: 2, text: "yes"),
+                SpeechSegment(start: 1, end: 3, text: "yes"),
+                SpeechSegment(start: 10, end: 10.05, text: "yes"),
+                SpeechSegment(start: 10, end: 11, text: "yes"),
+                SpeechSegment(start: 20, end: 20.049, text: "yes"),
+                SpeechSegment(start: 20, end: 21, text: "yes"),
+            ],
+        ]
+        for trial in 0..<160 {
+            cases.append(Self.inventedSegments(seed: UInt64(0x5eed_0001 &+ UInt64(trial) &* 0x9e37_79b9), trial: trial))
+        }
+        for (number, segments) in cases.enumerated() {
+            let expected = Self.allPairsDedupe(segments)
+            let actual = TranscriptReconciler.dedupeSystemSegments(segments)
+            let equal = actual.count == expected.count && zip(actual, expected).allSatisfy { lhs, rhs in
+                lhs.start.bitPattern == rhs.start.bitPattern && lhs.end.bitPattern == rhs.end.bitPattern && lhs.text == rhs.text
+            }
+            #expect(equal, "case \(number): \(segments)")
+        }
+    }
+
+    private struct InventedRng: RandomNumberGenerator {
+        var state: UInt64
+        mutating func next() -> UInt64 {
+            state &+= 0x9e37_79b9_7f4a_7c15
+            var value = state
+            value = (value ^ (value >> 30)) &* 0xbf58_476d_1ce4_e5b9
+            value = (value ^ (value >> 27)) &* 0x94d0_49bb_1331_11eb
+            return value ^ (value >> 31)
+        }
+        mutating func below(_ bound: Int) -> Int { bound > 0 ? Int(next() % UInt64(bound)) : 0 }
+    }
+
+    private static func inventedSegments(seed: UInt64, trial: Int) -> [SpeechSegment] {
+        var rng = InventedRng(state: seed)
+        let texts = [
+            "", " ", "!!!", "yes", "Yes", "YES.", "yes right", "can you hear me",
+            "can you hear me okay", "a b c", "A B C!", "abcdefghijk", "abcdefghijkl",
+            "\u{0915}\u{093f}", "\u{0915}", "\u{0930}\u{093f}\u{0936}\u{094d}\u{0924}\u{0947} \u{092e}\u{0947}\u{0902}",
+            "caf\u{00e9}", "cafe\u{0301} au lait", "alpha beta gamma delta", "alpha beta gamma",
+            "token1 token2", "token1 token2 token3 token4", "word",
+        ]
+        let lengths: [Double] = [0, 0.01, 0.04, 0.049, 0.05, 0.051, 0.06, 0.1, 0.5, 1, 2, 4, -0.5]
+        var segments: [SpeechSegment] = []
+        for _ in 0..<rng.below(45) {
+            if !segments.isEmpty, rng.below(6) == 0 {
+                segments.append(segments[rng.below(segments.count)])
+                continue
+            }
+            let start = Double(rng.below(24)) * 0.5
+            segments.append(SpeechSegment(start: start, end: start + lengths[rng.below(lengths.count)], text: texts[rng.below(texts.count)]))
+        }
+        if trial % 17 == 0 {
+            segments.append(SpeechSegment(start: .nan, end: 2, text: "yes"))
+        }
+        if trial % 23 == 0 {
+            segments.append(SpeechSegment(start: 0, end: .infinity, text: "yes right"))
+        }
+        switch trial % 4 {
+        case 0:
+            segments.reverse()
+        case 1:
+            segments.shuffle(using: &rng)
+        case 2:
+            segments.sort { $0.start < $1.start }
+        default:
+            segments.sort { $0.start > $1.start }
+        }
+        return segments
+    }
+
+    /// The plain reading the windowed dedupe must match turn for turn: every turn
+    /// against every other turn, in the order the old code read them.
+    private static func allPairsDedupe(_ systemSegments: [SpeechSegment]) -> [SpeechSegment] {
+        let orderedSegments = allPairsSorted(systemSegments)
+        return orderedSegments.enumerated().compactMap { index, segment in
+            let normalizedSegmentText = MicrophoneBleedFilter.normalizedText(segment.text)
+            guard !normalizedSegmentText.isEmpty else { return nil }
+            let shouldDrop = orderedSegments.enumerated().contains { otherIndex, otherSegment in
+                guard otherIndex != index else { return false }
+                let overlapCoverage = allPairsOverlapCoverage(of: segment, across: [otherSegment])
+                guard overlapCoverage >= 0.5 else { return false }
+                let normalizedOtherText = MicrophoneBleedFilter.normalizedText(otherSegment.text)
+                guard !normalizedOtherText.isEmpty else { return false }
+                let segmentVisibleLength = allPairsVisibleLength(of: segment.text)
+                guard segmentVisibleLength < 12 else { return false }
+                if normalizedOtherText.contains(normalizedSegmentText) {
+                    return true
+                }
+                let segmentTokens = Set(normalizedSegmentText.split(separator: " ").map(String.init))
+                let otherTokens = Set(normalizedOtherText.split(separator: " ").map(String.init))
+                guard !segmentTokens.isEmpty else { return false }
+                return Double(segmentTokens.intersection(otherTokens).count) / Double(segmentTokens.count) >= 0.67
+            }
+            return shouldDrop ? nil : segment
+        }
+    }
+
+    private static func allPairsSorted(_ segments: [SpeechSegment]) -> [SpeechSegment] {
+        segments.sorted { lhs, rhs in
+            if lhs.start == rhs.start {
+                return lhs.text < rhs.text
+            }
+            return lhs.start < rhs.start
+        }
+    }
+
+    private static func allPairsOverlapCoverage(of segment: SpeechSegment, across otherSegments: [SpeechSegment]) -> Double {
+        let duration = max(segment.end - segment.start, 0.1)
+        let clippedIntervals = otherSegments.compactMap { otherSegment -> (TimeInterval, TimeInterval)? in
+            let overlapStart = max(segment.start, otherSegment.start)
+            let overlapEnd = min(segment.end, otherSegment.end)
+            guard overlapEnd > overlapStart else { return nil }
+            return (overlapStart, overlapEnd)
+        }.sorted { lhs, rhs in
+            if lhs.0 == rhs.0 {
+                return lhs.1 < rhs.1
+            }
+            return lhs.0 < rhs.0
+        }
+        guard var current = clippedIntervals.first else { return 0 }
+        var total: TimeInterval = 0
+        for interval in clippedIntervals.dropFirst() {
+            if interval.0 <= current.1 {
+                current.1 = max(current.1, interval.1)
+            } else {
+                total += current.1 - current.0
+                current = interval
+            }
+        }
+        total += current.1 - current.0
+        return total / duration
+    }
+
+    private static func allPairsVisibleLength(of text: String) -> Int {
+        text.unicodeScalars.reduce(0) { partialResult, scalar in
+            partialResult + (CharacterSet.whitespacesAndNewlines.contains(scalar) ? 0 : 1)
+        }
+    }
 }

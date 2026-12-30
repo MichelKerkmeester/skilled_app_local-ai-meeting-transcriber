@@ -174,7 +174,7 @@ The inline editable table of the Dictionary and People pages: sortable header, i
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 43 tokens</b></summary>
+<summary><b>All 42 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -193,7 +193,6 @@ The inline editable table of the Dictionary and People pages: sortable header, i
 | `TranscriberInlineTableMetrics.horizontalInset` | `TranscriberStep.space8` | The row's text inset from the page edge: the list's 6 point margin and the row's 10, less the cell's own inset, so a cell's text lines up with the header label above it. |
 | `TranscriberInlineTableMetrics.headerHeight` | `32` | The height of the editable table header. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
-| `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
 | `cornerButton` | `8 px` | The corner of a button and a button with an icon. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `TranscriberInlineTableMetrics.headerLabelSize` | `TranscriberStep.text11` | The font size of an editable table header label. |

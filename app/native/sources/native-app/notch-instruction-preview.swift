@@ -75,7 +75,7 @@ struct NotchInstructionPreview: View {
             // The stage keeps its top anchor and shrinks on a short display before the caption
             // or Done can be lost.
             ZStack(alignment: .top) {
-                LinearGradient(colors: [Color(white: 0.24), Color(white: 0.12)],
+                LinearGradient(colors: [NotchPreviewMetrics.stageTop, NotchPreviewMetrics.stageBottom],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
                 VStack(spacing: 0) {
                     HStack(spacing: 0) {
@@ -202,6 +202,9 @@ struct NotchInstructionPreview: View {
 // MARK: - PREVIEW METRICS
 /// The mock of the notch bar in the preview, at actual size.
 private enum NotchPreviewMetrics {
+    /// The stage stands in for a desktop behind the notch, lighter at the top.
+    static let stageTop = Color(white: 0.24)
+    static let stageBottom = Color(white: 0.12)
     static let leftWing: CGFloat = 110
     static let cameraWidth: CGFloat = 180
     static let rightWing: CGFloat = 78

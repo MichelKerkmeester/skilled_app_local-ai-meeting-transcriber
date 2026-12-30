@@ -19,6 +19,12 @@ public struct TranscriberHistorySource: Codable, Sendable, Equatable {
     public let text: String
     public let revision: String
     public var textIsTruncated: Bool = false
+    /// Set on a chat that rests on a marked meeting, whose words its answers can repeat.
+    public var sharing: MeetingSharingNote? = nil
+    enum CodingKeys: String, CodingKey {
+        case kind, id, parentID, date, title, text, revision, textIsTruncated
+        case sharing = "_sharing"
+    }
     public init(kind: TranscriberHistoryKind, id: String, parentID: String, date: Date, title: String,
                 text: String, revision: String, textIsTruncated: Bool = false) {
         self.kind = kind; self.id = id; self.parentID = parentID; self.date = date
@@ -133,9 +139,14 @@ public final class TranscriberHistoryReader {
         let values = [kind.rawValue, text(0), text(1), String(date.timeIntervalSince1970), text(3), body]
         // Length-delimited encoding avoids ambiguous field boundaries.
         let data = (try? JSONEncoder().encode(values)) ?? Data()
-        return .init(kind: kind, id: text(0), parentID: text(1), date: date, title: text(3),
+        var source = TranscriberHistorySource(kind: kind, id: text(0), parentID: text(1), date: date, title: text(3),
             text: fullText ? body : Self.prefix(body, limit: 16_000),
             revision: SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined(), textIsTruncated: !fullText && body.utf8.count > 16_000)
+        if kind == .chat {
+            let state = UUID(uuidString: text(0)).map { DictationStore(databaseURL: databaseURL, readOnly: true).chatSharingState(sessionID: $0) }
+            source.sharing = MeetingSharingNote(state ?? .unknown)
+        }
+        return source
     }
     private static func prefix(_ text: String, limit: Int) -> String {
         var result = "", bytes = 0

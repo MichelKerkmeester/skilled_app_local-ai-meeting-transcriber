@@ -35,6 +35,8 @@ Adds or updates a summary by the sharing rules in your local skill.
 - The recorded permission covers only its own destination and meetings. Anything else needs a new yes.
 - Never overwrites an edit someone made on the page.
 - A tool for the destination that this command does not list asks for permission when it runs.
+- Check the Do not share mark first: a meeting whose JSON carries `"sharing": {"allowed": false}` is marked.
+- Leave a marked meeting out of anything placed outside the app, and say that it was left out and why. No permission covers it, and there is no way round the mark.
 
 ---
 

@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 // What the page shows of the commit gate: the lines under the head, the question over the page,
-// the notice after a write and the right click menu of an event.
+// the notice after a write, taken or refused, and the right click menu of an event.
 import AppKit
 import SwiftUI
 import TranscriberCore
@@ -15,13 +15,10 @@ struct CalendarScreenNoticeView: View {
 
     @Environment(\.calendarPageRenderInput) private var renderInput
 
-    private var gate: CalendarScreenCommit? { context.gate as? CalendarScreenCommit }
-
     var body: some View {
         let access = renderInput.map(\.accessNotice) ?? context.appState.calendarAccessNotice
         let readFailure = context.data.inputs.failures.first
-        let writeFailure = gate?.failure
-        if access != nil || readFailure != nil || writeFailure != nil {
+        if access != nil || readFailure != nil {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 if let access {
                     TranscriberNotice(
@@ -31,13 +28,6 @@ struct CalendarScreenNoticeView: View {
                         onDismiss: { context.controller.updateConfig { $0.showCalendarAccessRow = false } })
                 }
                 if let readFailure { readFailureLine(readFailure) }
-                if let writeFailure, let gate {
-                    TranscriberNotice(
-                        style: .failure, message: writeFailure.message,
-                        actionTitle: writeFailure.canRetry ? CalendarQuestionCopy.tryAgain : nil,
-                        action: writeFailure.canRetry ? { gate.retry() } : nil,
-                        onDismiss: { gate.dismissFailure() })
-                }
             }
             .padding(.horizontal, TranscriberTheme.spacing20)
             .padding(.vertical, TranscriberTheme.spacing8)
@@ -62,8 +52,9 @@ struct CalendarScreenNoticeView: View {
     }
 }
 
-// MARK: - 2. QUESTION AND UNDO
-/// The questions and the undo notice, drawn over the whole page.
+// MARK: - 2. QUESTION AND OUTCOME
+/// The questions and what became of a write, drawn over the whole page: a line above the grid
+/// would move the hours under a pointer that has just let go of a block.
 struct CalendarScreenQuestionView: View {
     let context: CalendarScreenContext
 
@@ -90,6 +81,8 @@ struct CalendarScreenQuestionView: View {
                             .transcriberKeyMonitor(isActive: true, ownsKeys: true) { command, _ in
                                 key(command, gate: gate)
                             }
+                    } else if let failure = gate.failure {
+                        refusal(failure, gate: gate, width: proxy.size.width)
                     } else if let notice = gate.notice {
                         outcome(notice, gate: gate)
                     }
@@ -116,6 +109,17 @@ struct CalendarScreenQuestionView: View {
         case .itemMenu, .shortcut: return false
         }
         return true
+    }
+
+    private func refusal(_ failure: CalendarCommitFailure, gate: CalendarScreenCommit, width: CGFloat) -> some View {
+        TranscriberNotice(
+            style: .failure, presentation: .outcome, message: failure.message,
+            actionTitle: failure.canRetry ? CalendarQuestionCopy.tryAgain : nil,
+            action: failure.canRetry ? { gate.retry() } : nil,
+            onDismiss: { gate.dismissFailure() })
+            .frame(width: min(rem(CalendarScreenQuestionCard.widthPoints),
+                              max(0, width - TranscriberTheme.spacing32)))
+            .padding(TranscriberTheme.spacing16)
     }
 
     private func outcome(_ notice: CalendarCommitNotice, gate: CalendarScreenCommit) -> some View {

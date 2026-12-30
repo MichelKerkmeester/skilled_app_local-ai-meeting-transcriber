@@ -747,9 +747,7 @@ struct TranscriberNotice: View {
                     .fixedSize()
                 }
             }
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
-                .frame(height: TranscriberTheme.hairline)
+            TranscriberDivider(tone: .list)
                 .padding(.top, TranscriberTheme.spacing12)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {

@@ -51,7 +51,8 @@ struct MeetingPageMetrics {
     static let finishedTitleSize: CGFloat = TranscriberStep.text20
     /// The height of the finished page's title bar: a regular control with the page bar inset over
     /// and under it, the lowest step that holds the controls standing in the bar.
-    static let finishedTitleBarHeight: CGFloat = TranscriberControlSize.regular.height + 2 * TranscriberPageGrid.pageBarInset
+    static let finishedTitleBarHeight: CGFloat =
+        TranscriberStep.roomFor(TranscriberControlSize.regular.height + 2 * TranscriberPageGrid.pageBarInset)
     /// The height of the finished page's tab bar: one list row, so the underline lies on its rule.
     static let finishedTabsBarHeight: CGFloat = TranscriberUnderlineTabMetrics.height
     static let titleTracking: CGFloat = -0.6

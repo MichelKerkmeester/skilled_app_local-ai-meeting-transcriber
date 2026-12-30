@@ -92,10 +92,7 @@ private struct MeetingDocumentTabsForms: View {
 
     /// Behind the tabs, so the selected tab's underline stays on top of the rule.
     private var rule: some View {
-        Rectangle()
-            .fill(TranscriberTheme.listHairline)
-            .frame(height: TranscriberTheme.hairline)
-            .accessibilityHidden(true)
+        TranscriberDivider(tone: .list)
     }
 
     private func tabs(showsKeyCaps: Bool) -> some View {
@@ -854,10 +851,7 @@ struct MeetingDetailView: View {
     }
 
     private var metadataDivider: some View {
-        Rectangle()
-            .fill(TranscriberTheme.surfaceBorder)
-            .frame(width: TranscriberTheme.hairline, height: rem(MeetingPageMetrics.metadataRuleHeight))
-            .accessibilityHidden(true)
+        TranscriberDivider(orientation: .vertical).frame(height: rem(MeetingPageMetrics.metadataRuleHeight))
     }
 
     // The content width, at actual size, that still leaves both recording panes room to read.
@@ -2102,6 +2096,7 @@ extension MeetingDetailView {
             isGranolaImport: meeting.source == .granolaImport,
             canResume: controller.canResumeFinishedMeeting(meeting) && !appState.isMeetingRecording && !appState.isMeetingStarting,
             hasSavedRecording: transcriptPlayback(for: meeting) != nil,
+            doNotShare: meeting.doNotShare,
             canDelete: controller.canDeleteMeeting(meeting),
             canSummarize: hasApiKey,
             canRetranscribe: retranscribable && controller.canRetranscribeMeeting(meeting),
@@ -2188,7 +2183,7 @@ extension MeetingDetailView {
                     children: item.opensPage ? actionPage(item.id, meeting: meeting) : nil,
                     subtitle: item.subtitle,
                     // The keep row is a switch, so its mark column carries its state.
-                    mark: item.id == .keepAudio ? (item.isChecked ? .on : .off) : .none,
+                    mark: item.id == .keepAudio || item.id == .sharing ? (item.isChecked ? .on : .off) : .none,
                     perform: { perform(item.id, meeting: meeting) }
                 )
             })
@@ -2240,8 +2235,12 @@ extension MeetingDetailView {
             renameText = editableTitle
             showRename = true
         case .people: showsPeopleSheet = true
+        case .sharing:
+            controller.toggleDoNotShare(meetingID: meeting.id, marked: meeting.doNotShare)
         case .showRecording:
-            if let path = shownRecordingPath(for: meeting) ?? meeting.savedRecordingPath { controller.revealMeetingRecordingInFinder(path: path) }
+            if let path = shownRecordingPath(for: meeting) ?? meeting.savedRecordingPath {
+                controller.shareMeeting(.showRecording, id: meeting.id) { controller.revealMeetingRecordingInFinder(path: path) }
+            }
         case .repairTranscript:
             controller.repairMeetingTranscript(meeting: meeting)
         case .splitRecording:
@@ -2271,15 +2270,22 @@ extension MeetingDetailView {
     }
 
     private func exportPage(_ meeting: MeetingRecord) -> [TranscriberActionSection] {
-        MeetingExporter.exportSections(currentContent: documentMode == .transcript ? .transcript : .notes) { choice in
+        let choices = MeetingExporter.exportSections(currentContent: documentMode == .transcript ? .transcript : .notes,
+                                       offReason: meeting.doNotShare ? MeetingSharingCopy.disabledReason : nil) { choice in
             // The file holds the last word typed, not the last one saved.
             flushPendingNotesSave()
             let saved = controller.meeting(id: meeting.id) ?? meeting
             let notes = Self.notesExportOverride(for: saved, showsMyNotes: showsMyNotes)
-            MeetingExporter.export(meeting: saved, content: choice.content, format: choice.format,
-                                   notesOverride: choice.content == .fullMeeting ? nil : notes,
-                                   speakerNames: controller.speakerDisplayNames(meetingID: saved.id))
+            controller.shareMeeting(.export, id: saved.id) {
+                MeetingExporter.export(meeting: saved, content: choice.content, format: choice.format,
+                                       notesOverride: choice.content == .fullMeeting ? nil : notes,
+                                       speakerNames: controller.speakerDisplayNames(meetingID: saved.id))
+            }
         }
+        // Whether the meeting may leave is decided where it leaves.
+        var sharing = controller.sharingMenuAction(meetingID: meeting.id, marked: meeting.doNotShare)
+        if meeting.doNotShare { sharing.subtitle = MeetingSharingCopy.turnOffToExport }
+        return choices + [TranscriberActionSection(id: MeetingSharingCopy.itemID, actions: [sharing])]
     }
 
     private func regeneratePage(_ meeting: MeetingRecord) -> [TranscriberActionSection] {
@@ -2466,8 +2472,10 @@ extension MeetingDetailView {
             showToast(MeetingCopy.Detail.nothingToCopy)
             return
         }
-        controller.copyToClipboard(text)
-        showToast(primary.copiedToast)
+        controller.copyGate(meetingIDs: [meeting.id]).run {
+            controller.copyToClipboard(text)
+            showToast(primary.copiedToast)
+        }
     }
 
     private func handlePageKey(_ command: TranscriberListCommand, focus: TranscriberKeyRouting.Focus, meeting: MeetingRecord) -> Bool {
@@ -2857,10 +2865,7 @@ extension MeetingDetailView {
         .frame(minHeight: short ? nil : rem(MeetingPageMetrics.headerHeight), alignment: .top)
         .transcriberWindowDragArea()
         .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
-                .frame(height: TranscriberTheme.hairline)
-                .accessibilityHidden(true)
+            TranscriberDivider(tone: .list)
         }
     }
 
@@ -2911,6 +2916,9 @@ extension MeetingDetailView {
                         openPanelPage(.export, title: MeetingCopy.Detail.exportTitle, meeting: meeting)
                     },
                 ])
+                // Last on the line, so setting the mark moves nothing that stood there before it.
+                // A narrow page keeps the sign and drops its words before the title is cut.
+                doNotShareSign(meeting, signOnly: pageWidthClass.isNarrow)
             })
             if showsLinks || videoInHead {
                 headerLinksRow(meeting, links: meetingLinks, related: nil,
@@ -2952,6 +2960,22 @@ extension MeetingDetailView {
                 .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .contain)
+    }
+
+    /// The Do not share sign of a page header. It only informs.
+    @ViewBuilder
+    private func doNotShareSign(_ meeting: MeetingRecord, signOnly: Bool = false) -> some View {
+        if meeting.doNotShare, signOnly {
+            TranscriberStoredIcon(symbol: MeetingSharingCopy.symbol, size: TranscriberTheme.glyphSmall,
+                                  label: MeetingSharing.label)
+                .foregroundStyle(TranscriberTheme.textTertiary)
+                .transcriberHelp(MeetingSharing.label)
+                .fixedSize()
+        } else if meeting.doNotShare {
+            TranscriberBadge(text: MeetingSharing.label, symbol: MeetingSharingCopy.symbol)
+                .transcriberHelp(MeetingSharing.help)
+                .fixedSize()
+        }
     }
 
     /// One dot of the date line, in the same face as the words it stands between. Every dot of
@@ -3274,6 +3298,7 @@ extension MeetingDetailView {
     private func headerMetaPlace(_ meeting: MeetingRecord, related: ContextRailModel?,
                                  keepsAudio: Bool?) -> some View {
         headerFolderChip(meeting)
+        doNotShareSign(meeting)
         if let keepsAudio {
             MeetingKeepAudioButton(keepsAudio: keepsAudio) {
                 if !controller.setMeetingKeepAudio(id: meeting.id, keep: !keepsAudio) {
@@ -4040,13 +4065,14 @@ extension MeetingDetailView {
         } else {
             started = MeetingBrowserLogic.formatStartTime(meeting.startTime)
         }
+        let sharing = meeting.doNotShare ? [(label: MeetingSharingCopy.sharingFact, value: MeetingSharing.label)] : []
         return [
             (MeetingCopy.Detail.detailDate, start.map { TranscriberDateFormatting.listDate($0) } ?? meeting.startTime),
             (MeetingCopy.Detail.detailStarted, started),
             (MeetingCopy.Detail.detailLength, MeetingHeaderText.duration(seconds: meeting.durationSeconds)
                 ?? ContextRailModel.clockLabel(seconds: meeting.durationSeconds, padMinutes: true)),
             (MeetingCopy.Detail.detailFolder, folderName),
-        ]
+        ] + sharing
     }
 
     /// The screen recording of the details pane, under the recording block. The pane scrolls
@@ -4676,7 +4702,9 @@ extension MeetingDetailView {
                 documentStack
                     .fixedSize(horizontal: false, vertical: scrollsAsWhole)
                 if let proofSeconds = inputs.proofSeconds {
+                    // The pane stands under the whole note here, so the page goes to it.
                     proofPane(meeting, seconds: proofSeconds, storedWidth: editorColumnWidth)
+                        .background { MeetingPageRevealer(serial: proofSeconds) }
                 } else {
                     detailsPane(meeting, model: loadedContextRail(for: meeting) ?? ContextRailModel(),
                                 storedWidth: editorColumnWidth, standsBelow: true)
@@ -4750,6 +4778,7 @@ extension MeetingDetailView {
                 place: transcriptMemory.place,
                 onPlace: { transcriptMemory.place = $0 }
             )
+                .environment(\.meetingCopyGate, controller.copyGate(meetingIDs: [meeting.id]))
             if let removedDate {
                 MeetingAudioRemovedLine(removedDate: removedDate)
                     .padding(.vertical, TranscriberTheme.spacing12)
@@ -4915,9 +4944,7 @@ extension MeetingDetailView {
                         .zIndex(TranscriberLayer.raised.zIndex)
                 }
                 if effective == .sideBySide {
-                    Rectangle()
-                        .fill(TranscriberTheme.listHairline)
-                        .frame(width: TranscriberTheme.hairline)
+                    TranscriberDivider(orientation: .vertical, tone: .list)
                         .frame(maxHeight: .infinity)
                         .accessibilityHidden(true)
                 }
@@ -4936,6 +4963,7 @@ extension MeetingDetailView {
                                                 speakerSections: { message in
                                                     speakerSections(for: message, meeting: meeting, allowsLine: false)
                                                 })
+                        .environment(\.meetingCopyGate, controller.copyGate(meetingIDs: [meeting.id]))
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
             }
@@ -4954,7 +4982,8 @@ extension MeetingDetailView {
         } else if let elapsed = recordingElapsedText {
             recordingBar(meeting, elapsed: elapsed)
         } else if let recorded = appState.meetingRecordedTime {
-            TimelineView(.periodic(from: .now, by: 1)) { context in
+            TimelineView(MeetingClockSchedule(every: 1, paused: appState.isMeetingRecordingPaused,
+                                              recorded: recorded)) { context in
                 recordingBar(meeting, elapsed: recorded.clock(at: context.date))
             }
         } else {

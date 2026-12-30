@@ -82,12 +82,14 @@ struct ExportIndexEntry: Codable, Equatable {
 /// user-configured folder. Mirrors the meeting-hook dispatch pattern by
 /// dispatching export work away from the meeting persistence path.
 protocol MeetingMarkdownAutoExporting {
+    func earlierExport(meetingID: Int64) -> URL?
     func exportIfConfigured(meeting: MeetingRecord, config: AppConfig)
     func exportIfConfigured(meeting: MeetingRecord, config: AppConfig, speakerNames: [String: String])
     func recordMeetingLookupFailure(meetingID: Int64, error: Error?)
 }
 
 extension MeetingMarkdownAutoExporting {
+    func earlierExport(meetingID: Int64) -> URL? { nil }
     /// A conformer that takes no names exports the generic labels.
     func exportIfConfigured(meeting: MeetingRecord, config: AppConfig, speakerNames: [String: String]) {
         exportIfConfigured(meeting: meeting, config: config)
@@ -140,6 +142,13 @@ final class MeetingMarkdownAutoExporter: MeetingMarkdownAutoExporting {
         }
     }
 
+    /// A file this tool wrote earlier for the meeting that still stands, if any.
+    func earlierExport(meetingID: Int64) -> URL? {
+        let index = indexQueue.sync { loadIndex() }
+        return index.filter { $0.key.hasPrefix("\(meetingID).") }.map { URL(fileURLWithPath: $0.value.path) }
+            .first { fileManager.fileExists(atPath: $0.path) }
+    }
+
     func recordMeetingLookupFailure(meetingID: Int64, error: Error?) {
         if let error {
             writeLog("export failed: could not load persisted meeting id=\(meetingID) error=\(error.localizedDescription)")
@@ -152,6 +161,10 @@ final class MeetingMarkdownAutoExporter: MeetingMarkdownAutoExporting {
     /// success (exposed for testing); logs and returns nil on any failure.
     @discardableResult
     func performExport(meeting: MeetingRecord, config: AppConfig, speakerNames: [String: String] = [:]) async -> [URL]? {
+        guard MeetingSharing.decide(.autoExport, state: meeting.doNotShare ? .marked : .open) == .allow else {
+            writeLog("held back: id=\(meeting.id) is marked Do not share")
+            return nil
+        }
         let trimmedFolder = config.autoExportMarkdownFolderPath.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedFolder.isEmpty else {
             writeLog("skipped: auto-export enabled but no destination folder configured")

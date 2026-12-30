@@ -183,6 +183,7 @@ enum MeetingsListLogic {
                                              isStarting: isStarting, isPaused: isPaused) {
             accessories.append(.tag(state.text, state.tone))
         }
+        if meeting.doNotShare { accessories.append(.symbol(MeetingSharingCopy.symbol, label: MeetingSharing.label)) }
         if let origin = SyncOriginDisplay.badgeLabel(forMeetingSource: meeting.source) {
             accessories.append(.tag(origin, .accent))
         }
@@ -210,6 +211,7 @@ enum MeetingsListLogic {
                                              isStarting: isStarting, isPaused: isPaused) {
             accessories.append(.tag(state.text, state.tone))
         }
+        if meeting.doNotShare { accessories.append(.symbol(MeetingSharingCopy.symbol, label: MeetingSharing.label)) }
         if let origin = SyncOriginDisplay.badgeLabel(forMeetingSource: meeting.source) {
             accessories.append(.tag(origin, .accent))
         }
@@ -951,7 +953,8 @@ struct MeetingsDetailPane: View {
                         state: MeetingsStateLabel.of(meeting, liveMeetingID: sessionMeetingID
                                                         ?? controller.appState.activeMeetingCaptureID,
                                                      isStarting: controller.appState.isMeetingStarting,
-                                                     isPaused: controller.appState.isMeetingRecordingPaused))
+                                                     isPaused: controller.appState.isMeetingRecordingPaused),
+                        marked: meeting.doNotShare)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let onCopySummary {
                     MeetingsCopySummaryButton(meeting: meeting, perform: onCopySummary)
@@ -1118,7 +1121,8 @@ struct MeetingsDetailPane: View {
         }
     }
 
-    private func heading(_ title: String, status: String, state: MeetingsStateLabel? = nil) -> some View {
+    private func heading(_ title: String, status: String, state: MeetingsStateLabel? = nil,
+                         marked: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
             Group {
                 if searchTerms.isEmpty {
@@ -1134,6 +1138,9 @@ struct MeetingsDetailPane: View {
             .fixedSize(horizontal: false, vertical: true)
             // Every state takes the same plate in the same place, so a finished meeting reads as one too.
             TranscriberBadge(text: state?.text ?? status, tone: state?.tone ?? .neutral)
+            if marked {
+                TranscriberBadge(text: MeetingSharing.label, symbol: MeetingSharingCopy.symbol).transcriberHelp(MeetingSharing.help)
+            }
         }
     }
 

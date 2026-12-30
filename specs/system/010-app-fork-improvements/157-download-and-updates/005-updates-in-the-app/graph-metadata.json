@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/157-download-and-updates/005-updates-in-the-app",
+  "spec_folder": "system/010-app-fork-improvements/157-download-and-updates/005-updates-in-the-app",
+  "parent_id": "system/010-app-fork-improvements/157-download-and-updates",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "download and updates updates in the app spec",
+      "download and updates updates in the app plan",
+      "download and updates updates in the app tasks",
+      "download and updates updates in the app acceptance criteria",
+      "download and updates updates in the app implementation summary"
+    ],
+    "key_topics": [
+      "download",
+      "app",
+      "spec",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "sparkle",
+      "interface",
+      "inert"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/005-updates-in-the-app/spec.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/005-updates-in-the-app/plan.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/005-updates-in-the-app/tasks.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/005-updates-in-the-app/acceptance-criteria.md",
+      "app/native/Package.resolved",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/spec.md",
+      "app/native/sources/native-app/sparkle-update-presentation.swift",
+      "app/native/sources/native-app/about-view.swift",
+      "app/native/sources/native-app/post-install-checker.swift"
+    ],
+    "entities": [],
+    "causal_summary": "The Sparkle interface is built but inert while the feed is empty, and it has no recording guard: nothing today stops an install, relaunch or quit from landing mid-meeting",
+    "created_at": "2026-12-30T07:41:34Z",
+    "last_save_at": "2026-12-30T07:55:55.909Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:92ead372c85768cd43bb500083f75909da8646c5dea2afb85720f1dfa15c2817",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "bcc6f939422e7aeea0f48497af2b82ee3d894581286662ef4dfe3f71b3e43c54",
+      "plan.md": "fd909a3c3fd6902cdc2174f97d668be8490bf901547d4d6119c8a1d8ff6a64af",
+      "tasks.md": "ca518651027b3a8405ec0b43a691a955f11da5d8821bc023f39481d5c10676b8",
+      "implementation-summary.md": "f69369712e3b4912780d80a2bd61e30506fd1a25aed6023e80419c5ca29d31df"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

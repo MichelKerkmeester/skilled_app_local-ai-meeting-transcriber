@@ -202,7 +202,8 @@ enum TranscriptReconciler {
     /// nil unless `SpeakerAttribution.localDiarization` found several in-room voices.
     private static func micSpeakerResolver(for localDiarization: [TimedSpeakerSegment]?) -> MicSpeakerResolver? {
         guard let localDiarization else { return nil }
-        return { SpeakerAttribution.speakerID(for: $0, in: localDiarization) }
+        let intervals = SpeakerIntervals(localDiarization)
+        return { intervals.speakerID(for: $0) }
     }
 
     private static func mergeReadableSegments(
@@ -242,35 +243,96 @@ enum TranscriptReconciler {
         return merged
     }
 
-    private static func dedupeSystemSegments(_ systemSegments: [SpeechSegment]) -> [SpeechSegment] {
+    /// Internal so tests can hold it against the plain all-pairs reading.
+    static func dedupeSystemSegments(_ systemSegments: [SpeechSegment]) -> [SpeechSegment] {
         let orderedSegments = sortedSegments(systemSegments)
+        // Each text is read once here, instead of once per pair that overlaps. The
+        // values are the same ones the pair test used to recompute.
+        let normalizedTexts = orderedSegments.map { MicrophoneBleedFilter.normalizedText($0.text) }
+        let visibleLengths = orderedSegments.map { visibleLength(of: $0.text) }
+        var tokenSets: [Set<String>?] = Array(repeating: nil, count: orderedSegments.count)
 
-        return orderedSegments.enumerated().compactMap { index, segment in
-            let normalizedSegmentText = MicrophoneBleedFilter.normalizedText(segment.text)
-            guard !normalizedSegmentText.isEmpty else { return nil }
-
-            let shouldDrop = orderedSegments.enumerated().contains { otherIndex, otherSegment in
-                guard otherIndex != index else { return false }
-                let overlapCoverage = overlapCoverage(of: segment, across: [otherSegment])
-                guard overlapCoverage >= 0.5 else { return false }
-
-                let normalizedOtherText = MicrophoneBleedFilter.normalizedText(otherSegment.text)
-                guard !normalizedOtherText.isEmpty else { return false }
-
-                let segmentVisibleLength = visibleLength(of: segment.text)
-                guard segmentVisibleLength < 12 else { return false }
-
-                if normalizedOtherText.contains(normalizedSegmentText) {
-                    return true
-                }
-
-                let segmentTokens = tokenSet(from: normalizedSegmentText)
-                let otherTokens = tokenSet(from: normalizedOtherText)
-                return tokenContainmentRatio(source: segmentTokens, target: otherTokens) >= 0.67
+        func tokens(at index: Int) -> Set<String> {
+            if let cached = tokenSets[index] {
+                return cached
             }
-
-            return shouldDrop ? nil : segment
+            let built = tokenSet(from: normalizedTexts[index])
+            tokenSets[index] = built
+            return built
         }
+
+        func isDuplicate(of index: Int, other otherIndex: Int) -> Bool {
+            // The cheap time test comes first; text and token work only
+            // runs for a pair that actually overlaps.
+            let segment = orderedSegments[index]
+            let otherSegment = orderedSegments[otherIndex]
+            let duration = max(segment.end - segment.start, 0.1)
+            let overlapStart = max(segment.start, otherSegment.start)
+            let overlapEnd = min(segment.end, otherSegment.end)
+            guard overlapEnd > overlapStart, (overlapEnd - overlapStart) / duration >= 0.5 else { return false }
+            let normalizedOtherText = normalizedTexts[otherIndex]
+            guard !normalizedOtherText.isEmpty else { return false }
+            if normalizedOtherText.contains(normalizedTexts[index]) {
+                return true
+            }
+            return tokenContainmentRatio(source: tokens(at: index), target: tokens(at: otherIndex)) >= 0.67
+        }
+
+        // Only finite times have a usable order. With a missing or endless time
+        // the start-order stop below means nothing, so those inputs keep the
+        // plain scan over every other turn.
+        let allTimesFinite = orderedSegments.allSatisfy { $0.start.isFinite && $0.end.isFinite }
+
+        var kept: [SpeechSegment] = []
+        kept.reserveCapacity(orderedSegments.count)
+        for index in orderedSegments.indices {
+            guard !normalizedTexts[index].isEmpty else { continue }
+            let segment = orderedSegments[index]
+            var shouldDrop = false
+            // A turn of twelve visible characters or more was never dropped, whatever
+            // it overlapped, so there is nothing to look for.
+            if visibleLengths[index] < 12 {
+                if allTimesFinite {
+                    let duration = max(segment.end - segment.start, 0.1)
+                    // No other turn can cover half of this one when its own span is
+                    // shorter than half that duration, so it cannot be dropped.
+                    if segment.end - segment.start >= 0.5 * duration {
+                        // Later turns in start order can only matter while they start
+                        // before this turn ends, so the scan stops there; the plain
+                        // overlap test still decides. Earlier turns have no such
+                        // stop, so they are read newest first, cheap test only.
+                        for otherIndex in (index + 1)..<orderedSegments.count {
+                            if orderedSegments[otherIndex].start >= segment.end { break }
+                            if isDuplicate(of: index, other: otherIndex) {
+                                shouldDrop = true
+                                break
+                            }
+                        }
+                        if !shouldDrop {
+                            var otherIndex = index - 1
+                            while otherIndex >= 0 {
+                                if isDuplicate(of: index, other: otherIndex) {
+                                    shouldDrop = true
+                                    break
+                                }
+                                otherIndex -= 1
+                            }
+                        }
+                    }
+                } else {
+                    for otherIndex in orderedSegments.indices where otherIndex != index {
+                        if isDuplicate(of: index, other: otherIndex) {
+                            shouldDrop = true
+                            break
+                        }
+                    }
+                }
+            }
+            if !shouldDrop {
+                kept.append(segment)
+            }
+        }
+        return kept
     }
 
     private static func sortedSegments(_ segments: [SpeechSegment]) -> [SpeechSegment] {

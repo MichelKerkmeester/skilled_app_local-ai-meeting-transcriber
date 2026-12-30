@@ -370,7 +370,7 @@ enum TranscriberMenuPanelLayout {
 extension TranscriberListMetrics {
     /// The side padding of every row, title and foot of a dropdown, and the back row height.
     static let menuRowSidePadding: CGFloat = TranscriberStep.space16
-    static let menuBackRowHeight: CGFloat = 36
+    static let menuBackRowHeight: CGFloat = TranscriberRowHeight.list.height
 }
 
 // MARK: - 4. KEYBOARD
