@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/158-cli-app-usage/008-coverage-docs-rehearsal",
+  "description": "Phase 8: coverage-docs-rehearsal",
+  "keywords": [
+    "phase",
+    "coverage-docs-rehearsal"
+  ],
+  "lastUpdated": "2026-12-30T10:31:21.825Z",
+  "specId": "008",
+  "folderSlug": "coverage-docs-rehearsal",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "158-cli-app-usage"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

@@ -65,6 +65,15 @@ static void TranscriberReplace(SEL selector, id (^makeBlock)(IMP original)) {
 // floating bars, whatever lies on the desk. A test or a picture that wants standing bars says
 // so on its scroll view or through ShotScrollBars, which falls back to this answer.
 static void TranscriberPinFloatingScrollBars(void) {
+    // AppKit also reads the setting itself, past the class method below. The argument domain
+    // answers it for this process alone and writes nothing to the settings of the Mac.
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    NSMutableDictionary *arguments = [[defaults volatileDomainForName:NSArgumentDomain] mutableCopy];
+    if (arguments == nil) {
+        arguments = [NSMutableDictionary dictionary];
+    }
+    arguments[@"AppleShowScrollBars"] = @"WhenScrolling";
+    [defaults setVolatileDomain:arguments forName:NSArgumentDomain];
     Method method = class_getClassMethod([NSScroller class], @selector(preferredScrollerStyle));
     if (method == NULL) {
         return;

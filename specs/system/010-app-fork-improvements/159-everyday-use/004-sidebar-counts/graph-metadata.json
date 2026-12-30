@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/159-everyday-use/004-sidebar-counts",
+  "spec_folder": "system/010-app-fork-improvements/159-everyday-use/004-sidebar-counts",
+  "parent_id": "system/010-app-fork-improvements/159-everyday-use",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "counts beside the page names in the sidebar spec",
+      "counts beside the page names in the sidebar plan",
+      "counts beside the page names in the sidebar tasks",
+      "sidebar counts implementation summary"
+    ],
+    "key_topics": [
+      "counts",
+      "beside",
+      "page",
+      "names",
+      "sidebar",
+      "spec",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "stand",
+      "right"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/design-system/organisms/sidebar-view.swift",
+      "app/native/sources/native-app/sidebar-order.swift",
+      "app/native/tests/transcriber-tests/sidebar-counts-tests.swift",
+      "app/native/tests/transcriber-tests/design-review-experimental-tests.swift",
+      "app/native/tests/transcriber-tests/sidebar-state-shots.swift",
+      "app/design-system/DESIGN.md",
+      "app/feature-catalog/app-shell/sidebar.md",
+      "app/native/tests/transcriber-tests/sidebar-layout-tests.swift"
+    ],
+    "entities": [],
+    "causal_summary": "Counts stand at the right edge of the sidebar on pages and on every folder",
+    "created_at": "2026-12-30T10:23:16Z",
+    "last_save_at": "2026-12-30T13:00:43.601Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:66377e6dbaddf3091554cbf26c59ca5415a43dad7381ce765cf321e221e98949",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "61e33105501938886ddab83c298769207c042a7dc95cc3d3287b03367f7d8d5d",
+      "plan.md": "6ce73966ebc4240d73346b9718ce6aedf94a609ee90c96946231ea6075e0fee5",
+      "tasks.md": "6421ca40374114a9911387770a8cac8fb3acfab5fdbe518ab74cac880ebe6302",
+      "implementation-summary.md": "a18dc08611162643f3c4d1b2f55a8585a150d4682d74fba1522c742a29bb5b06"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

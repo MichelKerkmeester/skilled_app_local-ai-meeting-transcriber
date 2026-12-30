@@ -1,0 +1,1 @@
+../../../../native/sources/native-app/controller+pending-delete.swift

@@ -1759,7 +1759,7 @@ enum ModelsRemovalPolicy {
     static func confirmation(title: String, size: String, uses: [TranscriberModelUseList.Use]) -> ModelsRemovalConfirmation {
         let features = uses.map(\.title)
         let list = features.count <= 1 ? (features.first ?? "") : features.dropLast().joined(separator: ", ") + " and " + (features.last ?? "")
-        let message = "Deleting this shared file removes it from \(list) and frees \(size) on this Mac."
+        let message = "Removes this shared file from \(list) and frees \(size) on this Mac."
         return ModelsRemovalConfirmation(title: "Delete \(title)?",
                                          sharedFile: "\(title) · \(size)",
                                          affectedFeatures: features,

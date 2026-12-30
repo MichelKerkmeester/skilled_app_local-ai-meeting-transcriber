@@ -109,6 +109,10 @@ The square check box of the app, which follows the zoom.
 - Import meetings screen: `import-meetings-view.swift`
 - Person card screen: `person-card-view.swift`
 
+### Parts
+
+- [Dialog](../../organisms/dialog/README.md)
+
 ### Other files
 
 - Calendar integration views file: `calendar-integration-views.swift`
@@ -118,7 +122,6 @@ The square check box of the app, which follows the zoom.
 - Meeting chat scope picker file: `meeting-chat-scope-picker.swift`
 - Meeting screen source picker file: `meeting-screen-source-picker.swift`
 - Notes block editor file: `notes-block-editor.swift`
-- Recording confirmation file: `recording-confirmation.swift`
 <!-- component-pages:where-used:end -->
 
 ## Notes for engineers

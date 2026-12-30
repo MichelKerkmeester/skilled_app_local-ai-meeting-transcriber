@@ -217,7 +217,7 @@ struct PageCopyTests {
         #expect(options.dictationModeDetail == "Dictation: hold to talk, or press once to start and again to stop")
         let reset = ShortcutsCopy.Reset.self
         #expect([reset.dialogTitle, reset.resetAll, ShortcutsCopy.cancel]
-            == ["Reset all shortcuts?", "Reset all", "Cancel"])
+            == ["Reset all shortcuts?", "Reset all shortcuts", "Cancel"])
         #expect(ShortcutsCopy.Recorder.saving == "Saving…")
     }
 
@@ -285,10 +285,10 @@ struct PageCopyTests {
         let copy = MeetingCopy.AudioCleanup.self
         #expect(copy.deleteTitle(retentionLabel: "90 days") == "Delete audio after 90 days?")
         #expect(copy.countsCounted(retentionLabel: "90 days")
-            == "The recordings counted below are deleted at once. Later each recording is deleted when it reaches 90 days.")
+            == "Turning this on deletes the recordings counted below at once, and later ones when they reach 90 days.")
         #expect(copy.countsEmpty(retentionLabel: "90 days")
             == "No recordings are old enough to delete. Turning this on deletes recordings as they reach 90 days.")
-        #expect(copy.countsUnreadable == "The meeting library could not be read, so no recordings are counted and nothing is turned on. Close this and try again.")
+        #expect(copy.countsUnreadable == "The app could not read the meeting library, so it counted no recordings and turned nothing on. Close this and try again.")
         #expect(copy.alsoDeleteLabel(count: 3, sizeText: "12 MB")
             == "Also delete audio of older meetings, whose transcripts the app cannot check for gaps (3 meetings, 12 MB).")
         #expect([copy.turnOn, copy.turnOnAndDelete, MeetingCopy.Shared.cancel]
@@ -302,7 +302,7 @@ struct PageCopyTests {
             == ["No meeting selected", "Choose a meeting from the Meetings browser to open it here."])
         #expect(copy.manualSaving == "Saving…")
         #expect(copy.retranscribeMessage(displayName: "Skilled Transcriber")
-            == "Replaces the transcript and regenerates notes from the saved audio. Written notes are retained. In a resumed meeting only the text of the session in this recording is replaced, or added when it has none yet. Audio that was not saved cannot be recovered. Processing continues while you navigate elsewhere, but not after quitting Skilled Transcriber.")
+            == "Replaces the transcript and the generated notes, and keeps your written notes. In a resumed meeting, only the text of this recording changes. Keep Skilled Transcriber open until it finishes.")
         #expect(copy.configureInSettings("Mistral") == "Configure Mistral in Settings…")
         #expect(copy.editsSavedMessage("Mistral")
             == "Your transcript edits were saved. Configure Mistral to regenerate notes. Existing notes are kept.")
@@ -388,7 +388,7 @@ struct PageCopyTests {
     func cleanupPromptsWords() {
         let copy = MeetingCopy.CleanupPrompts.self
         #expect(copy.deletePresetTitle("Short calls") == "Delete \"Short calls\"?")
-        #expect(copy.deletePresetMessage == "This prompt preset will be permanently removed. Existing dictations are not affected.")
+        #expect(copy.deletePresetMessage == "Removes the preset. Your earlier dictations stay as they are.")
         #expect([copy.title, copy.newPreset, copy.editPreset, copy.createPreset, copy.saveChanges]
             == ["Manage cleanup presets", "New preset", "Edit preset", "Create preset", "Save changes"])
         #expect(copy.presetNamePlaceholder == "Context-aware cleanup")
@@ -646,9 +646,9 @@ struct PageCopyTests {
         #expect(ChatCopy.AnswerParts.meetingsUsed(evidence: 3, eligible: 6) == "3 of 6 meetings used")
         #expect(ChatCopy.AnswerParts.copy == "Copy")
         #expect(ChatCopy.AnswerParts.copyAnswer == "Copy answer")
-        #expect(ChatCopy.AnswerParts.tryAgainQuestion == "Try again?")
+        #expect(ChatCopy.AnswerParts.tryAgainQuestion == "Replace this answer?")
         #expect(ChatCopy.AnswerParts.retryReplacementMessage
-            == "Trying again replaces this answer and its edited draft.")
+            == "The new answer replaces this one and your edits to its draft.")
         #expect(ChatCopy.AnswerParts.followUpHint == "Puts this question in the field")
         #expect([ChatCopy.AnswerParts.stateDone, ChatCopy.AnswerParts.stateRunning, ChatCopy.AnswerParts.stateFailed]
             == ["done", "running", "failed"])
@@ -1031,7 +1031,7 @@ struct PageCopyTests {
         ])
         #expect(TemplatesCopy.deleteTitle("Fixture") == "Delete \"Fixture\"?")
         #expect(TemplatesCopy.deleteMessage
-            == "This template will be permanently removed. Existing meetings will keep their saved template snapshot.")
+            == "Meetings that used this template keep their own copy of it.")
         #expect(TemplatesCopy.importTemplatesTitle("Skilled Transcriber")
             == "Import Skilled Transcriber Templates")
         #expect(TemplatesCopy.exportTemplatesTitle("Skilled Transcriber")
@@ -1408,10 +1408,10 @@ struct PageCopyTests {
         #expect(match.help(percent: "85%", band: "Default")
             == "85%, Default. Match is how close the heard word must sound before Write as replaces it.")
         #expect(match.accessibilityLabel("85%", "Default") == "Match 85%, Default")
-        #expect(DictionaryPageCopy.Dialogs.enableAccessibilityTitle == "Enable Accessibility?")
-        #expect(DictionaryPageCopy.Dialogs.enable == "Enable")
+        #expect(DictionaryPageCopy.Dialogs.enableAccessibilityTitle == "Turn on dictionary suggestions?")
+        #expect(DictionaryPageCopy.Dialogs.enable == "Turn on suggestions")
         #expect(DictionaryPageCopy.Dialogs.enableAccessibilityMessage(app: "Skilled Transcriber")
-            == "Dictionary suggestions briefly read focused app text via Accessibility after dictation. Grant access, then relaunch Skilled Transcriber to turn suggestions on.")
+            == "They read the text of the app in front for a moment after you dictate. Grant Accessibility access, then reopen Skilled Transcriber.")
         #expect(DictionaryPageCopy.List.tagsFor("Fen-Karu") == "Tags for Fen-Karu")
         #expect(DictionaryPageCopy.WordDetail.tags("Team") == "Tags Team")
     }
@@ -1434,7 +1434,7 @@ struct PageCopyTests {
             == ["Edit…", "Duplicate…", "Duplicate to edit…", "Open in Templates", "Delete…", "Review skill"])
         #expect(copy.deleteTitle("Hiring") == "Delete “Hiring”?")
         #expect(copy.deleteTemplateMessage
-            == "It is also a meeting template, so it is removed from the template picker too. Meetings already summarized keep their notes.")
+            == "It is also a meeting template, so you lose it in the template picker too. Summarized meetings keep their notes.")
     }
 
     // MARK: Meetings
@@ -1475,14 +1475,14 @@ struct PageCopyTests {
         #expect([copy.renameMeetingQuestion, copy.meetingTitlePlaceholder,
                  copy.rename, copy.newFolderQuestion, copy.folderNamePlaceholder, copy.create,
                  copy.newFolderMessage]
-            == ["Rename meeting", "Meeting title", "Rename",
-                "New folder", "Folder name", "Create",
-                "Create a new folder and move this meeting into it."])
+            == ["Rename meeting", "Meeting title", "Rename meeting",
+                "New folder", "Folder name", "Create folder",
+                "This meeting moves into the new folder."])
         #expect(copy.deleteFolderTitle("Team") == "Delete \"Team\"?")
         #expect(copy.deleteFolderMessage(directMeetings: 2)
-            == "2 meetings in this folder will be moved to Unfiled. Subfolders will be kept.")
+            == "Removes the folder. 2 meetings in it move to Unfiled and its subfolders stay.")
         #expect(copy.deleteFolderMessage(directMeetings: 0)
-            == "This folder will be permanently removed. Subfolders will be kept.")
+            == "Removes the folder and keeps its subfolders.")
         #expect(copy.renamedToast("Standup") == "Renamed to Standup")
         #expect(copy.deletedToast("Standup") == "Deleted Standup")
     }

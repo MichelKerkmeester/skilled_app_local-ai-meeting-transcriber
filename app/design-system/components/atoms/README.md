@@ -45,3 +45,7 @@ Each file below draws no part a designer places whole, or stands as a modifier o
 - `phosphor-icon-image.swift`: `TranscriberPhosphorImage`, the drawing backend of [Icon](icon/README.md). Only `icon.swift` uses it.
 - `screen-control-styles.swift`: screen-local styles in one file with no one gallery picture, because the screen that places a style owns its drawing. The `ZoomedCheckboxStyle` in the same file has its own page at [Zoomed checkbox](zoomed-checkbox/README.md).
 - `spinner.swift`: `transcriberSpinner()`, the shared spinner a screen applies while work runs. It sizes the native `ProgressView` and draws nothing of its own.
+
+### Wrap modes
+
+- `text-wrap.swift`: `TranscriberTextWrap`, the balance and pretty wrap modes. [Text wrap](text-wrap/README.md) says when a part uses which.

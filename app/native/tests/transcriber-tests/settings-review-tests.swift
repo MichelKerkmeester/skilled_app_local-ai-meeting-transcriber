@@ -219,7 +219,7 @@ struct SettingsReviewTests {
     func historyConfirmationsKeepSentenceCase() {
         #expect(SettingsCopy.Search.clearDictationsConfirm == "Clear dictation history")
         #expect(SettingsCopy.Search.clearMeetingsConfirm == "Clear meeting history")
-        #expect(SettingsCopy.Meetings.claudeCodeAlertTitle == "Couldn't use Claude Code")
+        #expect(SettingsCopy.Meetings.claudeCodeAlertTitle == "Claude Code was not changed")
     }
 
     // Fails when the template sheet's buttons float in the content padding again instead

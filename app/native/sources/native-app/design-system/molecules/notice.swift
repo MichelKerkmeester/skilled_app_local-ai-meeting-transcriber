@@ -290,7 +290,7 @@ struct TranscriberNotice: View {
                 .foregroundStyle(ink)
                 .lineLimit(lineLimit)
         } else {
-            Text(message)
+            TranscriberTextWrap(message, mode: .balance)
                 .font(font)
                 .foregroundStyle(ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -383,7 +383,7 @@ struct TranscriberNotice: View {
             // With a title the hue names the fault there and the sentence takes the regular weight.
             let inkedTitle = titleTakesInk || !Self.panelIsBoxed(style)
             if let title {
-                Text(title)
+                TranscriberTextWrap(title, mode: .balance)
                     .font(m.captionSemibold())
                     .foregroundStyle(inkedTitle ? tone?.ink ?? TranscriberTheme.textPrimary : TranscriberTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -393,7 +393,7 @@ struct TranscriberNotice: View {
                             ink: title == nil ? tone?.ink ?? TranscriberTheme.textPrimary : TranscriberTheme.textRow)
             }
             if let detail {
-                Text(detail)
+                TranscriberTextWrap(detail, mode: .balance)
                     .font(m.caption())
                     .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
@@ -562,7 +562,7 @@ struct TranscriberNotice: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
                 if let title {
-                    Text(title)
+                    TranscriberTextWrap(title, mode: .balance)
                         .font(TranscriberTheme.callout().weight(.semibold))
                         .foregroundStyle(TranscriberTheme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -725,12 +725,12 @@ struct TranscriberNotice: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                     if let title {
-                        Text(title)
+                        TranscriberTextWrap(title, mode: .balance)
                             .font(TranscriberTheme.font(size: MeetingPageMetrics.processingTitleSize, weight: .semibold))
                             .foregroundStyle(TranscriberTheme.textPrimary)
                             .accessibilityAddTraits(.isHeader)
                     }
-                    Text(detail ?? message)
+                    TranscriberTextWrap(detail ?? message, mode: .balance)
                         .font(TranscriberTheme.font(size: MeetingPageMetrics.processingDetailSize, weight: .medium))
                         .foregroundStyle(TranscriberTheme.textRow)
                         .fixedSize(horizontal: false, vertical: true)

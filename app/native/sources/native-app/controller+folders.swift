@@ -11,7 +11,8 @@ extension TranscriberController {
     /// Registered filing closures also check the current tree before they write, so a stale
     /// undo does nothing instead of recreating a deleted place.
     func reconcileExternalFolderReferences() {
-        guard let folders = try? dictationStore.listFolders() else { return }
+        guard let stored = try? dictationStore.listFolders() else { return }
+        let folders = withoutPendingFolders(stored)
         let remaining = Set(folders.map(\.id))
         var gone: Set<Int64> = []
         if let selected = appState.selectedFolderID, !remaining.contains(selected) {
@@ -32,9 +33,11 @@ extension TranscriberController {
         )
         let pages = appState.pageVisits.all
         gone.formUnion(pages.compactMap(\.location.folderID).filter { !remaining.contains($0) })
+        // The visits of a folder that only waits to be deleted stay, so an undo finds them.
+        let stillStored = Set(stored.map(\.id))
         appState.foldersPage.reconcile(folderIDs: remaining, meetingIDs: nil)
         guard !gone.isEmpty else { return }
-        appState.pageVisits.keep { $0.surviving(goneMeetings: [], goneFolders: gone) }
+        appState.pageVisits.keep { $0.surviving(goneMeetings: [], goneFolders: gone.subtracting(stillStored)) }
         appState.filingNotice = nil
     }
 }

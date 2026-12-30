@@ -20,8 +20,8 @@ struct MeetingDiscardSheetTests {
         let sheet = MeetingDiscardSheet(kind: .live, meetingTitle: "Fixture standup")
         #expect(sheet.title == "Stop and discard?")
         #expect(sheet.message.contains("Fixture standup"))
-        #expect(sheet.message.contains("Audio and the live transcript will be deleted permanently."))
-        #expect(sheet.message.contains("We\u{2019}ll skip the summary, notes export and meeting hook."))
+        #expect(sheet.message.contains("Deletes the audio and the live transcript for good."))
+        #expect(sheet.message.contains("No summary, notes export or meeting hook runs."))
         #expect(sheet.title == "Stop and discard?")
         #expect(MeetingDiscardSheet.footerHint.contains("Command Delete"))
         #expect(sheet.buttonTitles == ["Cancel", "Save & Process instead", "Stop and discard"])
@@ -57,8 +57,8 @@ struct MeetingDiscardSheetTests {
     func processingSheet() {
         let sheet = MeetingDiscardSheet(kind: .processing, meetingTitle: "Fixture standup")
         #expect(sheet.title == "Discard \u{201C}Fixture standup\u{201D}?")
-        #expect(sheet.message.contains("Processing will stop before notes are saved."))
-        #expect(sheet.message.contains("Audio and transcript will be deleted permanently."))
+        #expect(sheet.message.contains("Stops processing before notes are saved."))
+        #expect(sheet.message.contains("Deletes the audio and transcript for good."))
         #expect(sheet.buttonTitles == ["Cancel", "Discard and stop processing"])
         #expect(sheet.answer(for: .alertFirstButtonReturn) == .cancel)
         #expect(sheet.answer(for: .alertSecondButtonReturn) == .discard)
@@ -95,7 +95,7 @@ struct MeetingDiscardSheetTests {
                 #expect(built.alert.window.initialFirstResponder === built.alert.buttons[0])
                 #expect(built.alert.buttons[0].keyEquivalentModifierMask.isEmpty)
                 let offersNotes = hasNotes && kind == .live
-                #expect(built.alert.informativeText.contains("Unchecked, your written notes will also be deleted.") == offersNotes)
+                #expect(built.alert.informativeText.contains("Tick the box to keep your written notes.") == offersNotes)
                 #expect(built.alert.buttons[0].keyEquivalent == "\r")
                 if offersNotes { #expect(built.keepNotes?.state == .off) }
                 #expect((built.keepNotes != nil) == offersNotes)
@@ -159,7 +159,7 @@ struct MeetingConfirmationCardTests {
         #expect(card.glyph == .stop && !card.sideBySide && !card.offersKeepNotes)
         #expect(card.title == "Stop recording?")
         #expect(card.meetingName == "Fixture standup")
-        #expect(card.message == "Recording will end and processing will begin. You can’t resume this recording.")
+        #expect(card.message == "Your meeting is saved and turned into notes. You can’t go on with this recording afterwards.")
         #expect(card.choices.map(\.title) == ["Save & Process", "Cancel", "Discard recording"])
         #expect(card.choices.map(\.response) == [.alertSecondButtonReturn, .alertFirstButtonReturn, .alertThirdButtonReturn])
         #expect(card.choices.map(\.role) == [.positive, .cancel, .destructive])
@@ -207,7 +207,7 @@ struct MeetingConfirmationCardTests {
             #expect(card.meetingName == (kind == .live ? "Fixture standup" : nil))
         }
         #expect(TranscriberConfirmationContent.keepNotesOutcome(checked: false)
-            == ["Unchecked, your written notes will also be deleted."])
+            == ["Tick the box to keep your written notes."])
         #expect(TranscriberConfirmationContent.keepNotesOutcome(checked: true).count == 2)
     }
 
@@ -228,6 +228,25 @@ struct MeetingConfirmationCardTests {
             try await Task.sleep(for: .milliseconds(20))
         }
         #expect(responses == [.alertFirstButtonReturn])
+    }
+
+    @Test("A dialog hangs centred a little above the middle of its window, and other sheets stay put")
+    func placement() {
+        _ = NSApplication.shared
+        func window(_ height: CGFloat) -> NSWindow {
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: height),
+                                  styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            return window
+        }
+        let parent = window(600), sheet = window(200)
+        defer { parent.close(); sheet.close() }
+        let top = NSRect(x: 0, y: 600, width: 800, height: 0)
+        #expect(TranscriberDialogPlacement.sheetRect(for: sheet, in: parent, proposed: top) == top)
+        sheet.identifier = TranscriberDialogPlacement.identifier
+        let free = parent.contentLayoutRect.height - sheet.frame.height
+        let placed = TranscriberDialogPlacement.sheetRect(for: sheet, in: parent, proposed: top)
+        #expect(placed.origin.y == parent.contentLayoutRect.height - free * 0.4)
     }
 
     // Guards a card as narrow as its host: 44 points on the recording pill, unreadable and unclickable.

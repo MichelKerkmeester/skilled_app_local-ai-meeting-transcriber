@@ -90,13 +90,15 @@ enum AppearanceThemesMetrics {
 @MainActor
 struct AppearanceThemesView: View {
     let defaults: UserDefaults
+    let pendingDeletes: PendingDeletes?
     @State private var tier: ThemeTier
     @State private var selectedThemeID: String
     @State private var artworkQuality: OverlayArtworkQuality
     @State private var message: String?
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, pendingDeletes: PendingDeletes? = nil) {
         self.defaults = defaults
+        self.pendingDeletes = pendingDeletes
         let selected = OverlayThemeCatalog.selectedID(defaults: defaults)
         _selectedThemeID = State(initialValue: selected)
         _tier = State(initialValue: OverlayThemeCatalog.named(selected, defaults: defaults).tier)
@@ -105,6 +107,7 @@ struct AppearanceThemesView: View {
 
     private var themesInTier: [OverlayTheme] {
         AppearanceThemesActions.themes(for: tier, defaults: defaults)
+            .filter { !(pendingDeletes?.hides(.theme, $0.id) ?? false) }
     }
 
     private var selectedTheme: OverlayTheme {
@@ -185,13 +188,17 @@ struct AppearanceThemesView: View {
     }
 
     private func delete(_ theme: OverlayTheme) {
+        guard let pendingDeletes else { return commitDelete(theme) }
+        pendingDeletes.add(PendingDelete(kind: .theme, ids: [theme.id], commit: { commitDelete(theme) }))
+    }
+
+    private func commitDelete(_ theme: OverlayTheme) {
         OverlayThemeLibrary.delete(theme.id, defaults: defaults)
         if selectedThemeID == theme.id {
             let fallback = OverlayThemeCatalog.defaultThemeID
             _ = AppearanceThemesActions.apply(fallback, defaults: defaults)
             selectedThemeID = fallback
         }
-        message = "Deleted \(theme.name)."
     }
 
     private func importFile() {

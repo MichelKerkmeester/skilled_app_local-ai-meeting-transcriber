@@ -757,8 +757,8 @@ struct MeetingAudioCleanupTests {
         #expect(source.contains(".toggleStyle(ZoomedCheckboxStyle(showsLabel: true))"))
         #expect(!source.contains(".toggleStyle(.checkbox)"))
         let copy = try cleanupSource("meeting-copy.swift")
-        #expect(copy.contains("are deleted at once"))
-        #expect(copy.contains("when it reaches"))
+        #expect(copy.contains("deletes the recordings counted below at once"))
+        #expect(copy.contains("when they reach"))
         #expect(!copy.contains("This turns on deleting"))
         #expect(source.contains("MeetingAudioCleanupDialogMetrics.footerHeight"))
     }
@@ -986,7 +986,7 @@ struct MeetingAudioCleanupTests {
         let dialog = try cleanupSource("meeting-audio-cleanup-dialog.swift")
         #expect(dialog.contains("couldNotReadLibrary"))
         let copy = try cleanupSource("meeting-copy.swift")
-        #expect(copy.contains("could not be read, so no recordings are counted"))
+        #expect(copy.contains("could not read the meeting library, so it counted no recordings"))
         let footer = dialog.components(separatedBy: "private var footer").last ?? ""
         #expect(footer.contains("if preview.couldNotReadLibrary"))
     }

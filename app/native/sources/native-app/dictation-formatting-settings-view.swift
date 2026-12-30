@@ -121,7 +121,7 @@ struct DictationFormattingSettingsView: View {
                                                                 rowInset: SettingsFormMetrics.formRowInset))
 
                 formButton(DictationsCopy.Formatting.removeApp, kind: .destructive) {
-                    controller.removeDictationFormattingApp(bundleID: rule.bundleID)
+                    controller.requestRemoveDictationFormattingApp(bundleID: rule.bundleID)
                 }
                 .accessibilityLabel(DictationsCopy.Formatting.removeFormattingFor(rule.appName))
                 .padding(.bottom, TranscriberTheme.spacing12)
@@ -185,7 +185,7 @@ struct DictationFormattingSettingsView: View {
                         description: template.formatting.apply(to: DictationFormattingTemplate.previewText),
                         controlWidth: nil) {
                         formButton(DictationsCopy.Formatting.remove, kind: .destructive) {
-                            controller.removeDictationFormattingTemplate(id: template.id)
+                            controller.requestRemoveDictationFormattingTemplate(id: template.id)
                         }
                         .accessibilityLabel(DictationsCopy.Formatting.removeTemplate(template.name))
                     }

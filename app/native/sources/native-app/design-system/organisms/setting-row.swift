@@ -314,7 +314,7 @@ struct SettingsNote: View {
     }
 
     var body: some View {
-        Text(text)
+        TranscriberTextWrap(text, mode: .pretty)
             .font(font)
             .foregroundStyle(color)
             .frame(maxWidth: .infinity, alignment: .leading)

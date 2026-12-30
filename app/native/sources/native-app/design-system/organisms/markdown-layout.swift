@@ -274,6 +274,7 @@ public struct TranscriberMarkdownBox<Content: View>: View {
         ScrollView(.horizontal) {
             content().padding(.trailing, fadeWidth)
         }
+        .contentMargins(.bottom, 0, for: .scrollContent)
         .scrollIndicators(.never)
         .overlay(alignment: .trailing) {
             LinearGradient(colors: [surface.opacity(0), surface], startPoint: .leading, endPoint: .trailing)

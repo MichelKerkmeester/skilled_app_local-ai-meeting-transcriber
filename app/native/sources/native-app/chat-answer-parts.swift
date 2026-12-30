@@ -246,12 +246,11 @@ struct ChatAnswerActionsView: View {
             .transcriberHelp(ChatCopy.ChatPopoverCopy.tryAgain)
             .accessibilityLabel(ChatCopy.ChatPopoverCopy.tryAgain)
         }
-        .alert(ChatCopy.AnswerParts.tryAgainQuestion, isPresented: $confirmingRetry) {
-            Button(ChatCopy.ChatPopoverCopy.tryAgain) { onRetry() }
-            Button(ChatCopy.Common.cancel, role: .cancel) { }
-        } message: {
-            Text(ChatCopy.AnswerParts.retryReplacementMessage)
-        }
+        .transcriberDialog(isPresented: $confirmingRetry, title: ChatCopy.AnswerParts.tryAgainQuestion,
+                           message: ChatCopy.AnswerParts.retryReplacementMessage, actions: [
+            .init(title: ChatCopy.ChatPopoverCopy.tryAgain) { onRetry() },
+            .cancel(ChatCopy.Common.cancel),
+        ])
     }
 
     private func retry() {

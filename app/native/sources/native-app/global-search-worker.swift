@@ -26,8 +26,12 @@ actor GlobalSearchWorker {
         try [mainMonitor.revision()]
     }
 
+    /// Results waiting to be deleted, as `kind:id`.
+    private var hidden: Set<String> = []
+    func hide(_ ids: Set<String>) { hidden = ids }
+
     func search(_ query: GlobalSearchQuery) throws -> [GlobalSearchResult] {
-        try searchResponse(query).matches()
+        try searchResponse(query).matches().filter { !hidden.contains($0.id) }
     }
 
     func people(matching query: String) throws -> [MeetingParticipantDraft] {
@@ -83,7 +87,8 @@ actor GlobalSearchWorker {
     /// The present title, folder and length of the recently opened meetings, read off the main
     /// thread. A deleted meeting is left out.
     func recentMeetings(ids: [Int64]) throws -> [RecentMeetingRow] {
-        try DictationStore(databaseURL: databaseURL, readOnly: true).recentMeetingRows(ids: ids)
+        try DictationStore(databaseURL: databaseURL, readOnly: true)
+            .recentMeetingRows(ids: ids.filter { !hidden.contains("meeting:\($0)") })
     }
 
     func duplicatePeople() throws -> [DuplicateMeetingPeople] {
@@ -164,6 +169,8 @@ extension GlobalSearchWorker {
     }
 
     private func readDestination(for result: GlobalSearchResult) throws -> GlobalSearchDestination? {
+        // What waits to be deleted is gone for the person, so an open preview of it empties.
+        guard !hidden.contains(result.id) else { return nil }
         let store = DictationStore(databaseURL: databaseURL, readOnly: true)
         switch result.kind {
         case .dictation, .command:

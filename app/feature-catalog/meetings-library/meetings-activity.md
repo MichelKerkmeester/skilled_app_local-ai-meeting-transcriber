@@ -57,7 +57,7 @@ A failed recording stands folded until its caret is pressed, and the list keeps 
 | `native/sources/native-app/activity-list-layout.swift` | Shared | line 580: ActivityStatsLogic writes the figures of the gray line |
 | `native/sources/native-app/activity-list-layout.swift` | Shared | line 605: ActivityNotice picks the notice of the action bar |
 | `native/sources/native-app/activity-list-components.swift` | Shared | line 17: ActivityListModel keeps the selection, the panel, the toast and the delete confirmation |
-| `native/sources/native-app/activity-list-components.swift` | Shared | line 154: ActivityRowView draws one row and its details |
+| `native/sources/native-app/activity-list-components.swift` | Shared | line 158: ActivityRowView draws one row and its details |
 | `native/sources/native-app/controller.swift` | Handler | `searchTimeline`, `loadMoreTimelineEntries`, `filterTimeline` and `pasteToFrontApp` fill, filter and paste |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | `timelineEntries` reads dictations and meetings rows |
 | `native/sources/transcriber-core/storage-models.swift` | Shared | `TimelineEntry` defines the row cases |

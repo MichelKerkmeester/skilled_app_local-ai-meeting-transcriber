@@ -5,6 +5,7 @@
 // The shared chat chrome: one 44 point header, the question pill and streaming answer, one
 // 44 point composer row, and the history sidebar of the separate chat window. The panel and
 // the window draw these same views so neither can drift from the other.
+import Observation
 import SwiftUI
 import TranscriberCore
 
@@ -624,6 +625,39 @@ private struct ChatHistoryIndexRow: View, Equatable {
     }
 }
 
+/// The message counts of the saved chats. They stand apart from the sidebar that lists
+/// them, so a new count redraws only the row host that reads it and never the sidebar body.
+@Observable
+private final class ChatMessageCounts {
+    var values: [UUID: Int] = [:]
+
+    /// Takes a fresh read. The same counts publish nothing.
+    func set(_ counts: [UUID: Int]) {
+        guard values != counts else { return }
+        values = counts
+    }
+}
+
+/// One history row with its message count, read from the counts store. The row itself stays
+/// equatable, so a count change for another chat rebuilds no row here.
+private struct ChatHistoryRowHost: View {
+    let counts: ChatMessageCounts
+    let chat: MeetingChatSession
+    let selected: Bool
+    let terms: [String]
+    let pending: MeetingChatPendingMutation?
+    let pageRows: Bool
+    let onSelect: () -> Void
+    let onActivate: () -> Void
+
+    var body: some View {
+        ChatHistoryIndexRow(chat: chat, selected: selected, terms: terms,
+                            messages: counts.values[chat.id], pending: pending,
+                            pageRows: pageRows, onSelect: onSelect, onActivate: onActivate)
+            .equatable()
+    }
+}
+
 /// The day sections, row order and highlight words of the chat list, kept while the chats, the
 /// query, the day and the calendar's zone stand unchanged so a row selection or a redraw reads
 /// them instead of grouping every chat through the calendar again.
@@ -684,13 +718,15 @@ struct ChatHistorySidebar: View {
     var pageRows = false
     /// The page's own new chat, with the scope used last. Nil keeps the window's plain draft.
     var onNewChat: (() -> Void)? = nil
+    /// Holds a delete for its Undo. Without one, as in a drawn test, the delete runs at once.
+    var controller: TranscriberController? = nil
 
     @State private var index = ActivityListModel()
     @State private var indexChrome = MeetingsListChrome()
     @State private var indexSearch = ""
     @State private var indexResolved = ChatIndexResolved()
     @FocusState private var indexSearchFocused: Bool
-    @State private var messageCounts: [UUID: Int] = [:]
+    @State private var messageCounts = ChatMessageCounts()
     @State private var deletingChat: UUID?
     @State private var renamingChat: UUID?
     @State private var newTitle = ""
@@ -757,20 +793,18 @@ struct ChatHistorySidebar: View {
             isPresented: Binding(get: { deletingChat != nil }, set: { if !$0 { deletingChat = nil } }),
             title: ChatCopy.ChatPopoverCopy.deleteChatTitle(coordinator.chatName(deletingChat)),
             message: ChatCopy.ChatPopoverCopy.deleteChatMessage,
-            confirm: ChatCopy.Common.delete
+            confirm: ChatCopy.ChatPopoverCopy.deleteChatButton
         ) {
-            if let id = deletingChat {
-                let name = coordinator.chatName(id)
-                Task {
-                    if await coordinator.deleteChat(id: id) { index.showToast(ChatCopy.ChatPopoverCopy.chatDeleted(name)) }
-                }
-            }
+            guard let id = deletingChat else { return }
+            if let controller { controller.requestDeleteChat(id: id, in: coordinator) }
+            else { Task { await coordinator.deleteChat(id: id) } }
         }
-        .alert(ChatCopy.ChatPopoverCopy.renameChatTitle, isPresented: Binding(get: { renamingChat != nil }, set: { if !$0 { renamingChat = nil } })) {
-            TextField(ChatCopy.ChatPopoverCopy.chatTitleField, text: $newTitle)
-            Button(ChatCopy.Common.save) { if let id = renamingChat, !newTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { let title = newTitle; Task { await coordinator.renameChat(id: id, title: title) } }; renamingChat = nil }
-            Button(ChatCopy.Common.cancel, role: .cancel) { renamingChat = nil }
-        }
+        .transcriberDialog(isPresented: Binding(get: { renamingChat != nil }, set: { if !$0 { renamingChat = nil } }),
+                           title: ChatCopy.ChatPopoverCopy.renameChatTitle,
+                           placeholder: ChatCopy.ChatPopoverCopy.chatTitleField, text: $newTitle, actions: [
+            .init(title: ChatCopy.ChatPopoverCopy.renameChatButton) { if let id = renamingChat, !newTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { let title = newTitle; Task { await coordinator.renameChat(id: id, title: title) } }; renamingChat = nil },
+            .cancel(ChatCopy.Common.cancel) { renamingChat = nil },
+        ])
         .onChange(of: state.order) { _, current in
             guard let selection = index.selection else { return }
             index.selection = current.contains(selection) ? selection : coordinator.selectedSessionID.map(ChatIndexLogic.itemID)
@@ -782,7 +816,12 @@ struct ChatHistorySidebar: View {
             index.selection = coordinator.selectedSessionID.map(ChatIndexLogic.itemID)
         }
         .onChange(of: index.panel.isOpen) { _, open in if !open && !indexSearchFocused { indexSearchFocused = true } }
-        .task(id: coordinator.sessions.map(\.updatedAt)) { messageCounts = await coordinator.messageCounts() }
+        .task(id: coordinator.sessions.map(\.updatedAt)) {
+            let counts = await coordinator.messageCounts()
+            // A read a newer sessions change has already replaced must not publish over it.
+            guard !Task.isCancelled else { return }
+            messageCounts.set(counts)
+        }
         .onAppear {
             index.selection = coordinator.selectedSessionID.map(ChatIndexLogic.itemID)
             if let presetSearch { indexSearch = presetSearch } else { indexSearchFocused = true }
@@ -870,11 +909,11 @@ struct ChatHistorySidebar: View {
         // its tooltip and in what VoiceOver reads. Page titles take the medium weight in the
         // quieter ink, and only the open chat stands white.
         let pending = coordinator.pendingChatMutations[chat.id]
-        return ChatHistoryIndexRow(
+        return ChatHistoryRowHost(
+            counts: messageCounts,
             chat: chat,
             selected: selected,
             terms: terms,
-            messages: messageCounts[chat.id],
             pending: pending,
             pageRows: pageRows,
             onSelect: { index.selection = ChatIndexLogic.itemID(chat.id) },
@@ -883,7 +922,6 @@ struct ChatHistorySidebar: View {
                 openIndexChat(chat)
             }
         )
-        .equatable()
         .transcriberItemContextMenu(
             itemID: ChatIndexLogic.itemID(chat.id),
             title: chat.title,

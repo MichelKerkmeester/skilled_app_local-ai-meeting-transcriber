@@ -1511,6 +1511,24 @@
    "gallery": "pop-up-button"
   },
   {
+   "name": "Dialog",
+   "tier": 2,
+   "swiftType": "TranscriberConfirmationCard",
+   "file": "design-system/organisms/dialog.swift",
+   "axes": [],
+   "slots": ["glyph tile", "title", "subtitle", "text", "document", "field", "checkbox", "buttons"],
+   "parts": [
+    {"slot": "surface", "swiftType": "TranscriberDialogSurface"},
+    {"slot": "title", "swiftType": "TranscriberDialogHeader"},
+    {"slot": "text", "swiftType": "TranscriberDialogMessage"},
+    {"slot": "buttons", "swiftType": "TranscriberDialogButtonRow"}
+   ],
+   "model": ["TranscriberConfirmationContent", "TranscriberDialogAction", "TranscriberDialogHost"],
+   "html": "design-system.html#dialog",
+   "page": "design-system/organisms/dialog.md",
+   "gallery": "dialog"
+  },
+  {
    "name": "Date field",
    "tier": 2,
    "swiftType": "TranscriberDateField",
@@ -3543,6 +3561,21 @@
  ],
  "internals": [
   {
+   "swiftType": "TranscriberDialogCentered",
+   "file": "design-system/organisms/dialog.swift",
+   "reason": "Stands a card drawn inside a page where a window sheet would stand, a part of the dialog."
+  },
+  {
+   "swiftType": "TranscriberDialogButtonLabel",
+   "file": "design-system/organisms/dialog.swift",
+   "reason": "The words and key cap of a dialog button, shared with the Calendar card and never placed by a page."
+  },
+  {
+   "swiftType": "TranscriberDialogModifier",
+   "file": "design-system/organisms/dialog.swift",
+   "reason": "The way a page asks through the shared dialog, which draws nothing of its own."
+  },
+  {
    "swiftType": "TranscriberHoverTip",
    "file": "design-system/atoms/hover-tip.swift",
    "reason": "The words of a tooltip in a small window of its own, shown from the hover by transcriberHelp and never placed by a page."
@@ -3768,11 +3801,6 @@
    "reason": "The quote bars beside a quoted Markdown block, a rendering piece of Markdown response."
   },
   {
-   "swiftType": "TranscriberConfirmationCard",
-   "file": "recording-confirmation.swift",
-   "reason": "The one card the stop and discard dialogs draw inside their alert window, built only by TranscriberConfirmationAlert."
-  },
-  {
    "swiftType": "TranscriberPagePanel",
    "file": "custom-panel.swift",
    "reason": "The place of a panel drawn inside its page: side, room, keys and focus. Its content draws the surface."
@@ -3851,6 +3879,11 @@
    "swiftType": "InsightsLayoutUndoKeyMonitor",
    "file": "insights-card-editing.swift",
    "reason": "Command Z and Shift Command Z for the page layout only, leaving fields and open panels their own keys."
+  },
+  {
+   "swiftType": "TranscriberTextWrap",
+   "file": "design-system/atoms/text-wrap.swift",
+   "reason": "The balance and pretty wrap modes of the app's own wrapping texts, placed inside other parts and never by a page alone."
   }
  ]
 }

@@ -13,9 +13,36 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_PATH="${1:-/Applications/Skilled Transcriber.app}"
 OUTPUT_DIR="${2:-$ROOT/dist-release}"
 SIGN_TEAM_ID="${TRANSCRIBER_SIGN_TEAM_ID:-PYJLSWYJ2N}"
-DEFAULT_SIGN_IDENTITY="$(security find-identity -v -p codesigning | sed -n "s/.*\"\(Developer ID Application: .* (${SIGN_TEAM_ID})\)\"$/\\1/p")"
-DEFAULT_SIGN_IDENTITY="${DEFAULT_SIGN_IDENTITY%%$'\n'*}"
+# Free signing (off unless TRANSCRIBER_FREE_SIGN=1): the DMG is signed with
+# the same kept self-signed identity as the app, with no team lookup, no
+# hardened runtime and no timestamp, and the image is built without Finder
+# (see the free branch below). TRANSCRIBER_SIGN_KEYCHAIN may name the one
+# keychain codesign reads the identity from.
+FREE_SIGN="${TRANSCRIBER_FREE_SIGN:-0}"
+FREE_SIGN_IDENTITY="${TRANSCRIBER_FREE_SIGN_IDENTITY:-${TRANSCRIBER_SIGN_IDENTITY:-}}"
+SIGN_KEYCHAIN="${TRANSCRIBER_SIGN_KEYCHAIN:-}"
+CODESIGN_KEYCHAIN_ARGS=()
+if [[ -n "$SIGN_KEYCHAIN" ]]; then
+  CODESIGN_KEYCHAIN_ARGS=(--keychain "$SIGN_KEYCHAIN")
+fi
+DEFAULT_SIGN_IDENTITY=""
+if [[ "$FREE_SIGN" != "1" ]]; then
+  DEFAULT_SIGN_IDENTITY="$(security find-identity -v -p codesigning | sed -n "s/.*\"\(Developer ID Application: .* (${SIGN_TEAM_ID})\)\"$/\\1/p")"
+  DEFAULT_SIGN_IDENTITY="${DEFAULT_SIGN_IDENTITY%%$'\n'*}"
+fi
 SIGN_IDENTITY="${TRANSCRIBER_SIGN_IDENTITY:-$DEFAULT_SIGN_IDENTITY}"
+# Free mode refuses before any DMG work when its identity cannot be named, so
+# a missing name never leaves a half-built image behind.
+if [[ "$FREE_SIGN" == "1" ]]; then
+  if [[ -z "$FREE_SIGN_IDENTITY" || "$FREE_SIGN_IDENTITY" == "-" ]]; then
+    echo "TRANSCRIBER_FREE_SIGN=1 needs TRANSCRIBER_FREE_SIGN_IDENTITY naming the kept self-signed certificate (never '-')." >&2
+    exit 1
+  fi
+  if [[ -n "$SIGN_KEYCHAIN" && ! -f "$SIGN_KEYCHAIN" ]]; then
+    echo "Signing keychain not found: $SIGN_KEYCHAIN" >&2
+    exit 1
+  fi
+fi
 BACKGROUND_DIR="$ROOT/scripts/assets"
 
 if [[ ! -d "$APP_PATH" ]]; then
@@ -78,6 +105,20 @@ trap cleanup EXIT
 # App bundle + Applications symlink
 cp -R "$APP_PATH" "$STAGING/"
 ln -s /Applications "$STAGING/Applications"
+
+if [[ "$FREE_SIGN" == "1" ]]; then
+  # Built without Finder: no window opens and nothing is scripted, so the
+  # image carries the app and the Applications link in the plain layout. The
+  # Finder layout below stays the non-free path; a free image that needs the
+  # custom window must arrive with its layout already inside the staging
+  # folder rather than by driving Finder here.
+  echo "Creating plain free DMG: $DMG_NAME"
+  hdiutil create -volname "$APP_NAME" -srcfolder "$STAGING" -ov -format UDZO "$DMG_PATH"
+  codesign --force --timestamp=none ${CODESIGN_KEYCHAIN_ARGS[@]+"${CODESIGN_KEYCHAIN_ARGS[@]}"} --sign "$FREE_SIGN_IDENTITY" "$DMG_PATH"
+  echo "DMG created: $DMG_PATH ($(du -sh "$DMG_PATH" | cut -f1))"
+  echo "Signed with: $FREE_SIGN_IDENTITY"
+  exit 0
+fi
 
 # Background images (hidden folder — macOS Finder reads .background/)
 mkdir -p "$STAGING/.background"

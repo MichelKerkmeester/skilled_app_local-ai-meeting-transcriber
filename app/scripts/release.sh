@@ -11,7 +11,7 @@ set -euo pipefail
 #   - The latest GitHub release carries the Sparkle appcast referenced by SUFeedURL
 # Everything else is a mirror or marketing surface, not a release source.
 #
-# End-to-end release pipeline:
+# End-to-end release pipeline (default mode):
 #   1. Build and sign the app (hardened runtime + entitlements)
 #   2. Notarize + staple the app bundle
 #   3. Create a signed DMG from the stapled app
@@ -22,8 +22,10 @@ set -euo pipefail
 #   8. Open a PR for downstream release surfaces from the verified hosted DMG:
 #      - The committed copy of the appcast
 #      - Official Homebrew cask livecheck/autobump verification
+# Free mode keeps the draft, hosted-verification and feed order but skips
+# notarization, staples, runtime/Gatekeeper and Homebrew gates.
 #
-# Prerequisites:
+# Default-mode prerequisites:
 #   - Developer ID cert in keychain
 #   - Optional provisioning profile for com.skilled.transcriber:
 #       TRANSCRIBER_PROVISIONING_PROFILE=/path/to/profile.provisionprofile
@@ -34,6 +36,9 @@ set -euo pipefail
 # Usage: ./scripts/release.sh [version]
 #   e.g.: ./scripts/release.sh 0.5.0
 #   If no version given, auto-increments patch from latest GitHub release.
+# Free signing is off by default. Set TRANSCRIBER_FREE_SIGN=1 and name the kept
+# identity with TRANSCRIBER_FREE_SIGN_IDENTITY. Free mode requires a terminal
+# and the typed word yes before any network, push, tag or pull-request step.
 
 # 1. SETUP
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -64,6 +69,39 @@ if ! transcriber_spm_scratch_disabled; then
 else
   BUILD_ENV+=(TRANSCRIBER_DISABLE_SWIFTPM_SCRATCH_PATH=1)
 fi
+# Free signing is explicit and never inherits a team, profile or notary default.
+# The existing branch below remains the company signing seam; free mode skips
+# its notarization and runtime gates rather than weakening them.
+FREE_SIGN="${TRANSCRIBER_FREE_SIGN:-0}"
+FREE_SIGN_IDENTITY=""
+PROFILE_NAME=""
+SIGN_TEAM_ID=""
+SIGN_IDENTITY=""
+PROVISIONING_PROFILE=""
+if [[ "$FREE_SIGN" != "0" && "$FREE_SIGN" != "1" ]]; then
+  echo "TRANSCRIBER_FREE_SIGN must be 0 or 1." >&2
+  exit 2
+fi
+if [[ "$FREE_SIGN" == "1" ]]; then
+  if [[ ! -t 0 || ! -t 1 ]]; then
+    echo "ERROR: free release mode requires a terminal for its typed confirmation." >&2
+    exit 1
+  fi
+  FREE_SIGN_IDENTITY="${TRANSCRIBER_FREE_SIGN_IDENTITY:-${TRANSCRIBER_SIGN_IDENTITY:-}}"
+  if [[ -z "$FREE_SIGN_IDENTITY" || "$FREE_SIGN_IDENTITY" == "-" ]]; then
+    echo "TRANSCRIBER_FREE_SIGN=1 needs TRANSCRIBER_FREE_SIGN_IDENTITY naming the kept self-signed certificate (never '-')." >&2
+    exit 1
+  fi
+  SIGN_IDENTITY="$FREE_SIGN_IDENTITY"
+  if ! read -r -p "Type yes to allow network access, pushes, tags and pull requests: " RELEASE_NETWORK_YES; then
+    echo "ERROR: free release confirmation could not be read; nothing was published." >&2
+    exit 1
+  fi
+  if [[ "$RELEASE_NETWORK_YES" != "yes" ]]; then
+    echo "ERROR: free release mode needs the typed word yes; nothing was published." >&2
+    exit 1
+  fi
+else
 # The stored Keychain profile keeps the name it was created with, or notarization asks for a new sign-in.
 PROFILE_NAME="${TRANSCRIBER_NOTARY_PROFILE:-$(printf 'TXVlc2xpTm90YXJ5' | base64 -D)}"
 SIGN_TEAM_ID="${TRANSCRIBER_SIGN_TEAM_ID:-PYJLSWYJ2N}"
@@ -75,6 +113,7 @@ if [[ -z "$SIGN_IDENTITY" ]]; then
   exit 1
 fi
 PROVISIONING_PROFILE="${TRANSCRIBER_PROVISIONING_PROFILE:-}"
+fi
 OUTPUT_DIR="$ROOT/dist-release"
 INSTALL_DIR="${TRANSCRIBER_RELEASE_INSTALL_DIR:-$OUTPUT_DIR/install-root}"
 APP_DIR="${TRANSCRIBER_RELEASE_APP_DIR:-$INSTALL_DIR/Skilled Transcriber.app}"
@@ -214,6 +253,23 @@ EOF
   RELEASE_NOTES_ARGS=(--notes "$RELEASE_NOTES")
 fi
 
+if [[ "$FREE_SIGN" == "1" && "$RELEASE_NOTES_FROM_FILE" == "0" ]]; then
+  RELEASE_NOTES="$(cat <<EOF
+## Skilled Transcriber ${VERSION}
+
+Native macOS app — dictation + meeting transcription on Apple Silicon.
+
+### Install
+1. Download \`SkilledTranscriber-${VERSION}.dmg\`
+2. Open the DMG and drag Skilled Transcriber to Applications
+3. Launch from Applications
+
+Signed with a kept self-signed certificate. Apple has not notarized this build.
+EOF
+)"
+  RELEASE_NOTES_ARGS=(--notes "$RELEASE_NOTES")
+fi
+
 if ! git check-ref-format --branch "$RELEASE_METADATA_BRANCH" >/dev/null 2>&1; then
   echo "ERROR: Invalid release metadata branch: $RELEASE_METADATA_BRANCH" >&2
   exit 1
@@ -221,6 +277,11 @@ fi
 
 # 7. HOMEBREW VERIFICATION
 verify_homebrew_autobump() {
+  if [[ "$FREE_SIGN" == "1" ]]; then
+    echo "  Skipping Homebrew cask checks; the free fork release has no official cask."
+    HOMEBREW_CHECK_STATUS="skipped"
+    return 0
+  fi
   if [[ "$SKIP_HOMEBREW_CHECK" == "1" ]]; then
     echo "  Skipping official Homebrew cask livecheck because TRANSCRIBER_SKIP_HOMEBREW_CHECK=1."
     HOMEBREW_CHECK_STATUS="skipped"
@@ -288,12 +349,30 @@ resume_existing_release_publication() {
     exit 1
   fi
 
-  if ! "$ROOT/scripts/verify_update_flow.sh" \
-      --version "$VERSION" \
-      --appcast "$metadata_appcast" \
-      --dmg "$hosted_dmg" \
-      --require-release-notes \
-      --require-notarized; then
+  local resume_verify_args=(
+    --version "$VERSION"
+    --appcast "$metadata_appcast"
+    --dmg "$hosted_dmg"
+    --require-release-notes
+  )
+  if [[ "$FREE_SIGN" == "1" ]]; then
+    local local_dmg="$OUTPUT_DIR/SkilledTranscriber-${VERSION}.dmg"
+    if [[ ! -f "$local_dmg" ]]; then
+      echo "ERROR: The local DMG is needed to resume free-mode hash verification: $local_dmg" >&2
+      exit 1
+    fi
+    local local_sha hosted_sha
+    local_sha=$(shasum -a 256 "$local_dmg" | awk '{print $1}')
+    hosted_sha=$(shasum -a 256 "$hosted_dmg" | awk '{print $1}')
+    if [[ "$local_sha" != "$hosted_sha" ]]; then
+      echo "ERROR: Hosted DMG SHA256 $hosted_sha does not match local $local_sha; keeping $TAG a draft." >&2
+      exit 1
+    fi
+    resume_verify_args+=(--free --sha256 "$local_sha")
+  else
+    resume_verify_args+=(--require-notarized)
+  fi
+  if ! "$ROOT/scripts/verify_update_flow.sh" "${resume_verify_args[@]}"; then
     echo "ERROR: Existing release metadata or hosted artifact failed update-flow validation." >&2
     exit 1
   fi
@@ -378,16 +457,37 @@ echo "  Tests passed."
 echo "[2/13] Building and signing..."
 rm -rf "$INSTALL_DIR"
 mkdir -p "$INSTALL_DIR"
-RELEASE_BUILD_ENV=(
-  TRANSCRIBER_INSTALL_DIR="$INSTALL_DIR"
-  TRANSCRIBER_PROVISIONING_PROFILE="$PROVISIONING_PROFILE"
-  TRANSCRIBER_SIGN_IDENTITY="$SIGN_IDENTITY"
-  "${BUILD_ENV[@]}"
-)
+RELEASE_ENV_CLEAN=()
+if [[ "$FREE_SIGN" == "1" ]]; then
+  RELEASE_ENV_CLEAN=(
+    -u TRANSCRIBER_SIGN_TEAM_ID
+    -u TRANSCRIBER_NOTARY_PROFILE
+    -u TRANSCRIBER_PROVISIONING_PROFILE
+    -u TRANSCRIBER_SIGN_IDENTITY
+  )
+  RELEASE_BUILD_ENV=(
+    TRANSCRIBER_INSTALL_DIR="$INSTALL_DIR"
+    TRANSCRIBER_FREE_SIGN=1
+    TRANSCRIBER_FREE_SIGN_IDENTITY="$FREE_SIGN_IDENTITY"
+    TRANSCRIBER_SIGN_KEYCHAIN="${TRANSCRIBER_SIGN_KEYCHAIN:-}"
+    "${BUILD_ENV[@]}"
+  )
+else
+  RELEASE_BUILD_ENV=(
+    TRANSCRIBER_INSTALL_DIR="$INSTALL_DIR"
+    TRANSCRIBER_PROVISIONING_PROFILE="$PROVISIONING_PROFILE"
+    TRANSCRIBER_SIGN_IDENTITY="$SIGN_IDENTITY"
+    "${BUILD_ENV[@]}"
+  )
+fi
 echo "  Bundle ID: com.skilled.transcriber"
 echo "  Profile:   ${PROVISIONING_PROFILE:-none}"
 echo "  Identity:  $SIGN_IDENTITY"
-echo "y" | env "${RELEASE_BUILD_ENV[@]}" "$ROOT/scripts/build_native_app.sh" > /dev/null
+if [[ "$FREE_SIGN" == "1" ]]; then
+  echo "y" | env "${RELEASE_ENV_CLEAN[@]}" "${RELEASE_BUILD_ENV[@]}" "$ROOT/scripts/build_native_app.sh" > /dev/null
+else
+  echo "y" | env "${RELEASE_BUILD_ENV[@]}" "$ROOT/scripts/build_native_app.sh" > /dev/null
+fi
 echo "  Installed to $APP_DIR"
 if [[ ! -x "$GENERATE_APPCAST" ]]; then
   echo "ERROR: generate_appcast not found at $GENERATE_APPCAST" >&2
@@ -399,54 +499,83 @@ FLAGS=$(codesign -dvvv "$APP_DIR" 2>&1 | grep -o 'flags=0x[0-9a-f]*([^)]*)')
 echo "  Signature: $FLAGS"
 
 # --- Step 3: Notarize app bundle ---
-echo "[3/13] Notarizing app bundle with Apple (this may take several minutes)..."
-APP_ZIP="$OUTPUT_DIR/SkilledTranscriber-app-${VERSION}.zip"
-ditto -c -k --keepParent "$APP_DIR" "$APP_ZIP"
-NOTARY_OUTPUT=$(xcrun notarytool submit "$APP_ZIP" \
-  --keychain-profile "$PROFILE_NAME" \
-  --wait 2>&1)
-echo "$NOTARY_OUTPUT"
-rm -f "$APP_ZIP"
-
-if echo "$NOTARY_OUTPUT" | grep -q "status: Accepted"; then
-  echo "  App notarization accepted."
+if [[ "$FREE_SIGN" == "1" ]]; then
+  echo "[3/13] Skipping app notarization in free mode."
 else
-  echo "  App notarization FAILED. Fetching log..."
-  SUBMISSION_ID=$(echo "$NOTARY_OUTPUT" | grep "id:" | head -1 | awk '{print $2}')
-  xcrun notarytool log "$SUBMISSION_ID" --keychain-profile "$PROFILE_NAME" 2>&1
-  exit 1
+  echo "[3/13] Notarizing app bundle with Apple (this may take several minutes)..."
+  APP_ZIP="$OUTPUT_DIR/SkilledTranscriber-app-${VERSION}.zip"
+  ditto -c -k --keepParent "$APP_DIR" "$APP_ZIP"
+  NOTARY_OUTPUT=$(xcrun notarytool submit "$APP_ZIP" \
+    --keychain-profile "$PROFILE_NAME" \
+    --wait 2>&1)
+  echo "$NOTARY_OUTPUT"
+  rm -f "$APP_ZIP"
+
+  if echo "$NOTARY_OUTPUT" | grep -q "status: Accepted"; then
+    echo "  App notarization accepted."
+  else
+    echo "  App notarization FAILED. Fetching log..."
+    SUBMISSION_ID=$(echo "$NOTARY_OUTPUT" | grep "id:" | head -1 | awk '{print $2}')
+    xcrun notarytool log "$SUBMISSION_ID" --keychain-profile "$PROFILE_NAME" 2>&1
+    exit 1
+  fi
 fi
 
 # --- Step 4: Staple app bundle ---
-echo "[4/13] Stapling notarization ticket to app bundle..."
-xcrun stapler staple "$APP_DIR"
-echo "  App stapled."
+if [[ "$FREE_SIGN" == "1" ]]; then
+  echo "[4/13] Skipping app stapling in free mode."
+else
+  echo "[4/13] Stapling notarization ticket to app bundle..."
+  xcrun stapler staple "$APP_DIR"
+  echo "  App stapled."
+fi
 
 # --- Step 5: Create DMG from stapled app ---
-echo "[5/13] Creating DMG from stapled app..."
-"$ROOT/scripts/create_dmg.sh" "$APP_DIR" "$OUTPUT_DIR"
+if [[ "$FREE_SIGN" == "1" ]]; then
+  echo "[5/13] Creating plain free DMG..."
+  env \
+    -u TRANSCRIBER_SIGN_TEAM_ID \
+    -u TRANSCRIBER_NOTARY_PROFILE \
+    -u TRANSCRIBER_PROVISIONING_PROFILE \
+    -u TRANSCRIBER_SIGN_IDENTITY \
+    TRANSCRIBER_FREE_SIGN=1 \
+    TRANSCRIBER_FREE_SIGN_IDENTITY="$FREE_SIGN_IDENTITY" \
+    TRANSCRIBER_SIGN_KEYCHAIN="${TRANSCRIBER_SIGN_KEYCHAIN:-}" \
+    "$ROOT/scripts/create_dmg.sh" "$APP_DIR" "$OUTPUT_DIR"
+else
+  echo "[5/13] Creating DMG from stapled app..."
+  "$ROOT/scripts/create_dmg.sh" "$APP_DIR" "$OUTPUT_DIR"
+fi
 DMG_PATH="$OUTPUT_DIR/SkilledTranscriber-${VERSION}.dmg"
 
 # --- Step 6: Notarize DMG ---
-echo "[6/13] Notarizing DMG with Apple..."
-NOTARY_OUTPUT=$(xcrun notarytool submit "$DMG_PATH" \
-  --keychain-profile "$PROFILE_NAME" \
-  --wait 2>&1)
-echo "$NOTARY_OUTPUT"
-
-if echo "$NOTARY_OUTPUT" | grep -q "status: Accepted"; then
-  echo "  DMG notarization accepted."
+if [[ "$FREE_SIGN" == "1" ]]; then
+  echo "[6/13] Skipping DMG notarization in free mode."
 else
-  echo "  DMG notarization FAILED. Fetching log..."
-  SUBMISSION_ID=$(echo "$NOTARY_OUTPUT" | grep "id:" | head -1 | awk '{print $2}')
-  xcrun notarytool log "$SUBMISSION_ID" --keychain-profile "$PROFILE_NAME" 2>&1
-  exit 1
+  echo "[6/13] Notarizing DMG with Apple..."
+  NOTARY_OUTPUT=$(xcrun notarytool submit "$DMG_PATH" \
+    --keychain-profile "$PROFILE_NAME" \
+    --wait 2>&1)
+  echo "$NOTARY_OUTPUT"
+
+  if echo "$NOTARY_OUTPUT" | grep -q "status: Accepted"; then
+    echo "  DMG notarization accepted."
+  else
+    echo "  DMG notarization FAILED. Fetching log..."
+    SUBMISSION_ID=$(echo "$NOTARY_OUTPUT" | grep "id:" | head -1 | awk '{print $2}')
+    xcrun notarytool log "$SUBMISSION_ID" --keychain-profile "$PROFILE_NAME" 2>&1
+    exit 1
+  fi
 fi
 
 # --- Step 7: Staple DMG ---
-echo "[7/13] Stapling notarization ticket to DMG..."
-xcrun stapler staple "$DMG_PATH"
-echo "  DMG stapled."
+if [[ "$FREE_SIGN" == "1" ]]; then
+  echo "[7/13] Skipping DMG stapling in free mode."
+else
+  echo "[7/13] Stapling notarization ticket to DMG..."
+  xcrun stapler staple "$DMG_PATH"
+  echo "  DMG stapled."
+fi
 
 # Verify by mounting DMG and checking the app INSIDE it (simulates user experience)
 echo "  Verifying app inside DMG..."
@@ -456,6 +585,21 @@ if [[ -z "$MOUNT_POINT" ]]; then
   exit 1
 fi
 
+if [[ "$FREE_SIGN" == "1" ]]; then
+  if ! codesign --verify --deep --strict "$MOUNT_POINT/Skilled Transcriber.app"; then
+    echo "  RELEASE ABORTED: Free app signature inside DMG is invalid." >&2
+    exit 1
+  fi
+  if ! codesign --verify --strict "$DMG_PATH"; then
+    echo "  RELEASE ABORTED: Free DMG signature is invalid." >&2
+    exit 1
+  fi
+  "$ROOT/scripts/verify_local_only_entitlements.sh" "$MOUNT_POINT/Skilled Transcriber.app"
+  hdiutil detach "$MOUNT_POINT" -quiet 2>/dev/null
+  MOUNT_POINT=""
+  echo "  Verified: free app and DMG signatures are valid; no runtime or staple is required."
+  echo ""
+else
 SPCTL_RESULT=$(spctl -a -vv "$MOUNT_POINT/Skilled Transcriber.app" 2>&1)
 echo "  $SPCTL_RESULT"
 
@@ -491,6 +635,7 @@ echo "  DMG hardened runtime verified."
 
 echo "  Verified: app inside DMG is accepted by Gatekeeper and stapled."
 echo ""
+fi
 
 # --- Step 8: Commit version metadata before tagging ---
 echo "[8/13] Committing release metadata..."
@@ -562,6 +707,26 @@ if [[ "$LOCAL_SHA" != "$HOSTED_SHA" ]]; then
   exit 1
 fi
 
+if [[ "$FREE_SIGN" == "1" ]]; then
+  if ! codesign --verify --strict "$HOSTED_DMG"; then
+    echo "  RELEASE ABORTED: Hosted free DMG signature is invalid." >&2
+    exit 1
+  fi
+  echo "  Verifying app inside hosted DMG..."
+  HOSTED_MOUNT_POINT=$(hdiutil attach "$HOSTED_DMG" -nobrowse -readonly 2>&1 | grep "/Volumes" | awk -F'\t' '{print $NF}')
+  if [[ -z "$HOSTED_MOUNT_POINT" ]]; then
+    echo "  ERROR: Could not mount hosted DMG for verification" >&2
+    exit 1
+  fi
+  if ! codesign --verify --deep --strict "$HOSTED_MOUNT_POINT/Skilled Transcriber.app"; then
+    echo "  RELEASE ABORTED: Hosted free app signature is invalid." >&2
+    exit 1
+  fi
+  "$ROOT/scripts/verify_local_only_entitlements.sh" "$HOSTED_MOUNT_POINT/Skilled Transcriber.app"
+  hdiutil detach "$HOSTED_MOUNT_POINT" -quiet 2>/dev/null
+  HOSTED_MOUNT_POINT=""
+  echo "  Verified: hosted free app and DMG signatures are valid."
+else
 HOSTED_SPCTL_RESULT=$(spctl -a -vv -t open --context context:primary-signature "$HOSTED_DMG" 2>&1)
 echo "  $HOSTED_SPCTL_RESULT"
 
@@ -609,6 +774,7 @@ if ! echo "$HOSTED_APP_STAPLE_RESULT" | grep -q "worked"; then
   echo "  RELEASE ABORTED: App inside hosted DMG does not have a valid staple."
   exit 1
 fi
+fi
 
 # --- Step 11: Validate appcast metadata and open its PR while release stays draft ---
 echo "[11/13] Preparing appcast and release metadata PR..."
@@ -622,11 +788,20 @@ else
 fi
 
 echo "  Verifying Sparkle update flow metadata..."
-"$ROOT/scripts/verify_update_flow.sh" \
-  --version "$VERSION" \
-  --dmg "$DMG_PATH" \
-  --require-release-notes \
-  --require-notarized
+if [[ "$FREE_SIGN" == "1" ]]; then
+  "$ROOT/scripts/verify_update_flow.sh" \
+    --version "$VERSION" \
+    --dmg "$DMG_PATH" \
+    --require-release-notes \
+    --free \
+    --sha256 "$LOCAL_SHA"
+else
+  "$ROOT/scripts/verify_update_flow.sh" \
+    --version "$VERSION" \
+    --dmg "$DMG_PATH" \
+    --require-release-notes \
+    --require-notarized
+fi
 RELEASE_METADATA_VALIDATED=1
 
 git add docs/appcast.xml
@@ -661,7 +836,11 @@ RELEASE_URL=$(gh release view "$TAG" --json url -q .url)
 echo "  Release published: $RELEASE_URL"
 
 # --- Step 13: Verify the official Homebrew cask can see the new release ---
-echo "[13/13] Verifying official Homebrew cask livecheck..."
+if [[ "$FREE_SIGN" == "1" ]]; then
+  echo "[13/13] Skipping official Homebrew cask checks in free mode."
+else
+  echo "[13/13] Verifying official Homebrew cask livecheck..."
+fi
 verify_homebrew_autobump
 
 echo ""

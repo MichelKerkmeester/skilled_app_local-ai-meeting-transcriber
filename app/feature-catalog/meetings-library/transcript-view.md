@@ -47,7 +47,7 @@ The player stands at the foot of the transcript while its rows scroll, behind on
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 18: MeetingDocumentMode declares the notes and transcript modes |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 22: MeetingDocumentMode declares the notes and transcript modes |
 | `native/sources/native-app/meeting-edits.swift` | Handler | The open edit, its three outcomes, the file of unsaved edits and the alert that offers them |
 | `native/sources/native-app/transcript-speaker-picker.swift` | Handler | line 63: TranscriptSpeakerPicker builds the row speaker people picker and the one-line split |
 | `native/sources/native-app/transcript-turns.swift` | Shared | `TranscriptTurns` reads written names as speakers and splits a line of several turns, for display only |

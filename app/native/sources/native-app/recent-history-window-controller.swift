@@ -115,6 +115,10 @@ struct DashboardFrameStore {
 // MARK: - 6. RECENT HISTORY WINDOW CONTROLLER
 @MainActor
 final class RecentHistoryWindowController: NSObject, NSWindowDelegate {
+    func window(_ window: NSWindow, willPositionSheet sheet: NSWindow, using rect: NSRect) -> NSRect {
+        TranscriberDialogPlacement.sheetRect(for: sheet, in: window, proposed: rect)
+    }
+
     typealias ReadyAction = () -> Void
 
     private let store: DictationStore

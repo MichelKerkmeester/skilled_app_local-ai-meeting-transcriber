@@ -37,7 +37,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | Heading | The Menu label and each group's heading | Yes |
 | Row | A destination row, 28 points high and one point apart | No |
 | Folder row | A folder in the Meetings tree | No |
-| Count | A destination or folder count in the trailing column | Yes |
+| Count | A destination count directly beside its word, in the shared `SidebarCount` part, in the quiet `textTertiary` ink | Yes |
 | Shortcut hint | A View menu key on hover or focus | Yes |
 | Update badge | A shared `TranscriberUpdateBadge` beside Settings | Yes |
 | Settings row | The pinned Settings destination | No |
@@ -64,9 +64,9 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 
 | State | What changes |
 |---|---|
-| Hover | The row takes `backgroundHover` and shows its shortcut hint in place of its count |
+| Hover | The row takes `backgroundHover` and shows its shortcut hint at the right end, while its count stays beside its word |
 | Pressed | `backgroundHover` shows with a faint `textPrimary` overlay at `opacityFaint` |
-| Focused | The shared 2 point focus ring shows and the shortcut hint replaces the count |
+| Focused | The shared 2 point focus ring shows and the shortcut hint shows at the right end |
 | Selected | `surfaceSelected` fills the row and the selected trait shows. The glyph is `accentText` and the label `textPrimary` |
 | Disabled | Start meeting is disabled while a meeting records or starts |
 
@@ -104,7 +104,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 - The capture control is pinned under the header on every page. At rest it is a quiet full-width Start meeting row with the Command-N key cap, and its plate comes with the pointer.
 - While a meeting records, a two line live pill takes its place. It is one container with the meeting title over Recording or Paused and the clock.
 - The pill keeps the columns and the text size of the rows under it. The dot stands where their icons stand, and the words where their names stand.
-- Stop is a coral icon inside the pill. It ends where shortcuts and counts end, and its own plate comes with the pointer.
+- Stop is a coral icon inside the pill. It ends where the shortcuts end, and its own plate comes with the pointer.
 - The pill uses a red dot while recording and amber while paused or processing. The dot never carries the state alone.
 - The pill label and its accessibility value say Recording or Paused in words.
 
@@ -157,8 +157,15 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 - The Settings row at the foot reserves the icon column and the whole Settings label.
 - It draws the update badge label size while it fits, then its indicator size before the label could wrap.
 - Update marks use `TranscriberUpdateBadge` beside Settings. The collapsed rail keeps its update dot from the same status value.
-- Destination rows share one fixed trailing column for their count and shortcut hint. Revealing the hint on hover or focus never shifts the row.
-- A New tag stands at the end of that column. It gives way to the shortcut hint while it shows and retires for good after its destination is visited.
+
+### The mark at the right of a row
+
+- Destination rows keep no fixed column at the right.
+- The shortcut hint and the New tag take the room they draw and keep none while nothing shows.
+- The count beside the word stands while word, gap and count fit in the room that is really free.
+- It gives way only to a mark really on show, before the word could be cut.
+- At the standard width revealing the hint on hover or focus moves nothing.
+- A New tag stands at the right end of the row. It gives way to the shortcut hint while it shows and retires for good after its destination is visited.
 
 ### Tree columns
 
@@ -166,12 +173,12 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 - A 20 point leading slot in the plate holds the grip. Each level moves in by 12 points.
 - A folder one level deep keeps a name such as Design reviews whole. Folders step 29 points like the pages.
 - The Meetings icon and name stand on the line of the rows above and below it.
-### Tree arrows and counts
+### Tree arrows
 
-- A row that holds folders draws its arrow just before its count, Meetings included.
-- The arrow takes 16 points and its target is 24. The count behind it stands in a column of 16, so the arrows line up.
-- The count of a folder without subfolders takes its own width, 4 points after the name's room.
-- Counts end on one edge. New folder stands before the arrow of the Meetings row.
+- A row that holds folders draws its arrow at the right end of the row, Meetings included. Folder rows draw no count.
+- The arrow takes 16 points and its target is 24, which reaches 4 points past its room on each side.
+- The Meetings count stands directly beside its word, 4 points after it. On a narrow column it gives way before the word is cut.
+- New folder stands before the arrow of the Meetings row.
 - A `listHairline` guide under each parent's leading slot marks the rows nested below it.
 
 ### Edges and cues
@@ -195,7 +202,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 
 ### Dragging and ordering
 
-- The six-dot grip takes the empty leading slot on hover, on keyboard focus and while the row drags. The count stays visible.
+- The six-dot grip takes the empty leading slot on hover, on keyboard focus and while the row drags.
 - The folder grip shows an open hand under the pointer. A group heading keeps the arrow because a click folds it.
 - Release, cancellation, a hidden handle and a window without the keyboard release the claim and restore the arrow.
 - Whole folder and destination rows keep the arrow because a click opens them.
@@ -247,7 +254,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 
 ### Focus
 
-- Keyboard navigation draws the shared 2 point focus ring and reveals the shortcut hint in place of the count.
+- Keyboard navigation draws the shared 2 point focus ring and reveals the shortcut hint at the right end. The count stays beside its word.
 - A mouse click leaves no ring and shows no keyboard hint.
 - The Settings update badge is its own focus stop. For an app update it reads "View available update".
 - For a model update it reads "View available model update". Its help names the same destination.
@@ -279,7 +286,7 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 61 tokens</b></summary>
+<summary><b>All 60 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -319,9 +326,8 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `SidebarViewMetrics.groupActionsWidth` | `rem(24)` | - |
 | `borderStrong` | `#FFFFFF at 0.36` | The edge of a field or check box that must read at 3 to 1. |
 | `paneTitle` | `fontSize 16 px, fontWeight 600` | The paneTitle type role at 16 points with semibold weight. |
-| `SidebarViewMetrics.treeCountWidth` | `rem(16)` | The column of a count behind an arrow. It holds two digits, so the arrows line up. |
 | `SidebarViewMetrics.meetingsHeaderActionWidth` | `rem(24)` | The width of the meetings header action in the sidebar. |
-| `SidebarViewMetrics.folderArrowRoom` | `rem(16)` | The room the arrow takes between a name and its count. |
+| `SidebarViewMetrics.folderArrowRoom` | `rem(16)` | The room the arrow takes at the right end of a row. |
 | `SidebarViewMetrics.folderDisclosureTarget` | `rem(24)` | The arrow's own target, which reaches past its room so the row keeps its columns. |
 | `SidebarViewMetrics.folderArrowOverhang` | `(folderDisclosureTarget - folderArrowRoom) / 2` | - |
 | `TranscriberBrowserMetrics.hoverDelay` | `.milliseconds(500)` | Long enough that a pointer crossing a row does not open a card, short enough to feel direct. Radix HoverCard opens at 700 ms, which is slow for a dense list. |
@@ -334,10 +340,10 @@ The dashboard's navigation column: brand, search, capture control, destinations,
 | `surfaceBorder` | `#FFFFFF at 0.19` | The hairline edge of a card or a divider. |
 | `SidebarViewMetrics.rowClickOutset` | `0.5` | Half the point between two rows, in plain points. |
 | `backgroundHover` | `#1C1916` | A row or control under the pointer. |
-| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `accent` | `#E6E6E6` | Fills for selection marks, check boxes, progress and played bars. Never the resting face of a button. |
 | `spacing20` | `20 px` | A gap or inset of 20 points on the shared spacing scale. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
+| `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `SidebarViewMetrics.dragChipMaxWidth` | `rem(320)` | The most width a dragged sidebar chip takes. |
 | `SidebarViewMetrics.cutRowOpacity` | `0.001` | - |

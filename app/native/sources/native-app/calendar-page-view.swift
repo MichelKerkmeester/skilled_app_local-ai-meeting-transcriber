@@ -1381,7 +1381,7 @@ struct CalendarPageView: View {
             () -> (recorded: [MeetingRecord], names: [Int64: [String]], playable: [Int64: String],
                    summaries: [Int64: String], taskCounts: [Int64: Int]) in
             let store = DictationStore(databaseURL: databaseURL)
-            let recorded = (try? store.meetings(startingFrom: range.start, to: range.end)) ?? []
+            let recorded = (try? store.meetings(startingFrom: range.start, to: range.end, excludingPending: true)) ?? []
             var names: [Int64: [String]] = [:]
             var playable: [Int64: String] = [:]
             var summaries: [Int64: String] = [:]
@@ -1428,7 +1428,7 @@ struct CalendarPageView: View {
             () -> (series: [MeetingRecord], names: [Int64: [String]], playable: [Int64: String],
                    summaries: [Int64: String], taskCounts: [Int64: Int]) in
             let store = DictationStore(databaseURL: databaseURL)
-            let series = (try? store.meetingsByCalendarEventIDs(eventIDs, seriesIDs: seriesIDs)) ?? []
+            let series = (try? store.meetingsByCalendarEventIDs(eventIDs, seriesIDs: seriesIDs, excludingPending: true)) ?? []
             var names: [Int64: [String]] = [:]
             var playable: [Int64: String] = [:]
             var summaries: [Int64: String] = [:]
@@ -1483,7 +1483,7 @@ struct CalendarPageView: View {
             in: range, disabledIDs: Set(appState.config.disabledCalendarIDs))
         let recorded = await Task.detached(priority: .utility) { () -> [MeetingRecord] in
             let store = DictationStore(databaseURL: databaseURL)
-            return (try? store.meetings(startingFrom: range.start, to: range.end)) ?? []
+            return (try? store.meetings(startingFrom: range.start, to: range.end, excludingPending: true)) ?? []
         }.value
         let events = await answer.events
         monthDotsCache.store(

@@ -9,6 +9,7 @@ enum MeetingsCopy {
     enum Shared {
         static let cancel = "Cancel"
         static let delete = "Delete"
+        static let deleteFolder = "Delete folder"
         static func deleted(_ name: String) -> String { "Deleted \"\(name)\"" }
         static func notDeleted(_ name: String) -> String { "Couldn't delete \"\(name)\"" }
         static let folderStays = "The folder and its meetings are still there."
@@ -126,18 +127,18 @@ enum MeetingsCopy {
     enum Alerts {
         static let renameMeetingQuestion = "Rename meeting"
         static let meetingTitlePlaceholder = "Meeting title"
-        static let rename = "Rename"
+        static let rename = "Rename meeting"
         static let newFolderQuestion = "New folder"
         static let folderNamePlaceholder = "Folder name"
-        static let create = "Create"
-        static let newFolderMessage = "Create a new folder and move this meeting into it."
+        static let create = "Create folder"
+        static let newFolderMessage = "This meeting moves into the new folder."
 
         static func deleteFolderTitle(_ name: String) -> String { "Delete \"\(name)\"?" }
 
         static func deleteFolderMessage(directMeetings count: Int) -> String {
-            guard count > 0 else { return "This folder will be permanently removed. Subfolders will be kept." }
+            guard count > 0 else { return "Removes the folder and keeps its subfolders." }
             let noun = count == 1 ? "meeting" : "meetings"
-            return "\(count) \(noun) in this folder will be moved to Unfiled. Subfolders will be kept."
+            return "Removes the folder. \(count) \(noun) in it \(count == 1 ? "moves" : "move") to Unfiled and its subfolders stay."
         }
 
         static let renameRefusedToast = "Not saved"

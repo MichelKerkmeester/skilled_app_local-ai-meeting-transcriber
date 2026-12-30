@@ -642,7 +642,8 @@ struct ChatPageView: View {
                             showsNewChatButton: true,
                             showsActionBar: false,
                             pageRows: true,
-                            onNewChat: { startNewChat() })
+                            onNewChat: { startNewChat() },
+                            controller: controller)
                             .frame(width: historyWidth)
                             .overlay(alignment: .trailing) {
                                 chatHistoryDivider(window: proxy.size.width)

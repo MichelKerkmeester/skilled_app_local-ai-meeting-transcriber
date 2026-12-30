@@ -43,6 +43,7 @@ enum StateShotCatalog {
             CalendarScreenColumnShots.screens(),
             CalendarScreenPanelStateShots.screens(),
             CalendarScreenWriteStateShots.screens() + CalendarScreenReachShots.screens(),
+            CalendarScreenNewEventShots.screens(),
         ]
         return parts.flatMap { $0 }
     }

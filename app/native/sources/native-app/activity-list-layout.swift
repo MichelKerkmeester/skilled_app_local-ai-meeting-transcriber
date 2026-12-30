@@ -522,7 +522,7 @@ enum ActivityActionLogic {
     static func deleteConfirmation(for entry: TimelineEntry) -> (title: String, button: String, message: String) {
         switch entry {
         case .dictation:
-            return ("Delete dictation", "Delete", "Are you sure you want to delete this dictation? This cannot be undone.")
+            return ("Delete this dictation?", "Delete dictation", "Deletes its text and saved sound from this Mac.")
         case .meeting(let record):
             return (MeetingCopy.Delete.title, MeetingCopy.Delete.button, MeetingCopy.Delete.message(meetingTitle: record.title))
         }

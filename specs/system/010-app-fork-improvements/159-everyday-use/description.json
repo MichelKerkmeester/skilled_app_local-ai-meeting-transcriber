@@ -1,0 +1,25 @@
+{
+  "specFolder": "system/010-app-fork-improvements/159-everyday-use",
+  "description": "A downloadable DMG install with automatic Sparkle updates outside the Mac App Store",
+  "keywords": [
+    "downloadable",
+    "dmg",
+    "install",
+    "automatic",
+    "sparkle",
+    "outside",
+    "mac",
+    "app",
+    "store"
+  ],
+  "lastUpdated": "2026-12-30T07:41:26.829Z",
+  "specId": "159",
+  "folderSlug": "everyday-use",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

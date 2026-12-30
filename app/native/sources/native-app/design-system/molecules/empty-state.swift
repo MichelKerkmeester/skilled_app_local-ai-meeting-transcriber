@@ -91,7 +91,7 @@ struct TranscriberEmptyState<Action: View>: View {
                     .accessibilityHidden(true)
             }
 
-            Text(title)
+            TranscriberTextWrap(title, mode: .balance)
                 .font(TranscriberTheme.title3Semibold())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .multilineTextAlignment(isLeading ? .leading : .center)
@@ -100,7 +100,7 @@ struct TranscriberEmptyState<Action: View>: View {
                 .accessibilityAddTraits(.isHeader)
 
             if let detail {
-                Text(detail)
+                TranscriberTextWrap(detail, mode: .balance)
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textRow)
                     .multilineTextAlignment(isLeading ? .leading : .center)

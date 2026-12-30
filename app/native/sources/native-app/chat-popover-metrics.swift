@@ -18,6 +18,11 @@ import Foundation
 import SwiftUI
 import TranscriberCore
 
+extension PerformanceCounters.Name {
+    /// One explicit measure of a child by a bar or chat layout, asked of the child itself.
+    static let barMeasureRequests = PerformanceCounters.Name(rawValue: "barMeasureRequests")
+}
+
 // ═══════════════════════════════════════════════════════════════
 // MARK: - 2. CHAT LAYOUT - Chat window widths and header heights
 // ═══════════════════════════════════════════════════════════════
@@ -485,27 +490,44 @@ struct ChatQuestionGridLayout: Layout {
         return fits(2, cell: widest) ? 2 : 1
     }
 
-    private func grid(_ width: CGFloat?, _ subviews: Subviews,
-                      rowColumnMinimum: CGFloat) -> (columns: Int, cell: CGSize) {
-        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        let cell = CGSize(width: sizes.map(\.width).max() ?? 0, height: sizes.map(\.height).max() ?? 0)
-        return (Self.columns(count: subviews.count, widest: cell.width, spacing: spacing, width: width,
-                             rowColumnMinimum: rowColumnMinimum), cell)
+    /// The one intrinsic size every cell takes, measured once for these subviews. The column
+    /// count still follows each width it is given, so a new width places from the same cell.
+    struct Cache {
+        var cell: CGSize?
     }
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    func makeCache(subviews: Subviews) -> Cache { Cache() }
+
+    func updateCache(_ cache: inout Cache, subviews: Subviews) {
+        cache = Cache()
+    }
+
+    private func cell(_ subviews: Subviews, cache: inout Cache) -> CGSize {
+        if let cell = cache.cell { return cell }
+        PerformanceCounters.count(.barMeasureRequests, by: subviews.count)
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let cell = CGSize(width: sizes.map(\.width).max() ?? 0, height: sizes.map(\.height).max() ?? 0)
+        cache.cell = cell
+        return cell
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
         guard !subviews.isEmpty else { return .zero }
-        let (columns, cell) = grid(proposal.width, subviews, rowColumnMinimum: rowColumnMinimum)
+        let cell = cell(subviews, cache: &cache)
+        let columns = Self.columns(count: subviews.count, widest: cell.width, spacing: spacing,
+                                   width: proposal.width, rowColumnMinimum: rowColumnMinimum)
         let rows = (subviews.count + columns - 1) / columns
         return CGSize(width: CGFloat(columns) * cell.width + CGFloat(columns - 1) * spacing,
                       height: CGFloat(rows) * cell.height + CGFloat(rows - 1) * spacing)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
         guard !subviews.isEmpty else { return }
         // The bounds are the size answered above, which already holds the choice of rows, so the
         // row's minimum is not asked again. Half a point keeps a width rounded down on its count.
-        let (columns, cell) = grid(bounds.width + 0.5, subviews, rowColumnMinimum: 0)
+        let cell = cell(subviews, cache: &cache)
+        let columns = Self.columns(count: subviews.count, widest: cell.width, spacing: spacing,
+                                   width: bounds.width + 0.5, rowColumnMinimum: 0)
         for (index, subview) in subviews.enumerated() {
             subview.place(at: CGPoint(x: bounds.minX + CGFloat(index % columns) * (cell.width + spacing),
                                       y: bounds.minY + CGFloat(index / columns) * (cell.height + spacing)),
@@ -536,12 +558,36 @@ struct ChatTwoColumnLayout: Layout {
         width >= 2 * minimumColumnWidth + spacing ? 2 : 1
     }
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    /// The cell heights at one cell width, measured once for these subviews at that width.
+    /// A placing pass at a new cell width measures its own heights.
+    struct Cache {
+        var cellWidth: CGFloat?
+        var heights: [CGFloat] = []
+    }
+
+    func makeCache(subviews: Subviews) -> Cache { Cache() }
+
+    func updateCache(_ cache: inout Cache, subviews: Subviews) {
+        cache = Cache()
+    }
+
+    private func heights(_ subviews: Subviews, cellWidth: CGFloat, cache: inout Cache) -> [CGFloat] {
+        if cache.cellWidth == cellWidth, cache.heights.count == subviews.count {
+            return cache.heights
+        }
+        PerformanceCounters.count(.barMeasureRequests, by: subviews.count)
+        let heights = subviews.map { $0.sizeThatFits(ProposedViewSize(width: cellWidth, height: nil)).height }
+        cache.cellWidth = cellWidth
+        cache.heights = heights
+        return heights
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
         guard !subviews.isEmpty else { return .zero }
         let width = proposal.width ?? (2 * minimumColumnWidth + spacing)
         let columns = Self.columns(width: width, spacing: spacing, minimumColumnWidth: minimumColumnWidth)
         let cellWidth = (width - CGFloat(columns - 1) * spacing) / CGFloat(columns)
-        let heights = subviews.map { $0.sizeThatFits(ProposedViewSize(width: cellWidth, height: nil)).height }
+        let heights = heights(subviews, cellWidth: cellWidth, cache: &cache)
         var total: CGFloat = 0
         for start in stride(from: 0, to: heights.count, by: columns) {
             if total > 0 { total += spacing }
@@ -550,14 +596,15 @@ struct ChatTwoColumnLayout: Layout {
         return CGSize(width: width, height: total)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
         guard !subviews.isEmpty else { return }
         let columns = Self.columns(width: bounds.width, spacing: spacing, minimumColumnWidth: minimumColumnWidth)
         let cellWidth = (bounds.width - CGFloat(columns - 1) * spacing) / CGFloat(columns)
+        let heights = heights(subviews, cellWidth: cellWidth, cache: &cache)
         var y = bounds.minY
         for start in stride(from: 0, to: subviews.count, by: columns) {
             let end = min(start + columns, subviews.count)
-            let rowHeight = (start..<end).map { subviews[$0].sizeThatFits(ProposedViewSize(width: cellWidth, height: nil)).height }.max() ?? 0
+            let rowHeight = heights[start..<end].max() ?? 0
             for index in start..<end {
                 subviews[index].place(at: CGPoint(x: bounds.minX + CGFloat(index - start) * (cellWidth + spacing), y: y),
                                       anchor: .topLeading,

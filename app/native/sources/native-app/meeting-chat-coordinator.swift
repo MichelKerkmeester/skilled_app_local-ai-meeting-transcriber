@@ -363,7 +363,13 @@ final class MeetingChatCoordinator {
     @ObservationIgnored var isRecording: @MainActor () -> Bool = { false }
     @ObservationIgnored private var activitySessionID: UUID?
     private var selectionVersion = UUID()
-    private(set) var sessions: [MeetingChatSession] = []
+    private var storedSessions: [MeetingChatSession] = []
+    var pendingDeletes: PendingDeletes?
+    /// Every saved chat but those waiting to be deleted.
+    var sessions: [MeetingChatSession] {
+        guard let pendingDeletes, !pendingDeletes.isEmpty else { return storedSessions }
+        return storedSessions.filter { !pendingDeletes.hides(.chat, $0.id.uuidString) }
+    }
     private(set) var hasChatHistory = false
     private(set) var turns: [MeetingChatTurn] = []
     /// The conversation whose turns `turns` holds; differs from the selection while it loads.
@@ -685,9 +691,9 @@ final class MeetingChatCoordinator {
         }
     }
     private func publishHistory(_ snapshot: MeetingChatHistorySnapshot, requested: UUID?) {
-        sessions = snapshot.sessions
+        storedSessions = snapshot.sessions
         hasChatHistory = snapshot.hasChatHistory
-        let sessionIDs = Set(sessions.map(\.id))
+        let sessionIDs = Set(storedSessions.map(\.id))
         composerDrafts = composerDrafts.filter { $0.key == nil || sessionIDs.contains($0.key!) }
         composerQuotes = composerQuotes.filter { $0.key == nil || sessionIDs.contains($0.key!) }
         if fileDrafts.count > 512 { fileDrafts = fileDrafts.filter { $0.key == nil || sessionIDs.contains($0.key!) } }
@@ -1308,7 +1314,7 @@ final class MeetingChatCoordinator {
         for task in titleTasks.values { task.cancel() }
         initialization?.cancel(); historyLoad?.cancel(); searchPreparation?.cancel()
         tasks.removeAll(); titleTasks.removeAll()
-        sessions = []; turns = []; turnsSessionID = nil
+        storedSessions = []; turns = []; turnsSessionID = nil
     }
 
     func stop() {
@@ -1353,6 +1359,31 @@ final class MeetingChatCoordinator {
         }
         TranscriberToastSpeech.announce(ChatCopy.ChatPopoverCopy.chatDeleted(name))
         return true
+    }
+    /// The open chat is about to be deleted: a running answer stops and a new chat stands in its place.
+    func leaveChat() {
+        if activeSessionID != nil, activeSessionID == selectedSessionID { stop() }
+        startDraft()
+    }
+    /// The real delete of a chat that waited. It runs at once, so a quit does not leave the chat behind.
+    func commitDelete(id: UUID) {
+        let name = chatName(id, among: storedSessions)
+        failedDelete = nil
+        cancelTitle(sessionID: id)
+        if activeSessionID == id { stop() }
+        do {
+            try store.deleteSession(id: id)
+            composerDrafts[id] = nil; composerQuotes[id] = nil; fileDrafts[id] = nil; composerUndoIdentities[id] = nil
+            storedSessions.removeAll { $0.id == id }
+            scheduleHistoryReload()
+        } catch {
+            let message = ChatCopy.ChatPopoverCopy.chatNotDeleted(name)
+            failedDelete = (id, message)
+            errorMessage = message
+        }
+    }
+    private func chatName(_ id: UUID, among list: [MeetingChatSession]) -> String {
+        list.first { $0.id == id }?.title ?? ChatCopy.ChatPopoverCopy.chat
     }
     /// The delete that failed, so its notice can offer it again.
     private(set) var failedDelete: (id: UUID, message: String)?

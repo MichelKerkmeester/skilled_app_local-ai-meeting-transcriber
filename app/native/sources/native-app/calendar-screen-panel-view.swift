@@ -389,7 +389,7 @@ struct CalendarScreenPanelView: View {
             if changes {
                 HStack(spacing: TranscriberTheme.spacing4) {
                     if detail.canEdit {
-                        footIcon(.pencilSimple, CalendarCopy.Shared.edit) {
+                        footIcon(.pencilSimple, CalendarScreenPanelCopy.editEvent) {
                             context.gate.submit(CalendarEditProposal(
                                 kind: .edit, event: event, old: slot, draft: CalendarEventDraft(event)))
                         }
@@ -402,7 +402,7 @@ struct CalendarScreenPanelView: View {
                         }
                     }
                     if detail.canEdit {
-                        footIcon(.trash, CalendarCopy.Shared.delete) {
+                        footIcon(.trash, CalendarScreenPanelCopy.removeWord(for: event)) {
                             context.gate.submit(CalendarEditProposal(kind: .delete, event: event, old: slot))
                         }
                     }
@@ -496,6 +496,13 @@ struct CalendarScreenPanelView: View {
                 .font(TranscriberTheme.calloutMedium())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
+            connectOffer
+        }
+    }
+
+    /// The way to connect an account: the sentence and the buttons that lead there.
+    private var connectOffer: some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             paragraph(CalendarScreenPanelCopy.connectSentence)
             buttonRow {
                 Button { Task { await controller.connectGoogleCalendarAccount() } } label: {
@@ -645,6 +652,19 @@ struct CalendarScreenPanelView: View {
                     consentCard(asks)
                     paragraph(CalendarScreenPanelCopy.chosenTimeKept(kept))
                     if !targets.isEmpty { writableChoice(draft, targets: targets) }
+                }
+            }
+        } else if lacksAccounts, CalendarScreenTargets.all(appState: appState, controller: controller).isEmpty {
+            // No account and no Mac calendar takes a new event: a form would save nowhere, so
+            // the panel says how to connect one and keeps the chosen time.
+            let kept = CalendarScreenPanelModel.keptTime(
+                start: draft.event.start, end: draft.event.end, calendar: context.calendar)
+            pane(title: CalendarScreenPanelCopy.noAccounts, width: width) {
+                EmptyView()
+            } content: {
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
+                    connectOffer
+                    paragraph(CalendarScreenPanelCopy.chosenTimeKept(kept))
                 }
             }
         } else {
@@ -823,7 +843,7 @@ struct CalendarScreenPanelView: View {
         let series = event.resolvedCalendarOccurrence.seriesID
         let found = await Task.detached(priority: .utility) {
             (try? DictationStore(databaseURL: databaseURL).meetingsByCalendarEventIDs(
-                [event.id], seriesIDs: series.map { [$0] } ?? [])) ?? []
+                [event.id], seriesIDs: series.map { [$0] } ?? [], excludingPending: true)) ?? []
         }.value
         guard !Task.isCancelled else { return }
         nextSeries = found

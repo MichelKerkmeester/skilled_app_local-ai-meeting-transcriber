@@ -206,18 +206,17 @@ struct MeetingListItemView: View {
                 .frame(width: TranscriberTheme.controlHeight, height: TranscriberTheme.controlHeight)
         }
         .fixedSize()
-        .alert(MeetingCopy.Shared.newFolder, isPresented: $showNewFolderPrompt) {
-            TextField(MeetingCopy.Shared.newFolderName, text: $newFolderName)
-            Button(MeetingCopy.Shared.create) {
+        .transcriberDialog(isPresented: $showNewFolderPrompt, title: MeetingCopy.Shared.newFolder,
+                           message: MeetingCopy.Shared.newFolderMessage,
+                           placeholder: MeetingCopy.Shared.newFolderName, text: $newFolderName, actions: [
+            .init(title: MeetingCopy.Shared.create) {
                 let trimmed = newFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !trimmed.isEmpty {
                     onCreateFolderAndMove?(trimmed)
                 }
-            }
-            Button(MeetingCopy.Shared.cancel, role: .cancel) {}
-        } message: {
-            Text(MeetingCopy.Shared.newFolderMessage)
-        }
+            },
+            .cancel(MeetingCopy.Shared.cancel),
+        ])
     }
 
     private func folderRowSections() -> [TranscriberActionSection] {

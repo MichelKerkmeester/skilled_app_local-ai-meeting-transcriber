@@ -61,18 +61,17 @@ struct DesignReviewExperimentalTests {
         #expect(badged.accessibilityLabel == indicator.accessibilityLabel)
     }
 
-    @Test("the count column keeps its width when hover or keyboard focus reveals the shortcut hint")
+    @Test("the mark at the right takes the room it draws when hover or keyboard focus reveals the shortcut hint")
     func sidebarCountColumnStableOnHoverAndFocus() {
-        let rest = SidebarRowAccessory.accessory(for: .dictations, isHovered: false, isFocused: false,
-                                                 dictationCount: 8, dictionaryCount: 6)
-        let hovered = SidebarRowAccessory.accessory(for: .dictations, isHovered: true, isFocused: false,
-                                                    dictationCount: 8, dictionaryCount: 6)
-        let focused = SidebarRowAccessory.accessory(for: .dictations, isHovered: false, isFocused: true,
-                                                    dictationCount: 8, dictionaryCount: 6)
-        #expect(rest == .count(8))
+        // The count beside the word does not change when the key appears at the right, and no
+        // fixed column keeps room for it while it is not drawn.
+        #expect(SidebarRowAccessory.count(for: .dictations, dictationCount: 8, dictionaryCount: 6) == 8)
+        let rest = SidebarRowAccessory.accessory(for: .dictations, isHovered: false, isFocused: false)
+        let hovered = SidebarRowAccessory.accessory(for: .dictations, isHovered: true, isFocused: false)
+        let focused = SidebarRowAccessory.accessory(for: .dictations, isHovered: false, isFocused: true)
+        #expect(rest == .none)
         #expect(hovered == focused)
         #expect(hovered == .shortcut(SidebarShortcuts.shortcut(for: .dictations)!))
-        #expect(SidebarRowAccessory.trailingColumnWidth == 28)
     }
 
     @Test("a New tag retires after its destination is visited and stays retired")

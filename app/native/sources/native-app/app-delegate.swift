@@ -694,12 +694,14 @@ final class SparkleUpdateDelegate: NSObject, SPUUpdaterDelegate, SPUStandardUser
         }
         lastPresentedAt = Date()
 
-        let alert = NSAlert()
+        let alert = TranscriberConfirmationAlert()
+        alert.glyph = .failure
         alert.messageText = "Update did not finish"
         alert.informativeText = UpdateFailureGuidance.message
         alert.alertStyle = .warning
-        alert.addButton(withTitle: "Open Download Page")
-        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: "Open download page")
+        alert.addButton(withTitle: "Close")
+        alert.cancelIndex = 1
 
         if alert.runModal() == .alertFirstButtonReturn,
            let url = URL(string: UpdateFailureGuidance.downloadPageURLString) {
@@ -740,11 +742,7 @@ enum UpdateFailureGuidance {
 
     static let downloadPageURLString = "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/releases"
 
-    static let message = """
-    Please quit \(AppIdentity.displayName), reopen it from Applications, and try the update once more.
-
-    If this keeps happening, download the latest DMG and replace \(AppIdentity.displayName) manually. This can happen when the local updater cannot finish preparing or replacing the app.
-    """
+    static let message = "Quit \(AppIdentity.displayName), open it from Applications and update again. If it fails again, download the latest version and replace the app."
 
     static func isNoUpdateError(_ error: NSError) -> Bool {
         guard error.domain == SUSparkleErrorDomain else { return false }

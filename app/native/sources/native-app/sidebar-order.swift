@@ -124,29 +124,31 @@ enum SidebarShortcuts {
     }
 }
 
-/// What a destination row shows on its right, beside any New badge.
+/// What a destination row shows on its right, beside any New badge. The mark takes the room it
+/// draws and keeps none while it draws nothing, so the count beside the word gives way only to
+/// a key sign or tag really on show.
 enum SidebarRowAccessory: Equatable {
     case none
-    case count(Int)
     case shortcut(TranscriberShortcut)
 
-    /// The fixed trailing column that the count and the shortcut hint share, so revealing a key
-    /// on pointer hover or keyboard focus never shifts the row.
-    static let trailingColumnWidth: CGFloat = 28
-
     /// The View menu key while the pointer is over the row or the keyboard rests on it, else
-    /// the count of a row that has one: Dictations counts its dictations and Dictionary its
-    /// words. Meetings and its folders keep their own counts.
-    static func accessory(for tab: DashboardTab, isHovered: Bool, isFocused: Bool = false,
-                          dictationCount: Int, dictionaryCount: Int = 0,
-                          calendarCount: Int = 0) -> SidebarRowAccessory {
+    /// nothing. The count of a row stands beside its word, not at the right.
+    static func accessory(for tab: DashboardTab, isHovered: Bool, isFocused: Bool = false) -> SidebarRowAccessory {
         if (isHovered || isFocused), let shortcut = SidebarShortcuts.shortcut(for: tab) {
             return .shortcut(shortcut)
         }
-        if tab == .dictations, dictationCount > 0 { return .count(dictationCount) }
-        if tab == .dictionary, dictionaryCount > 0 { return .count(dictionaryCount) }
-        if tab == .calendar, calendarCount > 0 { return .count(calendarCount) }
         return .none
+    }
+
+    /// The count a destination row draws directly beside its word, where the page has one:
+    /// Dictations counts its dictations, Dictionary its words and Calendar the meetings still
+    /// to come today, and a page that shows no count draws none. Meetings keeps its own count.
+    static func count(for tab: DashboardTab, dictationCount: Int, dictionaryCount: Int = 0,
+                      calendarCount: Int = 0) -> Int? {
+        if tab == .dictations, dictationCount > 0 { return dictationCount }
+        if tab == .dictionary, dictionaryCount > 0 { return dictionaryCount }
+        if tab == .calendar, calendarCount > 0 { return calendarCount }
+        return nil
     }
 }
 

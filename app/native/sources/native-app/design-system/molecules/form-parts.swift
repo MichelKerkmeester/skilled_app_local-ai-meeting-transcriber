@@ -66,7 +66,7 @@ struct TranscriberFormSectionHeader<Trailing: View>: View {
                 trailing
             }
             if let help {
-                Text(help)
+                TranscriberTextWrap(help, mode: .pretty)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)

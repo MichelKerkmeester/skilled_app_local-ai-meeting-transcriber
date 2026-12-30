@@ -44,7 +44,7 @@ Once a chat has turns, the Chat page scope stands as chips over the field, one p
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-chat-scope-picker.swift` | Handler | line 8: MeetingChatScopePicker collects the selection and the date range, line 170: MeetingChatScopeChooser is the start page in-window chooser |
-| `native/sources/native-app/meeting-chat-view.swift` | Handler | line 40: MeetingChatView hosts the start column and its scope row and chooser |
+| `native/sources/native-app/meeting-chat-view.swift` | Handler | line 68: MeetingChatView hosts the start column and its scope row and chooser |
 | `native/sources/native-app/meeting-chat-coordinator.swift` | Shared | `setScope` and `addMeetingToScope` store the scope on the conversation |
 | `native/sources/native-app/meeting-chat-scope-policy.swift` | Shared | `suggestedScope`, `validDates` and `dateBounds` bound the choice |
 | `native/sources/transcriber-core/meeting-chat-models.swift` | Shared | line 7: MeetingChatSelection and line 13: MeetingChatScope carry the value |

@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/158-cli-app-usage/006-pictures-page-audit",
+  "spec_folder": "system/010-app-fork-improvements/158-cli-app-usage/006-pictures-page-audit",
+  "parent_id": "system/010-app-fork-improvements/158-cli-app-usage",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "pictures page audit",
+      "phase 6 pictures page audit",
+      "pictures page audit plan",
+      "pictures page audit tasks",
+      "pictures page audit acceptance criteria",
+      "pictures page audit implementation summary"
+    ],
+    "key_topics": [
+      "pictures",
+      "page",
+      "audit",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "bot",
+      "cannot"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "specs/system/010-app-fork-improvements/158-cli-app-usage/006-pictures-page-audit/spec.md",
+      "specs/system/010-app-fork-improvements/158-cli-app-usage/006-pictures-page-audit/plan.md",
+      "specs/system/010-app-fork-improvements/158-cli-app-usage/006-pictures-page-audit/tasks.md",
+      "specs/system/010-app-fork-improvements/158-cli-app-usage/006-pictures-page-audit/acceptance-criteria.md",
+      "app/design-system/guides/interface-finder.md"
+    ],
+    "entities": [],
+    "causal_summary": "A bot that cannot see cannot judge a layout",
+    "created_at": "2026-12-30T10:31:18Z",
+    "last_save_at": "2026-12-30T10:42:38.856Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:2e484eda5810adb5b61778bbf50109a8c93af27cec0481691ff246f92729b7ca",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9c0d1311157da20ee3eb8f68123c6c554d11cc7b864d6cd688373d747088c4a0",
+      "plan.md": "974f7f78262da7655fa79d9565b1fcf53fd042956c365fa9ef4836f62a0644ce",
+      "tasks.md": "6eb92a42786c89d4f2daf18eae882cd6dcab326b62ce1dcd7e4374eb3f06b199",
+      "implementation-summary.md": "b3d03d14727241c0c026bd512884279099f6c64afbf8a65afdf928b84893728a"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

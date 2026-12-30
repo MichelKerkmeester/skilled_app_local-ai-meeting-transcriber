@@ -143,6 +143,7 @@ struct TranscriberTabScroller<ID: Hashable, Row: View>: View {
             ScrollView(.horizontal) {
                 scrollingRow
             }
+            .contentMargins(.bottom, 0, for: .scrollContent)
             .coordinateSpace(name: TranscriberTabStripSpace.name)
             .scrollIndicators(.hidden)
             .scrollTargetBehavior(.viewAligned)

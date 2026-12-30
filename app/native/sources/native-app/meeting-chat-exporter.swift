@@ -92,7 +92,7 @@ enum MeetingChatExporter {
             let panel = savePanel(format: format)
             MeetingExporter.presentSavePanel(panel) { destination in
                 do { try save(markdown: content, destination: destination, pdf: format == .pdf); ProductAnalytics.event(.chat, .result_action, fields: [.action: .export]); NSWorkspace.shared.open(destination) }
-                catch { let alert = NSAlert(); alert.messageText = "Export failed"; alert.informativeText = error.localizedDescription; alert.runModal() }
+                catch { let alert = TranscriberConfirmationAlert(); alert.glyph = .failure; alert.messageText = "The export did not finish"; alert.informativeText = error.localizedDescription; alert.addButton(withTitle: "Close"); alert.runModal() }
             }
         }
     }

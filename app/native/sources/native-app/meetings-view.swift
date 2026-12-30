@@ -1890,13 +1890,14 @@ private struct MeetingPeopleDirectory: View {
         }
         .task(id: revision) { await refreshReview() }
         .onReceive(NotificationCenter.default.publisher(for: .meetingParticipantsDidChange)) { _ in revision += 1 }
-        .confirmationDialog("Merge these people?", isPresented: Binding(get: { candidate != nil }, set: { if !$0 { candidate = nil } }), titleVisibility: .visible, presenting: candidate) { pair in
-            Button("Merge as \(pair.first.displayName)") { Task { await merge(pair, keep: pair.first) } }
-            Button("Merge as \(pair.second.displayName)") { Task { await merge(pair, keep: pair.second) } }
-            Button("Cancel", role: .cancel) { candidate = nil }
-        } message: { pair in
-            Text("Choose a name for the merged person. Their meetings and email addresses will be combined. You can undo this from Merged people.")
-        }
+        .transcriberDialog(isPresented: Binding(get: { candidate != nil }, set: { if !$0 { candidate = nil } }),
+                           title: "Merge these people?",
+                           message: "Pick the name to keep. Their meetings and email addresses are combined, and Merged people can undo it.",
+                           actions: candidate.map { pair in
+            [pair.first, pair.second].map { keep in
+                TranscriberDialogAction(title: "Merge as \(keep.displayName)", role: .secondary) { Task { await merge(pair, keep: keep) } }
+            } + [.cancel("Cancel") { candidate = nil }]
+        } ?? [])
     }
 
     func refreshReview() async {

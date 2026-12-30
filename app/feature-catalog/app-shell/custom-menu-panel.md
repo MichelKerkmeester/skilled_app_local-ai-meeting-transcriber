@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 The app's menus, pickers, pop-up buttons, pull-downs, scope chips, context menus, the status item panel and date fields are custom design-system controls, not native SwiftUI or AppKit menus. The one component family is the Menu panel (`TranscriberActionPanel` and its model) drawn by the floating host `TranscriberMenuPanelWindow`. The custom date field and calendar (`TranscriberDateField`, `TranscriberCalendarPanelView`) join the same family on the same floating surface.
 
-A person meets the Menu panel on every list and meeting surface through Command-K, on a right click or Control-click, on the status item button, and behind every pop-up button, chip, pull-down, settings row, picker and date field. A list longer than its panel ends on a whole row above a More below line that fades at the end of the list. The only native dropdowns left are the macOS menu bar menus, the system text editing menu, the save and open panels, `NSAlert`, and the share and contact pickers.
+A person meets the Menu panel on every list and meeting surface through Command-K, on a right click or Control-click, on the status item button, and behind every pop-up button, chip, pull-down, settings row, picker and date field. A list longer than its panel ends on a whole row above a More below line that fades at the end of the list. The only native dropdowns left are the macOS menu bar menus, the system text editing menu, the save and open panels, the system alerts of a first start or an install, and the share and contact pickers.
 
 ---
 

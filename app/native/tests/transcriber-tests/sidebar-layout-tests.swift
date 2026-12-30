@@ -100,19 +100,23 @@ struct SidebarShortcutTests {
         #expect(SidebarMetrics.rowHeight == 28)
     }
 
-    @Test("Hover shows the key in place of the count; Dictations counts its dictations")
+    @Test("The count stays beside the word on hover; the key shows at the right; Dictations counts its dictations")
     func accessories() {
-        #expect(SidebarRowAccessory.accessory(for: .dictations, isHovered: false, dictationCount: 312) == .count(312))
-        #expect(SidebarRowAccessory.accessory(for: .dictations, isHovered: true, dictationCount: 312)
+        // The count a page draws beside its word does not change on hover or focus.
+        #expect(SidebarRowAccessory.count(for: .dictations, dictationCount: 312) == 312)
+        #expect(SidebarRowAccessory.count(for: .dictations, dictationCount: 0) == nil)
+        #expect(SidebarRowAccessory.count(for: .about, dictationCount: 5) == nil)
+        #expect(SidebarRowAccessory.count(for: .dictionary, dictationCount: 0, dictionaryCount: 35) == 35)
+        #expect(SidebarRowAccessory.count(for: .dictionary, dictationCount: 0, dictionaryCount: 0) == nil)
+        #expect(SidebarRowAccessory.count(for: .calendar, dictationCount: 0, calendarCount: 3) == 3)
+        #expect(SidebarRowAccessory.count(for: .calendar, dictationCount: 0, calendarCount: 0) == nil)
+        // The mark at the right is the View menu key on hover or focus, else nothing.
+        #expect(SidebarRowAccessory.accessory(for: .dictations, isHovered: false) == .none)
+        #expect(SidebarRowAccessory.accessory(for: .dictations, isHovered: true)
             == SidebarShortcuts.shortcut(for: .dictations).map(SidebarRowAccessory.shortcut))
-        #expect(SidebarRowAccessory.accessory(for: .dictations, isHovered: false, dictationCount: 0) == .none)
-        #expect(SidebarRowAccessory.accessory(for: .about, isHovered: true, dictationCount: 5) == .none)
-        #expect(SidebarRowAccessory.accessory(for: .dictionary, isHovered: false, dictationCount: 0, dictionaryCount: 35) == .count(35))
-        #expect(SidebarRowAccessory.accessory(for: .dictionary, isHovered: false, dictationCount: 0, dictionaryCount: 0) == .none)
-        #expect(SidebarRowAccessory.accessory(for: .calendar, isHovered: false, dictationCount: 0, calendarCount: 3) == .count(3))
-        #expect(SidebarRowAccessory.accessory(for: .calendar, isHovered: true, dictationCount: 0, calendarCount: 3)
+        #expect(SidebarRowAccessory.accessory(for: .about, isHovered: true) == .none)
+        #expect(SidebarRowAccessory.accessory(for: .calendar, isHovered: false, isFocused: true)
             == SidebarShortcuts.shortcut(for: .calendar).map(SidebarRowAccessory.shortcut))
-        #expect(SidebarRowAccessory.accessory(for: .calendar, isHovered: false, dictationCount: 0, calendarCount: 0) == .none)
     }
 
     // Fails when the sidebar counts stored entries, so one word behind three heard forms
@@ -652,7 +656,7 @@ struct SidebarTreeAndRailTests {
         #expect(source.contains("SidebarMoreBelow(reach: reach, cue: cue)"))
         #expect(source.contains(".frame(height: SidebarViewMetrics.scrollFadeHeight)"))
         #expect(source.contains("private var pinnedFooterMinimumHeight: CGFloat { rem(360) }"))
-        // A folder's count takes its own width, so no fixed column narrows the name beside it.
+        // A folder row draws no count and no fixed column narrows the name beside it.
         let start = try #require(source.range(of: "private func meetingFilterRowContent("))
         let end = try #require(source.range(of: "private func hoverFolder("))
         #expect(!source[start.lowerBound..<end.lowerBound].contains("trailingColumnWidth"))
@@ -661,7 +665,7 @@ struct SidebarTreeAndRailTests {
         #expect(!source.contains("TranscriberIcon(.stop, size: TranscriberTheme.glyphMedium, weight: .state)"))
     }
 
-    @Test("A heading leaves with its first row, a folded tree marks its row and the update tag ends on the count edge")
+    @Test("A heading leaves with its first row, a folded tree marks its row and the update tag ends on the row's trailing edge")
     func headingsHeldCaretAndUpdateTag() throws {
         // A heading of 30 over a row of 28 with 1 between them: at 341 both just fit in 400.
         let room: CGFloat = 1 + 28
@@ -675,32 +679,36 @@ struct SidebarTreeAndRailTests {
         let header = try #require(source.range(of: "private var meetingsSection: some View {"))
         let tree = try #require(source.range(of: "if meetingsExpanded {", range: header.upperBound..<source.endIndex))
         let row = source[header.lowerBound..<tree.lowerBound]
-        // The row and the unseen copy that places the New folder button take the same column.
-        #expect(row.components(separatedBy: "                        meetingsCount\n").count == 3)
+        // The count stands once, beside the word, and no unseen copy places the New folder button.
+        #expect(row.components(separatedBy: "meetingsCount").count == 2)
+        #expect(!row.contains(".hidden()"))
         let settings = try #require(source.range(of: "private func settingsRowContent("))
         let rail = try #require(source.range(of: "private var collapsedSettingsItem"))
         #expect(source[settings.lowerBound..<rail.lowerBound].contains(".padding(.trailing, sidebarRowHorizontalPadding)\n            }"))
     }
 
-    /// Fails when the arrow of a parent takes so much room that a common folder name is cut.
-    @Test("The arrow and the count of a parent folder leave its name whole")
+    /// Fails when the arrow of a parent takes so much room that a common folder name is cut, or
+    /// when a folder name no longer keeps the room the removed count column freed.
+    @Test("The arrow of a parent folder leaves its name whole in the room the count freed")
     func arrowLeavesTheFolderNameWhole() {
-        func width(_ count: String, column: CGFloat = 0) -> CGFloat {
-            NSHostingView(rootView: SidebarCount(text: count, minWidth: column)).fittingSize.width
-        }
-        let column = SidebarViewMetrics.treeCountWidth
-        // One and two digits stand in one column, so the arrows line up. Three widen it.
-        #expect(abs(width("6", column: column) - column) <= 0.5)
-        #expect(abs(width("37", column: column) - column) <= 0.5)
-        #expect(width("128", column: column) > column + 0.5)
-
         // The row is the plate of 180 less the slot, the icon, the gap before the name and the
-        // trailing inset.
+        // trailing inset. A folder row draws no count, so the name keeps the room the count took.
         let room = rem(180) - SidebarTreeLayout.iconLeading(depth: 0) - rem(20) - TranscriberTheme.spacing6 - rem(8)
-        for label in ["Client projects", "Design reviews", "Product launch"] {
-            let name = (label as NSString).size(withAttributes: [.font: AppFonts.font(size: 13, weight: .regular)]).width
-            #expect(name.rounded(.up) <= room - SidebarViewMetrics.folderArrowRoom - column, "\(label) is cut")
+        let font = AppFonts.font(size: 13, weight: .regular)
+        func width(_ label: String) -> CGFloat {
+            (label as NSString).size(withAttributes: [.font: font]).width.rounded(.up)
         }
+        for label in ["Client projects", "Design reviews", "Product launch"] {
+            #expect(width(label) <= room - SidebarViewMetrics.folderArrowRoom, "\(label) is cut")
+        }
+        // Grow a name until the room the removed count column left would cut it; it must still
+        // fit the room the arrow leaves, so the freed room is really the name's.
+        let freedColumn = rem(16)
+        var candidate = "Design reviews"
+        while width(candidate) <= room - SidebarViewMetrics.folderArrowRoom - freedColumn {
+            candidate += "s"
+        }
+        #expect(width(candidate) <= room - SidebarViewMetrics.folderArrowRoom, "\(candidate) is cut")
     }
 
     @Test("A cue above takes no room, so the list counts its whole height")

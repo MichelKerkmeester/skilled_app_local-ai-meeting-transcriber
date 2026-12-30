@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/158-cli-app-usage/003-person-input",
+  "description": "Phase 3: person-input",
+  "keywords": [
+    "phase",
+    "person-input"
+  ],
+  "lastUpdated": "2026-12-30T10:31:16.143Z",
+  "specId": "003",
+  "folderSlug": "person-input",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "158-cli-app-usage"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

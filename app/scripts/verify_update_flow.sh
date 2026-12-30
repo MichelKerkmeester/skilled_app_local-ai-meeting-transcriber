@@ -15,8 +15,10 @@ DMG_PATH=""
 APP_NAME="SkilledTranscriber"
 EXPECTED_FEED_URL="https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/releases/latest/download/appcast.xml"
 SKIP_DMG=0
+FREE_MODE=0
 REQUIRE_NOTARIZED=0
 REQUIRE_RELEASE_NOTES=0
+EXPECTED_SHA256=""
 
 # 2. USAGE
 usage() {
@@ -35,8 +37,10 @@ Options:
   --app-name <name>         Update artifact name. Defaults to SkilledTranscriber.
   --feed-url <url>          Expected SUFeedURL. Defaults to the production appcast.
   --skip-dmg                Only validate appcast metadata. Suitable for CI.
+  --free                    Require free-mode artifact checks and --sha256 with a DMG.
+  --sha256 <hex>            Require the DMG SHA-256 to match this lowercase digest.
   --require-release-notes   Require item-level release notes in the appcast.
-  --require-notarized       Also require Gatekeeper/stapler checks for DMG and app.
+  --require-notarized       Also require hardened runtime and Gatekeeper/stapler checks.
   -h, --help                Show this help.
 USAGE
 }
@@ -76,6 +80,14 @@ while [[ $# -gt 0 ]]; do
       SKIP_DMG=1
       shift
       ;;
+    --free)
+      FREE_MODE=1
+      shift
+      ;;
+    --sha256)
+      EXPECTED_SHA256="${2:?missing value for --sha256}"
+      shift 2
+      ;;
     --require-notarized)
       REQUIRE_NOTARIZED=1
       shift
@@ -98,6 +110,19 @@ done
 
 SHORT_VERSION="${SHORT_VERSION:-$VERSION}"
 ARTIFACT_VERSION="${ARTIFACT_VERSION:-$VERSION}"
+
+if [[ "$FREE_MODE" == "1" && "$REQUIRE_NOTARIZED" == "1" ]]; then
+  echo "ERROR: --free and --require-notarized are separate signing modes." >&2
+  exit 2
+fi
+if [[ -n "$EXPECTED_SHA256" && ! "$EXPECTED_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+  echo "ERROR: --sha256 needs exactly 64 lowercase hexadecimal characters." >&2
+  exit 2
+fi
+if [[ "$FREE_MODE" == "1" && "$SKIP_DMG" != "1" && -z "$EXPECTED_SHA256" ]]; then
+  echo "ERROR: --free needs --sha256 when validating a DMG." >&2
+  exit 2
+fi
 
 # 4. APPCAST VALIDATION
 if [[ ! -f "$APPCAST" ]]; then
@@ -248,6 +273,15 @@ if [[ "$DMG_LENGTH" != "$APPCAST_LENGTH" ]]; then
 fi
 echo "DMG length OK: $DMG_LENGTH bytes"
 
+if [[ -n "$EXPECTED_SHA256" ]]; then
+  DMG_SHA256="$(shasum -a 256 "$DMG_PATH" | awk '{print $1}')"
+  if [[ "$DMG_SHA256" != "$EXPECTED_SHA256" ]]; then
+    echo "ERROR: DMG SHA256 $DMG_SHA256 does not match expected $EXPECTED_SHA256" >&2
+    exit 1
+  fi
+  echo "DMG SHA256 OK: $DMG_SHA256"
+fi
+
 MOUNT_POINT=""
 SWIFT_VERIFY_FILE=""
 HDIUTIL_ATTACH_LOG=""
@@ -370,17 +404,19 @@ if ! APP_CODESIGN_RESULT="$(codesign --verify --deep --strict --verbose=2 "$APP_
 fi
 echo "App code signature OK."
 
-if ! APP_SIGNATURE_DETAILS="$(codesign -dvvv "$APP_PATH" 2>&1)"; then
-  echo "$APP_SIGNATURE_DETAILS" >&2
-  echo "ERROR: codesign failed for app bundle; app may be unsigned." >&2
-  exit 1
+if [[ "$REQUIRE_NOTARIZED" == "1" ]]; then
+  if ! APP_SIGNATURE_DETAILS="$(codesign -dvvv "$APP_PATH" 2>&1)"; then
+    echo "$APP_SIGNATURE_DETAILS" >&2
+    echo "ERROR: codesign failed for app bundle; app may be unsigned." >&2
+    exit 1
+  fi
+  if ! echo "$APP_SIGNATURE_DETAILS" | grep -q "flags=.*runtime"; then
+    echo "$APP_SIGNATURE_DETAILS" >&2
+    echo "ERROR: app bundle is missing hardened runtime flag." >&2
+    exit 1
+  fi
+  echo "App hardened runtime OK."
 fi
-if ! echo "$APP_SIGNATURE_DETAILS" | grep -q "flags=.*runtime"; then
-  echo "$APP_SIGNATURE_DETAILS" >&2
-  echo "ERROR: app bundle is missing hardened runtime flag." >&2
-  exit 1
-fi
-echo "App hardened runtime OK."
 
 if ! DMG_CODESIGN_RESULT="$(codesign --verify --strict --verbose=2 "$DMG_PATH" 2>&1)"; then
   echo "$DMG_CODESIGN_RESULT" >&2

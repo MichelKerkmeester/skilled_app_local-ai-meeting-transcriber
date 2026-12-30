@@ -71,6 +71,8 @@ Each phase lists its new files, changed files, shared parts, what it waits for a
 | 10 | 010-questions-and-states/ | The commit gate: ask before mail, ask which occurrences, say what a provider cannot do | Planned |
 | 11 | 011-narrow-zoom-keys/ | Folding, 150 percent, every key and every spoken label | Planned |
 | 12 | 012-switch-over/ | Make the new page the page, remove the old one, prove nothing was lost | Planned |
+| 13 | 013-visible-new-event/ | A New event button in the head and the way from it to a saved Google event | In Progress |
+| 14 | 014-edit-and-cancel-google-meetings/ | Change and cancel existing Google meetings, proven with a real test event beside the operator | Planned |
 
 ### Phase Transition Rules
 1. Packet 146's calendar value code and read fields must be in the branch first. Then 001 and 002 start together.

@@ -392,7 +392,7 @@ public struct MeetingRecord: Identifiable, Codable, Equatable, Sendable {
     public let rawTranscript: String
     public let formattedNotes: String
     public let wordCount: Int
-    public let folderID: Int64?
+    public private(set) var folderID: Int64?
     public let calendarEventID: String?
     public let calendarOccurrence: CalendarOccurrenceReference?
     public let micAudioPath: String?
@@ -429,6 +429,13 @@ public struct MeetingRecord: Identifiable, Codable, Equatable, Sendable {
     public let pauses: MeetingPauses
     /// Marked "Do not share". A way out reads the store again, so this only draws the sign.
     public let doNotShare: Bool
+
+    /// The same row outside its folder, for a list whose folder is about to be deleted.
+    public func leavingFolder() -> Self {
+        var copy = self
+        copy.folderID = nil
+        return copy
+    }
 
     public init(
         id: Int64,
@@ -1207,7 +1214,7 @@ public struct FolderMeetingRow: Identifiable, Equatable, Sendable {
     public let title: String
     public let startTime: String
     public let durationSeconds: Double
-    public let folderID: Int64?
+    public private(set) var folderID: Int64?
     /// Whether any recording of the meeting is still stored. A meeting whose audio was not kept
     /// or was deleted later was recorded too, so a reader that lists recorded meetings reads
     /// this beside the length, without a second read per meeting.
@@ -1217,6 +1224,13 @@ public struct FolderMeetingRow: Identifiable, Equatable, Sendable {
     public let status: MeetingStatus
     public let source: MeetingSource
     public let pauses: MeetingPauses
+
+    /// The same row outside its folder, for a list whose folder is about to be deleted.
+    public func leavingFolder() -> Self {
+        var copy = self
+        copy.folderID = nil
+        return copy
+    }
 
     public init(id: Int64, title: String, startTime: String, durationSeconds: Double,
                 folderID: Int64?, hasRecording: Bool = false,

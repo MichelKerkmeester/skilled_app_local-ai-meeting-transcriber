@@ -180,7 +180,7 @@ struct TranscriberHoverTip: View {
     let text: String
 
     var body: some View {
-        Text(text)
+        TranscriberTextWrap(text, mode: .pretty)
             .font(TranscriberTheme.callout())
             .foregroundStyle(TranscriberTheme.textPrimary)
             .multilineTextAlignment(.leading)

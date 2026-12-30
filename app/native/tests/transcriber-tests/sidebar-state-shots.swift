@@ -13,7 +13,7 @@ enum SidebarStateShots {
     typealias Shot = ScreenshotReferenceRenderTests.Shot
 
     static func screens() -> [Shot] {
-        var shots = picture("23v-sidebar-deep-tree", "Three folder levels: Design reviews with 14 meetings one level deep and with 10 as a folded parent, a very long name, 128 meetings in one folder and the selected folder") { fixture in
+        var shots = picture("23v-sidebar-deep-tree", "Three folder levels with a very long name, a folded parent and the selected folder; no folder row draws a count") { fixture in
             fixture.showFolderBrowser(folder: "Workshops")
             let folded = seedDeepTree(fixture)
             fixture.sidebarRenderState = SidebarRenderState(collapsedFolderIDs: [folded])
@@ -54,7 +54,7 @@ enum SidebarStateShots {
             fixture.appState.meetingProcessingStageByMeeting[fixture.processingMeetingID] = .transcribingAudio
         }
         // Tall enough that the Dictations row under the pointer is in view at 150 percent too.
-        shots += picture("23z-sidebar-hover", "The pointer on Dictations, whose key takes the place of its count, and on a folder, which shows its grip",
+        shots += picture("23z-sidebar-hover", "The pointer on Dictations, whose key stands at the right while its count stays beside its word, and on a folder, which shows its grip",
                   size: NSSize(width: 1225, height: 960)) { fixture in
             fixture.showFolderBrowser()
             fixture.sidebarRenderState = SidebarRenderState(hoveredTab: .dictations, hoveredFolderID: fixture.folderID("Hiring"))
@@ -176,6 +176,62 @@ enum SidebarStateShots {
             fixture.showFolderBrowser(folder: "Workshops")
             _ = seedDeepTree(fixture)
         }
+        // The count order of the rows: every count beside its word, folder rows without a
+        // count, and the arrows at the right end of their rows. Every name in them is invented.
+        shots += picture("23sd-counts-wide", "The standard column with a folder selected: the Meetings count beside its word, folder rows without counts, the new folder button and the arrow at the right end, and the page counts beside their words") { fixture in
+            fixture.showFolderBrowser(folder: "Workshops")
+            _ = seedDeepTree(fixture)
+            fixture.sidebarRenderState = SidebarRenderState(collapsedFolderIDs: [9_005])
+        }
+        shots += picture("23sd-counts-narrow", "The narrowest column at 168 points: the same rows, where a count gives way before a word is cut") { fixture in
+            fixture.showFolderBrowser(folder: "Workshops")
+            _ = seedDeepTree(fixture)
+            fixture.sidebarRenderState = SidebarRenderState(collapsedFolderIDs: [9_005])
+            // The chosen width stands in the volatile domain the render resets before every
+            // picture, and the live store reads it again before the capture.
+            var domain: [String: Any] = ["AppleLocale": "en_150", "AppleLanguages": ["en"],
+                                         MeetingsFolderBrowserMemory.storageKey: ""]
+            domain["panelWidth.\(TranscriberPanelWidthID.sidebar)"] = CGFloat(168)
+            UserDefaults.standard.setVolatileDomain(domain, forName: UserDefaults.argumentDomain)
+        }
+        shots += picture("23sd-counts-narrow-hover", "The narrowest column at 168 points with the pointer on Dictionary: its key stands at the right and its count gives way to it, while the word stays whole") { fixture in
+            fixture.showFolderBrowser(folder: "Workshops")
+            _ = seedDeepTree(fixture)
+            fixture.sidebarRenderState = SidebarRenderState(collapsedFolderIDs: [9_005], hoveredTab: .dictionary)
+            // The chosen width stands in the volatile domain the render resets before every
+            // picture, and the live store reads it again before the capture.
+            var domain: [String: Any] = ["AppleLocale": "en_150", "AppleLanguages": ["en"],
+                                         MeetingsFolderBrowserMemory.storageKey: ""]
+            domain["panelWidth.\(TranscriberPanelWidthID.sidebar)"] = CGFloat(168)
+            UserDefaults.standard.setVolatileDomain(domain, forName: UserDefaults.argumentDomain)
+        }
+        shots += picture("23sd-counts-tree-open", "Every parent open: each arrow stands at the right end of its row") { fixture in
+            fixture.showFolderBrowser(folder: "Workshops")
+            _ = seedDeepTree(fixture)
+            fixture.sidebarRenderState = SidebarRenderState(collapsedFolderIDs: [])
+        }
+        shots += picture("23sd-counts-tree-closed", "Both top parents closed: their arrows stand at the right end, turned to the right") { fixture in
+            fixture.showFolderBrowser(folder: "Workshops")
+            _ = seedDeepTree(fixture)
+            fixture.sidebarRenderState = SidebarRenderState(collapsedFolderIDs: [9_001, 9_005])
+        }
+        shots += picture("23sd-counts-selected", "The Meetings row selected with no folder chosen, its count beside its word and the tree open under it") { fixture in
+            fixture.showFolderBrowser()
+            _ = seedDeepTree(fixture)
+            fixture.sidebarRenderState = SidebarRenderState(collapsedFolderIDs: [9_005])
+        }
+        shots += picture("23sd-counts-hover", "The pointer on Dictations, whose key stands at the right while its count stays beside its word, and on a folder, which shows its grip") { fixture in
+            fixture.showFolderBrowser(folder: "Workshops")
+            _ = seedDeepTree(fixture)
+            fixture.sidebarRenderState = SidebarRenderState(hoveredTab: .dictations,
+                                                            hoveredFolderID: fixture.folderID("Client projects"))
+        }
+        shots += picture("23sd-counts-large", "A library of over a thousand meetings: the Meetings count reads 1.3k beside its word") { fixture in
+            fixture.showFolderBrowser(folder: "Workshops")
+            _ = seedDeepTree(fixture)
+            publishMeetings(fixture, 1_200, in: 9_001)
+            fixture.sidebarRenderState = SidebarRenderState(collapsedFolderIDs: [9_005])
+        }
         return shots
     }
 
@@ -199,7 +255,7 @@ enum SidebarStateShots {
 
     /// Folders that live in the published state alone, so the next sync of the fixture drops them.
     /// Each counts the published meetings filed in it and in the folders under it, as the app
-    /// counts, so the sidebar never claims a count the folder column does not show.
+    /// counts, so the VoiceOver label of a folder never claims a count the folder column does not show.
     private static func publish(_ fixture: Fixture, _ folders: [(id: Int64, name: String, parent: Int64?)]) {
         fixture.appState.folders = folders.map { MeetingFolder(id: $0.id, name: $0.name, parentID: $0.parent, createdAt: "") }
         var direct: [Int64: Int] = [:]
@@ -250,8 +306,8 @@ enum SidebarStateShots {
     }
 
     /// Thirty folders that cut the sidebar list above Settings. No seeded meeting is filed in one
-    /// of them, so each reads the same empty count the app gives any empty folder, and the total
-    /// stays the one the column reads.
+    /// of them, so each reads the same empty count the app gives any empty folder to VoiceOver,
+    /// and the total stays the one the Meetings row reads.
     private static func seedManyFolders(_ fixture: Fixture) {
         publish(fixture, (1...30).map { index in (Int64(9_100 + index), "Project \(index)", nil) })
     }

@@ -140,10 +140,9 @@ struct TranscriberSettingControl: View {
             }
         }
         .disabled(isApplying)
-        .alert("Setting could not be changed", isPresented: Binding(
-            get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
-                Button("OK") { errorMessage = nil }
-            } message: { Text(errorMessage ?? "") }
+        .transcriberDialog(isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } }),
+                           title: "The setting was not changed", message: errorMessage ?? "", glyph: .failure,
+                           actions: [.init(title: "Close") { errorMessage = nil }])
     }
 
     private func popUpChoices(setting: TranscriberSetting, state: TranscriberSetting.Snapshot,

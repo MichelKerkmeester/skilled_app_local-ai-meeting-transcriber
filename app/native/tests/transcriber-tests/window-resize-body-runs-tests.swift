@@ -94,7 +94,7 @@ struct WindowResizeBodyRunsTests {
         fixture.state.selectedTab = .dictations
         try await fixture.expectSidebarMatchesFreshHost()
 
-        // A count the sidebar shows beside the folder.
+        // A count VoiceOver reads for the folder.
         fixture.state.meetingCountsByFolder[9_001] = 2
         try await fixture.expectSidebarMatchesFreshHost()
         try #require(fixture.sidebarLabel(containing: ", 2 meetings") != nil,

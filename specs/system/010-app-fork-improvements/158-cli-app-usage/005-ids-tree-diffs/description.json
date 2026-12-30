@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/158-cli-app-usage/005-ids-tree-diffs",
+  "description": "Phase 5: ids-tree-diffs",
+  "keywords": [
+    "phase",
+    "ids-tree-diffs"
+  ],
+  "lastUpdated": "2026-12-30T10:31:18.333Z",
+  "specId": "005",
+  "folderSlug": "ids-tree-diffs",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "158-cli-app-usage"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

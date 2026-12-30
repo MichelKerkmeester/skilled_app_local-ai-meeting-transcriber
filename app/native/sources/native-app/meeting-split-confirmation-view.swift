@@ -16,14 +16,9 @@ struct MeetingSplitConfirmationView: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                Text(MeetingCopy.Split.title)
-                    .font(TranscriberTheme.title2())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                Text(MeetingCopy.Split.message(title: plan.title, segmentCount: plan.segmentCount))
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textRow)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                TranscriberDialogHeader(title: MeetingCopy.Split.title)
+                TranscriberDialogMessage(text: MeetingCopy.Split.message(title: plan.title, segmentCount: plan.segmentCount))
             }
 
             TranscriberCard {

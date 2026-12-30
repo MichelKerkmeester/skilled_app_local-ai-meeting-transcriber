@@ -22,7 +22,7 @@ One notice model for inline updates, errors, success and progress states, for an
 - The meeting page processing banner.
 - A blocker card that states why a surface cannot act and its one remedy.
 - The `outcome` for Undo after a move or Try again after a failure.
-- The `outcome` without an action after a delete of a folder, template or voice sample.
+- The `outcome` with Undo after a delete, floating at the foot of the window as wide as its words.
 - The `compact` form in a narrow column, such as under the sidebar recording row.
 - An action such as Retry, Remove line repair, Back to meetings or the blocker's button.
 
@@ -286,6 +286,7 @@ One notice model for inline updates, errors, success and progress states, for an
 - Meeting page models file: `meeting-page-models.swift`
 - Meeting sharing actions file: `meeting-sharing-actions.swift`
 - Meeting start notices file: `meeting-start-notices.swift`
+- Pending delete file: `pending-delete.swift`
 - Voice test card file: `voice-test-card.swift`
 <!-- component-pages:where-used:end -->
 

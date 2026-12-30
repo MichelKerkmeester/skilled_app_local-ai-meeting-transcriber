@@ -18,6 +18,17 @@ enum CalendarScreenPanelCopy {
     static let openDay = "Open day"
     static let newEvent = "New event"
     static let duplicate = "Duplicate event"
+    static let editEvent = "Edit event"
+    static let cancelMeeting = "Cancel meeting"
+    static let deleteEvent = "Delete event"
+
+    /// The word of the remove action, in the panel, the row menu and Actions alike. A meeting
+    /// with guests is cancelled, an event without them is deleted. The gate asks about mail
+    /// exactly when guests are there, so the word follows the same count of them.
+    @MainActor
+    static func removeWord(for event: UnifiedCalendarEvent) -> String {
+        CalendarScreenCommit.hasGuests(event) ? cancelMeeting : deleteEvent
+    }
     static let googleMeet = "Google Meet"
     static let teams = "Microsoft Teams"
     static let zoom = "Zoom"

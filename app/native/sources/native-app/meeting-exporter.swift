@@ -141,7 +141,7 @@ struct MeetingExporter {
                         ProductAnalytics.event(.workflow, .completed, outcome: .success, fields: [.feature: .export])
                         NSWorkspace.shared.open(url)
                     } catch {
-                        showError("Export Failed", error.localizedDescription)
+                        showError("The export did not finish", error.localizedDescription)
                     }
                 case .markdown:
                     writeMarkdown(markdown, to: url)
@@ -269,7 +269,7 @@ struct MeetingExporter {
                 ProductAnalytics.event(.workflow, .completed, outcome: .success, fields: [.feature: .export])
                 DispatchQueue.main.async { NSWorkspace.shared.open(url) }
             } catch {
-                DispatchQueue.main.async { showError("Export Failed", error.localizedDescription) }
+                DispatchQueue.main.async { showError("The export did not finish", error.localizedDescription) }
             }
         }
     }
@@ -610,10 +610,12 @@ struct MeetingExporter {
     }
 
     private static func showError(_ title: String, _ message: String) {
-        let alert = NSAlert()
+        let alert = TranscriberConfirmationAlert()
+        alert.glyph = .failure
         alert.messageText = title
         alert.informativeText = message
         alert.alertStyle = .warning
+        alert.addButton(withTitle: "Close")
         alert.runModal()
     }
 }

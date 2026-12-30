@@ -15,7 +15,11 @@ import TranscriberCore
 @MainActor
 @Observable
 final class ActivityListModel {
-    var selection: String?
+    var selection: String? {
+        didSet { if selection != oldValue { selectionMoves &+= 1 } }
+    }
+    /// How often the selection changed, so an undo leaves a person who moved on where they are.
+    @ObservationIgnored private(set) var selectionMoves = 0
     var scrollTarget: String?
     var panel = TranscriberActionPanelState()
     var toast: String?
@@ -439,8 +443,13 @@ extension ActivityListModel {
         deleteTarget = nil
         switch entry {
         case .dictation(let record):
-            if controller.deleteDictation(id: record.id) {
-                showToast(DictationsCopy.Activity.dictationDeleted)
+            let selected = selection
+            let moves = selectionMoves
+            // The list itself moves once, off the row that left.
+            let own = selected == entry.id ? 1 : 0
+            controller.requestDeleteDictation(id: record.id) { [weak self] in
+                guard let self, selectionMoves - moves <= own else { return }
+                selection = selected
             }
         case .meeting:
             break

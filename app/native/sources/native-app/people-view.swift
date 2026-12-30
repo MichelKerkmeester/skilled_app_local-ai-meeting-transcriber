@@ -360,6 +360,7 @@ struct PeopleView: View {
                     .padding(.horizontal, TranscriberTheme.spacing16)
                     .padding(.vertical, TranscriberTheme.spacing8)
                     .background(TranscriberTheme.backgroundBase)
+                    .keepsDeleteNoticeAbove()
             }
         }
     }
@@ -1789,14 +1790,10 @@ struct PeopleView: View {
 
     private func dialogs(_ view: some View) -> some View {
         view
-            .alert(PeopleCopy.Dialog.contactNameTitle(contactNameTarget?.displayName ?? PeopleCopy.Dialog.contactNameDefault),
-                   isPresented: Binding(
-                get: { contactNameTarget != nil }, set: { if !$0 { contactNameTarget = nil } }
-            )) {
-                Button(PeopleCopy.ok, role: .cancel) {}
-            } message: {
-                Text(PeopleCopy.Dialog.contactNameMessage(app: AppIdentity.displayName))
-            }
+            .transcriberDialog(isPresented: Binding(get: { contactNameTarget != nil }, set: { if !$0 { contactNameTarget = nil } }),
+                               title: PeopleCopy.Dialog.contactNameTitle(contactNameTarget?.displayName ?? PeopleCopy.Dialog.contactNameDefault),
+                               message: PeopleCopy.Dialog.contactNameMessage(app: AppIdentity.displayName),
+                               actions: [.init(title: PeopleCopy.close)])
             .transcriberDeleteDialog(
                 isPresented: Binding(get: { forgetTarget != nil }, set: { if !$0 { forgetTarget = nil } }),
                 title: PeopleCopy.Dialog.forgetVoiceTitle(forgetTarget?.displayName ?? PeopleCopy.Dialog.forgetVoiceDefaultName),
@@ -1819,27 +1816,16 @@ struct PeopleView: View {
             ) {
                 guard let sample = sampleToDelete else { return }
                 if player.playingSampleID == sample.id { player.stop() }
-                Task { await deleteSample(sample.id) }
+                controller.requestDeleteVoiceSample(id: sample.id, personID: model.selectedPersonID, in: model)
             }
-            .confirmationDialog(PeopleCopy.Dialog.mergeTitle, isPresented: Binding(
-                get: { mergeChoice != nil }, set: { if !$0 { mergeChoice = nil } }
-            ), titleVisibility: .visible, presenting: mergeChoice) { pair in
-                ForEach([pair.first, pair.second], id: \.participantIdentifier) { keep in
-                    Button(PeopleCopy.Dialog.mergeAs(keep.displayName)) {
-                        guard let target = keep.personID,
-                              let source = (pair.first.personID == target ? pair.second : pair.first).personID else { return }
-                        Task {
-                            let failure = await model.merge(targetID: target, sourceID: source)
-                            if failure == nil { list.selection = PeopleListLogic.personItemID(target) }
-                            list.showToast(failure ?? PeopleCopy.List.merged)
-                        }
-                    }
-                }
-                Button(PeopleCopy.cancel, role: .cancel) {}
-            } message: { pair in
-                Text(Self.mergeMessage(pair: pair,
-                                       previews: mergePreviewPairID == pair.id ? mergePreviews : [:]))
-            }
+            .transcriberDialog(
+                isPresented: Binding(get: { mergeChoice != nil }, set: { if !$0 { mergeChoice = nil } }),
+                title: PeopleCopy.Dialog.mergeTitle,
+                message: mergeChoice.map { pair in
+                    Self.mergeMessage(pair: pair, previews: mergePreviewPairID == pair.id ? mergePreviews : [:])
+                } ?? "",
+                actions: mergeActions
+            )
             .transcriberDeleteDialog(
                 isPresented: $confirmForgetAll,
                 title: PeopleCopy.Dialog.forgetAllTitle,
@@ -1849,6 +1835,22 @@ struct PeopleView: View {
                 player.stop()
                 Task { await model.forgetAllVoices() }
             }
+    }
+
+    /// One button per name to keep. Neither takes Return, which stays on Cancel.
+    private var mergeActions: [TranscriberDialogAction] {
+        guard let pair = mergeChoice else { return [] }
+        return [pair.first, pair.second].map { keep in
+            TranscriberDialogAction(title: PeopleCopy.Dialog.mergeAs(keep.displayName), role: .secondary) {
+                guard let target = keep.personID,
+                      let source = (pair.first.personID == target ? pair.second : pair.first).personID else { return }
+                Task {
+                    let failure = await model.merge(targetID: target, sourceID: source)
+                    if failure == nil { list.selection = PeopleListLogic.personItemID(target) }
+                    list.showToast(failure ?? PeopleCopy.List.merged)
+                }
+            }
+        } + [.cancel(PeopleCopy.cancel)]
     }
 
     // MARK: - 9. VOICE SETTINGS SHEET
@@ -2054,19 +2056,6 @@ struct PeopleView: View {
 
     private var lastReviewDatabaseURL: URL {
         controller.speakerIdentityStore.resolvedDatabaseURL
-    }
-
-    private func deleteSample(_ id: Int64) async {
-        if await model.deleteSample(id: id) {
-            controller.noteDeleted(MeetingsCopy.Shared.voiceSampleDeleted)
-        } else {
-            controller.noteDeleteFailed(MeetingsCopy.Shared.voiceSampleNotDeleted,
-                                        stays: MeetingsCopy.Shared.voiceSampleStays) {
-                Task { await deleteSample(id) }
-            }
-        }
-        // The deleted seconds leave the measured share, so the card reads again.
-        await model.loadPanel(personID: panel.personID)
     }
 
     /// A failed first read already speaks inside the Voices card, so the pinned notice skips it.

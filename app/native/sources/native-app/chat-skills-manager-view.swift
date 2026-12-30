@@ -90,6 +90,8 @@ struct ChatSkillsManagerView: View {
         }
         // A focused row keeps Space for its In menu switch. The buttons around the list press.
         .environment(\.transcriberControlHoldsFocus, buttonsFocused)
+        // A sheet covers the window, so it says its own deletes.
+        .pendingDeleteNotice(controller.pendingDeletes)
         .sheet(item: $editor) { draft in
             MeetingTemplatesManagerView(appState: appState, controller: controller, onClose: { editor = nil },
                                         initialDraft: draft, onSaved: { id in
@@ -99,17 +101,14 @@ struct ChatSkillsManagerView: View {
                 editor = nil
             })
         }
-        .alert(ChatSkillsMenu.editorErrorTitle,
-               isPresented: Binding(get: { editorError != nil }, set: { if !$0 { editorError = nil } })) {
-            Button(ChatCopy.Common.ok, role: .cancel) { editorError = nil }
-        } message: {
-            Text(editorError ?? "")
-        }
+        .transcriberDialog(isPresented: Binding(get: { editorError != nil }, set: { if !$0 { editorError = nil } }),
+                           title: ChatSkillsMenu.editorErrorTitle, message: editorError ?? "", glyph: .failure,
+                           actions: [.init(title: ChatCopy.Common.close)])
         .transcriberDeleteDialog(
             isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
             title: deleting.map { ChatCopy.SkillsManager.deleteTitle($0.title) } ?? "",
             message: ChatCopy.SkillsManager.deleteTemplateMessage,
-            confirm: ChatCopy.Common.delete
+            confirm: ChatCopy.SkillsManager.deleteTemplateButton
         ) {
             deleteSelected()
         }
@@ -407,12 +406,15 @@ struct ChatSkillsManagerView: View {
     private func deleteSelected() {
         guard let skill = deleting, let id = ChatSkillsMenu.templateID(of: skill) else { deleting = nil; return }
         deleting = nil
-        controller.deleteCustomMeetingTemplate(id: id)
-        // The deleted skill's id leaves the hidden list and the order, so neither keeps a ghost.
-        controller.updateConfig {
-            $0.chatHiddenSkillIDs.removeAll { $0 == skill.id }
-            $0.chatSkillOrder.removeAll { $0 == skill.id }
-        }
+        // The deleted skill's id leaves the hidden list and the order with the real delete, so
+        // neither keeps a ghost and an undo finds the skill where it stood.
+        let controller = controller
+        controller.requestDeleteMeetingTemplate(id: id, then: {
+            controller.updateConfig {
+                $0.chatHiddenSkillIDs.removeAll { $0 == skill.id }
+                $0.chatSkillOrder.removeAll { $0 == skill.id }
+            }
+        })
         selectedID = nil
     }
 

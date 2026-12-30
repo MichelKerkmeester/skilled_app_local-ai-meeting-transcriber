@@ -1205,13 +1205,17 @@ struct MeetingsNavigationTests {
         let model = ActivityListModel()
         model.deleteTarget = dictationEntry
         model.confirmDelete(controller: controller)
+        controller.pendingDeletes.commit()
         #expect(model.toast == nil)
         #expect(try store.dictation(id: dictationID) != nil)
 
         try run("DROP TRIGGER refuse_dictation_delete;")
         model.deleteTarget = dictationEntry
         model.confirmDelete(controller: controller)
-        #expect(model.toast == DictationsCopy.Activity.dictationDeleted)
+        // The notice with Undo says it, and the row stays in the library until the seconds are over.
+        #expect(controller.pendingDeletes.message == "Dictation deleted")
+        #expect(try store.dictation(id: dictationID) != nil)
+        controller.pendingDeletes.commit()
         #expect(try store.dictation(id: dictationID) == nil)
     }
 

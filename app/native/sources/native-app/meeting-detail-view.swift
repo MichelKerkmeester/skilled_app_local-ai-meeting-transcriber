@@ -12,6 +12,10 @@ import os
 extension PerformanceCounters.Name {
     /// The display path resolved a transcript's speaker labels for notes that stood in for one.
     static let notesTranscriptResolve = PerformanceCounters.Name(rawValue: "notesTranscriptResolve")
+    /// One store read for the context rail ran on the main thread.
+    static let contextRailMainReads = PerformanceCounters.Name(rawValue: "contextRailMainReads")
+    /// The siblings of the shown meeting were filtered and mapped for one rail key.
+    static let contextRailSiblingBuilds = PerformanceCounters.Name(rawValue: "contextRailSiblingBuilds")
 }
 
 // MARK: - 2. MEETING DOCUMENT MODE
@@ -473,6 +477,8 @@ struct MeetingDetailView: View {
     @State private var contextRail = ContextRailModel()
     /// The meeting the rail was read for. Until it is the shown one, the rail keeps its room empty.
     @State private var contextRailMeetingID: Int64?
+    /// The last rail key with its inputs, held by reference so a redraw that changes nothing rebuilds no siblings.
+    @State private var contextRailKeyMemo = ContextRailLoadKeyMemo()
     /// The rail width a pull stands at, in unzoomed points, until the release stores it.
     @State private var railWidthPreview: CGFloat? = nil
     /// True while the rail edge holds the keyboard, so the page monitor leaves the side arrows to it.
@@ -672,7 +678,7 @@ struct MeetingDetailView: View {
                         }
                     )),
                     meeting: meeting), meeting: meeting)
-                .task(id: "\(meeting.id)-\(speakerNameChanges)-\(appState.folders.count)-\(meeting.formattedNotes.count)-\(showsMyNotes)") {
+                .task(id: contextRailKey(for: meeting)) {
                     await loadContextRail(for: meeting)
                 }
                 .onAppear {
@@ -792,61 +798,46 @@ struct MeetingDetailView: View {
                 .background(TranscriberTheme.backgroundBase)
             }
         }
-        .alert(MeetingCopy.Detail.couldNotSaveSummaryTitle, isPresented: summaryErrorBinding) {
-            Button(MeetingCopy.Shared.ok, role: .cancel) {
-                summaryErrorMessage = nil
-            }
-        } message: {
-            Text(summaryErrorMessage ?? MeetingCopy.Detail.summarySaveFallback)
-        }
-        .confirmationDialog(MeetingCopy.Detail.retranscribeTitle, isPresented: Binding(
+        .transcriberDialog(isPresented: summaryErrorBinding, title: MeetingCopy.Detail.couldNotSaveSummaryTitle,
+                           message: summaryErrorMessage ?? MeetingCopy.Detail.summarySaveFallback, glyph: .failure, actions: [
+            .init(title: MeetingCopy.Shared.close) { summaryErrorMessage = nil },
+        ])
+        .transcriberDialog(isPresented: Binding(
             get: { pendingRetranscriptionModel != nil },
             set: { if !$0 { pendingRetranscriptionModel = nil } }
-        ), titleVisibility: .visible) {
-            Button(MeetingCopy.Detail.retranscribeAction) {
+        ), title: MeetingCopy.Detail.retranscribeTitle,
+           message: (retranscriptionWarning.map { $0 + " " } ?? "")
+            + (pendingRetranscriptionModel.map { MeetingCopy.Model.rerunIntro($0) + " " } ?? "")
+            + MeetingCopy.Detail.retranscribeMessage(displayName: AppIdentity.displayName),
+           actions: [
+            .init(title: MeetingCopy.Detail.retranscribeAction) {
                 if let model = pendingRetranscriptionModel, let meeting { startRetranscription(of: meeting, model: model) }
                 pendingRetranscriptionModel = nil
-            }
-            Button(MeetingCopy.Shared.cancel, role: .cancel) { pendingRetranscriptionModel = nil }
-        } message: {
-            Text((retranscriptionWarning.map { $0 + " " } ?? "")
-                + (pendingRetranscriptionModel.map { MeetingCopy.Model.rerunIntro($0) + " " } ?? "") + MeetingCopy.Detail.retranscribeMessage(displayName: AppIdentity.displayName))
-        }
-        .alert(MeetingCopy.Detail.couldNotRetranscribeTitle, isPresented: retranscriptionErrorBinding) {
-            Button(MeetingCopy.Shared.ok, role: .cancel) {
-                retranscriptionErrorMessage = nil
-            }
-        } message: {
-            Text(retranscriptionErrorMessage ?? MeetingCopy.Detail.retranscribeFallback)
-        }
-        .alert(MeetingCopy.Detail.resummarizeTitle, isPresented: transcriptResummaryPromptBinding) {
-            if hasApiKey {
-                Button(MeetingCopy.Detail.reSummarize) {
-                    resummarizeAfterTranscriptEdit()
-                }
-            } else {
-                Button(MeetingCopy.Detail.configureInSettings(appState.selectedMeetingSummaryBackend.label)) {
+            },
+            .cancel(MeetingCopy.Shared.cancel) { pendingRetranscriptionModel = nil },
+        ])
+        .transcriberDialog(isPresented: retranscriptionErrorBinding, title: MeetingCopy.Detail.couldNotRetranscribeTitle,
+                           message: retranscriptionErrorMessage ?? MeetingCopy.Detail.retranscribeFallback, glyph: .failure, actions: [
+            .init(title: MeetingCopy.Shared.close) { retranscriptionErrorMessage = nil },
+        ])
+        .transcriberDialog(isPresented: transcriptResummaryPromptBinding, title: MeetingCopy.Detail.resummarizeTitle,
+                           message: hasApiKey ? MeetingCopy.Detail.resummarizeMessage
+                               : MeetingCopy.Detail.editsSavedMessage(appState.selectedMeetingSummaryBackend.label), actions: [
+            hasApiKey
+                ? .init(title: MeetingCopy.Detail.reSummarize) { resummarizeAfterTranscriptEdit() }
+                : .init(title: MeetingCopy.Detail.configureInSettings(appState.selectedMeetingSummaryBackend.label)) {
                     transcriptResummaryPromptMeetingID = nil
                     controller.openSettings(.pane(.meetings), anchor: SettingsSearchIndex.anchor("Summaries"), source: "Meeting")
-                }
-            }
-            Button(MeetingCopy.Detail.notNow, role: .cancel) {
-                transcriptResummaryPromptMeetingID = nil
-            }
-        } message: {
-            if hasApiKey {
-                Text(MeetingCopy.Detail.resummarizeMessage)
-            } else {
-                Text(MeetingCopy.Detail.editsSavedMessage(appState.selectedMeetingSummaryBackend.label))
-            }
-        }
+                },
+            .cancel(MeetingCopy.Detail.notNow) { transcriptResummaryPromptMeetingID = nil },
+        ])
         .transcriberDeleteDialog(
             isPresented: $showDeleteConfirmation,
             title: MeetingCopy.Delete.title,
             message: MeetingCopy.Delete.message(meetingTitle: meeting?.title ?? ""),
             confirm: MeetingCopy.Delete.button
         ) {
-            if let meeting { _ = controller.deleteMeeting(id: meeting.id) }
+            if let meeting { controller.requestDeleteMeeting(id: meeting.id) }
         }
     }
 
@@ -2056,22 +2047,21 @@ extension MeetingDetailView {
     /// The prompts the action panel opens: a rename and a new folder for a move.
     func pageAlerts<Content: View>(_ content: Content, meeting: MeetingRecord) -> some View {
         content
-            .alert(MeetingCopy.Detail.renameMeetingTitle, isPresented: $showRename) {
-                TextField(MeetingCopy.Detail.renameTitlePlaceholder, text: $renameText)
-                Button(MeetingCopy.Detail.renameAction) { rename(meeting, to: renameText) }
-                Button(MeetingCopy.Shared.cancel, role: .cancel) {}
-            }
-            .alert(MeetingCopy.Shared.newFolder, isPresented: $panelNewFolder) {
-                TextField(MeetingCopy.Shared.newFolderName, text: $panelNewFolderName)
-                Button(MeetingCopy.Shared.create) {
+            .transcriberDialog(isPresented: $showRename, title: MeetingCopy.Detail.renameMeetingTitle,
+                               placeholder: MeetingCopy.Detail.renameTitlePlaceholder, text: $renameText, actions: [
+                .init(title: MeetingCopy.Detail.renameAction) { rename(meeting, to: renameText) },
+                .cancel(MeetingCopy.Shared.cancel),
+            ])
+            .transcriberDialog(isPresented: $panelNewFolder, title: MeetingCopy.Shared.newFolder,
+                               message: MeetingCopy.Shared.newFolderMessage,
+                               placeholder: MeetingCopy.Shared.newFolderName, text: $panelNewFolderName, actions: [
+                .init(title: MeetingCopy.Shared.create) {
                     let name = panelNewFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !name.isEmpty else { return }
                     controller.createFolderAndMoveMeeting(name: name, meetingID: meeting.id)
-                }
-                Button(MeetingCopy.Shared.cancel, role: .cancel) {}
-            } message: {
-                Text(MeetingCopy.Shared.newFolderMessage)
-            }
+                },
+                .cancel(MeetingCopy.Shared.cancel),
+            ])
             .sheet(item: $splitPreview) { preview in
                 MeetingSplitConfirmationView(
                     plan: preview.plan,
@@ -2728,20 +2718,19 @@ extension MeetingDetailView {
                     .id(ObjectIdentifier(historySession))
             }
         }
-        .alert(MeetingCopy.Detail.newPersonTitle, isPresented: Binding(get: { pendingSpeakerPick != nil },
-                                                  set: { if !$0 { pendingSpeakerPick = nil } })) {
-            TextField(MeetingCopy.Detail.namePlaceholder, text: $newSpeakerName)
-            Button(MeetingCopy.Detail.addAction) {
+        .transcriberDialog(isPresented: Binding(get: { pendingSpeakerPick != nil },
+                                                set: { if !$0 { pendingSpeakerPick = nil } }),
+                           title: MeetingCopy.Detail.newPersonTitle, message: pendingSpeakerPick?.newPersonMessage ?? "",
+                           placeholder: MeetingCopy.Detail.namePlaceholder, text: $newSpeakerName, actions: [
+            .init(title: MeetingCopy.Detail.addAction) {
                 let name = newSpeakerName.trimmingCharacters(in: .whitespacesAndNewlines)
                 if let pick = pendingSpeakerPick, !name.isEmpty {
                     applySpeakerPick(pick, meeting: meeting, newName: name)
                 }
                 pendingSpeakerPick = nil
-            }
-            Button(MeetingCopy.Shared.cancel, role: .cancel) { pendingSpeakerPick = nil }
-        } message: {
-            Text(pendingSpeakerPick?.newPersonMessage ?? "")
-        }
+            },
+            .cancel(MeetingCopy.Shared.cancel) { pendingSpeakerPick = nil },
+        ])
     }
 
     /// The block under the path row, shared by the shells, the notices and the page body. The path
@@ -3033,17 +3022,16 @@ extension MeetingDetailView {
             .contentShape(Rectangle())
         }
         .fixedSize(horizontal: false, vertical: true)
-        .alert(MeetingCopy.Shared.newFolder, isPresented: $showNewFolderPrompt) {
-            TextField(MeetingCopy.Shared.newFolderName, text: $newFolderName)
-            Button(MeetingCopy.Shared.create) {
+        .transcriberDialog(isPresented: $showNewFolderPrompt, title: MeetingCopy.Shared.newFolder,
+                           message: MeetingCopy.Shared.newFolderMessage,
+                           placeholder: MeetingCopy.Shared.newFolderName, text: $newFolderName, actions: [
+            .init(title: MeetingCopy.Shared.create) {
                 let trimmed = newFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !trimmed.isEmpty else { return }
                 controller.createFolderAndMoveMeeting(name: trimmed, meetingID: meeting.id)
-            }
-            Button(MeetingCopy.Shared.cancel, role: .cancel) {}
-        } message: {
-            Text(MeetingCopy.Shared.newFolderMessage)
-        }
+            },
+            .cancel(MeetingCopy.Shared.cancel),
+        ])
     }
 
     /// The faces of the title row, or Add people while nobody was added.
@@ -3447,17 +3435,16 @@ extension MeetingDetailView {
         }
         // Its width stays free, so a long folder name shortens and pushes nothing off the line.
         .fixedSize(horizontal: false, vertical: true)
-        .alert(MeetingCopy.Shared.newFolder, isPresented: $showNewFolderPrompt) {
-            TextField(MeetingCopy.Shared.newFolderName, text: $newFolderName)
-            Button(MeetingCopy.Shared.create) {
+        .transcriberDialog(isPresented: $showNewFolderPrompt, title: MeetingCopy.Shared.newFolder,
+                           message: MeetingCopy.Shared.newFolderMessage,
+                           placeholder: MeetingCopy.Shared.newFolderName, text: $newFolderName, actions: [
+            .init(title: MeetingCopy.Shared.create) {
                 let trimmed = newFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !trimmed.isEmpty else { return }
                 controller.createFolderAndMoveMeeting(name: trimmed, meetingID: meeting.id)
-            }
-            Button(MeetingCopy.Shared.cancel, role: .cancel) {}
-        } message: {
-            Text(MeetingCopy.Shared.newFolderMessage)
-        }
+            },
+            .cancel(MeetingCopy.Shared.cancel),
+        ])
     }
 
     private func headerPeople(for meeting: MeetingRecord) -> [MeetingParticipantDraft] {
@@ -5425,40 +5412,46 @@ extension MeetingDetailView {
 
     // MARK: - Context rail data
 
+    /// What one rail read depends on. A read whose key still matches may publish; a notes
+    /// edit, a speaker rename or a folder change makes a new key and a new read.
+    private func contextRailKey(for meeting: MeetingRecord) -> ContextRailLoadKey {
+        contextRailKeyMemo.key(meeting: meeting, speakerNameChanges: speakerNameChanges,
+                               showsMyNotes: showsMyNotes, folders: appState.folders,
+                               folderMeetings: appState.folderBrowserMeetings)
+    }
+
     private func loadContextRail(for meeting: MeetingRecord) async {
-        meetingLinks = controller.meetingThreadContext(for: meeting.id).map(MeetingLinks.init) ?? MeetingLinks()
-        let names = controller.speakerDisplayNames(meetingID: meeting.id)
-        let prints: [SpeakerVoiceprint]
-        do {
-            prints = try controller.speakerIdentityStore.speakerVoiceprints(meetingID: meeting.id)
-        } catch {
-            Self.logger.error("speaker_voiceprints_failed meeting=\(meeting.id, privacy: .public) error=\(String(describing: error), privacy: .private)")
-            prints = []
-        }
-        let shownNames = speakerNames?.meetingID == meeting.id ? speakerNames : nil
-        var labelsByName: [String: String] = [:]
-        let durations: [(name: String, seconds: TimeInterval)] = prints.map { print in
-            let resolved = names[print.speakerLabel] ?? shownNames?.displayName(for: print.speakerLabel) ?? print.speakerLabel
-            if labelsByName[resolved] == nil { labelsByName[resolved] = print.speakerLabel }
-            return (name: resolved, seconds: print.speechSeconds)
+        let key = contextRailKey(for: meeting)
+        let shown = speakerNames?.meetingID == meeting.id ? speakerNames : nil
+        async let snapshot = MeetingContextRailLoader.load(MeetingContextRailLoader.Input(
+            meeting: meeting,
+            databaseURL: controller.speakerIdentityStore.resolvedDatabaseURL,
+            shownNames: shown?.names,
+            showsMyNotes: showsMyNotes))
+        async let sharing = relatedMeetings(for: meeting)
+        let loaded = await snapshot
+        guard !Task.isCancelled, meeting.id == self.meeting?.id,
+              key == contextRailKey(for: meeting) else { return }
+        if let navigation = loaded.navigation {
+            var links = MeetingLinks()
+            links.predecessor = navigation.predecessorID.flatMap { controller.meeting(id: $0) }
+                .map { MeetingLinks.Link(id: $0.id, title: $0.title) }
+            links.successors = navigation.successorIDs.compactMap { controller.meeting(id: $0) }
+                .map { MeetingLinks.Link(id: $0.id, title: $0.title) }
+            links.threadCount = navigation.count
+            meetingLinks = links
+        } else {
+            meetingLinks = MeetingLinks()
         }
         var model = ContextRailModel()
-        model.people = ContextRailModel.people(from: durations).map { person in
-            var labelled = person
-            labelled.label = labelsByName[person.name]
-            return labelled
+        model.people = loaded.people.map { entry in
+            var person = ContextRailModel.Person(name: entry.name, seconds: entry.seconds)
+            person.label = entry.label
+            return person
         }
-        if !model.hasTalkTime {
-            let labels = TranscriptFind.speakers(in: TranscriptTurns.cachedTurns(from: meeting.rawTranscript))
-            model.people = ContextRailModel.people(fromSpeakers: labels, names: shownNames?.names ?? names)
-        }
-        let notes = Self.notesDisplayContent(
-            for: meeting, citation: nil,
-            speakerNames: shownNames?.names ?? names, showsMyNotes: showsMyNotes
-        )
-        model.chapters = ContextRailModel.chapters(fromNotes: notes).map { chapter in
-            var chapter = chapter
-            chapter.place = TranscriptPlayback.place(ofSourceTime: chapter.seconds, in: meeting)
+        model.chapters = loaded.chapters.map { entry in
+            var chapter = ContextRailModel.Chapter(title: entry.title, seconds: entry.seconds)
+            chapter.place = entry.place
             return chapter
         }
         let folder: [ContextRailModel.Sibling]
@@ -5471,16 +5464,10 @@ extension MeetingDetailView {
         } else {
             folder = []
         }
-        let sharing: [RelatedMeeting]
-        do {
-            sharing = try await controller.relatedMeetings(meetingID: meeting.id, limit: MeetingPageMetrics.relatedReadLimit)
-        } catch {
-            Self.logger.error("related_meetings_failed meeting=\(meeting.id, privacy: .public) error=\(String(describing: error), privacy: .private)")
-            sharing = []
-        }
+        let sharingMeetings = await sharing
         let lengths = Dictionary(appState.folderBrowserMeetings.map { ($0.id, $0.durationSeconds) }, uniquingKeysWith: { first, _ in first })
         let related = ContextRailModel.relatedRows(
-            shared: sharing.map { entry in
+            shared: sharingMeetings.map { entry in
                 (meetingID: entry.meetingID, title: entry.title, startTime: entry.startTime,
                  durationSeconds: lengths[entry.meetingID] ?? 0)
             },
@@ -5488,15 +5475,207 @@ extension MeetingDetailView {
         )
         model.shared = related.shared
         model.related = related.folder
-        guard !Task.isCancelled, meeting.id == self.meeting?.id else { return }
+        guard !Task.isCancelled, meeting.id == self.meeting?.id,
+              key == contextRailKey(for: meeting) else { return }
         contextRail = model
         contextRailMeetingID = meeting.id
+    }
+
+    /// The meetings that share a person with this one. A failed read leaves the group empty.
+    private func relatedMeetings(for meeting: MeetingRecord) async -> [RelatedMeeting] {
+        do {
+            return try await controller.relatedMeetings(meetingID: meeting.id, limit: MeetingPageMetrics.relatedReadLimit)
+        } catch {
+            Self.logger.error("related_meetings_failed meeting=\(meeting.id, privacy: .public) error=\(String(describing: error), privacy: .private)")
+            return []
+        }
     }
 
     /// Where the text column of this page starts, which the title and every notice share.
     private func documentInset(for meeting: MeetingRecord) -> CGFloat {
         MeetingPageLayout.titleLeadingInset(status: meeting.status, width: pageBlockWidth,
                                             railWidth: contextRailRoom(for: meeting), factor: TranscriberTheme.zoom.factor)
+    }
+}
+
+/// What one context rail read depends on: the meeting, the shown notes, the speaker name
+/// changes, the folders and the other meetings of the meeting's folder.
+struct ContextRailLoadKey: Equatable {
+    private let meetingID: Int64
+    private let speakerNameChanges: Int
+    private let showsMyNotes: Bool
+    private let formattedNotes: String
+    private let manualNotes: String
+    private let rawTranscript: String
+    private let followUpToID: Int64?
+    private let folders: [MeetingFolder]
+    private let siblings: [SiblingFingerprint]
+
+    static func == (left: Self, right: Self) -> Bool {
+        guard left.meetingID == right.meetingID,
+              left.speakerNameChanges == right.speakerNameChanges,
+              left.showsMyNotes == right.showsMyNotes,
+              left.formattedNotes == right.formattedNotes,
+              left.manualNotes == right.manualNotes,
+              left.rawTranscript == right.rawTranscript,
+              left.followUpToID == right.followUpToID else { return false }
+        // Arrays that share storage are the same contents, so an unchanged redraw compares in one step.
+        return (TodayOverviewMemory.sameStorage(left.folders, right.folders) || left.folders == right.folders)
+            && (TodayOverviewMemory.sameStorage(left.siblings, right.siblings) || left.siblings == right.siblings)
+    }
+
+    private struct SiblingFingerprint: Equatable {
+        let id: Int64
+        let title: String
+        let startTime: String
+        let durationSeconds: Double
+    }
+
+    init(meeting: MeetingRecord, speakerNameChanges: Int, showsMyNotes: Bool,
+         folders: [MeetingFolder], folderMeetings: [FolderMeetingRow]) {
+        meetingID = meeting.id
+        self.speakerNameChanges = speakerNameChanges
+        self.showsMyNotes = showsMyNotes
+        formattedNotes = meeting.formattedNotes
+        manualNotes = meeting.manualNotes
+        rawTranscript = meeting.rawTranscript
+        followUpToID = meeting.followUpToID
+        self.folders = folders
+        if let folderID = meeting.folderID {
+            PerformanceCounters.count(.contextRailSiblingBuilds)
+            siblings = folderMeetings
+                .filter { $0.folderID == folderID && $0.id != meeting.id }
+                .map { SiblingFingerprint(id: $0.id, title: $0.title, startTime: $0.startTime,
+                                          durationSeconds: $0.durationSeconds) }
+        } else {
+            siblings = []
+        }
+    }
+}
+
+/// Keeps the last rail key with the inputs it was built from. The key is asked for on every
+/// redraw of the meeting page, and building it walks the whole library; while the inputs stand,
+/// the kept key comes back instead. A library array that shares the kept array's storage carries
+/// the same rows, and equal rows in a new array still hit once, then share the new storage. A
+/// class held by reference, so drawing can read it without asking for another draw.
+@MainActor
+final class ContextRailLoadKeyMemo {
+    private var meetingID: Int64?
+    private var folderID: Int64?
+    private var formattedNotes = ""
+    private var manualNotes = ""
+    private var rawTranscript = ""
+    private var followUpToID: Int64?
+    private var speakerNameChanges = 0
+    private var showsMyNotes = false
+    private var folders: [MeetingFolder] = []
+    private var folderMeetings: [FolderMeetingRow] = []
+    private var keptKey: ContextRailLoadKey?
+
+    func key(meeting: MeetingRecord, speakerNameChanges: Int, showsMyNotes: Bool,
+             folders: [MeetingFolder], folderMeetings: [FolderMeetingRow]) -> ContextRailLoadKey {
+        if let keptKey, meetingID == meeting.id, folderID == meeting.folderID,
+           formattedNotes == meeting.formattedNotes, manualNotes == meeting.manualNotes,
+           rawTranscript == meeting.rawTranscript, followUpToID == meeting.followUpToID,
+           self.speakerNameChanges == speakerNameChanges, self.showsMyNotes == showsMyNotes,
+           TodayOverviewMemory.sameStorage(folders, self.folders) || folders == self.folders,
+           TodayOverviewMemory.sameStorage(folderMeetings, self.folderMeetings)
+               || folderMeetings == self.folderMeetings {
+            self.folders = folders
+            self.folderMeetings = folderMeetings
+            return keptKey
+        }
+        let built = ContextRailLoadKey(meeting: meeting, speakerNameChanges: speakerNameChanges,
+                                       showsMyNotes: showsMyNotes, folders: folders,
+                                       folderMeetings: folderMeetings)
+        meetingID = meeting.id
+        folderID = meeting.folderID
+        formattedNotes = meeting.formattedNotes
+        manualNotes = meeting.manualNotes
+        rawTranscript = meeting.rawTranscript
+        followUpToID = meeting.followUpToID
+        self.speakerNameChanges = speakerNameChanges
+        self.showsMyNotes = showsMyNotes
+        self.folders = folders
+        self.folderMeetings = folderMeetings
+        keptKey = built
+        return built
+    }
+}
+
+/// Reads what the context rail shows: the follow-up thread, the people with their talk
+/// times and the chapters of the notes. The views only place the answer.
+enum MeetingContextRailLoader {
+    struct Snapshot: Sendable {
+        var navigation: MeetingThreadNavigation?
+        var people: [(name: String, seconds: Double, label: String?)] = []
+        var chapters: [(title: String, seconds: Double, place: Double?)] = []
+    }
+
+    struct Input: Sendable {
+        let meeting: MeetingRecord
+        let databaseURL: URL
+        let shownNames: [String: String]?
+        let showsMyNotes: Bool
+    }
+
+    private static let logger = Logger(subsystem: "com.skilled.transcriber.native", category: "MeetingDetail")
+
+    static func load(_ input: Input) async -> Snapshot {
+        await Task.detached(priority: .userInitiated) { read(input) }.value
+    }
+
+    private static func read(_ input: Input) -> Snapshot {
+        func noteMainRead() {
+            if Thread.isMainThread { PerformanceCounters.count(.contextRailMainReads) }
+        }
+        let meeting = input.meeting
+        let store = DictationStore(databaseURL: input.databaseURL)
+        noteMainRead()
+        let navigation: MeetingThreadNavigation?
+        do {
+            navigation = try store.meetingThreadNavigation(containing: meeting.id)
+        } catch {
+            fputs("[transcriber-native] failed to resolve meeting thread for \(meeting.id): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+            navigation = nil
+        }
+        noteMainRead()
+        let names = (try? store.speakerDisplayNames(meetingID: meeting.id)) ?? [:]
+        noteMainRead()
+        let prints: [SpeakerVoiceprint]
+        do {
+            prints = try store.speakerVoiceprints(meetingID: meeting.id)
+        } catch {
+            logger.error("speaker_voiceprints_failed meeting=\(meeting.id, privacy: .public) error=\(String(describing: error), privacy: .private)")
+            prints = []
+        }
+        let shownNames = input.shownNames
+        var labelsByName: [String: String] = [:]
+        let durations: [(name: String, seconds: Double)] = prints.map { print in
+            let resolved = names[print.speakerLabel]
+                ?? shownNames.map { SpeakerNameLayer.displayName(for: print.speakerLabel, names: $0) }
+                ?? print.speakerLabel
+            if labelsByName[resolved] == nil { labelsByName[resolved] = print.speakerLabel }
+            return (name: resolved, seconds: print.speechSeconds)
+        }
+        var people = ContextRailModel.people(from: durations).map { person in
+            (name: person.name, seconds: person.seconds, label: labelsByName[person.name] as String?)
+        }
+        if people.allSatisfy({ $0.seconds <= 0 }) {
+            // Without measured talk times the rail lists the transcript's speakers instead.
+            let labels = TranscriptFind.speakers(in: TranscriptTurns.turns(from: meeting.rawTranscript))
+            people = ContextRailModel.people(fromSpeakers: labels, names: shownNames ?? names).map {
+                (name: $0.name, seconds: $0.seconds, label: $0.label)
+            }
+        }
+        let notes = MeetingDetailView.notesDisplayContent(
+            for: meeting, citation: nil,
+            speakerNames: shownNames ?? names, showsMyNotes: input.showsMyNotes)
+        let chapters = ContextRailModel.chapters(fromNotes: notes).map { chapter in
+            (title: chapter.title, seconds: chapter.seconds,
+             place: TranscriptPlayback.place(ofSourceTime: chapter.seconds, in: meeting) as Double?)
+        }
+        return Snapshot(navigation: navigation, people: people, chapters: chapters)
     }
 }
 

@@ -8,6 +8,8 @@ import Foundation
 enum TemplatesCopy {
     static let templates = "Templates"
     static let ok = "OK"
+    static let close = "Close"
+    static let deleteTemplate = "Delete template"
     static let cancel = "Cancel"
     static let done = "Done"
     static let save = "Save"
@@ -27,7 +29,7 @@ enum TemplatesCopy {
     static let custom = "Custom"
     static let chooseJSONTemplateFile = "Choose a JSON template file"
     static let deleteMessage =
-        "This template will be permanently removed. Existing meetings will keep their saved template snapshot."
+        "Meetings that used this template keep their own copy of it."
 
     static func deleteTitle(_ name: String) -> String { "Delete \"\(name)\"?" }
 

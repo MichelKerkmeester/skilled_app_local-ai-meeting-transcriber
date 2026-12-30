@@ -173,8 +173,8 @@ struct StopRecordingWarning: Equatable {
     static let discardTitle = "Discard recording"
     static let discardHint = "Deletes the audio and the live transcript."
     static let keptNotesHint = "Your written notes stay in Meetings."
-    static let bodyLine = "Recording will end and processing will begin."
-    static let resumeNote = "You can\u{2019}t resume this recording."
+    static let bodyLine = "Your meeting is saved and turned into notes."
+    static let resumeNote = "You can\u{2019}t go on with this recording afterwards."
 
     /// What the discard button deletes, and that typed notes stay.
     var discardOutcome: String {

@@ -209,4 +209,43 @@ struct CalendarFormGateTests {
         #expect(provider.writes.count == 1)
         #expect(!model.holdsDraft)
     }
+
+    @Test("an error on an edit keeps what was typed and offers Try again")
+    func editErrorKeepsTyped() async throws {
+        let fixture = try Fixture.make()
+        fixture.controller.calendarAccountStore = CalendarAccountStore(defaults: nil, initialAccounts: [WriteFixture.google])
+        fixture.controller.calendarWriteConsentStore = CalendarWriteConsentStore(
+            defaults: nil, initialConsent: [WriteFixture.google.id: true])
+        fixture.controller.refreshCalendarAccounts()
+        let provider = FakeCalendarProvider()
+        provider.events["evt1"] = WriteFixture.googleEvent(guests: true)
+        let event = WriteFixture.unified(google: provider.events["evt1"]!)
+        let model = CalendarScreenModel(store: nil)
+        let gate = CalendarScreenCommit(
+            appState: fixture.appState, controller: fixture.controller, model: model,
+            writer: WriteFixture.writer(provider), store: nil)
+        gate.announce = { _ in }
+
+        gate.submit(CalendarEditProposal(kind: .edit, event: event, draft: CalendarEventDraft(event)))
+        guard case .draft(var draft) = model.panelContent else {
+            Issue.record("Edit opened no form")
+            return
+        }
+        draft.event.title = "Sample review, moved room"
+        provider.refusesNext = 500
+        let save = CalendarEditProposal(kind: .edit, event: event, draft: draft.event)
+        draft.saving = save.id
+        model.updateDraft(draft)
+        gate.submit(save)
+        #expect(gate.question?.title == "Send the update to 1 guest?")
+        gate.answer(.quiet)
+        await gate.work?.value
+        #expect(model.holdsDraft, "the form stays open after a failure")
+        guard case .draft(let kept) = model.panelContent else {
+            Issue.record("the draft is gone")
+            return
+        }
+        #expect(kept.event.title == "Sample review, moved room", "the typed title is kept")
+        #expect(gate.failure?.canRetry == true, "the failure offers Try again")
+    }
 }

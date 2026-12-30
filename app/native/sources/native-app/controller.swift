@@ -315,7 +315,7 @@ enum MeetingRetranscriptionError: Error, LocalizedError {
         case .busy:
             return "Wait for the current recording or transcription to finish before re-transcribing a meeting."
         case .recordingUnavailable:
-            return "The saved meeting recording is no longer available on disk."
+            return "The file is no longer on disk. The notes and transcript are kept."
         case .noDownloadedTranscriptionModel:
             return "Download a transcription model before re-transcribing this meeting."
         case .emptyTranscript:
@@ -342,7 +342,7 @@ enum MeetingLifecycleError: Error, LocalizedError {
         case .failedToSaveRecording(let underlying):
             return "The meeting finished transcribing, but the recording could not be saved. \(underlying.localizedDescription)"
         case .failedToDeleteRecording(let underlying):
-            return "The saved meeting recording could not be deleted, so the meeting was left in place. \(underlying.localizedDescription)"
+            return "The app could not delete the saved recording, so it kept the meeting. \(underlying.localizedDescription)"
         case .failedToDeleteMeeting(let underlying):
             return "The meeting could not be deleted. \(underlying.localizedDescription)"
         }
@@ -501,6 +501,8 @@ public final class TranscriberController: NSObject {
     private let modelOSVersion: OperatingSystemVersion
     func resetChatForPrivacyTransition() {
         dictationCorrectionMonitor.cancel()
+        // Only the chats belong to what is discarded here. The rest keeps its seconds.
+        pendingDeletes.commit(only: .chat)
         storedMeetingChatCoordinator?.discardForPrivacyTransition()
         storedMeetingChatCoordinator = nil
         ContentPrivacy.discardEphemeralChats()
@@ -899,6 +901,8 @@ public final class TranscriberController: NSObject {
     /// Whose history a filing step goes into. A test hands in one of its own, since it has no window.
     var filingUndoManager: @MainActor () -> UndoManager? = { NSApp?.mainWindow?.undoManager }
     private var openTitleRename: TitleRenameStep?
+    private(set) lazy var pendingDeletes: PendingDeletes = makePendingDeletes()
+    func refreshStatusMenu() { statusBarController?.refresh() }
     /// How far the model setup of the first start has come, for the words of a start that has to wait.
     private(set) var setupDownloadFraction: Double?
     /// Asks for the failed start again as it was, or with the microphone only when true.
@@ -1508,12 +1512,13 @@ public final class TranscriberController: NSObject {
         fputs("[config-store] config.json could not be read in full, copy kept\n", stderr)
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
-            let alert = NSAlert()
+            let alert = TranscriberConfirmationAlert()
             alert.alertStyle = .warning
             alert.messageText = kept.title
             alert.informativeText = kept.message
-            alert.addButton(withTitle: "OK")
+            alert.addButton(withTitle: "Close")
             alert.addButton(withTitle: "Show in Finder")
+            alert.cancelIndex = 0
             let respond: (NSApplication.ModalResponse) -> Void = { response in
                 if response == .alertSecondButtonReturn { NSWorkspace.shared.activateFileViewerSelecting([kept.url]) }
             }
@@ -1554,6 +1559,8 @@ public final class TranscriberController: NSObject {
         MainThreadReads.shared.stop()
         // Before anything that can wait: the deadline or the exit may come before a delayed write does.
         flushAllTypedNotes()
+        // A normal quit ends the wait, so what was deleted is really gone.
+        pendingDeletes.commit()
         offerRefusedEdits()
         _ = dictationBackendPreparation.begin(isHosted: true)
         // AppDelegate's deadline must cover the entire discard, including video
@@ -1666,11 +1673,11 @@ public final class TranscriberController: NSObject {
     }
 
     func recentDictations() -> [DictationRecord] {
-        (try? dictationStore.recentDictations(limit: 10)) ?? []
+        ((try? dictationStore.recentDictations(limit: 10)) ?? []).filter { !pendingDeletes.hides(.dictation, $0.id) }
     }
 
     func recentMeetings() -> [MeetingRecord] {
-        (try? dictationStore.recentMeetings(limit: 10)) ?? []
+        ((try? dictationStore.recentMeetings(limit: 10)) ?? []).filter { !pendingDeletes.hides(.meeting, $0.id) }
     }
 
     func importGranolaMeetings(_ records: [GranolaImportRecord]) async throws -> GranolaImportReport {
@@ -2075,9 +2082,10 @@ public final class TranscriberController: NSObject {
         if appState.credentialStorageError != credentialError {
             appState.credentialStorageError = credentialError
         }
-        guard appState.config != config else { return }
+        let shown = withoutPendingDeletes(config)
+        guard appState.config != shown else { return }
         let pathChanged = appState.config.claudeCodeExecutablePath != config.claudeCodeExecutablePath
-        appState.config = config
+        appState.config = shown
         appState.announceLibraryRows()
         if pathChanged { refreshSettingsModelAvailability() }
     }
@@ -2290,6 +2298,7 @@ public final class TranscriberController: NSObject {
                 appState.meetingStartFailure = failure
             }
         }
+        hidePendingDeletes()
         appState.activeMeetingAudioWarning = activeMeetingAudioWarning
         indicator.setMeetingRecordingPaused(appState.isMeetingRecordingPaused, config: config)
         publishMeetingRecorderWarning()
@@ -2307,6 +2316,7 @@ public final class TranscriberController: NSObject {
         appState.selectedMeetingSummaryBackend = selectedMeetingSummaryBackend
         appState.selectedPostProcessorBackend = selectedPostProcessorBackend
         appState.activePostProcessor = PostProcessorOption.resolve(id: config.activePostProcessorId)
+        forgetVanishedPendingDeletes()
         publishConfig()
         appState.isChatGPTAuthenticated = chatGPTAuth.isAuthenticated
         refreshICloudBridgeStateForConfig()
@@ -3855,7 +3865,7 @@ public final class TranscriberController: NSObject {
                     try await applySetting("cleanup_source", value: backend.backend)
                 }
             } catch {
-                presentErrorAlert(title: "Cleanup model could not be changed", message: error.localizedDescription)
+                presentErrorAlert(title: "The cleanup model was not changed", message: error.localizedDescription)
             }
         }
     }
@@ -3864,7 +3874,7 @@ public final class TranscriberController: NSObject {
         Task { @MainActor in
             do { try await applySetting(id, value: value) }
             catch is CancellationError { return }
-            catch { presentErrorAlert(title: "Setting could not be changed", message: error.localizedDescription) }
+            catch { presentErrorAlert(title: "The setting was not changed", message: error.localizedDescription) }
         }
     }
 
@@ -3904,12 +3914,13 @@ public final class TranscriberController: NSObject {
         guard var window = alertPresentationWindow(showHistoryIfNeeded: true) else { return false }
         // Setup itself may be a sheet; present the confirmation on its visible host.
         while let sheet = window.attachedSheet { window = sheet }
-        let alert = NSAlert()
+        let alert = TranscriberConfirmationAlert()
         alert.messageText = "Change history limits?"
         alert.informativeText = warning
         alert.alertStyle = .warning
-        alert.addButton(withTitle: "Keep Current Settings")
-        alert.addButton(withTitle: "Change and Allow Deletion")
+        alert.addButton(withTitle: "Keep current settings")
+        alert.addButton(withTitle: "Change and delete").hasDestructiveAction = true
+        alert.cancelIndex = 0
         return await withCheckedContinuation { continuation in
             alert.beginSheetModal(for: window) { response in
                 continuation.resume(returning: response == .alertSecondButtonReturn)
@@ -4147,15 +4158,15 @@ public final class TranscriberController: NSObject {
               ensureNoMeetingRetranscription() else { return }
         guard option.supportsMeetingTranscription else {
             presentErrorAlert(
-                title: "Meeting model unavailable",
-                message: "\(option.label) is optimized for dictation and cannot be used for meeting transcription."
+                title: "This model cannot transcribe meetings",
+                message: "\(option.label) is made for dictation. Pick another model for meetings."
             )
             normalizeMeetingTranscriptionSelectionForAvailability()
             return
         }
         guard !requireDownloaded || option.isDownloaded else {
             presentErrorAlert(
-                title: "Meeting model unavailable",
+                title: "This model cannot transcribe meetings",
                 message: "Download \(option.label) before using it for meeting transcription."
             )
             normalizeMeetingTranscriptionSelectionForAvailability()
@@ -4315,10 +4326,10 @@ public final class TranscriberController: NSObject {
     }
 
     private func presentLocalModelSetupPrompt() {
-        let alert = NSAlert()
+        let alert = TranscriberConfirmationAlert()
         alert.messageText = "Local cleanup needs a model"
-        alert.informativeText = "Choose a compatible cleanup model in Models and download it if needed. Then return to Settings and enable AI transcript cleanup. Download sizes and progress are shown in Models."
-        alert.addButton(withTitle: "Choose Model…")
+        alert.informativeText = "Download a cleanup model in Models, then turn on AI transcript cleanup in Settings."
+        alert.addButton(withTitle: "Choose model…")
         alert.addButton(withTitle: "Cancel")
         presentAlert(alert, fallbackLogContext: "local model setup") { [weak self] response in
             guard response == .alertFirstButtonReturn else { return }
@@ -4341,8 +4352,8 @@ public final class TranscriberController: NSObject {
     func selectPostProcessor(_ option: PostProcessorOption) {
         guard option.isCompatible(with: selectedBackend) else {
             presentErrorAlert(
-                title: "Cleanup model unavailable",
-                message: "S1-mini cleans English transcripts and cannot be used with Bodhan."
+                title: "This model cannot clean up here",
+                message: "S1-mini cleans English only and does not work with Bodhan. Pick another cleanup model."
             )
             return
         }
@@ -4360,8 +4371,8 @@ public final class TranscriberController: NSObject {
     func selectPostProcessorBackend(_ option: TranscriptCleanupBackendOption) {
         guard option.isCompatible(with: selectedBackend) else {
             presentErrorAlert(
-                title: "Cleanup model unavailable",
-                message: "Gemma 4 cannot clean up a transcription produced by the same Gemma 4 backend."
+                title: "This model cannot clean up here",
+                message: "Gemma 4 cannot clean up its own transcript. Pick another cleanup model."
             )
             return
         }
@@ -4389,8 +4400,8 @@ public final class TranscriberController: NSObject {
     func selectGemma4PostProcessor(_ model: Gemma4LiteRTModel) {
         guard TranscriptCleanupBackendOption.gemma4LiteRT.isCompatible(with: selectedBackend) else {
             presentErrorAlert(
-                title: "Cleanup model unavailable",
-                message: "Gemma 4 cannot clean up a transcription produced by another Gemma 4 model."
+                title: "This model cannot clean up here",
+                message: "Gemma 4 cannot clean up another Gemma 4 transcript. Pick another cleanup model."
             )
             return
         }
@@ -4487,7 +4498,7 @@ public final class TranscriberController: NSObject {
     }
 
     func availableMeetingTemplates() -> [MeetingTemplateDefinition] {
-        MeetingTemplates.allDefinitions(customTemplates: config.customMeetingTemplates)
+        MeetingTemplates.allDefinitions(customTemplates: customMeetingTemplates())
     }
 
     func builtInMeetingTemplates() -> [MeetingTemplateDefinition] {
@@ -4495,7 +4506,7 @@ public final class TranscriberController: NSObject {
     }
 
     func customMeetingTemplates() -> [CustomMeetingTemplate] {
-        config.customMeetingTemplates
+        withoutPendingDeletes(config).customMeetingTemplates
     }
 
     func defaultMeetingTemplate() -> MeetingTemplateSnapshot {
@@ -4652,7 +4663,7 @@ public final class TranscriberController: NSObject {
     }
 
     @discardableResult
-    func deleteCustomMeetingTemplate(id: String) -> Bool {
+    func deleteCustomMeetingTemplate(id: String, announces: Bool = true) -> Bool {
         let name = config.customMeetingTemplates.first { $0.id == id }?.name ?? TemplatesCopy.templates
         let saved = updateConfig {
             $0.customMeetingTemplates.removeAll { $0.id == id }
@@ -4661,7 +4672,7 @@ public final class TranscriberController: NSObject {
             }
         }
         if saved {
-            noteDeleted(MeetingsCopy.Shared.deleted(name))
+            if announces { noteDeleted(MeetingsCopy.Shared.deleted(name)) }
         } else {
             noteDeleteFailed(MeetingsCopy.Shared.notDeleted(name), stays: MeetingsCopy.Shared.templateStays) { [weak self] in
                 self?.deleteCustomMeetingTemplate(id: id)
@@ -5821,7 +5832,7 @@ public final class TranscriberController: NSObject {
                 from: appState.upcomingCalendarEvents, eventID: request.eventID, title: request.title,
                 startDate: request.startDate, hiddenEventIDs: appState.hiddenCalendarEventIDs
               ), event.endDate > Date(), !request.joinMeeting || event.meetingURL != nil else {
-            presentErrorAlert(title: "Couldn't Switch Recordings", message: "The previous recording stopped, but the scheduled meeting is no longer available. Start the next recording manually if needed.")
+            presentErrorAlert(title: "The next recording did not start", message: "The last recording stopped and is kept. The scheduled meeting is gone, so start the next one yourself.")
             return
         }
         if request.joinMeeting, let url = event.meetingURL {
@@ -6780,7 +6791,7 @@ public final class TranscriberController: NSObject {
         onLater: @escaping () -> Void = {}
     ) {
         guard !isPresentingPermissionRestart, !isRelaunchRequested else { return }
-        let alert = NSAlert()
+        let alert = TranscriberConfirmationAlert()
         alert.messageText = "Restart \(AppIdentity.displayName) to apply permissions?"
         alert.window.preventsApplicationTerminationWhenModal = false
         let names = permissions.map(\.rawValue).joined(separator: ", ")
@@ -6791,6 +6802,7 @@ public final class TranscriberController: NSObject {
             : "If you enabled \(names) in System Settings, restart \(AppIdentity.displayName) to apply it. The app will reopen automatically."
         alert.addButton(withTitle: "Restart \(AppIdentity.displayName)")
         alert.addButton(withTitle: "Later")
+        alert.cancelIndex = 1
         isPresentingPermissionRestart = true
         let completion: (NSApplication.ModalResponse) -> Void = { [weak self] response in
             guard let self else { return }
@@ -7584,11 +7596,12 @@ public final class TranscriberController: NSObject {
         ) else { return true }
         if asksForMicrophone, missing == .microphone,
            AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined { return true }
-        let alert = NSAlert()
+        let alert = TranscriberConfirmationAlert()
         alert.messageText = "Allow \(missing.rawValue) to record"
         alert.informativeText = "Grant access, then try recording again. You can keep using the rest of \(AppIdentity.displayName) without it."
         alert.addButton(withTitle: "Open permissions")
         alert.addButton(withTitle: "Not now")
+        alert.cancelIndex = 1
         presentAlert(alert, fallbackLogContext: "recording permission") { [weak self] response in
             if response == .alertFirstButtonReturn { self?.showPermissionsSettings() }
         }
@@ -9850,14 +9863,10 @@ public final class TranscriberController: NSObject {
     /// Delete from the sidebar, which stands beside every page. The window moves only when the
     /// Meetings list was showing the folder that goes.
     func deleteFolderFromSidebar(id: Int64) {
-        let listShowedIt = appState.selectedTab == .meetings
-            && (appState.meetingsNavigationState == .browser || appState.meetingsNavigationState == .folders)
-            && (appState.selectedFolderID == id || appState.folderBrowserLocation == .folder(id))
-        deleteFolder(id: id)
-        if listShowedIt { showMeetingsHome() }
+        requestDeleteFolder(id: id, fromSidebar: true)
     }
 
-    func deleteFolder(id: Int64) {
+    func deleteFolder(id: Int64, announces: Bool = true) {
         let name = appState.folders.first { $0.id == id }?.name ?? FoldersCopy.folders
         do {
             try dictationStore.deleteFolder(id: id)
@@ -9872,7 +9881,7 @@ public final class TranscriberController: NSObject {
         // browser place, its history or the page scope.
         reconcileExternalFolderReferences()
         syncAppState()
-        noteDeleted(MeetingsCopy.Shared.deleted(name))
+        if announces { noteDeleted(MeetingsCopy.Shared.deleted(name)) }
     }
 
     /// A deleted row leaves with no other sign, so a card says what went.
@@ -9908,10 +9917,13 @@ public final class TranscriberController: NSObject {
         if let existing = StoredCalendarMeetingLookup(
             event: event, decision: decideCalendarMeetings(at: now), copies: calendarAnswers.copies, now: now
         ).meetings(in: dictationStore).first {
+            // Asking for the event's meeting while it waits to be deleted asks for it back.
+            let takenBack = pendingDeletes.undo(.meeting, id: existing.id)
             if let folderID {
                 try? dictationStore.moveMeeting(id: existing.id, toFolder: folderID)
             }
             syncAppState()
+            if takenBack { showMeetingDocument(id: existing.id) }
             fputs("[transcriber-native] calendar event already exists as meeting \(existing.id), moved to folder\n", stderr)
             return
         }
@@ -9994,7 +10006,10 @@ public final class TranscriberController: NSObject {
             origin: appState.dictationOriginFilter,
             targetApplication: appState.dictationApplicationFilter
         )) ?? []
-        appState.dictationRows.append(contentsOf: more)
+        let held = Set(appState.dictationRows.map(\.id))
+        appState.dictationRows.append(contentsOf: more.filter {
+            !held.contains($0.id) && !pendingDeletes.hides(.dictation, $0.id)
+        })
         appState.hasMoreDictations = more.count >= appState.dictationPageSize
     }
 
@@ -10007,9 +10022,10 @@ public final class TranscriberController: NSObject {
             try store.timelineSearch(limit: limit, fromDate: from, toDate: to,
                 origin: origin, targetApplication: app, searchText: text, activity: activity)
         }
-        return try await withTaskCancellationHandler {
+        let page = try await withTaskCancellationHandler {
             try await query.value
         } onCancel: { query.cancel() }
+        return TimelineSearchPage(entries: withoutPendingDeletes(page.entries), matchCounts: page.matchCounts)
     }
 
     /// The dictations and words of each day under the Dictations page filters and search,
@@ -10040,7 +10056,7 @@ public final class TranscriberController: NSObject {
         let page = try await withTaskCancellationHandler {
             try await query.value
         } onCancel: { query.cancel() }
-        let records = page.entries.compactMap { entry -> DictationRecord? in
+        let records = withoutPendingDeletes(page.entries).compactMap { entry -> DictationRecord? in
             if case .dictation(let record) = entry { return record }
             return nil
         }
@@ -10058,7 +10074,8 @@ public final class TranscriberController: NSObject {
             origin: appState.timelineOriginFilter,
             targetApplication: appState.timelineApplicationFilter
         )) ?? []
-        appState.timelineRows.append(contentsOf: more)
+        let held = Set(appState.timelineRows.map(\.id))
+        appState.timelineRows.append(contentsOf: withoutPendingDeletes(more).filter { !held.contains($0.id) })
         appState.hasMoreTimelineEntries = more.count >= appState.timelinePageSize
     }
 
@@ -10141,12 +10158,14 @@ public final class TranscriberController: NSObject {
         do {
             try dictationStore.deleteMeeting(id: id)
         } catch let error as MeetingLifecycleError {
-            presentErrorAlert(title: "Couldn't Delete Meeting", message: error.localizedDescription)
+            presentErrorAlert(title: "The meeting was not deleted", message: error.localizedDescription,
+                              retry: { [weak self] in _ = self?.deleteMeeting(id: id) })
             return false
         } catch {
             presentErrorAlert(
-                title: "Couldn't Delete Meeting",
-                message: MeetingLifecycleError.failedToDeleteMeeting(underlying: error).localizedDescription
+                title: "The meeting was not deleted",
+                message: MeetingLifecycleError.failedToDeleteMeeting(underlying: error).localizedDescription,
+                retry: { [weak self] in _ = self?.deleteMeeting(id: id) }
             )
             return false
         }
@@ -10213,6 +10232,7 @@ public final class TranscriberController: NSObject {
                               message: "Finish or cancel the current dictation, recovery, or audio import before clearing history.")
             return nil
         }
+        pendingDeletes.commit()
         let recoveries = dictationRecoveryStore
         let soundStore = dictationAudioStore
         let databaseURL = dictationStore.resolvedDatabaseURL
@@ -10231,8 +10251,9 @@ public final class TranscriberController: NSObject {
             } catch {
                 await self.refreshFailedDictations()
                 if !Task.isCancelled {
-                    self.presentErrorAlert(title: "Couldn't Clear Dictation History",
-                                          message: "History could not be completely cleared. \(error.localizedDescription)")
+                    self.presentErrorAlert(title: "Dictation history was not cleared",
+                                          message: "Some dictations are still there. \(error.localizedDescription)",
+                                          retry: { [weak self] in _ = self?.clearDictationHistory() })
                 }
                 return
             }
@@ -10286,6 +10307,7 @@ public final class TranscriberController: NSObject {
     /// Clears the rows first and the files after that, so a library that cannot be written keeps every
     /// recording. Throws when nothing was cleared, and returns the first file error when files are left.
     func eraseMeetingHistory() throws -> Error? {
+        pendingDeletes.commit()
         try dictationStore.clearMeetings()
         globalSearchRecents.clearAll()
         try? clearSavedMeetingWaveformCache()
@@ -10299,8 +10321,8 @@ public final class TranscriberController: NSObject {
     func clearMeetingHistory() {
         guard !isMeetingRecording(), !isStartingMeetingRecording, backgroundMeetingProcessingCount == 0 else {
             presentErrorAlert(
-                title: "Couldn't Clear Meeting History",
-                message: "A meeting is recording or still being processed. Please wait before clearing saved meetings."
+                title: "Meeting history was not cleared",
+                message: "A meeting is recording or processing. Clear history when it is done."
             )
             return
         }
@@ -10310,7 +10332,7 @@ public final class TranscriberController: NSObject {
             leftFiles = try eraseMeetingHistory()
         } catch {
             presentErrorAlert(
-                title: "Couldn't Clear Meeting History",
+                title: "Meeting history was not cleared",
                 message: "Nothing was deleted. Your meetings and their recordings are still there. \(error.localizedDescription)"
             )
             return
@@ -10369,7 +10391,7 @@ public final class TranscriberController: NSObject {
             return true
         case .starting:
             messageText = "Meeting recording is starting"
-            informativeText = "Quitting now will cancel the meeting recording before it has been saved."
+            informativeText = "If you quit now, you lose this recording, which is not saved yet."
         case .recording:
             messageText = "Meeting recording in progress"
             informativeText = Self.quitWhileRecordingText(keepsAudio: config.meetingRecordingSavePolicy != .never)
@@ -10382,12 +10404,13 @@ public final class TranscriberController: NSObject {
             return false
         }
 
-        let alert = NSAlert()
+        let alert = TranscriberConfirmationAlert()
         alert.alertStyle = .warning
         alert.messageText = messageText
         alert.informativeText = informativeText
-        alert.addButton(withTitle: "Keep \(AppIdentity.displayName) Running")
-        alert.addButton(withTitle: "Quit Anyway")
+        alert.addButton(withTitle: "Keep running")
+        alert.addButton(withTitle: "Quit anyway").hasDestructiveAction = true
+        alert.cancelIndex = 0
 
         isPresentingMeetingTerminationConfirmation = true
         let didPresent = presentAlert(alert, fallbackLogContext: "meeting termination confirmation") { [weak self] response in
@@ -10625,7 +10648,7 @@ public final class TranscriberController: NSObject {
         guard ensureRecordingAccess(pastesText: false, asksForMicrophone: true) else { return false }
         guard let defaultMeetingBackend = normalizeMeetingTranscriptionSelectionForAvailability() else {
             presentErrorAlert(
-                title: "Meeting failed to start",
+                title: "The meeting did not start",
                 message: missingModelMessage(otherwise: "Download a transcription model before recording a meeting.")
             )
             return false
@@ -10688,7 +10711,7 @@ public final class TranscriberController: NSObject {
                 backend: meetingBackend,
                 error: error
             )
-            presentErrorAlert(title: "Meeting failed to start", message: MeetingCopy.Start.storeFailure(error))
+            presentErrorAlert(title: "The meeting did not start", message: MeetingCopy.Start.storeFailure(error))
             return false
         }
         armMeetingAutoStop(
@@ -10858,7 +10881,7 @@ public final class TranscriberController: NSObject {
         guard ensureRecordingAccess(pastesText: false, asksForMicrophone: true) else { return }
         guard let defaultMeetingBackend = normalizeMeetingTranscriptionSelectionForAvailability() else {
             presentErrorAlert(
-                title: "Resume failed",
+                title: "The recording did not resume",
                 message: missingModelMessage(otherwise: "Download a transcription model before recording.")
             )
             return
@@ -10872,7 +10895,7 @@ public final class TranscriberController: NSObject {
             priorTranscript = try dictationStore.prepareMeetingForResume(id: meetingID)
         } catch {
             fputs("[transcriber-native] failed to prepare meeting resume \(meetingID): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
-            presentErrorAlert(title: "Resume failed", message: MeetingCopy.Start.storeFailure(error))
+            presentErrorAlert(title: "The recording did not resume", message: MeetingCopy.Start.storeFailure(error))
             return
         }
         pendingResumePriorTranscript[meetingID] = priorTranscript
@@ -10969,7 +10992,7 @@ public final class TranscriberController: NSObject {
     private func ensureNoMeetingRetranscription() -> Bool {
         guard !isShuttingDown else { return false }
         guard meetingRetranscriptionTasks.isEmpty, appState.activeAudioImportCount == 0, !isStartingMeetingRecording else {
-            presentErrorAlert(title: "Audio processing in progress", message: "Wait for the current import or re-transcription to finish, or cancel it, before starting another recording, import, or model change.")
+            presentErrorAlert(title: "Audio is still being processed", message: "Wait for the current import or re-transcription to finish, or cancel it, before starting another recording, import, or model change.")
             return false
         }
         return true
@@ -10978,14 +11001,14 @@ public final class TranscriberController: NSObject {
     /// Presents a file picker and imports an audio file for offline transcription.
     func importAudioFile(folderID: Int64? = nil) {
         guard !isModelsComparing else {
-            presentErrorAlert(title: "Audio processing in progress", message: "Wait for the current comparison to finish, or close it, before importing audio.")
+            presentErrorAlert(title: "Audio is still being processed", message: "Wait for the current comparison to finish, or close it, before importing audio.")
             return
         }
         guard ensureNoMeetingRetranscription() else { return }
         guard !isMeetingRecording(), !isStartingMeetingRecording, appState.modelFileMutationCount == 0 else { return }
         guard normalizeMeetingTranscriptionSelectionForAvailability() != nil else {
             presentErrorAlert(
-                title: "Import Failed",
+                title: "The audio was not imported",
                 message: missingModelMessage(otherwise: "Download a transcription model before importing audio files.")
             )
             return
@@ -11010,21 +11033,21 @@ public final class TranscriberController: NSObject {
     /// Imports an audio file from a URL (drag-and-drop or file picker).
     func importAudioFileFromURL(_ url: URL, folderID: Int64? = nil) {
         guard !isModelsComparing else {
-            presentErrorAlert(title: "Audio processing in progress", message: "Wait for the current comparison to finish, or close it, before importing audio.")
+            presentErrorAlert(title: "Audio is still being processed", message: "Wait for the current comparison to finish, or close it, before importing audio.")
             return
         }
         guard ensureNoMeetingRetranscription() else { return }
         guard !isMeetingRecording(), !isStartingMeetingRecording, appState.modelFileMutationCount == 0 else { return }
         guard AudioFileImportController.isSupportedFileURL(url) else {
             presentErrorAlert(
-                title: "Import Failed",
-                message: "This audio file format is not supported."
+                title: "The audio was not imported",
+                message: "This file format is not supported. Choose another audio file."
             )
             return
         }
         guard normalizeMeetingTranscriptionSelectionForAvailability() != nil else {
             presentErrorAlert(
-                title: "Import Failed",
+                title: "The audio was not imported",
                 message: missingModelMessage(otherwise: "Download a transcription model before importing audio files.")
             )
             return
@@ -11104,7 +11127,7 @@ public final class TranscriberController: NSObject {
                 self.statusBarController?.refresh()
                 self.syncAppState()
                 self.presentErrorAlert(
-                    title: "Import Failed",
+                    title: "The audio was not imported",
                     message: error.localizedDescription
                 )
             }
@@ -11251,7 +11274,7 @@ public final class TranscriberController: NSObject {
                       ObjectIdentifier(capture.session) == owner, self.isStoppingMeetingRecording else { return }
                 let switchCanceled = self.pendingCalendarRecordingSwitch?.owner == owner
                 if switchCanceled { self.pendingCalendarRecordingSwitch = nil }
-                self.presentErrorAlert(title: "Audio Capture Is Still Stopping",
+                self.presentErrorAlert(title: "The audio device is still stopping",
                     message: switchCanceled
                         ? "The audio device is not responding. The switch was canceled while \(AppIdentity.displayName) saves the captured audio. Start the next recording after the device finishes stopping."
                         : "The audio device is not responding. \(AppIdentity.displayName) is saving the audio already captured. New recording is paused until the device finishes stopping.")
@@ -12236,24 +12259,24 @@ public final class TranscriberController: NSObject {
         switch resolution {
         case .keepManualNotes:
             if let message = keepManualNotesAfterDiscard(id: id) {
-                presentErrorAlert(title: "Meeting Recording", message: message)
+                presentErrorAlert(title: "Check this meeting's recording", message: message)
             }
         case .deleteDraft:
             if let message = deleteManualNotesDraftAfterDiscard(id: id) {
-                presentErrorAlert(title: "Meeting Recording", message: message)
+                presentErrorAlert(title: "Check this meeting's recording", message: message)
             }
         case .discardRecording:
             let manualNotes = manualNotesForLiveMeeting(id: id)
             if manualNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 if let message = deleteManualNotesDraftAfterDiscard(id: id) {
-                    presentErrorAlert(title: "Meeting Recording", message: message)
+                    presentErrorAlert(title: "Check this meeting's recording", message: message)
                 }
             } else {
                 // Defensive fallback: the UI routes manual-note meetings through
                 // explicit Keep Notes/Delete Draft choices. If notes appear after
                 // the simpler discard alert was built, preserve user-written text.
                 if let message = keepManualNotesAfterDiscard(id: id) {
-                    presentErrorAlert(title: "Meeting Recording", message: message)
+                    presentErrorAlert(title: "Check this meeting's recording", message: message)
                 }
             }
         }
@@ -12476,7 +12499,7 @@ public final class TranscriberController: NSObject {
     /// deletes the meeting it continued.
     func resolveProcessingMeetingAfterDiscard(id: Int64, earlyRecordingPath: String?, screenSessionID: UUID) {
         if let message = settleProcessingMeetingDiscard(id: id, earlyRecordingPath: earlyRecordingPath, screenSessionID: screenSessionID) {
-            presentErrorAlert(title: "Meeting Recording", message: message)
+            presentErrorAlert(title: "Check this meeting's recording", message: message)
         }
     }
 
@@ -12775,13 +12798,13 @@ public final class TranscriberController: NSObject {
                         } catch {
                             // Keep the audio and continue ASR even if both storage
                             // mechanisms are unavailable; give the user its location.
-                            self.presentErrorAlert(title: "Recording Recovery", message: "Audio was saved at \(path), but its recovery reference could not be saved. Keep this location in case meeting finalization fails. \(error.localizedDescription)")
+                            self.presentErrorAlert(title: "Keep this recording's location", message: "Audio was saved at \(path), but its recovery reference could not be saved. Keep this location in case meeting finalization fails. \(error.localizedDescription)")
                         }
                         self.attachEarlyMeetingRecording(id: id, path: path)
                     }
                     if let error, let path = prepared.path {
                         self.presentErrorAlert(
-                            title: "Meeting Recording",
+                            title: "Check this meeting's recording",
                             message: "The audio was saved at \(path), but the recording writer reported a finalization error. \(error.localizedDescription)"
                         )
                     }
@@ -12831,7 +12854,7 @@ public final class TranscriberController: NSObject {
                             backend: self.selectedMeetingTranscriptionBackend,
                             error: recordingSaveError
                         )
-                        self.presentErrorAlert(title: "Meeting Recording", message: recordingSaveError.localizedDescription)
+                        self.presentErrorAlert(title: "Check this meeting's recording", message: recordingSaveError.localizedDescription)
                     }
                 }
             } catch {
@@ -13004,8 +13027,8 @@ public final class TranscriberController: NSObject {
         let url = URL(fileURLWithPath: path)
         guard FileManager.default.fileExists(atPath: url.path) else {
             presentErrorAlert(
-                title: "Recording Not Found",
-                message: "The saved meeting recording is no longer available on disk."
+                title: "The recording is gone",
+                message: "The file is no longer on disk. The notes and transcript are kept."
             )
             return
         }
@@ -13529,7 +13552,7 @@ public final class TranscriberController: NSObject {
                 try FileManager.default.removeItem(at: reference)
             }
         } catch {
-            presentErrorAlert(title: "Couldn't Update Meeting Audio", message: error.localizedDescription)
+            presentErrorAlert(title: "The meeting audio was not changed", message: error.localizedDescription)
         }
     }
 
@@ -13955,7 +13978,7 @@ public final class TranscriberController: NSObject {
 
     /// Says why a meeting was not resumed, before anything of it changed.
     lazy var explainResumeRefusal: @MainActor (String) -> Void = { [weak self] message in
-        self?.presentErrorAlert(title: "Resume failed", message: message)
+        self?.presentErrorAlert(title: "The recording did not resume", message: message)
     }
 
     /// Asks whether recovered audio is kept. True as the second value for an interrupted recording.
@@ -13966,14 +13989,14 @@ public final class TranscriberController: NSObject {
     @MainActor
     private func promptToSaveMeetingRecording(for title: String, interrupted: Bool = false) async -> Bool {
         NSApp.activate(ignoringOtherApps: true)
-        let alert = NSAlert()
+        let alert = TranscriberConfirmationAlert()
         alert.messageText = "Keep meeting audio?"
         alert.informativeText = interrupted
             ? "The recording of \"\(title)\" was interrupted and its audio was recovered. Keep it for playback and re-transcription. Your notes and the live transcript are saved either way."
             : "Save an audio file for \"\(title)\" for playback and re-transcription. Your notes and transcript are saved either way."
         alert.alertStyle = .informational
-        alert.addButton(withTitle: "Keep Audio")
-        alert.addButton(withTitle: "Don't Keep Audio")
+        alert.addButton(withTitle: "Keep audio")
+        alert.addButton(withTitle: "Delete audio").hasDestructiveAction = true
         guard let window = alertPresentationWindow(showHistoryIfNeeded: true) else {
             fputs("[transcriber-native] no window available for recording save prompt; saving recording by default\n", stderr)
             return true
@@ -14089,13 +14112,26 @@ public final class TranscriberController: NSObject {
         updateMeetingStartStatus(MeetingCopy.Start.startMessage(status))
     }
 
-    private func presentErrorAlert(title: String, message: String, aboveExistingSheet: Bool = false) {
-        let alert = NSAlert()
+    /// `retry` adds Try again where the caller can run the action once more. Return stays on Close,
+    /// so a repeat of a delete is always a choice.
+    private func presentErrorAlert(title: String, message: String, aboveExistingSheet: Bool = false,
+                                   retry: (() -> Void)? = nil) {
+        let alert = TranscriberConfirmationAlert()
+        alert.glyph = .failure
         alert.messageText = title
         alert.informativeText = message
         alert.alertStyle = .warning
-        alert.addButton(withTitle: "OK")
-        presentAlert(alert, fallbackLogContext: title, aboveExistingSheet: aboveExistingSheet)
+        if retry != nil {
+            alert.addButton(withTitle: "Try again").keyEquivalent = ""
+            alert.addButton(withTitle: "Close").keyEquivalent = "\r"
+            alert.cancelIndex = 1
+            alert.mainIndex = 0
+        } else {
+            alert.addButton(withTitle: "Close")
+        }
+        presentAlert(alert, fallbackLogContext: title, aboveExistingSheet: aboveExistingSheet) { response in
+            if response == .alertFirstButtonReturn { retry?() }
+        }
     }
 
     func copyToClipboard(_ text: String) {
@@ -14978,7 +15014,7 @@ public final class TranscriberController: NSObject {
             }
             // A denied request may no longer produce a system prompt. Offer a
             // Settings shortcut on a subsequent attempt, without requesting again.
-            let alert = NSAlert()
+            let alert = TranscriberConfirmationAlert()
             alert.messageText = "Allow Screen Recording for computer use"
             alert.informativeText = "\(AppIdentity.displayName) needs Screen Recording permission to see the apps you ask it to use. Enable it in System Settings, then try your command again."
             alert.addButton(withTitle: "Open permissions")
@@ -16158,12 +16194,13 @@ public final class TranscriberController: NSObject {
                                                  manager: DictationAudioSessionManager) {
         guard manager.isStartupPending(id), microphoneStartupWarning == nil else { return }
         statusBarController?.setStatus("Connecting to microphone — startup is still pending")
-        let alert = NSAlert()
+        let alert = TranscriberConfirmationAlert()
         alert.alertStyle = .warning
         alert.messageText = "Microphone is still connecting"
-        alert.informativeText = "Microphone startup is taking longer than usual. Wait for the recording indicator before speaking. You can keep waiting or cancel this attempt."
-        alert.addButton(withTitle: "Keep Waiting")
-        alert.addButton(withTitle: "Cancel Dictation")
+        alert.informativeText = "Wait for the recording indicator before you speak."
+        alert.addButton(withTitle: "Keep waiting")
+        alert.addButton(withTitle: "Cancel dictation").hasDestructiveAction = true
+        alert.cancelIndex = 0
         microphoneStartupWarning = (id, manager, alert)
         let shown = presentAlert(alert, fallbackLogContext: "microphone startup warning") { [weak self] response in
             guard let self, self.microphoneStartupWarning?.id == id else { return }
@@ -17798,10 +17835,12 @@ public final class TranscriberController: NSObject {
                             // The safe fallback depends on persistence. If it
                             // fails, retain a user-visible copy without changing
                             // either the destination field or the clipboard.
-                            let alert = NSAlert()
-                            alert.messageText = "Dictation could not be inserted or saved"
-                            alert.informativeText = text
-                            alert.addButton(withTitle: "OK")
+                            let alert = TranscriberConfirmationAlert()
+                            alert.glyph = .failure
+                            alert.messageText = "The dictation was not inserted or saved"
+                            alert.informativeText = "Copy your text from below before you close this."
+                            alert.document = text
+                            alert.addButton(withTitle: "Close")
                             self.presentAlert(alert, fallbackLogContext: "buffered dictation recovery",
                                               includeInformativeTextInFallbackLog: false) { _ in }
                         }
@@ -18461,6 +18500,16 @@ public final class TranscriberController: NSObject {
         NSWorkspace.shared.activateFileViewerSelecting([failedDictationAudioURL(record)])
     }
 
+    /// Removes the recording at once, so a quit does not leave it behind.
+    func commitDiscardFailedDictation(_ record: FailedDictation) {
+        do {
+            try dictationRecoveryStore.discard(record)
+            appState.failedDictations.removeAll { $0.id == record.id }
+        } catch {
+            presentErrorAlert(title: "Recording could not be discarded", message: error.localizedDescription)
+        }
+    }
+
     func discardFailedDictation(_ record: FailedDictation) {
         guard dictationRecoveryTask == nil, appState.recoveringDictationID == nil,
               discardingDictationRecoveryIDs.insert(record.id).inserted else { return }
@@ -18471,7 +18520,7 @@ public final class TranscriberController: NSObject {
                 try await Task.detached { try store.discard(record) }.value
                 await refreshFailedDictations()
             } catch {
-                presentErrorAlert(title: "Recording could not be discarded", message: error.localizedDescription)
+                presentErrorAlert(title: "The recording was not discarded", message: error.localizedDescription)
             }
         }
     }
@@ -18570,23 +18619,25 @@ public final class TranscriberController: NSObject {
             } catch is CancellationError {
                 // The source stays available; no new recovery copy is made.
             } catch {
-                self.presentErrorAlert(title: "Recovery needs attention",
+                self.presentErrorAlert(title: "Part of the recovery failed",
                                       message: "\(recovered?.savedWithRecordingLeftMessage ?? "The recording is still available.") \(error.localizedDescription)")
             }
         }
     }
 
     private func presentFailedDictation(_ record: FailedDictation) {
-        let alert = NSAlert()
+        let alert = TranscriberConfirmationAlert()
+        alert.glyph = .failure
         alert.alertStyle = .warning
-        alert.messageText = "Dictation failed. Your recording is saved."
-        alert.informativeText = "Retry with your selected local model to save text to Dictations. The recording stays on this Mac until recovered or discarded."
+        alert.messageText = "Dictation failed"
+        alert.informativeText = "Your recording is kept on this Mac. Retry with your local model to save its text to Dictations."
         if record.partialTranscript != nil {
             alert.informativeText += " The available transcript is saved with the recording. Text already inserted has been left in place."
         }
         alert.addButton(withTitle: "Later")
         alert.addButton(withTitle: "Retry locally")
-        alert.addButton(withTitle: "Show Recording")
+        alert.addButton(withTitle: "Show recording")
+        alert.cancelIndex = 0
         presentAlert(alert, fallbackLogContext: "dictation recovery") { [weak self] response in
             if response == .alertSecondButtonReturn { self?.retryFailedDictation(record) }
             if response == .alertThirdButtonReturn { self?.revealFailedDictation(record) }
@@ -18597,11 +18648,13 @@ public final class TranscriberController: NSObject {
         #if DEBUG
         if let present = dictationOutputTestHooks?.temporaryVoiceNote { present(text); return }
         #endif
-        let alert = NSAlert()
+        let alert = TranscriberConfirmationAlert()
         alert.messageText = "Temporary voice note"
-        alert.informativeText = text
+        alert.informativeText = "It is not saved. Copy it if you want to keep it."
+        alert.document = text
         alert.addButton(withTitle: "Done")
         alert.addButton(withTitle: "Copy transcript")
+        alert.cancelIndex = 0
         let finish: (NSApplication.ModalResponse) -> Void = { [weak self] response in
             if response == .alertSecondButtonReturn { self?.copyToClipboard(text) }
         }
@@ -18612,28 +18665,31 @@ public final class TranscriberController: NSObject {
     }
 
     private func presentRecoveredDictation(_ recovered: RecoveredDictation) {
-        let alert = NSAlert()
+        let alert = TranscriberConfirmationAlert()
         alert.messageText = "Your dictation was recovered."
         alert.informativeText = recovered.savedMessage
         alert.addButton(withTitle: "Done")
         alert.addButton(withTitle: "Copy transcript")
+        alert.cancelIndex = 0
         presentAlert(alert, fallbackLogContext: "recovered dictation") { [weak self] response in
             if response == .alertSecondButtonReturn { self?.copyToClipboard(recovered.text) }
         }
     }
 
     private func presentUnsavedDictationRecovery(_ audio: URL, partialTranscript: String? = nil, transcriptURL: URL? = nil) {
-        let alert = NSAlert()
+        let alert = TranscriberConfirmationAlert()
+        alert.glyph = .failure
         alert.alertStyle = .warning
-        alert.messageText = "Dictation failed. The original recording was kept."
-        alert.informativeText = "\(AppIdentity.displayName) could not save a recovery copy. Move this recording to a safe location before temporary files are cleared:\n\(audio.path)"
+        alert.messageText = "The dictation was not saved"
+        alert.informativeText = "The recording is in a temporary folder. Move it somewhere safe before macOS clears it:\n\(audio.path)"
         if let transcriptURL {
             alert.informativeText += " Available transcript: \(transcriptURL.path)"
         } else if let partialTranscript {
             alert.informativeText += " The available transcript could not be saved; copy it before closing:\n\n\(partialTranscript)"
         }
-        alert.addButton(withTitle: "Show Recording")
+        alert.addButton(withTitle: "Show recording")
         alert.addButton(withTitle: "Later")
+        alert.cancelIndex = 1
         presentAlert(alert, fallbackLogContext: "dictation recovery storage failure", includeInformativeTextInFallbackLog: false) { response in
             if response == .alertFirstButtonReturn { NSWorkspace.shared.activateFileViewerSelecting([audio]) }
         }
@@ -19263,10 +19319,10 @@ public final class TranscriberController: NSObject {
             if case .alreadySplit = error {
                 return await confirmSplitUndo(reason: error.errorDescription ?? "") ? .undoEarlierSplit : nil
             }
-            presentErrorAlert(title: "Split recording", message: error.errorDescriptionWithFix)
+            presentErrorAlert(title: "The meeting was not split", message: error.errorDescriptionWithFix)
             return nil
         } catch {
-            presentErrorAlert(title: "Split recording", message: error.localizedDescription)
+            presentErrorAlert(title: "The meeting was not split", message: error.localizedDescription)
             return nil
         }
     }
@@ -19274,24 +19330,20 @@ public final class TranscriberController: NSObject {
     /// A pass over the recording reads the file that a split cuts, so a split waits for it.
     private func isTranscriptBeingRewritten(id: Int64) -> Bool {
         guard meetingRetranscriptionTasks[id] != nil else { return false }
-        presentErrorAlert(title: "Split recording",
-                          message: "The transcript of this meeting is still being improved. Split it when that is done.")
+        presentErrorAlert(title: "The meeting cannot be split yet",
+                          message: "Its transcript is still being improved. Split it when that is done.")
         return true
     }
 
     /// Undo is offered for a few seconds after a split. This question is the way to it later.
     private func confirmSplitUndo(reason: String) async -> Bool {
-        let alert = NSAlert()
+        let alert = TranscriberConfirmationAlert()
         alert.messageText = "Undo the earlier split?"
-        alert.informativeText = """
-        \(reason) To choose other cuts, undo that split first. The whole meeting comes back and its later parts \
-        are removed. Their notes and summaries move to the end of it, and their speaker names and people move \
-        along. A name from a part that was transcribed again is listed as not matched. The titles of the later \
-        parts, and changes made to a transcript since the split, are lost.
-        """
+        alert.informativeText = "\(reason) Undo that split to choose other cuts. You get the whole meeting back and lose later titles and transcript changes."
         alert.alertStyle = .informational
         alert.addButton(withTitle: "Keep the parts")
-        alert.addButton(withTitle: "Undo split")
+        alert.addButton(withTitle: "Undo split").hasDestructiveAction = true
+        alert.cancelIndex = 0
         return await withCheckedContinuation { continuation in
             let isShown = presentAlert(alert, fallbackLogContext: "split undo") { response in
                 continuation.resume(returning: response == .alertSecondButtonReturn)
@@ -19320,10 +19372,10 @@ public final class TranscriberController: NSObject {
             syncAppState()
             return result
         } catch let error as MeetingSplitError {
-            presentErrorAlert(title: "Split recording", message: error.errorDescriptionWithFix)
+            presentErrorAlert(title: "The meeting was not split", message: error.errorDescriptionWithFix)
             return nil
         } catch {
-            presentErrorAlert(title: "Split recording", message: error.localizedDescription)
+            presentErrorAlert(title: "The meeting was not split", message: error.localizedDescription)
             return nil
         }
     }
@@ -19348,10 +19400,10 @@ public final class TranscriberController: NSObject {
             if undone { syncAppState() }
             return undone
         } catch let error as MeetingSplitError {
-            presentErrorAlert(title: "Split recording", message: error.errorDescriptionWithFix)
+            presentErrorAlert(title: "The meeting was not split", message: error.errorDescriptionWithFix)
             return false
         } catch {
-            presentErrorAlert(title: "Split recording", message: error.localizedDescription)
+            presentErrorAlert(title: "The meeting was not split", message: error.localizedDescription)
             return false
         }
     }
@@ -19435,7 +19487,7 @@ extension TranscriberController {
     func connectGoogleCalendarAccount() async {
         let auth = GoogleCalendarAuthManager.shared
         guard auth.isAvailable else {
-            presentErrorAlert(title: "Connect Google account", message: GoogleCalendarAuthError.notAvailable.localizedDescription)
+            presentErrorAlert(title: "Google was not connected", message: GoogleCalendarAuthError.notAvailable.localizedDescription)
             return
         }
         do {
@@ -19449,14 +19501,14 @@ extension TranscriberController {
             await refreshCalendarAccountCalendars(for: account)
             await refreshCalendarEventsAndPrompts()
         } catch {
-            presentErrorAlert(title: "Connect Google account", message: error.localizedDescription)
+            presentErrorAlert(title: "Google was not connected", message: error.localizedDescription)
         }
     }
 
     func connectMicrosoftCalendarAccount() async {
         let auth = MicrosoftCalendarAuth.shared
         guard auth.isConfigured else {
-            presentErrorAlert(title: "Connect Microsoft account", message: MicrosoftCalendarAuthError.notConfigured.localizedDescription)
+            presentErrorAlert(title: "Microsoft was not connected", message: MicrosoftCalendarAuthError.notConfigured.localizedDescription)
             return
         }
         do {
@@ -19470,7 +19522,7 @@ extension TranscriberController {
             await refreshCalendarAccountCalendars(for: account)
             await refreshCalendarEventsAndPrompts()
         } catch {
-            presentErrorAlert(title: "Connect Microsoft account", message: error.localizedDescription)
+            presentErrorAlert(title: "Microsoft was not connected", message: error.localizedDescription)
         }
     }
 

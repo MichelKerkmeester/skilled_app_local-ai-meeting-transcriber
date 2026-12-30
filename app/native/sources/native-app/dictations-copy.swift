@@ -170,14 +170,14 @@ enum DictationsCopy {
         static let deleteKept = "Delete kept sound"
         static let deleteKeptHelp = "Delete every kept dictation sound file"
         static let deleteTitle = "Delete kept dictation sound?"
-        static let deleteMessage = "Every kept dictation sound file will be deleted. This cannot be undone."
+        static let deleteMessage = "Deletes every kept dictation sound file. You can't undo this."
     }
 
     enum Activity {
         static let fullDictationCaret = "full dictation"
         static let traceCopied = "Trace copied"
         static let dictationDeleted = "Dictation deleted"
-        static let dictationDeleteFailedTitle = "Couldn't Delete Dictation"
-        static let activityRemoveFailedTitle = "Couldn't Remove from Activity"
+        static let dictationDeleteFailedTitle = "The dictation was not deleted"
+        static let activityRemoveFailedTitle = "It was not removed from Activity"
     }
 }

@@ -373,7 +373,7 @@ private struct CalendarColumnMonth: View {
         async let answer = context.controller.calendarPageEvents(in: range, disabledIDs: key.disabledCalendarIDs)
         let recorded = await Task.detached(priority: .utility) { () -> [MeetingRecord] in
             let store = DictationStore(databaseURL: databaseURL)
-            return (try? store.meetings(startingFrom: range.start, to: range.end)) ?? []
+            return (try? store.meetings(startingFrom: range.start, to: range.end, excludingPending: true)) ?? []
         }.value
         let events = await answer.events
         guard !Task.isCancelled else { return }

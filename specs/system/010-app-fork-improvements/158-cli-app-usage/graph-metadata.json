@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/158-cli-app-usage",
+  "spec_folder": "system/010-app-fork-improvements/158-cli-app-usage",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [
+    "system/010-app-fork-improvements/158-cli-app-usage/001-research-and-way",
+    "system/010-app-fork-improvements/158-cli-app-usage/002-headless-first-light",
+    "system/010-app-fork-improvements/158-cli-app-usage/003-person-input",
+    "system/010-app-fork-improvements/158-cli-app-usage/004-windows-menus-dialogs",
+    "system/010-app-fork-improvements/158-cli-app-usage/005-ids-tree-diffs",
+    "system/010-app-fork-improvements/158-cli-app-usage/006-pictures-page-audit",
+    "system/010-app-fork-improvements/158-cli-app-usage/007-safety-stand-ins",
+    "system/010-app-fork-improvements/158-cli-app-usage/008-coverage-docs-rehearsal"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "cli app usage parent spec"
+    ],
+    "key_topics": [
+      "cli",
+      "app",
+      "usage",
+      "parent",
+      "spec",
+      "command",
+      "line",
+      "reads",
+      "changes",
+      "data",
+      "cannot",
+      "open"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "app/native/sources/native-app/app-entry.swift",
+      "app/native/sources/transcriber-cli/README.md",
+      "sk-cli--skilled-transcriber/references/cli-capabilities.md"
+    ],
+    "entities": [],
+    "causal_summary": "The command line reads and changes data, but it cannot open a page, move a pointer, click, drag, type or look",
+    "created_at": "2026-12-30T07:41:26Z",
+    "last_save_at": "2026-12-30T10:38:32.369Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md"
+    ],
+    "source_fingerprint": "sha256:a284852ecba15c15323d9ebfe9639812ab6e625074b821d49ffa3808cd827222",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b8d004354a285cd3a266d6e72bd649c8efded392155d215286adc5732a22cc79"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

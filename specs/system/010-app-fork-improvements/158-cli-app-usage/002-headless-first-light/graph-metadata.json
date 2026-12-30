@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/158-cli-app-usage/002-headless-first-light",
+  "spec_folder": "system/010-app-fork-improvements/158-cli-app-usage/002-headless-first-light",
+  "parent_id": "system/010-app-fork-improvements/158-cli-app-usage",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "headless first light",
+      "phase 2 headless first light",
+      "headless first light plan",
+      "headless first light tasks",
+      "headless first light acceptance criteria",
+      "headless first light implementation summary"
+    ],
+    "key_topics": [
+      "headless",
+      "first",
+      "light",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "nothing",
+      "lets"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "specs/system/010-app-fork-improvements/158-cli-app-usage/002-headless-first-light/spec.md",
+      "specs/system/010-app-fork-improvements/158-cli-app-usage/002-headless-first-light/plan.md",
+      "specs/system/010-app-fork-improvements/158-cli-app-usage/002-headless-first-light/tasks.md",
+      "specs/system/010-app-fork-improvements/158-cli-app-usage/002-headless-first-light/acceptance-criteria.md",
+      "app/native/sources/native-app/app-entry.swift",
+      "app/native/Package.swift"
+    ],
+    "entities": [],
+    "causal_summary": "Nothing lets a bot open the app without a window and look at one page",
+    "created_at": "2026-12-30T10:31:14Z",
+    "last_save_at": "2026-12-30T10:42:19.107Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:146dbf20566404df99a6faf60ad8cb48dbc406ff7921b068c51eadf7651dd604",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4b45e73945ca19a9861fbe8c24b3089c28b462a8734a7a04a608194e48f13a51",
+      "plan.md": "0f29b417365337e99eae0f0d22c7ee92ec5129ba752ae9a6c8bb55bfce445530",
+      "tasks.md": "36ba27bdc9a11f155e0539a183a78e3636c8f48fc1248ba3ea0602380a5c6f98",
+      "implementation-summary.md": "c8821ac371e4b10581f8c6c24d891c767ffdcb454f3bed6becde7277b86554cb"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

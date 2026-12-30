@@ -39,19 +39,21 @@
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      "specs/system/010-app-fork-improvements/157-download-and-updates/002-free-signing-and-dmg/spec.md",
-      "specs/system/010-app-fork-improvements/157-download-and-updates/002-free-signing-and-dmg/plan.md",
-      "specs/system/010-app-fork-improvements/157-download-and-updates/002-free-signing-and-dmg/tasks.md",
-      "specs/system/010-app-fork-improvements/157-download-and-updates/002-free-signing-and-dmg/acceptance-criteria.md",
-      "app/native/Package.resolved",
       "app/scripts/build_native_app.sh",
       "app/scripts/create_dmg.sh",
+      "scripts/app.sh",
+      "app/scripts/test_free_signing_mode.sh",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/002-free-signing-and-dmg/rehearsal.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/002-free-signing-and-dmg/tasks.md",
+      "specs/system/010-app-fork-improvements/157-download-and-updates/002-free-signing-and-dmg/acceptance-criteria.md",
+      "app/assets/screenshots/screens/index.md",
+      "app/native/Package.resolved",
       "specs/system/010-app-fork-improvements/157-download-and-updates/spec.md"
     ],
     "entities": [],
     "causal_summary": "Stage A has no Developer ID certificate and no notarization, so macOS will block the first open of a downloaded copy and will translocate it or run it from the DMG mount",
     "created_at": "2026-12-30T07:41:31Z",
-    "last_save_at": "2026-12-30T07:55:48.666Z",
+    "last_save_at": "2026-12-30T09:59:29.786Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -61,13 +63,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9ab04555280f07264dc38679e0e4e0df64df33512e6123ffed1864f336fcb438",
+    "source_fingerprint": "sha256:a0bb040dd678419da427aeb0e0f325c3d31de3bcea315ba80d878019645f061f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "4c08fc8e981ee964cbbc21cde86b2325bd518adbf2f7b67f34a001cbb990d8e8",
       "plan.md": "a25e6d319b6fa2f38ba1ad9b3e7fc44a1a023854ab71f65511ea819ea8ace91d",
-      "tasks.md": "55b07ee00fd73bcc398ac15924eaae26a05eadb337266d7125f9db127443d5ff",
-      "implementation-summary.md": "8a7a87c13c5e0dce621829449b7a0cd4a2acb0f201bba3ed9f50e6ce1a31783c"
+      "tasks.md": "8d77d7e4857d6fd291a8190db683c5eec77486d846d2f16c4bd9eb6db2e4135c",
+      "implementation-summary.md": "18b9980741dee8ee0637a5a861bbba9ef6e39910ef6bf2cfa98b52c124b80c33"
     },
     "last_active_child_id": null,
     "last_active_at": null

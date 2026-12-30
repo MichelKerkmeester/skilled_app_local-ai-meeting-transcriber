@@ -36,7 +36,7 @@ The Chat page's list column lists saved sessions the same way, with a "Search ch
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/transcriber-core/meeting-chat-store.swift` | Shared | line 13: MeetingChatStore creates, lists, updates and deletes chat sessions |
-| `native/sources/native-app/meeting-chat-coordinator.swift` | Handler | line 751: selectChat switches to a session and reloads its turns |
+| `native/sources/native-app/meeting-chat-coordinator.swift` | Handler | line 757: selectChat switches to a session and reloads its turns |
 | `native/sources/native-app/chat-popover-chrome.swift` | Handler | Draws the window sidebar list under its day group headings and its "Rename…" and "Delete chat…" actions |
 | `native/sources/native-app/chat-index-layout.swift` | Shared | `ChatIndexLogic` groups the sessions by day (Today, Yesterday, then each earlier day) and keeps the chats whose titles hold every search word |
 

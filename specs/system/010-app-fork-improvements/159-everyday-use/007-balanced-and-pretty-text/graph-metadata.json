@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/159-everyday-use/007-balanced-and-pretty-text",
+  "spec_folder": "system/010-app-fork-improvements/159-everyday-use/007-balanced-and-pretty-text",
+  "parent_id": "system/010-app-fork-improvements/159-everyday-use",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "balanced headings and pretty longer text spec",
+      "balanced headings and pretty longer text plan",
+      "balanced headings and pretty longer text tasks"
+    ],
+    "key_topics": [
+      "balanced",
+      "headings",
+      "pretty",
+      "longer",
+      "text",
+      "spec",
+      "plan",
+      "tasks",
+      "swiftui",
+      "fills",
+      "line",
+      "lets"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "app/design-system/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "SwiftUI fills each line and lets the rest fall on the next",
+    "created_at": "2026-12-30T10:33:37Z",
+    "last_save_at": "2026-12-30T10:33:39.821Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md"
+    ],
+    "source_fingerprint": "sha256:d99197e07bb92cf172f14bbad41a4bba08d316cee2974e5b40ef4edc982cbc9e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c795aa8030c36ae6806d4aaae8c157c2e5d9e2f9797f7d23780cdb159e1166b8",
+      "plan.md": "81b9781b805fc40a3ec2034c6bb3c5786e429ae838ae03dbb73fd087d09183fa",
+      "tasks.md": "6a56964934da64e4f5c1a58363df6542e1bdad740aa80057536ba4aa8757fc01"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

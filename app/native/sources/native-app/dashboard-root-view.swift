@@ -580,7 +580,9 @@ struct DashboardRootView: View {
                             windowWidth: proxy.size.width,
                             usesCompactSidebar: usesCompactSidebar
                         )
+                        .keepsDeleteNoticeAbove()
                     }
+                    .pendingDeleteNotice(controller.pendingDeletes)
             }
             .onChange(of: usesCompactSidebar, initial: true) { _, isCompact in
                 sidebarPresentation.update(isCompact: isCompact)

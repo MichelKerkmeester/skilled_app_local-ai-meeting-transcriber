@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/158-cli-app-usage/001-research-and-way",
+  "spec_folder": "system/010-app-fork-improvements/158-cli-app-usage/001-research-and-way",
+  "parent_id": "system/010-app-fork-improvements/158-cli-app-usage",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "research and the way to use the app headless spec",
+      "research and the way to use the app headless plan",
+      "research and the way to use the app headless tasks",
+      "research and the way implementation summary",
+      "implementation summary research phase 158"
+    ],
+    "key_topics": [
+      "research",
+      "way",
+      "app",
+      "headless",
+      "spec",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "phase",
+      "parts",
+      "exist"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "specs/system/010-app-fork-improvements/158-cli-app-usage/spec.md",
+      "app/native/sources/transcriber-cli/README.md",
+      "app/native/sources/native-app/ui-inspection-server.swift",
+      "app/native/tests/headless-presentation-test-support/README.md",
+      "app/native/sources/native-app/speed-walk.swift"
+    ],
+    "entities": [],
+    "causal_summary": "Parts of this exist in the tests: pages drawn without a window, a register of menus, pointer reports",
+    "created_at": "2026-12-30T10:23:24Z",
+    "last_save_at": "2026-12-30T10:43:49.954Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b20dc374260cac14300bb26b4f9efda89483be114778411871a6debef4d80821",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0799594ab1462465137de4a082e1fb980b00a78f1113137706af735d886ac237",
+      "plan.md": "6906aaae0fc5157b4e9c9df43841a435aef1233f0123472227d8ca2ad51ac24e",
+      "tasks.md": "625f3c878ccb3423087aa662a1ea84673944da14df6f53c0985bf60dbe6d2d24",
+      "implementation-summary.md": "a943b237c45d843eca5d25c38c6844da6675c9ebb07219faf39eca97adaf5fbb"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

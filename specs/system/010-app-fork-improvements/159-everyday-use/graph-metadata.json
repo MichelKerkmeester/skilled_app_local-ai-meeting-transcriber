@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/159-everyday-use",
+  "spec_folder": "system/010-app-fork-improvements/159-everyday-use",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [
+    "system/010-app-fork-improvements/159-everyday-use/001-privacy-notice-and-pointer",
+    "system/010-app-fork-improvements/159-everyday-use/002-past-meetings-grey",
+    "system/010-app-fork-improvements/159-everyday-use/003-hide-past-days",
+    "system/010-app-fork-improvements/159-everyday-use/004-sidebar-counts",
+    "system/010-app-fork-improvements/159-everyday-use/005-undo-after-delete",
+    "system/010-app-fork-improvements/159-everyday-use/006-one-dialog",
+    "system/010-app-fork-improvements/159-everyday-use/007-balanced-and-pretty-text"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "everyday use parent spec"
+    ],
+    "key_topics": [
+      "everyday",
+      "parent",
+      "spec",
+      "operator",
+      "app",
+      "day",
+      "named",
+      "way",
+      "notice",
+      "nobody",
+      "needs",
+      "missing"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md"
+    ],
+    "entities": [],
+    "causal_summary": "The operator used the app for a day and named what was in the way: a notice nobody needs, a missing hand pointer, a week that does not show what is done, counts in the wrong place, deletes that are final, dialogs that all differ",
+    "created_at": "2026-12-30T07:41:26Z",
+    "last_save_at": "2026-12-30T12:23:20.905Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md"
+    ],
+    "source_fingerprint": "sha256:402c93de6352643c69c819b2a990a46b4caea7012f360287c1ae06983bb51203",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c5433f056aacfe703576852fd79d8436f62f77e3cd0c338626f7108271237184"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

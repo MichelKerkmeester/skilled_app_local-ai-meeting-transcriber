@@ -1298,7 +1298,7 @@ struct TemplatesPage: View {
             isPresented: Binding(get: { templateToDelete != nil }, set: { if !$0 { templateToDelete = nil } }),
             title: TemplatesCopy.deleteTitle(templateToDelete?.name ?? ""),
             message: TemplatesCopy.deleteMessage,
-            confirm: TemplatesCopy.delete
+            confirm: TemplatesCopy.deleteTemplate
         ) {
             confirmDelete()
         }
@@ -3540,9 +3540,12 @@ struct TemplatesPage: View {
         let previousCustomIDs = customTemplates.map(\.id)
         let remainingCustomIDs = customTemplates.filter { $0.id != template.id }.map(\.id)
         let selectedWasDeleted = selection == template.id || draft?.id == template.id
-        let deleted = controller.deleteCustomMeetingTemplate(id: template.id)
+        let chosen = selection
+        controller.requestDeleteMeetingTemplate(id: template.id, restore: {
+            if selectedWasDeleted, !isDirty { applySelection(chosen ?? template.id) }
+        })
         templateToDelete = nil
-        guard deleted, selectedWasDeleted else { return }
+        guard selectedWasDeleted else { return }
         let next = MeetingTemplatesPageLogic.reconciledSelection(
             selectedID: selection ?? template.id,
             previousOrder: previousCustomIDs,

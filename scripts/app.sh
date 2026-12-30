@@ -23,6 +23,9 @@
 #   TRANSCRIBER_APPLICATIONS_DIR  Folder the app is installed in (default /Applications)
 #   TRANSCRIBER_NO_OPEN        Set to 1 to leave the app closed after an install
 #   TRANSCRIBER_SIGN_IDENTITY  Signing identity (default: the first "Apple Development" identity)
+#   TRANSCRIBER_FREE_SIGN       Set to 1 to sign with the kept self-signed identity instead (off by default)
+#   TRANSCRIBER_FREE_SIGN_IDENTITY  That certificate's name (required when free signing)
+#   TRANSCRIBER_SIGN_KEYCHAIN    Keychain codesign reads the free identity from (only when free signing)
 #
 # Exit Codes:
 #   0 - Done
@@ -243,8 +246,14 @@ cmd_build() {
     echo "== LocalVQE runtime"
     LOCALVQE_REPO="${CACHE}/localvqe" TRANSCRIBER_LOCALVQE_LIB_DIR="${libdir}" "${BUILD_SRC}/scripts/build_localvqe.sh"
   fi
-  identity="${TRANSCRIBER_SIGN_IDENTITY:-$(security find-identity -v -p codesigning | sed -n 's/.*"\(Apple Development: .*\)"$/\1/p' | head -1)}"
-  [[ -n "${identity}" ]] || refuse "no Apple Development signing identity found; set TRANSCRIBER_SIGN_IDENTITY"
+  if [[ "${TRANSCRIBER_FREE_SIGN:-0}" == "1" ]]; then
+    # Free signing names its kept identity directly; no local certificate lookup runs.
+    identity="${TRANSCRIBER_FREE_SIGN_IDENTITY:-${TRANSCRIBER_SIGN_IDENTITY:-}}"
+    [[ -n "${identity}" ]] || refuse "free signing needs TRANSCRIBER_FREE_SIGN_IDENTITY naming the kept self-signed certificate"
+  else
+    identity="${TRANSCRIBER_SIGN_IDENTITY:-$(security find-identity -v -p codesigning | sed -n 's/.*"\(Apple Development: .*\)"$/\1/p' | head -1)}"
+    [[ -n "${identity}" ]] || refuse "no Apple Development signing identity found; set TRANSCRIBER_SIGN_IDENTITY"
+  fi
   mkdir -p "${STAGE_DIR}"
   # Two kinds of file can stop the Xcode build. Xcode would copy both READMEs of the app shell folder to
   # one Resources/README.md. The .metal files need the Metal Toolchain, which Xcode does not include.
@@ -266,6 +275,9 @@ cmd_build() {
   XCODE_XCCONFIG_FILE="${xcconfig}" \
   TRANSCRIBER_SKIP_SIGN=1 \
   TRANSCRIBER_SIGN_IDENTITY="${identity}" \
+  TRANSCRIBER_FREE_SIGN="${TRANSCRIBER_FREE_SIGN:-0}" \
+  TRANSCRIBER_FREE_SIGN_IDENTITY="${TRANSCRIBER_FREE_SIGN_IDENTITY:-}" \
+  TRANSCRIBER_SIGN_KEYCHAIN="${TRANSCRIBER_SIGN_KEYCHAIN:-}" \
   TRANSCRIBER_ENTITLEMENTS="${BUILD_SRC}/scripts/LocalOnly.entitlements" \
   TRANSCRIBER_LOCALVQE_LIB_DIR="${libdir}" \
   TRANSCRIBER_REQUIRE_LOCALVQE=1 \

@@ -47,7 +47,7 @@
     "entities": [],
     "causal_summary": "All day events are not shown anywhere today, and the month needs the new colours and states",
     "created_at": "2026-12-29T05:12:33.565Z",
-    "last_save_at": "2026-12-30T07:42:21.430Z",
+    "last_save_at": "2026-12-30T13:02:29.969Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -57,7 +57,7 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:c11df3f033f59271b5e137675fcf49945fa6f15a262761fd8c7c8d20779d40ca",
+    "source_fingerprint": "sha256:febb88a708845698bb041286897ac5068ab7e2286920e5cddd922c24e9a0e94a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "63538222548714b48672f894660e330f514e4f61b69a7d7a92af48e6e91c0740",

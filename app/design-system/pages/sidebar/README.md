@@ -37,7 +37,9 @@ The sidebar lists the app screens and meeting folders and changes the screen whe
 - Chat and Terminal stay fixed above Settings.
 - An expanded sidebar is 196 points wide and pulled between 168 and 320 points.
 - The icon rail is 68 points wide and keeps only its icons with the keys in tooltips.
-- Counts sit on the trailing edge where a row has one. The pointer shows the row's key in its place.
+- Every count stands directly right of its word where a row has one, in the quiet `textTertiary` ink. Folder rows draw no count, and the pointer shows the row's key at the right end.
+- The key and the New tag take the room they draw and keep none while nothing shows.
+- On a narrow column a count gives way only when word, gap and count do not fit.
 
 ## States
 

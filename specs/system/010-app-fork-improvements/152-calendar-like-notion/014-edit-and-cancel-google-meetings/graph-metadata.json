@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/152-calendar-like-notion/014-edit-and-cancel-google-meetings",
+  "spec_folder": "system/010-app-fork-improvements/152-calendar-like-notion/014-edit-and-cancel-google-meetings",
+  "parent_id": "system/010-app-fork-improvements/152-calendar-like-notion",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "edit and cancel existing google meetings spec",
+      "edit and cancel existing google meetings plan",
+      "edit and cancel existing google meetings tasks",
+      "edit and cancel existing google meetings implementation summary"
+    ],
+    "key_topics": [
+      "edit",
+      "cancel",
+      "existing",
+      "google",
+      "meetings",
+      "spec",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "new",
+      "calendar"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/calendar-screen-panel-view.swift",
+      "app/native/sources/native-app/calendar-screen-actions.swift",
+      "app/native/sources/native-app/calendar-screen-question-copy.swift",
+      "app/native/sources/native-app/calendar-write-google.swift",
+      "app/native/tests/transcriber-tests/calendar-screen-reach-tests.swift"
+    ],
+    "entities": [],
+    "causal_summary": "The new Calendar page holds the code to change, move and delete an event and to ask before guests get mail",
+    "created_at": "2026-12-30T10:43:22Z",
+    "last_save_at": "2026-12-30T13:02:29.897Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:06b65adc71ba06840f00211bb29c2845654dc7d91b6ca517a1a3eab4716d4c48",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "cb93eefa41a3f0c766cb6655a689655f5aec8e8ecee1c755e54257c45ee002ef",
+      "plan.md": "c6fa2bb7f92849bed23dc9422e1c73edca95addc8ae850e7a266f32ed95355b2",
+      "tasks.md": "429f60b5e311970dff6e04c0c009c2cf517bb8ca4f049fd6fd034c0e7a6ea81b",
+      "implementation-summary.md": "69602e3b3a29c6522e013e63b76962c68cc3767aa6cefea3f5abf90009cf08d7"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

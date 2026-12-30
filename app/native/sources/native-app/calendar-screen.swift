@@ -305,6 +305,7 @@ struct CalendarScreen: View {
             },
             mode: model.mode, shownDays: context.span.days.count, columnShown: columnShows, panelShown: panelShows,
             join: headJoin(context, panelShows: panelShows),
+            onNewEvent: { CalendarScreenActions(context: context).newEvent() },
             onColumn: { toggleColumn(folds: folds) },
             onTitle: { if !columnShows || folds { model.isPickerOpen.toggle() } },
             onAsk: { controller.showMeetingChatWindow() },
@@ -655,7 +656,7 @@ struct CalendarScreen: View {
         let recorded = await Task.detached(priority: .utility) {
             CalendarScreenStored(
                 DictationStore(databaseURL: databaseURL), reading: { store in
-                    (try? store.meetings(startingFrom: range.start, to: range.end)) ?? []
+                    (try? store.meetings(startingFrom: range.start, to: range.end, excludingPending: true)) ?? []
                 })
         }.value
         guard !Task.isCancelled else { return }
@@ -672,7 +673,7 @@ struct CalendarScreen: View {
         let series = await Task.detached(priority: .utility) {
             CalendarScreenStored(
                 DictationStore(databaseURL: databaseURL), reading: { store in
-                    (try? store.meetingsByCalendarEventIDs(eventIDs, seriesIDs: seriesIDs)) ?? []
+                    (try? store.meetingsByCalendarEventIDs(eventIDs, seriesIDs: seriesIDs, excludingPending: true)) ?? []
                 })
         }.value
         guard !Task.isCancelled else { return }

@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/158-cli-app-usage/007-safety-stand-ins",
+  "description": "Phase 7: safety-stand-ins",
+  "keywords": [
+    "phase",
+    "safety-stand-ins"
+  ],
+  "lastUpdated": "2026-12-30T10:31:20.653Z",
+  "specId": "007",
+  "folderSlug": "safety-stand-ins",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "158-cli-app-usage"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

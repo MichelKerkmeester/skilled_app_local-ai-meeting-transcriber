@@ -151,7 +151,8 @@ struct ActivityRowTests {
 
     @Test("The question before a meeting is deleted names it, on every surface that asks")
     @MainActor func meetingDeleteQuestion() throws {
-        #expect(MeetingCopy.Delete.message(meetingTitle: "Budget review").contains("delete \u{201C}Budget review\u{201D}?"))
+        #expect(MeetingCopy.Delete.message(meetingTitle: "Budget review")
+            == "Deletes \u{201C}Budget review\u{201D} with its notes, transcript and saved recording.")
         #expect(MeetingCopy.Delete.message(meetingTitle: " ").contains("this untitled meeting"))
         #expect(ActivityActionLogic.deleteConfirmation(for: ActivityFixture.meeting()).message.contains("\u{201C}Budget review\u{201D}"))
         for file in ["meetings-page-alerts", "meeting-detail-view", "meeting-list-item-view"] {
@@ -198,7 +199,7 @@ struct ActivityActionTests {
         #expect(items[1].shortcut == ActivityShortcuts.paste)
         #expect(items[2].title == "Show details" && items[2].shortcut == ActivityShortcuts.details)
         #expect(items[3].isDestructive && items[3].shortcut == ActivityShortcuts.delete)
-        #expect(ActivityActionLogic.deleteConfirmation(for: entry).button == "Delete")
+        #expect(ActivityActionLogic.deleteConfirmation(for: entry).button == "Delete dictation")
     }
 
     @Test("An empty dictation cannot be copied or pasted")
@@ -227,7 +228,7 @@ struct ActivityActionTests {
     @Test("A delete alert reads in sentence case, like the action that opens it")
     func deleteAlertTitles() {
         let entry = ActivityFixture.dictation()
-        #expect(ActivityActionLogic.deleteConfirmation(for: entry).title == "Delete dictation")
+        #expect(ActivityActionLogic.deleteConfirmation(for: entry).title == "Delete this dictation?")
     }
 
 }

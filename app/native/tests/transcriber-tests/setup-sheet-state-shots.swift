@@ -58,7 +58,7 @@ enum SetupSheetStateShots {
             }
             .overSizedWindow { fixture, size in overMainWindow(fixture, size, sheet: windowPicker(unavailable: [1])) },
         ]
-        return setup() + sheets() + sheetStates() + review() + others
+        return setup() + sheets() + sheetStates() + review() + others + DialogShots.screens()
     }
 
     static func components() -> [Shot] { [] }
@@ -424,7 +424,7 @@ enum SetupSheetStateShots {
 
     /// The same canvas for a sheet whose view reads the fixture, such as its controller or app
     /// state, because the plain helper passes no fixture to its view closure.
-    private static func fixtureSheet(_ name: String, _ state: String, size: NSSize? = nil,
+    static func fixtureSheet(_ name: String, _ state: String, size: NSSize? = nil,
                                      prepare: ((Fixture) -> Void)? = nil,
                                      view: @escaping (Fixture) -> AnyView) -> Shot {
         let shotPrepare: (Fixture) -> Void = { fixture in
@@ -442,7 +442,7 @@ enum SetupSheetStateShots {
     /// The sheet over the dimmed main window at the size a run names, as the app presents it:
     /// the dashboard, the scrim that dims it and the sheet centered at its top edge. The sheet
     /// reads the window size from the environment, so its own layout caps itself to the window.
-    private static func overMainWindow(_ fixture: Fixture, _ size: NSSize, sheet: AnyView) -> AnyView {
+    static func overMainWindow(_ fixture: Fixture, _ size: NSSize, sheet: AnyView) -> AnyView {
         AnyView(
             ZStack(alignment: .top) {
                 fixture.dashboard

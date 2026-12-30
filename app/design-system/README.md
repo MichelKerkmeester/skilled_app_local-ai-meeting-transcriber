@@ -45,6 +45,14 @@ One folder per part, page and guide opens the design system beside its code and 
 - Every folder has a README. A page has at least one picture.
 - [The folder rule](../../sk-code--skilled-transcriber/references/swiftui/design-system-folder.md) says what each kind of change owes.
 
+## How a text wraps
+
+- `TranscriberTextWrap` in `components/atoms` holds the two wrap modes of the app's own texts.
+- Balance evens the lines of a text that wraps: headings, dialog titles and texts, empty states and notices.
+- Pretty joins a lonely short last word of a longer text: setting descriptions, help lines and tooltips.
+- Both keep the words a real Text and the size the plain text reports, so the container never moves.
+- One-line and cut texts need nothing, and notes, the transcript, the editor, chat, the terminal, input fields, tables and list rows never take the part.
+
 ## How to change a text
 
 - Start at [START.md](START.md) and open the row for your change.
@@ -210,6 +218,7 @@ Open [design-system.html](design-system.html) in a browser. For a local preview,
 - [Avatar stack](components/organisms/avatar-stack/README.md) (`TranscriberAvatarStack`)
 - [Person card](components/organisms/person-card/README.md) (`TranscriberPersonCard`)
 - [Pop-up button](components/organisms/pop-up-button/README.md) (`TranscriberPopUpButton`)
+- [Dialog](components/organisms/dialog/README.md) (`TranscriberConfirmationCard`)
 - [Date field](components/organisms/date-field/README.md) (`TranscriberDateField`)
 - [Calendar](components/organisms/calendar/README.md) (`TranscriberCalendarPanelView`)
 - [Month grid](components/organisms/month-grid/README.md) (`TranscriberMonthGrid`)

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/158-cli-app-usage/003-person-input",
+  "spec_folder": "system/010-app-fork-improvements/158-cli-app-usage/003-person-input",
+  "parent_id": "system/010-app-fork-improvements/158-cli-app-usage",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "person input",
+      "phase 3 person input",
+      "person input plan",
+      "person input tasks",
+      "person input acceptance criteria",
+      "person input implementation summary"
+    ],
+    "key_topics": [
+      "person",
+      "input",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "first",
+      "light",
+      "click"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "specs/system/010-app-fork-improvements/158-cli-app-usage/003-person-input/spec.md",
+      "specs/system/010-app-fork-improvements/158-cli-app-usage/003-person-input/plan.md",
+      "specs/system/010-app-fork-improvements/158-cli-app-usage/003-person-input/tasks.md",
+      "specs/system/010-app-fork-improvements/158-cli-app-usage/003-person-input/acceptance-criteria.md"
+    ],
+    "entities": [],
+    "causal_summary": "First light can click once",
+    "created_at": "2026-12-30T10:31:15Z",
+    "last_save_at": "2026-12-30T10:42:24.339Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ac02fd3c2250c7bae0d0b8fa64078384eeab13543c4a6e91ef66aeff27739918",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "fc3c23b9ef5714ad32a16d81cb31dfa6dc251af666f037965d8b6443f20a21ce",
+      "plan.md": "71e9f24e864c9ec436abecd84e73a5d4220e99410c17b941afec3222b6d78b40",
+      "tasks.md": "c9e06ed27fc3926c40d733600b5bf9aa555aa5b0b37399737850991d4b39056f",
+      "implementation-summary.md": "f6f84981fd269435b10dfe0a097391d25ea38adf6c5e04fe78cf83778e81d003"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

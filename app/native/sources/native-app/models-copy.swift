@@ -192,11 +192,14 @@ enum ModelsCopy {
     }
 
     enum Dialogs {
-        static let deleteFilesAgain = "The downloaded model files will be removed from this Mac. You can download the model again later."
-        static let deleteFilesLegacy = "The downloaded model files will be removed from this Mac. This legacy model is no longer available to download, so deleting it is permanent."
-        static let nemotronUpdateMessage = "The installed files are removed first, then the new build downloads. Dictation with this model is unavailable until it finishes."
-        static let liveCaptionDeleteMessage = "Live meetings will fall back to standard chunk-by-chunk captions until this model is downloaded again."
+        static let deleteFilesAgain = "Deletes its files from this Mac. You can download it again."
+        static let deleteFilesLegacy = "Deletes its files from this Mac. You can't download this model again, so this can't be undone."
+        static let nemotronUpdateMessage = "Deletes the installed files, then downloads the new version. You can't dictate with this model until it finishes."
+        static let liveCaptionDeleteMessage = "Live captions arrive in pieces until you download this model again."
         static let variantWord = "variant"
+        static let updateModel = "Update model"
+        static let downloadModel = "Download model"
+        static let deleteModel = "Delete model"
         static let modelWord = "model"
         static let chooseVariant = "Choose variant…"
         static let showCategory = "Show category…"

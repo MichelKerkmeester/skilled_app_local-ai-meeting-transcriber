@@ -1,11 +1,10 @@
 ---
 title: "Skilled Transcriber Release Checklist"
-description: "Manual verification checklist for the app release scripts, signing profiles, notarization, appcast metadata and Homebrew cask."
+description: "Free-first release command, local verification, draft recovery and later company signing steps."
 trigger_phrases:
   - "release checklist"
-  - "release verification"
+  - "free release verification"
   - "notarize and staple"
-  - "homebrew cask release"
 version: 1.0.0.0
 ---
 
@@ -15,234 +14,192 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-Run `./scripts/release.sh [version]`: it automates steps 1-9 and is the only official release path.
-
-Source of truth:
-- GitHub Releases hosts the official DMG binaries
-- The GitHub release carries `appcast.xml`, the update feed the app reads. The preproduction app reads its own feed from the fixed release `preprod-feed`, because the `latest` address skips prereleases
-- The official `Homebrew/homebrew-cask` cask tracks the verified GitHub Release DMG
-- Marketing surfaces may link to those assets, but they are not release authorities
-
-This checklist is for **verification** after the script runs, and for manual recovery if any step fails.
-
-**Fork note:** Skilled Transcriber builds and installs with `bash scripts/app.sh build` and `bash scripts/app.sh install`. The upstream Sparkle release pipeline this checklist verifies has never run for this fork. `release.sh` starts a new `docs/appcast.xml` at the first release and touches no site files, which are not in this tree. Read the appcast and docs steps below as reference until a release has gone through.
-
----
-
-## 2. PRE-RELEASE
-
-- [ ] All changes merged to `main`
-- [ ] `swift test --package-path native` - all tests pass
-- [ ] Version bumped in `scripts/build_native_app.sh` (CFBundleVersion + CFBundleShortVersionString)
-- [ ] No uncommitted changes (`git status` clean)
-- [ ] Homebrew installed and updated enough to run post-release `brew livecheck --cask skilled-transcriber`
-
----
-
-## 3. SIGNING PROFILES
-
-The app is local-only. No build may carry an iCloud container, a CloudKit service or an iCloud environment, and `scripts/verify_local_only_entitlements.sh` refuses one that does. A provisioning profile is optional. When one is used, its app identifier must match the bundle ID and its certificate must match the signing identity.
-
-- [ ] Dev lanes `TranscriberDev` / `com.skilled.transcriber.dev` and `com.skilled.transcriber.dev.a/b/c`
-  - Sign with `LocalOnly.entitlements` and need no profile
-  - Use an Apple Development identity on team `PYJLSWYJ2N`, which the build resolves or reads from `TRANSCRIBER_SIGN_IDENTITY`
-
-- [ ] Preprod `TranscriberPreprod` / `com.skilled.transcriber.preprod`
-  - Use the Developer ID release identity unless intentionally overriding `TRANSCRIBER_SIGN_IDENTITY`
-
-- [ ] Stable `Skilled Transcriber` / `com.skilled.transcriber`
-  - Use a `Developer ID Application` identity on team `PYJLSWYJ2N`
-  - Final app and DMG must be notarized, stapled, and accepted by Gatekeeper
-
-If launch fails with `No matching profile found`, the embedded profile, bundle ID, entitlements, or signing identity do not match.
-
----
-
-## 4. BUILD AND SIGN
-
-- [ ] `scripts/build_native_app.sh` completes without error
-- [ ] App installed to `"/Applications/Skilled Transcriber.app"`
-- [ ] Verify signature: `codesign -dvvv "/Applications/Skilled Transcriber.app" 2>&1 | grep "Authority"`
-  - Must show a `Developer ID Application` identity on team `PYJLSWYJ2N`
-- [ ] Verify the built app, the app in the local DMG and the app in the downloaded GitHub release DMG:
-  ```bash
-  scripts/verify_local_only_entitlements.sh "/Applications/Skilled Transcriber.app"
-  scripts/verify_local_only_entitlements.sh "/Volumes/Skilled Transcriber/Skilled Transcriber.app"
-  ```
-  - Must print `Entitlements are local-only`
-- [ ] The stable release creates a dedicated `codex/release-<version>-appcast` PR for the upstream Sparkle appcast and site metadata files (not present in this fork tree). It must not push those files directly to `main`.
-- [ ] Merge the release metadata PR only after confirming its Sparkle enclosure URL, length, EdDSA signature, version, and release notes match the verified GitHub Release asset.
-
----
-
-## 5. NOTARIZE AND STAPLE
-
-**The app bundle must be stapled BEFORE the DMG is created. Failure to do this causes "damaged app" errors.**
-
-- [ ] **Step 1: Notarize the app bundle**
-  ```bash
-  ditto -c -k --keepParent "/Applications/Skilled Transcriber.app" SkilledTranscriber-app.zip
-  xcrun notarytool submit SkilledTranscriber-app.zip --keychain-profile "$TRANSCRIBER_NOTARY_PROFILE" --wait
-  ```
-  - Must show `status: Accepted`
-
-- [ ] **Step 2: Staple the app bundle**
-  ```bash
-  xcrun stapler staple "/Applications/Skilled Transcriber.app"
-  ```
-  - Must show `The staple and validate action worked!`
-
-- [ ] **Step 3: Create DMG from the STAPLED app**
-  ```bash
-  ./scripts/create_dmg.sh "/Applications/Skilled Transcriber.app" dist-release
-  ```
-
-- [ ] **Step 4: Notarize the DMG**
-  ```bash
-  xcrun notarytool submit dist-release/SkilledTranscriber-X.Y.Z.dmg --keychain-profile "$TRANSCRIBER_NOTARY_PROFILE" --wait
-  ```
-  - Must show `status: Accepted`
-
-- [ ] **Step 5: Staple the DMG**
-  ```bash
-  xcrun stapler staple dist-release/SkilledTranscriber-X.Y.Z.dmg
-  ```
-
----
-
-## 6. VERIFY
-
-- [ ] **Mount the DMG and test the app inside it:**
-  ```bash
-  hdiutil attach dist-release/SkilledTranscriber-X.Y.Z.dmg
-  spctl -a -vv "/Volumes/Skilled Transcriber/Skilled Transcriber.app"
-  ```
-  - Must show `accepted` and `source=Notarized Developer ID`
-  - If it shows `rejected`, the app was not stapled before DMG creation. Go back to section 5 step 2.
-
-- [ ] **Verify DMG has hardened runtime:**
-  ```bash
-  codesign -dvvv dist-release/SkilledTranscriber-X.Y.Z.dmg 2>&1 | grep "flags"
-  ```
-  - Must show `flags=0x10000(runtime)`, otherwise `create_dmg.sh` is broken
-
-- [ ] **Install and launch:**
-  ```bash
-  cp -R "/Volumes/Skilled Transcriber/Skilled Transcriber.app" "/Applications/Skilled Transcriber.app"
-  open "/Applications/Skilled Transcriber.app"
-  ```
-  - No Gatekeeper warnings
-  - App launches normally
-  - Existing data (dictations, meetings) is intact
-
-- [ ] **Verify version:**
-  ```bash
-  defaults read "/Applications/Skilled Transcriber.app"/Contents/Info.plist CFBundleShortVersionString
-  ```
-
----
-
-## 7. RELEASE STAGING
-
-- [ ] **Create a draft GitHub Release and upload the DMG**
-- [ ] **Re-download the hosted draft DMG and verify it matches the local artifact**
-  ```bash
-  gh release download vX.Y.Z -p "SkilledTranscriber-X.Y.Z.dmg" -D /tmp/transcriber-release-verify --clobber
-  shasum -a 256 dist-release/SkilledTranscriber-X.Y.Z.dmg /tmp/transcriber-release-verify/SkilledTranscriber-X.Y.Z.dmg
-  spctl -a -vv -t open --context context:primary-signature /tmp/transcriber-release-verify/SkilledTranscriber-X.Y.Z.dmg
-  xcrun stapler validate /tmp/transcriber-release-verify/SkilledTranscriber-X.Y.Z.dmg
-  ```
-  - The local and hosted SHA256 hashes must match exactly
-  - Must show `accepted` and `The validate action worked!`
-
----
-
-## 8. APPCAST AND DOCS
-
-The upstream Sparkle metadata files used below are not part of this fork tree. Point these variables at the upstream metadata when verifying the upstream flow:
+Run the command from the repository root with an explicit version:
 
 ```bash
-APPCAST_FILE="path/to/upstream/appcast.xml"
-RELEASE_NOTES_FILE="path/to/upstream/release-notes/X.Y.Z.md"
-SITE_INDEX="path/to/upstream/site/index.html"
-SITE_LLMS="path/to/upstream/site/llms.txt"
+bash app/scripts/release.sh X.Y.Z
 ```
 
-- [ ] **Generate the new release item without replacing appcast history:**
-  ```bash
-  generated_appcast="$(mktemp)"
-  native/.build/artifacts/sparkle/Sparkle/bin/generate_appcast \
-    dist-release/ -o "$generated_appcast"
-  python3 scripts/update_appcast_release_notes.py \
-    "$generated_appcast" \
-    --sparkle-version X.Y.Z \
-    --short-version X.Y.Z \
-    < "$RELEASE_NOTES_FILE"
-  python3 scripts/merge_appcast_item.py \
-    --existing "$APPCAST_FILE" \
-    --generated "$generated_appcast" \
-    --version X.Y.Z \
-    --output "$APPCAST_FILE"
-  rm "$generated_appcast"
-  ```
+Free signing is **off by default**. The free command is:
 
-- [ ] **Confirm historical items are unchanged.** `merge_appcast_item.py` rejects duplicate versions and noncanonical historical URLs, normalizes the new item to GitHub Releases, and removes unhosted delta enclosures.
+```bash
+TRANSCRIBER_FREE_SIGN=1 TRANSCRIBER_FREE_SIGN_IDENTITY='<kept certificate name>' bash app/scripts/release.sh X.Y.Z
+```
 
-- [ ] **Update download link** in the upstream site page (`$SITE_INDEX`, both the `<a>` href and JSON-LD `downloadUrl`)
+The identity must already be available to `codesign`. `TRANSCRIBER_SIGN_KEYCHAIN` may name one existing keychain file; this checklist does not create or import an identity.
 
-- [ ] **Verify Sparkle update flow metadata and artifact:**
-  ```bash
-  scripts/verify_update_flow.sh --version X.Y.Z --dmg dist-release/SkilledTranscriber-X.Y.Z.dmg --require-notarized
-  ```
+Free mode refuses to run without a terminal. Before version lookup, a fetch, a push, a tag or a pull request, it asks for the typed word `yes`. Anything other than `yes` stops before those steps. Publication is the owner's decision, not a worker's.
 
-- [ ] **Push the appcast + download-link metadata branch:**
-  ```bash
-  git switch -c codex/release-X.Y.Z-appcast
-  git add "$APPCAST_FILE" "$SITE_INDEX"
-  git add "$SITE_LLMS"
-  git commit -m "Update appcast for vX.Y.Z"
-  git push -u origin codex/release-X.Y.Z-appcast
-  ```
-
-- [ ] **Open the release-metadata PR while the GitHub Release remains a draft.**
-
-  If the final GitHub publication call fails after this point, rerun the same
-  `release.sh X.Y.Z` command from exact `origin/main`. The pipeline recognizes
-  the existing versioned metadata branch and open PR, revalidates the hosted
-  notarized artifact, Production CloudKit entitlements, and appcast, then safely
-  resumes publication without recreating release metadata.
-  - If appcast generation, release-note injection, validation, commit, push, or PR creation fails, stop and leave the GitHub Release as a draft.
-
-- [ ] **Publish the verified draft release only after the metadata PR exists.**
+Source of truth:
+- GitHub Releases hosts the DMG and the `appcast.xml` feed the app reads.
+- The release stays a draft through hosted artifact and feed verification.
+- The free path has no official Homebrew cask and no company notarization step.
+- The default path keeps its existing Developer ID, hardened-runtime, notarization and staple behavior. Company details are **Stage B, phase 010, later**.
 
 ---
 
-## 9. HOMEBREW CASK
+## 2. BEFORE THE COMMAND
 
-- [ ] **Verify the official Homebrew cask autobump path**
-  - The canonical release flow runs `brew livecheck --cask skilled-transcriber` after the GitHub Release is published
-  - It also runs `brew bump --cask --no-pull-requests skilled-transcriber` to confirm BrewTestBot owns update PRs
-  - Homebrew's BrewTestBot owns official cask bump PRs for `skilled-transcriber` and opens them automatically about every 3 hours
-  - If a PR does not appear after the next autobump cycle, investigate livecheck/autobump rather than using `brew bump-cask-pr`
-  - Set `TRANSCRIBER_SKIP_HOMEBREW_CHECK=1` only when intentionally skipping the release-time livecheck
+- [ ] The owner has settled the release test entry and version scheme. These remain open phase tasks; do not infer approval from this checklist.
+- [ ] The tree is clean, the current branch is `main`, and `main` exactly matches `origin/main`.
+- [ ] The version is explicit. Automatic increment expects a three-part version.
+- [ ] Free mode only: the kept self-signed identity is already available, and no team, provisioning profile or notary profile is needed.
+- [ ] Default mode only: its existing Developer ID identity and notary arrangements are available. Company changes belong to **Stage B, phase 010**.
+- [ ] Run the licence layout check manually until its release-gate wiring is settled:
 
-- [ ] **Verify the official cask install path if the cask changed shape**
-  ```bash
-  brew install --cask skilled-transcriber
-  ```
+```bash
+bash scripts/check_licenses.sh
+```
 
-- [ ] **Verify the Homebrew CLI alias when the cask exposes the bundled binary**
-  ```bash
-  brew install skilled-transcriber
-  command -v transcriber-cli
-  transcriber-cli transcribe --help
-  ```
+- [ ] Run the local script rehearsals; they use stand-ins and make no network request:
+
+```bash
+bash app/scripts/test_free_release_mode.sh
+bash app/scripts/test_update_feed_publication.sh
+```
 
 ---
 
-## 10. POST-RELEASE
+## 3. COMMAND GATES IN ORDER
 
-- [ ] Verify the release serves the appcast: `curl -sL https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/releases/latest/download/appcast.xml | head -5`
-- [ ] Verify the GitHub Release page exposes the DMG you just uploaded
-- [ ] Verify the upstream site page and its `llms.txt` metadata point to the newly published GitHub Release DMG
-- [ ] Optional: install previous version and confirm Sparkle shows update prompt
+| Step | Free mode | Default mode |
+|---|---|---|
+| 0 | Set the version in the build script | Same |
+| 1 | Run `swift test` | Same |
+| 2 | Build; strip build-machine CLI rpaths; sign with the kept identity, no team, runtime or timestamp | Build; strip the same rpaths; use the existing Developer ID and runtime path |
+| 3 | Skip app notarization | Notarize the app |
+| 4 | Skip app stapling | Staple the app |
+| 5 | Create a plain free DMG with the same identity | Create the DMG with the existing layout and signature path |
+| 6 | Skip DMG notarization | Notarize the DMG |
+| 7 | Skip DMG stapling | Staple the DMG |
+| Local verification | Deep-verify app and DMG signatures and check local-only entitlements | Also require Gatekeeper acceptance, staples and hardened runtime |
+| 8 | Commit version metadata, then tag and push | Same |
+| 9 | Create the draft release and upload the DMG | Same |
+| 10 | Re-download the DMG, compare SHA-256, deep-verify signatures and check entitlements | Compare SHA-256 and require Gatekeeper acceptance and staples |
+| 11 | Generate and merge the appcast; verify with `--free --sha256`; push its metadata branch and open a PR while draft | Verify with `--require-notarized`; keep the same draft-first metadata order |
+| 12 | Upload the feed, read it back, then mark the release public | Same |
+| 13 | Skip Homebrew | Run the existing Homebrew checks |
+
+The first failed gate stops the command. A failure before step 9 creates no release; a failure after step 9 leaves the release a draft. No failure path marks it public.
+
+---
+
+## 4. SIGNING AND BUILD READ-BACK
+
+### Free mode
+
+- [ ] The app and DMG use the same kept self-signed identity.
+- [ ] There is no team identifier, hardened runtime, timestamp, notary profile or provisioning profile.
+- [ ] `codesign --verify --deep --strict` passes for the app, including nested code.
+- [ ] Gatekeeper rejection is expected for an Apple-unnotarized free build; it is not replaced with a false acceptance claim.
+
+### Build hygiene, every mode
+
+The staged app is under `app/dist-release/install-root`, not `/Applications`:
+
+```bash
+APP='app/dist-release/install-root/Skilled Transcriber.app'
+otool -l "$APP/Contents/MacOS/transcriber-cli"
+"$APP/Contents/MacOS/transcriber-cli" --help
+codesign --verify --deep --strict "$APP"
+bash app/scripts/verify_local_only_entitlements.sh "$APP"
+```
+
+- [ ] No `LC_RPATH` entry names the build machine's Xcode, Metal or other toolchain location.
+- [ ] Only needed runtime paths remain: `@executable_path`, `@loader_path` and `/usr/lib/swift` forms. The bundled-frameworks path is required by the CLI.
+- [ ] The CLI answers `--help` after rpath cleanup and signing.
+- [ ] Entitlements remain local-only in the built app, the app inside the local DMG and the app inside the hosted DMG.
+
+### Stage B — phase 010, later
+
+- [ ] Company team, Developer ID identity, provisioning and notary-profile details are settled and recorded by their owner phase.
+- [ ] Hardened runtime, timestamp, notarization and stapling are enabled and proved by phase 010, not by this free checklist.
+
+---
+
+## 5. VERIFY THE UPDATE FLOW
+
+Set the artifact paths and calculate the local digest:
+
+```bash
+DMG='app/dist-release/SkilledTranscriber-X.Y.Z.dmg'
+SHA=$(shasum -a 256 "$DMG" | awk '{print $1}')
+```
+
+Free mode:
+
+```bash
+bash app/scripts/verify_update_flow.sh --version X.Y.Z --appcast app/docs/appcast.xml --dmg "$DMG" --require-release-notes --free --sha256 "$SHA"
+```
+
+Default mode:
+
+```bash
+bash app/scripts/verify_update_flow.sh --version X.Y.Z --appcast app/docs/appcast.xml --dmg "$DMG" --require-release-notes --require-notarized
+```
+
+- [ ] Feed shape, bundle versions, feed URL, enclosure length and release notes match.
+- [ ] The enclosure's EdDSA signature verifies against the app's public update key.
+- [ ] The DMG length and explicit SHA-256 digest match.
+- [ ] Deep code-signing validation and the DMG signature check pass.
+- [ ] Free mode does not demand hardened runtime, Gatekeeper acceptance or staples.
+- [ ] `--require-notarized` still demands hardened runtime, Gatekeeper acceptance and valid app and DMG staples.
+- [ ] `--free` and `--require-notarized` are not combined.
+
+For metadata-only CI fixtures, `--skip-dmg` avoids mounting and artifact checks. **T004, the secret-free CI workflow, remains open.**
+
+---
+
+## 6. DRAFT, PUBLICATION AND RESUME
+
+- [ ] The DMG is uploaded to a draft, not a public release.
+- [ ] The hosted DMG is re-downloaded and its SHA-256 equals the local artifact.
+- [ ] The appcast metadata branch and pull request exist while the release is still draft.
+- [ ] The feed is uploaded to the draft and read back byte-for-byte before publication.
+- [ ] Only then does the command mark the release public.
+
+If a gate fails, stop and keep the draft. Do not create a second tag, release, metadata branch or pull request.
+
+Rerun the same command from `main` after an interruption. The resume path revalidates the hosted DMG and feed instead of recreating them. Free resume also compares the hosted DMG with the preserved local artifact:
+
+```bash
+TRANSCRIBER_FREE_SIGN=1 TRANSCRIBER_FREE_SIGN_IDENTITY='<kept certificate name>' bash app/scripts/release.sh X.Y.Z
+```
+
+- [ ] Keep `app/dist-release/SkilledTranscriber-X.Y.Z.dmg` available for free resume hash verification.
+- [ ] If that exact local artifact is absent, stop and recover it; do not rebuild different bytes under the same version.
+- [ ] A second run must not duplicate the release, tag, feed item or metadata pull request.
+
+**T007, a real hosted draft rehearsal with hosted read-back, remains open and needs the owner's network and publication approval.**
+
+---
+
+## 7. APPCAST AND DOCUMENTATION
+
+- [ ] Generate one new item without replacing appcast history.
+- [ ] Keep the canonical enclosure URL, length, EdDSA signature, versions and release notes aligned with the verified DMG.
+- [ ] Keep full updates only; do not add unhosted delta enclosures.
+- [ ] Push only the versioned metadata branch and open its pull request while the release is draft.
+- [ ] Merge that pull request only after reading back its feed and artifact evidence.
+- [ ] Do not add upstream website files or an official Homebrew cask to this fork's free release.
+
+Public download wording and first-open rescue instructions belong to their own proof phases. Do not copy unverified instructions into the release notes.
+
+---
+
+## 8. HOMEBREW — LATER
+
+The free command skips Homebrew. Any owner-operated tap or cask decision is later and must name its own proof and owner. The default command's existing Homebrew checks remain unchanged; they are not evidence that this fork has an official cask.
+
+---
+
+## 9. OWNER-ONLY AND OPEN WORK
+
+- [ ] **T001:** the owner confirms the release test entry and the licence-gate wiring.
+- [ ] **T004:** secret-free, unsigned CI is implemented and run.
+- [ ] **T007:** the owner approves and witnesses a real hosted draft rehearsal, including hosted DMG hash and feed read-back.
+- [ ] **T008:** the remaining implementation-summary and strict-validation work is completed; no hosted claim is inferred from local stand-ins.
+- [ ] Clean-venue install, first-open, permission and update proofs remain with their named owner phases.
+- [ ] **Stage B, phase 010:** company identity, notarization, stapling and the free-to-company move are enabled and proved later.
+
+No app launch, installation, key creation, keychain change, push, tag or publication is implied by this checklist.

@@ -251,8 +251,8 @@ struct CalendarScreenPanelTests {
                         fixture: try Fixture.make())
         defer { host.probe.close() }
         await host.probe.settle()
-        for label in [CalendarCopy.EventEditor.yes, CalendarCopy.Shared.edit, CalendarScreenPanelCopy.duplicate,
-                      CalendarCopy.Shared.delete] {
+        for label in [CalendarCopy.EventEditor.yes, CalendarScreenPanelCopy.editEvent, CalendarScreenPanelCopy.duplicate,
+                      CalendarScreenPanelCopy.cancelMeeting] {
             let node = try #require(host.probe.node(label: label), "no control \(label)")
             #expect(node.press())
         }
@@ -260,6 +260,66 @@ struct CalendarScreenPanelTests {
         #expect(host.gate.proposals.first?.response == .accepted)
         #expect(host.gate.proposals[2].isCopy)
         #expect(host.gate.proposals.allSatisfy { $0.event?.id == "a" })
+    }
+
+    /// An event of one's own, with or without a guest beside oneself.
+    private static func wordEvent(_ id: String, guests: Bool) -> UnifiedCalendarEvent {
+        var event = UnifiedCalendarEvent(
+            id: id, title: "Sync", startDate: date(10, 15), endDate: date(10, 16), isAllDay: false,
+            source: .googleCalendar, calendarID: "work")
+        event.accountID = "account"
+        event.canModify = true
+        if guests {
+            event.guests = [
+                CalendarEventGuest(email: "riley@example.com", name: "Riley Hart", response: .accepted, isSelf: false,
+                                   isOrganizer: false, isOptional: false),
+            ]
+        }
+        return event
+    }
+
+    @Test("edit and the remove word stand in the panel, the row menu and Actions with the same words")
+    func wordsEverywhere() async throws {
+        for (guests, remove) in [(true, CalendarScreenPanelCopy.cancelMeeting),
+                                 (false, CalendarScreenPanelCopy.deleteEvent)] {
+            let other = guests ? CalendarScreenPanelCopy.deleteEvent : CalendarScreenPanelCopy.cancelMeeting
+            let event = Self.wordEvent("w", guests: guests)
+            let fixture = try Fixture.make()
+            fixture.appState.calendarAccountWriteConsent = ["account": true]
+            let input = CalendarPageRenderInput(now: Self.now, events: [event])
+            func context(_ model: CalendarScreenModel) -> CalendarScreenContext {
+                CalendarScreenContext(
+                    appState: fixture.appState, controller: fixture.controller, model: model, gate: SpyGate(),
+                    span: CalendarScreenSpan.make(mode: .week, anchor: input.now, gridWidth: 900, calendar: .current),
+                    data: CalendarScreenData(inputs: input.inputs(), recordedLanded: true, eventsLanded: true),
+                    now: input.now)
+            }
+            // The event panel, with the event chosen.
+            let model = CalendarScreenModel(store: nil)
+            model.choose(.block(Self.key(event)))
+            let panel = context(model)
+            let probe = RenderedViewProbe(
+                AnyView(CalendarScreenPanelView(context: panel).environment(\.calendarPageRenderInput, input)),
+                width: 296, height: 900)
+            defer { probe.close() }
+            await probe.settle()
+            #expect(probe.node(label: CalendarScreenPanelCopy.editEvent) != nil, "panel edit, guests \(guests)")
+            #expect(probe.node(label: remove) != nil, "panel remove, guests \(guests)")
+            #expect(probe.node(label: other) == nil, "panel never the other word, guests \(guests)")
+            // The row menu of the event.
+            let menu = CalendarScreenBlockMenu.sections(for: event, context: panel).flatMap(\.actions).map(\.title)
+            #expect(menu.contains(CalendarScreenPanelCopy.editEvent), "menu edit, guests \(guests)")
+            #expect(menu.contains(remove), "menu remove, guests \(guests)")
+            #expect(!menu.contains(other), "menu never the other word, guests \(guests)")
+            // The Actions of the page, with the event chosen from its blocks.
+            let actionsModel = CalendarScreenModel(store: nil)
+            let actions = CalendarScreenActions(context: context(actionsModel))
+            actions.chooseBlock(forward: true)
+            let rows = actions.chosenSections().flatMap(\.actions).map(\.title)
+            #expect(rows.contains(CalendarScreenPanelCopy.editEvent), "Actions edit, guests \(guests)")
+            #expect(rows.contains(remove), "Actions remove, guests \(guests)")
+            #expect(!rows.contains(other), "Actions never the other word, guests \(guests)")
+        }
     }
 
     @Test("the cross clears the choice")

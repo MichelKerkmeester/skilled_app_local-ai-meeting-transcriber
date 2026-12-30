@@ -71,19 +71,11 @@ struct DiagnosticIncidentReportView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: TranscriberTheme.spacing12) {
-            TranscriberIcon(isManualReport ? .chatCircleDots : .warning, size: TranscriberTheme.glyphLarge, weight: .state, badge: isManualReport ? .warning : .none)
-                .foregroundStyle(isManualReport ? TranscriberTheme.accentText : TranscriberTheme.destructiveText)
-            VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                Text(isManualReport ? "Report a problem" : "Diagnostic failure detected")
-                    .font(TranscriberTheme.title3())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                Text(isManualReport ? "\(AppIdentity.displayName) can prepare an anonymized GitHub issue for you to review before opening it." : "\(AppIdentity.displayName) detected a hard failure in \(incident.stage.rawValue). You can review the anonymized report before opening a GitHub issue.")
-                    .font(TranscriberTheme.callout())
-                    .foregroundStyle(TranscriberTheme.textRow)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
+            TranscriberDialogHeader(title: isManualReport ? "Report a problem" : "Something failed",
+                                    glyph: isManualReport ? .chatCircleDots : .warning,
+                                    tint: isManualReport ? TranscriberTheme.textRow : TranscriberTheme.destructiveText)
+            TranscriberDialogMessage(text: isManualReport ? "Read the anonymous report before you open it as a GitHub issue." : "\(AppIdentity.displayName) failed at \(incident.stage.rawValue). Read the anonymous report before you open a GitHub issue.")
         }
     }
 

@@ -1,0 +1,242 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Calendar Screen New Event Walkthrough Tests
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+// The whole way from the head's New event button through the form to a saved event, with the
+// stand-in client of the tests: no real calendar, no network, no mail before a yes. Every
+// account, person and event is invented.
+import Foundation
+import SwiftUI
+import Testing
+import TranscriberCore
+@testable import TranscriberApp
+
+@MainActor
+@Suite("Calendar screen new event walkthrough", .serialized)
+struct CalendarScreenNewEventWalkthroughTests {
+    private static func date(_ day: Int, _ hour: Int = 0, _ minute: Int = 0) -> Date {
+        Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: day, hour: hour, minute: minute))!
+    }
+
+    private static let now = date(10, 13, 35)
+
+    private static let google = CalendarAccount(id: "work", email: "alex@example.com", provider: .google)
+
+    private static func calendar(_ id: String = "team", role: String = "writer", meeting: String? = "hangoutsMeet")
+        -> CalendarAccountCalendar {
+        CalendarAccountCalendar(
+            id: id, accountID: google.id, name: "Team", isPrimary: id == "team", colorHex: "#4DB8FF",
+            accessRole: role, onlineMeetingProvider: meeting)
+    }
+
+    /// A fixture with a Google account that may write, a fake provider and a gate that counts.
+    private static func rig(consented: Bool = true, role: String = "writer") throws -> (
+        fixture: Fixture, provider: FakeCalendarProvider, model: CalendarScreenModel, gate: CalendarScreenCommit
+    ) {
+        let fixture = try Fixture.make()
+        fixture.controller.calendarAccountStore = CalendarAccountStore(
+            defaults: nil, initialAccounts: [google])
+        fixture.controller.calendarWriteConsentStore = CalendarWriteConsentStore(
+            defaults: nil, initialConsent: consented ? [google.id: true] : [:])
+        fixture.controller.refreshCalendarAccounts()
+        fixture.controller.calendarAnswers.setCalendars([calendar(role: role)], for: google.id)
+        fixture.appState.selectedTab = .calendar
+        fixture.appState.calendarPageDay = date(10)
+        fixture.appState.usesCalendarScreen = true
+        let provider = FakeCalendarProvider()
+        let model = CalendarScreenModel(store: nil)
+        let gate = CalendarScreenCommit(
+            appState: fixture.appState, controller: fixture.controller, model: model,
+            writer: WriteFixture.writer(provider), store: nil)
+        gate.announce = { _ in }
+        return (fixture, provider, model, gate)
+    }
+
+    private static func input() -> CalendarPageRenderInput {
+        CalendarPageRenderInput(now: now)
+    }
+
+    // MARK: 1. Button opens the form
+
+    @Test("the head's New event button opens an empty form on the shown day")
+    func buttonOpensForm() async throws {
+        let (fixture, _, model, gate) = try Self.rig()
+        let probe = RenderedViewProbe(
+            CalendarScreen(appState: fixture.appState, controller: fixture.controller, model: model, gate: gate)
+                .environment(\.calendarPageNow, Self.now)
+                .environment(\.calendarPageRenderInput, Self.input()),
+            width: 1372, height: 900)
+        defer { probe.close() }
+        await probe.settle()
+        let button = try #require(probe.node(label: CalendarScreenCopy.newEvent))
+        #expect(button.press())
+        await probe.settle()
+        #expect(model.holdsDraft)
+        guard case .draft(let draft) = model.panelContent else {
+            Issue.record("no draft in the panel")
+            return
+        }
+        #expect(draft.original == nil, "a new event has no original")
+        #expect(Calendar.current.isDate(draft.event.start, inSameDayAs: Self.date(10)))
+    }
+
+    // MARK: 2. Full walkthrough: title, time, calendar, guests, link, save, appears
+
+    @Test("title, time, calendar, guests and link save through the gate and the event appears")
+    func fullWalkthrough() async throws {
+        let (fixture, provider, model, gate) = try Self.rig()
+        // The head button opens the form.
+        let actions = CalendarScreenActions(context: CalendarScreenContext(
+            appState: fixture.appState, controller: fixture.controller, model: model, gate: gate,
+            span: CalendarScreenSpan.make(mode: .week, anchor: Self.date(10), gridWidth: 900, calendar: .current),
+            data: CalendarScreenData(), now: Self.now))
+        actions.newEvent()
+        guard case .draft(var draft) = model.panelContent else {
+            Issue.record("no draft")
+            return
+        }
+        // Fill in title, time, guests, video link.
+        draft.event.title = "Quillet follow-up"
+        draft.event.start = Self.date(10, 15)
+        draft.event.end = Self.date(10, 15, 45)
+        draft.event.guests = [CalendarDraftGuest(email: "jordan@example.com", name: "Jordan Vale")]
+        draft.event.addMeet = true
+        model.updateDraft(draft)
+        #expect(provider.writes.isEmpty, "nothing is written before Save")
+        // Save hands the draft to the gate; with a guest it asks before mail goes.
+        let proposal = CalendarEditProposal(
+            kind: .create, event: nil, draft: draft.event,
+            target: CalendarEventWriteTarget(account: Self.google, calendar: Self.calendar()))
+        draft.saving = proposal.id
+        model.updateDraft(draft)
+        gate.submit(proposal)
+        #expect(provider.writes.isEmpty, "nothing is written before the mail question is answered")
+        #expect(gate.question != nil, "a guest asks before mail goes")
+        gate.answer(.quiet)
+        await gate.work?.value
+        #expect(provider.writes.count == 1, "one write after the yes")
+        #expect(!model.holdsDraft, "the form closes after the save")
+    }
+
+    @Test("an error keeps what was typed and offers Try again")
+    func errorKeepsTypedText() async throws {
+        let (fixture, provider, model, gate) = try Self.rig()
+        let actions = CalendarScreenActions(context: CalendarScreenContext(
+            appState: fixture.appState, controller: fixture.controller, model: model, gate: gate,
+            span: CalendarScreenSpan.make(mode: .week, anchor: Self.date(10), gridWidth: 900, calendar: .current),
+            data: CalendarScreenData(), now: Self.now))
+        actions.newEvent()
+        guard case .draft(var draft) = model.panelContent else {
+            Issue.record("no draft")
+            return
+        }
+        draft.event.title = "Quillet follow-up"
+        model.updateDraft(draft)
+        provider.refusesNext = 500
+        let proposal = CalendarEditProposal(
+            kind: .create, event: nil, draft: draft.event,
+            target: CalendarEventWriteTarget(account: Self.google, calendar: Self.calendar()))
+        draft.saving = proposal.id
+        model.updateDraft(draft)
+        gate.submit(proposal)
+        await gate.work?.value
+        #expect(model.holdsDraft, "the form stays open after a failure")
+        guard case .draft(let kept) = model.panelContent else {
+            Issue.record("the draft is gone")
+            return
+        }
+        #expect(kept.event.title == "Quillet follow-up", "the typed title is kept")
+        #expect(gate.failure?.canRetry == true, "the failure offers Try again")
+    }
+
+    @Test("Escape closes the form and writes nothing")
+    func escapeClosesForm() async throws {
+        let (fixture, provider, model, gate) = try Self.rig()
+        let actions = CalendarScreenActions(context: CalendarScreenContext(
+            appState: fixture.appState, controller: fixture.controller, model: model, gate: gate,
+            span: CalendarScreenSpan.make(mode: .week, anchor: Self.date(10), gridWidth: 900, calendar: .current),
+            data: CalendarScreenData(), now: Self.now))
+        actions.newEvent()
+        #expect(model.holdsDraft)
+        model.dismissChoice()
+        #expect(!model.holdsDraft)
+        #expect(provider.writes.isEmpty, "Escape wrote nothing")
+        #expect(provider.requests.isEmpty, "Escape reached no calendar")
+    }
+
+    // MARK: 3. No write access
+
+    @Test("without write consent the form says what is needed and offers the way there")
+    func noWriteConsent() async throws {
+        let (fixture, _, model, gate) = try Self.rig(consented: false)
+        let actions = CalendarScreenActions(context: CalendarScreenContext(
+            appState: fixture.appState, controller: fixture.controller, model: model, gate: gate,
+            span: CalendarScreenSpan.make(mode: .week, anchor: Self.date(10), gridWidth: 900, calendar: .current),
+            data: CalendarScreenData(), now: Self.now))
+        actions.newEvent()
+        #expect(model.holdsDraft, "the button still opens the form")
+        // The panel shows the consent card instead of the form fields.
+        let probe = RenderedViewProbe(
+            CalendarScreen(appState: fixture.appState, controller: fixture.controller, model: model, gate: gate)
+                .environment(\.calendarPageNow, Self.now)
+                .environment(\.calendarPageRenderInput, Self.input()),
+            width: 1372, height: 900)
+        defer { probe.close() }
+        await probe.settle()
+        #expect(probe.strings.contains { $0.contains(CalendarScreenPanelCopy.allowEditingTitle) },
+                "the panel names what is needed")
+        #expect(probe.strings.contains { $0.contains(CalendarCopy.Integration.viewOnly) },
+                "the panel says the account is view only")
+    }
+
+    @Test("with only read access on the calendar the form says no writable calendar")
+    func readOnlyCalendar() async throws {
+        let (fixture, _, model, gate) = try Self.rig(consented: true, role: "reader")
+        let actions = CalendarScreenActions(context: CalendarScreenContext(
+            appState: fixture.appState, controller: fixture.controller, model: model, gate: gate,
+            span: CalendarScreenSpan.make(mode: .week, anchor: Self.date(10), gridWidth: 900, calendar: .current),
+            data: CalendarScreenData(), now: Self.now))
+        actions.newEvent()
+        #expect(model.holdsDraft, "the button still opens the form")
+        let probe = RenderedViewProbe(
+            CalendarScreen(appState: fixture.appState, controller: fixture.controller, model: model, gate: gate)
+                .environment(\.calendarPageNow, Self.now)
+                .environment(\.calendarPageRenderInput, Self.input()),
+            width: 1372, height: 900)
+        defer { probe.close() }
+        await probe.settle()
+        // The form shows the read-only words and no Save that can write.
+        #expect(probe.strings.contains { $0.contains(CalendarCopy.EventEditor.noWritableCalendar) }
+                || probe.strings.contains { $0.contains(CalendarCopy.CalendarEditingCopy.viewOnly) },
+                "the form says what is missing")
+    }
+
+    @Test("with no account connected the panel says how to connect one")
+    func noAccount() async throws {
+        let fixture = try Fixture.make()
+        fixture.controller.calendarAccountStore = CalendarAccountStore(defaults: nil, initialAccounts: [])
+        fixture.controller.refreshCalendarAccounts()
+        fixture.appState.selectedTab = .calendar
+        fixture.appState.calendarPageDay = Self.date(10)
+        fixture.appState.usesCalendarScreen = true
+        let model = CalendarScreenModel(store: nil)
+        let gate = CalendarScreenCommit(
+            appState: fixture.appState, controller: fixture.controller, model: model, store: nil)
+        gate.announce = { _ in }
+        let actions = CalendarScreenActions(context: CalendarScreenContext(
+            appState: fixture.appState, controller: fixture.controller, model: model, gate: gate,
+            span: CalendarScreenSpan.make(mode: .week, anchor: Self.date(10), gridWidth: 900, calendar: .current),
+            data: CalendarScreenData(), now: Self.now))
+        actions.newEvent()
+        let probe = RenderedViewProbe(
+            CalendarScreen(appState: fixture.appState, controller: fixture.controller, model: model, gate: gate)
+                .environment(\.calendarPageNow, Self.now)
+                .environment(\.calendarPageRenderInput, Self.input()),
+            width: 1372, height: 900)
+        defer { probe.close() }
+        await probe.settle()
+        #expect(probe.strings.contains { $0.contains(CalendarScreenPanelCopy.noAccounts) }
+                || probe.strings.contains { $0.contains(CalendarScreenPanelCopy.connectSentence) },
+                "the panel says how to connect an account")
+    }
+}

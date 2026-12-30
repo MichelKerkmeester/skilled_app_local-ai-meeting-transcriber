@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/152-calendar-like-notion/013-visible-new-event",
+  "spec_folder": "system/010-app-fork-improvements/152-calendar-like-notion/013-visible-new-event",
+  "parent_id": "system/010-app-fork-improvements/152-calendar-like-notion",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "a visible way to make a new event spec",
+      "a visible way to make a new event plan",
+      "a visible way to make a new event tasks",
+      "a visible way to make a new event implementation summary"
+    ],
+    "key_topics": [
+      "visible",
+      "way",
+      "new",
+      "event",
+      "spec",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "calendar",
+      "page",
+      "google"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/calendar-screen-head.swift",
+      "app/native/sources/native-app/calendar-screen-event-form.swift",
+      "app/native/tests/transcriber-tests/calendar-screen-reach-tests.swift"
+    ],
+    "entities": [],
+    "causal_summary": "The new Calendar page can make an event in Google Calendar, but only through Actions and the key C",
+    "created_at": "2026-12-30T10:23:22Z",
+    "last_save_at": "2026-12-30T13:02:29.968Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:6a551e1b444d7c4cbfbf8f67f5bbd41228df8e828e202b9db4e45dfe69be15ac",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "77cbfda1af09cb7879e714e820b9b91b150ab2ae2b832b42aab62da51fc86610",
+      "plan.md": "5c009fb01f3870cd2f013bb90a6cc9b6474e3df22ddd6831b8d455243ce6e7d7",
+      "tasks.md": "484e62fe2e621014da7f8c054531dda5e7bd8cd9c07bc81417e57a53c4d7dc30",
+      "implementation-summary.md": "248676b016223550fd4dc065577b3644a16b1b74c3fe11d247491abc792a822c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

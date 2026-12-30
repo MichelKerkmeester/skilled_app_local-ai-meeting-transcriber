@@ -245,12 +245,12 @@ struct ShortcutsRowsTests {
     func resetAsksFirst() throws {
         let view = try source("shortcuts-view.swift")
         let copy = try source("shortcuts-copy.swift")
-        #expect(view.contains("confirmationDialog(ShortcutsCopy.Reset.dialogTitle"))
-        #expect(view.contains("Text(ShortcutsCopy.Reset.message)"))
+        #expect(view.contains(".transcriberDialog(isPresented: $confirmsResetAll, title: ShortcutsCopy.Reset.dialogTitle"))
+        #expect(view.contains("message: ShortcutsCopy.Reset.message"))
         #expect(copy.contains("static let dialogTitle = \"Reset all shortcuts?\""))
-        #expect(copy.contains("static let message = \"This restores shortcuts, delays and options to their defaults.\""))
-        #expect(view.contains("Button(ShortcutsCopy.Reset.resetAll, role: .destructive) { resetAll() }"))
-        #expect(view.contains("Button(ShortcutsCopy.cancel, role: .cancel) {}"))
+        #expect(copy.contains("static let message = \"Shortcuts, delays and options go back to their defaults.\""))
+        #expect(view.contains(".init(title: ShortcutsCopy.Reset.resetAll, role: .destructive) { resetAll() }"))
+        #expect(view.contains(".cancel(ShortcutsCopy.cancel),"))
         #expect(view.contains("Button(action: askResetAll)"))
         #expect(view.contains("perform: askResetAll"))
         // Fails when a surface still resets at once on its press.

@@ -8824,6 +8824,9 @@ enum ComponentCatalog {
                     row("unknown") { HStack(spacing: rem(8)) { TranscriberAvatar(name: "?", size: TranscriberAvatarSize.face.side, fontSize: TranscriberAvatarSize.face.initialsSize, isUnknown: true) } }
                 })
             },
+            gallery("dialog", "The shared dialog: a delete question, a field, an error, three choices, the Stop warning and a long text", width: 1240) { _ in
+                DialogShots.kindsSheet()
+            },
             gallery("sheet-footer", "Sheet footers: the 60 point bar with leading status and trailing actions, the 50 point picker bar at a 16 point inset and the 50 point review bar at a 20 point inset", width: 640) { _ in
                 AnyView(VStack(alignment: .leading, spacing: rem(14)) {
                     footerSample("60 point, status and actions") {

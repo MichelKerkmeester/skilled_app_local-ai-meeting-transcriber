@@ -15,13 +15,15 @@ extension PerformanceCounters.Name {
     static let chatFoldedBodyRuns = PerformanceCounters.Name(rawValue: "chatFoldedBodyRuns")
     /// The Chat page's conversation body ran.
     static let chatPageConversationBodyRuns = PerformanceCounters.Name(rawValue: "chatPageConversationBodyRuns")
+    /// The measured conversation end or viewport was handed to the views that read it.
+    static let chatFadePublications = PerformanceCounters.Name(rawValue: "chatFadePublications")
 }
 
 // MARK: - 2. MEETING CHAT VIEW
 /// The measured sizes of a chat surface. Only a body that reads a value follows it.
 @MainActor
 @Observable
-private final class ChatMeasuredSizes {
+final class ChatMeasuredSizes {
     /// The width the composer offers the "/" list, so the list never pushes the column wider.
     var slashRoom: CGFloat = 0
     /// The height of everything the composer draws under an open "/" or "@" list.
@@ -32,9 +34,35 @@ private final class ChatMeasuredSizes {
     var scopeRowBottom: CGFloat = 0
     var surfaceWidth: CGFloat = 0
     var surfaceHeight: CGFloat = 0
-    /// Where the last message ends, and the height of the visible conversation.
-    var conversationEnd: CGFloat = 0
-    var conversationViewport: CGFloat = 0
+    /// Where the last message ends, and the height of the visible conversation. A scroll
+    /// moves the end on every step, so the raw values stay private and only the fade below
+    /// publishes, when it crosses the fold.
+    @ObservationIgnored private var rawConversationEnd: CGFloat = 0
+    @ObservationIgnored private var rawConversationViewport: CGFloat = 0
+    /// Whether the conversation goes on below the visible height, so the fade stands.
+    var conversationFadeShows = false
+
+    /// Hands the measured end of the conversation over.
+    func updateConversationEnd(_ end: CGFloat) {
+        guard rawConversationEnd != end else { return }
+        rawConversationEnd = end
+        publishFadeTransition()
+    }
+
+    /// Hands the measured visible height over.
+    func updateConversationViewport(_ height: CGFloat) {
+        guard rawConversationViewport != height else { return }
+        rawConversationViewport = height
+        publishFadeTransition()
+    }
+
+    private func publishFadeTransition() {
+        let next = MeetingChatConversationFade.continues(contentMaxY: rawConversationEnd,
+                                                          viewportHeight: rawConversationViewport)
+        guard next != conversationFadeShows else { return }
+        conversationFadeShows = next
+        PerformanceCounters.count(.chatFadePublications)
+    }
 }
 
 struct MeetingChatView: View {
@@ -602,20 +630,22 @@ struct MeetingChatView: View {
             isPresented: Binding(get: { deletingChat != nil }, set: { if !$0 { deletingChat = nil } }),
             title: ChatPopoverCopy.deleteChatTitle(coordinator.chatName(deletingChat)),
             message: ChatPopoverCopy.deleteChatMessage,
-            confirm: ChatCopy.Common.delete
+            confirm: ChatPopoverCopy.deleteChatButton
         ) {
-            if let id = deletingChat { Task { await coordinator.deleteChat(id: id) } }
+            if let id = deletingChat { controller.requestDeleteChat(id: id, in: coordinator) }
         }
-        .alert("Rename chat", isPresented: Binding(get: { renamingChat != nil }, set: { if !$0 { renamingChat = nil } })) {
-            TextField("Chat title", text: $newTitle)
-            Button("Save") { if let id = renamingChat, !newTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { let title = newTitle; Task { await coordinator.renameChat(id: id, title: title) } }; renamingChat = nil }
-            Button("Cancel", role: .cancel) { renamingChat = nil }
-        }
-        .alert("Whose next steps?", isPresented: $participantPrompt) {
-            TextField("Participant name", text: $participantName)
-            Button("Prepare question") { let name = participantName; Task { await prepare(.myNextSteps, name: name) } }.disabled(participantName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            Button("Cancel", role: .cancel) { }
-        }
+        .transcriberDialog(isPresented: Binding(get: { renamingChat != nil }, set: { if !$0 { renamingChat = nil } }),
+                           title: ChatCopy.ChatPopoverCopy.renameChatTitle,
+                           placeholder: ChatCopy.ChatPopoverCopy.chatTitleField, text: $newTitle, actions: [
+            .init(title: ChatCopy.ChatPopoverCopy.renameChatButton) { if let id = renamingChat, !newTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { let title = newTitle; Task { await coordinator.renameChat(id: id, title: title) } }; renamingChat = nil },
+            .cancel(ChatCopy.Common.cancel) { renamingChat = nil },
+        ])
+        .transcriberDialog(isPresented: $participantPrompt, title: "Whose next steps?",
+                           message: "The question asks for this person’s next steps.",
+                           placeholder: "Participant name", text: $participantName, actions: [
+            .init(title: "Prepare question", requiresText: true) { let name = participantName; Task { await prepare(.myNextSteps, name: name) } },
+            .cancel(ChatCopy.Common.cancel),
+        ])
         .onChange(of: coordinator.selectedSessionID) { _, _ in citation = nil; preparedIsDraft = false; showScopeChooser = false }
         .onChange(of: coordinator.composerDraft) { _, _ in dismissedMention = nil }
         .fileImporter(isPresented: $showFilePicker, allowedContentTypes: ChatFileReader.supportedContentTypes, allowsMultipleSelection: true) { result in
@@ -1089,7 +1119,7 @@ struct MeetingChatView: View {
                 }
                 .scrollTargetLayout()
                 .onGeometryChange(for: CGFloat?.self) { isFoldedAway ? nil : $0.frame(in: .scrollView(axis: .vertical)).maxY } action: { end in
-                    if let end, measured.conversationEnd != end { measured.conversationEnd = end }
+                    if let end { measured.updateConversationEnd(end) }
                 }
                 // The page thread ends 8 points under its last message, so with the
                 // composer's own top padding the card stands 12 points under the text. Its
@@ -1107,10 +1137,10 @@ struct MeetingChatView: View {
             .contentShape(Rectangle())
             .clipped()
             .onGeometryChange(for: CGFloat?.self) { isFoldedAway ? nil : $0.size.height } action: { height in
-                if let height, measured.conversationViewport != height { measured.conversationViewport = height }
+                if let height { measured.updateConversationViewport(height) }
             }
             .overlay(alignment: .bottom) {
-                if MeetingChatConversationFade.continues(contentMaxY: measured.conversationEnd, viewportHeight: measured.conversationViewport) {
+                if measured.conversationFadeShows {
                     // A floating panel is a raised card, so the fade ends in that.
                     MeetingChatConversationFade(surface: floats ? TranscriberTheme.backgroundRaised : TranscriberTheme.backgroundBase)
                 }
@@ -1632,6 +1662,7 @@ struct MeetingChatView: View {
         .frame(maxWidth: .infinity)
         .padding(.top, topPadding ?? metrics.composerTopPadding)
         .padding(.bottom, bottomPadding ?? metrics.composerBottomPadding)
+        .keepsDeleteNoticeAbove(!isFoldedAway)
     }
 
     /// What went wrong, in one sentence, with the step that repairs it.
@@ -1838,7 +1869,9 @@ struct MeetingChatView: View {
                         .disabled(editable && footerControlsDisabled)
                 }
             }
-        }.frame(height: rem(files.contains(where: { $0.kind == .pdf || $0.kind == .image })
+        }
+        .contentMargins(.bottom, 0, for: .scrollContent)
+        .frame(height: rem(files.contains(where: { $0.kind == .pdf || $0.kind == .image })
                            ? Self.previewStripHeight : Self.fileStripHeight))
     }
 
@@ -3049,6 +3082,7 @@ struct MeetingChatChipStrip<Chips: View>: View {
                 // Room past the last chip, so it scrolls clear of the fade.
                 .padding(.trailing, rem(TranscriberTabStripLogic.fadeLength))
         }
+        .contentMargins(.bottom, 0, for: .scrollContent)
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { viewportWidth = $0 }
         .overlay(alignment: .trailing) {

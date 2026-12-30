@@ -2624,7 +2624,7 @@ struct ModelsView: View {
             isPresented: Binding(get: { modelToDelete != nil }, set: { if !$0 { modelToDelete = nil } }),
             title: sharedConfirmation?.title ?? "Delete \"\(modelToDelete?.label ?? "")\"?",
             message: sharedConfirmation?.message ?? ModelsCopy.Dialogs.deleteFilesAgain,
-            confirm: sharedConfirmation?.confirmLabel ?? ModelsCopy.delete,
+            confirm: sharedConfirmation?.confirmLabel ?? ModelsCopy.Dialogs.deleteModel,
             canConfirm: modelToDelete.map { canDeleteModel($0) } ?? false
         ) {
             if let option = modelToDelete, canDeleteModel(option) { deleteModel(option) }
@@ -2633,71 +2633,62 @@ struct ModelsView: View {
             isPresented: Binding(get: { postProcModelToDelete != nil }, set: { if !$0 { postProcModelToDelete = nil } }),
             title: "Delete \"\(postProcModelToDelete?.label ?? "")\"?",
             message: postProcessorDeleteMessage,
-            confirm: ModelsCopy.delete
+            confirm: ModelsCopy.Dialogs.deleteModel
         ) {
             if let option = postProcModelToDelete { deletePostProcModel(option) }
         }
-        .alert(
-            postProcessorUpdateTitle,
+        .transcriberDialog(
             isPresented: Binding(
                 get: { postProcModelToUpdate != nil },
                 set: { if !$0 { postProcModelToUpdate = nil } }
-            )
-        ) {
-            Button(ModelsCopy.cancel, role: .cancel) {
-                postProcModelToUpdate = nil
-            }
-            Button(ModelsCopy.update) {
-                guard let option = postProcModelToUpdate else { return }
-                startPostProcDownload(option)
-                postProcModelToUpdate = nil
-            }
-        } message: {
-            Text(postProcessorUpdateMessage)
-        }
-        .alert(
-            "Update \(nemotronToUpdate?.label ?? "")?",
+            ),
+            title: postProcessorUpdateTitle,
+            message: postProcessorUpdateMessage,
+            actions: [
+                .cancel(ModelsCopy.cancel) { postProcModelToUpdate = nil },
+                .init(title: ModelsCopy.Dialogs.updateModel) {
+                    guard let option = postProcModelToUpdate else { return }
+                    startPostProcDownload(option)
+                    postProcModelToUpdate = nil
+                },
+            ])
+        .transcriberDialog(
             isPresented: Binding(
                 get: { nemotronToUpdate != nil },
                 set: { if !$0 { nemotronToUpdate = nil } }
-            )
-        ) {
-            Button(ModelsCopy.cancel, role: .cancel) {
-                nemotronToUpdate = nil
-            }
-            Button(ModelsCopy.update, role: .destructive) {
-                guard let option = nemotronToUpdate else { return }
-                updateNemotron35(option)
-                nemotronToUpdate = nil
-            }
-        } message: {
-            Text(ModelsCopy.Dialogs.nemotronUpdateMessage)
-        }
-        .alert(
-            "Download \(bodhanVariantToDownload?.label ?? ModelsCopy.Dialogs.variantWord)?",
+            ),
+            title: "Update \(nemotronToUpdate?.label ?? "")?",
+            message: ModelsCopy.Dialogs.nemotronUpdateMessage,
+            actions: [
+                .cancel(ModelsCopy.cancel) { nemotronToUpdate = nil },
+                .init(title: ModelsCopy.Dialogs.updateModel, role: .destructive) {
+                    guard let option = nemotronToUpdate else { return }
+                    updateNemotron35(option)
+                    nemotronToUpdate = nil
+                },
+            ])
+        .transcriberDialog(
             isPresented: Binding(
                 get: { bodhanVariantToDownload != nil },
                 set: { if !$0 { bodhanVariantToDownload = nil } }
-            )
-        ) {
-            Button(ModelsCopy.cancel, role: .cancel) {
-                bodhanVariantToDownload = nil
-            }
-            Button(ModelsCopy.download) {
-                guard let option = bodhanVariantToDownload else { return }
-                selectBodhanVariant(option.model)
-                startDownload(option)
-                bodhanVariantToDownload = nil
-            }
-        } message: {
-            Text(ModelsRowChipResolver.variantDownloadMessage(label: bodhanVariantToDownload?.label,
-                                                              size: bodhanVariantToDownload?.sizeLabel))
-        }
+            ),
+            title: "Download \(bodhanVariantToDownload?.label ?? ModelsCopy.Dialogs.variantWord)?",
+            message: ModelsRowChipResolver.variantDownloadMessage(label: bodhanVariantToDownload?.label,
+                                                                  size: bodhanVariantToDownload?.sizeLabel),
+            actions: [
+                .cancel(ModelsCopy.cancel) { bodhanVariantToDownload = nil },
+                .init(title: ModelsCopy.Dialogs.downloadModel) {
+                    guard let option = bodhanVariantToDownload else { return }
+                    selectBodhanVariant(option.model)
+                    startDownload(option)
+                    bodhanVariantToDownload = nil
+                },
+            ])
         .transcriberDeleteDialog(
             isPresented: $showDeleteLiveCaptionModelConfirmation,
             title: "Delete \"\(MeetingLiveCaptionModelStore.label)\"?",
             message: ModelsCopy.Dialogs.liveCaptionDeleteMessage,
-            confirm: ModelsCopy.delete
+            confirm: ModelsCopy.Dialogs.deleteModel
         ) {
             deleteLiveCaptionModel()
         }

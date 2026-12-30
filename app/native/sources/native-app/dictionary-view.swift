@@ -97,6 +97,8 @@ struct DictionaryView: View {
     @State private var isAddingTagToMarked = false
     @State private var bulkTagAnchor = TranscriberMenuAnchorModel()
     @State private var deleteTargets: Set<UUID> = []
+    /// How often the selection changed, so an undo leaves a person who moved on where they are.
+    @State private var selectionMoves = 0
     @State private var isShowingAccessibilityPrompt = false
     @State private var reviewSelection: UUID?
     /// The day the review queue is showing, refreshed at midnight while the page stands open.
@@ -310,6 +312,7 @@ struct DictionaryView: View {
             .onChange(of: browser.sort) { _, sort in
                 AccessibilityNotification.Announcement(DictionaryPageCopy.Page.sortedAnnouncement(sort.title)).post()
             }
+            .onChange(of: selection) { _, _ in selectionMoves &+= 1 }
             .onChange(of: browser.query.search) { _, _ in selection = nil }
             .onChange(of: state.selection) { _, _ in shownForm = nil }
             .onChange(of: panel.isOpen) { _, open in
@@ -1801,39 +1804,49 @@ struct DictionaryView: View {
     private func dialogs(_ view: some View, state: ListState) -> some View {
         let forms = entryIDs(of: deleteTargets, in: state.index)
         return view
-            .alert(DictionaryPageCopy.Dialogs.enableAccessibilityTitle, isPresented: $isShowingAccessibilityPrompt) {
-                Button(DictionaryPageCopy.cancel, role: .cancel) {
-                    controller.cancelDictionaryCorrectionAccessibilityEnableRequest()
-                }
-                Button(DictionaryPageCopy.Dialogs.enable) {
-                    controller.requestDictionaryCorrectionAccessibilityEnable()
-                }
-            } message: {
-                Text(DictionaryPageCopy.Dialogs.enableAccessibilityMessage(app: AppIdentity.displayName))
-            }
-            .alert(
-                DictionaryPageCopy.Page.title,
+            .transcriberDialog(isPresented: $isShowingAccessibilityPrompt, title: DictionaryPageCopy.Dialogs.enableAccessibilityTitle,
+                               message: DictionaryPageCopy.Dialogs.enableAccessibilityMessage(app: AppIdentity.displayName), actions: [
+                .cancel(DictionaryPageCopy.cancel) { controller.cancelDictionaryCorrectionAccessibilityEnableRequest() },
+                .init(title: DictionaryPageCopy.Dialogs.enable) { controller.requestDictionaryCorrectionAccessibilityEnable() },
+            ])
+            .transcriberDialog(
                 isPresented: Binding(
                     get: { appState.dictionaryFileMessage != nil },
                     set: { if !$0 { appState.dictionaryFileMessage = nil } }
-                )
-            ) {
-                Button(DictionaryPageCopy.ok, role: .cancel) { appState.dictionaryFileMessage = nil }
-            } message: {
-                Text(appState.dictionaryFileMessage ?? "")
-            }
+                ),
+                title: DictionaryPageCopy.Page.title,
+                message: appState.dictionaryFileMessage ?? "",
+                actions: [.init(title: DictionaryPageCopy.close)])
             .transcriberDeleteDialog(
                 isPresented: Binding(get: { !deleteTargets.isEmpty }, set: { if !$0 { deleteTargets = [] } }),
                 title: DictionaryPageCopy.deleteTitle(words: deleteTargets.count),
                 message: DictionaryPageCopy.deleteMessage(words: deleteTargets.count, forms: forms.count),
-                confirm: DictionaryPageCopy.delete
+                confirm: DictionaryPageCopy.deleteWordsAction(deleteTargets.count)
             ) {
                 let targets = deleteTargets
-                if targets.contains(state.index.group(holding: editedEntry)?.id ?? UUID()) { clearWordEdit() }
-                controller.removeCustomWords(ids: forms)
-                marked.subtract(targets)
-                showToast(DictionaryPageCopy.Actions.deletedWords(targets.count))
+                deleteWords(targets, forms: forms,
+                            editsOne: targets.contains(state.index.group(holding: editedEntry)?.id ?? UUID()))
             }
+    }
+
+    /// An undo brings back the words, the choice the person has not moved on from and the edit
+    /// that was open on one of them.
+    private func deleteWords(_ targets: Set<UUID>, forms: Set<UUID>, editsOne: Bool) {
+        let kept = editsOne ? (draft: browser.draft, entry: browser.editedEntry, form: browser.shownForm) : nil
+        if editsOne { clearWordEdit() }
+        let chosen = selection
+        let wasMarked = marked
+        marked.subtract(targets)
+        let leftMarked = marked
+        let moves = selectionMoves
+        // The list itself moves once, off a row that left.
+        let own = chosen.map(targets.contains) == true ? 1 : 0
+        controller.requestRemoveCustomWords(ids: forms, words: targets.count) {
+            if marked == leftMarked { marked = wasMarked }
+            guard selectionMoves - moves <= own, browser.draft == nil else { return }
+            selection = chosen
+            if let kept { (browser.draft, browser.editedEntry, browser.shownForm) = kept }
+        }
     }
 
     private func importDictionary() {

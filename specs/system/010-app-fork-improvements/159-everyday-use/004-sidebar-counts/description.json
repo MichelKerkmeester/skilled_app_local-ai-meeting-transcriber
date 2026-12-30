@@ -1,0 +1,22 @@
+{
+  "specFolder": "system/010-app-fork-improvements/159-everyday-use/004-sidebar-counts",
+  "description": "Counts beside the page names in the sidebar",
+  "keywords": [
+    "counts",
+    "beside",
+    "page",
+    "names",
+    "sidebar"
+  ],
+  "lastUpdated": "2026-12-30T10:23:17.040Z",
+  "specId": "004",
+  "folderSlug": "sidebar-counts",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "159-everyday-use"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

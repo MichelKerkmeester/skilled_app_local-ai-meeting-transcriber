@@ -187,6 +187,10 @@
     "basedOn": "[Untitled UI select](https://www.untitledui.com/react/components/select), with React Aria and Base UI Select",
     "madeForApp": "A value in a form that opens the app's menu under its field."
   },
+  "Dialog": {
+    "basedOn": "[Untitled UI modals](https://www.untitledui.com/react/components/modals), with the Mac alert's button order",
+    "madeForApp": "Cancel left of the main action, and Return on the safe answer where something is lost."
+  },
   "Date field": {
     "basedOn": "[Untitled UI date pickers](https://www.untitledui.com/react/components/date-pickers), with React Aria DateField",
     "madeForApp": "A date typed as text in the local form, with a calendar beside it."

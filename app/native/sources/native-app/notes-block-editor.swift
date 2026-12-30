@@ -21,6 +21,11 @@ extension NSAttributedString.Key {
     static let notesInlineLink = NSAttributedString.Key("com.skilled.notes.inlineLink")
 }
 
+extension PerformanceCounters.Name {
+    /// One full walk of every text fragment to measure the block frames.
+    static let notesBlockFramePasses = PerformanceCounters.Name(rawValue: "notesBlockFramePasses")
+}
+
 // MARK: - 1. PRESENTATION AND SAVED STATUS
 
 /// A mark the operator drops into the notes while recording. The clock format matches the
@@ -1502,6 +1507,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
 
     /// Draws the page into the text view and puts the selection where the page says it is.
     private func drawPage(selection: NSRange) {
+        frameTextRevision &+= 1
         rebuildBlockIndex()
         let wasInternal = internalChange
         internalChange = true
@@ -1769,6 +1775,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
     }
 
     func handleTextChange() {
+        frameTextRevision &+= 1
         if textView.hasMarkedText() {
             // Composition owns the marked range. Restyling or serializing now would drop it, so
             // the pending work waits for the commit notification.
@@ -2104,11 +2111,36 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
 
     /// The bottom of the text at the last measure, in the text view's own space.
     private var drawnTextBottom: CGFloat = 0
+    /// Bumped whenever the drawn page or the text itself changes, so a measure with the same
+    /// revision, width, origin, scroll and zoom as the last one can be skipped.
+    private var frameTextRevision = 0
+    private var measuredFrameKey: FramePassKey?
+
+    private struct FramePassKey: Equatable {
+        let revision: Int
+        let width: CGFloat
+        let originX: CGFloat
+        let originY: CGFloat
+        let scrolledPast: CGFloat
+        let scale: CGFloat
+        let storageLength: Int
+    }
 
     func measureBlockFrames() {
         guard let manager = textView.textLayoutManager else { return }
-        manager.ensureLayout(for: manager.documentRange)
         let origin = textView.textContainerOrigin
+        let key = FramePassKey(revision: frameTextRevision, width: textContainer.size.width,
+                               originX: origin.x, originY: origin.y, scrolledPast: textView.scrolledPast,
+                               scale: styledScale, storageLength: textView.textStorage?.length ?? -1)
+        if key == measuredFrameKey {
+            // The same text at the same place was measured to these frames already. The height
+            // fit and the chips still run, in case the pane or the chip view is new.
+            chipView?.needsDisplay = true
+            fitHeight(to: drawnTextBottom)
+            return
+        }
+        PerformanceCounters.count(.notesBlockFramePasses, scope: counterScope)
+        manager.ensureLayout(for: manager.documentRange)
         var frames: [UUID: CGRect] = [:]
         var firstLines: [UUID: NotesBlockFirstLine] = [:]
         var textBoxes: [UUID: CGRect] = [:]
@@ -2157,6 +2189,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         blockPairMiddles = lineMiddles.compactMapValues { $0.count == 2 ? ($0[0] + $0[1]) / 2 : nil }
         blockTextBoxes = textBoxes
         blockFrames = frames
+        measuredFrameKey = key
         publishGeometry(frames: frames)
         chipView?.needsDisplay = true
         let hasNewHeight = abs(textBottom - drawnTextBottom) > 0.5

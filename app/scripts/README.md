@@ -52,10 +52,10 @@ The code subfolders hold inputs that scripts in this folder compile or compare. 
 
 | File | Responsibility |
 |---|---|
-| `build_native_app.sh` | Builds the app and `transcriber-cli`, stages the bundle, copies frameworks, resource bundles and the LocalVQE runtime, signs, verifies and installs it. |
+| `build_native_app.sh` | Builds the app and `transcriber-cli`, stages the bundle, copies frameworks, resource bundles and the LocalVQE runtime, strips build-machine CLI rpaths, signs, verifies and installs it. |
 | `dev-test.sh` | Builds and launches a dev app with its own bundle ID and support directory. Lanes A, B and C install as separate apps. |
 | `canary-test.sh` | Builds and launches the isolated Canary app with its own support directory. |
-| `release.sh` | Stable pipeline. Sets the version, runs tests, builds and signs, notarizes and staples the app, builds the DMG, notarizes and staples the DMG and publishes the GitHub release. |
+| `release.sh` | Stable pipeline with explicit free signing off by default. Free mode uses the kept self-signed identity without a team, notary profile or hardened runtime; the default keeps the Developer ID, notarization and staple gates. |
 | `release-preprod.sh` | The same shape for the preproduction app and bundle ID, with its own appcast feed. Leaves the production appcast and the Homebrew tap alone. |
 | `release-alpha.sh` | Signed and notarized GitHub prerelease. Leaves the appcast, the landing page and the Homebrew tap alone. |
 | `create_dmg.sh` | Builds the signed DMG with a Finder window layout. Reads `assets/dmg-background.png`. |
@@ -65,7 +65,7 @@ The code subfolders hold inputs that scripts in this folder compile or compare. 
 | `LocalOnly.entitlements` | Signing entitlements of the local build and the dev lanes. |
 | `verify_local_only_entitlements.sh` | Checks the signature of an app and fails when it carries an iCloud entitlement. |
 | `verify_no_litert.sh` | Scans every Mach-O file in a bundle and fails on a LiteRT load command. |
-| `verify_update_flow.sh` | Validates the appcast and, when given a DMG, the artifact Sparkle installs. Options include `--skip-dmg` and `--require-notarized`. |
+| `verify_update_flow.sh` | Validates the appcast and, when given a DMG, the artifact Sparkle installs. Free mode checks deep signatures, feed shape, EdDSA and an explicit SHA-256 digest; `--require-notarized` also demands hardened runtime, Gatekeeper and staples. `--skip-dmg` checks metadata only. |
 | `merge_appcast_item.py` | Merges one generated item into the existing appcast. Rejects duplicate versions, rewrites the enclosure URL to the GitHub release and drops unhosted delta enclosures. |
 | `update_appcast_release_notes.py` | Converts markdown release notes to the HTML and CDATA body of an appcast item. |
 | `release_publication_gate.sh` | Sourceable functions. One fails when metadata validation or the metadata pull request is missing. The others put the update feed on its GitHub release and read it back. |
@@ -104,6 +104,7 @@ The test scripts below each drive one script, build artifact or runtime path.
 - `test_sample_core_test_hang.sh` stubs `pgrep` and `sample` and checks the sampler output.
 - `test_meeting_video_encoding.py` compiles the production recorder sources and checks the AAC settings with synthetic audio.
 - `test_update_feed_publication.sh` stubs `gh` and checks that a feed is uploaded, read back and refused when it differs, that the feed step works on an empty app folder and on the next release, that both release scripts publish it and that the feed address of the preproduction build is the one the script writes to.
+- `test_free_release_mode.sh` uses synthetic fixtures, logged command stand-ins and throwaway git repositories with local bare remotes. It checks free and notarized verifier gates, terminal confirmation, release gate order, failure containment, resume without duplicates and the unchanged default mode without network or key creation.
 - `test_dev_seed_from_prod.sh` stubs `ps`, seeds an invented library in a home folder of its own and checks the refusal, the dry run and the seeded rows.
 - `test_merge_appcast_item.py` tests `merge_appcast_item.py` and the release notes of `update_appcast_release_notes.py`.
 

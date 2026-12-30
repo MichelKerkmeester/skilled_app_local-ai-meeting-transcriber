@@ -167,6 +167,7 @@ struct TranscriptCleanupPromptsManagerView: View {
 
             footer
         }
+        .pendingDeleteNotice(controller.pendingDeletes)
         .frame(minWidth: sheetMinimum.width, minHeight: sheetMinimum.height)
         .background(TranscriberTheme.backgroundBase)
         .background {
@@ -183,10 +184,10 @@ struct TranscriptCleanupPromptsManagerView: View {
             isPresented: Binding(get: { promptToDelete != nil }, set: { if !$0 { promptToDelete = nil } }),
             title: MeetingCopy.CleanupPrompts.deletePresetTitle(promptToDelete?.name ?? ""),
             message: MeetingCopy.CleanupPrompts.deletePresetMessage,
-            confirm: MeetingCopy.CleanupPrompts.delete
+            confirm: MeetingCopy.CleanupPrompts.deletePresetAction
         ) {
             guard let preset = promptToDelete else { return }
-            controller.deleteTranscriptCleanupPrompt(id: preset.id)
+            controller.requestDeleteCleanupPrompt(id: preset.id)
             if editingPromptID == preset.id {
                 resetPromptEditor()
             }

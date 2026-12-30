@@ -826,6 +826,16 @@ struct GlobalSearchPanel: View {
 
             }
         }
+        // A waiting delete writes nothing, so the revision stands still: the open panel reads again.
+        .onChange(of: controller.pendingDeletes.generation) { _, _ in
+            Task {
+                await controller.globalSearchWorker.hide(controller.hiddenSearchResults)
+                recentsVersion += 1
+                _ = await preview.refresh { try await controller.globalSearchWorker.destination(for: $0) }
+                if preview.text == nil, let error = preview.error { navigationError = error }
+                await model.refresh(request, using: controller.globalSearchWorker, typed: false)
+            }
+        }
         .onDisappear { openTask?.cancel(); preview.clear() }
         .onExitCommand(perform: close)
     }

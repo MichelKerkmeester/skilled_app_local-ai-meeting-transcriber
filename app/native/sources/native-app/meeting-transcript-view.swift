@@ -385,6 +385,9 @@ struct MeetingTranscriptView: View {
     @Environment(\.meetingTranscriptRenderFind) private var renderFind
     @Environment(\.meetingCopyGate) private var copyGate
     @State private var messages: [TranscriptChatMessage]
+    /// The shown rows and speaker names, worked out once per messages, filter and shown-name
+    /// change instead of on every redraw.
+    @State private var projection: Projection
     @State private var columnWidth: CGFloat = 0
     /// The room the widest shown name needs beside the face, in plain points. Measured once for
     /// each change of the shown names, the font or the zoom, and kept here so a redrawn row
@@ -468,6 +471,8 @@ struct MeetingTranscriptView: View {
         _messages = State(initialValue: parsed)
         _lineOffsets = State(initialValue: TranscriptPlayback.offsets(
             in: parsed, meetingStart: meetingStart, pauses: pauses, recordedLength: recordedLength, isImported: isImported))
+        _projection = State(initialValue: Self.makeProjection(messages: parsed, findSpeaker: nil,
+                                                              speakerNames: speakerNames))
     }
 
     private var followingBinding: Binding<TranscriptFollowingState> {
@@ -497,12 +502,12 @@ struct MeetingTranscriptView: View {
                                 .frame(maxWidth: TranscriberTheme.readingWidth, alignment: .leading)
                                 .padding(TranscriberTheme.spacing24)
                         } else {
-                            let shownMessages = TranscriptFind.visibleMessages(messages, speaker: findSpeaker)
+                            let shownMessages = projection.shownMessages
                             let cited = citedMessageID
                             let active = effectiveActiveTurnID
                             // Read once for the list, so a long transcript does not recount
                             // its speakers for every row it draws.
-                            let shared = sharedFirstNames
+                            let shared = projection.sharedFirstNames
                             let turnLayout = Self.turnLayout(columnWidth: columnWidth,
                                                              factor: TranscriberTheme.zoom.factor)
                             let speakerColumn = TranscriptSpeakerColumn.columnWidth(
@@ -578,6 +583,7 @@ struct MeetingTranscriptView: View {
                     let parsed = TranscriptTurns.cachedTurns(from: newTranscript)
                     messages = parsed
                     lineOffsets = offsets(in: parsed)
+                    refreshProjection()
                     readMatches()
                     findIndex = matchIDs.isEmpty ? nil : min(findIndex ?? 0, matchIDs.count - 1)
                 }
@@ -622,8 +628,12 @@ struct MeetingTranscriptView: View {
                 pendingRenderFindIndex = nil
             }
             .onChange(of: findSpeaker) { _, _ in
+                refreshProjection()
                 readMatches()
                 selectMatch(0, proxy: proxy)
+            }
+            .onChange(of: speakerNames?.names ?? [:]) { _, _ in
+                refreshProjection()
             }
             .onChange(of: TranscriptPlace(query: findQuery, speaker: findSpeaker, matchIndex: findIndex)) { _, now in
                 onPlace(now)
@@ -659,19 +669,46 @@ struct MeetingTranscriptView: View {
         TranscriberSearchHighlightLogic.terms(in: findQuery)
     }
 
-    /// The first names two speakers in this transcript share, so rows of those speakers
-    /// carry their full names where a first name alone would read as the other person.
-    private var sharedFirstNames: Set<String> {
-        TranscriptFind.sharedFirstNames(in: TranscriptFind.speakers(in: messages).map {
-            speakerNames?.displayName(for: $0) ?? $0
-        })
+    /// What one pass over the transcript works out: the rows the filter shows, the first
+    /// names two speakers share, and the row name of every shown speaker.
+    struct Projection {
+        var shownMessages: [TranscriptChatMessage]
+        var sharedFirstNames: Set<String>
+        var shownSpeakerNames: [String]
     }
 
-    /// The row names the list shows, one per speaker in the order they first talk. A line
-    /// with no speaker shows the unknown name its title gives it.
-    private var shownSpeakerNames: [String] {
+    /// Works the projection out again from the messages, the shown names and the speaker filter.
+    @MainActor
+    private func refreshProjection() {
+        projection = Self.makeProjection(messages: messages, findSpeaker: findSpeaker, speakerNames: speakerNames)
+    }
+
+    /// The last projection and what made it. A view's initializer runs on every render of the
+    /// page around it, so it reads the kept projection for unchanged inputs instead of
+    /// working it out again; the state keeps the first answer it was given regardless.
+    @MainActor
+    private static var projectionMemo: (messages: [TranscriptChatMessage], findSpeaker: String?,
+                                        names: [String: String], projection: Projection)?
+
+    /// Works the projection out from the messages, the shown names and the speaker filter.
+    /// Every build scans the whole transcript, so unchanged inputs read the kept projection.
+    @MainActor
+    private static func makeProjection(messages: [TranscriptChatMessage], findSpeaker: String?,
+                                       speakerNames: MeetingSpeakerNamesModel?) -> Projection {
+        let shownNames = speakerNames?.names ?? [:]
+        if let memo = projectionMemo, memo.messages == messages,
+           memo.findSpeaker == findSpeaker, memo.names == shownNames {
+            return memo.projection
+        }
+        PerformanceCounters.count(.transcriptProjectionBuilds)
         let shown = TranscriptFind.visibleMessages(messages, speaker: findSpeaker)
-        let shared = sharedFirstNames
+        // The first names two speakers in this transcript share, so rows of those speakers
+        // carry their full names where a first name alone would read as the other person.
+        let shared = TranscriptFind.sharedFirstNames(in: TranscriptFind.speakers(in: messages).map {
+            speakerNames?.displayName(for: $0) ?? $0
+        })
+        // The row names the list shows, one per speaker in the order they first talk. A line
+        // with no speaker shows the unknown name its title gives it.
         var names: [String] = []
         func add(_ label: String?) {
             let title = MeetingSpeakerChip.title(label: label, model: speakerNames)
@@ -680,14 +717,16 @@ struct MeetingTranscriptView: View {
         }
         for speaker in TranscriptFind.speakers(in: shown) { add(speaker) }
         if shown.contains(where: { $0.speaker == nil }) { add(nil) }
-        return names
+        let built = Projection(shownMessages: shown, sharedFirstNames: shared, shownSpeakerNames: names)
+        projectionMemo = (messages: messages, findSpeaker: findSpeaker, names: shownNames, projection: built)
+        return built
     }
 
     /// What a measurement depends on. The font size stands in the key because the width floor
     /// can hold the font while the zoom still moves.
     private var speakerColumnKeyNow: TranscriptSpeakerColumn.Key {
         let factor = TranscriberTheme.zoom.factor
-        return TranscriptSpeakerColumn.Key(names: shownSpeakerNames, factor: factor,
+        return TranscriptSpeakerColumn.Key(names: projection.shownSpeakerNames, factor: factor,
                                            fontSize: TranscriptSpeakerColumn.font(factor: factor).pointSize)
     }
 
@@ -1267,6 +1306,8 @@ enum TranscriptSpeakerColumn {
 extension PerformanceCounters.Name {
     /// A shown speaker name was measured for the shared speaker column.
     static let transcriptSpeakerNameMeasurement = PerformanceCounters.Name(rawValue: "transcriptSpeakerNameMeasurement")
+    /// The shown rows, shared names and speaker labels were worked out from the whole transcript.
+    static let transcriptProjectionBuilds = PerformanceCounters.Name(rawValue: "transcriptProjectionBuilds")
 }
 
 // MARK: - 7. TRANSCRIPT PLAYBACK AND SCROLL OBSERVERS

@@ -160,7 +160,7 @@ struct OverlayThemeConformanceTests {
         #expect(thumbnail.contains("artwork.color(for:"))
 
         let settings = try String(contentsOf: Self.sourcesURL.appendingPathComponent("settings-view.swift"), encoding: .utf8)
-        #expect(settings.contains("AppearanceThemesView()"))
+        #expect(settings.contains("AppearanceThemesView("))
         #expect(!settings.contains("theme.artwork"))
         #expect(!settings.contains("OverlayTheme"))
         #expect(!settings.contains("AppearanceThemeThumbnail"))

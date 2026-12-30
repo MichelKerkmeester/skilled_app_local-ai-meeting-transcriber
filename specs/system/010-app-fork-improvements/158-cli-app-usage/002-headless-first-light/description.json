@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/158-cli-app-usage/002-headless-first-light",
+  "description": "Phase 2: headless-first-light",
+  "keywords": [
+    "phase",
+    "headless-first-light"
+  ],
+  "lastUpdated": "2026-12-30T10:31:14.990Z",
+  "specId": "002",
+  "folderSlug": "headless-first-light",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "158-cli-app-usage"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

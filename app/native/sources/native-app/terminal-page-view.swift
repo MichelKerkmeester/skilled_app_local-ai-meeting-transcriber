@@ -202,14 +202,13 @@ struct TerminalPageView: View {
                 AgentTerminalScreenPolicy.disabledTitle + ". " + AgentTerminalScreenPolicy.disabledDetail
             ).post()
         }
-        .confirmationDialog(TerminalCopy.Page.closeRunningTitle, isPresented: $confirmCloseTab) {
-            Button(TerminalCopy.Page.closeTab, role: .destructive) {
+        .transcriberDialog(isPresented: $confirmCloseTab, title: TerminalCopy.Page.closeRunningTitle,
+                           message: TerminalCopy.Page.closeRunningMessage, actions: [
+            .init(title: TerminalCopy.Page.closeTab, role: .destructive) {
                 if let tab = selectedTab { store.closeTab(id: tab.id) }
-            }
-            Button(TerminalCopy.Page.cancel, role: .cancel) {}
-        } message: {
-            Text(TerminalCopy.Page.closeRunningMessage)
-        }
+            },
+            .cancel(TerminalCopy.Page.cancel),
+        ])
     }
 
     // MARK: - Page bar

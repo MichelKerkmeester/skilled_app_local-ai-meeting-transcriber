@@ -1,0 +1,21 @@
+{
+  "specFolder": "system/010-app-fork-improvements/159-everyday-use/003-hide-past-days",
+  "description": "Hide past days in the timeline",
+  "keywords": [
+    "hide",
+    "past",
+    "days",
+    "timeline"
+  ],
+  "lastUpdated": "2026-12-30T10:23:15.083Z",
+  "specId": "003",
+  "folderSlug": "hide-past-days",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "159-everyday-use"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

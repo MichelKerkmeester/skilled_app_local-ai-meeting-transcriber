@@ -341,7 +341,16 @@ final class PeopleViewModel {
     /// Every meeting of the last 30 days, which each contact bar is a share of.
     private(set) var recentTotal = 0
     private(set) var selectedPersonID: String?
-    private(set) var samples: [PersonVoiceSample] = []
+    private var storedSamples: [PersonVoiceSample] = []
+    var pendingDeletes: PendingDeletes?
+    /// The samples of the chosen person but those waiting to be deleted.
+    private(set) var samples: [PersonVoiceSample] {
+        get {
+            guard let pendingDeletes, !pendingDeletes.isEmpty else { return storedSamples }
+            return storedSamples.filter { !pendingDeletes.hides(.voiceSample, $0.id) }
+        }
+        set { storedSamples = newValue }
+    }
     private(set) var meetings: [PersonMeetingRow] = []
     /// Other people this one may be the same as, by a shared contact or email address.
     private(set) var mergeCandidates: [DuplicateMeetingPeople] = []
@@ -463,7 +472,7 @@ final class PeopleViewModel {
                 }
                 // A participant can be linked before they have a confirmed voice.
                 if let linked, let id = linked.personID, !people.contains(where: { $0.personID == id }),
-                   let latest = try store.personMeetings(personID: id, limit: 1).first {
+                   let latest = try store.personMeetings(personID: id, limit: 1, excludingPending: true).first {
                     people.append(PersonWithVoice(personID: id, displayName: linked.displayName,
                                                   sampleCount: 0, lastHeardAt: MeetingBrowserLogic.parseDate(latest.startTime) ?? .distantPast,
                                                   meetingCount: counts[id] ?? 0, namedByContacts: contactNamed.contains(id),
@@ -554,7 +563,7 @@ final class PeopleViewModel {
             let loaded = try await Task.detached(priority: .userInitiated) {
                 () -> ([PersonVoiceSample], [PersonMeetingRow], [DuplicateMeetingPeople]) in
                 let store = DictationStore(databaseURL: url)
-                let personMeetings = try store.personMeetings(personID: personID).map { meeting in
+                let personMeetings = try store.personMeetings(personID: personID, excludingPending: true).map { meeting in
                     PersonMeetingRow(id: meeting.meetingID, title: meeting.title.isEmpty ? "Untitled meeting" : meeting.title,
                                      date: MeetingBrowserLogic.parseDate(meeting.startTime))
                 }
@@ -607,6 +616,29 @@ final class PeopleViewModel {
             samplesFailed = true
             errorMessage = "Voice samples could not be loaded."
         }
+    }
+
+    /// The real delete of a sample that waited, at once so a quit does not leave it behind.
+    func commitDeleteSample(id: Int64, personID: String?) -> Bool {
+        let store = DictationStore(databaseURL: databaseURL)
+        let config = self.config()
+        do {
+            if let personID {
+                try SpeakerAssignmentService(store: store, config: { config }).removeVoiceSample(id: id, personID: personID)
+            } else {
+                try store.deleteVoiceSample(id: id)
+            }
+        } catch {
+            return false
+        }
+        storedSamples.removeAll { $0.id == id }
+        Task {
+            await reload()
+            guard let selectedPersonID else { return }
+            await loadSamples(personID: selectedPersonID)
+            await loadPanel(personID: selectedPersonID)
+        }
+        return true
     }
 
     @discardableResult
@@ -776,7 +808,7 @@ final class PeopleViewModel {
     func meetingIDs(personID: String) async -> [Int64]? {
         let url = databaseURL
         return try? await Task.detached(priority: .userInitiated) {
-            try DictationStore(databaseURL: url).personMeetings(personID: personID, limit: Int(Int32.max)).map(\.meetingID)
+            try DictationStore(databaseURL: url).personMeetings(personID: personID, limit: Int(Int32.max), excludingPending: true).map(\.meetingID)
         }.value
     }
 

@@ -1,0 +1,22 @@
+{
+  "specFolder": "system/010-app-fork-improvements/159-everyday-use/006-one-dialog",
+  "description": "One dialog for every question and message",
+  "keywords": [
+    "one",
+    "dialog",
+    "every",
+    "question",
+    "message"
+  ],
+  "lastUpdated": "2026-12-30T10:23:21.354Z",
+  "specId": "006",
+  "folderSlug": "one-dialog",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "159-everyday-use"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

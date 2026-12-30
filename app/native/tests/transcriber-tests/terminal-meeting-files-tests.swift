@@ -494,7 +494,7 @@ struct TerminalMeetingFilesTests {
         #expect(page.contains("TranscriberButtonLabel(TerminalCopy.Page.meetings)"))
         #expect(copy.contains("static let meetings = \"Meetings\""))
         #expect(page.contains("listOverlayOpen.toggle()"))
-        #expect(page.contains("confirmationDialog(TerminalCopy.Page.closeRunningTitle"))
+        #expect(page.contains(".transcriberDialog(isPresented: $confirmCloseTab, title: TerminalCopy.Page.closeRunningTitle"))
         #expect(copy.contains("static let closeRunningTitle = \"Close this running shell?\""))
         #expect(page.contains("privateFace"))
         #expect(page.contains("TerminalCopy.Page.privateTitle"))

@@ -9,7 +9,7 @@ contextType: "implementation"
 
 # Format choice: DMG against package
 
-Written during planning on 2026-12-30 for Stage A. The owner confirms or overturns the recommendation when phase 002 runs; until then the Answer line stays pending. The same choice serves Stage B in phase 010 unchanged.
+Written during planning on 2026-12-30 for Stage A and decided the same day when the owner directed the phase 002 DMG rehearsal. The same choice serves Stage B in phase 010 unchanged.
 
 ## DMG
 
@@ -23,4 +23,4 @@ A package would force one install location, ask for an administrator password, a
 
 **DMG.** The deciding reason: every piece except the Apple answers already exists and is proved by the scripts' own checks, while a package adds an installer surface that buys nothing for a drag-installed app Sparkle updates in place.
 
-**Answer:** Pending owner confirmation in phase 002.
+**Answer:** Decided 2026-12-30: DMG for Stage A.

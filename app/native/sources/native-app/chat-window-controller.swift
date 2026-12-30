@@ -182,7 +182,8 @@ struct ChatWindowContent: View {
                             model.focusRequest &+= 1
                         },
                         onOpenChat: { model.mode = .chat },
-                        onToggleWindow: onToggle
+                        onToggleWindow: onToggle,
+                        controller: controller
                     )
                     .frame(width: metrics.historyWidth(window: proxy.size.width, chosenWidth: chosenHistoryWidth))
                     .overlay(alignment: .trailing) {
@@ -219,6 +220,7 @@ struct ChatWindowContent: View {
                             onInspectorOpenChange: { model.inspectorIsOpen = $0 },
                             hostWidth: proxy.size.width
                         )
+                        .pendingDeleteNotice(controller.pendingDeletes)
                     }
                 }
             }
@@ -265,6 +267,10 @@ struct ChatWindowContent: View {
 /// app, and one remembered frame reused on every reopen.
 @MainActor
 final class ChatWindowController: NSObject, NSWindowDelegate {
+    func window(_ window: NSWindow, willPositionSheet sheet: NSWindow, using rect: NSRect) -> NSRect {
+        TranscriberDialogPlacement.sheetRect(for: sheet, in: window, proposed: rect)
+    }
+
     let controller: TranscriberController
     private let frameStore: ChatWindowFrameStore
     private(set) var model = ChatWindowModel()

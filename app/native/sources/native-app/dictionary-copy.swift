@@ -12,6 +12,7 @@ enum DictionaryPageCopy {
     static let save = "Save"
     static let cancel = "Cancel"
     static let ok = "OK"
+    static let close = "Close"
     static let delete = "Delete"
     static let addForm = "Add a heard form"
     static let reviewEmptyTitle = "Nothing to review"
@@ -58,12 +59,13 @@ enum DictionaryPageCopy {
         return parts.joined(separator: ", ")
     }
 
+    static func deleteWordsAction(_ count: Int) -> String { count == 1 ? "Delete word" : "Delete words" }
     static func deleteTitle(words count: Int) -> String { DictionaryBrowser.deleteTitle(count: count) }
 
     static func deleteMessage(words: Int, forms: Int) -> String {
         let subject = words == 1 ? "the word" : "the selected words"
         let count = forms == 1 ? "its 1 form" : (words == 1 ? "all \(forms) of its forms" : "all \(forms) of their forms")
-        return "This removes \(subject) and \(count) from the dictionary. Export the dictionary first to keep a copy."
+        return "Removes \(subject) and \(count) from the dictionary. Export it first to keep a copy."
     }
 
     static func problem(_ problem: DictionaryGroupDraft.Problem) -> String {
@@ -287,11 +289,11 @@ enum DictionaryPageCopy {
 
     /// The words of the page's alerts.
     enum Dialogs {
-        static let enableAccessibilityTitle = "Enable Accessibility?"
-        static let enable = "Enable"
+        static let enableAccessibilityTitle = "Turn on dictionary suggestions?"
+        static let enable = "Turn on suggestions"
 
         static func enableAccessibilityMessage(app: String) -> String {
-            "Dictionary suggestions briefly read focused app text via Accessibility after dictation. Grant access, then relaunch \(app) to turn suggestions on."
+            "They read the text of the app in front for a moment after you dictate. Grant Accessibility access, then reopen \(app)."
         }
     }
 }

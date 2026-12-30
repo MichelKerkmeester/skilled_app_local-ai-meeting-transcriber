@@ -50,19 +50,14 @@ struct NewMeetingContactView: View {
         .onAppear {
             focusedField = .firstName
         }
-        .alert(MeetingPeopleCopy.NewMeetingContactCopy.saveFailedTitle, isPresented: errorBinding) {
-            if isAccessDenied {
-                Button(MeetingPeopleCopy.NewMeetingContactCopy.openSystemSettings) {
-                    openContactsPrivacyPane()
-                    errorMessage = nil
-                }
-            }
-            Button(MeetingPeopleCopy.NewMeetingContactCopy.ok, role: .cancel) {
+        .transcriberDialog(isPresented: errorBinding, title: MeetingPeopleCopy.NewMeetingContactCopy.saveFailedTitle,
+                           message: errorMessage ?? MeetingPeopleCopy.NewMeetingContactCopy.saveFailedMessage, glyph: .failure,
+                           actions: (isAccessDenied ? [
+            .init(title: MeetingPeopleCopy.NewMeetingContactCopy.openSystemSettings) {
+                openContactsPrivacyPane()
                 errorMessage = nil
-            }
-        } message: {
-            Text(errorMessage ?? MeetingPeopleCopy.NewMeetingContactCopy.saveFailedMessage)
-        }
+            },
+        ] : [.init(title: MeetingPeopleCopy.NewMeetingContactCopy.tryAgain) { save() }]) + [.cancel(MeetingPeopleCopy.NewMeetingContactCopy.close) { errorMessage = nil }])
     }
 
     private var form: some View {

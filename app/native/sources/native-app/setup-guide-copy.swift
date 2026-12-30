@@ -40,6 +40,12 @@ enum SetupGuideCopy {
         static let reconnectQuestion = "Reconnect iCloud sync?"
         static let reconnectICloudSync = "Reconnect iCloud sync"
         static let resetQuestion = "Reset iCloud sync?"
+        static func reconnectMessage(app: String) -> String {
+            "\(app) syncs your text again with the iCloud account signed in now. History and audio stay on this Mac."
+        }
+        static func resetMessage(app: String) -> String {
+            "\(app) turns sync off and clears its sync state on this Mac. History, audio and iCloud data are kept."
+        }
         static let resetICloudSync = "Reset iCloud sync"
         static let finishingDeviceSetup = "Finishing device setup"
         static let iCloudSyncActive = "iCloud sync active"

@@ -18,14 +18,9 @@ struct MeetingAudioCleanupConfirmationView: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
-                VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
-                    Text(MeetingCopy.AudioCleanup.deleteTitle(retentionLabel: retention.label.lowercased()))
-                        .font(TranscriberTheme.title2())
-                        .foregroundStyle(TranscriberTheme.textPrimary)
-                    Text(countsText)
-                        .font(TranscriberTheme.callout())
-                        .foregroundStyle(TranscriberTheme.textRow)
-                        .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
+                    TranscriberDialogHeader(title: MeetingCopy.AudioCleanup.deleteTitle(retentionLabel: retention.label.lowercased()))
+                    TranscriberDialogMessage(text: countsText)
                 }
 
                 if !preview.couldNotReadLibrary && !preview.isEmpty {

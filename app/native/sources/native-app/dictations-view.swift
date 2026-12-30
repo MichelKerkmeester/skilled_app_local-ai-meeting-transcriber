@@ -205,7 +205,7 @@ struct DictationsView: View {
                     .transcriberPinnedPageColumn(maxWidth: TranscriberPageGrid.wideColumn, gutter: 0)
             }
         }) {
-            if !appState.failedDictations.isEmpty {
+            if !controller.shownFailedDictations.isEmpty {
                 FailedDictationsView(appState: appState, controller: controller)
                     .padding(.horizontal, TranscriberTheme.spacing16)
                     .padding(.vertical, TranscriberTheme.spacing12)
@@ -287,7 +287,7 @@ struct DictationsView: View {
                     return false
                 }
                 if case .shortcut(let shortcut) = command, shortcut == TranscriberShortcut("z", .command),
-                   !searchFocused, let undoable = undoableReplacementID {
+                   !searchFocused, controller.pendingDeletes.isEmpty, let undoable = undoableReplacementID {
                     undoImprovementByID(undoable, state: state)
                     return true
                 }
@@ -363,19 +363,17 @@ struct DictationsView: View {
                 player.stop()
             }
             .activityDeleteConfirmation(model: list, controller: controller)
-            .alert(DictationsCopy.Consent.hostedTitle, isPresented: consentBinding) {
-                Button(DictationsCopy.Consent.useLabel(pendingConsent?.label)) { acceptConsent() }
-                Button(DictationsCopy.Consent.useLocal) { declineConsent() }
-                Button(DictationsCopy.cancel, role: .cancel) { pendingConsent = nil }
-            } message: {
-                Text(DictationsCopy.Consent.improveMessage(pendingConsent?.label))
-            }
-            .alert(DictationsCopy.Consent.anotherNoteTitle, isPresented: noteBinding) {
-                Button(DictationsCopy.Consent.anotherNote) { confirmPendingNote() }
-                Button(DictationsCopy.cancel, role: .cancel) { pendingNote = nil }
-            } message: {
-                Text(DictationsCopy.Consent.anotherNoteMessage)
-            }
+            .transcriberDialog(isPresented: consentBinding, title: DictationsCopy.Consent.hostedTitle,
+                               message: DictationsCopy.Consent.improveMessage(pendingConsent?.label), actions: [
+                .init(title: DictationsCopy.Consent.useLabel(pendingConsent?.label)) { acceptConsent() },
+                .init(title: DictationsCopy.Consent.useLocal, role: .secondary) { declineConsent() },
+                .cancel(DictationsCopy.cancel) { pendingConsent = nil },
+            ])
+            .transcriberDialog(isPresented: noteBinding, title: DictationsCopy.Consent.anotherNoteTitle,
+                               message: DictationsCopy.Consent.anotherNoteMessage, actions: [
+                .init(title: DictationsCopy.Consent.anotherNote) { confirmPendingNote() },
+                .cancel(DictationsCopy.cancel) { pendingNote = nil },
+            ])
     }
 
     private func loadDayFigures(searchText: String, key: String) async {

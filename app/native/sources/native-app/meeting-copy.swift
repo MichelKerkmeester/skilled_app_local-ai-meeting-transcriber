@@ -128,13 +128,13 @@ enum MeetingCopy {
     /// The question before a saved meeting is deleted. It names the meeting on every surface, so a
     /// delete aimed at another row than the one meant shows before anything is lost.
     enum Delete {
-        static let title = "Delete meeting"
-        static let button = "Delete"
+        static let title = "Delete this meeting?"
+        static let button = "Delete meeting"
 
         static func message(meetingTitle: String) -> String {
             let name = meetingTitle.trimmingCharacters(in: .whitespacesAndNewlines)
             let subject = name.isEmpty ? "this untitled meeting" : "\u{201C}\(name)\u{201D}"
-            return "Are you sure you want to delete \(subject)? Saved notes, transcript, and any retained recording will be removed."
+            return "Deletes \(subject) with its notes, transcript and saved recording."
         }
     }
 
@@ -230,11 +230,11 @@ enum MeetingCopy {
         static let processingDiscard = "Discard and stop processing"
         static let keepNotes = "Keep my written notes as a note-only meeting"
         static let liveTitle = "Stop and discard?"
-        static let liveMessage = "Audio and the live transcript will be deleted permanently. We\u{2019}ll skip the summary, notes export and meeting hook."
-        static let processingMessage = "Processing will stop before notes are saved. Audio and transcript will be deleted permanently."
-        static let uncheckedNotes = "Unchecked, your written notes will also be deleted."
-        static let checkedNotes = "Your written notes will stay in Meetings."
-        static let checkedAudio = "Audio and the live transcript will still be deleted."
+        static let liveMessage = "Deletes the audio and the live transcript for good. No summary, notes export or meeting hook runs."
+        static let processingMessage = "Stops processing before notes are saved. Deletes the audio and transcript for good."
+        static let uncheckedNotes = "Tick the box to keep your written notes."
+        static let checkedNotes = "Your written notes stay in Meetings."
+        static let checkedAudio = "The audio and live transcript are still deleted."
         static let footerHint = "Return and Escape cancel. Command Delete activates the coral action in the current sheet."
 
         static func processingTitle(_ meetingTitle: String) -> String {
@@ -248,9 +248,9 @@ enum MeetingCopy {
         static let recordings = "Recordings"
         static let spaceFreed = "Space freed"
         static let oldestMeeting = "Oldest meeting"
-        static let permanence = "Those meetings can no longer be played, transcribed again, split, repaired from audio, or used for a voice sample. Their notes and transcripts stay. This cannot be undone."
+        static let permanence = "You can\u{2019}t play, transcribe again, split or repair those meetings from audio, or use them for a voice sample. Notes and transcripts stay. You can\u{2019}t undo this."
         static let alsoDeleteAccessibilityLabel = "Also delete audio of older meetings, whose transcripts the app cannot check for gaps"
-        static let countsUnreadable = "The meeting library could not be read, so no recordings are counted and nothing is turned on. Close this and try again."
+        static let countsUnreadable = "The app could not read the meeting library, so it counted no recordings and turned nothing on. Close this and try again."
         static let turnOn = "Turn on"
         static let turnOnAndDelete = "Turn on and delete"
 
@@ -267,7 +267,7 @@ enum MeetingCopy {
         }
 
         static func countsCounted(retentionLabel: String) -> String {
-            "The recordings counted below are deleted at once. Later each recording is deleted when it reaches \(retentionLabel)."
+            "Turning this on deletes the recordings counted below at once, and later ones when they reach \(retentionLabel)."
         }
     }
 
@@ -281,16 +281,16 @@ enum MeetingCopy {
         static let manualSaving = "Saving…"
         static let noMeetingSelected = "No meeting selected"
         static let chooseMeetingDetail = "Choose a meeting from the Meetings browser to open it here."
-        static let couldNotSaveSummaryTitle = "Couldn't Save Summary"
-        static let summarySaveFallback = "The updated meeting notes could not be saved."
-        static let retranscribeTitle = "Re-transcribe saved recording?"
+        static let couldNotSaveSummaryTitle = "The summary was not saved"
+        static let summarySaveFallback = "Your earlier notes are kept. Try saving again."
+        static let retranscribeTitle = "Re-transcribe this recording?"
         static let retranscribeAction = "Re-transcribe"
-        static let couldNotRetranscribeTitle = "Couldn't Re-transcribe Meeting"
-        static let retranscribeFallback = "The saved recording could not be re-transcribed."
-        static let resummarizeTitle = "Re-summarize Notes?"
+        static let couldNotRetranscribeTitle = "The recording was not transcribed"
+        static let retranscribeFallback = "The earlier transcript is kept. Try again."
+        static let resummarizeTitle = "Re-summarize the notes?"
         static let reSummarize = "Re-summarize"
-        static let notNow = "Not Now"
-        static let resummarizeMessage = "Your transcript edits may change the generated notes. Re-summarize now to update them from the edited transcript."
+        static let notNow = "Not now"
+        static let resummarizeMessage = "You edited the transcript, so the notes may be out of date."
         static let editTranscript = "Edit transcript"
         static let transcriptSaveFailed = "The transcript could not be saved now. Your edit stays open."
         static let recordsAgain = "this meeting records again"
@@ -325,10 +325,10 @@ enum MeetingCopy {
         static let splitUndone = "Split undone"
         static let renameMeetingTitle = "Rename meeting"
         static let renameTitlePlaceholder = "Meeting title"
-        static let renameAction = "Rename"
+        static let renameAction = "Rename meeting"
         static let newPersonTitle = "New person"
         static let namePlaceholder = "Name"
-        static let addAction = "Add"
+        static let addAction = "Add person"
         static let templateTitle = "Template"
         static let exportTitle = "Export"
         static let chooseTemplateHelp = "Choose a meeting template"
@@ -379,7 +379,7 @@ enum MeetingCopy {
         static let askLabel = "Ask"
 
         static func retranscribeMessage(displayName: String) -> String {
-            "Replaces the transcript and regenerates notes from the saved audio. Written notes are retained. In a resumed meeting only the text of the session in this recording is replaced, or added when it has none yet. Audio that was not saved cannot be recovered. Processing continues while you navigate elsewhere, but not after quitting \(displayName)."
+            "Replaces the transcript and the generated notes, and keeps your written notes. In a resumed meeting, only the text of this recording changes. Keep \(displayName) open until it finishes."
         }
 
         static func configureInSettings(_ label: String) -> String {
@@ -496,7 +496,7 @@ enum MeetingCopy {
     enum Edits {
         static let transcriptNotSaved = "Your edit of a transcript was not saved"
         static let notesNotSaved = "Your edit of AI notes was not saved"
-        static let message = "The meeting got newer text meanwhile, or its library could not be written. Copy your text if you want to put it in again."
+        static let message = "The meeting has newer text, or it could not be saved. Copy your text to put it in again."
         static let copyMyText = "Copy my text"
         static let discardMyText = "Discard my text"
     }
@@ -561,8 +561,9 @@ enum MeetingCopy {
         static let createPreset = "Create preset"
         static let saveChanges = "Save changes"
         static let close = "Close"
-        static let deletePresetMessage = "This prompt preset will be permanently removed. Existing dictations are not affected."
+        static let deletePresetMessage = "Removes the preset. Your earlier dictations stay as they are."
         static let delete = "Delete"
+        static let deletePresetAction = "Delete preset"
         static let builtInPresets = "Built-in presets"
         static let customPresets = "Custom presets"
         static let duplicate = "Duplicate"
@@ -601,14 +602,15 @@ enum MeetingCopy {
     enum Shared {
         static let cancel = "Cancel"
         static let ok = "OK"
-        static let create = "Create"
+        static let close = "Close"
+        static let create = "Create folder"
         static let undo = "Undo"
         static let tryAgain = "Try again"
         static let dismiss = "Dismiss"
         static let done = "Done"
-        static let newFolder = "New Folder"
+        static let newFolder = "New folder"
         static let newFolderName = "Folder name"
-        static let newFolderMessage = "Create a new folder and move this meeting into it."
+        static let newFolderMessage = "This meeting moves into the new folder."
         static let searchFoldersPlaceholder = "Search folders…"
         static let noMatchingFolders = "No matching folders"
     }

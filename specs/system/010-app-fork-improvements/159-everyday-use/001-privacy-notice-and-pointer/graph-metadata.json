@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/159-everyday-use/001-privacy-notice-and-pointer",
+  "spec_folder": "system/010-app-fork-improvements/159-everyday-use/001-privacy-notice-and-pointer",
+  "parent_id": "system/010-app-fork-improvements/159-everyday-use",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "privacy notice and hand pointer in the meetings list spec",
+      "privacy notice and hand pointer in the meetings list plan",
+      "privacy notice and hand pointer in the meetings list tasks"
+    ],
+    "key_topics": [
+      "privacy",
+      "notice",
+      "hand",
+      "pointer",
+      "meetings",
+      "list",
+      "spec",
+      "plan",
+      "tasks",
+      "opens",
+      "line",
+      "repeats"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "app/native/sources/native-app/folders-page.swift",
+      "app/native/sources/native-app/design-system/molecules/list-row.swift",
+      "app/native/tests/transcriber-tests/meetings-area-design-tests.swift"
+    ],
+    "entities": [],
+    "causal_summary": "With Privacy on, the meetings list opens with a line that repeats what the switch beside the search field says",
+    "created_at": "2026-12-30T10:23:09Z",
+    "last_save_at": "2026-12-30T10:23:53.658Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md"
+    ],
+    "source_fingerprint": "sha256:0b11ad8be31b7243e3e75c5f949f4fc2f4fc3dc0219046247416989f6ea0a43a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "37b61d8bc7bd083a771c4404e18979b84cbe66a05693c1bb7530b4ce1c1a89fe",
+      "plan.md": "93b52d2cb0d95ef0d075b5db53fdab0897cdd0a1c0f9195082e7dc11fa37859a",
+      "tasks.md": "a1c1ccf8ec4c848bc67efc4bfce6cb4d2ffc1c5fb1b625d17764387ac5a155a0"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

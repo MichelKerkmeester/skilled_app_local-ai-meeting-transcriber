@@ -30,14 +30,56 @@ SPARKLE_FEED_URL="${TRANSCRIBER_SPARKLE_FEED_URL-https://github.com/MichelKerkme
 SPARKLE_EDKEY="${TRANSCRIBER_SPARKLE_EDKEY-qzeP+ieopcASU1dNM8MRqMFtv0YHRJ6Hg3bTj7qa/cw=}"
 STAGED_APP_DIR="$DIST_DIR/$APP_BUNDLE_NAME"
 APP_DIR="$INSTALL_DIR/$APP_BUNDLE_NAME"
+# Free signing (off unless TRANSCRIBER_FREE_SIGN=1): one kept self-signed
+# identity signs every nested binary inside out, with no team lookup, no
+# hardened runtime and no timestamp. The certificate name is never tracked;
+# the caller names it through TRANSCRIBER_FREE_SIGN_IDENTITY (or
+# TRANSCRIBER_SIGN_IDENTITY). TRANSCRIBER_SIGN_KEYCHAIN may name the one
+# keychain codesign reads the identity from, so signing this way never needs
+# the login keychain or a changed keychain search list.
+FREE_SIGN="${TRANSCRIBER_FREE_SIGN:-0}"
+FREE_SIGN_IDENTITY="${TRANSCRIBER_FREE_SIGN_IDENTITY:-${TRANSCRIBER_SIGN_IDENTITY:-}}"
+SIGN_KEYCHAIN="${TRANSCRIBER_SIGN_KEYCHAIN:-}"
+CODESIGN_KEYCHAIN_ARGS=()
+if [[ -n "$SIGN_KEYCHAIN" ]]; then
+  CODESIGN_KEYCHAIN_ARGS=(--keychain "$SIGN_KEYCHAIN")
+fi
 # The signing default resolves a team identity at run time, so no personal
 # certificate name is tracked and a machine without the team certificate stops
-# with a fix instead of falling back to another team's identity.
+# with a fix instead of falling back to another team's identity. Free mode
+# never resolves it: its identity is the one the caller named.
 SIGN_TEAM_ID="${TRANSCRIBER_SIGN_TEAM_ID:-PYJLSWYJ2N}"
-DEFAULT_SIGN_IDENTITY="$(security find-identity -v -p codesigning | sed -n "s/.*\"\(Developer ID Application: .* (${SIGN_TEAM_ID})\)\"$/\\1/p")"
-DEFAULT_SIGN_IDENTITY="${DEFAULT_SIGN_IDENTITY%%$'\n'*}"
+DEFAULT_SIGN_IDENTITY=""
+if [[ "$FREE_SIGN" != "1" ]]; then
+  DEFAULT_SIGN_IDENTITY="$(security find-identity -v -p codesigning | sed -n "s/.*\"\(Developer ID Application: .* (${SIGN_TEAM_ID})\)\"$/\\1/p")"
+  DEFAULT_SIGN_IDENTITY="${DEFAULT_SIGN_IDENTITY%%$'\n'*}"
+fi
 SIGN_IDENTITY="${TRANSCRIBER_SIGN_IDENTITY:-$DEFAULT_SIGN_IDENTITY}"
 SKIP_SIGN="${TRANSCRIBER_SKIP_SIGN:-0}"
+# Free mode fails before any build work when its identity cannot be named or
+# found. A self-signed certificate is not a trusted identity, so the valid-only
+# form of find-identity lists none for it; certificate presence in the named
+# keychain is the pre-build check, and codesign itself proves the private key
+# is usable when it signs.
+if [[ "$FREE_SIGN" == "1" ]]; then
+  if [[ -z "$FREE_SIGN_IDENTITY" || "$FREE_SIGN_IDENTITY" == "-" ]]; then
+    echo "TRANSCRIBER_FREE_SIGN=1 needs TRANSCRIBER_FREE_SIGN_IDENTITY naming the kept self-signed certificate (never '-')." >&2
+    exit 1
+  fi
+  if [[ -n "$SIGN_KEYCHAIN" ]]; then
+    if [[ ! -f "$SIGN_KEYCHAIN" ]]; then
+      echo "Signing keychain not found: $SIGN_KEYCHAIN" >&2
+      exit 1
+    fi
+    if ! security find-certificate -a -c "$FREE_SIGN_IDENTITY" "$SIGN_KEYCHAIN" >/dev/null 2>&1; then
+      echo "Certificate $FREE_SIGN_IDENTITY not found in $SIGN_KEYCHAIN" >&2
+      exit 1
+    fi
+  elif ! security find-certificate -a -c "$FREE_SIGN_IDENTITY" >/dev/null 2>&1; then
+    echo "Certificate $FREE_SIGN_IDENTITY not found in the keychain search list; set TRANSCRIBER_SIGN_KEYCHAIN or keep the certificate in the login keychain." >&2
+    exit 1
+  fi
+fi
 PROVISIONING_PROFILE="${TRANSCRIBER_PROVISIONING_PROFILE:-}"
 CODESIGN_TIMESTAMP="${TRANSCRIBER_CODESIGN_TIMESTAMP:---timestamp}"
 if [[ "$CODESIGN_TIMESTAMP" == "none" ]]; then
@@ -74,6 +116,54 @@ thin_macho_to_bundle_arch() {
   lipo "$binary" -thin "$BUNDLE_THIN_ARCH" -output "$tmp"
   chmod +x "$tmp"
   mv "$tmp" "$binary"
+}
+
+macho_rpaths() {
+  otool -l "$1" | awk '
+    $1 == "cmd" && $2 == "LC_RPATH" {
+      getline
+      getline
+      if ($1 == "path") {
+        sub(/^[[:space:]]*path[[:space:]]+/, "")
+        sub(/[[:space:]]+\(offset [0-9]+\)$/, "")
+        print
+      }
+    }
+  '
+}
+
+strip_build_machine_rpaths() {
+  local binary="$1"
+  local rpath
+  local rpath_list
+  [[ -f "$binary" ]] || return 0
+
+  rpath_list="$(macho_rpaths "$binary")"
+  while IFS= read -r rpath; do
+    [[ -n "$rpath" ]] || continue
+    case "$rpath" in
+      @executable_path|@executable_path/*|@loader_path|@loader_path/*|/usr/lib/swift|/usr/lib/swift/*)
+        echo "Keeping runtime rpath in $(basename "$binary"): $rpath"
+        ;;
+      *)
+        echo "Stripping build-machine rpath from $(basename "$binary"): $rpath"
+        install_name_tool -delete_rpath "$rpath" "$binary"
+        ;;
+    esac
+  done <<< "$rpath_list"
+
+  rpath_list="$(macho_rpaths "$binary")"
+  while IFS= read -r rpath; do
+    [[ -n "$rpath" ]] || continue
+    case "$rpath" in
+      @executable_path|@executable_path/*|@loader_path|@loader_path/*|/usr/lib/swift|/usr/lib/swift/*)
+        ;;
+      *)
+        echo "ERROR: build-machine rpath remains in $binary: $rpath" >&2
+        return 1
+        ;;
+    esac
+  done <<< "$rpath_list"
 }
 
 # 4. SWIFTPM SCRATCH PATH
@@ -295,7 +385,7 @@ WARNING: Complete LocalVQE runtime not found in $LOCALVQE_LIB_DIR
   Or re-run this build with:
     TRANSCRIBER_BUILD_LOCALVQE=1 $0 $*
 EOF
-  if [[ "$ALLOW_MISSING_LOCALVQE" == "1" && "$SKIP_SIGN" == "1" && "$REQUIRE_LOCALVQE" != "1" ]]; then
+  if [[ "$ALLOW_MISSING_LOCALVQE" == "1" && ( "$SKIP_SIGN" == "1" || "$FREE_SIGN" == "1" ) && "$REQUIRE_LOCALVQE" != "1" ]]; then
     echo "Continuing without LocalVQE (TRANSCRIBER_ALLOW_MISSING_LOCALVQE=1, unsigned packaging)." >&2
   elif [[ "$ALLOW_MISSING_LOCALVQE" == "1" ]]; then
     echo "ERROR: TRANSCRIBER_ALLOW_MISSING_LOCALVQE=1 cannot override signed packaging or TRANSCRIBER_REQUIRE_LOCALVQE=1." >&2
@@ -463,8 +553,52 @@ ditto "$STAGED_APP_DIR" "$APP_DIR"
 # metadata that codesign rejects as detritus; strip it before signing.
 xattr -cr "$APP_DIR" 2>/dev/null || true
 
+# The CLI needs its bundled-frameworks path, not the toolchain paths of the
+# machine that linked it. Clean every build before any signing branch reseals it.
+strip_build_machine_rpaths "$APP_DIR/Contents/MacOS/$CLI_BINARY"
+
 # 13. CODESIGN
-if [[ "$SKIP_SIGN" != "1" ]]; then
+if [[ "$FREE_SIGN" == "1" ]]; then
+  # One kept identity signs every nested binary inside out: frameworks and
+  # their nested executables, helpers and apps, loose libraries, the CLI,
+  # then the bundle. The designated requirement keys on the certificate and
+  # the bundle ID, so macOS privacy grants and keychain trust stay bound to
+  # the same requirement across rebuilds while the same certificate signs.
+  # No hardened runtime (library validation needs a team identity) and no
+  # timestamp (a self-signed identity has no trusted timestamp authority;
+  # the certificate's own validity is the duration control).
+  echo "Free signing with $FREE_SIGN_IDENTITY (no hardened runtime, no timestamp)..."
+  ENTITLEMENTS="${TRANSCRIBER_ENTITLEMENTS:-$ROOT/scripts/App.entitlements}"
+  # A failed nested signature stops the build: the loops run in pipeline
+  # subshells, so each codesign exits its subshell on failure.
+  find "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Frameworks" -maxdepth 1 -name "*.framework" -type d | while read -r framework; do
+    find "$framework" -type f -perm +111 | while read -r binary; do
+      if file "$binary" | grep -q "Mach-O"; then
+        codesign --force --timestamp=none ${CODESIGN_KEYCHAIN_ARGS[@]+"${CODESIGN_KEYCHAIN_ARGS[@]}"} --sign "$FREE_SIGN_IDENTITY" "$binary" || exit 1
+      fi
+    done || exit 1
+    find "$framework" \( -name "*.xpc" -o -name "*.app" \) -type d | while read -r nested; do
+      codesign --force --timestamp=none ${CODESIGN_KEYCHAIN_ARGS[@]+"${CODESIGN_KEYCHAIN_ARGS[@]}"} --sign "$FREE_SIGN_IDENTITY" "$nested" || exit 1
+    done || exit 1
+    codesign --force --timestamp=none ${CODESIGN_KEYCHAIN_ARGS[@]+"${CODESIGN_KEYCHAIN_ARGS[@]}"} --sign "$FREE_SIGN_IDENTITY" "$framework" || exit 1
+  done
+  find "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Frameworks" -maxdepth 1 \( -name "*.dylib" -o -name "*.so" \) -type f | while read -r library; do
+    if file "$library" | grep -q "Mach-O"; then
+      codesign --force --timestamp=none ${CODESIGN_KEYCHAIN_ARGS[@]+"${CODESIGN_KEYCHAIN_ARGS[@]}"} --sign "$FREE_SIGN_IDENTITY" "$library" || exit 1
+    fi
+  done
+  if [[ -f "$APP_DIR/Contents/MacOS/transcriber-cli" ]]; then
+    codesign --force --timestamp=none ${CODESIGN_KEYCHAIN_ARGS[@]+"${CODESIGN_KEYCHAIN_ARGS[@]}"} --sign "$FREE_SIGN_IDENTITY" "$APP_DIR/Contents/MacOS/transcriber-cli"
+  fi
+  codesign --force --timestamp=none ${CODESIGN_KEYCHAIN_ARGS[@]+"${CODESIGN_KEYCHAIN_ARGS[@]}"} --sign "$FREE_SIGN_IDENTITY" --entitlements "$ENTITLEMENTS" "$APP_DIR"
+  echo "Verifying free signature..."
+  if ! codesign --verify --deep --strict "$APP_DIR" 2>&1; then
+    echo "ERROR: free signature verification failed" >&2
+    exit 1
+  fi
+  echo "  Free signature valid."
+  "$ROOT/scripts/verify_local_only_entitlements.sh" "$APP_DIR"
+elif [[ "$SKIP_SIGN" != "1" ]]; then
   if [[ -z "$SIGN_IDENTITY" ]]; then
     echo "No Developer ID Application signing identity on team $SIGN_TEAM_ID was found." >&2
     echo "Install the team certificate or set TRANSCRIBER_SIGN_IDENTITY. Local builds can run with TRANSCRIBER_SKIP_SIGN=1." >&2

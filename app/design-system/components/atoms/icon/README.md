@@ -131,7 +131,6 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - Chat screen: `chat-page-view.swift`
 - Chat skills manager screen: `chat-skills-manager-view.swift`
 - Components screen: `design-system/components-screen.swift`
-- Diagnostic incident report screen: `diagnostic-incident-report-view.swift`
 - Dictation formatting settings screen: `dictation-formatting-settings-view.swift`
 - Dictations screen: `dictations-view.swift`
 - Dictionary review screen: `dictionary-review-view.swift`
@@ -190,6 +189,7 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - [Context rail](../../organisms/context-rail/README.md)
 - [Creation actions](../../molecules/creation-actions/README.md)
 - [Date field](../../organisms/date-field/README.md), [Calendar](../../organisms/calendar/README.md)
+- [Dialog](../../organisms/dialog/README.md)
 - [Disclosure](../../molecules/disclosure/README.md)
 - [Drag plate](../../molecules/drag-plate/README.md), [Drop outline](../../molecules/drop-outline/README.md)
 - [Drop area](../../molecules/drop-area/README.md)
@@ -265,7 +265,6 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - Notes ai suggestions file: `notes-ai-suggestions.swift`
 - Notes block editor file: `notes-block-editor.swift`
 - People table file: `people-table.swift`
-- Recording confirmation file: `recording-confirmation.swift`
 - Recording island file: `recording-island.swift`
 - Settings section list file: `settings-section-list.swift`
 - Terminal meeting list file: `terminal-meeting-list.swift`

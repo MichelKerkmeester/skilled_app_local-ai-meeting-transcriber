@@ -83,7 +83,7 @@ struct RemovalAndSpeechTests {
         #expect(MeetingDetailShortcuts.regenerate == TranscriberShortcut("r", [.command, .control]))
         #expect(MeetingDetailShortcuts.pageShortcuts.contains(MeetingsBottomEdge.renameShortcut))
         #expect(Set(MeetingDetailShortcuts.pageShortcuts).count == MeetingDetailShortcuts.pageShortcuts.count)
-        #expect(MeetingCopy.Delete.title == "Delete meeting")
+        #expect(MeetingCopy.Delete.title == "Delete this meeting?")
     }
 
     @Test("Global search says how many rows a typed query found and which row the arrows choose")
@@ -224,7 +224,7 @@ struct RemovalAndSpeechTests {
 
     @Test("Deleting a voice sample raises the notice, and a filtered page with no match counts nothing")
     func pagesUseTheNotice() throws {
-        #expect(try source("people-view.swift").contains("noteDeleted("))
+        #expect(try source("people-view.swift").contains("requestDeleteVoiceSample("))
         #expect(try source("folders-page.swift").contains("context.rows.isEmpty && (!foldersQuery.isEmpty || hasListFilters)"))
     }
 }

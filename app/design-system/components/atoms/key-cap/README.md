@@ -152,6 +152,7 @@ A drawn key that names a keyboard shortcut in three styles.
 ### Parts
 
 - [Creation actions](../../molecules/creation-actions/README.md)
+- [Dialog](../../organisms/dialog/README.md)
 - [Meeting now overlay](../../organisms/meeting-now-overlay/README.md)
 - [Selection plate](../../molecules/selection-plate/README.md), [List row](../../molecules/list-row/README.md)
 - [Side panel](../../organisms/side-panel/README.md)
@@ -159,9 +160,7 @@ A drawn key that names a keyboard shortcut in three styles.
 ### Other files
 
 - Calendar screen event form file: `calendar-screen-event-form.swift`
-- Calendar screen question card file: `calendar-screen-question-card.swift`
 - Meetings today overview file: `meetings-today-overview.swift`
-- Recording confirmation file: `recording-confirmation.swift`
 <!-- component-pages:where-used:end -->
 
 ## Notes for engineers

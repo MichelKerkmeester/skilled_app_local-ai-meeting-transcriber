@@ -43,8 +43,8 @@ The shared button chrome behind `TranscriberButtonStyle` and `TranscriberIconBut
 | `native/sources/native-app/design-system/tokens/focus-modality.swift` | Shared | line 202: transcriberTabButtonFocus binds a tab button to its row's focus state |
 | `native/sources/native-app/app-delegate.swift` | Handler | line 39: TranscriberFocusModality installs the focus modality monitor at launch |
 | `native/sources/native-app/design-system/atoms/button-style.swift` | Shared | line 254: showsFocus gates the shared button ring on keyboard navigation |
-| `native/sources/native-app/design-system/molecules/underline-tabs.swift` | Shared | line 500: TranscriberUnderlineTabButtonStyle routes each tab through its own focus chrome |
-| `native/sources/native-app/design-system/molecules/underline-tabs.swift` | Shared | line 395: TranscriberUnderlineTabButtonStyle rings the focused tab button or the selected tab while the row holds focus |
+| `native/sources/native-app/design-system/molecules/underline-tabs.swift` | Shared | line 501: TranscriberUnderlineTabButtonStyle routes each tab through its own focus chrome |
+| `native/sources/native-app/design-system/molecules/underline-tabs.swift` | Shared | line 501: TranscriberUnderlineTabButtonStyle rings the focused tab button or the selected tab while the row holds focus |
 
 ### Validation And Tests
 

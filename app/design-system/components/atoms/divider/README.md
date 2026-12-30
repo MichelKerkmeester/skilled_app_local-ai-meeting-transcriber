@@ -136,6 +136,7 @@ The one hairline rule between sections, rows and columns.
 - [Date field](../../organisms/date-field/README.md), [Calendar](../../organisms/calendar/README.md)
 - [Decision row](../../molecules/decision-row/README.md)
 - [Detail pane](../../organisms/detail-pane/README.md)
+- [Dialog](../../organisms/dialog/README.md)
 - [Editable table](../../organisms/editable-table/README.md)
 - [Folder tile](../../organisms/folder-tile/README.md)
 - [Folder tree row](../../organisms/folder-tree-row/README.md)
@@ -166,7 +167,6 @@ The one hairline rule between sections, rows and columns.
 - Calendar integration views file: `calendar-integration-views.swift`
 - Calendar screen drag layer file: `calendar-screen-drag-layer.swift`
 - Calendar screen event form file: `calendar-screen-event-form.swift`
-- Calendar screen question card file: `calendar-screen-question-card.swift`
 - Chat answer parts file: `chat-answer-parts.swift`
 - Chat docked column file: `chat-docked-column.swift`
 - Chat popover chrome file: `chat-popover-chrome.swift`
@@ -185,7 +185,6 @@ The one hairline rule between sections, rows and columns.
 - Notes block editor file: `notes-block-editor.swift`
 - Notes drawn blocks file: `notes-drawn-blocks.swift`
 - People table file: `people-table.swift`
-- Recording confirmation file: `recording-confirmation.swift`
 - Terminal meeting list file: `terminal-meeting-list.swift`
 - Voice test card file: `voice-test-card.swift`
 <!-- component-pages:where-used:end -->

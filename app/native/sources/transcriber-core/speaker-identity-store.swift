@@ -1309,7 +1309,8 @@ extension DictationStore {
     }
 
     /// The meetings of one person, newest first, leaving out deleted meetings.
-    public func personMeetings(personID: String, limit: Int = 50) throws -> [(
+    public func personMeetings(personID: String, limit: Int = 50,
+                                   excludingPending: Bool = false) throws -> [(
         meetingID: Int64,
         title: String,
         startTime: String
@@ -1319,7 +1320,7 @@ extension DictationStore {
                 """
                 SELECT DISTINCT m.id, m.title, m.start_time
                 FROM (\(Self.personMeetingRows)) x
-                JOIN meetings m ON m.id = x.meeting_id AND m.deleted_at IS NULL
+                JOIN meetings m ON m.id = x.meeting_id AND m.deleted_at IS NULL\(PendingDeleteRegistry.excluding("m.id", databaseURL: databaseURL, if: excludingPending))
                 WHERE x.person_id = ?
                 ORDER BY m.start_time DESC, m.id DESC
                 LIMIT ?
@@ -1338,7 +1339,8 @@ extension DictationStore {
 
     /// One page of a person's meetings with the notes each one holds, newest first. The People
     /// panel reads its timeline and the open tasks from this, so both follow the same meetings.
-    public func personMeetingNotes(personID: String, limit: Int, offset: Int = 0) throws -> [(
+    public func personMeetingNotes(personID: String, limit: Int, offset: Int = 0,
+                                   excludingPending: Bool = false) throws -> [(
         meetingID: Int64,
         title: String,
         startTime: String,
@@ -1351,7 +1353,7 @@ extension DictationStore {
                 SELECT DISTINCT m.id, m.title, m.start_time, COALESCE(m.formatted_notes, ''),
                        COALESCE(m.manual_notes, '')
                 FROM (\(Self.personMeetingRows)) x
-                JOIN meetings m ON m.id = x.meeting_id AND m.deleted_at IS NULL
+                JOIN meetings m ON m.id = x.meeting_id AND m.deleted_at IS NULL\(PendingDeleteRegistry.excluding("m.id", databaseURL: databaseURL, if: excludingPending))
                 WHERE x.person_id = ?
                 ORDER BY m.start_time DESC, m.id DESC
                 LIMIT ? OFFSET ?
@@ -1373,7 +1375,8 @@ extension DictationStore {
     /// Every meeting of one person that started inside one span, newest first, with the notes
     /// each meeting holds. A Timeline jump reads its whole period in this one read, so the span
     /// bounds the query rather than a caller paging through sooner meetings.
-    public func personMeetingNotes(personID: String, from: Date, until: Date) throws -> [(
+    public func personMeetingNotes(personID: String, from: Date, until: Date,
+                                   excludingPending: Bool = false) throws -> [(
         meetingID: Int64,
         title: String,
         startTime: String,
@@ -1386,7 +1389,7 @@ extension DictationStore {
                 SELECT DISTINCT m.id, m.title, m.start_time, COALESCE(m.formatted_notes, ''),
                        COALESCE(m.manual_notes, '')
                 FROM (\(Self.personMeetingRows)) x
-                JOIN meetings m ON m.id = x.meeting_id AND m.deleted_at IS NULL
+                JOIN meetings m ON m.id = x.meeting_id AND m.deleted_at IS NULL\(PendingDeleteRegistry.excluding("m.id", databaseURL: databaseURL, if: excludingPending))
                 WHERE x.person_id = ?
                 AND CAST(strftime('%s', m.start_time) AS INTEGER) >= ?
                 AND CAST(strftime('%s', m.start_time) AS INTEGER) < ?

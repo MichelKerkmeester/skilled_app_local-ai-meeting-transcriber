@@ -11,7 +11,7 @@ version: 1.2.0.0
 
 # Component reference
 
-Head: 9204386ee78109e8ff0074a3ac2f387aae038dda
+Head: 0fbd209195f40f116f6ef9fda89c598647aab2bb
 tree: drawn at e3cf4b31d on 2026-12-29 in the test host with the fixture harness
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn at 100 percent zoom, 1x pixels
 pictures: 150 component galleries, grouped by tier and stored under `dark/`
@@ -152,6 +152,7 @@ The component manifest in `app/design-system/components.json` names each compone
 | 28 | drop-outline | Drop outline | `app/native/sources/native-app/design-system/molecules/drop-outline.md` | `app/native/sources/native-app/design-system/molecules/drag-feedback.swift` | [dark](../../../design-system/components/molecules/drop-outline/drop-outline.png) |
 | 93 | brand-mark | Brand mark | `app/native/sources/native-app/design-system/atoms/brand-mark.md` | `app/native/sources/native-app/design-system/atoms/brand-mark.swift` | [dark](../../../design-system/components/atoms/brand-mark/brand-mark.png) |
 | 95 | month-grid | Month grid | `app/native/sources/native-app/design-system/organisms/month-grid.md` | `app/native/sources/native-app/design-system/organisms/month-grid.swift` | [dark](../../../design-system/components/organisms/month-grid/month-grid.png) |
+| 96 | dialog | Dialog | `app/native/sources/native-app/design-system/organisms/dialog.md` | `app/native/sources/native-app/design-system/organisms/dialog.swift` | [dark](../../../design-system/components/organisms/dialog/dialog.png) |
 
 ## Extra galleries
 

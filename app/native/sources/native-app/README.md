@@ -97,6 +97,7 @@ The tree shows the main entries. The folder holds more files than it lists.
 | `app-entry.swift` | Defines `TranscriberAppEntry` with the `run` method. Creates `NSApplication`, installs `AppDelegate` and calls `NSApplicationMain`. |
 | `app-delegate.swift` | Defines `AppDelegate`, `SparkleUpdateDelegate` and `UpdateFailureGuidance`. Handles launch, menus, reopen and termination. |
 | `controller.swift` | Defines `TranscriberController`. Owns the config store, dictation, meeting recording, hotkey monitors, the floating indicator and the meeting chat coordinator. |
+| `pending-delete.swift`, `controller+pending-delete.swift` | A delete that can still be taken back: held in memory for about eight seconds with an Undo notice, left out of the pages, and run for real when the seconds are over or the app quits normally. |
 | `app-state.swift` | Defines `AppState` and the navigation enums `DashboardTab`, `SettingsPane`, `ModelsCategory` and `MeetingsNavigationState`. |
 | `config-store.swift` | Defines `ConfigStore`. Loads and saves the app configuration and keeps API keys in a `CredentialVault`. |
 | `folder-external-change-relay.swift` | Defines `FolderExternalChangeRelay`. Reads the folder order from disk after the content-free CLI notice, refreshes folders and meetings and drops navigation and visible undo that names a deleted folder, without saving the app's older order over the new one. |

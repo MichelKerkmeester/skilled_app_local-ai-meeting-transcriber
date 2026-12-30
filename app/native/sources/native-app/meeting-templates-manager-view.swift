@@ -152,6 +152,7 @@ struct MeetingTemplatesManagerView: View {
                 managerSheet
             }
         }
+        .pendingDeleteNotice(controller.pendingDeletes)
         .frame(minWidth: sheetMinimum.width, minHeight: sheetMinimum.height)
         .onAppear {
             if let initialDraft {
@@ -167,27 +168,22 @@ struct MeetingTemplatesManagerView: View {
         .overlay {
             TranscriberItemContextMenuPresenter()
         }
-        .alert(
-            TemplatesCopy.templates,
+        .transcriberDialog(
             isPresented: Binding(
                 get: { transferMessage != nil },
                 set: { if !$0 { transferMessage = nil } }
-            )
-        ) {
-            Button(TemplatesCopy.ok, role: .cancel) {
-                transferMessage = nil
-            }
-        } message: {
-            Text(transferMessage ?? "")
-        }
+            ),
+            title: TemplatesCopy.templates,
+            message: transferMessage ?? "",
+            actions: [.init(title: TemplatesCopy.close) { transferMessage = nil }])
         .transcriberDeleteDialog(
             isPresented: Binding(get: { templateToDelete != nil }, set: { if !$0 { templateToDelete = nil } }),
             title: TemplatesCopy.deleteTitle(templateToDelete?.name ?? ""),
             message: TemplatesCopy.deleteMessage,
-            confirm: TemplatesCopy.delete
+            confirm: TemplatesCopy.deleteTemplate
         ) {
             guard let template = templateToDelete else { return }
-            controller.deleteCustomMeetingTemplate(id: template.id)
+            controller.requestDeleteMeetingTemplate(id: template.id)
             if editingTemplateID == template.id {
                 resetTemplateEditor()
             }

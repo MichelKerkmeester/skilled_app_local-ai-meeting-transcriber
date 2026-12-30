@@ -96,21 +96,19 @@ struct MeetingPeopleSheet: View {
                 Task { await attach(participant) }
             }
         }
-        .alert(MeetingPeopleCopy.Participants.addPerson, isPresented: $isManualPersonPresented) {
-            TextField(MeetingPeopleCopy.Participants.namePlaceholder, text: $manualPersonName)
-            Button(MeetingPeopleCopy.Participants.cancel, role: .cancel) { manualPersonName = "" }
-            Button(MeetingPeopleCopy.Participants.add) {
+        .transcriberDialog(isPresented: $isManualPersonPresented, title: MeetingPeopleCopy.Participants.addPerson,
+                           placeholder: MeetingPeopleCopy.Participants.namePlaceholder, text: $manualPersonName, actions: [
+            .cancel(MeetingPeopleCopy.Participants.cancel) { manualPersonName = "" },
+            .init(title: MeetingPeopleCopy.Participants.add) {
                 let name = manualPersonName.trimmingCharacters(in: .whitespacesAndNewlines)
                 manualPersonName = ""
                 guard !name.isEmpty else { return }
                 Task { await attach(MeetingParticipantDraft(participantIdentifier: "manual:\(UUID().uuidString)", displayName: name)) }
-            }
-        }
-        .alert(MeetingPeopleCopy.Participants.updateFailedTitle, isPresented: errorBinding) {
-            Button(MeetingPeopleCopy.Participants.ok, role: .cancel) { errorMessage = nil }
-        } message: {
-            Text(errorMessage ?? MeetingPeopleCopy.Participants.updateFailedMessage)
-        }
+            },
+        ])
+        .transcriberDialog(isPresented: errorBinding, title: MeetingPeopleCopy.Participants.updateFailedTitle,
+                           message: errorMessage ?? MeetingPeopleCopy.Participants.updateFailedMessage, glyph: .failure,
+                           actions: [.init(title: MeetingPeopleCopy.Participants.close) { errorMessage = nil }])
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("meeting.people.sheet")
     }

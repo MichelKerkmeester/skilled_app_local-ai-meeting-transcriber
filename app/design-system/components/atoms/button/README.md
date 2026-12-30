@@ -270,6 +270,7 @@ The one primary, secondary, tertiary or destructive action control of the app.
 - [Creation actions](../../molecules/creation-actions/README.md), through .transcriber(...)
 - [Date field](../../organisms/date-field/README.md), [Calendar](../../organisms/calendar/README.md), through .transcriber(...)
 - [Detail pane](../../organisms/detail-pane/README.md)
+- [Dialog](../../organisms/dialog/README.md)
 - [Drop area](../../molecules/drop-area/README.md), through .transcriber(...)
 - [Event card](../../molecules/event-card/README.md)
 - [Floating glass button](../floating-glass-button/README.md)
@@ -343,7 +344,6 @@ The one primary, secondary, tertiary or destructive action control of the app.
 - Notes block editor file: `notes-block-editor.swift`, through .transcriber(...)
 - Onboarding setup state file: `onboarding-setup-state.swift`
 - Paste shortcut control file: `paste-shortcut-control.swift`, through .transcriber(...)
-- Recording confirmation file: `recording-confirmation.swift`
 - Recording island file: `recording-island.swift`, through .transcriber(...)
 - Recording pause button file: `recording-pause-button.swift`, through .transcriber(...)
 - Settings section list file: `settings-section-list.swift`, through .transcriber(...)

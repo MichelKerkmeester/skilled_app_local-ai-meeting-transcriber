@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/159-everyday-use/006-one-dialog",
+  "spec_folder": "system/010-app-fork-improvements/159-everyday-use/006-one-dialog",
+  "parent_id": "system/010-app-fork-improvements/159-everyday-use",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "one dialog for every question and message spec",
+      "one dialog for every question and message plan",
+      "one dialog for every question and message tasks",
+      "one dialog implementation summary"
+    ],
+    "key_topics": [
+      "one",
+      "dialog",
+      "every",
+      "question",
+      "message",
+      "spec",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "questions",
+      "plain"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "app/native/sources/native-app/design-system/organisms/dialog.swift",
+      "app/design-system/README.md"
+    ],
+    "entities": [],
+    "causal_summary": "Some questions used the plain macOS alert with a folder picture, others an own card",
+    "created_at": "2026-12-30T10:23:21Z",
+    "last_save_at": "2026-12-30T12:23:04.030Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:65aa4e16a2684ec9e4800538d32d13ad2c36938cea00b8c7fe80268fa16c0615",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "33562a5f002f8b7d2d5e2666c5ef42a9a0d98342f476acee493c94a437582bca",
+      "plan.md": "61a37e85c002b083cc054291e4344fc7781e9003e8836f43f736fb5c5333e8b4",
+      "tasks.md": "d44fa3085ea71eb0a55597fbab48fda979ffeafb8a971ed5f1a682182988aba9",
+      "implementation-summary.md": "fbc304c853d1a57effae23589ff49e275156be36df4ad133a66ebbd2819b6110"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

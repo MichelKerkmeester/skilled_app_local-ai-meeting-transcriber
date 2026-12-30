@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/158-cli-app-usage/005-ids-tree-diffs",
+  "spec_folder": "system/010-app-fork-improvements/158-cli-app-usage/005-ids-tree-diffs",
+  "parent_id": "system/010-app-fork-improvements/158-cli-app-usage",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "ids tree diffs",
+      "phase 5 ids tree diffs",
+      "ids tree diffs plan",
+      "ids tree diffs tasks",
+      "ids tree diffs acceptance criteria",
+      "ids tree diffs implementation summary"
+    ],
+    "key_topics": [
+      "ids",
+      "tree",
+      "diffs",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "phases",
+      "invented"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "specs/system/010-app-fork-improvements/158-cli-app-usage/005-ids-tree-diffs/spec.md",
+      "specs/system/010-app-fork-improvements/158-cli-app-usage/005-ids-tree-diffs/plan.md",
+      "specs/system/010-app-fork-improvements/158-cli-app-usage/005-ids-tree-diffs/tasks.md",
+      "specs/system/010-app-fork-improvements/158-cli-app-usage/005-ids-tree-diffs/acceptance-criteria.md"
+    ],
+    "entities": [],
+    "causal_summary": "Phases 002-004 each invented their own ids and replies",
+    "created_at": "2026-12-30T10:31:17Z",
+    "last_save_at": "2026-12-30T10:42:33.918Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:aa83b2f832fcc083996d0001840218db0cf4a651152c74a74460aa8442b0d444",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b69f1e0112451896c3d9e9515cb6369b094ae4bee6d254d35f81530624cc076f",
+      "plan.md": "7bb26628b60aea8bfb27983dc69937a7578f2a407afdb61cac398af2142cde03",
+      "tasks.md": "9b1667b88561483b44d08534a2360da7e6768aa9b75993df18f8f9672683e906",
+      "implementation-summary.md": "095dc5a8a005e8ddc3adb1fce053b138c04e7653051440bc391a12c9b7644de5"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

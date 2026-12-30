@@ -108,13 +108,12 @@ private struct SupersededMeetingEditAlert: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .alert(shown?.title ?? "", isPresented: $isShown, presenting: shown) { edit in
-                // Escape takes the first button too, so the text is never dropped by accident.
-                Button(MeetingCopy.Edits.copyMyText, role: .cancel) { copy(edit.text) }
-                Button(MeetingCopy.Edits.discardMyText, role: .destructive) {}
-            } message: { _ in
-                Text(SupersededMeetingEdit.message)
-            }
+            .transcriberDialog(isPresented: $isShown, title: shown?.title ?? "", message: SupersededMeetingEdit.message,
+                               glyph: .failure, actions: [
+                // Escape takes Copy too, so the text is never dropped by accident.
+                .cancel(MeetingCopy.Edits.copyMyText) { if let shown { copy(shown.text) } },
+                .init(title: MeetingCopy.Edits.discardMyText, role: .destructive),
+            ])
             .onChange(of: appState.supersededMeetingEdits.first?.id, initial: true) { _, _ in showNext() }
             .onChange(of: isShown) { _, isOpen in
                 guard !isOpen, let answered = shown else { return }

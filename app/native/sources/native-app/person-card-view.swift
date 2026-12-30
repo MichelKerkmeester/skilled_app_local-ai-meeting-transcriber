@@ -203,7 +203,7 @@ enum PersonPanelLogic {
     static func read(databaseURL: URL, personID: String, name: String, others: [String], now: Date) throws -> PersonPanelData {
         let store = DictationStore(databaseURL: databaseURL)
         let time = try store.personTime(personID: personID, since: since(now))
-        let all = try store.personMeetingNotes(personID: personID, limit: Int(Int32.max))
+        let all = try store.personMeetingNotes(personID: personID, limit: Int(Int32.max), excludingPending: true)
         var tasks: [PersonTask] = []
         for meeting in all {
             let document = notes(formatted: meeting.formattedNotes, manual: meeting.manualNotes).text
@@ -224,7 +224,7 @@ enum PersonPanelLogic {
                              offset: Int) throws -> (rows: [PersonTimelineRow], hasMore: Bool) {
         // One row beyond the page proves more meetings follow.
         let meetings = try DictationStore(databaseURL: databaseURL)
-            .personMeetingNotes(personID: personID, limit: pageSize + 1, offset: offset)
+            .personMeetingNotes(personID: personID, limit: pageSize + 1, offset: offset, excludingPending: true)
         let rows = timelineRows(meetings, name: name, others: others)
         return (Array(rows.prefix(pageSize)), meetings.count > pageSize)
     }
@@ -234,7 +234,7 @@ enum PersonPanelLogic {
     static func timelineRange(databaseURL: URL, personID: String, name: String, others: [String],
                               from: Date, until: Date) throws -> [PersonTimelineRow] {
         let meetings = try DictationStore(databaseURL: databaseURL)
-            .personMeetingNotes(personID: personID, from: from, until: until)
+            .personMeetingNotes(personID: personID, from: from, until: until, excludingPending: true)
         return timelineRows(meetings, name: name, others: others)
     }
 

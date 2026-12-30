@@ -1,0 +1,25 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/158-cli-app-usage",
+  "description": "A bot uses and tests the whole app through the command line, headless on a throwaway library",
+  "keywords": [
+    "bot",
+    "tests",
+    "whole",
+    "app",
+    "command",
+    "line",
+    "headless",
+    "throwaway",
+    "library"
+  ],
+  "lastUpdated": "2026-12-30T10:37:06.736Z",
+  "specId": "158",
+  "folderSlug": "cli-app-usage",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

@@ -12,6 +12,7 @@ enum ChatCopy {
         static let cancel = "Cancel"
         static let delete = "Delete"
         static let ok = "OK"
+        static let close = "Close"
         static let save = "Save"
         static let open = "Open"
         static let meetingContext = "Meeting context"
@@ -29,8 +30,8 @@ enum ChatCopy {
         static let readMeetingsPlain = "Read meetings"
         static let copy = "Copy"
         static let copyAnswer = "Copy answer"
-        static let tryAgainQuestion = "Try again?"
-        static let retryReplacementMessage = "Trying again replaces this answer and its edited draft."
+        static let tryAgainQuestion = "Replace this answer?"
+        static let retryReplacementMessage = "The new answer replaces this one and your edits to its draft."
         static let followUpHint = "Puts this question in the field"
         static let stateDone = "done"
         static let stateRunning = "running"
@@ -256,9 +257,10 @@ enum ChatCopy {
         static let openInTemplates = "Open in Templates"
         static let deleteAction = "Delete…"
         static let reviewSkill = "Review skill"
-        static let deleteTemplateMessage = "It is also a meeting template, so it is removed from the template picker too. Meetings already summarized keep their notes."
+        static let deleteTemplateMessage = "It is also a meeting template, so you lose it in the template picker too. Summarized meetings keep their notes."
 
         static func inMenuLabel(_ title: String) -> String { "\(inMenu), \(title)" }
+        static let deleteTemplateButton = "Delete template"
         static func deleteTitle(_ title: String) -> String { "Delete “\(title)”?" }
     }
 
@@ -322,12 +324,14 @@ enum ChatCopy {
         static let searchChatsLabel = "Search chats"
         static let newChatHelp = "New chat (⇧⌘O)"
         static func deleteChatTitle(_ name: String) -> String { "Delete \"\(name)\"?" }
-        static let deleteChatMessage = "The chat and its messages are removed. Meetings and notes stay."
+        static let deleteChatMessage = "Deletes the chat and its messages. Your meetings and notes stay."
         static func chatDeleted(_ name: String) -> String { "Deleted \"\(name)\"" }
         static func chatNotDeleted(_ name: String) -> String {
             "\"\(name)\" could not be deleted and is still in your chats."
         }
         static let renameChatTitle = "Rename chat"
+        static let renameChatButton = "Rename chat"
+        static let deleteChatButton = "Delete chat"
         static let chatTitleField = "Chat title"
         static let openChat = "Open chat"
         static let renameChatAction = "Rename…"

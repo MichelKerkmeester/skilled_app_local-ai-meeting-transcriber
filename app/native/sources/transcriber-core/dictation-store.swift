@@ -1758,7 +1758,8 @@ public final class DictationStore {
     /// The meetings that were stored under any of these calendar event IDs or in one of these series,
     /// the newest first. The meetings of a series on the Mac share an ID, and one of them may get
     /// another, so the caller still has to tell them apart.
-    public func meetingsByCalendarEventIDs(_ calendarEventIDs: Set<String>, seriesIDs: Set<String> = []) throws -> [MeetingRecord] {
+    public func meetingsByCalendarEventIDs(_ calendarEventIDs: Set<String>, seriesIDs: Set<String> = [],
+                                          excludingPending: Bool = false) throws -> [MeetingRecord] {
         guard !calendarEventIDs.isEmpty || !seriesIDs.isEmpty else { return [] }
         let db = try openDatabase()
         defer { sqlite3_close(db) }
@@ -1767,7 +1768,7 @@ public final class DictationStore {
         let sql = """
         SELECT \(Self.meetingColumns)
         FROM meetings
-        WHERE deleted_at IS NULL
+        WHERE deleted_at IS NULL\(PendingDeleteRegistry.excluding("id", databaseURL: databaseURL, if: excludingPending))
           AND (calendar_event_id IN (\(placeholders(calendarEventIDs))) OR calendar_series_id IN (\(placeholders(seriesIDs))))
         ORDER BY id DESC
         """
@@ -1789,13 +1790,13 @@ public final class DictationStore {
 
     /// The meetings that start inside one range, in start order. A meeting across midnight belongs
     /// to the day it starts, so the range reads the start only.
-    public func meetings(startingFrom start: Date, to end: Date) throws -> [MeetingRecord] {
+    public func meetings(startingFrom start: Date, to end: Date, excludingPending: Bool = false) throws -> [MeetingRecord] {
         guard end > start else { return [] }
         let db = try openForReading()
         defer { closeAfterReading(db) }
         let sql = """
         SELECT \(Self.meetingColumns) FROM meetings
-        WHERE deleted_at IS NULL AND julianday(start_time) >= julianday(?) AND julianday(start_time) < julianday(?)
+        WHERE deleted_at IS NULL AND julianday(start_time) >= julianday(?) AND julianday(start_time) < julianday(?)\(PendingDeleteRegistry.excluding("id", databaseURL: databaseURL, if: excludingPending))
         ORDER BY julianday(start_time) ASC, id ASC
         """
         var statement: OpaquePointer?

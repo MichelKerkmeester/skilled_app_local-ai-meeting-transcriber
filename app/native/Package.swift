@@ -188,6 +188,7 @@ let package = Package(
             "design-system/organisms/context-menu.md",
             "design-system/organisms/context-rail.md",
             "design-system/organisms/date-field.md",
+            "design-system/organisms/dialog.md",
             "design-system/organisms/detail-pane.md",
             "design-system/organisms/donut-chart.md",
             "design-system/organisms/editable-table.md",

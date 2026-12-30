@@ -111,10 +111,9 @@ struct ShortcutsView: View {
         let state = tableState(definitions: definitions)
         return content(state)
             .environment(\.transcriberSettingDefinitions, state.definitions)
-            .alert(ShortcutsCopy.Alert.settingFailed, isPresented: Binding(
-                get: { settingError != nil }, set: { if !$0 { settingError = nil } })) {
-                    Button(ShortcutsCopy.Alert.ok) { settingError = nil }
-                } message: { Text(settingError ?? "") }
+            .transcriberDialog(isPresented: Binding(get: { settingError != nil }, set: { if !$0 { settingError = nil } }),
+                               title: ShortcutsCopy.Alert.settingFailed, message: settingError ?? "", glyph: .failure,
+                               actions: [.init(title: ShortcutsCopy.Alert.close) { settingError = nil }])
     }
 
     private func content(_ state: TableState) -> some View {
@@ -142,12 +141,11 @@ struct ShortcutsView: View {
         }
         .background(TranscriberTheme.backgroundBase)
         .environment(\.settingsGroupStyle, .form)
-        .confirmationDialog(ShortcutsCopy.Reset.dialogTitle, isPresented: $confirmsResetAll, titleVisibility: .visible) {
-            Button(ShortcutsCopy.Reset.resetAll, role: .destructive) { resetAll() }
-            Button(ShortcutsCopy.cancel, role: .cancel) {}
-        } message: {
-            Text(ShortcutsCopy.Reset.message)
-        }
+        .transcriberDialog(isPresented: $confirmsResetAll, title: ShortcutsCopy.Reset.dialogTitle,
+                           message: ShortcutsCopy.Reset.message, actions: [
+            .init(title: ShortcutsCopy.Reset.resetAll, role: .destructive) { resetAll() },
+            .cancel(ShortcutsCopy.cancel),
+        ])
         .preference(key: SettingsSectionMatchesNothingKey.self,
                     value: state.sections.isEmpty && (state.filter != .all || (!search.isEmpty && !state.showsOptions)))
         .settingsSectionActions(state.root, capturesKeys: displayedRecording != nil)

@@ -352,6 +352,49 @@ struct CalendarWriteRequestTests {
         #expect(sent[1]["comment"] as? String == "Late")
     }
 
+    @Test("each field of an edit sends only its own keys")
+    func googleFields() async throws {
+        let cases: [(String, (inout CalendarEventDraft) -> Void, [String])] = [
+            ("title", { $0.title = "A different title" }, ["summary"]),
+            ("place", { $0.location = "Room 2" }, ["location"]),
+            ("notes", { $0.notes = "A different agenda" }, ["description"]),
+            ("repeat", { $0.repeats = .rule(CalendarRepeatRule(frequency: .daily)) }, ["recurrence"]),
+        ]
+        for (field, edit, keys) in cases {
+            let provider = FakeCalendarProvider()
+            provider.events["evt1"] = WriteFixture.googleEvent()
+            let event = WriteFixture.unified(google: provider.events["evt1"]!)
+            _ = try await WriteFixture.writer(provider).perform(WriteFixture.change(WriteFixture.edited(event, edit)))
+            let sent = try #require(provider.writes.first, "no write for \(field)")
+            #expect(sent.body.keys.sorted() == keys, "\(field)")
+        }
+        // A video link of its own, on a calendar that makes one.
+        let provider = FakeCalendarProvider()
+        provider.events["evt1"] = WriteFixture.googleEvent()
+        let event = WriteFixture.unified(google: provider.events["evt1"]!)
+        var change = WriteFixture.change(WriteFixture.edited(event) { $0.addMeet = true })
+        change.calendar = WriteFixture.calendar(WriteFixture.google.id, meeting: "hangoutsMeet")
+        _ = try await WriteFixture.writer(provider).perform(change)
+        let sent = try #require(provider.writes.first)
+        #expect(sent.body.keys.sorted() == ["conferenceData"])
+    }
+
+    @Test("a change of calendar moves the event and patches nothing else")
+    func googleMoveCalendar() async throws {
+        let provider = FakeCalendarProvider()
+        provider.events["evt1"] = WriteFixture.googleEvent()
+        let event = WriteFixture.unified(google: provider.events["evt1"]!)
+        var change = WriteFixture.change(WriteFixture.edited(event) { _ in })
+        change.moveTo = CalendarAccountCalendar(
+            id: "second", accountID: WriteFixture.google.id, name: "Second", isPrimary: false,
+            colorHex: nil, accessRole: "writer", onlineMeetingProvider: nil)
+        _ = try await WriteFixture.writer(provider).perform(change)
+        let moved = try #require(provider.writes.first)
+        #expect(moved.method == "POST" && moved.path.hasSuffix("/evt1/move"))
+        #expect(moved.query == "destination=second&sendUpdates=none")
+        #expect(provider.writes.count == 1, "a move patches no field")
+    }
+
     @Test("a pending meeting link is read again")
     func pendingLink() async throws {
         let provider = FakeCalendarProvider()

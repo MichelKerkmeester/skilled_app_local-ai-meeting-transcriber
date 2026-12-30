@@ -238,22 +238,16 @@ struct IPhoneBridgeCard: View {
             guard phase == .dismiss else { return }
             isQRCodePresented = false
         }
-        .alert(SetupGuideCopy.IPhoneBridge.reconnectQuestion, isPresented: $isReconnectConfirmationPresented) {
-            Button(SetupGuideCopy.IPhoneBridge.cancel, role: .cancel) {}
-            Button(SetupGuideCopy.IPhoneBridge.reconnectICloudSync) {
-                controller.reconnectICloudSyncToCurrentAccount()
-            }
-        } message: {
-            Text("\(AppIdentity.displayName) will reconnect this Mac to the currently signed-in iCloud account and resync eligible text. Local history and audio stay on this Mac.")
-        }
-        .alert(SetupGuideCopy.IPhoneBridge.resetQuestion, isPresented: $isResetConfirmationPresented) {
-            Button(SetupGuideCopy.IPhoneBridge.cancel, role: .cancel) {}
-            Button(SetupGuideCopy.IPhoneBridge.resetICloudSync, role: .destructive) {
-                controller.resetICloudSync()
-            }
-        } message: {
-            Text("\(AppIdentity.displayName) will turn off sync and clear this Mac's local iCloud sync state. Local history and audio stay on this Mac, and CloudKit data is not deleted. Turn sync on afterward to set up the currently signed-in iCloud account.")
-        }
+        .transcriberDialog(isPresented: $isReconnectConfirmationPresented, title: SetupGuideCopy.IPhoneBridge.reconnectQuestion,
+                           message: SetupGuideCopy.IPhoneBridge.reconnectMessage(app: AppIdentity.displayName), actions: [
+            .cancel(SetupGuideCopy.IPhoneBridge.cancel),
+            .init(title: SetupGuideCopy.IPhoneBridge.reconnectICloudSync) { controller.reconnectICloudSyncToCurrentAccount() },
+        ])
+        .transcriberDialog(isPresented: $isResetConfirmationPresented, title: SetupGuideCopy.IPhoneBridge.resetQuestion,
+                           message: SetupGuideCopy.IPhoneBridge.resetMessage(app: AppIdentity.displayName), actions: [
+            .cancel(SetupGuideCopy.IPhoneBridge.cancel),
+            .init(title: SetupGuideCopy.IPhoneBridge.resetICloudSync, role: .destructive) { controller.resetICloudSync() },
+        ])
     }
 
     private var compactCard: some View {

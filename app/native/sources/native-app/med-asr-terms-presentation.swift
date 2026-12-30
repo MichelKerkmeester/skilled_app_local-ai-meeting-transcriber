@@ -45,24 +45,34 @@ enum MedASRTermsPresentation {
                 try MedASRLicense.agreementText()
             }.value
             guard !Task.isCancelled else { return }
-            let alert = NSAlert()
+            let alert = TranscriberConfirmationAlert()
             alert.messageText = "MedASR terms"
             alert.informativeText = "Review Google's terms before using MedASR."
-            alert.addButton(withTitle: "Agree & Continue")
+            alert.addButton(withTitle: "Agree and continue")
             alert.addButton(withTitle: "Cancel")
             alert.accessoryView = scrollView(text: text)
+            alert.document = text
             present(alert) { response in
                 guard response == .alertFirstButtonReturn else { return }
                 do {
                     try await Task.detached(priority: .userInitiated) { try license.accept() }.value
                     onAccepted()
                 } catch {
-                    present(NSAlert(error: error)) { _ in }
+                    present(failure(error)) { _ in }
                 }
             }
         } catch {
-            present(NSAlert(error: error)) { _ in }
+            present(failure(error)) { _ in }
         }
+    }
+
+    private static func failure(_ error: Error) -> NSAlert {
+        let alert = TranscriberConfirmationAlert()
+        alert.glyph = .failure
+        alert.messageText = "MedASR was not set up"
+        alert.informativeText = error.localizedDescription
+        alert.addButton(withTitle: "Close")
+        return alert
     }
 
     static func scrollView(text: String) -> NSScrollView {

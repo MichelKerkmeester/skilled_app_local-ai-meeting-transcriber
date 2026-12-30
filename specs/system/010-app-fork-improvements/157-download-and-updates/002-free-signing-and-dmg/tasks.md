@@ -22,14 +22,14 @@ Work in order after the entry condition. Check each item against recorded eviden
 ## Phase 1: Setup
 
 - [ ] T001 Owner: create the self-signed code-signing certificate in person, neutral role name, ten-year validity (`002-free-signing-and-dmg/rehearsal.md`). Verify: the record names the validity years and the backup location only, with no key material and no personal subject detail
-- [ ] T002 Add the free signing mode to the build script (`app/scripts/build_native_app.sh`). Verify: a free build signs every nested binary, framework, library and the CLI with the chosen identity, carries no runtime flag and no timestamp, and passes `codesign --verify --deep --strict`
+- [x] T002 Add the free signing mode to the build script (`app/scripts/build_native_app.sh`). Verify: a free build signs every nested binary, framework, library and the CLI with the chosen identity, carries no runtime flag and no timestamp, and passes `codesign --verify --deep --strict` (proved with the throwaway identity in `rehearsal.md` §2)
 <!-- /ANCHOR:phase-1 -->
 
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T003 Add the free mode to the DMG script (`app/scripts/create_dmg.sh`). Verify: the DMG is signed with the same identity, carries no runtime flag, and shows the background, both icons and the Applications link in a screenshot
-- [ ] T004 Run the two-build designated-requirement readback (`002-free-signing-and-dmg/rehearsal.md`). Verify: `codesign -dvvv` requirements from both builds are quoted and compared identical or the fallback is recorded
+- [ ] T003 Add the free mode to the DMG script (`app/scripts/create_dmg.sh`). Verify: the DMG is signed with the same identity, carries no runtime flag, and shows the background, both icons and the Applications link in a screenshot (free mode and plain image proved in `rehearsal.md` §5; Finder layout and screenshot deferred to phase 003)
+- [x] T004 Run the two-build designated-requirement readback (`002-free-signing-and-dmg/rehearsal.md`). Verify: `codesign -dvvv` requirements from both builds are quoted and compared identical or the fallback is recorded (identical, `rehearsal.md` §3)
 - [ ] T005 Run the preprod A-to-A Sparkle update rehearsal (`002-free-signing-and-dmg/rehearsal.md`). Verify: the update is accepted or its refusal quoted, and each permission plus one vault credential is recorded survived or re-asked
 <!-- /ANCHOR:phase-2 -->
 
@@ -38,7 +38,7 @@ Work in order after the entry condition. Check each item against recorded eviden
 
 - [ ] T006 Record the first-open rescue step by step (`002-free-signing-and-dmg/rehearsal.md`). Verify: every dialog word is quoted with the macOS version named, and the Open Anyway location is stated from observation
 - [ ] T007 Record translocation from DMG mount and from Downloads (`002-free-signing-and-dmg/rehearsal.md`). Verify: bundle paths seen and Sparkle refusal words are quoted, and the checker gap names its file and line
-- [ ] T008 Write the implementation summary and validate this folder (`002-free-signing-and-dmg/implementation-summary.md`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/157-download-and-updates/002-free-signing-and-dmg --strict --quiet` prints `RESULT: PASSED`
+- [x] T008 Write the implementation summary and validate this folder (`002-free-signing-and-dmg/implementation-summary.md`). Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/157-download-and-updates/002-free-signing-and-dmg --strict --quiet` prints `RESULT: PASSED`
 <!-- /ANCHOR:phase-3 -->
 
 <!-- ANCHOR:completion -->

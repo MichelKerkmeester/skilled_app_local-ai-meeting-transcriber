@@ -149,6 +149,23 @@ struct CalendarCommitMailTests {
         await rig.answer(.quiet)
         #expect(rig.writes.map(\.query) == ["sendUpdates=none"])
     }
+
+    @Test("a cancel with guests reaches no provider before the answer, and asks every time")
+    func cancelWithGuests() async throws {
+        let rig = try GateRig()
+        let event = rig.google(guests: true)
+        let proposal = CalendarEditProposal(kind: .delete, event: event)
+        await rig.submit(proposal)
+        #expect(rig.provider.requests.isEmpty, "nothing reaches the provider before the answer")
+        #expect(rig.gate.question?.title == "Delete and tell 1 guest?")
+        await rig.answer(.cancel)
+        #expect(rig.provider.requests.isEmpty, "a cancel writes nothing")
+        // No answer is remembered: a second cancel asks again.
+        await rig.submit(proposal)
+        #expect(rig.gate.question?.title == "Delete and tell 1 guest?")
+        await rig.answer(.send)
+        #expect(rig.writes.map(\.query) == ["sendUpdates=all"])
+    }
 }
 
 @Suite("CalendarCommit limits")

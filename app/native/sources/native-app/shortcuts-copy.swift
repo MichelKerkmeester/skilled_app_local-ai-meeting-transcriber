@@ -12,14 +12,15 @@ enum ShortcutsCopy {
     static let recordsNewHint = "Records a new shortcut"
 
     enum Alert {
-        static let settingFailed = "Setting could not be changed"
+        static let settingFailed = "The setting was not changed"
         static let ok = "OK"
+        static let close = "Close"
     }
 
     enum Reset {
         static let dialogTitle = "Reset all shortcuts?"
-        static let resetAll = "Reset all"
-        static let message = "This restores shortcuts, delays and options to their defaults."
+        static let resetAll = "Reset all shortcuts"
+        static let message = "Shortcuts, delays and options go back to their defaults."
     }
 
     enum Filters {

@@ -376,9 +376,11 @@ final class StatusBarController: NSObject {
                     }
                 }
             } catch {
-                let alert = NSAlert()
-                alert.messageText = "Cleanup could not be changed"
+                let alert = TranscriberConfirmationAlert()
+                alert.glyph = .failure
+                alert.messageText = "Cleanup was not changed"
                 alert.informativeText = error.localizedDescription
+                alert.addButton(withTitle: "Close")
                 alert.runModal()
             }
         }

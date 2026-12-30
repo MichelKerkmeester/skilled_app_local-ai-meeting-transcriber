@@ -322,4 +322,65 @@ struct CalendarScreenFrameTests {
         #expect(titleFrame.minX >= 0 && titleFrame.maxX <= width)
         #expect((middles.max() ?? 0) - (middles.min() ?? 0) <= 2, "the head is not one row")
     }
+
+    @Test("the head offers a New event button that opens the form")
+    func headNewEventButton() async throws {
+        let fixture = try Fixture.make()
+        fixture.appState.calendarPageDay = Self.date(10)
+        let model = CalendarScreenModel(store: nil)
+        let probe = RenderedViewProbe(
+            CalendarScreen(appState: fixture.appState, controller: fixture.controller, model: model)
+                .environment(\.calendarPageNow, Self.input.now)
+                .environment(\.calendarPageRenderInput, Self.input),
+            width: 1372, height: 900)
+        defer { probe.close() }
+        await probe.settle()
+        let button = try #require(probe.node(label: CalendarScreenCopy.newEvent), "no New event button")
+        #expect(!model.holdsDraft)
+        #expect(button.press())
+        await probe.settle()
+        #expect(model.holdsDraft, "the button opened no form")
+    }
+
+    @Test("a narrow head keeps the New event mark with its tooltip before words are cut")
+    func headNewEventNarrow() async throws {
+        let fixture = try Fixture.make()
+        fixture.appState.calendarPageDay = Self.date(10)
+        let model = CalendarScreenModel(store: nil)
+        let probe = RenderedViewProbe(
+            CalendarScreen(appState: fixture.appState, controller: fixture.controller, model: model)
+                .environment(\.calendarPageNow, Self.input.now)
+                .environment(\.calendarPageRenderInput, Self.input),
+            width: 700, height: 900)
+        defer { probe.close() }
+        await probe.settle()
+        // At this width the head has folded: the button is an icon with a tooltip, not a cut word.
+        let button = try #require(probe.node(label: CalendarScreenCopy.newEvent), "no New event button")
+        #expect(button.help == CalendarScreenCopy.newEvent, "the icon carries no tooltip")
+        #expect(button.press())
+        await probe.settle()
+        #expect(model.holdsDraft)
+    }
+
+    @Test("the head keeps one row with the New event button at every width")
+    func headNewEventKeepsOneRow() async throws {
+        for width in [1440.0, 1024.0, 760.0, 520.0] {
+            let fixture = try Fixture.make()
+            fixture.appState.calendarPageDay = Self.date(10)
+            let probe = RenderedViewProbe(
+                CalendarScreen(appState: fixture.appState, controller: fixture.controller,
+                               model: CalendarScreenModel(store: nil))
+                    .environment(\.calendarPageNow, Self.input.now)
+                    .environment(\.calendarPageRenderInput, Self.input),
+                width: CGFloat(width) - 68, height: 900)
+            defer { probe.close() }
+            await probe.settle()
+            let button = try #require(probe.node(label: CalendarScreenCopy.newEvent), "no button at \(width)")
+            let frame = try #require(probe.localFrame(button))
+            #expect(frame.minX >= 0 && frame.maxX <= CGFloat(width) - 68, "button leaves the page at \(width)")
+            let today = try #require(probe.node(label: CalendarCopy.Shared.today))
+            let todayFrame = try #require(probe.localFrame(today))
+            #expect(abs(frame.midY - todayFrame.midY) <= 2, "not one row at \(width)")
+        }
+    }
 }

@@ -31,6 +31,10 @@ enum OnboardingSystemSettingsYieldPolicy {
 
 @MainActor
 final class OnboardingWindowController: NSObject, NSWindowDelegate {
+    func window(_ window: NSWindow, willPositionSheet sheet: NSWindow, using rect: NSRect) -> NSRect {
+        TranscriberDialogPlacement.sheetRect(for: sheet, in: window, proposed: rect)
+    }
+
     /// Unzoomed. The window opens at this size at 100% and grows with the zoom, clamped to the screen.
     nonisolated static let baseContentSize = CGSize(width: 800, height: 560)
     /// Unzoomed. The narrowest the resizable window goes, so the column keeps its insets.

@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import SwiftUI
+import TranscriberCore
 
 // MARK: - 1. METRICS
 /// The lengths of the page bar in unzoomed points. Its height is `TranscriberPageGrid.pageBarHeight`
@@ -44,31 +45,66 @@ private struct TranscriberPageBarLayout: Layout {
     /// True when the leading part never gets narrower than its own ideal width, as tabs do.
     let keepsLeadingWhole: Bool
 
-    private func plan(width: CGFloat?, subviews: Subviews) -> TranscriberPageBarPlan {
-        let controls = subviews[1].sizeThatFits(.unspecified).width
+    /// The widths asked of the parts whole, and the wrapped controls height at one controls
+    /// width. The plan itself is worked out again for every width from these, so a placing
+    /// pass at a new width never reuses a plan made for another.
+    struct Cache {
+        var controlsWidth: CGFloat?
+        var leadingWidth: CGFloat?
+        var measureWidth: CGFloat?
+        var wrappedControls: (width: CGFloat, size: CGSize)?
+    }
+
+    func makeCache(subviews: Subviews) -> Cache { Cache() }
+
+    func updateCache(_ cache: inout Cache, subviews: Subviews) {
+        cache = Cache()
+    }
+
+    private func intrinsic(_ index: Int, _ cached: inout CGFloat?, _ subviews: Subviews) -> CGFloat {
+        if let cached { return cached }
+        PerformanceCounters.count(.barMeasureRequests)
+        let width = subviews[index].sizeThatFits(.unspecified).width
+        cached = width
+        return width
+    }
+
+    private func plan(width: CGFloat?, subviews: Subviews, cache: inout Cache) -> TranscriberPageBarPlan {
+        let controls = intrinsic(1, &cache.controlsWidth, subviews)
         guard let width, width.isFinite else {
-            return TranscriberPageBarPlan(leading: subviews[0].sizeThatFits(.unspecified).width, controls: controls, wraps: false)
+            return TranscriberPageBarPlan(leading: intrinsic(0, &cache.leadingWidth, subviews), controls: controls, wraps: false)
         }
-        return .plan(available: width, least: subviews[keepsLeadingWhole ? 0 : 2].sizeThatFits(.unspecified).width,
-                     controls: controls, gap: gap)
+        let least: CGFloat
+        if keepsLeadingWhole {
+            least = intrinsic(0, &cache.leadingWidth, subviews)
+        } else {
+            least = intrinsic(2, &cache.measureWidth, subviews)
+        }
+        return .plan(available: width, least: least, controls: controls, gap: gap)
     }
 
-    private func controlsSize(_ plan: TranscriberPageBarPlan, subviews: Subviews) -> CGSize {
-        subviews[1].sizeThatFits(ProposedViewSize(width: plan.controls, height: nil))
+    private func controlsSize(_ plan: TranscriberPageBarPlan, subviews: Subviews, cache: inout Cache) -> CGSize {
+        if let wrapped = cache.wrappedControls, wrapped.width == plan.controls {
+            return wrapped.size
+        }
+        PerformanceCounters.count(.barMeasureRequests)
+        let size = subviews[1].sizeThatFits(ProposedViewSize(width: plan.controls, height: nil))
+        cache.wrappedControls = (width: plan.controls, size: size)
+        return size
     }
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
         guard subviews.count == 3 else { return .zero }
-        let plan = plan(width: proposal.width, subviews: subviews)
+        let plan = plan(width: proposal.width, subviews: subviews, cache: &cache)
         let ideal = plan.leading + (plan.controls > 0 ? gap + plan.controls : 0)
         let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? ideal
-        let secondLine = plan.wraps ? controlsSize(plan, subviews: subviews).height + secondLineGap + secondLineInset : 0
+        let secondLine = plan.wraps ? controlsSize(plan, subviews: subviews, cache: &cache).height + secondLineGap + secondLineInset : 0
         return CGSize(width: width, height: lineHeight + secondLine)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
         guard subviews.count == 3 else { return }
-        let plan = plan(width: bounds.width, subviews: subviews)
+        let plan = plan(width: bounds.width, subviews: subviews, cache: &cache)
         let middle = bounds.minY + lineHeight / 2
         subviews[0].place(at: CGPoint(x: bounds.minX, y: middle), anchor: .leading,
                           proposal: ProposedViewSize(width: plan.leading, height: lineHeight))

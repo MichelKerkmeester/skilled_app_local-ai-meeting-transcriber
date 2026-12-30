@@ -12,6 +12,7 @@ enum PeopleCopy {
     static let save = "Save"
     static let edit = "Edit"
     static let ok = "OK"
+    static let close = "Close"
     static let done = "Done"
     static let tryAgain = "Try again"
     static let add = "Add"

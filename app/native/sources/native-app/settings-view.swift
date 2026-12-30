@@ -591,35 +591,24 @@ struct SettingsView: View {
                     Task { await refreshClaudeCodeAuthStatus() }
                 }
             }
-            .alert(
-                SettingsCopy.Dictation.enableAccessibilityTitle,
-                isPresented: $isShowingDictionaryAccessibilityPrompt
-            ) {
-                Button(SettingsCopy.Common.cancel, role: .cancel) {
-                    controller.cancelDictionaryCorrectionAccessibilityEnableRequest()
-                }
-                Button(SettingsCopy.Dictation.enableAccessibilityButton) {
-                    controller.requestDictionaryCorrectionAccessibilityEnable()
-                }
-            } message: {
-                Text(SettingsCopy.Dictation.enableAccessibilityMessage)
-            }
-            .alert(SettingsCopy.General.reconnectICloudTitle, isPresented: $isShowingICloudSyncReconnectConfirmation) {
-                Button(SettingsCopy.Common.cancel, role: .cancel) {}
-                Button(SettingsCopy.General.reconnect) {
-                    controller.reconnectICloudSyncToCurrentAccount()
-                }
-            } message: {
-                Text(SettingsCopy.General.reconnectICloudMessage)
-            }
-            .alert(SettingsCopy.General.resetICloudTitle, isPresented: $isShowingICloudSyncResetConfirmation) {
-                Button(SettingsCopy.Common.cancel, role: .cancel) {}
-                Button(SettingsCopy.General.resetSync, role: .destructive) {
-                    controller.resetICloudSync()
-                }
-            } message: {
-                Text(SettingsCopy.General.resetICloudMessage)
-            }
+            .transcriberDialog(
+                isPresented: $isShowingDictionaryAccessibilityPrompt,
+                title: SettingsCopy.Dictation.enableAccessibilityTitle,
+                message: SettingsCopy.Dictation.enableAccessibilityMessage,
+                actions: [
+                    .cancel(SettingsCopy.Common.cancel) { controller.cancelDictionaryCorrectionAccessibilityEnableRequest() },
+                    .init(title: SettingsCopy.Dictation.enableAccessibilityButton) { controller.requestDictionaryCorrectionAccessibilityEnable() },
+                ])
+            .transcriberDialog(isPresented: $isShowingICloudSyncReconnectConfirmation, title: SettingsCopy.General.reconnectICloudTitle,
+                               message: SettingsCopy.General.reconnectICloudMessage, actions: [
+                .cancel(SettingsCopy.Common.cancel),
+                .init(title: SettingsCopy.General.reconnect) { controller.reconnectICloudSyncToCurrentAccount() },
+            ])
+            .transcriberDialog(isPresented: $isShowingICloudSyncResetConfirmation, title: SettingsCopy.General.resetICloudTitle,
+                               message: SettingsCopy.General.resetICloudMessage, actions: [
+                .cancel(SettingsCopy.Common.cancel),
+                .init(title: SettingsCopy.General.resetSync, role: .destructive) { controller.resetICloudSync() },
+            ])
             .sheet(isPresented: $isShowingIPhoneBridgeQRCode, onDismiss: {
                 controller.cancelIPhoneBridgeDeviceDiscovery()
             }) {
@@ -1667,11 +1656,9 @@ struct SettingsView: View {
                         }
                             .buttonStyle(.transcriber(.secondary, size: .regular))
                             .fixedSize()
-                            .alert(SettingsCopy.Meetings.claudeCodeAlertTitle, isPresented: $isShowingInvalidClaudeCodeExecutableAlert) {
-                                Button(SettingsCopy.Common.ok, role: .cancel) {}
-                            } message: {
-                                Text(SettingsCopy.Meetings.claudeCodeAlertMessage)
-                            }
+                            .transcriberDialog(isPresented: $isShowingInvalidClaudeCodeExecutableAlert, title: SettingsCopy.Meetings.claudeCodeAlertTitle,
+                                               message: SettingsCopy.Meetings.claudeCodeAlertMessage, glyph: .failure,
+                                               actions: [.init(title: SettingsCopy.Common.close)])
                     }
                 }
             }
@@ -2835,7 +2822,7 @@ struct SettingsView: View {
                 }
 
                 settingsSection(SettingsCopy.Appearance.themes) {
-                    SettingsCardBlock { AppearanceThemesView() }
+                    SettingsCardBlock { AppearanceThemesView(pendingDeletes: controller.pendingDeletes) }
                 }
             }
             .settingsFormColumn()

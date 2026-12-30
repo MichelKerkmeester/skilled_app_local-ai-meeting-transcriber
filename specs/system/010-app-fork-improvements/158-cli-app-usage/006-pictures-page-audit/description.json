@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/158-cli-app-usage/006-pictures-page-audit",
+  "description": "Phase 6: pictures-page-audit",
+  "keywords": [
+    "phase",
+    "pictures-page-audit"
+  ],
+  "lastUpdated": "2026-12-30T10:31:19.419Z",
+  "specId": "006",
+  "folderSlug": "pictures-page-audit",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "158-cli-app-usage"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

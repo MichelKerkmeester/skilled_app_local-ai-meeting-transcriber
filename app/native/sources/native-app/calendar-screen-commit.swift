@@ -57,6 +57,7 @@ struct CalendarScreenNoticeView: View {
 /// would move the hours under a pointer that has just let go of a block.
 struct CalendarScreenQuestionView: View {
     let context: CalendarScreenContext
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var gate: CalendarScreenCommit? { context.gate as? CalendarScreenCommit }
 
@@ -70,14 +71,17 @@ struct CalendarScreenQuestionView: View {
                             .contentShape(Rectangle())
                             .onTapGesture {}
                             .accessibilityHidden(true)
-                        CalendarScreenQuestionCard(
-                            question: question,
-                            width: min(rem(CalendarScreenQuestionCard.widthPoints),
-                                       max(0, proxy.size.width - TranscriberTheme.spacing32)),
-                            onSpan: { gate.choose(span: $0) },
-                            onAnswer: { gate.answer($0) })
-                            .transcriberElevation(.floating)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .transition(.opacity)
+                        TranscriberDialogCentered {
+                            CalendarScreenQuestionCard(
+                                question: question,
+                                width: min(rem(CalendarScreenQuestionCard.widthPoints),
+                                           max(0, proxy.size.width - TranscriberTheme.spacing32)),
+                                onSpan: { gate.choose(span: $0) },
+                                onAnswer: { gate.answer($0) })
+                                .transcriberElevation(.floating)
+                        }
+                            .transition(.opacity.combined(with: .scale(scale: TranscriberMotion.pressedScale)))
                             .transcriberKeyMonitor(isActive: true, ownsKeys: true) { command, _ in
                                 key(command, gate: gate)
                             }
@@ -88,6 +92,8 @@ struct CalendarScreenQuestionView: View {
                     }
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottom)
+                .animation(TranscriberMotion.animation(TranscriberMotion.reveal, reduceMotion: reduceMotion),
+                           value: gate.question != nil)
             }
             .background(CalendarUndoKey(canUndo: { gate.canUndo }, undo: { gate.undo() })
                 .frame(width: 0, height: 0)
@@ -216,13 +222,18 @@ enum CalendarScreenBlockMenu {
         }
         var actions: [TranscriberAction] = []
         if event.canModify, let move = moveAction(event, context: context) { actions.append(move) }
+        if event.canModify {
+            actions.append(TranscriberAction(
+                id: "edit", title: CalendarScreenPanelCopy.editEvent, symbol: "pencil"
+            ) { gate.submit(CalendarEditProposal(kind: .edit, event: event, old: slot, draft: CalendarEventDraft(event))) })
+        }
         actions.append(TranscriberAction(id: "duplicate", title: CalendarScreenPanelCopy.duplicate, symbol: "doc.on.doc") {
             gate.submit(CalendarEditProposal(
                 kind: .create, event: event, old: slot, new: slot, isCopy: true, draft: CalendarEventDraft(event)))
         })
         if event.canModify {
             actions.append(TranscriberAction(
-                id: "delete", title: CalendarCopy.Shared.delete, symbol: "trash", role: .destructive
+                id: "delete", title: CalendarScreenPanelCopy.removeWord(for: event), symbol: "trash", role: .destructive
             ) { gate.submit(CalendarEditProposal(kind: .delete, event: event, old: slot)) })
         }
         sections.append(TranscriberActionSection(id: "event", actions: actions))

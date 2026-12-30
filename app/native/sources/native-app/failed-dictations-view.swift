@@ -41,7 +41,7 @@ struct FailedDictationsView: View {
     }
 
     var body: some View {
-        if !appState.failedDictations.isEmpty {
+        if !controller.shownFailedDictations.isEmpty {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 TranscriberNotice(
                     style: .warning,
@@ -55,7 +55,7 @@ struct FailedDictationsView: View {
                                         contentHeight: contentHeight, cap: scrollCap,
                                         rows: Array(rowFrames.values), band: TranscriberTheme.spacing24)) {
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                        ForEach(appState.failedDictations) { record in
+                        ForEach(controller.shownFailedDictations) { record in
                             recording(record)
                         }
                     }
@@ -81,7 +81,7 @@ struct FailedDictationsView: View {
                 title: DictationsCopy.Failed.discardTitle,
                 confirm: DictationsCopy.Failed.discardRecording
             ) {
-                if let record = pendingDiscard { controller.discardFailedDictation(record) }
+                if let record = pendingDiscard { controller.requestDiscardFailedDictation(record) }
             }
         }
     }

@@ -2,8 +2,8 @@
 // MODULE: Calendar Screen Question Card
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The card of a question before a write, drawn as the app's confirmation cards are: the title,
-// what happens, then Cancel at the left and the ways on at the right.
+// The question before a write, on the app's dialog anatomy. It stands inside the Calendar page, so
+// the ways on can be chosen beside the grid they change.
 import SwiftUI
 
 struct CalendarScreenQuestionCard: View {
@@ -13,19 +13,16 @@ struct CalendarScreenQuestionCard: View {
     let onSpan: (CalendarWriteSpan) -> Void
     let onAnswer: (CalendarQuestion.Answer) -> Void
 
-    static let widthPoints: CGFloat = 540
+    static let widthPoints = TranscriberDialogMetrics.width
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing24) {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-                Text(question.title)
-                    .font(TranscriberTheme.title3Semibold())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                if !question.message.isEmpty { words(question.message) }
+                TranscriberDialogHeader(title: question.title)
+                if !question.message.isEmpty { TranscriberDialogMessage(text: question.message) }
                 if !question.scopes.isEmpty {
                     VStack(spacing: TranscriberTheme.spacing2) { ForEach(question.scopes) { scopeRow($0) } }
+                        .padding(.top, TranscriberTheme.spacing8)
                 }
                 ForEach(question.warnings, id: \.self) { warning in
                     HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing6) {
@@ -38,30 +35,14 @@ struct CalendarScreenQuestionCard: View {
                     .foregroundStyle(TranscriberTheme.warningText)
                 }
             }
-            .padding(TranscriberTheme.spacing20)
-            TranscriberDivider(tone: .list)
-            footer
-                .padding(.horizontal, TranscriberTheme.spacing20)
-                .padding(.vertical, TranscriberTheme.spacing12)
+            TranscriberDialogButtonRow(items: question.choices.filter { $0.role == .cancel }
+                + question.choices.filter { $0.role != .cancel }) { button($0) }
         }
-        .frame(width: width, alignment: .leading)
-        .background(TranscriberTheme.backgroundRaised,
-                    in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerDialog))
-        .overlay {
-            RoundedRectangle(cornerRadius: TranscriberTheme.cornerDialog)
-                .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
-                .allowsHitTesting(false)
-        }
+        .padding(TranscriberTheme.spacing24)
+        .modifier(TranscriberDialogSurface(width: width))
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .accessibilityLabel(question.title)
-    }
-
-    private func words(_ text: String) -> some View {
-        Text(text)
-            .font(TranscriberTheme.callout())
-            .foregroundStyle(TranscriberTheme.textRow)
-            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func scopeRow(_ scope: CalendarQuestion.Scope) -> some View {
@@ -94,23 +75,6 @@ struct CalendarScreenQuestionCard: View {
         .accessibilityAddTraits(isChosen ? .isSelected : [])
     }
 
-    private var footer: some View {
-        let cancel = question.choices.filter { $0.role == .cancel }
-        let others = question.choices.filter { $0.role != .cancel }
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: TranscriberTheme.spacing12) {
-                ForEach(cancel) { button($0).fixedSize() }
-                Spacer(minLength: 0)
-                ForEach(others) { button($0).fixedSize() }
-            }
-            VStack(alignment: .trailing, spacing: TranscriberTheme.spacing8) {
-                ForEach(others.reversed()) { button($0) }
-                ForEach(cancel) { button($0) }
-            }
-            .frame(maxWidth: .infinity, alignment: .trailing)
-        }
-    }
-
     private func button(_ choice: CalendarQuestion.Choice) -> some View {
         let kind: TranscriberButtonStyle.Kind = switch choice.role {
         case .cancel, .secondary: .secondary
@@ -129,12 +93,7 @@ struct CalendarScreenQuestionCard: View {
             nil
         }
         return Button { onAnswer(choice.answer) } label: {
-            HStack(spacing: TranscriberTheme.spacing8) {
-                TranscriberButtonLabel(choice.title)
-                if let key, choice.isEnabled {
-                    TranscriberKeyCap(glyph: key).accessibilityHidden(true)
-                }
-            }
+            TranscriberDialogButtonLabel(title: choice.title, cap: choice.isEnabled ? key : nil)
         }
         .buttonStyle(.transcriber(kind, size: .regular))
         .keyboardShortcut(choice.role == .destructive ? KeyboardShortcut(.delete, modifiers: .command) : nil)
