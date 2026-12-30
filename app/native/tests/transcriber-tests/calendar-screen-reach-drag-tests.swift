@@ -94,6 +94,14 @@ private struct ReachDragPage {
     func close() { probe.close() }
 }
 
+/// The editable text fields of a hosted page, outermost last, so the topmost field is last.
+private func editableFields(in probe: RenderedViewProbe<some View>) -> [NSTextField] {
+    func all(_ view: NSView) -> [NSTextField] {
+        ((view as? NSTextField).map { $0.isEditable ? [$0] : [] } ?? []) + view.subviews.flatMap(all)
+    }
+    return probe.window.contentView.map(all) ?? []
+}
+
 @MainActor
 @Suite("CalendarReach drag", .serialized)
 struct CalendarReachDragTests {
@@ -301,6 +309,45 @@ struct CalendarReachOpenTests {
         for label in [CalendarCopy.Page.previousWeek, CalendarCopy.Page.nextWeek, CalendarCopy.Page.view] {
             #expect(page.probe.node(containing: label) != nil, "no \(label)")
         }
+    }
+
+    @Test("beside a join button that hides the head's button, Actions and the key C still make a new event")
+    func tightJoinKeepsNewEventReachable() async throws {
+        var provedHidden = false
+        for width in [420.0, 435, 450, 465, 480, 495, 510] {
+            let page = try await ReachDragPage.make(width: width, link: Self.link, startsIn: 600)
+            defer { page.close() }
+            guard page.probe.nodes.contains(where: { ($0.label ?? "").hasPrefix("Join") }) else { continue }
+            // Only the form that hides the head's button beside the join button proves the way.
+            guard page.probe.node(label: CalendarScreenCopy.newEvent) == nil else { continue }
+            provedHidden = true
+            _ = page.probe.window.makeFirstResponder(nil)
+            try await page.press("c", 8)
+            #expect(page.model.holdsDraft, "key C made no new event at \(width)")
+            page.model.clearChoice()
+            await page.probe.settle()
+            // Actions opens on Command-K and lists New event; its row runs the same action.
+            _ = page.probe.window.makeFirstResponder(nil)
+            try await page.press("k", 40, .command)
+            await page.probe.settle()
+            #expect(page.probe.strings.contains { $0.contains(CalendarScreenCopy.newEvent) },
+                    "the Actions panel lists no New event at \(width)")
+            // Narrow the panel to that row and run it with Return, as a person does.
+            let field = try #require(editableFields(in: page.probe).last,
+                                     "the Actions panel holds no query field at \(width)")
+            if field.currentEditor() == nil { #expect(page.probe.window.makeFirstResponder(field)) }
+            let editor = try #require(field.currentEditor() as? NSTextView,
+                                      "the query field holds no keyboard at \(width)")
+            editor.selectAll(nil)
+            editor.insertText(CalendarScreenCopy.newEvent, replacementRange: editor.selectedRange())
+            await page.probe.settle(12)
+            try await page.press("\r", 36)
+            await page.probe.settle()
+            #expect(page.model.holdsDraft, "Actions made no new event at \(width)")
+            page.model.clearChoice()
+            await page.probe.settle()
+        }
+        #expect(provedHidden, "no tried width hid the head's button beside the join button")
     }
 
     @Test("the head of a week that lies ahead joins its first link, and a week that is over offers none")

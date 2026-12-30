@@ -518,10 +518,14 @@ struct MeetingsAreaDesignTests {
         for file in ["folders-page.swift", "activity-feed-view.swift"] {
             let text = try Self.source("app/native/sources/native-app/\(file)")
             #expect(text.contains("TranscriberPrivacyControl("))
-            #expect(text.contains("TranscriberPrivacyNote()"))
             if file == "activity-feed-view.swift" {
+                // The activity feed keeps its note under the row with Privacy.
+                #expect(text.contains("TranscriberPrivacyNote()"))
                 // The list is drawn after the row with Privacy and would cover the open explanation.
                 #expect(text.contains("headerLine.zIndex(TranscriberLayer.raised.zIndex)"))
+            } else {
+                // The Meetings list keeps the switch alone; the note left the list.
+                #expect(!text.contains("TranscriberPrivacyNote()"))
             }
         }
         #expect(TranscriberMatchCount.accessory(2) == .column("2 matches", .matchCount))
@@ -1430,16 +1434,16 @@ extension MeetingsAreaDesignTests {
         #expect(page.count("Clear search") >= 1)
     }
 
-    /// Privacy stands in the bar while it is on, with its note under the bar. The date
+    /// Privacy stands in the bar while it is on, without its note in the list. The date
     /// range stands in the Filter panel the bar opens, at every width.
     @Test(arguments: [CGFloat(1028), 760, 520]) func privacyAndDatesStandInTheSearchRow(width: CGFloat) async throws {
         let page = try MeetingsListPage(width: width) { $0.appState.privateMode = true }
         defer { page.close() }
         await page.chooseFirstRow()
         #expect(page.shows("Privacy mode"))
-        // While Privacy is on the row stands its note; the full explanation hangs on the switch
-        // as its help and shows on hover and keyboard focus, which the copy test pins.
-        #expect(page.shows(TranscriberPrivacyLogic.note))
+        // The note left the list; the full explanation hangs on the switch as its help
+        // and shows on hover and keyboard focus, which the copy test pins.
+        #expect(!page.shows(TranscriberPrivacyLogic.note))
         #expect(page.probe.nodes.contains { ($0.help ?? "").contains(TranscriberPrivacyLogic.explanation) })
         #expect(!page.shows("avg WPM") && !page.shows("words dictated"))
         await page.show()
@@ -1657,9 +1661,10 @@ extension MeetingsAreaDesignTests {
         #expect(actions.contains("MeetingsActivityActions.dateRange"))
         #expect(actions.contains("createFolder(parent: context.scope.folderID)"))
         #expect(actions.contains("MeetingsCopy.Week.hideEmptyDays") && actions.contains("MeetingsCopy.Week.showAllDays"))
+        #expect(actions.contains("MeetingsCopy.Week.hidePastDays") && actions.contains("MeetingsCopy.Week.showPastDays"))
         #expect(actions.contains("week-fold"))
         let list = segment(page, "func foldersList", "func foldersEmptyState")
-        #expect(list.contains("TranscriberPrivacyNote"))
+        #expect(!list.contains("TranscriberPrivacyNote"))
         #expect(list.contains("No meetings coming"))
         let tools = segment(page, "foldersToolsRow", "foldersScopeFacts")
         #expect(!tools.contains("TranscriberPrivacyNote"))
@@ -1669,10 +1674,14 @@ extension MeetingsAreaDesignTests {
         #expect(week.contains("Show timeline"))
         #expect(week.contains("eyeSlash"))
         #expect(week.contains("MeetingsCopy.Week.hideEmptyDays"))
+        #expect(week.contains("MeetingsCopy.Week.hidePastDays"))
+        #expect(week.contains("meetings.week.hidePastDays"))
         let scopeSource = try Self.source(
             "app/native/sources/native-app/meetings-view.swift")
         // Empty days stay hidden until the person asks for them.
         #expect(scopeSource.contains("@AppStorage(\"meetings.week.hideEmptyDays\") var hideEmptyDays = true"))
+        // Past days stand from the start, until the person asks to hide them.
+        #expect(scopeSource.contains("@AppStorage(\"meetings.week.hidePastDays\") var hidePastDays = false"))
         guard let at = scopeSource.range(of: "\"scope-all\"") else {
             Issue.record("no scope-all action")
             return
@@ -2112,5 +2121,92 @@ extension MeetingsAreaDesignTests {
         let row = try #require(probe.node(label: "Open Zorvane"))
         #expect(abs(row.frame.minX - (heading.frame.minX - TranscriberTheme.spacing4)) <= 0.5,
                 "row \(row.frame) heading \(heading.frame)")
+    }
+
+    // MARK: - Past recorded meetings read grey in the week strip
+
+    /// The rule of the grey block stands in one pure function: over, not live, not recording or
+    /// processing, and the app holds a recording or a transcript for it.
+    @Test("A block reads grey only when it is over and recorded")
+    func pastRecordedBlockReadsQuiet() {
+        let now = Date()
+        let over = now.addingTimeInterval(-60)
+        let coming = now.addingTimeInterval(3600)
+        // Over and recorded: grey, also a failed meeting that holds a recording.
+        #expect(CalendarBlockQuietLogic.isQuiet(isLive: false, status: .completed,
+                                                 holdsRecordingOrTranscript: true, end: over, now: now))
+        #expect(CalendarBlockQuietLogic.isQuiet(isLive: false, status: .failed,
+                                                 holdsRecordingOrTranscript: true, end: over, now: now))
+        // Over but never recorded: keeps its colour, so the gap stays visible. A dictation note
+        // holds no recording or transcript either.
+        #expect(!CalendarBlockQuietLogic.isQuiet(isLive: false, status: nil,
+                                                  holdsRecordingOrTranscript: false, end: over, now: now))
+        #expect(!CalendarBlockQuietLogic.isQuiet(isLive: false, status: .noteOnly,
+                                                  holdsRecordingOrTranscript: false, end: over, now: now))
+        // Running now, recording now, processing now: not grey.
+        #expect(!CalendarBlockQuietLogic.isQuiet(isLive: false, status: .completed,
+                                                  holdsRecordingOrTranscript: true, end: coming, now: now))
+        #expect(!CalendarBlockQuietLogic.isQuiet(isLive: true, status: .recording,
+                                                  holdsRecordingOrTranscript: true, end: over, now: now))
+        #expect(!CalendarBlockQuietLogic.isQuiet(isLive: false, status: .recording,
+                                                  holdsRecordingOrTranscript: true, end: over, now: now))
+        #expect(!CalendarBlockQuietLogic.isQuiet(isLive: false, status: .processing,
+                                                  holdsRecordingOrTranscript: true, end: over, now: now))
+        // Still to come: not grey.
+        #expect(!CalendarBlockQuietLogic.isQuiet(isLive: false, status: nil,
+                                                  holdsRecordingOrTranscript: false, end: coming, now: now))
+    }
+
+    /// The strip turns a block grey by itself when its end passes: the same block reads coloured
+    /// before the end and grey after it, and the page clock already invalidates at the end.
+    @Test("The clock moving over the end turns the block grey")
+    func clockOverEndTurnsBlockGrey() {
+        let start = Date()
+        let end = start.addingTimeInterval(1800)
+        let before = start.addingTimeInterval(60)
+        #expect(!CalendarBlockQuietLogic.isQuiet(isLive: false, status: .completed,
+                                                  holdsRecordingOrTranscript: true, end: end, now: before))
+        let after = end.addingTimeInterval(60)
+        #expect(CalendarBlockQuietLogic.isQuiet(isLive: false, status: .completed,
+                                                 holdsRecordingOrTranscript: true, end: end, now: after))
+    }
+
+    /// The grey words keep a contrast of at least 4.5 to 1 on the rest, hover and selected plates.
+    @Test("The quiet words keep their contrast on every plate")
+    func quietWordsKeepContrast() {
+        func light(_ color: NSColor) -> Double {
+            guard let rgb = color.usingColorSpace(.sRGB) else { return 0 }
+            func linear(_ value: CGFloat) -> Double {
+                value <= 0.04045 ? Double(value) / 12.92 : pow((Double(value) + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * linear(rgb.redComponent) + 0.7152 * linear(rgb.greenComponent)
+                + 0.0722 * linear(rgb.blueComponent)
+        }
+        func ratio(_ first: NSColor, _ second: NSColor) -> Double {
+            let values = [light(first), light(second)].sorted()
+            return (values[1] + 0.05) / (values[0] + 0.05)
+        }
+        let ink = NSColor(TranscriberTheme.textTertiary)
+        for plate in [TranscriberTheme.backgroundBase, TranscriberTheme.surfacePrimary,
+                      TranscriberTheme.surfaceSelected] {
+            #expect(ratio(ink, NSColor(plate)) >= 4.5, "textTertiary on \(plate)")
+        }
+    }
+
+    /// The strip draws the quiet state through the shared rule, and the week sets the fact it needs.
+    @Test("The strip draws grey through the shared rule")
+    func stripDrawsGreyThroughSharedRule() throws {
+        let view = try Self.source("app/native/sources/native-app/meetings-week-view.swift")
+        #expect(view.contains("CalendarBlockQuietLogic.isQuiet"))
+        #expect(view.contains("TranscriberTheme.textTertiary"))
+        // The bar keeps the folder colour at the past strength: the quiet look changes no line.
+        #expect(!view.contains("palette.line = TranscriberTheme.textTertiary"))
+        let week = try Self.source("app/native/sources/native-app/meetings-week.swift")
+        #expect(week.contains("holdsRecordingOrTranscript:"))
+        // The Calendar page reads the same rule for its quiet blocks.
+        let gridModel = try Self.source("app/native/sources/native-app/calendar-screen-grid-model.swift")
+        #expect(gridModel.contains("CalendarBlockQuietLogic.isQuiet"))
+        let gridView = try Self.source("app/native/sources/native-app/calendar-screen-grid-view.swift")
+        #expect(gridView.contains("block.isQuiet"))
     }
 }

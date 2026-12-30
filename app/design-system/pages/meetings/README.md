@@ -49,7 +49,7 @@ The Meetings page is one folders list under a week timeline, with a side panel t
 | No calendar access | One quiet line under the week names the missing access with the Calendar page button. It never stands while the access is unknown or given. | [View](./screenshots/meetings-13.png) |
 | Empty folder | Empty folder with Start meeting and Import audio in the scope. | [View](./screenshots/60b-meetings-folder-empty.png) |
 | Search no match | No matches for the words, searched in the place, with Clear search and Search all meetings in a folder. | [View](./screenshots/60a2-meetings-folder-search-miss.png) |
-| Privacy on | The Privacy switch in the tools row and its note as the first quiet line inside the list. | [View](./screenshots/14c-meetings-privacy-on.png) |
+| Privacy on | The Privacy switch in the tools row, lit. The list itself carries no note. | [View](./screenshots/14c-meetings-privacy-on.png) |
 | Quiet week | Seven empty day columns and quiet words at the top of the list. | [View](./screenshots/meetings-10.png) |
 | Folded week strip | The week header alone over the folders, with Calendar and Timeline on the right. | [View](./screenshots/02w-meetings-week-folded.png) |
 | Activity feed | One-line rows by day with the figures line above. | [View](./screenshots/14-meetings-activity.png) |
@@ -79,6 +79,8 @@ The Meetings page is one folders list under a week timeline, with a side panel t
 - A busy day shows three blocks and a "+N" that opens the day in Calendar.
 - Today is its number in a filled circle. A later week's first busy day wears a neutral ring.
 - Each block is the shared meeting line in its row form, coloured by its folder.
+- A block that is over and recorded stands grey in its words, the tertiary ink. Its bar keeps the folder colour.
+- One never recorded keeps white words and its folder colour.
 - Join stands beside the whole title where both fit.
 - Where they do not, the title takes the whole row at rest and Join lies over its end under the pointer. It never changes length under the pointer.
 
@@ -88,6 +90,14 @@ The Meetings page is one folders list under a week timeline, with a side panel t
 - The columns button shows all seven days and hides the empty ones again.
 - A week without any meeting keeps all seven days, and one day only draws capped cards.
 - With nothing left this week, the strip opens on the next busy week. With nothing coming at all, it shows this week and the list says so in quiet words.
+
+### Days before today
+
+- The past-days button stands beside the columns button, with its own word and mark.
+- It hides the days before today in the week that holds it. Today always stays.
+- A week wholly past or ahead keeps its days, so the strip is never empty.
+- With both choices on and nothing left, the strip shows today.
+- Off from the start, and the choice is remembered like the empty days.
 
 ### Fold and calendar access
 

@@ -483,7 +483,7 @@ struct TranscriberEventCard: View {
     var details: [TranscriberEventCardDetail] = []
     /// The height the host gives a block, in unzoomed points.
     var availableHeight: CGFloat = 0
-    /// The inks of a line form. Nil takes the primary ink of the title and the row ink of the time.
+    /// The inks of a form. Nil takes the primary ink of the title and the row ink of the time.
     var titleInk: Color? = nil
     var timeInk: Color? = nil
     /// The tooltip of a line form, such as the title with its folder.
@@ -511,7 +511,7 @@ struct TranscriberEventCard: View {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                 Text(title)
                     .font(TranscriberTheme.captionMedium())
-                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    .foregroundStyle(titleInk ?? TranscriberTheme.textPrimary)
                     .transcriberCut(title)
                 metaLine
             }

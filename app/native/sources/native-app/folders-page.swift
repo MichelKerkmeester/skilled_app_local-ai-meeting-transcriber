@@ -761,6 +761,8 @@ struct FoldersContext {
     let seriesRecords: [MeetingRecord]
     /// Whether days without meetings are hidden in the week strip.
     let hidesEmptyDays: Bool
+    /// Whether the days before today are hidden in the week strip.
+    let hidesPastDays: Bool
     /// The cache key of the chosen folder's panel read, nil without one.
     let panelStatsKey: String?
     /// The meeting rows of the list in their shown order.
@@ -793,7 +795,7 @@ extension FoldersContext {
             widthUnzoomed: widthUnzoomed, panelCovers: panelCovers,
             panelCloseHovered: panelCloseHovered, showsLibraryWelcome: showsLibraryWelcome,
             calendarAccessNotice: calendarAccessNotice, seriesRecords: seriesRecords,
-            hidesEmptyDays: hidesEmptyDays, panelStatsKey: panelStatsKey,
+            hidesEmptyDays: hidesEmptyDays, hidesPastDays: hidesPastDays, panelStatsKey: panelStatsKey,
             meetingOrder: state.meetingOrder, preparedRows: preparedRows,
             meetingCount: meetingCount, totalDuration: totalDuration,
             contentInput: contentInput, seriesKeys: seriesKeys)
@@ -1345,6 +1347,7 @@ extension MeetingsView {
             calendarAccessNotice: content.calendarAccessNotice,
             seriesRecords: content.seriesRecords,
             hidesEmptyDays: weekRenderState?.hideEmptyDays ?? hideEmptyDays,
+            hidesPastDays: weekRenderState?.hidePastDays ?? hidePastDays,
             panelStatsKey: nil,
             meetingOrder: content.meetingOrder,
             preparedRows: content.preparedRows,
@@ -1491,6 +1494,7 @@ extension MeetingsView {
             hasComing: context.weekChoice.hasComing,
             isFolded: appState.config.meetingsTodayFolded,
             hidesEmptyDays: context.hidesEmptyDays,
+            hidesPastDays: context.hidesPastDays,
             liveWeekCard: context.liveWeekCard,
             calendarAccessNotice: context.calendarAccessNotice)
         return EquatableMeetingsWeekTimeline(content: MeetingsWeekTimeline<AnyView>(
@@ -1503,6 +1507,7 @@ extension MeetingsView {
             hasComing: context.weekChoice.hasComing,
             isFolded: appState.config.meetingsTodayFolded,
             hidesEmptyDays: context.hidesEmptyDays,
+            hidesPastDays: context.hidesPastDays,
             onPreviousWeek: {
                 weekStartOverride = Calendar.current.date(byAdding: .day, value: -7, to: context.weekChoice.weekStart)
             },
@@ -1518,6 +1523,7 @@ extension MeetingsView {
                 controller.updateConfig { $0.meetingsTodayFolded = !folded }
             },
             onToggleHideEmptyDays: { hideEmptyDays = !hideEmptyDays },
+            onToggleHidePastDays: { hidePastDays = !hidePastDays },
             onSelectCard: { card in selectWeekCard(card) },
             onActivateCard: { card in activateWeekCard(card) },
             onJoinCard: { card in runTodayAction(todayRowAction(card).action, for: card) },
@@ -1825,27 +1831,14 @@ extension MeetingsView {
             .padding(.trailing, rem(TranscriberPageGrid.listPlateInset))
             if context.rows.isEmpty {
                 // An empty folder, a search and a filter each name their own cause and way out.
-                if appState.privateMode {
-                    TranscriberPrivacyNote()
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, TranscriberTheme.spacing8)
-                        .padding(.leading, rem(TranscriberPageGrid.listTextInset))
-                }
                 foldersEmptyState(context)
             } else {
                 ScrollViewReader { reader in
                     meetingsFadingList(leadingInset: rem(TranscriberPageGrid.listTextInset)) {
                         LazyVStack(alignment: .leading, spacing: 0) {
                             Color.clear.frame(height: 0).id(FoldersPageMetrics.listTop)
-                            // Quiet statements stand inside the list, on the text
-                            // line of the names, and scroll away with the rows.
-                            if appState.privateMode {
-                                TranscriberPrivacyNote()
-                                    .padding(.top, TranscriberTheme.spacing8)
-                                    .padding(.bottom, TranscriberTheme.spacing6)
-                                    .padding(.leading, rem(TranscriberPageGrid.listTextInset)
-                                        - rem(TranscriberPageGrid.listPlateInset))
-                            }
+                            // A quiet statement stands inside the list, on the text
+                            // line of the names, and scrolls away with the rows.
                             if !context.weekChoice.hasComing {
                                 Text("No meetings coming")
                                     .font(TranscriberTheme.callout())
@@ -2493,6 +2486,17 @@ extension MeetingsView {
         }
     }
 
+    /// The past-days choice of the week strip, in Actions beside the empty days.
+    private func weekHidePastDaysAction() -> TranscriberAction {
+        TranscriberAction(
+            id: "week-hide-past-days",
+            title: hidePastDays ? MeetingsCopy.Week.showPastDays : MeetingsCopy.Week.hidePastDays,
+            symbol: "clock.arrow.circlepath",
+            mark: hidePastDays ? .on : .off) {
+            hidePastDays = !hidePastDays
+        }
+    }
+
     private func foldersActionSections(_ context: FoldersContext) -> [TranscriberActionSection] {
         var own: [TranscriberActionSection] = []
         var export: [TranscriberActionSection] = []
@@ -2521,6 +2525,7 @@ extension MeetingsView {
             },
             weekFoldAction(),
             weekHideEmptyDaysAction(),
+            weekHidePastDaysAction(),
         ]
         sections.append(TranscriberActionSection(
             id: "screen", title: FoldersCopy.meetings, actions: screen))

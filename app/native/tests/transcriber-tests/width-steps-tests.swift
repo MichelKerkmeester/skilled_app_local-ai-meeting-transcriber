@@ -834,9 +834,10 @@ private struct TimelineProbeView: View {
             pageWidth: model.drawnWidth / TranscriberTheme.zoom.factor,
             folderColours: [:], folderNames: [:], chosenCardID: nil,
             hasComing: true, isFolded: false, hidesEmptyDays: hidesEmptyDays,
+            hidesPastDays: false,
             onPreviousWeek: {}, onNextWeek: {}, onToday: {}, onPickWeek: { _ in },
             onOpenCalendarDay: { _ in }, onOpenCalendar: {}, onToggleFold: {},
-            onToggleHideEmptyDays: {}, onSelectCard: { _ in }, onActivateCard: { _ in },
+            onToggleHideEmptyDays: {}, onToggleHidePastDays: {}, onSelectCard: { _ in }, onActivateCard: { _ in },
             onJoinCard: { _ in }, joinsCard: { _ in joins }, menuItemID: { _ in "" },
             menuSections: { _ in [] }, nextLine: { EmptyView() })
     }

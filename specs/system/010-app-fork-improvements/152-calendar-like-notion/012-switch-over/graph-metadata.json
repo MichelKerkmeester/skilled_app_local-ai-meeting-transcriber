@@ -45,12 +45,13 @@
       "app/design-system/DESIGN.md",
       "app/feature-catalog/meetings-library/calendar-day.md",
       "app/manual-testing-playbook/meetings-library/calendar-day.md",
-      "scripts/gate-config.sh"
+      "scripts/gate-config.sh",
+      "app/native/sources/native-app/calendar-screen-seams.swift"
     ],
     "entities": [],
     "causal_summary": "Two pages stand side by side until someone checks the list and removes one",
     "created_at": "2026-12-29T05:12:35.625Z",
-    "last_save_at": "2026-12-30T07:42:26.276Z",
+    "last_save_at": "2026-12-30T14:09:44.830Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -59,12 +60,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:814acf049fa244b3441716f8145457a563e813ee758bf3603a15eec064f94703",
+    "source_fingerprint": "sha256:f7e93cbcc81762de568f3ff6f6237bc4c5976f67caaa3afa7f7441e2046a0bd3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4190c4c327322ce86c29594ed544249238538eba4d439ac0d81af1e9377654bc",
+      "spec.md": "dac33987c2ae2fbf70c9cc56a113b165da67dec7c264fd06ff9e29178d033fcd",
       "plan.md": "9389bc943f28ea6563f312b95bb2c1f8cd3c3fbd4391584d24cdb16e010ea09b",
-      "tasks.md": "4709ae411cea1ebeae510bdad724663aff3b7159e55b3860185a3dbceeda51d0"
+      "tasks.md": "0432ba8258d51781ba59e28462aecc553cc4cde87b8112820ff4e6cae6148ddc"
     },
     "last_active_child_id": null,
     "last_active_at": null

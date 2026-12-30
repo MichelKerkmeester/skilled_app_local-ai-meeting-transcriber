@@ -73,6 +73,7 @@ One tree row of folders and meetings with table columns.
 
 - The chosen row takes the selection plate and reads figures in `textTertiary`.
 - Hover draws the hover plate.
+- A cut name keeps its whole words as its tooltip. A name shown whole gets no tooltip.
 - A held row is faint.
 - A drop row wears the `TranscriberDropOutline` and writes `Drop here to move` over its Date and time and Length cells.
 - A refusing row writes why there, such as `Already in this folder`.

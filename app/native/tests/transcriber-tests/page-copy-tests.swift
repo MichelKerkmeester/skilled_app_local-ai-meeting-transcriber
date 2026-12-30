@@ -1511,10 +1511,14 @@ struct PageCopyTests {
     @Test("the Today line names the next meeting and its capture mode in plain words")
     func todayLineWords() {
         let week = MeetingsCopy.Week.self
-        #expect([week.previousWeek, week.nextWeek, week.hideEmptyDays, week.showAllDays]
-            == ["Previous week", "Next week", "Hide empty days", "Show all days"])
+        #expect([week.previousWeek, week.nextWeek, week.hideEmptyDays, week.showAllDays,
+                week.hidePastDays, week.showPastDays]
+            == ["Previous week", "Next week", "Hide empty days", "Show all days",
+                "Hide past days", "Show past days"])
         #expect(week.hiddenDays(1) == "1 day without meetings hidden")
         #expect(week.hiddenDays(2) == "2 days without meetings hidden")
+        #expect(week.hiddenPastDays(1) == "1 day before today hidden")
+        #expect(week.hiddenPastDays(2) == "2 days before today hidden")
         let copy = MeetingsCopy.TodayLine.self
         #expect(copy.upcomingRange("14:00", "14:30") == "Up next · 14:00 to 14:30")
         #expect(copy.upcomingStart("14:00") == "Up next · 14:00")

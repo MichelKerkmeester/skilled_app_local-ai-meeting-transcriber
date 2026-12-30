@@ -19,7 +19,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1, operator request of 30 December 2026 |
-| **Status** | Planned |
+| **Status** | Done: closed on 2026-12-30 in the layout-list lane, the operator's look in the running app deferred |
 | **Created** | 2026-12-30 |
 | **Branch** | `layout-list` |
 | **Parent** | `159-everyday-use` |

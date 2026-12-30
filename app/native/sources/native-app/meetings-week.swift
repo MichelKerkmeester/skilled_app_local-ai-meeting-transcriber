@@ -57,6 +57,21 @@ struct MeetingsWeekPrepared: Equatable {
     let days: [MeetingsWeekPreparedDay]
 }
 
+/// A day column of the strip as the day rules read it: its day and the blocks it holds.
+/// The plain column and the prepared one both answer, so one rule serves the strip and
+/// its tests.
+protocol MeetingsWeekDayReading {
+    var day: Date { get }
+    var shown: [TodayCard] { get }
+    var overflow: Int { get }
+}
+
+extension MeetingsWeekDay: MeetingsWeekDayReading {}
+
+extension MeetingsWeekPreparedDay: MeetingsWeekDayReading {
+    var day: Date { date }
+}
+
 extension FolderMeetingRow {
     /// The full record a light row stands for, with no notes or transcript.
     /// A reader that matches meetings to calendar events reads this record,
@@ -161,6 +176,32 @@ enum MeetingsWeekLogic {
         max(0, days.count - visibleDays(days, hidesEmpty: hidesEmpty).count)
     }
 
+    /// The day columns the strip shows under its two choices, in their week order.
+    /// `hidesEmpty` keeps only the days with a block, and a week without any block keeps
+    /// all its days. `hidesPast` drops the days before today, but only in the week that
+    /// holds today: a week wholly past or ahead keeps its days, so the strip is never
+    /// empty, and today always stays. When both choices together leave nothing, the
+    /// strip shows today.
+    static func shownDays<D: MeetingsWeekDayReading>(_ days: [D], today: Date, hidesEmpty: Bool,
+                                                     hidesPast: Bool, calendar: Calendar = .current) -> [D] {
+        let todayStart = calendar.startOfDay(for: today)
+        let holdsToday = days.contains { calendar.isDate($0.day, inSameDayAs: todayStart) }
+        var kept = days
+        if hidesPast, holdsToday {
+            kept = kept.filter { calendar.startOfDay(for: $0.day) >= todayStart }
+        }
+        if hidesEmpty {
+            let busy = kept.filter { !$0.shown.isEmpty || $0.overflow > 0 }
+            if !busy.isEmpty {
+                kept = busy
+            } else if hidesPast, holdsToday {
+                // Both choices leave nothing: the strip shows today.
+                kept = days.filter { calendar.isDate($0.day, inSameDayAs: todayStart) }
+            }
+        }
+        return kept.isEmpty ? days : kept
+    }
+
     /// The month grid under the week label: the weeks that hold the month, Monday first,
     /// from the Monday of the week holding the first to the Sunday of the last.
     static func monthDays(containing day: Date, calendar: Calendar = .current) -> [Date] {
@@ -196,13 +237,15 @@ enum MeetingsWeekLogic {
                meeting.id == recordingID {
                 cards.append(TodayCard(id: .meeting(meeting.id), kind: .live, title: meeting.title,
                                        start: start, end: max(now, start),
-                                       storedLength: max(0, meeting.durationSeconds)))
+                                       storedLength: max(0, meeting.durationSeconds),
+                                       holdsRecordingOrTranscript: holdsRecordingOrTranscript(meeting)))
             } else {
                 cards.append(TodayCard(id: .meeting(meeting.id), kind: .recorded(meeting.status),
                                        title: meeting.title, start: start,
                                        end: start.addingTimeInterval(max(0, meeting.durationSeconds)),
                                        clockEnd: meeting.pauses.clockEnd(recorded: max(0, meeting.durationSeconds), from: start),
-                                       isAudioImport: meeting.source == .audioImport))
+                                       isAudioImport: meeting.source == .audioImport,
+                                       holdsRecordingOrTranscript: holdsRecordingOrTranscript(meeting)))
             }
         }
         // Light rows past the loaded records stand with a plain record each, so a scoped
@@ -216,7 +259,8 @@ enum MeetingsWeekLogic {
                row.id == recordingID {
                 cards.append(TodayCard(id: .meeting(row.id), kind: .live, title: row.title,
                                        start: start, end: max(now, start),
-                                       storedLength: max(0, row.durationSeconds)))
+                                       storedLength: max(0, row.durationSeconds),
+                                       holdsRecordingOrTranscript: row.hasRecording || row.durationSeconds > 0))
             } else {
                 cards.append(TodayCard(
                     id: .meeting(row.id), kind: .recorded(row.status),
@@ -224,7 +268,8 @@ enum MeetingsWeekLogic {
                     end: start.addingTimeInterval(max(0, row.durationSeconds)),
                     clockEnd: row.pauses.clockEnd(
                         recorded: max(0, row.durationSeconds), from: start),
-                    isAudioImport: row.source == .audioImport))
+                    isAudioImport: row.source == .audioImport,
+                    holdsRecordingOrTranscript: row.hasRecording || row.durationSeconds > 0))
             }
         }
         let allNames = names.values.reduce(into: Set(upcoming.map(CalendarAnswers.key))) { $0.formUnion($1) }
@@ -241,6 +286,13 @@ enum MeetingsWeekLogic {
             if lhs.start != rhs.start { return lhs.start < rhs.start }
             return lhs.id == rhs.id ? false : String(describing: lhs.id) < String(describing: rhs.id)
         }
+    }
+
+    /// True when the app holds a recording or a transcript for the meeting: an audio file
+    /// stands for it, or transcript words were saved. A note-only meeting holds neither.
+    private static func holdsRecordingOrTranscript(_ meeting: MeetingRecord) -> Bool {
+        meeting.micAudioPath != nil || meeting.systemAudioPath != nil || meeting.savedRecordingPath != nil
+            || !meeting.rawTranscript.isEmpty
     }
 
     /// The day columns of one week. Each day shows its first `shownPerDay` blocks in time

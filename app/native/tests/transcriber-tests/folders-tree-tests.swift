@@ -506,7 +506,77 @@ struct FoldersOnePageTreeTests {
         #expect(node.frame.minX >= probe.window.frame.minX - 1 && node.frame.maxX <= probe.window.frame.maxX + 1)
         let source = try appSource("native/sources/native-app/design-system/organisms/folder-tree-row.swift")
         #expect(source.contains(".transcriberCut(content.name)"))
-        #expect(source.contains(".transcriberHelp(content.name)"))
+        // The row takes the hand through the same call as the shared list row, and no
+        // tooltip repeats a name the row already shows whole; a cut name keeps its own.
+        #expect(source.contains(".transcriberPointer()"))
+        #expect(!source.contains(".transcriberHelp(content.name)"))
+        #expect(TranscriberCutTextLogic.help(full: longName, isCut: true, explanation: "") == longName)
+    }
+
+    @Test("the older row claims the hand and no tooltip repeats its whole words")
+    @MainActor
+    func olderRowClaimsHandWithoutRepeatingTooltip() throws {
+        let layout = TranscriberTableColumnLayout(
+            columns: [TranscriberTableColumn(key: FoldersColumn.name, title: "Name", alignsTrailing: false)],
+            widths: [.name: rem(320)])
+        let title = "Show 4 older meetings"
+        let row = TranscriberFolderTreeRow(
+            content: TranscriberFolderTreeRowContent(kind: .more, depth: 1, name: title, spoken: title),
+            layout: layout, isSelected: false, onSelect: {}, onOpen: {}, onToggle: {},
+            marks: { EmptyView() }, people: { EmptyView() }, editor: EmptyView?.none)
+            .frame(width: rem(360), height: rem(TranscriberFolderTreeRowMetrics.height.height))
+        var kinds: [TranscriberPointerKind] = []
+        TranscriberPointerLog.observer = { kinds.append($0) }
+        defer { TranscriberPointerLog.observer = nil }
+        let probe = RenderedViewProbe(row, width: rem(360),
+                                      height: rem(TranscriberFolderTreeRowMetrics.height.height))
+        defer { probe.close() }
+        // The hand is claimed for the row, as for every clickable control.
+        #expect(kinds.contains(.hand))
+        // No tooltip repeats the words the row already shows whole.
+        #expect(!probe.nodes.contains { ($0.help ?? "") == title })
+        let source = try appSource("native/sources/native-app/design-system/organisms/folder-tree-row.swift")
+        #expect(source.contains(".transcriberPointer()"))
+        #expect(!source.contains(".transcriberHelp(content.name)"))
+    }
+
+    /// Every kind of row of the list goes through the one shared row, which claims the hand and
+    /// repeats no whole words as a tooltip: library, folder, unfiled, recent, meeting, older.
+    @Test("every kind of row claims the hand and repeats no whole words")
+    @MainActor
+    func everyRowKindClaimsTheHand() throws {
+        let layout = TranscriberTableColumnLayout(
+            columns: [TranscriberTableColumn(key: FoldersColumn.name, title: "Name", alignsTrailing: false)],
+            widths: [.name: rem(320)])
+        // The six kinds of the list and the row content the page builds for each.
+        let kinds: [(String, TranscriberFolderTreeRowContent.Kind, String)] = [
+            ("library", .folder(isOpen: true, symbol: .userSound), "Meetings"),
+            ("folder", .folder(isOpen: false, symbol: .folderSimple), "Client projects"),
+            ("unfiled", .folder(isOpen: true, symbol: .tray), "Unfiled"),
+            ("recent", .meeting(glyph: .symbol("waveform")), "Zorvane plan"),
+            ("meeting", .meeting(glyph: .symbol("waveform")), "Fen-Karu retro"),
+            ("older", .more, "Show 4 older meetings"),
+        ]
+        for (label, kind, name) in kinds {
+            let row = TranscriberFolderTreeRow(
+                content: TranscriberFolderTreeRowContent(kind: kind, depth: 0, name: name, spoken: name),
+                layout: layout, isSelected: false, onSelect: {}, onOpen: {}, onToggle: {},
+                marks: { EmptyView() }, people: { EmptyView() }, editor: EmptyView?.none)
+                .frame(width: rem(360), height: rem(TranscriberFolderTreeRowMetrics.height.height))
+            var pointers: [TranscriberPointerKind] = []
+            TranscriberPointerLog.observer = { pointers.append($0) }
+            defer { TranscriberPointerLog.observer = nil }
+            let probe = RenderedViewProbe(row, width: rem(360),
+                                          height: rem(TranscriberFolderTreeRowMetrics.height.height))
+            defer { probe.close() }
+            #expect(pointers.contains(.hand), "\(label) claims the hand")
+            #expect(!probe.nodes.contains { ($0.help ?? "") == name }, "\(label) repeats its words")
+        }
+        // The page routes every kind through the one shared row.
+        let page = try appSource("native/sources/native-app/folders-page.swift")
+        for branch in ["case .library, .unfiled, .folder:", "case .meeting, .recent:", "case .older:"] {
+            #expect(page.contains(branch), "foldersRow covers \(branch)")
+        }
     }
 
     @Test("a meeting that records shows its live glyph in the tree")

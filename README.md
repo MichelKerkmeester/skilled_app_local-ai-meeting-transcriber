@@ -146,7 +146,7 @@ Every meeting has one place: your folders, with this week above them. Click a me
   <img src="app/design-system/pages/meetings/screenshots/meetings-2.png" alt="The Meetings page with the Zorvane quarterly planning chosen in its folder, and a panel with its summary, two decisions and two open action items" width="900" />
 </p>
 
-- **Your week at a glance** - each meeting in the colour of its folder. Empty days stay out of the way, and you join the next one from there
+- **Your week at a glance** - each meeting in the colour of its folder. Empty days stay out of the way, past days can hide too, and you join the next one from there
 - **Folders inside folders** - drag meetings and folders where they belong, or choose one in the sidebar to see only that folder
 - **Folder facts** - total time, meetings per week, who is there most often and what is still open
 - **Search and filter** - find a meeting by its title, its words or the people in it
@@ -164,10 +164,10 @@ See your day, week or month in one place. Choose a meeting to read what was agre
   <img src="app/design-system/pages/calendar/screenshots/readme-calendar.png" alt="The week of 7 to 13 December 2026 with coloured meeting blocks and the Quillet weekly sync chosen, its last time and open tasks in the pane at the right" width="900" />
 </p>
 
-- **Fills your window** - a longer meeting takes more room and shows its people and folder
-- **Coloured by folder** - you recognise a project before you read the title
+- **Room to scroll** - a longer meeting takes more room, the hours scroll, and a tall block shows its people and folder
+- **Coloured by calendar** - you recognise the calendar before you read the title
 - **Join from the block** - or open the notes when the meeting is over
-- **Jump anywhere** - press the date to pick a month
+- **Jump anywhere** - the small month in the calendar column picks a day, and the date title opens it while the column is folded
 - **Your calendars** - reads the calendars on your Mac, and you choose which ones count
 - **Alerts you can't miss** - a full-screen notice before a meeting, with Join, Snooze and a sound you choose
 

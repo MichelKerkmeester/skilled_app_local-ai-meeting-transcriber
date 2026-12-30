@@ -11,12 +11,12 @@ import SwiftUI
 import TranscriberCore
 
 // MARK: - 1. PREFERENCE
-/// The new page stands behind a stored choice that is off and that no screen offers, so the
-/// page people see stays the present one.
+/// The new page is the page a person sees. The stored choice is honoured either way and an
+/// unset key means on, so going back to the old page stays possible with a stored false.
 enum CalendarScreenPreference {
     static let key = "calendar.screen.enabled"
 
-    static func isOn(_ store: UserDefaults = .standard) -> Bool { store.bool(forKey: key) }
+    static func isOn(_ store: UserDefaults = .standard) -> Bool { store.object(forKey: key) == nil || store.bool(forKey: key) }
 }
 
 // MARK: - 2. SHOWN SPAN

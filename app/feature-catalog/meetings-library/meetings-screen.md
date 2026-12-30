@@ -26,7 +26,7 @@ The user opens it from the "Meetings" item in the sidebar. A folder in the sideb
 
 The search field reads "Search meetings and folders…" unscoped, or "Search <folder>…" scoped, and narrows the tree to matches and the folders above them. While a word stands in the field, each meeting row ends its name with the count of matches the search index holds, and the field ends with the total over the filtered full list, with the person and date filters applied. The Filter menu holds the sort, the date range, the scope with folders, activity, sources and People, and Privacy. New folder stands in the tools row and in Actions. Copy notes, Export and Ask are in the Actions panel, and Ask also answers Command-J. An activity turns the page into the activity feed. Picking Meetings in the same menus returns. iCloud sync is the action panel's "Sync with iCloud" command, or "Set up iCloud sync…" while sync is off.
 
-A date range and a person stand as chips in the tools row, each with a cross that removes it. While privacy is on, its switch stands in the row and its note stands as the first quiet line inside the list, on the text line of the names, scrolling away with the rows.
+A date range and a person stand as chips in the tools row, each with a cross that removes it. While privacy is on, its switch stands in the row alone; the list carries no note.
 
 Each meeting row shows up to three of its people as initials avatars, state marks such as "Recording", "Paused", "Starting", "Interrupted", "Processing" or "Failed", the device tag of a synced meeting and an "N open" tag where tasks wait. A saved recording draws no symbol. VoiceOver reads Saved recording, and the panel fact line says Recording saved where one stands. A Granola import shows no length. "Interrupted" is a stored recording without an end that is not the one running now. Its menu says so and offers no Stop, Pause or Discard. While another meeting records, the menu names it and offers Open for it.
 
@@ -48,7 +48,7 @@ A meeting length reads in one short form everywhere, such as 25m or 1h 05m. Whil
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/folders-page.swift` | View | line 804: MeetingsView holds the one page in its foldersPage |
+| `native/sources/native-app/folders-page.swift` | View | line 806: MeetingsView holds the one page in its foldersPage |
 | `native/sources/native-app/folders-tree.swift` | Shared | The tree rows, first use, scope and columns |
 | `native/sources/native-app/folders-panel.swift` | Shared | The folder panel facts |
 | `native/sources/native-app/meetings-week.swift` | Shared | The week strip rules |

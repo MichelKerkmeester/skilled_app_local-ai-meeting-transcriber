@@ -19,7 +19,7 @@ The shared figures line of the meetings area, with the Privacy switch and its ex
 
 - The activity feed figures line, through `TranscriberStatsLine`.
 - `TranscriberPrivacyControl` on the activity feed, or in the Meetings and Folders page bars while Privacy is on.
-- `TranscriberPrivacyNote` under the line or bar while Privacy is on.
+- `TranscriberPrivacyNote` under the activity feed's line while Privacy is on. The Meetings list keeps the switch alone.
 - `TranscriberPrivacyLogic.explanation` as the one warning beside the switch.
 - Never rely on a native tooltip alone for the explanation.
 
@@ -39,7 +39,7 @@ The shared figures line of the meetings area, with the Privacy switch and its ex
 
 - `TranscriberStatsLine` draws figures as one row of quiet buttons, each a medium `textPrimary` value with its `textTertiary` label.
 - `TranscriberPrivacyControl` draws the Privacy label and `eyeSlash` glyph beside the switch. With `showsTitle` off it keeps the glyph and switch for a narrow row.
-- `TranscriberPrivacyNote` draws the note under the line or row while Privacy is on.
+- `TranscriberPrivacyNote` draws the note under the activity feed's line while Privacy is on.
 - `TranscriberPrivacyLogic` holds the note, the explanation and the announcement. The note names what stays on this Mac.
 - The line uses 12 point `caption` with tabular digits and the 26 by 15 compact switch.
 

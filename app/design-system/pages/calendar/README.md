@@ -6,11 +6,13 @@ Calendar shows recorded meetings and events by day, week and month.
 
 | Fact | Value |
 |---|---|
-| Opens from | Sidebar, Command-8 |
-| Main code | [`calendar-page-view.swift`](../../../native/sources/native-app/calendar-page-view.swift) |
-| Words | [`calendar-copy.swift`](../../../native/sources/native-app/calendar-copy.swift) |
+| Opens from | The page a person sees opens from the sidebar and Command-8. A stored false brings this older page back |
+| Main code | [`calendar-screen.swift`](../../../native/sources/native-app/calendar-screen.swift) for the page a person sees, [`calendar-page-view.swift`](../../../native/sources/native-app/calendar-page-view.swift) for this older page |
+| Words | [`calendar-screen-copy.swift`](../../../native/sources/native-app/calendar-screen-copy.swift) and [`calendar-copy.swift`](../../../native/sources/native-app/calendar-copy.swift) |
 
-A new page is being built beside this one, in `calendar-screen*.swift`. It stands behind a stored choice that is off and that no screen offers, so nothing on this page is about it.
+The page a person sees stands in `calendar-screen*.swift`, with `CalendarScreen` in `calendar-screen.swift` as its root view. An unset stored choice means on, so the new page is the default.
+
+A stored false brings the older page back, and the words below describe that older page.
 
 ## What you can do
 
@@ -118,9 +120,9 @@ A new page is being built beside this one, in `calendar-screen*.swift`. It stand
 - `Command-T`: joins the next meeting.
 - `Escape`: closes the picker or the meeting pane.
 
-### Keys of the new page
+### Keys of the page a person sees
 
-The new page stands behind its preference. It keeps the keys above, but not in a field, and no key steps to other days under an open form.
+The page in `calendar-screen*.swift` is on by default. It keeps the keys above, but not in a field, and no key steps to other days under an open form.
 
 - `C`: a new event.
 - `J` and `K`: one step back and on.
@@ -128,7 +130,7 @@ The new page stands behind its preference. It keeps the keys above, but not in a
 - `/`: searches the calendar. `?`: opens the Actions panel, which lists every command with its key.
 - `[` and `]`: show or hide the calendar column and the details panel.
 
-### Keys for the chosen event and the picker
+### Keys for the chosen event, on the page a person sees
 
 - `Up` and `Down`: choose the block before or after. While the date picker is open the arrows move its day and `Return` takes it.
 - `Command` with an arrow: moves the chosen event a quarter hour or a day. With `Shift`, moves its end.

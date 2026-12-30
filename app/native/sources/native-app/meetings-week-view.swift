@@ -48,6 +48,8 @@ struct MeetingsWeekRenderState: Equatable {
     var hoveredCard: TodayCardID? = nil
     /// The empty-days choice of a picture. Nil keeps the page choice.
     var hideEmptyDays: Bool? = nil
+    /// The past-days choice of a picture. Nil keeps the page choice.
+    var hidePastDays: Bool? = nil
 }
 
 private struct MeetingsWeekRenderKey: EnvironmentKey {
@@ -75,6 +77,7 @@ struct MeetingsWeekTimelineKey: Equatable {
     let hasComing: Bool
     let isFolded: Bool
     let hidesEmptyDays: Bool
+    let hidesPastDays: Bool
     let liveWeekCard: TodayCard?
     let calendarAccessNotice: CalendarAccessNotice?
 }
@@ -115,6 +118,8 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
     let isFolded: Bool
     /// Whether days without meetings are hidden. A picture may override it.
     let hidesEmptyDays: Bool
+    /// Whether the days before today are hidden. A picture may override it.
+    let hidesPastDays: Bool
     let onPreviousWeek: () -> Void
     let onNextWeek: () -> Void
     let onToday: () -> Void
@@ -123,6 +128,7 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
     let onOpenCalendar: () -> Void
     let onToggleFold: () -> Void
     let onToggleHideEmptyDays: () -> Void
+    let onToggleHidePastDays: () -> Void
     let onSelectCard: (TodayCard) -> Void
     let onActivateCard: (TodayCard) -> Void
     let onJoinCard: (TodayCard) -> Void
@@ -141,14 +147,29 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
         renderState?.hideEmptyDays ?? hidesEmptyDays
     }
 
-    private var shownDays: [MeetingsWeekPreparedDay] {
-        guard effectiveHidesEmptyDays else { return week.days }
-        let busy = week.days.filter { !$0.shown.isEmpty || $0.overflow > 0 }
-        return busy.isEmpty ? week.days : busy
+    private var effectiveHidesPastDays: Bool {
+        renderState?.hidePastDays ?? hidesPastDays
     }
 
-    private var hiddenDayCount: Int {
-        max(0, week.days.count - shownDays.count)
+    /// The days under the past choice alone, for the count its button speaks.
+    private var daysAfterPastChoice: [MeetingsWeekPreparedDay] {
+        MeetingsWeekLogic.shownDays(week.days, today: today,
+                                    hidesEmpty: false, hidesPast: effectiveHidesPastDays)
+    }
+
+    private var shownDays: [MeetingsWeekPreparedDay] {
+        MeetingsWeekLogic.shownDays(week.days, today: today,
+                                    hidesEmpty: effectiveHidesEmptyDays, hidesPast: effectiveHidesPastDays)
+    }
+
+    /// The days the past choice hides, for the value its button speaks.
+    private var pastHiddenDayCount: Int {
+        max(0, week.days.count - daysAfterPastChoice.count)
+    }
+
+    /// The days the empty choice hides beside the past choice, for the value its button speaks.
+    private var emptyHiddenDayCount: Int {
+        max(0, daysAfterPastChoice.count - shownDays.count)
     }
 
     private var singleDay: Bool { shownDays.count == 1 }
@@ -258,10 +279,19 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
                 }
                 .transcriberIconButton(help: effectiveHidesEmptyDays ? MeetingsCopy.Week.showAllDays : MeetingsCopy.Week.hideEmptyDays, size: .compact, tone: effectiveHidesEmptyDays ? .secondary : .quiet)
                 .accessibilityLabel(effectiveHidesEmptyDays ? MeetingsCopy.Week.showAllDays : MeetingsCopy.Week.hideEmptyDays)
-                .accessibilityValue(hiddenDayCount > 0
-                    ? MeetingsCopy.Week.hiddenDays(hiddenDayCount) : "")
+                .accessibilityValue(emptyHiddenDayCount > 0
+                    ? MeetingsCopy.Week.hiddenDays(emptyHiddenDayCount) : "")
                 .accessibilityAddTraits(effectiveHidesEmptyDays ? [.isSelected] : [])
                 .accessibilityIdentifier("meetings.week.hideEmptyDays")
+                Button(action: onToggleHidePastDays) {
+                    TranscriberIcon(.clockCounterClockwise, size: TranscriberTheme.glyphMedium)
+                }
+                .transcriberIconButton(help: effectiveHidesPastDays ? MeetingsCopy.Week.showPastDays : MeetingsCopy.Week.hidePastDays, size: .compact, tone: effectiveHidesPastDays ? .secondary : .quiet)
+                .accessibilityLabel(effectiveHidesPastDays ? MeetingsCopy.Week.showPastDays : MeetingsCopy.Week.hidePastDays)
+                .accessibilityValue(pastHiddenDayCount > 0
+                    ? MeetingsCopy.Week.hiddenPastDays(pastHiddenDayCount) : "")
+                .accessibilityAddTraits(effectiveHidesPastDays ? [.isSelected] : [])
+                .accessibilityIdentifier("meetings.week.hidePastDays")
             }
             Button(action: onOpenCalendar) {
                 // In the narrow page the icon stands alone, never a cut word.
@@ -632,14 +662,37 @@ struct MeetingsWeekBlock: View {
         }
     }
 
+    /// The stored meeting's status, nil for a coming event, which was never recorded.
+    private var status: MeetingStatus? {
+        if case .recorded(let value) = card.kind { return value }
+        return nil
+    }
+
+    /// True when the block reads grey: over, and the app holds a recording or a transcript
+    /// for it. A block that runs now, records or processes now, is still to come, or is over
+    /// but was never recorded keeps its colour.
+    private var isQuiet: Bool {
+        CalendarBlockQuietLogic.isQuiet(
+            isLive: card.kind == .live, status: status,
+            holdsRecordingOrTranscript: card.holdsRecordingOrTranscript, end: card.end, now: now)
+    }
+
     private var palette: CalendarBlockPalette {
         // A block that has ended reads as past in the past colours, also a coming event
         // with no stored recording, so a past meeting never looks like a coming one.
         let past = MeetingsWeekLogic.isPast(card, now: now)
         let started = !past && kind == .upcoming && card.start <= now && card.end > now
-        return CalendarBlockPalette.resolve(kind: past ? .recorded : kind, started: started,
-                                            folderColour: presentation.folderColour,
-                                            chosen: presentation.isSelected, hovered: false)
+        var palette = CalendarBlockPalette.resolve(kind: past ? .recorded : kind, started: started,
+                                                   folderColour: presentation.folderColour,
+                                                   chosen: presentation.isSelected, hovered: false)
+        if isQuiet {
+            // The quieter look of an ended, recorded meeting: gray words, while the bar
+            // keeps the folder colour at the past strength, because the colour says which
+            // folder it is. A block never recorded keeps its white words.
+            palette.titleInk = TranscriberTheme.textTertiary
+            palette.timeInk = TranscriberTheme.textTertiary
+        }
+        return palette
     }
 
     private var spoken: String {
@@ -684,7 +737,7 @@ struct MeetingsWeekBlock: View {
                     title: card.title, meta: cardMeta, tone: cardTone,
                     isSelected: presentation.isSelected,
                     action: joinAction,
-                    form: .card, lineColor: palette.line,
+                    form: .card, lineColor: palette.line, titleInk: palette.titleInk,
                     helpText: help,
                     forceHover: presentation.isHovered,
                     accessibilityLabel: spoken,

@@ -556,6 +556,10 @@ struct MeetingsView: View {
     /// the titles of the busy days get their width. The choice is remembered, and it changes no
     /// content of the page.
     @AppStorage("meetings.week.hideEmptyDays") var hideEmptyDays = true
+    /// Whether the week strip hides the days before today in the week that holds it. Off
+    /// from the start, so the whole week stands until the person asks. The choice is
+    /// remembered, and it changes no content of the page.
+    @AppStorage("meetings.week.hidePastDays") var hidePastDays = false
     /// The column widths of the list as a person pulled them, and the ones of a pull that still runs.
     @AppStorage("meetings.list.columnWidths") var meetingsColumnWidths = ""
     @State var meetingsColumnDraft: [FoldersColumn: CGFloat]?

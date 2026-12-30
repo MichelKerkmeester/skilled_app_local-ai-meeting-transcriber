@@ -661,6 +661,22 @@ struct CalendarBlockPalette: Equatable {
     }
 }
 
+/// The grey rule of a block, one pure function the week strip and the Calendar page both read.
+/// A block reads grey when it is over and the app holds a recording or a transcript for it.
+/// A block that runs now, records or processes now, is still to come, or is over but was never
+/// recorded keeps its colour, so it stays visible that nothing was recorded.
+enum CalendarBlockQuietLogic {
+    /// `holdsRecordingOrTranscript` is the app's answer for the block: a stored recording or
+    /// transcript stands for it. `status` is the stored meeting's status, nil for a coming
+    /// event, which was never recorded.
+    static func isQuiet(isLive: Bool, status: MeetingStatus?, holdsRecordingOrTranscript: Bool,
+                        end: Date, now: Date) -> Bool {
+        guard !isLive, end <= now else { return false }
+        guard status != .recording && status != .processing else { return false }
+        return holdsRecordingOrTranscript
+    }
+}
+
 // MARK: - 3. SNAPSHOT
 /// The pure rules of the day page: which meetings stand on the day, how the blocks overlap, what
 /// each card prepares or left open, and the counts the bar and the columns read.

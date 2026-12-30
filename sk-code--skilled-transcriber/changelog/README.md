@@ -28,6 +28,10 @@ Each release gets one file named after its version on the pre-release `0.1.x` li
 | [`v0.1.2.0.md`](./v0.1.2.0.md) | The references and templates repaired against the current app code |
 | [`v0.1.3.0.md`](./v0.1.3.0.md) | The folder command surface, its synthetic suite and the open-app relay |
 | [`v0.1.4.0.md`](./v0.1.4.0.md) | Playbook and docs in step |
+| [`v0.1.5.0.md`](./v0.1.5.0.md) | The shared page bar and detail pane, and how a built page is compared with its drawing |
+| [`v0.1.6.0.md`](./v0.1.6.0.md) | Component rules for the new Meetings page, the coloured meeting lines and settings without cards |
+| [`v0.1.7.0.md`](./v0.1.7.0.md) | Buttons that rest on a dark face, and the README line of a feature |
+| [`v0.1.8.0.md`](./v0.1.8.0.md) | Speed measurement, the interface finder, one gate rule and the Python design checks |
 
 ---
 

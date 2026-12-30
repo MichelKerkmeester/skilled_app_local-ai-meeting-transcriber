@@ -42,6 +42,9 @@ Each release gets one file named after its version, such as `v0.1.3.0.md`. The f
 | [`v0.1.16.0.md`](./v0.1.16.0.md) | Asked meeting folder management through `transcriber-cli folders`, with private backups, confirmed delete and an open-app relay |
 | [`v0.1.17.0.md`](./v0.1.17.0.md) | Safer meeting workflows and clear Daily folder choice |
 | [`v0.1.17.1.md`](./v0.1.17.1.md) | Settings from the command line, with guarded writes and refusals |
+| [`v0.1.18.0.md`](./v0.1.18.0.md) | Templates made through the command line, with one worked example |
+| [`v0.1.19.0.md`](./v0.1.19.0.md) | Files imported as meetings, and note colors that stay when notes are written back |
+| [`v0.1.20.0.md`](./v0.1.20.0.md) | The Do not share mark, with the command that sets it and the scripts that leave marked meetings out |
 
 ---
 

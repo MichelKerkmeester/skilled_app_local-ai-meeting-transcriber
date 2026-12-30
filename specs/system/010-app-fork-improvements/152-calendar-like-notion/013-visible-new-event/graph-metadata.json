@@ -44,7 +44,7 @@
     "entities": [],
     "causal_summary": "The new Calendar page can make an event in Google Calendar, but only through Actions and the key C",
     "created_at": "2026-12-30T10:23:22Z",
-    "last_save_at": "2026-12-30T13:02:29.968Z",
+    "last_save_at": "2026-12-30T14:09:48.518Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -53,13 +53,13 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:6a551e1b444d7c4cbfbf8f67f5bbd41228df8e828e202b9db4e45dfe69be15ac",
+    "source_fingerprint": "sha256:b016c4b6ffe4bbe610d4efc42650bd806bb75d9c3982b4288bbdf2e8caf4e4fe",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "77cbfda1af09cb7879e714e820b9b91b150ab2ae2b832b42aab62da51fc86610",
       "plan.md": "5c009fb01f3870cd2f013bb90a6cc9b6474e3df22ddd6831b8d455243ce6e7d7",
-      "tasks.md": "484e62fe2e621014da7f8c054531dda5e7bd8cd9c07bc81417e57a53c4d7dc30",
-      "implementation-summary.md": "248676b016223550fd4dc065577b3644a16b1b74c3fe11d247491abc792a822c"
+      "tasks.md": "60fe0b4aa41f5c2702ae0f64630df252e61c7451c5644d49955a4e74598eafcf",
+      "implementation-summary.md": "715903f1da48d941e60468ccf3bafe638a63ec89e336d38de4c2faac51e7ece2"
     },
     "last_active_child_id": null,
     "last_active_at": null

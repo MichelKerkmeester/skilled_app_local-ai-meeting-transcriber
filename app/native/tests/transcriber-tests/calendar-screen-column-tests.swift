@@ -212,19 +212,28 @@ struct CalendarScreenColumnTests {
         #expect(host.probe.node(label: "Team")?.value?.contains(CalendarScreenColumnCopy.defaultMark) == true)
     }
 
-    @Test("the new event button opens a draft in the panel and closes a column over the grid")
+    @Test("the column keeps the search alone, and the head's action makes the new event")
     func newEventButton() async throws {
         let host = try await host()
         defer { host.probe.close() }
-        host.model.isColumnOpen = true
-        #expect(try #require(host.probe.node(label: CalendarScreenColumnCopy.newEvent)).press())
+        // The page shows one New event button, in the head; the column keeps the search.
+        #expect(host.probe.node(label: "New event") == nil, "the column still carries a second pencil")
+        #expect(try #require(host.probe.node(label: CalendarScreenColumnCopy.search)).press())
+        await host.probe.settle()
+        #expect(host.probe.isTypingTarget)
+        // The head's button calls the same action, which opens the same draft.
+        let context = CalendarScreenContext(
+            appState: host.fixture.appState, controller: host.fixture.controller, model: host.model,
+            gate: CalendarScreenCommit(appState: host.fixture.appState, controller: host.fixture.controller, model: host.model),
+            span: CalendarScreenSpan.make(mode: .week, anchor: Self.date(10), gridWidth: 900, calendar: .current),
+            data: CalendarScreenData(recordedLanded: true, eventsLanded: true), now: Self.date(10, 13, 35))
+        CalendarScreenActions(context: context).newEvent()
         guard case .draft(let draft) = host.model.panelContent else {
             Issue.record("No draft opened")
             return
         }
         #expect(draft.event.start == Self.date(10, 14))
         #expect(draft.target?.calendar.id == "alex")
-        #expect(!host.model.isColumnOpen)
     }
 
     @Test("search opens a field with the caret in it")

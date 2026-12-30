@@ -6,7 +6,10 @@ import SwiftUI
 
 /// The one head row of the new Calendar page: the month and week at the left, the page's
 /// controls at the right. A row too short for all of it gives up words before it cuts one: Ask
-/// and Actions fold into one button, then the month takes its short name and the week goes.
+/// and Actions fold into one button, then the New event button loses its key cap, then the
+/// month takes its short name and the week goes, then the panel button and Today's word. The
+/// New event word itself stays while it fits beside what remains and gives way to its mark
+/// only where it does not.
 struct CalendarScreenHead: View {
     let title: String
     let shortTitle: String
@@ -36,18 +39,36 @@ struct CalendarScreenHead: View {
         let run: () -> Void
     }
 
+    /// One way the row can stand, widest first. Each step gives something up before anything is
+    /// cut: Ask and Actions fold into one button (`folded`), the New event button loses its key
+    /// cap (`foldedNoCap`), the month takes its short name and the week goes (`short`), the panel
+    /// button and Today's word go (`tight`), the New event word gives way to its mark where it
+    /// does not fit (`tightMark`), and the view menu and the arrows go (`tightest`,
+    /// `tightestMark`). `tightJoin` stands in beside a join button: the Today button and the main
+    /// action give way, which their keys and the Actions panel still do, so the view and the
+    /// arrows stay.
     enum Form: CaseIterable {
-        /// `tight` leaves the panel button to the Actions panel, and `tightest` the view and the
-        /// arrows too, so a head of any width keeps every control whole; Today keeps its letter
-        /// there and the main action its mark. `tightJoin` stands in for `tight` beside a join
-        /// button: the Today button and the main action give way, which their keys and the
-        /// Actions panel still do, so the view and the arrows stay.
-        case full, folded, short, tight, tightJoin, tightest
+        case full, folded, foldedNoCap, short, tight, tightMark, tightJoin, tightest, tightestMark
 
         var folds: Bool { self != .full }
-        var isShort: Bool { self != .full && self != .folded }
-        var showsPanelButton: Bool { self == .full || self == .folded || self == .short }
+        var isShort: Bool { self != .full && self != .folded && self != .foldedNoCap }
+        var showsPanelButton: Bool { self == .full || self == .folded || self == .foldedNoCap || self == .short }
+        /// Today keeps its word while the panel button stands beside it, and its letter below.
+        var todayKeepsWord: Bool { showsPanelButton }
+        /// The main action's label in this form: the word with its key cap, the word alone, or
+        /// the mark with its tooltip. The cap gives way before the word, and the word only where
+        /// it does not fit.
+        var newEventLabel: NewEventLabel {
+            switch self {
+            case .full, .folded: .wordAndKey
+            case .foldedNoCap, .short, .tight, .tightest: .word
+            case .tightMark, .tightJoin, .tightestMark: .mark
+            }
+        }
     }
+
+    /// The label of the head's main action in one form of the row.
+    enum NewEventLabel { case wordAndKey, word, mark }
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -89,14 +110,14 @@ struct CalendarScreenHead: View {
                     .frame(width: TranscriberTheme.hairline, height: rem(CalendarScreenLayout.ruleHeight))
                     .accessibilityHidden(true)
             }
-            if form != .tightest {
+            if form != .tightest && form != .tightestMark {
                 viewMenu
                 if form != .tightJoin { todayButton(form) }
                 iconButton(.caretLeft, label: stepLabel(-1)) { onStep(-1) }
                 iconButton(.caretRight, label: stepLabel(1)) { onStep(1) }
             } else if join == nil {
                 // At the narrowest width the view and the arrows stand in Actions; Today keeps
-                // its letter and the main action its mark, so nothing is only a key.
+                // its letter and the main action its word or mark, so nothing is only a key.
                 todayButton(form)
             }
             if form.folds {
@@ -112,7 +133,7 @@ struct CalendarScreenHead: View {
     private func todayButton(_ form: Form) -> some View {
         Button(action: onToday) {
             // The key's letter stands for the word where the word has no room.
-            TranscriberButtonLabel(form == .tight || form == .tightest ? CalendarScreenCopy.todayLetter : CalendarCopy.Shared.today)
+            TranscriberButtonLabel(form.todayKeepsWord ? CalendarCopy.Shared.today : CalendarScreenCopy.todayLetter)
         }
         .buttonStyle(.transcriber(.secondary, size: .regular))
         .fixedSize()
@@ -148,14 +169,19 @@ struct CalendarScreenHead: View {
         .accessibilityLabel(word)
     }
 
-    /// The page's main action: a new event. A wide head shows the word with its key; a narrower
-    /// one gives the word up before anything else is cut and keeps the mark with its tooltip.
+    /// The page's main action: a new event. The word shows with its key cap while both fit,
+    /// then alone once the cap has given way, and gives way to the mark with its tooltip only
+    /// where the word itself does not fit.
     @ViewBuilder
     private func newEventButton(_ form: Form) -> some View {
-        if form == .full {
+        switch form.newEventLabel {
+        case .wordAndKey:
             wordButton(CalendarScreenCopy.newEvent, shortcut: TranscriberShortcut("c"), action: onNewEvent)
                 .transcriberHelp(CalendarScreenCopy.newEvent)
-        } else {
+        case .word:
+            wordButton(CalendarScreenCopy.newEvent, shortcut: nil, action: onNewEvent)
+                .transcriberHelp(CalendarScreenCopy.newEvent)
+        case .mark:
             iconButton(.notePencil, label: CalendarScreenCopy.newEvent, action: onNewEvent)
         }
     }

@@ -19,6 +19,9 @@ struct CalendarScreenGridBlock: Identifiable, Equatable {
     var isLive = false
     /// A finished recording stands behind the block.
     var isRecorded = false
+    /// Over and recorded: the block reads quiet, by the shared rule the week strip reads.
+    /// An event no meeting stands for was never recorded, so it never reads quiet.
+    var isQuiet = false
     var isDeclined = false
     var isUnanswered = false
     /// A block that is asked for and not written yet.
@@ -170,7 +173,11 @@ enum CalendarScreenGridModel {
             block.hue = CalendarScreenHue.nearest(hexString: copies.first?.calendarColorHex)
             block.isLive = isLive
             block.isPast = !isLive && end <= now
-            block.isRecorded = !isLive && meeting.status != .noteOnly && length > 0
+            let recorded = !isLive && meeting.status != .noteOnly && length > 0
+            block.isRecorded = recorded
+            block.isQuiet = CalendarBlockQuietLogic.isQuiet(
+                isLive: isLive, status: meeting.status, holdsRecordingOrTranscript: recorded,
+                end: end, now: now)
             block.event = copies.first
             block.meetingID = meeting.id
             block.attendees = inputs.attendeesByMeeting[meeting.id] ?? []

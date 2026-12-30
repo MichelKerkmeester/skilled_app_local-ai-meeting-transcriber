@@ -1128,7 +1128,9 @@ final class Fixture {
         veilBlocked = false
         veilCaptureMode = nil
         state.selectedTab = .meetings
-        state.usesCalendarScreen = false
+        // Back to what a fresh app state holds: the new Calendar page is on unless a stored
+        // choice says otherwise, and a picture of the old page says so in its own prepare.
+        state.usesCalendarScreen = CalendarScreenPreference.isOn()
         state.chatPageMode = .chat
         state.selectedSettingsPane = .general
         state.selectedSettingsTab = .general
@@ -5003,7 +5005,7 @@ enum ScreenCatalog {
                 fixture.appState.meetingsActivity = .all
                 fixture.openPanel = .actions
             },
-            page("14c-meetings-privacy-on", "Meetings with Privacy on: the switch lit in the tools row and its note under the search row") { fixture in
+            page("14c-meetings-privacy-on", "Meetings with Privacy on: the switch lit in the tools row, and no note in the list") { fixture in
                 // The fixture day, so the Today band agrees with the live standup in the list.
                 fixture.showToday()
                 fixture.appState.privateMode = true
@@ -6677,6 +6679,8 @@ enum ScreenCatalog {
             size: NSSize(width: 1225, height: 800),
             prepare: { fixture in
                 fixture.appState.selectedTab = .calendar
+                // This picture documents the old page, so it names its choice itself.
+                fixture.appState.usesCalendarScreen = false
                 fixture.appState.calendarPageDay = Calendar.current.startOfDay(for: now)
                 fixture.appState.totalMeetingCount = 37
                 if let folderID = fixture.folderID("Client projects") {

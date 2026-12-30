@@ -283,10 +283,12 @@ struct TranscriberFolderTreeRow<Marks: View, People: View, Editor: View>: View {
         }
         .contentShape(Rectangle())
         .onTapGesture(count: 2, perform: onOpen)
+        // The chain of the shared list row: the hand, and no help over the row. A cut
+        // name keeps its whole words as its own tooltip; a name shown whole gets none,
+        // so no tooltip repeats the words the row already shows.
         .transcriberPointer()
         .simultaneousGesture(TapGesture().onEnded { onSelect() })
         .onHover { isHovering = $0 }
-        .transcriberHelp(content.name)
         .accessibilityElement(children: .contain)
     }
 

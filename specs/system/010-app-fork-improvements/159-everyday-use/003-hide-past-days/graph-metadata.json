@@ -13,7 +13,8 @@
     "trigger_phrases": [
       "hide past days in the timeline spec",
       "hide past days in the timeline plan",
-      "hide past days in the timeline tasks"
+      "hide past days in the timeline tasks",
+      "hide past days implementation summary"
     ],
     "key_topics": [
       "hide",
@@ -23,18 +24,19 @@
       "spec",
       "plan",
       "tasks",
+      "implementation",
+      "summary",
       "late",
       "week",
-      "strip",
-      "shows",
-      "count"
+      "strip"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
+      "implementation-summary.md",
       "app/native/sources/native-app/meetings-week-view.swift",
       "app/native/sources/native-app/meetings-copy.swift",
       "app/native/tests/transcriber-tests/meetings-area-design-tests.swift"
@@ -42,20 +44,22 @@
     "entities": [],
     "causal_summary": "Late in the week most of the strip shows days that are over, and the days that count are narrow",
     "created_at": "2026-12-30T10:23:14Z",
-    "last_save_at": "2026-12-30T10:23:53.517Z",
+    "last_save_at": "2026-12-30T18:04:57.373Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
-      "tasks.md"
+      "tasks.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b6b89780f21c5290bc81ebab48d1b263c4249a0e27b8eadf0ad020d3253c8c6a",
+    "source_fingerprint": "sha256:7418d5a3a17a708b2d99d249ac9554120a0b941a0d08d09f34e0746130106e78",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d458d9d968850aa559698ad9ec9dae0d7a6394e065d86c779c5451f72497abde",
+      "spec.md": "e9d563049f2156bba5c7ca4cf638c514b83e75962311ee65df42750c8c4cf1ea",
       "plan.md": "91ff3d4e524c046ad036c60f6528c27827c9cc2919bd06fff6914f5ee73ff97e",
-      "tasks.md": "f62a8dd6b2b4602c85c52b00469353170bc0fa98d5b419906e8f1140c24cd671"
+      "tasks.md": "121a8ddc6b6ab99de061177c7d154427c2712f345aa6fbe2667ce033e5ba9b07",
+      "implementation-summary.md": "9c8a3e269ead109c9100a4148c51c33b4c01b116f24ca3c2b992f5f68fb100fc"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -259,11 +259,15 @@ struct CalendarScreenGridView: View {
 
     private func fill(of block: CalendarScreenGridBlock) -> TranscriberEventCardFill {
         let isOpen = block.isDeclined || block.isUnanswered
-        let isQuiet = block.isPast && !block.isActive
+        // The bar weakens on every past block. The quiet words wait for the shared rule,
+        // which stands over and recorded. One never recorded keeps its white words, so the
+        // gap stays visible.
+        let isPast = block.isPast && !block.isActive
+        let isQuiet = block.isQuiet && !block.isActive
         return TranscriberEventCardFill(
             hue: block.isLive ? TranscriberTheme.recording : block.hue.color,
             strength: CalendarScreenTint.fill(isPast: block.isPast, isActive: block.isActive, isPending: isOpen),
-            barStrength: CalendarScreenTint.bar(isPast: isQuiet),
+            barStrength: CalendarScreenTint.bar(isPast: isPast),
             titleInk: block.isDeclined ? TranscriberTheme.textTertiary
                 : isQuiet ? TranscriberTheme.textRow : TranscriberTheme.textPrimary,
             detailInk: isQuiet || block.isDeclined ? TranscriberTheme.textTertiary : TranscriberTheme.textRow,

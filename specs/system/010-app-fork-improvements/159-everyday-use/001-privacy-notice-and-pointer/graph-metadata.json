@@ -13,7 +13,8 @@
     "trigger_phrases": [
       "privacy notice and hand pointer in the meetings list spec",
       "privacy notice and hand pointer in the meetings list plan",
-      "privacy notice and hand pointer in the meetings list tasks"
+      "privacy notice and hand pointer in the meetings list tasks",
+      "privacy notice and pointer implementation summary"
     ],
     "key_topics": [
       "privacy",
@@ -25,16 +26,17 @@
       "spec",
       "plan",
       "tasks",
-      "opens",
-      "line",
-      "repeats"
+      "implementation",
+      "summary",
+      "opens"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
+      "implementation-summary.md",
       "app/native/sources/native-app/folders-page.swift",
       "app/native/sources/native-app/design-system/molecules/list-row.swift",
       "app/native/tests/transcriber-tests/meetings-area-design-tests.swift"
@@ -42,20 +44,22 @@
     "entities": [],
     "causal_summary": "With Privacy on, the meetings list opens with a line that repeats what the switch beside the search field says",
     "created_at": "2026-12-30T10:23:09Z",
-    "last_save_at": "2026-12-30T10:23:53.658Z",
+    "last_save_at": "2026-12-30T18:04:53.703Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
-      "tasks.md"
+      "tasks.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0b11ad8be31b7243e3e75c5f949f4fc2f4fc3dc0219046247416989f6ea0a43a",
+    "source_fingerprint": "sha256:90abdacbf516625be6b55ab00c643a8213d122bf06ba4dd1cf3a36e84c29c69d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "37b61d8bc7bd083a771c4404e18979b84cbe66a05693c1bb7530b4ce1c1a89fe",
+      "spec.md": "2886ff72ab0cc3fc900560b39bc96b898e8e92ec8bc5553c2b1ec18c7a720fc2",
       "plan.md": "93b52d2cb0d95ef0d075b5db53fdab0897cdd0a1c0f9195082e7dc11fa37859a",
-      "tasks.md": "a1c1ccf8ec4c848bc67efc4bfce6cb4d2ffc1c5fb1b625d17764387ac5a155a0"
+      "tasks.md": "b15b788077482dd7e10e8c72fbd228cd84b91271c3731a26c7b8f595f7effe57",
+      "implementation-summary.md": "7aee8878bef0a6da92500dc59163a474f071333b5e9bb79583001504dcaa42f1"
     },
     "last_active_child_id": null,
     "last_active_at": null

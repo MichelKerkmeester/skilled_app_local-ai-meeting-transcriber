@@ -7,8 +7,9 @@ import TranscriberCore
 
 // MARK: - 1. COLUMN
 /// The calendar column left of the grid, as wide as the person pulls it and as high as the page. A narrow
-/// window shows it over the grid instead. It holds search and new event, the month and the
-/// calendars of every account with an eye that hides one on this page only.
+/// window shows it over the grid instead. It holds the search, the month and the calendars of every
+/// account with an eye that hides one on this page only. The page's New event button stands in the
+/// head, not here, so the page never shows the same pencil twice.
 struct CalendarScreenColumnView: View {
     let context: CalendarScreenContext
     /// The drawn width of the column, which the month fills.
@@ -48,7 +49,7 @@ struct CalendarScreenColumnView: View {
     var body: some View {
         let sources = self.sources
         VStack(alignment: .leading, spacing: 0) {
-            topRow(sources)
+            topRow()
                 .padding(.horizontal, inset)
                 .frame(height: rem(CalendarScreenLayout.headHeight))
             CalendarColumnMonth(context: context, form: .column, room: width - 2 * inset, onPick: pick)
@@ -68,9 +69,9 @@ struct CalendarScreenColumnView: View {
         }
     }
 
-    // MARK: Search and new event
+    // MARK: Search
 
-    private func topRow(_ sources: CalendarColumnSources) -> some View {
+    private func topRow() -> some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             if showsSearch {
                 searchField
@@ -79,12 +80,6 @@ struct CalendarScreenColumnView: View {
                     isSearching = true
                 }
                 Spacer(minLength: 0)
-            }
-            edgeButton(.notePencil, label: CalendarScreenColumnCopy.newEvent, edge: .trailing) {
-                model.choose(.draft(CalendarScreenColumnModel.newEvent(
-                    on: context.calendar.startOfDay(for: context.appState.calendarPageDay),
-                    now: context.now, sources: sources)))
-                model.isColumnOpen = false
             }
         }
     }

@@ -258,6 +258,86 @@ struct MeetingsWeekTests {
         #expect(MeetingsWeekLogic.columnWidth(pageWidth: 724, shownCount: 1) == 692)
     }
 
+    /// A day column for the shown-days rule, with invented blocks.
+    private func column(_ date: Date, blocks: Int, calendar: Calendar) -> MeetingsWeekDay {
+        let cards = (0..<blocks).map { index in
+            TodayCard(id: .event("col-\(Int(date.timeIntervalSince1970))-\(index)"), kind: .upcoming,
+                      title: "Meeting \(index)",
+                      start: date.addingTimeInterval(Double(index) * 3_600),
+                      end: date.addingTimeInterval(Double(index) * 3_600 + 1_800))
+        }
+        return MeetingsWeekDay(day: date, shown: cards, overflow: 0)
+    }
+
+    @Test("The past-days choice hides the days before today in the week that holds it")
+    func pastDaysThisWeek() {
+        let week = (7...13).map { column(day(12, $0), blocks: 0, calendar: calendar) }
+        let today = day(12, 10)
+        let all = MeetingsWeekLogic.shownDays(week, today: today, hidesEmpty: false,
+                                               hidesPast: false, calendar: calendar)
+        #expect(all.count == 7)
+        // Today stands first, also empty, and the days after it keep their place.
+        let kept = MeetingsWeekLogic.shownDays(week, today: today, hidesEmpty: false,
+                                               hidesPast: true, calendar: calendar)
+        #expect(kept.map(\.day) == [day(12, 10), day(12, 11), day(12, 12), day(12, 13)])
+    }
+
+    @Test("A week wholly past or ahead keeps its days under the past-days choice")
+    func pastDaysOtherWeeks() {
+        let lastWeek = (0..<7).map { column(day(11, 30).addingTimeInterval(Double($0) * 86_400), blocks: 1, calendar: calendar) }
+        let nextWeek = (14...20).map { column(day(12, $0), blocks: 1, calendar: calendar) }
+        let today = day(12, 10)
+        #expect(MeetingsWeekLogic.shownDays(lastWeek, today: today, hidesEmpty: false,
+                                            hidesPast: true, calendar: calendar).count == 7)
+        #expect(MeetingsWeekLogic.shownDays(nextWeek, today: today, hidesEmpty: false,
+                                            hidesPast: true, calendar: calendar).count == 7)
+    }
+
+    @Test("At midnight the strip follows the new day")
+    func pastDaysMidnight() {
+        let week = (7...13).map { column(day(12, $0), blocks: 0, calendar: calendar) }
+        let beforeMidnight = day(12, 9).addingTimeInterval(23 * 3_600 + 59 * 60)
+        let afterMidnight = day(12, 10).addingTimeInterval(60)
+        let before = MeetingsWeekLogic.shownDays(week, today: beforeMidnight, hidesEmpty: false,
+                                                 hidesPast: true, calendar: calendar)
+        let after = MeetingsWeekLogic.shownDays(week, today: afterMidnight, hidesEmpty: false,
+                                                hidesPast: true, calendar: calendar)
+        #expect(before.first?.day == day(12, 9))
+        #expect(after.first?.day == day(12, 10))
+    }
+
+    @Test("Both choices together hold, and nothing left shows today")
+    func pastDaysWithEmptyDays() {
+        // Only a day before today holds a block: both choices leave nothing, so today stands.
+        let earlyBusy = (7...13).map { column(day(12, $0), blocks: $0 == 7 ? 1 : 0, calendar: calendar) }
+        let today = day(12, 10)
+        let nothingLeft = MeetingsWeekLogic.shownDays(earlyBusy, today: today, hidesEmpty: true,
+                                                      hidesPast: true, calendar: calendar)
+        #expect(nothingLeft.map(\.day) == [today])
+        // A busy day after today stands alone; the empty days beside it go.
+        let lateBusy = (7...13).map { column(day(12, $0), blocks: $0 == 11 ? 1 : 0, calendar: calendar) }
+        let friday = MeetingsWeekLogic.shownDays(lateBusy, today: today, hidesEmpty: true,
+                                                 hidesPast: true, calendar: calendar)
+        #expect(friday.map(\.day) == [day(12, 11)])
+        // The empty choice alone keeps its own rule: a week without blocks stands whole.
+        let empty = (7...13).map { column(day(12, $0), blocks: 0, calendar: calendar) }
+        #expect(MeetingsWeekLogic.shownDays(empty, today: today, hidesEmpty: true,
+                                            hidesPast: false, calendar: calendar).count == 7)
+        // The past choice alone never hides today, also when every day is empty.
+        #expect(MeetingsWeekLogic.shownDays(empty, today: today, hidesEmpty: false,
+                                            hidesPast: true, calendar: calendar).count == 4)
+    }
+
+    @Test("The past-days rule reads a week that starts on Sunday")
+    func pastDaysWeekStartsSunday() {
+        // Seven days from Sunday 6 December, today Thursday 10 December among them.
+        let week = (0..<7).map { column(day(12, 6).addingTimeInterval(Double($0) * 86_400), blocks: 0, calendar: calendar) }
+        #expect(week.first?.day == day(12, 6))
+        let kept = MeetingsWeekLogic.shownDays(week, today: day(12, 10), hidesEmpty: false,
+                                               hidesPast: true, calendar: calendar)
+        #expect(kept.map(\.day) == [day(12, 10), day(12, 11), day(12, 12)])
+    }
+
     @Test("The next coming card is the first upcoming block that has not ended")
     func nextComingCard() {
         func card(_ id: String, _ kind: TodayCard.Kind, _ start: Date, _ end: Date) -> TodayCard {

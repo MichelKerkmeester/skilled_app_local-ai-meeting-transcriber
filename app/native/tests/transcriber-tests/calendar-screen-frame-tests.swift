@@ -2,7 +2,7 @@
 // MODULE: Calendar Screen Frame Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The frame of the new Calendar page: the preference that keeps it off, the side nav rail, the
+// The frame of the new Calendar page: the preference that turns it on, the side nav rail, the
 // gate that drops proposals, the rules that share the width and the head row in a hosted window.
 import Foundation
 import SwiftUI
@@ -28,12 +28,24 @@ struct CalendarScreenFrameTests {
 
     // MARK: Preference and present page
 
-    @Test("the new page is off unless the choice is stored")
-    func preferenceIsOff() {
+    @Test("the new page is on while no choice is stored")
+    func preferenceDefaultsOn() {
         let store = Self.store()
-        #expect(!CalendarScreenPreference.isOn(store))
+        #expect(CalendarScreenPreference.isOn(store), "an unset key means on")
         store.set(true, forKey: CalendarScreenPreference.key)
         #expect(CalendarScreenPreference.isOn(store))
+    }
+
+    @Test("the stored choice is honoured in all three cases: unset, true and false")
+    func preferenceThreeCases() {
+        let unset = Self.store()
+        #expect(CalendarScreenPreference.isOn(unset), "unset means on")
+        let on = Self.store()
+        on.set(true, forKey: CalendarScreenPreference.key)
+        #expect(CalendarScreenPreference.isOn(on), "a stored true means on")
+        let off = Self.store()
+        off.set(false, forKey: CalendarScreenPreference.key)
+        #expect(!CalendarScreenPreference.isOn(off), "a stored false takes the old page back")
     }
 
     @Test("with the choice off the present page draws beside the full side nav")
@@ -342,7 +354,48 @@ struct CalendarScreenFrameTests {
         #expect(model.holdsDraft, "the button opened no form")
     }
 
-    @Test("a narrow head keeps the New event mark with its tooltip before words are cut")
+    @Test("the head draws the words New event while they fit beside the other controls")
+    func headShowsNewEventWords() async throws {
+        for width in [1372.0, 956, 700] {
+            let fixture = try Fixture.make()
+            fixture.appState.calendarPageDay = Self.date(10)
+            let probe = RenderedViewProbe(
+                CalendarScreen(appState: fixture.appState, controller: fixture.controller,
+                               model: CalendarScreenModel(store: nil))
+                    .environment(\.calendarPageNow, Self.input.now)
+                    .environment(\.calendarPageRenderInput, Self.input),
+                width: width, height: 900)
+            defer { probe.close() }
+            await probe.settle()
+            let button = try #require(probe.node(label: CalendarScreenCopy.newEvent), "no button at \(width)")
+            let frame = try #require(probe.localFrame(button))
+            // The word button is wide; the mark alone is one control height square.
+            #expect(frame.width > 50, "only the mark stands at \(width): \(frame)")
+        }
+    }
+
+    @Test("the New event word gives way to its mark only where the word does not fit")
+    func headNewEventMarkOnlyWhereWordFitsNot() async throws {
+        var opened = false
+        let head = CalendarScreenHead(
+            title: "December 2026", shortTitle: "Dec 2026", week: 50,
+            mode: .week, shownDays: 7, columnShown: true, panelShown: false,
+            onNewEvent: { opened = true }, onColumn: {}, onTitle: {}, onAsk: {}, onActions: {},
+            onMode: { _ in }, onToday: {}, onStep: { _ in }, onPanel: {})
+        // 280 points leave 248 for the row: no form holds the word beside what remains, so the
+        // narrowest form stands with the mark.
+        let probe = RenderedViewProbe(head, width: 280, height: 60)
+        defer { probe.close() }
+        await probe.settle()
+        let button = try #require(probe.node(label: CalendarScreenCopy.newEvent), "no New event button")
+        let frame = try #require(probe.localFrame(button))
+        #expect(frame.width <= 40, "the word still stands at \(frame.width) points")
+        #expect(button.help == CalendarScreenCopy.newEvent, "the mark carries no tooltip")
+        #expect(button.press())
+        #expect(opened, "the mark opened no form")
+    }
+
+    @Test("a narrow head keeps the New event button with its tooltip")
     func headNewEventNarrow() async throws {
         let fixture = try Fixture.make()
         fixture.appState.calendarPageDay = Self.date(10)
@@ -354,9 +407,9 @@ struct CalendarScreenFrameTests {
             width: 700, height: 900)
         defer { probe.close() }
         await probe.settle()
-        // At this width the head has folded: the button is an icon with a tooltip, not a cut word.
+        // At this width the word still fits; where it does not, the mark carries the same tooltip.
         let button = try #require(probe.node(label: CalendarScreenCopy.newEvent), "no New event button")
-        #expect(button.help == CalendarScreenCopy.newEvent, "the icon carries no tooltip")
+        #expect(button.help == CalendarScreenCopy.newEvent, "the button carries no tooltip")
         #expect(button.press())
         await probe.settle()
         #expect(model.holdsDraft)

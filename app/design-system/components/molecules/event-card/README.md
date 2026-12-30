@@ -173,7 +173,7 @@ The answer is no where the title's first word would be cut. The page then puts t
 | `fill` | `TranscriberEventCardFill?` | `nil` | The colours of the block form, which draws nothing without them. |
 | `details` | `[TranscriberEventCardDetail]` | `[]` | The lines of a block under its time, in the order they give way from the last. |
 | `availableHeight` | `CGFloat` | `0` | The height the host gives a block, in unzoomed points. |
-| `titleInk` | `Color?` | `nil` | The inks of a line form. Nil takes the primary ink of the title and the row ink of the time. |
+| `titleInk` | `Color?` | `nil` | The inks of a form. Nil takes the primary ink of the title and the row ink of the time. |
 | `timeInk` | `Color?` | `nil` | - |
 | `helpText` | `String?` | `nil` | The tooltip of a line form, such as the title with its folder. |
 | `forceHover` | `Bool` | `false` | Draws the hover plate without a pointer, for a gallery or a picture. |

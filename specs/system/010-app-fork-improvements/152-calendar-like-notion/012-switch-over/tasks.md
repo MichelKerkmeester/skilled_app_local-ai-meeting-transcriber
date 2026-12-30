@@ -26,7 +26,11 @@ Work in order after the entry condition. Check each item against recorded eviden
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Switch on and remove the old views.
+- [ ] T002 Switch on and remove the old views. — Half done 2026-12-30 (order-3 round): the switch
+  is on. `CalendarScreenPreference.isOn()` in `app/native/sources/native-app/calendar-screen-seams.swift`
+  now reads `store.object(forKey: key) == nil || store.bool(forKey: key)`, so an unset key means
+  on and a stored choice is honoured either way; going back stays one defaults command. The old
+  views are NOT removed, so this task stays open.
 - [ ] T003 Update the documents and pictures.
 - [ ] T004 Run the full tests and checks.
 - [ ] T005 List what only the owner can judge.
@@ -99,5 +103,10 @@ Use the [shared gates](../spec.md#shared-gates).
 <!-- ANCHOR:summary -->
 ## Verification Summary
 
-Nothing verified yet.
+2026-12-30 (order-3 round): the default-on switch is built and proven by
+`CalendarScreenFrameTests.preferenceThreeCases` (unset, true, false), passed in run
+`joined-calnew-10` (build `calnew/10-build` at `08ee14366`, 61 suites `RESULT PASSED`); the old
+page stays in the code and its tests and pictures name `usesCalendarScreen = false` themselves.
+Nothing else of this phase is done: no view is removed, no document or picture list is updated
+(the design-system folder and the root README still present the old page — T003), no full run.
 <!-- /ANCHOR:summary -->

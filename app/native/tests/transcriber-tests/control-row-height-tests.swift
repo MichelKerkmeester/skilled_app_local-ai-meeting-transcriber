@@ -143,6 +143,8 @@ struct ControlRowHeightTests {
     private func page(_ tab: DashboardTab, width: CGFloat) async throws -> (Fixture, RenderedViewProbe<AnyView>) {
         let fixture = try Fixture.make()
         fixture.show(tab)
+        // The calendar tab draws the page a person sees: the new page, on by default.
+        if tab == .calendar { fixture.appState.usesCalendarScreen = true }
         let probe = RenderedViewProbe(fixture.dashboard, width: width, height: 790, actsAsKey: true)
         await probe.settle(20)
         return (fixture, probe)
@@ -150,7 +152,7 @@ struct ControlRowHeightTests {
 
     @Test("The calendar, dictionary and template bars hold one height")
     func pageBars() async throws {
-        for (tab, labels) in [(DashboardTab.calendar, [CalendarCopy.Page.nextDay, "Day"]),
+        for (tab, labels) in [(DashboardTab.calendar, [CalendarCopy.Shared.today, CalendarCopy.Page.nextWeek]),
                               (.templates, [TemplatesCopy.duplicate, "Text"]),
                               (.dictionary, ["All words", "To review"])] {
             let (fixture, probe) = try await page(tab, width: 1440)

@@ -40,7 +40,7 @@ enum CalendarScreenNewEventShots {
 
     private static func page(
         _ name: String, _ state: String, size: (Double, Double) = (1440, 900),
-        consented: Bool = true, role: String = "writer",
+        consented: Bool = true, role: String = "writer", events: [UnifiedCalendarEvent] = [],
         arrange: @escaping (CalendarScreenModel, CalendarScreenCommit) -> Void = { _, _ in }
     ) -> Shot {
         Shot(
@@ -53,7 +53,8 @@ enum CalendarScreenNewEventShots {
                     appState: fixture.appState, controller: fixture.controller, model: model, store: nil)
                 gate.announce = { _ in }
                 arrange(model, gate)
-                let input = CalendarPageRenderInput(now: now)
+                var input = CalendarPageRenderInput(now: now)
+                input.events = events
                 return AnyView(CalendarScreen(
                     appState: fixture.appState, controller: fixture.controller, model: model, gate: gate)
                     .environment(\.calendarPageNow, now)
@@ -61,11 +62,23 @@ enum CalendarScreenNewEventShots {
             })
     }
 
+    /// An event of today with a video link, starting in ten minutes, so the head offers Join.
+    private static var joinable: UnifiedCalendarEvent {
+        var event = UnifiedCalendarEvent(
+            id: "join", title: "Quillet weekly sync", startDate: date(10, 13, 45), endDate: date(10, 14, 30),
+            isAllDay: false, source: .googleCalendar, calendarID: "team")
+        event.meetingURL = URL(string: "https://meet.example.com/quillet")
+        event.canModify = true
+        return event
+    }
+
     static func screens() -> [Shot] {
         [
             page("wide", "The new Calendar page wide, with the New event button in the head"),
-            page("narrow", "The new Calendar page narrow: the New event button is a mark with its tooltip",
+            page("narrow", "The new Calendar page narrow: the New event button keeps its word while it fits",
                  size: (900, 700)),
+            page("join", "The head beside a Join button: New event keeps its word next to it",
+                 size: (1024, 900), events: [joinable]),
             page("form", "The New event form open in the panel") { model, _ in
                 model.choose(.draft(CalendarScreenDraft(
                     slot: CalendarEditSlot(start: date(10, 15), end: date(10, 15, 45)))))

@@ -40,6 +40,9 @@ struct TodayCard: Identifiable, Equatable {
     /// The length a recording without an end has saved, which its card reads while nothing runs
     /// it. Its `end` is the present moment, so it cannot tell that length.
     var storedLength: TimeInterval = 0
+    /// True when the app holds a recording or a transcript for the meeting, so an ended block
+    /// can read grey while a block that was never recorded keeps its colour.
+    var holdsRecordingOrTranscript = false
 
     /// Where the mark on the day line ends.
     var lineEnd: Date { max(end, clockEnd ?? end) }

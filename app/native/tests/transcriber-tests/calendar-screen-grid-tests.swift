@@ -114,6 +114,23 @@ struct CalendarScreenGridTests {
         #expect(shown.summary?.contains("2") == true)
     }
 
+    @Test("a past recorded block reads quiet by the shared rule, and one never recorded does not")
+    func quietBySharedRule() {
+        let day = Self.date(12, 9)
+        let shown = Self.days([day], events: [
+            Self.event("sync", from: Self.date(12, 9, 10), to: Self.date(12, 9, 11)),
+            Self.event("gone", from: Self.date(12, 9, 14), to: Self.date(12, 9, 15)),
+        ], recorded: [Self.meeting(1, at: Self.date(12, 9, 10), minutes: 50, eventID: "sync")])[0]
+        let blocks = shown.blocks.map(\.block)
+        #expect(blocks[0].isRecorded && blocks[0].isQuiet)
+        #expect(blocks[1].isPast && !blocks[1].isQuiet)
+        // A recorded meeting still to come does not read quiet yet.
+        let coming = Self.days([Self.date(12, 11)], recorded: [
+            Self.meeting(2, at: Self.date(12, 11, 10), minutes: 30),
+        ], now: Self.date(12, 10, 13, 35))[0]
+        #expect(!coming.blocks[0].block.isPast && !coming.blocks[0].block.isQuiet)
+    }
+
     @Test("an invitation says whether it was declined or not answered")
     func invitations() {
         let blocks = Self.days([Self.date(12, 11)], events: [

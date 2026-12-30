@@ -48,7 +48,9 @@ Turn the new page on, delete the old one and record it.
 <!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 
-N/A: nothing is built or timed yet, so there is no command output to record.
+N/A: nothing is timed yet, so there is no command output to record. Built by 2026-12-30
+(order-3 round): the default-on switch only — `CalendarScreenPreference.isOn()` honours a stored
+choice and reads an unset key as on; the old page and its views are still in the code.
 
 **Read in the code at `4b155fec1`, not timed.** The page is `calendar-page-view.swift` and its model is about 1500 lines, with week, month and pane views beside it. Source paths are under `app/native/sources/native-app/`.
 <!-- /ANCHOR:measured-behavior -->

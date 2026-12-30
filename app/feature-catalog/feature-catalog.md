@@ -1548,11 +1548,11 @@ See [`meetings-library/today-overview.md`](meetings-library/today-overview.md) f
 
 #### Description
 
-The Calendar page shows one day with its hours at the left and what to prepare or what was left open at the right. It opens from the sidebar, from the Calendar button in the Today header, from Actions and from the View menu on Command 8. A press on the date title opens a month picker with week numbers and dots. The page reads only the range it shows and writes none of the upcoming lists.
+The page a person sees now stands in `calendar-screen*.swift` and is on by default. A stored false brings the older page back. The older page shows one day with its hours at the left and what to prepare or what was left open at the right. It opens from the sidebar, from the Calendar button in the Today header, from Actions and from the View menu on Command 8. A press on the date title opens a month picker with week numbers and dots. The page reads only the range it shows and writes none of the upcoming lists.
 
 #### Current Reality
 
-Fork feature `calendar-day-view`. It starts at `CalendarPageView` in `calendar-page-view.swift`, and the day rules start at `CalendarPageModel` in `calendar-page-model.swift`.
+Fork feature `calendar-day-view`. The page a person sees starts at `CalendarScreen` in `calendar-screen.swift`. The older page starts at `CalendarPageView` in `calendar-page-view.swift`, and its day rules start at `CalendarPageModel` in `calendar-page-model.swift`.
 
 #### Source Files
 

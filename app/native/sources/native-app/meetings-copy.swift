@@ -208,7 +208,10 @@ enum MeetingsCopy {
         static let nextWeek = "Next week"
         static let hideEmptyDays = "Hide empty days"
         static let showAllDays = "Show all days"
+        static let hidePastDays = "Hide past days"
+        static let showPastDays = "Show past days"
         static func hiddenDays(_ count: Int) -> String { "\(count) \(count == 1 ? "day" : "days") without meetings hidden" }
+        static func hiddenPastDays(_ count: Int) -> String { "\(count) \(count == 1 ? "day" : "days") before today hidden" }
     }
 
     /// The next meeting line of the Today band and its capture mode controls.

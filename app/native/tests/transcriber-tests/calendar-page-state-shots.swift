@@ -58,6 +58,8 @@ enum CalendarPageStateShots {
 
     private static func prepare(_ fixture: Fixture, day: Int) {
         fixture.appState.selectedTab = .calendar
+        // These pictures document the old page, so they name their choice themselves.
+        fixture.appState.usesCalendarScreen = false
         fixture.appState.calendarPageDay = date(day, 0)
         fixture.appState.totalMeetingCount = 37
         let stats = fixture.appState.dictationStats

@@ -322,6 +322,22 @@ enum MeetingsStateShots {
                 fixture.weekRender = MeetingsWeekRenderState(hideEmptyDays: true)
                 chooseDrawingMeeting(fixture, "Zorvane quarterly planning")
             },
+            own("meetings-week-hide-past-on", "Meetings with past days hidden: the strip starts at today, Thursday, and the days after it share the width", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                fixture.weekRender = MeetingsWeekRenderState(hideEmptyDays: false, hidePastDays: true)
+            },
+            own("meetings-week-hide-past-on-small", "Meetings in the smallest wide window with past days hidden: the strip starts at today, Thursday", size: NSSize(width: 957, height: 790)) { fixture in
+                seedDrawingMeetings(fixture)
+                fixture.weekRender = MeetingsWeekRenderState(hideEmptyDays: false, hidePastDays: true)
+            },
+            own("meetings-week-hide-past-empty-on", "Meetings with past days and empty days hidden together: today and the busy days after it stand and share the width", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedDrawingMeetings(fixture)
+                fixture.weekRender = MeetingsWeekRenderState(hideEmptyDays: true, hidePastDays: true)
+            },
+            own("meetings-week-past-kinds", "The week with every kind of block: a past recorded meeting grey in its words beside its folder bar, a past event never recorded in white words, a live recording in coral and a coming event in white", size: NSSize(width: 1440, height: 900)) { fixture in
+                seedWeekKinds(fixture)
+                fixture.weekRender = MeetingsWeekRenderState(hideEmptyDays: false)
+            },
             own("meetings-week-folded-new", "Meetings with the week folded: the header title left, Calendar and Timeline right", size: NSSize(width: 1440, height: 900)) { fixture in
                 seedDrawingMeetings(fixture)
                 fixture.controller.updateConfig { $0.meetingsTodayFolded = true }
@@ -612,6 +628,48 @@ enum MeetingsStateShots {
 
 
     // MARK: - THE DRAWN LIBRARY
+
+    /// The week with every kind of block, on invented names: a past recorded meeting whose
+    /// transcript the app holds, a past event no meeting stands for, a live recording and a
+    /// coming event. Every name is invented.
+    private static func seedWeekKinds(_ fixture: Fixture) {
+        fixture.controller.updateConfig { $0.calendarMeetingLinksOnly = false }
+        let folderID = try? fixture.store.createFolder(name: "Client projects")
+        // A past recorded meeting: the app holds its transcript, so its block reads grey.
+        let recordedStart = now.addingTimeInterval(-26 * 3_600)
+        _ = try? fixture.store.insertMeeting(
+            title: "Zorvane quarterly planning", calendarEventID: nil, startTime: recordedStart,
+            endTime: recordedStart.addingTimeInterval(1_800), rawTranscript: "Invented transcript words.",
+            formattedNotes: "", micAudioPath: nil, systemAudioPath: nil, savedRecordingPath: nil,
+            folderID: folderID)
+        // A live recording that started five minutes ago.
+        let liveStart = now.addingTimeInterval(-300)
+        let liveID = try? fixture.store.insertMeeting(
+            title: "Team standup", calendarEventID: nil, startTime: liveStart,
+            endTime: liveStart.addingTimeInterval(300), rawTranscript: "",
+            formattedNotes: "", micAudioPath: nil, systemAudioPath: nil, savedRecordingPath: nil,
+            folderID: folderID)
+        if let liveID { try? fixture.store.updateMeetingStatus(id: liveID, status: .recording) }
+        // A past event and a coming event no meeting stands for.
+        fixture.appState.upcomingCalendarEvents = [
+            UnifiedCalendarEvent(id: "kind-past-event", title: "Orvel partner check-in",
+                                 startDate: now.addingTimeInterval(-25 * 3_600),
+                                 endDate: now.addingTimeInterval(-25 * 3_600 + 1_800),
+                                 isAllDay: false, source: .eventKit),
+            UnifiedCalendarEvent(id: "kind-coming-event", title: "Quillet sync",
+                                 startDate: now.addingTimeInterval(3_600),
+                                 endDate: now.addingTimeInterval(3_600 + 1_800),
+                                 isAllDay: false, source: .eventKit,
+                                 meetingURL: URL(string: "https://meet.example.com/abc-defg-hij")),
+        ]
+        fixture.controller.syncAppState()
+        // The recording flags stand after the sync, which answers the controller's own state.
+        fixture.appState.isMeetingRecording = true
+        fixture.appState.isMeetingRecordingPaused = false
+        fixture.appState.activeMeetingCaptureID = liveID
+        fixture.appState.activeMeetingCaptureMode = .call
+        fixture.appState.calendarAccess = CalendarAccessSnapshot(status: .fullAccess, accountReadable: false)
+    }
 
     /// The library of the approved Meetings drawing under Thursday 10 December 2026 at
     /// 13:35: five top folders, three under Client projects, thirty-eight meetings with

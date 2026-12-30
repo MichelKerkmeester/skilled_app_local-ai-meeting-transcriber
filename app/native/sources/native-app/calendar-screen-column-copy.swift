@@ -6,7 +6,6 @@
 enum CalendarScreenColumnCopy {
     static let search = "Search shown events"
     static let searchPlaceholder = "Search events"
-    static let newEvent = "New event"
     static let onThisMac = "On this Mac"
     static let defaultMark = "Default"
     static let makeDefault = "Make default for new events"
