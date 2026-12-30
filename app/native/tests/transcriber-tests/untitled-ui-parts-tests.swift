@@ -10,6 +10,8 @@ import SwiftUI
 import Testing
 @testable import TranscriberApp
 
+@Observable private final class SpokenRowChoice { var id = "rename" }
+
 @Suite("Parts on Untitled UI", .serialized)
 @MainActor
 struct UntitledUIPartsTests {
@@ -165,5 +167,158 @@ struct UntitledUIPartsTests {
             return !text.contains("| Based on |") || !text.contains("| Made for this app |")
         }
         #expect(without.isEmpty, "no reference rows: \(without.map(\.name))")
+    }
+
+    @Test("a loading button keeps its spoken name and says that it is busy")
+    func loadingButtonKeepsItsName() async throws {
+        let probe = RenderedViewProbe(
+            Button {} label: { TranscriberButtonLabel("Save") }
+                .buttonStyle(.transcriber(.primary, isLoading: true)),
+            width: 240, height: 80)
+        defer { probe.close() }
+        await probe.settle()
+        let button = try #require(probe.node(label: "Save"), "spoken: \(probe.strings)")
+        #expect(button.value == "Busy")
+    }
+
+    @Test("an invalid text area says so in words under its well")
+    func invalidTextAreaHasWords() async throws {
+        let probe = RenderedViewProbe(
+            Text("Draft").frame(width: 240, height: 60).transcriberTextArea(isInvalid: true),
+            width: 320, height: 160)
+        defer { probe.close() }
+        await probe.settle()
+        #expect(probe.strings.contains("Error"), "spoken: \(probe.strings)")
+        #expect(probe.strings.contains("Check this text."), "spoken: \(probe.strings)")
+    }
+
+    /// Gathers what the parts hand to VoiceOver while the body runs.
+    private func listening(_ body: (_ said: () -> [String]) async throws -> Void) async rethrows {
+        final class Heard { var words: [String] = [] }
+        let heard = Heard()
+        let before = TranscriberToastSpeech.say
+        TranscriberToastSpeech.forget()
+        TranscriberToastSpeech.say = { heard.words.append($0) }
+        defer { TranscriberToastSpeech.say = before; TranscriberToastSpeech.forget() }
+        try await body { heard.words }
+    }
+
+    @Test("a failure notice that appears is spoken once, and a quiet one is not")
+    func failureNoticeIsSpoken() async throws {
+        await listening { said in
+            let probe = RenderedViewProbe(VStack {
+                TranscriberNotice(style: .failure, title: "Export failed", message: "The folder is full.")
+                TranscriberNotice(style: .failure, title: "Export failed", message: "The folder is full.")
+                TranscriberNotice(style: .info, message: "Nothing to report.")
+            }, width: 560, height: 400)
+            defer { probe.close() }
+            await probe.settle()
+            #expect(said() == ["Export failed. The folder is full."])
+        }
+    }
+
+    @Test("moving through the rows of a command panel says the row and its place")
+    func commandPanelRowsAreSpoken() async throws {
+        struct Panel: View {
+            let choice: SpokenRowChoice
+            var body: some View {
+                TranscriberActionPanel(
+                    sections: [TranscriberActionSection(id: "a", actions: [
+                        TranscriberAction(id: "rename", title: "Rename", symbol: "pencil"),
+                        TranscriberAction(id: "move", title: "Move", symbol: "folder"),
+                    ])],
+                    selectedID: choice.id, query: .constant(""), onRun: { _ in })
+            }
+        }
+        await listening { said in
+            let choice = SpokenRowChoice()
+            let probe = RenderedViewProbe(Panel(choice: choice), width: 420, height: 360)
+            defer { probe.close() }
+            await probe.settle()
+            choice.id = "move"
+            await probe.settle()
+            #expect(said().last == "Move, 2 of 2", "said \(said())")
+        }
+    }
+
+    @Test("a row of chips is one stop whose arrows move the choice")
+    func chipRowArrows() async throws {
+        final class Choice { var picked: [String] = [] }
+        let choice = Choice()
+        let options = ["All", "Names", "Terms"]
+        let probe = RenderedViewProbe(
+            HStack {
+                ForEach(options, id: \.self) { option in
+                    TranscriberChoiceChip(title: option, isChosen: option == "All") {}
+                }
+            }
+            .transcriberChoiceRow(options, chosen: "All") { choice.picked.append($0) },
+            width: 420, height: 80, actsAsKey: true)
+        defer { probe.close() }
+        await probe.settle(12)
+        #expect(await walk(probe, send: right, until: { !choice.picked.isEmpty }), "Right chose nothing")
+        send(left, to: probe.window)
+        await probe.settle(6)
+        #expect(choice.picked == ["Names", "Terms"], "chose \(choice.picked)")
+    }
+
+    @Test("a row of a drawn list says its place")
+    func listPosition() async throws {
+        let probe = RenderedViewProbe(Text("Avery").transcriberListPosition("b", in: ["a", "b", "c"]),
+                                      width: 200, height: 60)
+        defer { probe.close() }
+        await probe.settle()
+        let selector = NSSelectorFromString("accessibilityCustomContent")
+        let said = probe.nodes.flatMap { found -> [String] in
+            guard found.node.responds(to: selector),
+                  let content = found.node.perform(selector)?.takeUnretainedValue() as? [AXCustomContent] else { return [] }
+            return content.map(\.value)
+        }
+        #expect(said.contains("2 of 3"), "said \(said)")
+    }
+
+    @Test("a row with nothing chosen starts at its first chip, and Delete takes a choice back")
+    func chipRowWithoutChoice() async throws {
+        final class Choice { var picked: [String] = []; var cleared = 0 }
+        let choice = Choice()
+        let options = ["Names", "Terms", "Places"]
+        func row(chosen: String?) -> some View {
+            HStack {
+                ForEach(options, id: \.self) { option in
+                    TranscriberChoiceChip(title: option, isChosen: option == chosen) {}
+                }
+            }
+            .transcriberChoiceRow(options, chosen: chosen, clear: { choice.cleared += 1 }) { choice.picked.append($0) }
+        }
+        let empty = RenderedViewProbe(row(chosen: nil), width: 420, height: 80, actsAsKey: true)
+        await empty.settle(12)
+        #expect(await walk(empty, send: right, until: { !choice.picked.isEmpty }), "Right chose nothing")
+        #expect(choice.picked.first == "Names", "chose \(choice.picked)")
+        empty.close()
+        let full = RenderedViewProbe(row(chosen: "Terms"), width: 420, height: 80, actsAsKey: true)
+        defer { full.close() }
+        await full.settle(12)
+        #expect(await walk(full, send: forwardDelete, until: { choice.cleared > 0 }), "Delete cleared nothing")
+    }
+
+    /// A chip row that chooses one value and takes no `transcriberChoiceRow` changes these counts.
+    @Test("every row of chips outside the design system is one stop")
+    func everyChipRowIsOneStop() throws {
+        // File: chips written in it, rows of one choice made from them.
+        let known = ["dictionary-review-view.swift": [1, 1], "dictionary-view.swift": [2, 1],
+                     "dictionary-word-detail-view.swift": [4, 2], "global-search-panel.swift": [1, 1],
+                     "person-card-view.swift": [2, 1], "shortcuts-view.swift": [1, 1]]
+        let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../sources/native-app").standardized
+        var found: [String: [Int]] = [:]
+        let files = try #require(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
+        for case let file as URL in files where file.pathExtension == "swift" {
+            guard !file.path.contains("/design-system/") else { continue }
+            let text = try String(contentsOf: file, encoding: .utf8)
+            let chips = text.components(separatedBy: "TranscriberChoiceChip(").count - 1
+            guard chips > 0 else { continue }
+            found[file.lastPathComponent] = [chips, text.components(separatedBy: ".transcriberChoiceRow(").count - 1]
+        }
+        #expect(found == known, "a chip row changed, give it transcriberChoiceRow: \(found)")
     }
 }

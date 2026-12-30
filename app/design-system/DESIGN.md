@@ -150,6 +150,23 @@ Text comes in four sizes: 11, 13, 16 and 20 points. A role names its size and we
 - The onboarding setup surface lengths beyond those scales (content column, checkbox, radio, download glyph, live dot, chip row and waveform) are theme roles in the `setup` Metrics group of `tokens.json`.
 - Focus ring: `transcriberFocusRing(_:isFocused:placement:)` draws a `focusRingWidth` 2 pt `accentText` stroke. `outside` is the default and clears the control by a `focusRingGap` 2 pt dark gap. `outside` also serves a chip, a switch and a boxed field, so the coral edge of a wrong value stays visible under the ring. `inside` is only for a full-width row, a table cell, a tab or a tag. `TranscriberFocusModality` shows the custom ring only after keyboard navigation moved focus, starts in pointer modality, ignores typing in text fields and text editors, arms keyboard focus when Tab leaves either, and clears the ring on a pointer press, so buttons, tabs, switches, sliders, popup triggers and sidebar rows never keep a ring after a click.
 
+### Changing the look with one value
+
+Change the value at its one place and build. A screen never carries the number, so it follows.
+
+| To change | Edit | What follows |
+| --- | --- | --- |
+| Spacing | The space steps in `tokens/step.swift` | The spacing roles and every padding and gap named from a step |
+| Corner roundness | The corner steps | The corner roles and every named corner |
+| Type size | The text steps | Every text role, on the pages, in chat and in the meeting page |
+| Control height | `TranscriberControlSize.height` in `tokens/control-size.swift` | Buttons, fields, pop-ups and the rows that read a control height |
+| Accent | The default accent in `tokens/theme.swift` | Selection marks, progress, the focus ring and links |
+| Rule color | The list hairline value in `tokens/theme.swift` | Table and pane rules |
+
+A size one part alone owns, such as a column or a panel width, stands under a name in that part and does not follow. A size several parts share for one meaning is in `TranscriberSharedSize`.
+
+To see a change before making it, draw with `TRANSCRIBER_TOKEN_TRIAL=spacing=1.5` set, or the same for corner, type, control, accent or hairline. Spacing, corner and type multiply their steps, control adds points and the colors take six hex digits. Only a Debug build reads it.
+
 ### Page grid
 
 `TranscriberPageGrid` in `design-system/tokens/page-grid.swift` holds the lines every page of the main window stands on, in plain points. The edge of the content then stays in place from page to page.

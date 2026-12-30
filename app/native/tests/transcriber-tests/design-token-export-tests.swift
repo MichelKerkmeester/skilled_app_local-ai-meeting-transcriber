@@ -545,7 +545,7 @@ struct DesignTokenExportTests {
     }
 
     static func textStyles(in themeSource: String) -> [TextStyle] {
-        let pattern = #"func (\w+)\(\) -> Font \{ font\(size: (\d+)(?:, weight: \.(\w+))?(?:, design: \.(\w+))?\) \}"#
+        let pattern = #"func (\w+)\(\) -> Font \{ font\(size: (?:TranscriberStep\.text)?(\d+)(?:, weight: \.(\w+))?(?:, design: \.(\w+))?\) \}"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
         let range = NSRange(themeSource.startIndex..., in: themeSource)
         return regex.matches(in: themeSource, range: range).compactMap { match in

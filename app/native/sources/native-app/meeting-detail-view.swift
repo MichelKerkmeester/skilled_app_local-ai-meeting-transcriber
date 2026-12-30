@@ -489,6 +489,10 @@ struct MeetingDetailView: View {
     }
     /// The seconds of the time whose lines stand in the proof pane, or nil while it is closed.
     @State private var proofSeconds: Int?
+    /// Held by reference, so a step of the search draws nothing on the page anew.
+    @State private var transcriptMemory = TranscriptPlaceMemory()
+    /// The found word the editor opens on.
+    @State private var transcriptEditRange: NSRange?
     /// The section the pressed time stands in, for the head of the proof pane.
     @State private var proofSectionTitle: String?
     /// The line of the heading the notes editor reports at the top of its view, for
@@ -1038,6 +1042,7 @@ struct MeetingDetailView: View {
             // The stored text, because an edit of an older row could not be saved.
             let edit = controller.beginTranscriptEdit(of: meeting)
             editableTranscript = edit.typed
+            transcriptEditRange = transcriptMemory.place.editorRange(in: edit.typed)
             transcriptEdit = edit
             transcriptEditHadStructuredNotes = (controller.storedMeeting(id: meeting.id) ?? meeting).notesState == .structuredNotes
             controller.meetingModels.editedTranscriptID = meeting.id
@@ -1942,6 +1947,7 @@ struct MeetingDetailView: View {
         if meetingChanged {
             editableManualNotes = meeting.map { controller.typedManualNotes(for: $0) } ?? ""
             manualNotesSaveStatus = .saved
+            transcriptMemory.place = TranscriptPlace()
             transcriptResummaryPromptMeetingID = nil
             transcriptEdit = nil
             transcriptSaveTask = nil
@@ -4075,22 +4081,28 @@ extension MeetingDetailView {
             .compactMap { $0 }.joined(separator: " · ")
         let timeLabel = window.selected?.timeLabel
             ?? ContextRailModel.clockLabel(seconds: TimeInterval(seconds), padMinutes: true)
-        return MeetingNotesProofPane(
+        // Only this pane watches the clock, so the page is not drawn anew with every tick.
+        return MeetingPlaybackReader(playback: playback) { isPlaying in MeetingNotesProofPane(
             window: window,
             timeLabel: timeLabel,
             subtitle: subtitle,
             canPlay: recordingCanPlay(meeting) && window.selected != nil,
+            isPlaying: isPlaying,
             storedWidth: storedWidth,
             onPlay: {
-                playback.seek(toTime: place)
-                if !playback.isPlaying { playback.toggle() }
+                if playback.isPlaying {
+                    playback.toggle()
+                } else {
+                    playback.seek(toTime: place)
+                    playback.toggle()
+                }
             },
             onClose: { closeProof() },
             onOpenTranscript: {
                 closeProof(focusEditor: false)
                 seek(toPlace: place, meeting: meeting)
             }
-        )
+        ) }
     }
 
     /// Closes the open proof pane and gives the keyboard back to the notes editor.
@@ -4446,6 +4458,7 @@ extension MeetingDetailView {
                     .background(alignment: .top) {
                         if scrollsAsWhole { transcriptEditorMeasure(text: inputs.editableTranscript) }
                     }
+                    .background { TranscriptEditorReveal(range: transcriptEditRange, text: inputs.editableTranscript) }
                     .onChange(of: editableTranscript) { _, _ in
                         debounceSaveTranscript(meetingID: meeting.id)
                     }
@@ -4733,7 +4746,9 @@ extension MeetingDetailView {
                 audioHold: { controller.meetingAudioHold(for: meeting.id) },
                 onNeededHeight: { height in
                     if abs(transcriptNeed - height) > 0.5 { transcriptNeed = height }
-                }
+                },
+                place: transcriptMemory.place,
+                onPlace: { transcriptMemory.place = $0 }
             )
             if let removedDate {
                 MeetingAudioRemovedLine(removedDate: removedDate)

@@ -10,7 +10,7 @@ One tree row of folders and meetings with table columns.
 | Kind | Single part |
 | Swift type | `TranscriberFolderTreeRow` |
 | Code | [`folder-tree-row.swift`](../../../../native/sources/native-app/design-system/organisms/folder-tree-row.swift) |
-| Based on | [Untitled UI's public tree views page](https://www.untitledui.com/react/components/tree-views) |
+| Based on | [Untitled UI's public tree views page](https://www.untitledui.com/react/components/tree-views) (public page, not in the open library) |
 | Made for this app | A table row that folds, takes drops and says why it refuses one. |
 
 ## When to use it

@@ -69,3 +69,22 @@ enum TranscriberAvatarSize: CaseIterable {
         }
     }
 }
+
+/// Sizes several parts share because they mean the same thing. A size one part alone has stays
+/// under a name in that part.
+enum TranscriberSharedSize {
+    /// A sheet that asks one question or shows one code.
+    static var smallSheetWidth: CGFloat { rem(430) }
+    /// The side inset of the facts pane beside a list.
+    static var paneInset: CGFloat { rem(18) }
+    /// The room over and under one fact of such a pane.
+    static var factRowInset: CGFloat { rem(1.75) }
+    /// The label column of such a pane.
+    static var factLabelWidth: CGFloat { rem(80) }
+    /// The room over an empty state that stands at the head of a settings page.
+    static var emptyStateTopInset: CGFloat { rem(48) }
+    /// The dot that shows the state of a connection, an app or a row.
+    static var statusDotSide: CGFloat { rem(6) }
+    /// The corner of a selection plate behind a short row.
+    static var plateCorner: CGFloat { rem(7) }
+}

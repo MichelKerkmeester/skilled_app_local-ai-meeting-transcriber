@@ -771,10 +771,7 @@ struct ModelsCompareView: View {
     /// The hairline that rules the sample text off from the maker line
     /// above and the evidence below.
     private func sampleDivider(top: CGFloat, bottom: CGFloat) -> some View {
-        Rectangle()
-            .fill(TranscriberTheme.listHairline)
-            .frame(height: 1)
-            .accessibilityHidden(true)
+        TranscriberDivider(tone: .list)
             .padding(.top, top)
             .padding(.bottom, bottom)
     }
@@ -893,7 +890,7 @@ struct ModelsCompareView: View {
         case .running:
             HStack(spacing: TranscriberTheme.spacing8) {
                 ProgressView()
-                    .controlSize(.small)
+                    .transcriberSpinner()
                 Text(ModelsCopy.Compare.transcribingThisMinute)
                     .font(TranscriberTheme.body())
                     .foregroundStyle(TranscriberTheme.textRow)
@@ -1342,5 +1339,5 @@ enum ModelsCompareMetrics {
     static let paragraphSpacing: CGFloat = TranscriberStep.space16
     /// The extra space that lifts a 13 point line's natural 16 point box
     /// to lines 20 points apart.
-    static let textLineSpacing: CGFloat = 4
+    static let textLineSpacing: CGFloat = TranscriberStep.space4
 }

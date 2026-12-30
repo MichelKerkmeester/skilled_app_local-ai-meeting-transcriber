@@ -39,10 +39,10 @@ struct MeetingPageMetrics {
     // MARK: - 2. HEADER - Meeting header sizes
     // ═══════════════════════════════════════════════════════════
 
-    static let headerTopPadding: CGFloat = 8
-    static let headerBottomPadding: CGFloat = 16
-    static let headerTightBottomPadding: CGFloat = 4
-    static let titleVerticalPadding: CGFloat = 2
+    static let headerTopPadding: CGFloat = TranscriberStep.space8
+    static let headerBottomPadding: CGFloat = TranscriberStep.space16
+    static let headerTightBottomPadding: CGFloat = TranscriberStep.space4
+    static let titleVerticalPadding: CGFloat = TranscriberStep.space2
     static let linksLineHeight: CGFloat = 24
     /// The room a linked title asks for before the count of the thread steps aside.
     static let linkTitleWidth: CGFloat = 80
@@ -57,13 +57,13 @@ struct MeetingPageMetrics {
     static let titleTracking: CGFloat = -0.6
     static let metadataSize: CGFloat = TranscriberStep.text13
     static let metadataIconSize: CGFloat = TranscriberStep.text13
-    static let metadataGap: CGFloat = 8
-    static let metadataItemGap: CGFloat = 6
+    static let metadataGap: CGFloat = TranscriberStep.space8
+    static let metadataItemGap: CGFloat = TranscriberStep.space6
     /// The thin rule between two items of the date line.
     static let metadataRuleHeight: CGFloat = 16
     static let headerCountSize: CGFloat = TranscriberStep.text13
     static let folderChipHeight = TranscriberControlSize.regular.height
-    static let folderChipPaddingX: CGFloat = 8
+    static let folderChipPaddingX: CGFloat = TranscriberStep.space8
     static let folderChipFontSize: CGFloat = TranscriberStep.text13
     static let personCardWidth: CGFloat = 306
 
@@ -71,15 +71,15 @@ struct MeetingPageMetrics {
     // MARK: - 3. PLAYER CARD - Recording player card sizes
     // ═══════════════════════════════════════════════════════════
 
-    static let playerCardCorner: CGFloat = 8
-    static let playerCardPadding: CGFloat = 12
-    static let playerCardTopMargin: CGFloat = 20
-    static let playerCardBottomMargin: CGFloat = 16
-    static let playerCardShortTopMargin: CGFloat = 12
-    static let playerCardShortBottomMargin: CGFloat = 8
+    static let playerCardCorner: CGFloat = TranscriberStep.corner8
+    static let playerCardPadding: CGFloat = TranscriberStep.space12
+    static let playerCardTopMargin: CGFloat = TranscriberStep.space20
+    static let playerCardBottomMargin: CGFloat = TranscriberStep.space16
+    static let playerCardShortTopMargin: CGFloat = TranscriberStep.space12
+    static let playerCardShortBottomMargin: CGFloat = TranscriberStep.space8
     static let playerCardTightHeight: CGFloat = 40
-    static let playerCardTightTopMargin: CGFloat = 8
-    static let playerCardTightBottomMargin: CGFloat = 4
+    static let playerCardTightTopMargin: CGFloat = TranscriberStep.space8
+    static let playerCardTightBottomMargin: CGFloat = TranscriberStep.space4
     static let playerWaveHeight: CGFloat = 44
     static let playerTightWaveHeight: CGFloat = 36
     static let recordingPartWidth: CGFloat = 260
@@ -113,10 +113,10 @@ struct MeetingPageMetrics {
 
     /// The room the note column keeps on both sides: at its leading edge when the outline folds
     /// away, and at its trailing edge before the pane beside it or the page edge.
-    static let notesColumnInset: CGFloat = 20
+    static let notesColumnInset: CGFloat = TranscriberStep.space20
     /// From the tabs or the recording bar to the first line of notes on a short page.
-    static let notesShortTopGap: CGFloat = 12
-    static let notesTightTopGap: CGFloat = 4
+    static let notesShortTopGap: CGFloat = TranscriberStep.space12
+    static let notesTightTopGap: CGFloat = TranscriberStep.space4
     /// The folded manual notes of a Granola import.
     static let importedNotesHeight: CGFloat = 200
     static let editorFontSize: CGFloat = TranscriberStep.text13
@@ -127,20 +127,20 @@ struct MeetingPageMetrics {
     static let readingHeading5Size: CGFloat = TranscriberStep.text13
     static let readingHeading6Size: CGFloat = TranscriberStep.text11
     static let bodySize: CGFloat = TranscriberStep.text16
-    static let bodyLineSpacing: CGFloat = 6
+    static let bodyLineSpacing: CGFloat = TranscriberStep.space6
     static let bodyLineHeight: CGFloat = 25
-    static let readingHeadingTopGap: CGFloat = 24
-    static let readingHeadingBottomGap: CGFloat = 10
-    static let readingHeadingListGap: CGFloat = 8
+    static let readingHeadingTopGap: CGFloat = TranscriberStep.space24
+    static let readingHeadingBottomGap: CGFloat = TranscriberStep.space10
+    static let readingHeadingListGap: CGFloat = TranscriberStep.space8
     static let readingMinorHeadingTopGap: CGFloat = 18
-    static let readingMinorHeadingBottomGap: CGFloat = 6
-    static let readingListTopGap: CGFloat = 8
-    static let readingBodyTopGap: CGFloat = 10
-    static let readingBoxGap: CGFloat = 10
-    static let readingParagraphSpacing: CGFloat = 8
-    static let readingBlankLineParagraphSpacing: CGFloat = 12
+    static let readingMinorHeadingBottomGap: CGFloat = TranscriberStep.space6
+    static let readingListTopGap: CGFloat = TranscriberStep.space8
+    static let readingBodyTopGap: CGFloat = TranscriberStep.space10
+    static let readingBoxGap: CGFloat = TranscriberStep.space10
+    static let readingParagraphSpacing: CGFloat = TranscriberStep.space8
+    static let readingBlankLineParagraphSpacing: CGFloat = TranscriberStep.space12
     static let readingBlankLineFontSize: CGFloat = 1
-    static let sectionSpacing: CGFloat = 20
+    static let sectionSpacing: CGFloat = TranscriberStep.space20
     static let decisionRowMinHeight: CGFloat = 40
     static let decisionIndexSize: CGFloat = TranscriberStep.text16
     static let decisionTextSize: CGFloat = TranscriberStep.text16
@@ -148,31 +148,31 @@ struct MeetingPageMetrics {
     static let actionItemRowMinHeight: CGFloat = 40
     static let actionTextSize: CGFloat = TranscriberStep.text13
     static let actionOwnerColumnWidth: CGFloat = 110
-    static let ownerChipPaddingX: CGFloat = 8
+    static let ownerChipPaddingX: CGFloat = TranscriberStep.space8
     static let ownerAvatarSize: CGFloat = TranscriberStep.text20
     static let ownerAvatarFontSize: CGFloat = 8
     static let ownerNameSize: CGFloat = TranscriberStep.text11
     static let completionCountSize: CGFloat = TranscriberStep.text13
     static let completionMeterWidth: CGFloat = 52
     static let completionMeterHeight: CGFloat = 4
-    static let completionMeterGap: CGFloat = 8
+    static let completionMeterGap: CGFloat = TranscriberStep.space8
     static let checkboxTapSize: CGFloat = 28
     static let timeLinkFontSize: CGFloat = TranscriberStep.text13
     static let timeLinkGlyphSize: CGFloat = 10
-    static let timeLinkPaddingX: CGFloat = 6
-    static let timeLinkPaddingY: CGFloat = 3
+    static let timeLinkPaddingX: CGFloat = TranscriberStep.space6
+    static let timeLinkPaddingY: CGFloat = TranscriberStep.space3
     static let timeLinkPlainFontSize: CGFloat = TranscriberStep.text11
 
     // ═══════════════════════════════════════════════════════════
     // MARK: - 7. CONTEXT RAIL - Right column widths
     // ═══════════════════════════════════════════════════════════
 
-    static let railPaddingHorizontal: CGFloat = 16
-    static let railPaddingVertical: CGFloat = 12
-    static let railSectionSpacing: CGFloat = 16
+    static let railPaddingHorizontal: CGFloat = TranscriberStep.space16
+    static let railPaddingVertical: CGFloat = TranscriberStep.space12
+    static let railSectionSpacing: CGFloat = TranscriberStep.space16
     static let railHeadingSize: CGFloat = TranscriberStep.text16
     static let railLabelSize: CGFloat = TranscriberStep.text13
-    static let railHeadingGap: CGFloat = 8
+    static let railHeadingGap: CGFloat = TranscriberStep.space8
     static let railHeadingHeight: CGFloat = 24
     /// How far the plate of a row hangs outside the column, so its glyph stands under the headings.
     static let railPlateOutset: CGFloat = 8
@@ -195,7 +195,7 @@ struct MeetingPageMetrics {
     /// away as a menu over the note.
     static let notesOutlineMinimumNoteWidth: CGFloat = 400
     /// The gap between the outline pane and the note column: the page inset of the page bar.
-    static let notesOutlineGap: CGFloat = 20
+    static let notesOutlineGap: CGFloat = TranscriberStep.space20
     /// The height of one person row of the details pane with its talk bar under the name.
     static let detailsPersonRowHeight: CGFloat = 44
     /// The height of one fact row of the details pane.
@@ -215,13 +215,13 @@ struct MeetingPageMetrics {
     static let transcriptSearchFieldWidth: CGFloat = 260
     static let transcriptSearchFieldHeight: CGFloat = 28
     static let transcriptFindButtonSize: CGFloat = 28
-    static let transcriptFindGap: CGFloat = 16
+    static let transcriptFindGap: CGFloat = TranscriberStep.space16
     static let transcriptFindCounterSize: CGFloat = TranscriberStep.text13
     /// One saved row on one line. The leading edge carries no inset, because the play
     /// column stands at the page edge and the words wrap under the words column.
     static let transcriptRowHeight: CGFloat = 32
-    static let transcriptRowTrailingPadding: CGFloat = 8
-    static let transcriptRowVerticalPadding: CGFloat = 4
+    static let transcriptRowTrailingPadding: CGFloat = TranscriberStep.space8
+    static let transcriptRowVerticalPadding: CGFloat = TranscriberStep.space4
     /// The play column of a saved row: one regular control, so its hit area matches the
     /// controls beside it. The glyph stays small inside it.
     static let transcriptPlayColumnWidth: CGFloat = TranscriberControlSize.regular.height
@@ -239,7 +239,7 @@ struct MeetingPageMetrics {
     static let transcriptCompactTimeGutterWidth: CGFloat = 48
     static let transcriptCompactSpeakerColumnWidth: CGFloat = 104
     static let transcriptMessageSize: CGFloat = TranscriberStep.text13
-    static let transcriptMessageLineSpacing: CGFloat = 4
+    static let transcriptMessageLineSpacing: CGFloat = TranscriberStep.space4
     static let transcriptMessageLineHeight: CGFloat = 20
     static let transcriptTimeSize: CGFloat = TranscriberStep.text11
     /// The first line box of a saved row. Time, face, name and the first line of the words
@@ -250,7 +250,7 @@ struct MeetingPageMetrics {
     // MARK: - 9. RECORDING - Recording bar and controls
     // ═══════════════════════════════════════════════════════════
 
-    static let recordingBarGap: CGFloat = 12
+    static let recordingBarGap: CGFloat = TranscriberStep.space12
     static let recordingDotSize: CGFloat = 7
     static let recordingLabelSize: CGFloat = TranscriberStep.text13
     static let recordingTimerSize: CGFloat = TranscriberStep.text13
@@ -259,13 +259,13 @@ struct MeetingPageMetrics {
     /// The step of every control of the bar. Their hit areas stay as high as a regular control.
     static let recordingControlSize: TranscriberControlSize = .compact
     /// Between and around the two lines of a narrow window's bar.
-    static let recordingLineGap: CGFloat = 6
+    static let recordingLineGap: CGFloat = TranscriberStep.space6
     /// From here a refused mode is written out in the bar, and below it on a line of its own.
     static let recordingBarRoomyWidth: CGFloat = 1_040
     static let recordingWaveformHeight: CGFloat = 22
     static let recordingWaveformWidth: CGFloat = 84
     static let recordingWaveformBarWidth: CGFloat = 2
-    static let recordingWaveformBarGap: CGFloat = 2
+    static let recordingWaveformBarGap: CGFloat = TranscriberStep.space2
     static let paneHeaderHeight: CGFloat = 52
     /// The header of a pane on a narrow page.
     static let paneHeaderNarrowHeight: CGFloat = 40
@@ -276,18 +276,18 @@ struct MeetingPageMetrics {
     static let liveNameSize: CGFloat = TranscriberStep.text13
     static let liveTimeSize: CGFloat = TranscriberStep.text13
     static let liveMessageSize: CGFloat = TranscriberStep.text13
-    static let liveMessageLineSpacing: CGFloat = 6
+    static let liveMessageLineSpacing: CGFloat = TranscriberStep.space6
     static let liveMessageIndent: CGFloat = 32
-    static let liveRowGap: CGFloat = 6
+    static let liveRowGap: CGFloat = TranscriberStep.space6
 
     // ═══════════════════════════════════════════════════════════
     // MARK: - 10. PROCESSING - Processing banner sizes
     // ═══════════════════════════════════════════════════════════
 
-    static let processingBannerCorner: CGFloat = 16
-    static let processingBannerPaddingX: CGFloat = 24
-    static let processingBannerPaddingY: CGFloat = 16
-    static let processingBannerTopMargin: CGFloat = 16
+    static let processingBannerCorner: CGFloat = TranscriberStep.corner16
+    static let processingBannerPaddingX: CGFloat = TranscriberStep.space24
+    static let processingBannerPaddingY: CGFloat = TranscriberStep.space16
+    static let processingBannerTopMargin: CGFloat = TranscriberStep.space16
     static let processingNotesTopMargin: CGFloat = 28
     static let processingTitleSize: CGFloat = TranscriberStep.text16
     static let processingDetailSize: CGFloat = TranscriberStep.text13
@@ -304,6 +304,6 @@ struct MeetingPageMetrics {
 
     static let layoutSegmentWidth: CGFloat = 30
     static let layoutSegmentHeight: CGFloat = 20
-    static let layoutContainerCorner: CGFloat = 8
-    static let paneHeaderHorizontalPadding: CGFloat = 24
+    static let layoutContainerCorner: CGFloat = TranscriberStep.corner8
+    static let paneHeaderHorizontalPadding: CGFloat = TranscriberStep.space24
 }

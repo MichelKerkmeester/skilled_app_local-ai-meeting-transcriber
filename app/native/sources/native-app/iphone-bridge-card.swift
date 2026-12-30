@@ -770,5 +770,5 @@ private struct QRCodeImage: View {
 private enum IPhoneBridgeMetrics {
     static var leadingColumn: CGFloat { rem(28) }
     static var codeSide: CGFloat { rem(148) }
-    static var sheetWidth: CGFloat { rem(430) }
+    static var sheetWidth: CGFloat { TranscriberSharedSize.smallSheetWidth }
 }

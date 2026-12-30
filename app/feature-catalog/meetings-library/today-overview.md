@@ -45,7 +45,7 @@ The Timeline button folds the strip to its header and live line. The fold stands
 | `native/sources/native-app/meetings-week.swift` | Handler | line 74: MeetingsWeekLogic holds the week rules and the opening week choice |
 | `native/sources/native-app/meetings-week-view.swift` | View | The strip: header, picker, day columns, blocks and "+N" |
 | `native/sources/native-app/meetings-today-overview.swift` | Handler | TodayOverviewLogic builds a day's cards and TodayCardActionLogic resolves their actions |
-| `native/sources/native-app/design-system/molecules/event-card.swift` | Shared | line 419: TranscriberEventCard draws one event in its card form with its second line, its length bar and its trailing action, and in its grid and row line forms. The week blocks use its row form |
+| `native/sources/native-app/design-system/molecules/event-card.swift` | Shared | line 429: TranscriberEventCard draws one event in its card form with its second line, its length bar and its trailing action, and in its grid and row line forms. The week blocks use its row form |
 | `native/sources/native-app/design-system/molecules/pane-divider.swift` | Shared | The panel edge pull of packet 144 stands beside the list, not on this strip |
 | `native/sources/native-app/today-card-action.swift` | Handler | The card action resolution and the stop warning |
 | `native/sources/native-app/folders-page.swift` | Handler | The strip stands over the list and keeps the whole page width. The coming panel stands under it and holds join, capture mode and models |

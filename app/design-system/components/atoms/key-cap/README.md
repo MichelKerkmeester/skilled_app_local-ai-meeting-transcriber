@@ -64,7 +64,7 @@ A drawn key that names a keyboard shortcut in three styles.
 | Size | Height | Type | Look |
 |---|---|---|---|
 | `inline` | The style height | The style type | The style's own cap |
-| `prompt` | 28 points | `callout`, 13 points regular | A raised cap with a 2 point lip, `cornerSmall`, `surfaceBorder` hairline edge and `textSecondary` ink |
+| `prompt` | 28 points | `callout`, 13 points regular | A raised cap with a 2 point lip, `cornerSmall`, `surfaceBorder` hairline edge and `textTertiary` ink |
 
 - The prompt size ignores the style.
 
@@ -72,7 +72,7 @@ A drawn key that names a keyboard shortcut in three styles.
 
 | State | What changes |
 |---|---|
-| Rest | A preview cap uses `surfacePrimary` fill, `surfaceBorder` edge and lip, and `textSecondary` glyph and name |
+| Rest | A preview cap uses `surfacePrimary` fill, `surfaceBorder` edge and lip, and `textTertiary` glyph and name |
 | Chosen | A preview cap keeps its resting fill and takes a 1 point `accent` edge |
 | Pressed | A preview cap uses `accent` fill and edge, a `textLabel` lip and `onAccent` ink |
 | Disabled | Inline, chip and prompt caps use `textTertiary` ink and a `listBorder` edge. Preview keeps its ink and swaps edge and lip to `listBorder` |

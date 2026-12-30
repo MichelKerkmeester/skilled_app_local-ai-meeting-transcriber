@@ -10,7 +10,7 @@ An informational or suggestion callout inside a guided form, with optional actio
 | Kind | Single part |
 | Swift type | `TranscriberCallout` |
 | Code | [`form-parts.swift`](../../../../native/sources/native-app/design-system/molecules/form-parts.swift) |
-| Based on | [Untitled UI's public alerts page](https://www.untitledui.com/react/components/alerts) |
+| Based on | [Untitled UI's public alerts page](https://www.untitledui.com/react/components/alerts) (public page, not in the open library) |
 | Made for this app | A quiet in-page note that is never announced as an alarm. Words carry the meaning. |
 
 ## When to use it

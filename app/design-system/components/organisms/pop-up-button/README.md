@@ -32,7 +32,7 @@ The closed value control that opens the Menu panel's List variant with the chose
 | Slot | Holds | Optional |
 |---|---|---|
 | Label | The current choice in `callout` (13 points regular) `textPrimary` | No |
-| Indicator | `TranscriberTriggerCaret` at 12 points, down at rest and up while open, in `textSecondary`, or `textTertiary` while disabled | No |
+| Indicator | `TranscriberTriggerCaret` at 12 points, down at rest and up while open, in the ink of the label, or `textTertiary` while disabled | No |
 | Mark column | A check mark on the current row in the open panel | No |
 | Row | A choice in the open list | No |
 | Scroll indicator | A line under a long language list that names the rows on show | Yes |

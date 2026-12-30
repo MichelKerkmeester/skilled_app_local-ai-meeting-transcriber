@@ -145,6 +145,8 @@ struct TranscriberKeyMonitor: NSViewRepresentable {
     /// Command keys the page takes although an input method is composing, such as a save that has
     /// to include that text.
     var composingShortcuts: Set<TranscriberShortcut> = []
+    /// Marks that reach `onTypeSelect` beside letters and digits, for a page that names keys by them.
+    var typedSymbols: Set<String> = []
 
     /// Whether the monitor takes keys: its page must want it active and its environment must not
     /// be suspended under a floating panel.
@@ -160,6 +162,7 @@ struct TranscriberKeyMonitor: NSViewRepresentable {
         view.listKeysSuspended = context.environment.transcriberListKeysSuspended
         view.controlHoldsFocus = context.environment.transcriberControlHoldsFocus
         view.takesDelete = takesDelete
+        view.typedSymbols = typedSymbols
         view.ownsKeys = ownsKeys
         return view
     }
@@ -171,6 +174,7 @@ struct TranscriberKeyMonitor: NSViewRepresentable {
         view.listKeysSuspended = context.environment.transcriberListKeysSuspended
         view.controlHoldsFocus = context.environment.transcriberControlHoldsFocus
         view.takesDelete = takesDelete
+        view.typedSymbols = typedSymbols
         view.ownsKeys = ownsKeys
     }
 
@@ -185,6 +189,7 @@ struct TranscriberKeyMonitor: NSViewRepresentable {
         var listKeysSuspended = false
         var controlHoldsFocus = false
         var takesDelete = false
+        var typedSymbols: Set<String> = []
         var ownsKeys = false {
             didSet {
                 guard ownsKeys != oldValue else { return }
@@ -239,7 +244,8 @@ struct TranscriberKeyMonitor: NSViewRepresentable {
             if focus == .none, let onTypeSelect = configuration.onTypeSelect,
                shortcut.modifiers.intersection([.command, .control, .option]).isEmpty,
                let characters = event.charactersIgnoringModifiers, !characters.isEmpty,
-               characters.unicodeScalars.allSatisfy({ CharacterSet.alphanumerics.contains($0) || $0 == " " }),
+               characters.unicodeScalars.allSatisfy({ CharacterSet.alphanumerics.contains($0) || $0 == " " })
+                   || typedSymbols.contains(characters),
                onTypeSelect(characters) {
                 return true
             }
@@ -304,6 +310,7 @@ extension View {
         takesSideArrows: Bool = false,
         takesDelete: Bool = false,
         ownsKeys: Bool = false,
+        typedSymbols: Set<String> = [],
         onTypeSelect: ((String) -> Bool)? = nil,
         composingShortcuts: Set<TranscriberShortcut> = [],
         handler: @escaping (TranscriberListCommand, TranscriberKeyRouting.Focus) -> Bool
@@ -311,7 +318,8 @@ extension View {
         background(
             TranscriberKeyMonitor(isActive: isActive, editorShortcuts: editorShortcuts, fieldTakesSpace: fieldTakesSpace,
                              takesSideArrows: takesSideArrows, takesDelete: takesDelete, ownsKeys: ownsKeys,
-                             onTypeSelect: onTypeSelect, handler: handler, composingShortcuts: composingShortcuts)
+                             onTypeSelect: onTypeSelect, handler: handler, composingShortcuts: composingShortcuts,
+                             typedSymbols: typedSymbols)
                 .frame(width: 0, height: 0)
                 .accessibilityHidden(true)
         )

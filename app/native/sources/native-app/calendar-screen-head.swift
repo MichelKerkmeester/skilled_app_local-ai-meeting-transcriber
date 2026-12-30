@@ -13,6 +13,8 @@ struct CalendarScreenHead: View {
     /// Nil for a month, which holds many weeks.
     let week: Int?
     let mode: CalendarScreenMode
+    /// The day columns the grid has room for, which may be fewer than the view asks.
+    let shownDays: Int
     /// The column stands beside the grid or over it.
     let columnShown: Bool
     let panelShown: Bool
@@ -26,9 +28,13 @@ struct CalendarScreenHead: View {
     let onPanel: () -> Void
 
     enum Form: CaseIterable {
-        case full, folded, short
+        /// `tight` leaves the panel button to the Actions panel, and `tightest` the view and the
+        /// arrows too, so a head of any width keeps every control whole.
+        case full, folded, short, tight, tightest
 
         var folds: Bool { self != .full }
+        var isShort: Bool { self == .short || self == .tight || self == .tightest }
+        var showsPanelButton: Bool { self != .tight && self != .tightest }
     }
 
     var body: some View {
@@ -46,8 +52,8 @@ struct CalendarScreenHead: View {
         HStack(spacing: TranscriberTheme.spacing8) {
             sideButton(label: columnShown ? CalendarScreenCopy.hideColumn : CalendarScreenCopy.showColumn,
                        edge: .leading, action: onColumn)
-            titleButton(form == .short ? shortTitle : title)
-            if let week, form != .short {
+            titleButton(form.isShort ? shortTitle : title)
+            if let week, !form.isShort {
                 Text(CalendarScreenCopy.week(week))
                     .font(TranscriberTheme.callout())
                     .foregroundStyle(TranscriberTheme.textTertiary)
@@ -62,20 +68,26 @@ struct CalendarScreenHead: View {
                     .frame(width: TranscriberTheme.hairline, height: rem(CalendarScreenLayout.ruleHeight))
                     .accessibilityHidden(true)
             }
-            viewMenu
-            Button(action: onToday) {
-                TranscriberButtonLabel(CalendarCopy.Shared.today)
+            if form != .tightest {
+                viewMenu
+                Button(action: onToday) {
+                    // The key's letter stands for the word where the word has no room.
+                    TranscriberButtonLabel(form == .tight ? CalendarScreenCopy.todayLetter : CalendarCopy.Shared.today)
+                }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+                .fixedSize()
+                .transcriberHelp(CalendarCopy.Page.backToTodayHelp)
+                .accessibilityLabel(CalendarCopy.Shared.today)
+                iconButton(.caretLeft, label: stepLabel(-1)) { onStep(-1) }
+                iconButton(.caretRight, label: stepLabel(1)) { onStep(1) }
             }
-            .buttonStyle(.transcriber(.secondary, size: .regular))
-            .fixedSize()
-            .transcriberHelp(CalendarCopy.Page.backToTodayHelp)
-            iconButton(.caretLeft, label: stepLabel(-1)) { onStep(-1) }
-            iconButton(.caretRight, label: stepLabel(1)) { onStep(1) }
             if form.folds {
                 iconButton(.dotsThree, label: CalendarScreenCopy.actions, tone: .secondary, action: onActions)
             }
-            sideButton(label: panelShown ? CalendarScreenCopy.hidePanel : CalendarScreenCopy.showPanel,
-                       edge: .trailing, action: onPanel)
+            if form.showsPanelButton {
+                sideButton(label: panelShown ? CalendarScreenCopy.hidePanel : CalendarScreenCopy.showPanel,
+                           edge: .trailing, action: onPanel)
+            }
         }
     }
 
@@ -143,8 +155,6 @@ struct CalendarScreenHead: View {
             (.day, CalendarScreenCopy.day, "d"), (.week, CalendarScreenCopy.week, "w"),
             (.month, CalendarScreenCopy.month, "m"),
         ]
-        var daysTitle: String?
-        if case .days(let count) = mode { daysTitle = CalendarScreenCopy.days(count) }
         return TranscriberPopUpButton(
             itemID: "calendar-screen-view",
             label: CalendarCopy.Page.view,
@@ -154,9 +164,18 @@ struct CalendarScreenHead: View {
                                   perform: { onMode(choice.0) })
             },
             selectedIndex: choices.firstIndex(where: { $0.0 == mode }),
-            closedTitle: daysTitle,
+            closedTitle: Self.viewTitle(mode: mode, shownDays: shownDays),
             onSelect: { onMode(choices[$0].0) })
         .fixedSize()
+    }
+
+    /// The closed view menu says what the grid shows. Nil leaves the chosen row's own word.
+    static func viewTitle(mode: CalendarScreenMode, shownDays: Int) -> String? {
+        if mode != .month, shownDays < mode.wantedDays {
+            return shownDays == 1 ? CalendarScreenCopy.day : CalendarScreenCopy.days(shownDays)
+        }
+        if case .days(let count) = mode { return CalendarScreenCopy.days(count) }
+        return nil
     }
 
     private func stepLabel(_ direction: Int) -> String {

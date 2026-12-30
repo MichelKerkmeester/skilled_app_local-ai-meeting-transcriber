@@ -11,7 +11,7 @@ The one primary, secondary, tertiary or destructive action control of the app.
 | Swift type | `TranscriberButtonStyle` |
 | Code | [`button-style.swift`](../../../../native/sources/native-app/design-system/atoms/button-style.swift) |
 | Based on | [Untitled UI buttons](https://www.untitledui.com/react/components/buttons), with React Aria Button |
-| Made for this app | Solid gray main button (owner). 22, 28 and 36 points for dense rows. Recording and positive kinds for a running meeting. |
+| Made for this app | Solid gray main button (owner). 22, 28 and 36 points for dense rows. A loading one keeps its name and says Busy. |
 
 ## When to use it
 
@@ -127,7 +127,7 @@ The one primary, secondary, tertiary or destructive action control of the app.
 
 - VoiceOver reads the label, announces the button trait and announces the disabled state.
 - The glyphs are hidden and the label names the action.
-- A busy state is announced by the label that changes, not by a separate icon.
+- A loading button keeps its name and reads Busy.
 
 ## Properties
 

@@ -59,7 +59,7 @@ The Chat page answers questions about saved meetings and shares one conversation
 
 | State | What shows |
 |---|---|
-| Empty chat | `What would you like to know?`, the field, the scope row, four suggestions from the last meetings and the three last chats. No meetings: Start meeting over plain starters |
+| Empty chat | `What would you like to know?`, the field, the scope row, four suggestions from the last meetings and the three last chats. No meetings: Start meeting, no suggestions |
 | Scope chooser open | Search, Meetings, Folders and People tabs with counts, checked rows, the selected count and Clear, inside the window under the scope row |
 | Empty window | Empty chat title and guide, with one plain line in the history |
 | Streaming | The answer fades at its newest line, with Stop in place of Send and live steps |

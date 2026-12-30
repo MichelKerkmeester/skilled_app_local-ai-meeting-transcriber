@@ -11,7 +11,7 @@ The one-line keyboard list item, the taller setup row and the display-only row.
 | Swift type | `TranscriberListRow` |
 | Code | [`list-row.swift`](../../../../native/sources/native-app/design-system/molecules/list-row.swift) |
 | Based on | [Untitled UI tables](https://www.untitledui.com/react/components/tables), with Raycast List.Item |
-| Made for this app | 36 and 44 point rows against their 56 and 72, one click selects, double click or Return opens. |
+| Made for this app | 36 and 44 point rows, one click selects, Return opens. A drawn list says each place, 3 of 40. |
 
 ## When to use it
 
@@ -189,6 +189,7 @@ The one-line keyboard list item, the taller setup row and the display-only row.
 
 ### VoiceOver
 
+- A drawn list gives each row its place with `transcriberListPosition`, such as 3 of 40.
 - A list row of words is one element with the button trait and selected trait when selected.
 - A row with avatars or a caret keeps its children apart.
 - A static row has no button trait and reads plain text.
@@ -254,7 +255,7 @@ The one-line keyboard list item, the taller setup row and the display-only row.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 62 tokens</b></summary>
+<summary><b>All 63 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -289,7 +290,7 @@ The one-line keyboard list item, the taller setup row and the display-only row.
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `TranscriberListMetrics.setupSpacing` | `TranscriberStep.space12` | The spacing between setup row parts. |
-| `TranscriberListMetrics.setupTextSpacing` | `4` | The spacing between setup row text lines. |
+| `TranscriberListMetrics.setupTextSpacing` | `TranscriberStep.space4` | The spacing between setup row text lines. |
 | `calloutSemibold` | `fontSize 13 px, fontWeight 600` | The calloutSemibold type role at 13 points with semibold weight. |
 | `TranscriberListMetrics.setupSubtitleSize` | `TranscriberStep.text13` | The font size of a setup row subtitle. |
 | `TranscriberListMetrics.setupAccessorySpacing` | `TranscriberStep.space8` | The spacing of setup row accessories. |
@@ -314,6 +315,7 @@ The one-line keyboard list item, the taller setup row and the display-only row.
 | `TranscriberListMetrics.iconBoxSide` | `15` | The box a row's leading glyph or swatch stands in. |
 | `cornerTiny` | `4 px` | A tiny corner for a small mark. |
 | `TranscriberListMetrics.dotSide` | `6` | The live status dot and the slightly wider open ring of an ended one. |
+| `TranscriberListMetrics.ringStroke` | `rem(1.5)` | - |
 | `TranscriberListMetrics.ringSide` | `7` | The side of a ring accessory in a list row. |
 | `calloutMedium` | `fontSize 13 px, fontWeight 500` | The calloutMedium type role at 13 points with medium weight. |
 | `TranscriberListMetrics.statWidth` | `rem(32)` | The width of a stat accessory column in a list row. |

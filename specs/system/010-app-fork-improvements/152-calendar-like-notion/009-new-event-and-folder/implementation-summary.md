@@ -96,7 +96,7 @@ Built after the gate, with its tests and pictures. Faults seen in the pictures w
 ## Known Limitations
 
 1. No real account or calendar was tried.
-2. No test starts a recording. Join, prompt and automatic start take the folder by code.
+2. Join, prompt and automatic start are tested with fakes. No real recording was made.
 3. The one click on a suggestion, Command-Return and Escape were not tried in a window.
 4. The full test suite and `PerformanceBudgetTests` did not run. The app was not installed.
 <!-- /ANCHOR:limitations -->

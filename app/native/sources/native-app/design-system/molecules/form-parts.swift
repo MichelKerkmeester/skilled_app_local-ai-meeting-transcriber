@@ -550,11 +550,24 @@ struct TranscriberPopoverTitle: View {
 struct TranscriberTextAreaChrome: ViewModifier {
     var isFocused = false
     var isInvalid = false
+    /// What is wrong, said under an invalid well so the red edge never stands alone.
+    var message: String? = nil
     /// The surface inside the edge. A page form raises the well above its own colour; a surface
     /// that already draws raised passes its own fill.
     var fill: Color = TranscriberTheme.backgroundRaised
 
+    static let defaultMessage = "Check this text."
+
     func body(content: Content) -> some View {
+        VStack(alignment: .leading, spacing: TranscriberTheme.spacing6) {
+            well(content)
+            if isInvalid {
+                TranscriberFieldError(message ?? Self.defaultMessage)
+            }
+        }
+    }
+
+    private func well(_ content: Content) -> some View {
         content
             .background(fill)
             .clipShape(RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
@@ -574,9 +587,9 @@ struct TranscriberTextAreaChrome: ViewModifier {
 
 extension View {
     /// Draws the text-area well around a multi-line editor or a block of read-only text.
-    func transcriberTextArea(isFocused: Bool = false, isInvalid: Bool = false,
+    func transcriberTextArea(isFocused: Bool = false, isInvalid: Bool = false, message: String? = nil,
                              fill: Color = TranscriberTheme.backgroundRaised) -> some View {
-        modifier(TranscriberTextAreaChrome(isFocused: isFocused, isInvalid: isInvalid, fill: fill))
+        modifier(TranscriberTextAreaChrome(isFocused: isFocused, isInvalid: isInvalid, message: message, fill: fill))
     }
 }
 

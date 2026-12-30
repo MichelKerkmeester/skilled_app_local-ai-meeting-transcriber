@@ -10,7 +10,7 @@ The one hairline rule between sections, rows and columns.
 | Kind | Single part |
 | Swift type | `TranscriberDivider` |
 | Code | [`divider.swift`](../../../../native/sources/native-app/design-system/atoms/divider.swift) |
-| Based on | Raycast hairline, [Untitled UI's public content dividers page](https://www.untitledui.com/react/components/content-dividers) |
+| Based on | Raycast hairline, [Untitled UI's public content dividers page](https://www.untitledui.com/react/components/content-dividers) (public page, not in the open library) |
 | Made for this app | One point hairline on three edge roles. |
 
 ## When to use it
@@ -109,11 +109,15 @@ The one hairline rule between sections, rows and columns.
 - Meeting media screen: `meeting-media-view.swift`
 - Meeting notes screen: `meeting-notes-view.swift`
 - Meeting participants screen: `meeting-participants-view.swift`
+- Meeting templates blocks screen: `meeting-templates-blocks-view.swift`
 - Meeting templates manager screen: `meeting-templates-manager-view.swift`
 - Meeting transcript player screen: `meeting-transcript-player-view.swift`
+- Meetings week screen: `meetings-week-view.swift`
+- Models compare screen: `models-compare-view.swift`
 - Models screen: `models-view.swift`
 - Onboarding screen: `onboarding-view.swift`
 - People screen: `people-view.swift`
+- Person card screen: `person-card-view.swift`
 - Person details screen: `person-details-view.swift`
 - Person voice detail screen: `person-voice-detail-view.swift`
 - Search results screen: `search-results-view.swift`
@@ -154,10 +158,12 @@ The one hairline rule between sections, rows and columns.
 ### Other files
 
 - About acknowledgements file: `about-acknowledgements.swift`
+- Calendar integration views file: `calendar-integration-views.swift`
 - Calendar screen event form file: `calendar-screen-event-form.swift`
 - Calendar screen question card file: `calendar-screen-question-card.swift`
 - Chat answer parts file: `chat-answer-parts.swift`
 - Chat docked column file: `chat-docked-column.swift`
+- Chat popover chrome file: `chat-popover-chrome.swift`
 - Chat source pane file: `chat-source-pane.swift`
 - Chat window controller file: `chat-window-controller.swift`
 - Folders panel file: `folders-panel.swift`
@@ -170,6 +176,7 @@ The one hairline rule between sections, rows and columns.
 - Meeting notes outline file: `meeting-notes-outline.swift`
 - Meeting screen source picker file: `meeting-screen-source-picker.swift`
 - Meetings list layout file: `meetings-list-layout.swift`
+- Notes block editor file: `notes-block-editor.swift`
 - Notes drawn blocks file: `notes-drawn-blocks.swift`
 - People table file: `people-table.swift`
 - Recording confirmation file: `recording-confirmation.swift`

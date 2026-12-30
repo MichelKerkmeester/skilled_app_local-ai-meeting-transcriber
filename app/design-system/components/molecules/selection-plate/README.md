@@ -72,7 +72,7 @@ The filled plate behind a selected or hovered keyboard list row.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 62 tokens</b></summary>
+<summary><b>All 63 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -107,7 +107,7 @@ The filled plate behind a selected or hovered keyboard list row.
 | `glyphSmall` | `14 px` | A glyph in menus and rows. |
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `TranscriberListMetrics.setupSpacing` | `TranscriberStep.space12` | The spacing between setup row parts. |
-| `TranscriberListMetrics.setupTextSpacing` | `4` | The spacing between setup row text lines. |
+| `TranscriberListMetrics.setupTextSpacing` | `TranscriberStep.space4` | The spacing between setup row text lines. |
 | `calloutSemibold` | `fontSize 13 px, fontWeight 600` | The calloutSemibold type role at 13 points with semibold weight. |
 | `TranscriberListMetrics.setupSubtitleSize` | `TranscriberStep.text13` | The font size of a setup row subtitle. |
 | `TranscriberListMetrics.setupAccessorySpacing` | `TranscriberStep.space8` | The spacing of setup row accessories. |
@@ -132,6 +132,7 @@ The filled plate behind a selected or hovered keyboard list row.
 | `TranscriberListMetrics.iconBoxSide` | `15` | The box a row's leading glyph or swatch stands in. |
 | `cornerTiny` | `4 px` | A tiny corner for a small mark. |
 | `TranscriberListMetrics.dotSide` | `6` | The live status dot and the slightly wider open ring of an ended one. |
+| `TranscriberListMetrics.ringStroke` | `rem(1.5)` | - |
 | `TranscriberListMetrics.ringSide` | `7` | The side of a ring accessory in a list row. |
 | `calloutMedium` | `fontSize 13 px, fontWeight 500` | The calloutMedium type role at 13 points with medium weight. |
 | `TranscriberListMetrics.statWidth` | `rem(32)` | The width of a stat accessory column in a list row. |

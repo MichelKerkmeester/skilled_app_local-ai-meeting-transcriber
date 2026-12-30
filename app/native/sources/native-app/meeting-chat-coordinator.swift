@@ -1327,8 +1327,11 @@ final class MeetingChatCoordinator {
         }
         activeRequestID = nil; activeTurnID = nil; activeSessionID = nil; phase = ""
     }
-    func deleteChat(id: UUID) async {
-        guard pendingChatMutations[id] == nil else { return }
+    @discardableResult
+    func deleteChat(id: UUID) async -> Bool {
+        guard pendingChatMutations[id] == nil else { return false }
+        let name = chatName(id)
+        failedDelete = nil
         pendingChatMutations[id] = .deleting
         defer { pendingChatMutations[id] = nil }
         cancelTitle(sessionID: id)
@@ -1337,7 +1340,23 @@ final class MeetingChatCoordinator {
             reasoningSummaries = []; activityTurnID = nil
         }
         if activeSessionID == id { stop() }
-        do { try await worker.deleteChat(id: id); composerDrafts[id] = nil; composerQuotes[id] = nil; fileDrafts[id] = nil; composerUndoIdentities[id] = nil; await refreshHistory() } catch { errorMessage = error.localizedDescription }
+        do {
+            try await worker.deleteChat(id: id); composerDrafts[id] = nil; composerQuotes[id] = nil; fileDrafts[id] = nil; composerUndoIdentities[id] = nil
+            await refreshHistory()
+        } catch {
+            let message = ChatCopy.ChatPopoverCopy.chatNotDeleted(name)
+            failedDelete = (id, message)
+            errorMessage = message
+            TranscriberToastSpeech.announce(message)
+            return false
+        }
+        TranscriberToastSpeech.announce(ChatCopy.ChatPopoverCopy.chatDeleted(name))
+        return true
+    }
+    /// The delete that failed, so its notice can offer it again.
+    private(set) var failedDelete: (id: UUID, message: String)?
+    func chatName(_ id: UUID?) -> String {
+        sessions.first { $0.id == id }?.title ?? ChatCopy.ChatPopoverCopy.chat
     }
     func saveDraft(turnID: UUID, text: String) async {
         do { try await worker.saveDraft(turnID: turnID, text: text); await refreshHistory() } catch { errorMessage = error.localizedDescription }

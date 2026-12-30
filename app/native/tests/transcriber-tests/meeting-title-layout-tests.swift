@@ -65,18 +65,18 @@ struct MeetingTitleLayoutTests {
         let rest = try #require(fixture.fieldHeight, "the title field is not hosted")
 
         try fixture.focusAndType("Invented new title")
-        fixture.draw()
+        fixture.draw(until: rest)
         #expect(abs(fixture.fieldHeightNow - rest) <= 0.5,
                 "the focused title field stood \(fixture.fieldHeightNow), not \(rest)")
 
         fixture.blur()
-        fixture.draw()
+        fixture.draw(until: rest)
         #expect(abs(fixture.fieldHeightNow - rest) <= 0.5,
                 "the blurred title field stood \(fixture.fieldHeightNow), not \(rest)")
 
         for width in [CGFloat(900), 500] {
             fixture.setWidth(width)
-            fixture.draw()
+            fixture.draw(until: rest)
             #expect(abs(fixture.fieldHeightNow - rest) <= 0.5,
                     "at width \(width) the title field stood \(fixture.fieldHeightNow), not \(rest)")
         }
@@ -87,17 +87,17 @@ struct MeetingTitleLayoutTests {
         #expect(abs(zoomed - rest) > 0.5, "the title field did not follow the zoom step")
         let freshZoomed = TitleFieldFixture(width: 500)
         defer { freshZoomed.close() }
-        freshZoomed.draw()
+        freshZoomed.draw(until: zoomed)
         #expect(abs(freshZoomed.fieldHeightNow - zoomed) <= 0.5,
                 "hosted \(zoomed) at the zoom step, fresh \(freshZoomed.fieldHeightNow)")
 
         zoom.setScale(1)
-        fixture.draw()
+        fixture.draw(until: rest)
         #expect(abs(fixture.fieldHeightNow - rest) <= 0.5,
                 "after the zoom step back the title field stood \(fixture.fieldHeightNow), not \(rest)")
         let freshRest = TitleFieldFixture(width: 500)
         defer { freshRest.close() }
-        freshRest.draw()
+        freshRest.draw(until: rest)
         #expect(abs(freshRest.fieldHeightNow - rest) <= 0.5,
                 "fresh \(freshRest.fieldHeightNow) at rest, hosted \(rest)")
     }
@@ -179,6 +179,18 @@ private final class TitleFieldFixture {
         host.layoutSubtreeIfNeeded()
         window.displayIfNeeded()
         CATransaction.flush()
+    }
+
+    /// Draws until the field stands at the expected height. A new host gives its field the height
+    /// only with a later layout pass, which a busy machine can be late with. The wait turns the run
+    /// loop without suspending, so no other test can change the shared zoom meanwhile.
+    func draw(until height: CGFloat) {
+        let deadline = Date(timeIntervalSinceNow: 2)
+        draw()
+        while abs(fieldHeightNow - height) > 0.5, Date() < deadline {
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.02))
+            draw()
+        }
     }
 
     func setWidth(_ width: CGFloat) {

@@ -857,9 +857,7 @@ struct TemplateBlocksWorkspace: View {
                 ZStack(alignment: .topLeading) {
                     // The boundary rule stands inside the width the fit names, at the trailing edge
                     // of the editor, under the edge that stands on the same boundary.
-                    Rectangle()
-                        .fill(TranscriberTheme.listHairline)
-                        .frame(width: TranscriberTheme.hairline)
+                    TranscriberDivider(orientation: .vertical, tone: .list)
                         .frame(maxHeight: .infinity)
                         .offset(x: pageWidth - drawn(fit.example) - TranscriberTheme.hairline)
                         .allowsHitTesting(false)
@@ -1475,7 +1473,7 @@ struct TemplateBlockCardsColumn: View {
         let literals = TemplateBlocksLogic.topLiteralLines(in: lead)
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             if topEditing, !isReadOnly {
-                TemplateBlockTextEditor(text: leadBinding, fontSize: 13, isFocused: topFocused,
+                TemplateBlockTextEditor(text: leadBinding, fontSize: TranscriberStep.text13, isFocused: topFocused,
                                         onFocusChange: { focused in
                                             topFocused = focused
                                             if !focused { topEditing = false }
@@ -1511,9 +1509,7 @@ struct TemplateBlockCardsColumn: View {
         .padding(.top, TranscriberTheme.spacing16)
         .padding(.bottom, TranscriberTheme.spacing4)
         .background(alignment: .top) {
-            Rectangle()
-                .fill(TranscriberTheme.listHairline)
-                .frame(height: TranscriberTheme.hairline)
+            TranscriberDivider(tone: .list)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -1641,7 +1637,7 @@ struct TemplateBlockCardsColumn: View {
                         .foregroundStyle(TranscriberTheme.textTertiary)
                     let shape = RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium)
                     TemplateBlockTextEditor(text: bodyBinding(index: index, storedBody: body),
-                                            fontSize: 13, isFocused: focusedCard == index,
+                                            fontSize: TranscriberStep.text13, isFocused: focusedCard == index,
                                             onFocusChange: { focused in
                                                 if focused { focusedCard = index }
                                             },

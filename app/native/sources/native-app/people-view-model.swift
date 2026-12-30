@@ -609,12 +609,12 @@ final class PeopleViewModel {
         }
     }
 
-    func deleteSample(id: Int64) async {
+    @discardableResult
+    func deleteSample(id: Int64) async -> Bool {
         let url = databaseURL
         let config = self.config()
         let personID = selectedPersonID
-        // A successful reload clears the message, so a failure is reported after it.
-        var failure: String?
+        var failed = false
         do {
             try await Task.detached(priority: .userInitiated) {
                 guard let personID else {
@@ -628,19 +628,17 @@ final class PeopleViewModel {
                 ).removeVoiceSample(id: id, personID: personID)
             }.value
         } catch {
-            failure = "That sample could not be deleted."
+            failed = true
         }
         // The sample is gone from the store, so a follow-up read that fails must not show it again.
-        if failure == nil {
+        if !failed {
             samples.removeAll { $0.id == id }
         }
         await reload()
         if let selectedPersonID {
             await loadSamples(personID: selectedPersonID)
         }
-        if let failure {
-            errorMessage = failure
-        }
+        return !failed
     }
 
     /// Forgets every stored sample of one person. The detail page stays open when the write fails.

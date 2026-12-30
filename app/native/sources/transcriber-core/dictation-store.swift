@@ -1456,9 +1456,10 @@ public final class DictationStore {
         defer { sqlite3_close(db) }
 
         let sql = """
-            SELECT p.meeting_id, p.display_name
+            SELECT p.meeting_id, \(Self.participantNameSQL(row: "p"))
             FROM meeting_participants p
             JOIN meetings m ON m.id = p.meeting_id
+            LEFT JOIN meeting_people person ON person.id = p.person_id
             WHERE p.is_suppressed = 0 AND m.deleted_at IS NULL
             ORDER BY p.meeting_id ASC, p.insertion_order ASC, p.participant_identifier ASC
             """
@@ -2295,19 +2296,28 @@ public final class DictationStore {
         }
     }
 
+    /// The name a meeting shows for `row`, joined to its `person`: the person's own, so a rename or a merge
+    /// reaches the meetings they were in. A contact or an address chosen for one meeting keeps its name there.
+    static func participantNameSQL(row: String) -> String {
+        "CASE WHEN \(row).source = 'manual' AND \(row).participant_identifier NOT LIKE 'manual:%' "
+            + "THEN \(row).display_name ELSE COALESCE(person.display_name, \(row).display_name) END"
+    }
+
     public func listMeetingParticipants(meetingID: Int64) throws -> [MeetingParticipant] {
         let db = try openDatabase()
         defer { sqlite3_close(db) }
 
         let sql = """
-        SELECT meeting_id, participant_identifier, display_name, email_address, insertion_order
+        SELECT meeting_id, participant_identifier, \(Self.participantNameSQL(row: "x")),
+            email_address, insertion_order
         FROM (
             SELECT p.*, ROW_NUMBER() OVER (
                 PARTITION BY COALESCE(person_id, participant_identifier)
                 ORDER BY CASE source WHEN 'manual' THEN 0 ELSE 1 END, insertion_order, participant_identifier
             ) AS person_rank
             FROM meeting_participants p WHERE meeting_id = ? AND is_suppressed = 0
-        ) WHERE person_rank = 1
+        ) x LEFT JOIN meeting_people person ON person.id = x.person_id
+        WHERE person_rank = 1
         ORDER BY insertion_order, participant_identifier
         """
         var statement: OpaquePointer?
@@ -2743,6 +2753,7 @@ public final class DictationStore {
             // Calendar-only identities can follow attendee edits. A contact or
             // a confirmed merge owns the canonical name and must not be overwritten. A hand-set
             // email only owns the address, so it leaves the name free to follow the calendar.
+            // A name no meeting row carries was typed on the People page, and stays too.
             try MeetingChatSQL.execute("""
               UPDATE meeting_people SET display_name=? WHERE id=?
                 AND NOT EXISTS (SELECT 1 FROM meeting_person_identifiers i
@@ -2752,6 +2763,9 @@ public final class DictationStore {
                                 WHERE p.person_id=? AND p.source='manual')
                 AND NOT EXISTS (SELECT 1 FROM meeting_people_merges m
                                 WHERE m.undone=0 AND m.target_id=?)
+                AND (NOT EXISTS (SELECT 1 FROM meeting_participants p WHERE p.person_id=meeting_people.id)
+                     OR EXISTS (SELECT 1 FROM meeting_participants p
+                                WHERE p.person_id=meeting_people.id AND p.display_name=meeting_people.display_name))
               """, [.text(participant.displayName), .text(id), .text(id), .text(id), .text(id)], db: db)
         }
         for email in emails {

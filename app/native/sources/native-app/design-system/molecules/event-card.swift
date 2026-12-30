@@ -258,6 +258,16 @@ enum TranscriberEventCardLineLayout {
                          titleRoom: titleRoom, shownTitle: shownTitle)
     }
 
+    /// Whether a row can show its start and still the whole first word of its title. A page of
+    /// narrow cells leaves the start to the tooltip and the spoken label where it cannot.
+    static func rowKeepsStart(title: String, startText: String, availableWidth: CGFloat,
+                              titleSize: CGFloat, titleWeight: NSFont.Weight) -> Bool {
+        let firstWord = title.split(whereSeparator: \.isWhitespace).first.map(String.init) ?? ""
+        let layout = rowLayout(title: firstWord, startText: startText, actionLabel: nil, showsGlyph: false,
+                               availableWidth: availableWidth, titleSize: titleSize, titleWeight: titleWeight)
+        return availableWidth <= 0 || (layout.showsTime && layout.shownTitle == firstWord)
+    }
+
     /// The time form that stands in the room given. A room of zero stands for no measure yet, so
     /// the range stands in it.
     static func timeForm(range: String?, start: String?, availableWidth: CGFloat) -> TimeForm {

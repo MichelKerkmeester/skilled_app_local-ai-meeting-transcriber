@@ -106,6 +106,16 @@ struct GoogleCalendarFetchResult {
 enum GoogleCalendarClientError: Error, LocalizedError {
     case requestFailed(String)
     case staleRequest
+    case calendarListRefused
+
+    /// Reading the list takes a permission the sign-in may not hold, which Google says in the
+    /// body of a 403. Other refusals, such as a rate limit, keep their own answer.
+    static func refusesCalendarList(status: Int, body: Data) -> Bool {
+        let text = String(decoding: body, as: UTF8.self)
+        return status == 403
+            && ["ACCESS_TOKEN_SCOPE_INSUFFICIENT", "insufficientPermissions", "insufficientAuthenticationScopes"]
+            .contains(where: text.contains)
+    }
 
     var errorDescription: String? {
         switch self {
@@ -113,6 +123,8 @@ enum GoogleCalendarClientError: Error, LocalizedError {
             return "Google Calendar request failed: \(message)"
         case .staleRequest:
             return "Google Calendar request was superseded"
+        case .calendarListRefused:
+            return "Google did not allow reading your calendar list."
         }
     }
 }
@@ -490,6 +502,9 @@ final class GoogleCalendarClient {
 
             guard statusCode == 200 else {
                 fputs("[google-cal] calendarList error \(statusCode)\n", stderr)
+                if GoogleCalendarClientError.refusesCalendarList(status: statusCode, body: data) {
+                    throw GoogleCalendarClientError.calendarListRefused
+                }
                 if statusCode == 401 || statusCode == 403 {
                     throw GoogleCalendarAuthError.notAuthenticated
                 }
@@ -567,7 +582,7 @@ final class GoogleCalendarClient {
     }()
     /// Built for each read, because the Mac can change its time zone while the app runs. A day of the
     /// service is a Gregorian one, whatever calendar the Mac shows.
-    private static var dateOnlyFormatter: DateFormatter {
+    static var dateOnlyFormatter: DateFormatter {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.calendar = Calendar(identifier: .gregorian)

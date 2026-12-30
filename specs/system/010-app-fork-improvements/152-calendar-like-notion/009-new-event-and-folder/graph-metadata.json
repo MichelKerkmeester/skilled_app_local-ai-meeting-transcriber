@@ -52,7 +52,7 @@
     "entities": [],
     "causal_summary": "A new event is made in Settings, has no guests or repeat, and nothing says where its recording goes",
     "created_at": "2026-12-29T05:12:34.854Z",
-    "last_save_at": "2026-12-29T18:50:00.570Z",
+    "last_save_at": "2026-12-29T22:08:11.993Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -62,13 +62,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:842c9452c3f9d761de5970aa4fb43248845706aecc0151cfa74cda9916844e49",
+    "source_fingerprint": "sha256:2695a1deeb073ed5de4cde4eda095dc7686d278494b1bdb3ac28e12ec5159a6a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "4c17050d37a39d02c25655d795b2fa39a6a66932523d06bc3ea9b47300f6a710",
       "plan.md": "4fa7233b26519852f4e2f6549afaa516d999240d133d06a72da10b67ba9d8821",
       "tasks.md": "93c3e96b525b4ddd50f740c571e8148d28cb586e116571f530421b6232eac392",
-      "implementation-summary.md": "9c6a90a8df1fda0b35a25fae5286f83e86213640919639883774aa16cb062995"
+      "implementation-summary.md": "19c7425db7673a4e8aa6a3179d4cc5b07a6a61fd542c70d667f615987379c030"
     },
     "last_active_child_id": null,
     "last_active_at": null

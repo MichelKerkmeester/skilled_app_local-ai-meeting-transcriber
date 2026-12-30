@@ -18,7 +18,9 @@ enum MeetingDetailShortcuts {
     static let copy = TranscriberShortcut("c", [.command, .shift])
     static let resume = TranscriberShortcut("r", [.command, .option])
     static let export = TranscriberShortcut("e", .command)
-    static let regenerate = TranscriberShortcut("r", .command)
+    static let regenerate = TranscriberShortcut("r", [.command, .control])
+    /// The key that renames in every list, so it never writes a summary here.
+    static let rename = MeetingsBottomEdge.renameShortcut
     static let template = TranscriberShortcut("t", .command)
     static let move = MeetingsBottomEdge.moveShortcut
     static let people = TranscriberShortcut("p", [.command, .shift])
@@ -41,7 +43,7 @@ enum MeetingDetailShortcuts {
     /// The keys the page itself matches, which a test holds free of the app menu.
     static let pageShortcuts: [TranscriberShortcut] = [
         MeetingsBottomEdge.askShortcut, MeetingsBottomEdge.actionsShortcut,
-        notes, transcript, copy, resume, export, regenerate, template, move, people, playPause, edit, delete,
+        notes, transcript, copy, resume, export, regenerate, rename, template, move, people, playPause, edit, delete,
         captureMode, previousMeeting, nextMeeting,
     ]
 }
@@ -401,7 +403,8 @@ enum MeetingDetailActionLogic {
     private static func libraryItems(_ state: MeetingDetailChromeState) -> [MeetingDetailActionItem] {
         // Mark holds Shift-Command-M while a recording takes notes, so Move shows no key there.
         var items = [
-            MeetingDetailActionItem(id: .rename, title: "Rename…", symbol: "pencil.line"),
+            MeetingDetailActionItem(id: .rename, title: "Rename…", symbol: "pencil",
+                                    shortcut: MeetingDetailShortcuts.rename),
             MeetingDetailActionItem(id: .move, title: "Move to folder", symbol: "folder",
                                     shortcut: state.isLive ? nil : MeetingDetailShortcuts.move, opensPage: true),
             MeetingDetailActionItem(id: .people, title: "Edit people…", symbol: "person.2",

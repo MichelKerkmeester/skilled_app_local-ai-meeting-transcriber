@@ -7,8 +7,10 @@
 // 1. SPACE             2. CORNER            3. TEXT
 // 4. GLYPH             5. STROKE            6. OPACITY
 // 7. STROKE ROLES      8. LABEL AND WASH ROLES  9. PRINTED PAGE
+// 10. TOKEN TRIAL
 // ───────────────────────────────────────────────────────────────
 
+import Foundation
 import SwiftUI
 
 /// Plain points with no meaning and no scaling. The theme scales a step once into a role,
@@ -18,42 +20,42 @@ enum TranscriberStep {
     // ═══════════════════════════════════════════════════════════
     // MARK: - 1. SPACE - Plain lengths with no meaning and no scaling
     // ═══════════════════════════════════════════════════════════
-    static let space2: CGFloat = 2
-    static let space3: CGFloat = 3
-    static let space4: CGFloat = 4
-    static let space5: CGFloat = 5
-    static let space6: CGFloat = 6
-    static let space8: CGFloat = 8
-    static let space9: CGFloat = 9
-    static let space10: CGFloat = 10
-    static let space12: CGFloat = 12
-    static let space14: CGFloat = 14
-    static let space16: CGFloat = 16
-    static let space20: CGFloat = 20
-    static let space24: CGFloat = 24
-    static let space32: CGFloat = 32
+    static let space2: CGFloat = TranscriberTokenTrial.space(2)
+    static let space3: CGFloat = TranscriberTokenTrial.space(3)
+    static let space4: CGFloat = TranscriberTokenTrial.space(4)
+    static let space5: CGFloat = TranscriberTokenTrial.space(5)
+    static let space6: CGFloat = TranscriberTokenTrial.space(6)
+    static let space8: CGFloat = TranscriberTokenTrial.space(8)
+    static let space9: CGFloat = TranscriberTokenTrial.space(9)
+    static let space10: CGFloat = TranscriberTokenTrial.space(10)
+    static let space12: CGFloat = TranscriberTokenTrial.space(12)
+    static let space14: CGFloat = TranscriberTokenTrial.space(14)
+    static let space16: CGFloat = TranscriberTokenTrial.space(16)
+    static let space20: CGFloat = TranscriberTokenTrial.space(20)
+    static let space24: CGFloat = TranscriberTokenTrial.space(24)
+    static let space32: CGFloat = TranscriberTokenTrial.space(32)
 
     // ═══════════════════════════════════════════════════════════
     // MARK: - 2. CORNER - Plain corner lengths before a role names them
     // ═══════════════════════════════════════════════════════════
-    static let corner1: CGFloat = 1
-    static let corner2: CGFloat = 2
-    static let corner3: CGFloat = 3
-    static let corner4: CGFloat = 4
-    static let corner6: CGFloat = 6
-    static let corner8: CGFloat = 8
-    static let corner12: CGFloat = 12
-    static let corner14: CGFloat = 14
-    static let corner16: CGFloat = 16
-    static let corner20: CGFloat = 20
+    static let corner1: CGFloat = TranscriberTokenTrial.corner(1)
+    static let corner2: CGFloat = TranscriberTokenTrial.corner(2)
+    static let corner3: CGFloat = TranscriberTokenTrial.corner(3)
+    static let corner4: CGFloat = TranscriberTokenTrial.corner(4)
+    static let corner6: CGFloat = TranscriberTokenTrial.corner(6)
+    static let corner8: CGFloat = TranscriberTokenTrial.corner(8)
+    static let corner12: CGFloat = TranscriberTokenTrial.corner(12)
+    static let corner14: CGFloat = TranscriberTokenTrial.corner(14)
+    static let corner16: CGFloat = TranscriberTokenTrial.corner(16)
+    static let corner20: CGFloat = TranscriberTokenTrial.corner(20)
 
     // ═══════════════════════════════════════════════════════════
     // MARK: - 3. TEXT - Plain text sizes before a role names them
     // ═══════════════════════════════════════════════════════════
-    static let text11: CGFloat = 11
-    static let text13: CGFloat = 13
-    static let text16: CGFloat = 16
-    static let text20: CGFloat = 20
+    static let text11: CGFloat = TranscriberTokenTrial.text(11)
+    static let text13: CGFloat = TranscriberTokenTrial.text(13)
+    static let text16: CGFloat = TranscriberTokenTrial.text(16)
+    static let text20: CGFloat = TranscriberTokenTrial.text(20)
 
     // ═══════════════════════════════════════════════════════════
     // MARK: - 4. GLYPH - Plain glyph sizes before a role names them
@@ -144,4 +146,55 @@ enum ExportPageMetrics {
     static let heading2Size: CGFloat = 17
     /// The type size of the third heading level of a printed meeting.
     static let heading3Size: CGFloat = 14
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MARK: - 10. TOKEN TRIAL - One changed family for a picture
+// ═══════════════════════════════════════════════════════════════
+
+/// One changed token family, for a picture that shows what follows it. A Debug build reads
+/// `TRANSCRIBER_TOKEN_TRIAL` once, such as `spacing=1.5,accent=FF7A00`. A release build reads
+/// nothing, so every function here gives back the value it is given.
+///
+/// `spacing`, `corner` and `type` multiply their steps, `control` adds points to the three
+/// control heights, `accent` and `hairline` are colors as six hex digits.
+enum TranscriberTokenTrial {
+    static func values(_ text: String) -> [String: String] {
+        var values: [String: String] = [:]
+        for part in text.split(separator: ",") {
+            let pair = part.split(separator: "=")
+            if pair.count == 2 { values[String(pair[0])] = String(pair[1]) }
+        }
+        return values
+    }
+
+    static func scaled(_ value: CGFloat, by factor: String?) -> CGFloat {
+        value * (factor.flatMap(Double.init).map { CGFloat($0) } ?? 1)
+    }
+
+    static func added(_ value: CGFloat, _ points: String?) -> CGFloat {
+        value + (points.flatMap(Double.init).map { CGFloat($0) } ?? 0)
+    }
+
+    static func color(_ hex: Int, as digits: String?) -> Int {
+        digits.flatMap { Int($0, radix: 16) } ?? hex
+    }
+
+#if DEBUG
+    private static let current = values(ProcessInfo.processInfo.environment["TRANSCRIBER_TOKEN_TRIAL"] ?? "")
+
+    static func space(_ value: CGFloat) -> CGFloat { scaled(value, by: current["spacing"]) }
+    static func corner(_ value: CGFloat) -> CGFloat { scaled(value, by: current["corner"]) }
+    static func text(_ value: CGFloat) -> CGFloat { scaled(value, by: current["type"]) }
+    static func control(_ value: CGFloat) -> CGFloat { added(value, current["control"]) }
+    static func accent(_ hex: Int) -> Int { color(hex, as: current["accent"]) }
+    static func hairline(_ hex: Int) -> Int { color(hex, as: current["hairline"]) }
+#else
+    @inline(__always) static func space(_ value: CGFloat) -> CGFloat { value }
+    @inline(__always) static func corner(_ value: CGFloat) -> CGFloat { value }
+    @inline(__always) static func text(_ value: CGFloat) -> CGFloat { value }
+    @inline(__always) static func control(_ value: CGFloat) -> CGFloat { value }
+    @inline(__always) static func accent(_ hex: Int) -> Int { hex }
+    @inline(__always) static func hairline(_ hex: Int) -> Int { hex }
+#endif
 }

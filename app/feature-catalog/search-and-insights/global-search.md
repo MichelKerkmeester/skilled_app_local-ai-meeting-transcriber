@@ -73,7 +73,7 @@ A search section that the panel's height cuts counts with a plus. The empty, no 
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/global-search-panel.swift` | Handler | line 404: GlobalSearchPanel declares the panel, its request state and its result rows |
+| `native/sources/native-app/global-search-panel.swift` | Handler | line 420: GlobalSearchPanel declares the panel, its request state and its result rows |
 | `native/sources/native-app/global-search-layout.swift` | Shared | `GlobalSearchScope`, `GlobalSearchRowLogic` and `GlobalSearchActionLogic` define the kinds, the two line rows, the panel sizes and the action panel |
 | `native/sources/native-app/global-search-recents.swift` | Shared | `GlobalSearchRecentsStore` keeps the last searches and opened meetings, `GlobalSearchRecentsPresentation` lists and walks them |
 | `native/sources/native-app/global-search-worker.swift` | Shared | `GlobalSearchWorker` checks database revisions and validates chat sources |

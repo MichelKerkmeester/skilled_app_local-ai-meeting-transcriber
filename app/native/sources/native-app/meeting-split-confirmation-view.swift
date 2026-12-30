@@ -103,5 +103,5 @@ struct MeetingSplitConfirmationView: View {
 
 // MARK: - SHEET METRICS
 private enum MeetingSplitConfirmationMetrics {
-    static var sheetWidth: CGFloat { rem(430) }
+    static var sheetWidth: CGFloat { TranscriberSharedSize.smallSheetWidth }
 }

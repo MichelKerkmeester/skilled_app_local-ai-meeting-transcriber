@@ -89,6 +89,30 @@ class MissingInkTests(unittest.TestCase):
         self.assertEqual(found, ["removed ink a/README.md: 1, textSecondary"])
 
 
+class RawValueTests(unittest.TestCase):
+    def test_a_value_written_where_it_is_used_fails(self):
+        found = check.raw_findings({"page.swift": """
+            Text("a").padding(.horizontal, 8).frame(width: rem(24))
+            VStack(spacing: 4) { Text("b").font(TranscriberTheme.font(size: 11)) }
+        """})
+        self.assertEqual(found, ["raw value page.swift: 4, name it in the part or use the token of its meaning"])
+
+    def test_a_named_size_a_token_and_a_comment_pass(self):
+        self.assertEqual(check.raw_findings({"page.swift": """
+            static var sheetWidth: CGFloat { rem(430) }
+            Text("a").padding(TranscriberTheme.spacing8).frame(width: Metrics.sheetWidth)
+            // .padding(8)
+            Rectangle().frame(height: 1)
+        """, "overlay-artwork/a.swift": ".padding(8)"}), [])
+
+    def test_a_token_that_skips_its_step_fails(self):
+        found = check.fixed_token_findings({
+            "design-system/tokens/step.swift": "static let space8: CGFloat = 8\n",
+            "design-system/tokens/theme.swift": "func body() -> Font { font(size: 13) }\n",
+        })
+        self.assertEqual(len(found), 2)
+
+
 class DoubleScaleTests(unittest.TestCase):
     def test_both_forms_direct_and_named(self):
         sources = {

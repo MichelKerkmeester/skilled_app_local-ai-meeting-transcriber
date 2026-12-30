@@ -460,6 +460,7 @@ struct MeetingTemplatesManagerView: View {
                     .frame(minHeight: rem(MeetingTemplatesManagerMetrics.promptMinHeight))
                     .padding(TranscriberTheme.spacing12)
                     .transcriberTextArea(isFocused: promptFocused, isInvalid: showPromptValidationError,
+                                         message: TemplatesCopy.Manager.promptRequired,
                                          fill: TranscriberTheme.backgroundRaised)
                     .accessibilityLabel(TemplatesCopy.Manager.prompt)
                     .onChange(of: draftTemplatePrompt) { _, newValue in
@@ -467,9 +468,6 @@ struct MeetingTemplatesManagerView: View {
                             showPromptValidationError = false
                         }
                     }
-                if showPromptValidationError {
-                    TranscriberFieldError(TemplatesCopy.Manager.promptRequired)
-                }
             }
 
             HStack {

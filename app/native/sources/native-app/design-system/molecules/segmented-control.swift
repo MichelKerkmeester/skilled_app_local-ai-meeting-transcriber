@@ -140,7 +140,8 @@ struct TranscriberSegmentedControl<Option: Hashable>: View {
                 .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
                 .allowsHitTesting(false)
         }
-        .opacity(isControlEnabled ? 1 : TranscriberTheme.disabledGraphic)
+        // Segments that the environment disables fade themselves. Only a forced state fades here.
+        .opacity(forcedInteraction == .disabled ? TranscriberTheme.disabledGraphic : 1)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilityLabel)
     }

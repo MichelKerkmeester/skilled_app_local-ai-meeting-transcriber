@@ -3,13 +3,15 @@
 # MODULE: Check Design Source
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
-"""Five source rules of the design system, read from the Swift text in seconds.
+"""Seven source rules of the design system, read from the Swift text in seconds.
 
 Tiers: an atom names no molecule or organism type, a molecule names no organism type.
 Zoom: no length is scaled twice. A theme length and every `rem()` already follow the zoom,
 so `rem()` or `font(size:)` around one draws it at the square of the zoom: at 150 percent
 2.25 times its size. No switch takes a control size that follows the zoom either.
 Documents: no design system page names an ink the theme no longer has.
+Values: no length, font size or colour is written where it is used. A size of one part stands
+under a name in that part, and a value several parts share is a token.
 Tokens: every value a token file declares is named by the app or by a test.
 Rules: a one point rule in a border colour is a TranscriberDivider, never its own Rectangle.
 
@@ -240,7 +242,6 @@ HAND_RULE = re.compile(
     r"\s*\.frame\((?:width|height):\s*(?:1|TranscriberTheme\.hairline)\b")
 # Files that still draw their own, with how many. A count may fall and never rise.
 HAND_RULES_LEFT = {
-    "calendar-integration-views.swift": 2,
     "calendar-month-view.swift": 3,
     "calendar-page-view.swift": 1,
     "calendar-screen-grid-view.swift": 2,
@@ -249,19 +250,12 @@ HAND_RULES_LEFT = {
     "calendar-screen-strip-view.swift": 1,
     "calendar-screen.swift": 2,
     "calendar-week-view.swift": 3,
-    "chat-page-view.swift": 1,
-    "chat-popover-chrome.swift": 6,
     "design-system/molecules/notice.swift": 1,
     "design-system/organisms/editable-table.swift": 1,
     "design-system/organisms/sidebar-view.swift": 3,
     "meeting-chat-view.swift": 2,
     "meeting-detail-view.swift": 4,
-    "meeting-templates-blocks-view.swift": 2,
     "meeting-templates-view.swift": 3,
-    "meetings-week-view.swift": 2,
-    "models-compare-view.swift": 1,
-    "notes-block-editor.swift": 2,
-    "person-card-view.swift": 1,
 }
 
 
@@ -298,13 +292,7 @@ def unused_token_findings(sources: dict[str, str], tests: dict[str, str]) -> lis
 
 INK = re.compile(r"`(text[A-Z]\w*)`")
 # Pages that still name a removed ink, with how often. A count may fall and never rise.
-INKS_LEFT = {
-    "components/atoms/key-cap/README.md": 2,
-    "components/molecules/notice/README.md": 2,
-    "components/organisms/date-field/README.md": 1,
-    "components/organisms/notch-instruction/README.md": 2,
-    "components/organisms/pop-up-button/README.md": 1,
-}
+INKS_LEFT: dict[str, int] = {}
 
 
 def missing_ink_findings(sources: dict[str, str], documents: dict[str, str]) -> list[str]:
@@ -328,6 +316,66 @@ def read_tests(app: Path) -> dict[str, str]:
     return {str(p.relative_to(root)): p.read_text(encoding="utf-8") for p in sorted(root.rglob("*.swift"))}
 
 
+# ── Raw values ──────────────────────────────────────────────────
+
+# A named declaration is where a part's own size belongs, so it may hold the number.
+NAMED = re.compile(r"^\s*(?:(?:private|fileprivate|public|internal|nonisolated)\s+)*(?:static\s+)?(?:var|let)\s+\w+\b")
+RAW = [
+    re.compile(r"(?<![\w])rem\(-?[\d.]+\)"),
+    re.compile(r"\.padding\((?:\.\w+, *|\[[^\]]*\], *)?-?[1-9]"),
+    re.compile(r"\bspacing: *[1-9]"),
+    re.compile(r"\bcornerRadius: *[1-9]"),
+    re.compile(r"\.frame\([^()\n]*\b(?:width|height|minWidth|maxWidth|minHeight|maxHeight): *(?:[2-9](?![\d.]*\w)|[1-9]\d)"),
+    re.compile(r"(?<![\w])(?:font|nativeFont)\( *size: *\d"),
+    re.compile(r"\bColor\( *(?:red: *[\d.]|white: *[\d.]|hex: *0x|\.sRGB, *red: *[\d.])|\bColor\.(?:white|black|red|blue|gray|green|orange|yellow)\b"
+               r"|\bNSColor\( *(?:red:|srgbRed:|white:|calibrated)"),
+]
+# Drawings that show the parts or paint a picture, and are no page: their numbers are the drawing.
+RAW_EXEMPT = ("design-system/tokens/", "design-system/components-screen.swift", "overlay-artwork/")
+# Files that still hold raw values, with how many. A count may fall and never rise.
+RAW_LEFT = {
+    "calendar-page-view.swift": 1,
+    "calendar-week-view.swift": 1,
+    "notch-instruction-preview.swift": 2,
+}
+
+
+def raw_count(text: str) -> int:
+    count = 0
+    for line in uncommented(text):
+        if NAMED.match(line):
+            continue
+        count += sum(len(pattern.findall(line)) for pattern in RAW)
+    return count
+
+
+def raw_findings(sources: dict[str, str]) -> list[str]:
+    findings = []
+    for file, text in sorted(sources.items()):
+        if file.startswith(RAW_EXEMPT):
+            continue
+        count = raw_count(text)
+        if count > RAW_LEFT.get(file, 0):
+            findings.append(f"raw value {file}: {count}, name it in the part or use the token of its meaning")
+    return findings
+
+
+# A token family a trial can change must be read through its step.
+FIXED_STEP = re.compile(r"static let (?:space|corner|text)\d+: CGFloat = \d")
+FIXED_ROLE = re.compile(r"(?<![\w])(?:(?:font|nativeFont|TranscriberTextFont)\( *size: *\d|metric\( *\d)")
+
+
+def fixed_token_findings(sources: dict[str, str]) -> list[str]:
+    findings = []
+    for file, pattern in (("design-system/tokens/step.swift", FIXED_STEP),
+                          ("design-system/tokens/theme.swift", FIXED_ROLE),
+                          ("design-system/tokens/chat-theme.swift", FIXED_ROLE)):
+        count = len(pattern.findall("\n".join(uncommented(sources.get(file, "")))))
+        if count:
+            findings.append(f"fixed token {file}: {count}, read the step so a change of the family reaches it")
+    return findings
+
+
 def read_sources(app: Path) -> dict[str, str]:
     root = app / "native/sources/native-app"
     return {str(p.relative_to(root)): p.read_text(encoding="utf-8") for p in sorted(root.rglob("*.swift"))}
@@ -342,6 +390,7 @@ def main(argv: list[str]) -> int:
     findings = tier_findings(sources) + zoom_findings(sources) + hand_rule_findings(sources)
     findings += unused_token_findings(sources, read_tests(app))
     findings += missing_ink_findings(sources, read_documents(app))
+    findings += raw_findings(sources) + fixed_token_findings(sources)
     for finding in findings:
         print(finding)
     print(f"design-source files {len(sources)} issues {len(findings)}")

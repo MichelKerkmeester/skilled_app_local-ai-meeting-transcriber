@@ -163,7 +163,7 @@ public final class SpeakerBackfillService {
         pauses: MeetingPauses = MeetingPauses(),
         timeZone: TimeZone = .current
     ) -> [(label: String, start: Double)] {
-        let offset = secondsOfDay(timelineStart, in: timeZone)
+        var passed: TimeInterval = 0
         var lines: [(label: String, start: Double)] = []
         // Swift reads "\r\n" as one character, so a character split would read such a
         // transcript as one line.
@@ -174,7 +174,8 @@ public final class SpeakerBackfillService {
             }
             // A stamp counts from the timeline start, and a stamp earlier than
             // that start belongs to the day before, so the difference wraps.
-            let start = pauses.recordedSeconds(forClock: Double((stamped.seconds - offset + 86_400) % 86_400), from: timelineStart)
+            passed = TranscriptTimeBase.passedSeconds(of: stamped.seconds, since: timelineStart, after: passed, timeZone: timeZone)
+            let start = pauses.recordedSeconds(forClock: passed < 0 ? passed + 86_400 : passed, from: timelineStart)
             let label = stamped.rest[stamped.rest.startIndex..<colon].trimmingCharacters(in: .whitespaces)
             lines.append((label: label, start: start))
         }
@@ -229,7 +230,10 @@ public final class SpeakerBackfillService {
         let lines = Self.labelLines(
             transcript: meeting.rawTranscript,
             timelineStart: fromZero ? Self.startOfDay(start) : start,
-            pauses: fromZero ? MeetingPauses() : meeting.pauses
+            pauses: fromZero ? MeetingPauses() : meeting.pauses,
+            // Times from zero are no clock readings, so no daylight saving change belongs to them.
+            timeZone: fromZero ? TimeZone(secondsFromGMT: TimeZone.current.secondsFromGMT(for: Self.startOfDay(start))) ?? .current
+                : .current
         )
         guard !lines.isEmpty else { return nil }
         return (meeting, lines)
@@ -486,13 +490,5 @@ public final class SpeakerBackfillService {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
         return calendar.startOfDay(for: start)
-    }
-
-    /// Seconds since midnight, counted in the zone the transcript was written in.
-    private static func secondsOfDay(_ date: Date, in timeZone: TimeZone) -> Int {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = timeZone
-        let parts = calendar.dateComponents([.hour, .minute, .second], from: date)
-        return (parts.hour ?? 0) * 3_600 + (parts.minute ?? 0) * 60 + (parts.second ?? 0)
     }
 }

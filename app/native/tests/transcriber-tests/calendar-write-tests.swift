@@ -29,6 +29,8 @@ final class FakeCalendarProvider {
     var losesNextAnswer = false
     /// The next write is turned down with this status, and nothing is made.
     var refusesNext: Int?
+    /// The error code that goes with a refusal.
+    var refusalCode: String?
     private var transactions: [String: String] = [:]
 
     var writes: [Request] { requests.filter { $0.method != "GET" } }
@@ -50,7 +52,9 @@ final class FakeCalendarProvider {
             prefer: request.value(forHTTPHeaderField: "Prefer")))
         if method != "GET", let status = refusesNext {
             refusesNext = nil
-            return reply(status, ["error": ["message": "Turned down"]])
+            var error: CalendarFields = ["message": "Turned down"]
+            error["code"] = refusalCode
+            return reply(status, ["error": error])
         }
         let response = apply(method, url, body)
         if method != "GET", losesNextAnswer {

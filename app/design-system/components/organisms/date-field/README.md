@@ -80,7 +80,7 @@ A date entry control with its own calendar panel and a typed date entry.
 | Rest | `surfacePrimary` fill, `surfaceBorder` edge and `textPrimary` date. |
 | Hover | `backgroundHover` fill while enabled, unfocused and closed. |
 | Focused | The shared focus ring stands outside the field with the shared gap. |
-| Open | Panel shows, calendar glyph takes `textSecondary`. |
+| Open | Panel shows, calendar glyph takes `textRow`. |
 | Invalid | Edge takes `destructiveText`, or `marksInvalid` forces it for a known wrong date. |
 | Disabled | Date takes `textTertiary`, edge `listBorder` and glyph no plate. |
 | Panel selected | Chosen day on a `surfaceMark` circle with the strong edge. |

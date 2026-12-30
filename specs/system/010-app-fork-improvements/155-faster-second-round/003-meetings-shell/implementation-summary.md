@@ -114,4 +114,12 @@ of a drag step is saved, which is not a real gain by the owner's rule, so the ch
    that file can make it, or allow this lane to.
 2. The budget steps move the width by 160 points or a whole sidebar step. A one-point drag trial
    in the hidden Release walker could show a smaller gain, but the lanes do not build it.
+3. **Refine after round 71: a passing minute.** The page content input carried the minute, so
+   each minute rebuilt the content, 320 meeting rows, 42 places, the summaries and the week
+   (`runs/joined/joined-spd2-clkbase`). The content now keeps the moment of its last build until
+   the clock can change what it shows: the next midnight, a meeting entering or leaving the eight
+   week window, a week block starting or ending, or every minute while recording or under a filter
+   that runs to now. A passing minute rebuilds nothing, a passing day rebuilds the rows
+   (`runs/joined/joined-spd2-clk`, 9 suites passed). The pace fixture has a fixed clock. No time
+   was measured for this refine.
 <!-- /ANCHOR:limitations -->

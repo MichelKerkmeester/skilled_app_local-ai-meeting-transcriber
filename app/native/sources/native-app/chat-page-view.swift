@@ -290,7 +290,7 @@ enum ChatPageScopeLogic {
                                rowWidth: CGFloat = .infinity) -> CGFloat {
         guard scale > 0 else { return 0 }
         // token-exempt(fontCall): the chip width check measures titles in the system face at the caption size
-        let font = NSFont.systemFont(ofSize: 11 * scale, weight: .medium)
+        let font = NSFont.systemFont(ofSize: TranscriberStep.text11 * scale, weight: .medium)
         let words = (title as NSString).size(withAttributes: [.font: font]).width
         let icon = showsIcon ? TranscriberTheme.glyphSmall + TranscriberTheme.spacing6 : 0
         return min(rowWidth, TranscriberTheme.spacing8 + icon + words
@@ -301,7 +301,7 @@ enum ChatPageScopeLogic {
     static func startOverflowWidth(hidden: Int, scale: CGFloat) -> CGFloat {
         guard scale > 0 else { return 0 }
         // token-exempt(fontCall): the overflow width check measures the count in the system face at the caption size
-        let font = NSFont.systemFont(ofSize: 11 * scale, weight: .medium)
+        let font = NSFont.systemFont(ofSize: TranscriberStep.text11 * scale, weight: .medium)
         let words = (("+\(hidden)") as NSString).size(withAttributes: [.font: font]).width
         return 2 * TranscriberTheme.spacing8 + words + 4 * scale
     }
@@ -650,10 +650,7 @@ struct ChatPageView: View {
                             // The edge stands half over the conversation, so the history draws
                             // over it and the whole edge stays grabbable.
                             .zIndex(TranscriberLayer.raised.zIndex)
-                        Rectangle()
-                            .fill(TranscriberTheme.listHairline)
-                            .frame(width: TranscriberTheme.hairline)
-                            .accessibilityHidden(true)
+                        TranscriberDivider(orientation: .vertical, tone: .list)
                     }
                     conversation(width: columnWidth)
                     if paneShows, !plan.paneOverlays {

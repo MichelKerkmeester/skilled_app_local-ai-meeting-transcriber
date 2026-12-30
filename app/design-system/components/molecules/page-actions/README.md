@@ -91,22 +91,22 @@ The always-visible page action row with an optional title and trailing labelled 
 
 | Role | Value | Meaning |
 |---|---|---|
-| `NotesEditorMetrics.pageActionPaddingX` | `6` | The horizontal padding inside a page action button. |
-| `NotesEditorMetrics.pageActionsPaddingX` | `4` | The row padding of the page actions row. |
-| `NotesEditorMetrics.pageActionsGap` | `2` | The gap between page actions in the row. |
+| `NotesEditorMetrics.pageActionPaddingX` | `TranscriberStep.space6` | The horizontal padding inside a page action button. |
+| `NotesEditorMetrics.pageActionsPaddingX` | `TranscriberStep.space4` | The row padding of the page actions row. |
+| `NotesEditorMetrics.pageActionsGap` | `TranscriberStep.space2` | The gap between page actions in the row. |
 | `NotesEditorMetrics.headingSize` | `TranscriberStep.text16` | The font size of a notes heading. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `NotesEditorMetrics.pageActionHeight` | `28` | The height of a page action button. |
 | `NotesEditorMetrics.pageActionsRowHeight` | `48` | The height of the page actions row with a title. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `NotesEditorMetrics.pageActionGap` | `4` | The gap between a page action glyph and its label. |
+| `NotesEditorMetrics.pageActionGap` | `TranscriberStep.space4` | The gap between a page action glyph and its label. |
 | `NotesEditorMetrics.pageActionGlyphSize` | `TranscriberStep.text13` | The size of a page action glyph. |
 | `NotesEditorMetrics.pageActionFontSize` | `TranscriberStep.text13` | The font size of a page action label. |
 | `NotesEditorMetrics.dueChipGlyphSize` | `10` | The size of a due chip glyph. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
-| `NotesEditorMetrics.pageActionCorner` | `6` | The corner radius of a page action button. |
+| `NotesEditorMetrics.pageActionCorner` | `TranscriberStep.corner6` | The corner radius of a page action button. |
 
 </details>
 <!-- component-pages:tokens:end -->

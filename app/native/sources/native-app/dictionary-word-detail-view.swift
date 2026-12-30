@@ -163,7 +163,10 @@ struct DictionaryWordDetailView: View {
                         }
                         TranscriberChoiceChip(title: "", symbol: .plus, spokenTitle: DictionaryPageCopy.addForm,
                                               gap: TranscriberStep.space4, action: onAddForm)
+                            .transcriberOwnStop()
                     }
+                    .transcriberChoiceRow(group.heard.map(\.id), chosen: shownForm,
+                                          clear: { shownForm = nil }) { shownForm = $0 }
                 }
             }
         }
@@ -388,7 +391,9 @@ struct DictionaryWordDetailView: View {
                         }
                         TranscriberChoiceChip(title: "", symbol: .plus, spokenTitle: DictionaryPageCopy.addForm,
                                               gap: TranscriberStep.space4, action: onAddForm)
+                            .transcriberOwnStop()
                     }
+                    .transcriberChoiceRow((draft?.forms ?? []).map(\.id), chosen: shownDraftForm?.id) { shownForm = $0 }
                 }
                 Button(action: onAddForm) {
                     TranscriberButtonLabel(DictionaryPageCopy.addForm, leading: .plus)

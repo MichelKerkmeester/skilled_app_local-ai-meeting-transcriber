@@ -602,8 +602,9 @@ struct MeetingChatView: View {
         }
         .transcriberDeleteDialog(
             isPresented: Binding(get: { deletingChat != nil }, set: { if !$0 { deletingChat = nil } }),
-            title: "Delete this chat?",
-            confirm: "Delete"
+            title: ChatPopoverCopy.deleteChatTitle(coordinator.chatName(deletingChat)),
+            message: ChatPopoverCopy.deleteChatMessage,
+            confirm: ChatCopy.Common.delete
         ) {
             if let id = deletingChat { Task { await coordinator.deleteChat(id: id) } }
         }
@@ -705,9 +706,10 @@ struct MeetingChatView: View {
                 if appState.totalMeetingCount == 0 {
                     firstMeetingLine
                         .padding(.top, TranscriberTheme.spacing32)
+                } else {
+                    startSuggestions(scope: scope)
+                        .padding(.top, TranscriberTheme.spacing32)
                 }
-                startSuggestions(scope: scope)
-                    .padding(.top, TranscriberTheme.spacing32)
                 recentChats
                     .padding(.top, TranscriberTheme.spacing32)
                 Spacer(minLength: TranscriberTheme.spacing24)
@@ -1456,7 +1458,8 @@ struct MeetingChatView: View {
 
     private var pagePlaceholder: String {
         if surface == .docked { return "Ask about this meeting…" }
-        return coordinator.turns.isEmpty && previewTurns?.isEmpty != false ? "Ask about these meetings…" : "Ask a follow-up…"
+        guard coordinator.turns.isEmpty && previewTurns?.isEmpty != false else { return "Ask a follow-up…" }
+        return appState.totalMeetingCount == 0 ? "Ask a question…" : "Ask about these meetings…"
     }
 
     /// The page composer's scope row: one chip per limit, the plus that opens the scope
@@ -1638,8 +1641,14 @@ struct MeetingChatView: View {
     /// What went wrong, in one sentence, with the step that repairs it.
     private func errorNotice(_ message: String) -> some View {
         let repair = ChatNoticeRepair.repair(for: message)
-        return TranscriberNotice(style: .warning, message: message, actionTitle: repair?.title,
-                            action: repair.map { step in { run(step) } },
+        let failed = coordinator.failedDelete.flatMap { $0.message == message ? $0.id : nil }
+        let retry: (() -> Void)? = failed.map { id in {
+            coordinator.errorMessage = nil
+            Task { await coordinator.deleteChat(id: id) }
+        } }
+        return TranscriberNotice(style: .warning, message: message,
+                            actionTitle: retry == nil ? repair?.title : SearchCopy.tryAgain,
+                            action: retry ?? repair.map { step in { run(step) } },
                             dismissHelp: ChatPopoverCopy.dismissNotice,
                             onDismiss: { coordinator.errorMessage = nil })
             .textSelection(.enabled)

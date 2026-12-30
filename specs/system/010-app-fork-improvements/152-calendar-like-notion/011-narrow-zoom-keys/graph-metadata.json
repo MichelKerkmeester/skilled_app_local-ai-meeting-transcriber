@@ -14,7 +14,8 @@
       "calendar narrow zoom keys spec",
       "calendar narrow zoom keys plan",
       "calendar narrow zoom keys tasks",
-      "calendar narrow zoom keys acceptance criteria"
+      "calendar narrow zoom keys acceptance criteria",
+      "calendar narrow zoom keys implementation summary"
     ],
     "key_topics": [
       "calendar",
@@ -26,38 +27,43 @@
       "tasks",
       "acceptance",
       "criteria",
-      "part",
-      "alone",
-      "feature"
+      "implementation",
+      "summary",
+      "part"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "scripts/gate-config.sh",
-      "app/scripts/run_ci_test_shard.sh"
+      "implementation-summary.md",
+      "app/native/sources/native-app/calendar-screen-keys.swift",
+      "app/native/sources/native-app/calendar-screen-actions.swift",
+      "app/native/tests/transcriber-tests/calendar-screen-reach-tests.swift",
+      "scripts/gate-config.sh"
     ],
     "entities": [],
     "causal_summary": "Each part is built alone",
     "created_at": "2026-12-29T05:12:35.362Z",
-    "last_save_at": "2026-12-29T05:16:42.731Z",
+    "last_save_at": "2026-12-30T01:45:31.016Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:435a850b33dc4a69619f517d59c165d2e92de79581925fcaa4ccb387a52e6717",
+    "source_fingerprint": "sha256:e78b459d28a8f061f5f63cea1ac930ec8ce754b674d4fbaa929f3006ba125704",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "65f6a9ad7afc233eaf37b6deeed748431de755cf2230dbcb61692d1e656f9a34",
+      "spec.md": "c1a2478fe20e103104e6f2467caa31e09738cabe0455a008c40c5c0701df9df9",
       "plan.md": "6bd0b3be0686626128cc08c436223e7c712505a7598b594d4ed43042d72fb3e1",
-      "tasks.md": "2ad98fd59fc9296bfbb2e213b04047f6fc563f80d22fdea89031baa299c93411"
+      "tasks.md": "00d031842f4b6f1590c92b84c28c1c11db26e4098c5f515c36b895bd1721c73b",
+      "implementation-summary.md": "59f8d17f07f04928a4c54c99d704d59a467555966d49c6a4128b7002889313c4"
     },
     "last_active_child_id": null,
     "last_active_at": null

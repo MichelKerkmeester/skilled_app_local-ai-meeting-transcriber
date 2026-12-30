@@ -228,6 +228,22 @@ enum MeetingChatSQL {
         try execute("INSERT OR IGNORE INTO local_migrations VALUES('meeting_chat_incremental_index_v1',strftime('%s','now'))", db: db)
         try migrateContentRevisions(db: db)
         try reindexTypedFallbackNotes(db: db)
+        try reindexRenamedPeople(db: db)
+    }
+
+    /// Passages were indexed under the name a meeting's row carries, not the person's own. Those
+    /// meetings are marked here once, so the index and the evidence read the same names again.
+    private static func reindexRenamedPeople(db: OpaquePointer?) throws {
+        try transaction(db: db) {
+            if !(try rows("SELECT 1 FROM local_migrations WHERE identifier='meeting_chat_person_names_v1'", db: db) { _ in true }).isEmpty { return }
+            try execute("""
+                INSERT OR IGNORE INTO meeting_chat_dirty_sources SELECT DISTINCT m.id FROM meetings m
+                  JOIN meeting_participants p ON p.meeting_id=m.id AND p.is_suppressed=0
+                  LEFT JOIN meeting_people person ON person.id=p.person_id
+                  WHERE m.deleted_at IS NULL AND p.display_name IS NOT \(DictationStore.participantNameSQL(row: "p"))
+                """, db: db)
+            try execute("INSERT INTO local_migrations VALUES('meeting_chat_person_names_v1',strftime('%s','now'))", db: db)
+        }
     }
 
     /// Notes typed below the text that stands in for a summary were left out of the passages. Their text
@@ -374,7 +390,8 @@ enum MeetingChatSQL {
         bindings.append(.integer(Int64(limit)))
         return try rows("""
             SELECT m.id,m.title,m.start_time,m.folder_id,m.raw_transcript,COALESCE(m.manual_notes,''),COALESCE(m.formatted_notes,''),m.meeting_status,m.source,
-              COALESCE((SELECT json_group_array(display_name) FROM (SELECT display_name FROM meeting_participants WHERE meeting_id=m.id AND is_suppressed=0 ORDER BY insertion_order)), '[]')
+              COALESCE((SELECT json_group_array(name) FROM (SELECT \(DictationStore.participantNameSQL(row: "p")) AS name FROM meeting_participants p
+                LEFT JOIN meeting_people person ON person.id=p.person_id WHERE p.meeting_id=m.id AND p.is_suppressed=0 ORDER BY p.insertion_order)), '[]')
             FROM meetings m WHERE \(clause) ORDER BY m.id LIMIT ?
             """, bindings, db: db) { s in
             let fields = (1...9).map { text(s, Int32($0)) }

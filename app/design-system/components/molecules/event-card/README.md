@@ -120,6 +120,10 @@ One meeting or event on a timeline. A calendar draws it as a coloured line or as
 - A click selects, a double click activates. The trailing action runs its own command and never selects.
 - A time gives way when it and the title's first letter cannot share the line. A short time counts with the least width it takes.
 
+A narrow cell can ask `TranscriberEventCardLineLayout.rowKeepsStart` before it shows a start.
+
+The answer is no where the title's first word would be cut. The page then puts the start in the tooltip.
+
 ## Keyboard and VoiceOver
 
 ### Keyboard

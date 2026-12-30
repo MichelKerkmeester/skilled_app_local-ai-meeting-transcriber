@@ -13,7 +13,7 @@ import TranscriberCore
 
 /// Lengths of the connection section and the form fields, scaled by the zoom where they are read.
 private enum MistralSettingsMetrics {
-    static var dotSide: CGFloat { rem(6) }
+    static var dotSide: CGFloat { TranscriberSharedSize.statusDotSide }
     /// What a field holds inside its face, so every field of the form ends up one height.
     static var fieldContentHeight: CGFloat { rem(18) }
 }

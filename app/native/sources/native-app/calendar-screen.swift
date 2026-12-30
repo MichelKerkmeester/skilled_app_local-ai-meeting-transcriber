@@ -30,6 +30,15 @@ enum CalendarScreenLayout {
         railPulledOpen || TranscriberPageGrid.isBelow(columnFoldBelow, width: pageWidth, factor: factor)
     }
 
+    /// A page narrower than this shows at most three day columns, so each has room for a title.
+    static let fewDaysBelow: CGFloat = 520
+
+    /// The room the grid counts its day columns in. A very narrow page offers that of three.
+    static func roomForDays(_ gridWidth: CGFloat, pageWidth: CGFloat, factor: CGFloat) -> CGFloat {
+        guard TranscriberPageGrid.isBelow(fewDaysBelow, width: pageWidth, factor: factor) else { return gridWidth }
+        return min(gridWidth, (gutter + 3 * CGFloat(CalendarDayColumns.leastWidth)) * factor)
+    }
+
     /// The panel stands beside the grid, or over the page in a narrow window. It shows by itself
     /// for a chosen item, and idle only where a whole week still fits beside it. The person's own
     /// press on its button goes before both. The standard widths decide, so pulling an edge never
@@ -179,10 +188,12 @@ struct CalendarScreen: View {
             pageWidth: width, column: columnWidth, factor: factor) * factor
         let gridWidth = max(0, width - columnWidth - (shows && !covers ? panelWidth : 0))
         let span = CalendarScreenSpan.make(
-            mode: model.mode, anchor: day, gridWidth: Double(gridWidth / factor), calendar: calendar)
+            mode: model.mode, anchor: day,
+            gridWidth: Double(CalendarScreenLayout.roomForDays(gridWidth, pageWidth: width, factor: factor) / factor),
+            calendar: calendar)
         let context = CalendarScreenContext(
             appState: appState, controller: controller, model: model, gate: gate, span: span,
-            data: data, now: now, calendar: calendar)
+            data: data, now: now, calendar: calendar, columnFolds: folds, panelShows: shows, panelCovers: covers)
         let columnShows = columnStands || (folds && model.isColumnOpen)
         let root = actionSections(context: context, folds: folds, columnShows: columnShows, panelShows: shows,
                                   panelCovers: covers)
@@ -221,18 +232,21 @@ struct CalendarScreen: View {
             if panel.isOpen { actionPanel(root: root) }
         }
         .overlay { CalendarScreenQuestionView(context: context) }
-        .transcriberKeyMonitor(isActive: true, takesSideArrows: !panelResizeFocused && !columnResizeFocused, onTypeSelect: { text in
+        .transcriberKeyMonitor(isActive: true, takesSideArrows: !panelResizeFocused && !columnResizeFocused,
+                               takesDelete: true, typedSymbols: CalendarScreenKeyLogic.typedSymbols,
+                               onTypeSelect: { text in
             // A stray letter must not switch the view under a form that is being filled in.
             guard !panel.isOpen, !model.holdsDraft,
-                  let action = CalendarPageKeyLogic.action(
-                    typedText: text, segment: model.mode.keySegment, pickerOpen: model.isPickerOpen) else { return false }
+                  let action = CalendarScreenKeyLogic.action(
+                    typedText: text, mode: model.mode, pickerOpen: model.isPickerOpen) else { return false }
             return perform(action, context: context, root: root)
-        }) { command, _ in
+        }) { command, focus in
             // Escape puts a dragged block back and does nothing else, whoever saw the key first.
             if command == .escape, model.drag.cancel() { return true }
             if panel.isOpen { return handlePanelKey(command, root: root) }
-            guard let action = CalendarPageKeyLogic.action(
-                command: command, segment: model.mode.keySegment, pickerOpen: model.isPickerOpen,
+            guard let action = CalendarScreenKeyLogic.action(
+                command: command, focus: focus,
+                mode: model.mode, pickerOpen: model.isPickerOpen,
                 paneOpen: shows && model.panelContent != .idle) else { return false }
             return perform(action, context: context, root: root)
         }
@@ -289,7 +303,7 @@ struct CalendarScreen: View {
             week: model.mode == .month ? nil : context.span.days.first.map {
                 TranscriberCalendarLogic.weekNumber(of: $0, calendar: calendar)
             },
-            mode: model.mode, columnShown: columnShows, panelShown: panelShows,
+            mode: model.mode, shownDays: context.span.days.count, columnShown: columnShows, panelShown: panelShows,
             onColumn: { toggleColumn(folds: folds) },
             onTitle: { if !columnShows || folds { model.isPickerOpen.toggle() } },
             onAsk: { controller.showMeetingChatWindow() },
@@ -433,9 +447,39 @@ struct CalendarScreen: View {
         }
     }
 
-    /// The keys the head names. The keys of the areas join with them.
-    private func perform(_ action: CalendarPageKeyAction, context: CalendarScreenContext,
+    /// False gives the key back to the window.
+    private func perform(_ action: CalendarScreenKeyAction, context: CalendarScreenContext,
                          root: [TranscriberActionSection]) -> Bool {
+        let actions = CalendarScreenActions(context: context)
+        // A form that is being filled in keeps its event and its page: no key may choose, change or
+        // delete another, or step away from the days it stands on.
+        if context.model.holdsDraft {
+            switch action {
+            case .chooseBlock, .delete, .move, .lengthen,
+                 .shared(.previousDay), .shared(.nextDay), .shared(.previousPeriod), .shared(.nextPeriod),
+                 .shared(.moveChoice): return false
+            default: break
+            }
+        }
+        switch action {
+        case .shared(let shared): return perform(shared, context: context)
+        case .newEvent: actions.newEvent()
+        case .step(let direction): step(direction)
+        case .days(let count): setMode(count == 1 ? .day : .days(count))
+        case .search: showSearch(context)
+        case .shortcuts: togglePanel()
+        case .toggleColumn: toggleColumn(folds: context.columnFolds)
+        case .togglePanel: togglePanelShown(context.panelShows, covers: context.panelCovers)
+        case .delete: return actions.delete()
+        case .chooseBlock(let forward): actions.chooseBlock(forward: forward)
+        case .move(let minutes, let days): return actions.move(minutes: minutes, days: days)
+        case .lengthen(let minutes): return actions.lengthen(minutes: minutes)
+        }
+        return true
+    }
+
+    private func perform(_ action: CalendarPageKeyAction, context: CalendarScreenContext) -> Bool {
+        let actions = CalendarScreenActions(context: context)
         switch action {
         case .previousDay, .previousPeriod: step(-1)
         case .nextDay, .nextPeriod: step(1)
@@ -454,9 +498,26 @@ struct CalendarScreen: View {
         case .closePane: model.dismissChoice()
         case .closePicker: model.isPickerOpen = false
         case .openDay: setMode(.day)
-        case .joinNext, .openChosen, .commitPicker, .movePicker, .moveBlock: return false
+        case .openChosen: return actions.openChosen()
+        case .joinNext: return actions.joinNext()
+        case .movePicker(let days):
+            guard let moved = calendar.date(byAdding: .day, value: days, to: model.pickerDay ?? day) else { return false }
+            model.pickerDay = calendar.startOfDay(for: moved)
+        case .commitPicker:
+            appState.calendarPageDay = model.pickerDay ?? day
+            model.isPickerOpen = false
+        case .moveBlock(let forward): actions.chooseBlock(forward: forward)
         }
         return true
+    }
+
+    private func showSearch(_ context: CalendarScreenContext) {
+        if context.columnFolds {
+            model.isColumnOpen = true
+        } else if model.isColumnHidden {
+            model.setColumnHidden(false)
+        }
+        model.wantsSearch = true
     }
 
     private func handlePanelKey(_ command: TranscriberListCommand, root: [TranscriberActionSection]) -> Bool {
@@ -498,7 +559,7 @@ struct CalendarScreen: View {
         case .week: (previous, next) = (CalendarCopy.Page.previousWeek, CalendarCopy.Page.nextWeek)
         case .month: (previous, next) = (CalendarCopy.Page.previousMonth, CalendarCopy.Page.nextMonth)
         }
-        let calendarActions: [TranscriberAction] = [
+        var calendarActions: [TranscriberAction] = [
             MeetingsActivityActions.ask(scope: .meetings) { controller.showMeetingChatWindow() },
             TranscriberAction(id: "previous", title: previous, symbol: "chevron.left", shortcut: .leftArrow) { step(-1) },
             TranscriberAction(id: "next", title: next, symbol: "chevron.right", shortcut: .rightArrow) { step(1) },
@@ -511,7 +572,49 @@ struct CalendarScreen: View {
                               title: panelShows ? CalendarScreenCopy.hidePanel : CalendarScreenCopy.showPanel,
                               symbol: "sidebar.right") { togglePanelShown(panelShows, covers: panelCovers) },
         ]
-        var sections = [TranscriberActionSection(id: "calendar", title: CalendarCopy.Shared.calendar, actions: calendarActions)]
+        let actions = CalendarScreenActions(context: context)
+        calendarActions += [
+            TranscriberAction(id: "new-event", title: CalendarScreenCopy.newEvent, symbol: "square.and.pencil",
+                              shortcut: TranscriberShortcut("c")) { actions.newEvent() },
+            TranscriberAction(id: "choose-day", title: CalendarCopy.Page.chooseADay, symbol: "calendar") {
+                model.isPickerOpen = true
+            },
+            TranscriberAction(id: "search-calendar", title: CalendarScreenCopy.search, symbol: "magnifyingglass",
+                              shortcut: TranscriberShortcut("/")) { showSearch(context) },
+            TranscriberAction(id: "view-day", title: CalendarScreenCopy.day, symbol: "calendar",
+                              shortcut: TranscriberShortcut("d")) { setMode(.day) },
+            TranscriberAction(id: "view-week", title: CalendarScreenCopy.week, symbol: "calendar",
+                              shortcut: TranscriberShortcut("w")) { setMode(.week) },
+            TranscriberAction(id: "view-month", title: CalendarScreenCopy.month, symbol: "calendar",
+                              shortcut: TranscriberShortcut("m")) { setMode(.month) },
+        ]
+        if mode == .month {
+            calendarActions.append(TranscriberAction(
+                id: "open-day", title: CalendarScreenCopy.openDay, symbol: "arrow.up.forward",
+                shortcut: TranscriberShortcut(key: .returnKey)) { setMode(.day) })
+        } else {
+            calendarActions += [
+                TranscriberAction(id: "choose-before", title: CalendarScreenCopy.chooseEarlier, symbol: "chevron.up",
+                                  shortcut: .upArrow) { actions.chooseBlock(forward: false) },
+                TranscriberAction(id: "choose-after", title: CalendarScreenCopy.chooseLater, symbol: "chevron.down",
+                                  shortcut: .downArrow) { actions.chooseBlock(forward: true) },
+                TranscriberAction(id: "open-chosen", title: CalendarScreenCopy.openChosen, symbol: "arrow.up.forward",
+                                  shortcut: TranscriberShortcut(key: .returnKey)) { actions.openChosen() },
+            ]
+        }
+        if actions.nextJoin != nil {
+            calendarActions.append(TranscriberAction(
+                id: "join-next", title: CalendarScreenCopy.joinNext, symbol: "video",
+                shortcut: TranscriberShortcut("t", .command)) { actions.joinNext() })
+        }
+        if gate.canUndo {
+            calendarActions.append(TranscriberAction(
+                id: "undo", title: CalendarQuestionCopy.undo, symbol: "arrow.uturn.backward",
+                shortcut: TranscriberShortcut("z", .command)) { gate.undo() })
+        }
+        var sections = actions.chosenSections()
+        sections.append(TranscriberActionSection(
+            id: "calendar", title: CalendarCopy.Shared.calendar, actions: calendarActions))
         sections.append(contentsOf: DashboardSidebarCommand.panelSections(sidebar, setUpAgain: { controller.showOnboardingAgain() }))
         return sections
     }

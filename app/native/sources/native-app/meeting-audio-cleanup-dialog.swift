@@ -120,7 +120,7 @@ struct MeetingAudioCleanupConfirmationView: View {
 private enum MeetingAudioCleanupDialogMetrics {
     /// The sheet width of the other confirmation dialogs, so both buttons stay in view at the
     /// smallest window width the settings page allows.
-    static var sheetWidth: CGFloat { rem(430) }
+    static var sheetWidth: CGFloat { TranscriberSharedSize.smallSheetWidth }
     /// The footer height of the other confirmation sheets, in unzoomed points.
     static let footerHeight: CGFloat = 60
 }

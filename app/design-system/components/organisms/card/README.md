@@ -10,7 +10,7 @@ The card chrome of the main window: a rounded surface with a hairline edge.
 | Kind | Single part |
 | Swift type | `TranscriberCard` |
 | Code | [`card.swift`](../../../../native/sources/native-app/design-system/organisms/card.swift) |
-| Based on | Shadcn/ui Card, [Untitled UI's public card pages](https://www.untitledui.com/react/components/card-headers) |
+| Based on | Shadcn/ui Card, [Untitled UI's public card pages](https://www.untitledui.com/react/components/card-headers) (public page, not in the open library) |
 | Made for this app | Warm raised step of the dark ladder. |
 
 ## When to use it

@@ -10,7 +10,7 @@ The heading of a guided form section, with optional tag, caption, note, help lin
 | Kind | Single part |
 | Swift type | `TranscriberFormSectionHeader` |
 | Code | [`form-parts.swift`](../../../../native/sources/native-app/design-system/molecules/form-parts.swift) |
-| Based on | [Untitled UI's public section headers page](https://www.untitledui.com/react/components/section-headers) |
+| Based on | [Untitled UI's public section headers page](https://www.untitledui.com/react/components/section-headers) (public page, not in the open library) |
 | Made for this app | A heading with a tag, caption and help line for settings forms. |
 
 ## When to use it

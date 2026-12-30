@@ -130,13 +130,13 @@ The timeline tile of a folder, at three tiers with rest, hover and selected stat
 | `caption` | `fontSize 13 px, fontWeight 400` | The caption type role at 13 points with regular weight. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
-| `FolderBrowserViewMetrics.paneHorizontalInset` | `rem(18)` | The horizontal inset of the folder preview pane. |
+| `FolderBrowserViewMetrics.paneHorizontalInset` | `TranscriberSharedSize.paneInset` | The horizontal inset of the folder preview pane. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `FolderBrowserViewMetrics.factLabelSpacing` | `TranscriberTheme.spacing10` | The gap after a fact label in the folder summary pane. |
-| `FolderBrowserViewMetrics.factLabelWidth` | `rem(80)` | The width of a fact label in the folder summary pane. |
-| `FolderBrowserViewMetrics.factRowVerticalInset` | `rem(1.75)` | The vertical inset of a fact row in the folder summary pane. |
+| `FolderBrowserViewMetrics.factLabelWidth` | `TranscriberSharedSize.factLabelWidth` | The width of a fact label in the folder summary pane. |
+| `FolderBrowserViewMetrics.factRowVerticalInset` | `TranscriberSharedSize.factRowInset` | The vertical inset of a fact row in the folder summary pane. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `FolderBrowserViewMetrics.glyphSlot` | `rem(TranscriberStep.glyph14)` | The leading glyph slot of a newest meeting, and the wider one of the list. |
 | `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |

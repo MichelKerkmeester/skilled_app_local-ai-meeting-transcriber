@@ -98,6 +98,6 @@ The gate went in its own file and was committed first (`296820096`), so that the
 1. No real account or calendar was tried. The trials O1 to O12 are open.
 2. No key, pointer or VoiceOver was used. Escape, Return, the arrow keys and Command-Z are read in the code.
 3. The join with the drag of phase 006 was not run here.
-4. Two sentences are missing: Google refusing the calendar list (D1), and Outlook refusing to move an occurrence past its neighbour.
+4. The sentences for a refused Google calendar list and a refused Outlook occurrence move are tested with fake replies only.
 5. The full test suite and `PerformanceBudgetTests` did not run. The app was not installed.
 <!-- /ANCHOR:limitations -->

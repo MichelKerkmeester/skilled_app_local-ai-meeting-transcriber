@@ -193,7 +193,7 @@ enum TranscriberActionPanelLogic {
     /// of the surface it hangs over. `covered` is the part of that height, from the top and in
     /// drawn points, that the panel has to leave in sight.
     static func room(surfaceHeight: CGFloat, covered: CGFloat = 0, metrics: TranscriberMetrics = .live) -> CGFloat {
-        (surfaceHeight - covered - metrics.spacing6 - metrics.rem(TranscriberMenuPanelLayout.margin)) / metrics.rem(1)
+        (surfaceHeight - covered - metrics.spacing6 - metrics.rem(TranscriberMenuPanelLayout.margin)) / metrics.factor
     }
 
     /// How far down from the top of its surface a panel starts so a bar stays in sight, such as the
@@ -461,7 +461,7 @@ enum TranscriberActionPanelLogic {
     static func cappedWidth(maximum: CGFloat?, visibleWidth: CGFloat, metrics: TranscriberMetrics = .live) -> CGFloat {
         guard let maximum else { return TranscriberListMetrics.actionPanelWidth }
         let room = max(visibleWidth - 2 * metrics.rem(TranscriberActionPanelMetrics.windowEdgeRoom), 0)
-        return min(metrics.rem(maximum), room) / metrics.rem(1)
+        return min(metrics.rem(maximum), room) / metrics.factor
     }
 
     /// The room a scroll bar takes beside the rows of a list cut at `cap`: the bar's own width
@@ -942,6 +942,8 @@ struct TranscriberActionPanel: View {
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
     @FocusState private var queryFocused: Bool
     @State private var noticeDismissed = false
+    /// The row the pointer chose last, which is not said.
+    @State private var hoveredID: String?
     /// Where the list's content ends against its viewport, in unzoomed points.
     @State private var listEnd: CGFloat = .greatestFiniteMagnitude
     @State private var isScrolled = false
@@ -969,6 +971,14 @@ struct TranscriberActionPanel: View {
         guard rows.contains(where: { $0.preview != nil }),
               let selected = rows.first(where: { $0.id == selectedID }), let text = selected.preview else { return nil }
         return (selected.title, text)
+    }
+
+    /// The highlighted row and its place, for VoiceOver.
+    private var spokenRow: String? {
+        let rows = TranscriberActionPanelLogic.flattened(drawnSections)
+        return TranscriberRowSpeech.words(title: rows.first { $0.id == selectedID }?.title,
+                                          index: rows.firstIndex { $0.id == selectedID },
+                                          count: rows.count, empty: emptyMessage)
     }
 
     // Reserve the footer inside the same height the anchored presenter uses for placement.
@@ -1009,6 +1019,26 @@ struct TranscriberActionPanel: View {
         return selected?.alternate.map { "↵ Choose   ⌘↵ " + $0.title } ?? "↵ Choose"
     }
 
+    private struct Spoken: Equatable {
+        let query: String
+        let selectedID: String?
+    }
+
+    /// The caret stays in the field while the arrows move the chosen row, so VoiceOver is told the
+    /// row, and after typing how many rows stand.
+    private func speak(from old: Spoken, to new: Spoken) {
+        guard pageContent == nil else { return }
+        let rows = TranscriberActionPanelLogic.flattened(drawnSections)
+        let chosen = rows.first { $0.id == new.selectedID }?.title
+        if old.query != new.query {
+            TranscriberToastSpeech.say(rows.isEmpty ? emptyMessage
+                                       : SearchCopy.spokenResults(rows.count, chosen: chosen))
+        } else if let spokenRow, new.selectedID != hoveredID {
+            TranscriberToastSpeech.say(spokenRow)
+        }
+        hoveredID = nil
+    }
+
     /// Decided from every listed row, so typing a filter never moves the rows sideways.
     private var showsMarkColumn: Bool {
         TranscriberActionPanelLogic.showsMarkColumn(
@@ -1032,7 +1062,7 @@ struct TranscriberActionPanel: View {
                                 showsMarkColumn: showsMarkColumn,
                                 highlightQuery: query,
                                 showsReturnHint: showsRowReturnHint,
-                                onHover: onHover.map { hover in { hover(action.id) } }) { onRun(action) }
+                                onHover: onHover.map { hover in { hoveredID = action.id; hover(action.id) } }) { onRun(action) }
                     .id(action.id)
                     .measuresActionPanelRow(action.id)
             }
@@ -1108,7 +1138,7 @@ struct TranscriberActionPanel: View {
                                                             showsMarkColumn: showsMarkColumn,
                                                             highlightQuery: query,
                                                             showsReturnHint: showsRowReturnHint,
-                                                            onHover: onHover.map { hover in { hover(action.id) } }) { onRun(action) }
+                                                            onHover: onHover.map { hover in { hoveredID = action.id; hover(action.id) } }) { onRun(action) }
                                                 .id(action.id)
                                                 .measuresActionPanelRow(action.id)
                                         }
@@ -1141,7 +1171,7 @@ struct TranscriberActionPanel: View {
                     // An end further off than any list is tall reads the same everywhere, so a long
                     // list scrolls without drawing the panel anew on every step.
                     let farthest = max(listCap, TranscriberListMetrics.actionPanelRoomCap) * 2
-                    let unzoomed = min(end / m.rem(1), farthest)
+                    let unzoomed = min(end / m.factor, farthest)
                     if unzoomed != listEnd { listEnd = unzoomed }
                 }
                 .onPreferenceChange(TranscriberActionPanelListStartKey.self) { start in
@@ -1152,8 +1182,8 @@ struct TranscriberActionPanel: View {
                     guard !TranscriberActionPanelLogic.drawsLazily(drawnSections),
                           rows.map(\.id) != measuredEdges.map(\.id) else { return }
                     measuredEdges = rows.map { row in
-                        TranscriberActionPanelRowEdge(id: row.id, maxY: row.maxY / m.rem(1),
-                                                      minY: row.minY.map { $0 / m.rem(1) })
+                        TranscriberActionPanelRowEdge(id: row.id, maxY: row.maxY / m.factor,
+                                                      minY: row.minY.map { $0 / m.factor })
                     }
                 }
                 .frame(maxHeight: m.rem(viewport))
@@ -1253,6 +1283,7 @@ struct TranscriberActionPanel: View {
         .onChange(of: showsFilterField) { _, show in
             if show { queryFocused = true }
         }
+        .onChange(of: Spoken(query: query, selectedID: selectedID)) { old, new in speak(from: old, to: new) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(pageTitle.map { "Back to \($0)" } ?? "Actions")
         .interfaceFact("menuPanel", element: pageTitle ?? "menu panel",
@@ -2262,5 +2293,16 @@ enum TranscriberSlashInserterModel {
             }
             return nil
         }
+    }
+}
+
+// MARK: - ROW SPEECH
+/// While the caret stays in a field and the arrows move the chosen row, VoiceOver hears nothing
+/// from the row itself. These words say the row and its place.
+enum TranscriberRowSpeech {
+    static func words(title: String?, index: Int?, count: Int, empty: String) -> String? {
+        if count == 0 { return empty }
+        guard let title, let index else { return nil }
+        return "\(title), \(index + 1) of \(count)"
     }
 }

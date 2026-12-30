@@ -9,6 +9,13 @@ enum MeetingsCopy {
     enum Shared {
         static let cancel = "Cancel"
         static let delete = "Delete"
+        static func deleted(_ name: String) -> String { "Deleted \"\(name)\"" }
+        static func notDeleted(_ name: String) -> String { "Couldn't delete \"\(name)\"" }
+        static let folderStays = "The folder and its meetings are still there."
+        static let templateStays = "The template is still in your list."
+        static let voiceSampleDeleted = "Voice sample deleted"
+        static let voiceSampleNotDeleted = "Couldn't delete the voice sample"
+        static let voiceSampleStays = "The sample is still stored."
         static let today = "Today"
         static let noDate = "No date"
         static let dateAndTime = "Date and time"

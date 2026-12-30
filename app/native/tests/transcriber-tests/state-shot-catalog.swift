@@ -41,7 +41,7 @@ enum StateShotCatalog {
             CalendarScreenStripMonthShots.screens(),
             CalendarScreenColumnShots.screens(),
             CalendarScreenPanelStateShots.screens(),
-            CalendarScreenWriteStateShots.screens(),
+            CalendarScreenWriteStateShots.screens() + CalendarScreenReachShots.screens(),
         ]
         return parts.flatMap { $0 }
     }
@@ -72,6 +72,7 @@ enum StateShotCatalog {
             NotchStateShots.components(),
             SidebarStateShots.components(),
             SystemPanelStateShots.components(),
+            StateFamilyShots.components(),
         ]
         return parts.flatMap { $0 }.map { shot in
             guard floating.contains(shot.name) else { return shot }

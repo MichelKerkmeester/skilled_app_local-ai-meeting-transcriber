@@ -92,7 +92,7 @@ struct ForgetAllVoicesButton: View {
 /// length.
 private enum PersonVoiceDetailMetrics {
     static var dateColumnWidth: CGFloat { rem(80) }
-    static var paneHorizontalInset: CGFloat { rem(18) }
+    static var paneHorizontalInset: CGFloat { TranscriberSharedSize.paneInset }
     static var factLabelSpacing: CGFloat { rem(TranscriberStep.space10) }
     static var factsVerticalInset: CGFloat { rem(13) }
 }

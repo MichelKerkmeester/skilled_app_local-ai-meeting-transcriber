@@ -11,6 +11,7 @@ enum NotesCopy {
         static let title = "In this note"
         static let openWholeTranscript = "Open the whole transcript"
         static let play = "Play"
+        static let pause = "Pause"
 
         static func saidAt(_ timeLabel: String) -> String { "Said at \(timeLabel)" }
 

@@ -166,7 +166,7 @@ struct CalendarScreenBarRows: View {
 struct CalendarScreenStripView: View {
     let context: CalendarScreenContext
 
-    @State private var isFolded = false
+    private var isFolded: Bool { context.model.isStripFolded }
     @State private var firstRow = 0
 
     private static let scrollSpace = "calendar-screen-strip"
@@ -226,7 +226,7 @@ struct CalendarScreenStripView: View {
 
     private func foldButton(folded: Bool) -> some View {
         let label = folded ? CalendarScreenStripMonthCopy.unfold : CalendarScreenStripMonthCopy.fold
-        return Button { isFolded = !folded } label: {
+        return Button { context.model.setStripFolded(!folded) } label: {
             TranscriberIcon(folded ? .caretDown : .caretUp, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textRow)
                 .frame(width: rem(TranscriberControlSize.compact.height), height: rem(CalendarScreenBarMetrics.height))
@@ -312,7 +312,7 @@ struct CalendarScreenStripView: View {
                     if titles.isEmpty {
                         Color.clear
                     } else {
-                        Button { isFolded = false } label: {
+                        Button { context.model.setStripFolded(false) } label: {
                             Text(CalendarScreenStripMonthCopy.events(titles.count))
                                 .font(TranscriberTheme.caption())
                                 .foregroundStyle(TranscriberTheme.textPrimary)

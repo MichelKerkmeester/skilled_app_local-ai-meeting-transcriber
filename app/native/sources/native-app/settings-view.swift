@@ -3949,7 +3949,7 @@ struct SettingsView: View {
                 if let glyph {
                     TranscriberIcon(glyph, size: TranscriberTheme.glyphSmall)
                 } else {
-                    Capsule().frame(width: TranscriberTheme.spacing10, height: TranscriberTheme.hairline * 1.5)
+                    Capsule().frame(width: SettingsViewMetrics.menuBarBarWidth, height: TranscriberTheme.hairline * 1.5)
                 }
             }
                 .foregroundStyle(enabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
@@ -4432,6 +4432,7 @@ private extension NSColor {
 /// Unzoomed point sizes and local lengths for the settings controls, previews and field insets.
 /// The theme applies the window zoom when it builds a font or reads a length.
 private enum SettingsViewMetrics {
+    static var menuBarBarWidth: CGFloat { rem(10) }
     static let codeSampleSize: CGFloat = TranscriberStep.text13
 
     static var linkedDeviceLineSpacing: CGFloat { rem(1) }
@@ -4439,7 +4440,7 @@ private enum SettingsViewMetrics {
     static var headerListVerticalInset: CGFloat { rem(TranscriberStep.space2) }
     static var keycapGroupSpacing: CGFloat { rem(TranscriberStep.space3) }
     static var keycapCorner: CGFloat { rem(5) }
-    static var emptyStateTextSpacing: CGFloat { rem(2) }
+    static var emptyStateTextSpacing: CGFloat { rem(TranscriberStep.space2) }
     static var quietAppChipLeadingInset: CGFloat { rem(TranscriberStep.space10) }
     static var recommendedAppButtonSpacing: CGFloat { rem(TranscriberStep.space5) }
     static var addAppTriggerHorizontalInset: CGFloat { rem(TranscriberStep.space10) }
@@ -4452,7 +4453,7 @@ private enum SettingsViewMetrics {
     static var calendarSourceTitleSpacing: CGFloat { rem(TranscriberStep.space2) }
     static var pathFieldHorizontalInset: CGFloat { rem(TranscriberStep.space10) }
     static var linkedDeviceTile: CGFloat { rem(30) }
-    static var statusDot: CGFloat { rem(6) }
+    static var statusDot: CGFloat { TranscriberSharedSize.statusDotSide }
     static var keycapSide: CGFloat { rem(20) }
     static var quietAppColumn: CGFloat { rem(168) }
     static var mutedCheckColumn: CGFloat { rem(16) }

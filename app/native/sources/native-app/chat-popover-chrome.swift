@@ -125,10 +125,7 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
             HStack(spacing: 0) {
                 skills
                     .frame(width: metrics.controlSize, height: metrics.controlSize)
-                Rectangle()
-                    .fill(TranscriberTheme.listHairline)
-                    .frame(width: TranscriberTheme.hairline, height: metrics.rem(Self.plateDividerHeight))
-                    .accessibilityHidden(true)
+                TranscriberDivider(orientation: .vertical, tone: .list).frame(height: metrics.rem(Self.plateDividerHeight))
                 settingsControl
             }
             .padding(TranscriberTheme.focusRingGap + TranscriberTheme.focusRingWidth)
@@ -296,13 +293,13 @@ struct ChatDayDividerView: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: TranscriberTheme.spacing12) {
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
+            TranscriberDivider(tone: .list)
             Text(title)
                 .font(TranscriberTheme.metadata())
                 .foregroundStyle(TranscriberTheme.textPrimary)
                 .transcriberCut(title)
                 .fixedSize()
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
+            TranscriberDivider(tone: .list)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
@@ -378,9 +375,7 @@ struct ChatComposerCard<Top: View, Field: View, Bottom: View>: View {
             field()
             if showsBottom {
                 if showsBottomRule {
-                    Rectangle()
-                        .fill(TranscriberTheme.listHairline)
-                        .frame(height: TranscriberTheme.hairline)
+                    TranscriberDivider(tone: .list)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
@@ -739,7 +734,7 @@ struct ChatHistorySidebar: View {
                 .frame(height: pageRows ? metrics.headerHeight : metrics.historySearchHeight)
                 .overlay(alignment: .bottom) {
                     if !pageRows {
-                        Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline).allowsHitTesting(false)
+                        TranscriberDivider(tone: .list).allowsHitTesting(false)
                     }
                 }
             if showsNewChatButton {
@@ -760,10 +755,16 @@ struct ChatHistorySidebar: View {
         .background(TranscriberTheme.backgroundBase)
         .transcriberDeleteDialog(
             isPresented: Binding(get: { deletingChat != nil }, set: { if !$0 { deletingChat = nil } }),
-            title: ChatCopy.ChatPopoverCopy.deleteChatQuestion,
+            title: ChatCopy.ChatPopoverCopy.deleteChatTitle(coordinator.chatName(deletingChat)),
+            message: ChatCopy.ChatPopoverCopy.deleteChatMessage,
             confirm: ChatCopy.Common.delete
         ) {
-            if let id = deletingChat { Task { await coordinator.deleteChat(id: id) } }
+            if let id = deletingChat {
+                let name = coordinator.chatName(id)
+                Task {
+                    if await coordinator.deleteChat(id: id) { index.showToast(ChatCopy.ChatPopoverCopy.chatDeleted(name)) }
+                }
+            }
         }
         .alert(ChatCopy.ChatPopoverCopy.renameChatTitle, isPresented: Binding(get: { renamingChat != nil }, set: { if !$0 { renamingChat = nil } })) {
             TextField(ChatCopy.ChatPopoverCopy.chatTitleField, text: $newTitle)
@@ -1051,9 +1052,7 @@ struct ChatScopeChipsView: View {
     }
 
     private var countSeparator: some View {
-        Rectangle()
-            .fill(TranscriberTheme.surfaceBorder)
-            .frame(width: TranscriberTheme.hairline, height: TranscriberTheme.spacing16)
+        TranscriberDivider(orientation: .vertical).frame(height: TranscriberTheme.spacing16)
             .padding(.leading, TranscriberTheme.spacing2)
             .allowsHitTesting(false)
             .accessibilityHidden(true)

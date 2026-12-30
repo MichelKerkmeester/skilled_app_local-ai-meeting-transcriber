@@ -302,7 +302,10 @@ struct DictionaryView: View {
             )
             .onChange(of: state.order) { previous, current in
                 if let held = state.index.group(holding: selection)?.id, current.contains(held) { return }
-                selection = TranscriberListSelection.reconciled(state.selection, previousOrder: previous, newOrder: current)
+                // The stored choice, not the drawn one, which already fell back to the first row.
+                selection = selection.flatMap {
+                    TranscriberListSelection.reconciled($0, previousOrder: previous, newOrder: current)
+                }
             }
             .onChange(of: browser.sort) { _, sort in
                 AccessibilityNotification.Announcement(DictionaryPageCopy.Page.sortedAnnouncement(sort.title)).post()
@@ -515,12 +518,14 @@ struct DictionaryView: View {
                     browser.query.threshold = .all
                     browser.query.tag = .all
                 }
+                .transcriberOwnStop()
             }
         }
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: TranscriberTheme.spacing4) { chips }
             TranscriberWordFlowLayout(spacing: TranscriberTheme.spacing4) { chips }
         }
+        .transcriberChoiceRow(state.index.categoryCounts.map(\.filter), chosen: browser.category) { browser.category = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(DictionaryPageCopy.WordDetail.category)
     }
@@ -655,9 +660,9 @@ struct DictionaryView: View {
         let trailing = rem(TranscriberInlineTableMetrics.pageTrailing)
         let markRoom = DictionaryBrowserMetrics.markRoom
         let columns = DictionaryColumns.plan(width: max(width - gutter - trailing - markRoom, 0),
-                                             measured: model.measured(state.index, scale: rem(1)),
-                                             gap: TranscriberTheme.spacing16, scale: rem(1))
-        let tagWidths = model.tagWidths(of: state.index, scale: rem(1))
+                                             measured: model.measured(state.index, scale: TranscriberTheme.zoom.factor),
+                                             gap: TranscriberTheme.spacing16, scale: TranscriberTheme.zoom.factor)
+        let tagWidths = model.tagWidths(of: state.index, scale: TranscriberTheme.zoom.factor)
         return VStack(spacing: 0) {
             if state.words.isEmpty && !isAdding {
                 emptyState.transcriberEmptyPlacement()
@@ -684,6 +689,7 @@ struct DictionaryView: View {
                                 ForEach(state.shown) { group in
                                     wordRow(group, state: state, columns: columns, tagWidths: tagWidths,
                                               platesSelection: group.id == selectedPlateID)
+                                        .transcriberListPosition(group.id, in: state.order)
                                         .modifier(SidebarWholeRow())
                                         .id(group.id)
                                 }
@@ -831,11 +837,11 @@ struct DictionaryView: View {
     /// One lit plate holds all of it, so no word row is lit while it shows.
     private func newWordBlock(_ state: ListState, width: CGFloat) -> some View {
         let taken = takenNewWord(in: state.words)
-        let isStacked = DictionaryTable.stacksRows(tableWidth: width, scale: rem(1))
+        let isStacked = DictionaryTable.stacksRows(tableWidth: width, scale: TranscriberTheme.zoom.factor)
             || TranscriberPageGrid.isBelow(TranscriberPageGrid.narrowBreakpoint, width: width)
         return VStack(spacing: 0) {
             DictionaryNewWordRow(
-                layout: tableWidthMemory.layout(for: state.words, tableWidth: width, scale: rem(1)),
+                layout: tableWidthMemory.layout(for: state.words, tableWidth: width, scale: TranscriberTheme.zoom.factor),
                 leadingInset: 0,
                 draft: $browser.newDraft,
                 focus: $cellFocus,

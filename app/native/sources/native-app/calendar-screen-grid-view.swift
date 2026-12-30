@@ -361,18 +361,18 @@ struct CalendarScreenDayHeadView: View {
                 .font(isToday ? TranscriberTheme.captionSemibold() : TranscriberTheme.caption())
                 .foregroundStyle(isToday ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary)
                 .fixedSize()
-            // Every number takes the badge's height, so today never drops its line.
-            Text("\(context.calendar.component(.day, from: day.date))")
-                .font(isToday ? TranscriberTheme.captionSemibold() : TranscriberTheme.caption())
-                .foregroundStyle(isToday ? TranscriberTheme.onRecordingFill : TranscriberTheme.textTertiary)
-                .fixedSize()
-                .frame(minWidth: isToday ? rem(CalendarScreenGridMetrics.badgeSide) : nil,
-                       minHeight: rem(CalendarScreenGridMetrics.badgeSide))
-                .background {
-                    if isToday {
-                        RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall).fill(TranscriberTheme.recording)
-                    }
+            // Every number takes the height of today's mark, so today never drops its line.
+            Group {
+                if isToday {
+                    TranscriberMonthGrid.todayMark(context.calendar.component(.day, from: day.date))
+                } else {
+                    Text("\(context.calendar.component(.day, from: day.date))")
+                        .font(TranscriberTheme.caption())
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                        .fixedSize()
                 }
+            }
+            .frame(minHeight: rem(TranscriberMonthGridMetrics.todayMarkSide))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
@@ -413,7 +413,6 @@ enum CalendarScreenGridMetrics {
     static let slotGap: CGFloat = TranscriberStep.space2
     static let blockGap: CGFloat = TranscriberStep.space2
     static let headHeight: CGFloat = 38
-    static let badgeSide: CGFloat = 22
     static let nowDotSide: CGFloat = 7
     static let nowStrongHeight: CGFloat = 2
     static let openingID = "calendar-screen-grid-opening"

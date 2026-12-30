@@ -1,7 +1,7 @@
 {
   "Button": {
     "basedOn": "[Untitled UI buttons](https://www.untitledui.com/react/components/buttons), with React Aria Button",
-    "madeForApp": "Solid gray main button (owner). 22, 28 and 36 points for dense rows. Recording and positive kinds for a running meeting."
+    "madeForApp": "Solid gray main button (owner). 22, 28 and 36 points for dense rows. A loading one keeps its name and says Busy."
   },
   "Drop area": {
     "basedOn": "[Untitled UI file uploaders](https://www.untitledui.com/react/components/file-uploaders)",
@@ -17,10 +17,10 @@
   },
   "Badge": {
     "basedOn": "[Untitled UI badges](https://www.untitledui.com/react/components/badges)",
-    "madeForApp": "One size, so rows keep one height. Status hues carry a word or dot beside them (colour ledger)."
+    "madeForApp": "One size and a rounded rectangle, so rows keep one height. A removable one is our Tag. Hues carry a word or dot."
   },
   "Icon": {
-    "basedOn": "[Untitled UI featured icons](https://www.untitledui.com/react/components/featured-icons), with Radix Accessible Icon",
+    "basedOn": "No Untitled UI part, Radix Accessible Icon and its button leading icon",
     "madeForApp": "Phosphor line glyphs on named sizes that follow the zoom."
   },
   "Stored icon": {
@@ -41,7 +41,7 @@
   },
   "List row": {
     "basedOn": "[Untitled UI tables](https://www.untitledui.com/react/components/tables), with Raycast List.Item",
-    "madeForApp": "36 and 44 point rows against their 56 and 72, one click selects, double click or Return opens."
+    "madeForApp": "36 and 44 point rows, one click selects, Return opens. A drawn list says each place, 3 of 40."
   },
   "Avatar": {
     "basedOn": "[Untitled UI avatars](https://www.untitledui.com/react/components/avatars)",
@@ -53,7 +53,7 @@
   },
   "Choice chip": {
     "basedOn": "[Untitled UI tags](https://www.untitledui.com/react/components/tags)",
-    "madeForApp": "Filter chips with their count in one box. A row holds one choice."
+    "madeForApp": "Filter chips with their count in one box. A row of one choice is one stop that arrows walk."
   },
   "Close button": {
     "basedOn": "[Untitled UI buttons](https://www.untitledui.com/react/components/buttons), with React Aria Button",
@@ -68,11 +68,11 @@
     "madeForApp": "One footer with the actions of the page and their keys."
   },
   "Form section header": {
-    "basedOn": "[Untitled UI's public section headers page](https://www.untitledui.com/react/components/section-headers)",
+    "basedOn": "[Untitled UI's public section headers page](https://www.untitledui.com/react/components/section-headers) (public page, not in the open library)",
     "madeForApp": "A heading with a tag, caption and help line for settings forms."
   },
   "Callout": {
-    "basedOn": "[Untitled UI's public alerts page](https://www.untitledui.com/react/components/alerts)",
+    "basedOn": "[Untitled UI's public alerts page](https://www.untitledui.com/react/components/alerts) (public page, not in the open library)",
     "madeForApp": "A quiet in-page note that is never announced as an alarm. Words carry the meaning."
   },
   "Tag group": {
@@ -125,7 +125,7 @@
   },
   "Action panel": {
     "basedOn": "[Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with Raycast ActionPanel and React Aria Menu",
-    "madeForApp": "A command menu with type to select, keys on rows, Option-Up and Down and pages that Escape steps back from. No native menu."
+    "madeForApp": "Type to select, keys on rows and pages that Escape steps back from. Arrows say the row and its place."
   },
   "Pull-down button": {
     "basedOn": "[Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with React Aria MenuTrigger",
@@ -160,7 +160,7 @@
     "madeForApp": "A folder as a tile with a dashed edge when empty."
   },
   "Folder tree row": {
-    "basedOn": "[Untitled UI's public tree views page](https://www.untitledui.com/react/components/tree-views)",
+    "basedOn": "[Untitled UI's public tree views page](https://www.untitledui.com/react/components/tree-views) (public page, not in the open library)",
     "madeForApp": "A table row that folds, takes drops and says why it refuses one."
   },
   "Drag plate": {
@@ -172,7 +172,7 @@
     "madeForApp": "Names the place a drop goes to, and draws nothing where it is refused."
   },
   "Path bar": {
-    "basedOn": "[Untitled UI's public breadcrumbs page](https://www.untitledui.com/react/components/breadcrumbs) and React Aria Breadcrumbs",
+    "basedOn": "[Untitled UI's public breadcrumbs page](https://www.untitledui.com/react/components/breadcrumbs) (public page, not in the open library) and React Aria Breadcrumbs",
     "madeForApp": "Carets list sibling folders, Command and the brackets go back and forward."
   },
   "Avatar stack": {
@@ -213,14 +213,14 @@
   },
   "Text area": {
     "basedOn": "[Untitled UI textareas](https://www.untitledui.com/react/components/textareas)",
-    "madeForApp": "The well of a native editor, which keeps undo, dictation and input methods."
+    "madeForApp": "The well of a native editor, which keeps undo and dictation. An invalid one says why underneath."
   },
   "Panel button": {
     "basedOn": "[Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with React Aria MenuTrigger",
     "madeForApp": "A menu button for the app's panel. No page uses it (lane ds list)."
   },
   "Page bar": {
-    "basedOn": "[Untitled UI's public page headers page](https://www.untitledui.com/react/components/page-headers)",
+    "basedOn": "[Untitled UI's public page headers page](https://www.untitledui.com/react/components/page-headers) (public page, not in the open library)",
     "madeForApp": "A 38 point bar that stays at one height and drops facts before controls."
   },
   "Event card": {
@@ -256,16 +256,16 @@
     "madeForApp": "The logo."
   },
   "Divider": {
-    "basedOn": "Raycast hairline, [Untitled UI's public content dividers page](https://www.untitledui.com/react/components/content-dividers)",
+    "basedOn": "Raycast hairline, [Untitled UI's public content dividers page](https://www.untitledui.com/react/components/content-dividers) (public page, not in the open library)",
     "madeForApp": "One point hairline on three edge roles."
   },
   "Pane header": {
-    "basedOn": "[Untitled UI's public page headers page](https://www.untitledui.com/react/components/page-headers)",
+    "basedOn": "[Untitled UI's public page headers page](https://www.untitledui.com/react/components/page-headers) (public page, not in the open library)",
     "madeForApp": "Header slots in the pane title role."
   },
   "Notice": {
-    "basedOn": "[Untitled UI's public alerts and notifications pages](https://www.untitledui.com/react/components/alerts)",
-    "madeForApp": "One part for panel, bar, banner, toast and blocker notes in the app's surfaces."
+    "basedOn": "[Untitled UI's public alerts and notifications pages](https://www.untitledui.com/react/components/alerts) (public page, not in the open library)",
+    "madeForApp": "One part for panel, bar, banner, toast and blocker notes. A failure that appears is spoken once."
   },
   "Progress bar": {
     "basedOn": "[Untitled UI progress indicators](https://www.untitledui.com/react/components/progress-indicators)",
@@ -284,7 +284,7 @@
     "madeForApp": "One look for every control that opens a list."
   },
   "Card": {
-    "basedOn": "Shadcn/ui Card, [Untitled UI's public card pages](https://www.untitledui.com/react/components/card-headers)",
+    "basedOn": "Shadcn/ui Card, [Untitled UI's public card pages](https://www.untitledui.com/react/components/card-headers) (public page, not in the open library)",
     "madeForApp": "Warm raised step of the dark ladder."
   },
   "Selectable card": {
@@ -304,7 +304,7 @@
     "madeForApp": "Neutral tint that shows in rows, transcripts and notes alike."
   },
   "Setup steps": {
-    "basedOn": "[Untitled UI's public progress steps page](https://www.untitledui.com/react/components/progress-steps) and Raycast sidebar",
+    "basedOn": "[Untitled UI's public progress steps page](https://www.untitledui.com/react/components/progress-steps) (public page, not in the open library) and Raycast sidebar",
     "madeForApp": "A rail with the privacy note and a checklist that opens in place."
   },
   "Time link": {
@@ -384,7 +384,7 @@
     "madeForApp": "Tiles of all achievements."
   },
   "Stat strip": {
-    "basedOn": "[Untitled UI's public metrics page](https://www.untitledui.com/react/components/metrics)",
+    "basedOn": "[Untitled UI's public metrics page](https://www.untitledui.com/react/components/metrics) (public page, not in the open library)",
     "madeForApp": "One strip of figures with trends, dense form for narrow windows."
   },
   "Line-numbered editor": {
@@ -400,7 +400,7 @@
     "madeForApp": "Cancel left of the main button, as on a Mac."
   },
   "Call notice": {
-    "basedOn": "[Untitled UI's public alerts page](https://www.untitledui.com/react/components/alerts), React Aria and Radix dialogs",
+    "basedOn": "[Untitled UI's public alerts page](https://www.untitledui.com/react/components/alerts) (public page, not in the open library), React Aria and Radix dialogs",
     "madeForApp": "A floating notice that never takes the keyboard and counts down to recording."
   },
   "Capture mode switch": {
@@ -412,7 +412,7 @@
     "madeForApp": "Covers the screen for a starting meeting. No key joins or records before Tab."
   },
   "Notch instruction": {
-    "basedOn": "[Untitled UI's public alerts page](https://www.untitledui.com/react/components/alerts) and React Aria Dialog",
+    "basedOn": "[Untitled UI's public alerts page](https://www.untitledui.com/react/components/alerts) (public page, not in the open library) and React Aria Dialog",
     "madeForApp": "Live instruction under the notch that leaves the keyboard with the front app."
   },
   "Recording indicator style picker": {

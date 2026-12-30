@@ -404,8 +404,9 @@ struct TranscriberButtonChrome: View {
             }
         }
         if isLoading {
-            label.hidden().overlay {
-                ProgressView().transcriberSpinner().accessibilityLabel("Working")
+            // Masked and not hidden, so VoiceOver keeps the name of the button.
+            label.mask { Color.clear }.accessibilityValue("Busy").overlay {
+                ProgressView().transcriberSpinner().accessibilityHidden(true)
             }
         } else {
             label

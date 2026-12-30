@@ -148,11 +148,11 @@ One speaker turn of a saved or live transcript.
 | `MeetingPageMetrics.liveMessageIndent` | `32` | The indent of a live transcript message under its head. |
 | `MeetingPageMetrics.transcriptMessageSize` | `TranscriberStep.text13` | The font size of transcript message text. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `MeetingPageMetrics.transcriptMessageLineSpacing` | `4` | The line spacing of transcript message text. |
+| `MeetingPageMetrics.transcriptMessageLineSpacing` | `TranscriberStep.space4` | The line spacing of transcript message text. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `MeetingPageMetrics.transcriptPlayColumnWidth` | `TranscriberControlSize.regular.height` | The play column of a saved row: one regular control, so its hit area matches the controls beside it. The glyph stays small inside it. |
-| `MeetingPageMetrics.transcriptRowTrailingPadding` | `8` | The trailing padding of a transcript row. |
-| `MeetingPageMetrics.transcriptRowVerticalPadding` | `4` | The vertical padding of a transcript row. |
+| `MeetingPageMetrics.transcriptRowTrailingPadding` | `TranscriberStep.space8` | The trailing padding of a transcript row. |
+| `MeetingPageMetrics.transcriptRowVerticalPadding` | `TranscriberStep.space4` | The vertical padding of a transcript row. |
 | `cornerMedium` | `8 px` | The corner of a field or a row. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
 | `MeetingPageMetrics.transcriptFirstLineHeight` | `24` | The first line box of a saved row. Time, face, name and the first line of the words share its centre, and a wrapped second line hangs below it under the words. |
@@ -169,14 +169,14 @@ One speaker turn of a saved or live transcript.
 | `MeetingPageMetrics.transcriptSpeakerAvatarSize` | `TranscriberStep.text20` | The size of a transcript speaker avatar. |
 | `MeetingPageMetrics.transcriptSpeakerAvatarFontSize` | `8` | The font size of the initials in a transcript speaker avatar. |
 | `MeetingPageMetrics.transcriptSpeakerNameSize` | `TranscriberStep.text13` | The font size of a transcript speaker name. |
-| `MeetingPageMetrics.liveRowGap` | `6` | The gap between live transcript head rows. |
+| `MeetingPageMetrics.liveRowGap` | `TranscriberStep.space6` | The gap between live transcript head rows. |
 | `MeetingPageMetrics.liveAvatarSize` | `24` | The size of a live transcript avatar. |
 | `MeetingPageMetrics.liveAvatarFontSize` | `9` | The font size of the initials in a live transcript avatar. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |
 | `MeetingPageMetrics.liveNameSize` | `TranscriberStep.text13` | The font size of a live transcript speaker name. |
 | `MeetingPageMetrics.liveTimeSize` | `TranscriberStep.text13` | The font size of a live transcript time. |
 | `MeetingPageMetrics.liveMessageSize` | `TranscriberStep.text13` | The font size of a live transcript message. |
-| `MeetingPageMetrics.liveMessageLineSpacing` | `6` | The line spacing of a live transcript message. |
+| `MeetingPageMetrics.liveMessageLineSpacing` | `TranscriberStep.space6` | The line spacing of a live transcript message. |
 
 </details>
 <!-- component-pages:tokens:end -->

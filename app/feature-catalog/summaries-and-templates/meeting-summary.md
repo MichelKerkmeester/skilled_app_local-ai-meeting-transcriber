@@ -29,7 +29,7 @@ Every backend says why its reply ended. A reply that stopped at the output token
 
 A failed call saves notes that begin with "## Summary failed" and include the error text. The same notes hold the raw transcript under "## Raw Transcript" and, when the user typed any, the written notes under "### Written notes". The controller stores the result as the meeting's notes.
 
-The meeting page shows such notes as a failure. A notice "Summary failed" stands above the notes with "Try again", which runs the same regeneration as Command-R. The error of the provider stands under its "Details" line, and the lines the app wrote above the transcript stay stored and out of sight. The list and the page head mark the meeting "Summary failed".
+The meeting page shows such notes as a failure. A notice "Summary failed" stands above the notes with "Try again", which runs the same regeneration as Control-Command-R. The error of the provider stands under its "Details" line, and the lines the app wrote above the transcript stay stored and out of sight. The list and the page head mark the meeting "Summary failed".
 
 ---
 

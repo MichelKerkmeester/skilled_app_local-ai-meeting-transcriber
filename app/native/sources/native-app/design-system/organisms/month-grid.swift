@@ -41,6 +41,8 @@ enum TranscriberMonthGridMetrics {
     static let widestColumnCellPoints: CGFloat = 36
     static let dotSide: CGFloat = TranscriberStep.space3
     static let todayDotSide: CGFloat = TranscriberStep.space4
+    /// The disc of today where it stands outside a month.
+    static let todayMarkSide: CGFloat = TranscriberStep.space24
     /// The open ring stands a little larger than the dot, so its middle stays open at every zoom.
     static let ringSide: CGFloat = TranscriberStep.space5
     static let ringWidth: CGFloat = TranscriberStep.strokeHairline
@@ -253,6 +255,22 @@ struct TranscriberMonthGrid: View {
     /// ring still read apart by their shape.
     static func dotInk(_ ink: Color, onChosenDay: Bool) -> Color {
         onChosenDay ? TranscriberTheme.textPrimary : ink
+    }
+
+    /// Today where it stands outside a month, as over a day column: the quiet disc with the coral
+    /// dot under the number, so today looks the same wherever it is shown.
+    static func todayMark(_ number: Int) -> some View {
+        Text("\(number)")
+            .font(TranscriberTheme.captionSemibold())
+            .monospacedDigit()
+            .foregroundStyle(TranscriberTheme.textPrimary)
+            .frame(width: rem(TranscriberMonthGridMetrics.todayMarkSide),
+                   height: rem(TranscriberMonthGridMetrics.todayMarkSide))
+            .overlay(alignment: .bottom) {
+                dot(TranscriberTheme.recording, side: TranscriberMonthGridMetrics.todayDotSide)
+                    .padding(.bottom, TranscriberTheme.spacing2)
+            }
+            .background { Circle().fill(TranscriberTheme.surfaceSelected) }
     }
 
     static func dot(_ color: Color, side: CGFloat = TranscriberMonthGridMetrics.dotSide) -> some View {

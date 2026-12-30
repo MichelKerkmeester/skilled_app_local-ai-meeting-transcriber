@@ -380,7 +380,7 @@ enum TodayHeaderLogic {
         }
         if showsArrows { controls.append(2 * control) }
         if let shortcut {
-            let cap = max(TranscriberKeyCap.Metrics.inlineMinWidth, textWidth(shortcut, size: 11, weight: .medium) + 2 * 5)
+            let cap = max(TranscriberKeyCap.Metrics.inlineMinWidth, textWidth(shortcut, size: TranscriberStep.text11, weight: .medium) + 2 * 5)
             let label = hintWords.map { 6 + textWidth($0, size: TranscriberStep.text13) } ?? 0
             controls.append(2 * 4 + cap + label)
         }

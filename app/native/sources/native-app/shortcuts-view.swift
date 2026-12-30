@@ -288,6 +288,8 @@ struct ShortcutsView: View {
                 .accessibilityIdentifier("shortcuts.filter.\(option.rawValue)")
             }
         }
+        .transcriberChoiceRow(ShortcutsFilter.allCases, chosen: state.filter,
+                              isEnabled: displayedRecording == nil) { filter = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(ShortcutsCopy.Filters.label)
     }
@@ -1372,7 +1374,7 @@ struct ShortcutsTableRow<Trailing: View>: View {
         .padding(.horizontal, ShortcutsViewMetrics.rowHorizontalInset)
         .frame(minHeight: rem(ShortcutsTableMetrics.rowHeight))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHovering || forceHover, radius: rem(7)))
+        .background(TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHovering || forceHover, radius: TranscriberSharedSize.plateCorner))
         .contentShape(Rectangle())
         .onTapGesture(count: 2, perform: onActivate)
         .transcriberPointer()
@@ -1555,7 +1557,7 @@ struct ShortcutRecorderCell: View {
                 if Self.showsRecordingPrompt(held: held) {
                     Rectangle()
                         .fill(TranscriberTheme.textPrimary)
-                        .frame(width: rem(1), height: TranscriberTheme.spacing14)
+                        .frame(width: ShortcutsViewMetrics.caretWidth, height: TranscriberTheme.spacing14)
                         .opacity(Self.caretOpacity(isLive: isLiveRecording, reduceMotion: reduceMotion, visible: caretVisible))
                         .accessibilityHidden(true)
                     Text(ShortcutsCopy.Recorder.pressNewKeys)
@@ -1753,6 +1755,7 @@ private struct ActivationDelayField: View {
 /// Unzoomed lengths and the monospaced delay field size for the shortcuts page. The theme applies
 /// the window zoom when it builds a font or reads a length.
 private enum ShortcutsViewMetrics {
+    static var caretWidth: CGFloat { rem(1) }
     /// How long the capture caret takes to turn over while keys are recorded.
     static let caretBlinkDuration = 0.55
     static let delayFieldSize: CGFloat = TranscriberStep.text13

@@ -846,6 +846,12 @@ struct PersonPanelView: View {
                                       lineSpacing: TranscriberTheme.spacing6, pushesLast: true) {
                 timelinePeriodChips
                 timelineMonthButton
+                    .transcriberOwnStop()
+            }
+            .transcriberChoiceRow([PersonTimelinePeriod.thisMonth, .lastMonth, .lastYear],
+                                  chosen: timelinePeriod.wrappedValue,
+                                  clear: { timelinePeriod.wrappedValue = nil }) {
+                timelinePeriod.wrappedValue = $0
             }
             if timelinePickerOpen.wrappedValue {
                 let chosen = period ?? .thisMonth
@@ -983,8 +989,7 @@ struct PersonPanelView: View {
         .padding(.bottom, TranscriberTheme.spacing12)
         .frame(maxWidth: .infinity)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(TranscriberTheme.surfaceBorder).frame(height: TranscriberTheme.hairline)
-                .accessibilityHidden(true)
+            TranscriberDivider()
         }
         .accessibilityElement(children: .combine)
     }

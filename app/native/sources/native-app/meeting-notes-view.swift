@@ -526,10 +526,10 @@ enum MeetingNotesHeadingScale {
         let level = min(max(level, 1), 6)
         if onPage {
             switch level {
-            case 1: return Step(size: 16, weight: .semibold, secondaryInk: false)
+            case 1: return Step(size: TranscriberStep.text16, weight: .semibold, secondaryInk: false)
             case 2: return Step(size: 14, weight: .semibold, secondaryInk: false)
-            case 3: return Step(size: 13, weight: .semibold, secondaryInk: false)
-            case 4: return Step(size: 13, weight: .semibold, secondaryInk: true)
+            case 3: return Step(size: TranscriberStep.text13, weight: .semibold, secondaryInk: false)
+            case 4: return Step(size: TranscriberStep.text13, weight: .semibold, secondaryInk: true)
             case 5: return Step(size: 12, weight: .semibold, secondaryInk: true)
             default: return Step(size: 12, weight: .medium, secondaryInk: true)
             }
@@ -538,8 +538,8 @@ enum MeetingNotesHeadingScale {
         // The title one and title three sizes of the theme.
         case 1: return Step(size: 24, weight: .medium, secondaryInk: false)
         case 2: return Step(size: 18, weight: .medium, secondaryInk: false)
-        case 3: return Step(size: 16, weight: .semibold, secondaryInk: false)
-        case 4: return Step(size: 16, weight: .semibold, secondaryInk: true)
+        case 3: return Step(size: TranscriberStep.text16, weight: .semibold, secondaryInk: false)
+        case 4: return Step(size: TranscriberStep.text16, weight: .semibold, secondaryInk: true)
         case 5: return Step(size: 14, weight: .semibold, secondaryInk: true)
         default: return Step(size: 14, weight: .medium, secondaryInk: true)
         }

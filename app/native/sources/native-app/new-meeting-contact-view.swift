@@ -166,7 +166,7 @@ struct NewMeetingContactView: View {
 
 // MARK: - SHEET METRICS
 private enum NewMeetingContactMetrics {
-    static var sheetWidth: CGFloat { rem(430) }
+    static var sheetWidth: CGFloat { TranscriberSharedSize.smallSheetWidth }
     /// As wide as the longest label, so the labels stand on the line of the title and the fields
     /// start on one line.
     static var labelColumn: CGFloat {

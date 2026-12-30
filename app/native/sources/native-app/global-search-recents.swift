@@ -170,6 +170,11 @@ final class GlobalSearchRecentsPresentation {
         guard !ids.isEmpty else { return }
         let current = selection.flatMap(ids.firstIndex) ?? 0
         selection = ids[max(0, min(ids.count - 1, current + delta))]
+        switch selection {
+        case .search(let words): TranscriberToastSpeech.say(words)
+        case .meeting(let id): meetings.first { $0.id == id }.map { TranscriberToastSpeech.say($0.title) }
+        case nil: break
+        }
     }
 
     private func keepSelection() {

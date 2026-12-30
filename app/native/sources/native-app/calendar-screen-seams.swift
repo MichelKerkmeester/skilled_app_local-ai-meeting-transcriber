@@ -236,6 +236,7 @@ final class CalendarScreenModel {
     static let hiddenCalendarsKey = "calendar.screen.hiddenCalendars"
     static let columnHiddenKey = "calendar.screen.columnHidden"
     static let panelHiddenKey = "calendar.screen.panelHidden"
+    static let stripFoldedKey = "calendar.screen.stripFolded"
 
     var mode: CalendarScreenMode = .week
     private(set) var panelContent: CalendarScreenPanelContent = .idle
@@ -248,7 +249,15 @@ final class CalendarScreenModel {
     /// The calendar column opened over the grid of a window too narrow to keep it.
     var isColumnOpen = false
     /// The month picker opened from the title.
-    var isPickerOpen = false
+    var isPickerOpen = false {
+        didSet { if !isPickerOpen { pickerDay = nil } }
+    }
+    /// The day the arrows stand on in the open picker. Nil is the shown day.
+    var pickerDay: Date? = nil
+    /// A key asked for the column's search, which takes it as soon as the column stands.
+    var wantsSearch = false
+    /// The all day strip is folded to a row of counts, which stays so.
+    private(set) var isStripFolded: Bool
     /// What the column's search holds, for the grid to mark.
     var searchText = ""
     /// Calendars the eye hides on this page only.
@@ -270,6 +279,12 @@ final class CalendarScreenModel {
         isColumnHidden = store?.bool(forKey: Self.columnHiddenKey) ?? false
         panelRestsHidden = store?.bool(forKey: Self.panelHiddenKey) ?? false
         panelRequest = panelRestsHidden ? false : nil
+        isStripFolded = store?.bool(forKey: Self.stripFoldedKey) ?? false
+    }
+
+    func setStripFolded(_ folded: Bool) {
+        isStripFolded = folded
+        store?.set(folded, forKey: Self.stripFoldedKey)
     }
 
     var chosenBlockID: TodayCardID? {
@@ -365,6 +380,10 @@ struct CalendarScreenContext {
     let data: CalendarScreenData
     let now: Date
     var calendar: Calendar = .current
+    /// How the page stands, for the keys that show and hide its sides.
+    var columnFolds = false
+    var panelShows = false
+    var panelCovers = false
 }
 
 // MARK: - 9. PICTURE INPUT

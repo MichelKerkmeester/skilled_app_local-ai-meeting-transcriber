@@ -18,6 +18,23 @@ enum CalendarScreenCopy {
     static let columnAreaLabel = "Calendar column"
     static let panelAreaLabel = "Details panel"
 
+    static let todayLetter = "T"
+    static let newEvent = "New event"
+    static let search = "Search calendar"
+    static let shortcuts = "Keyboard shortcuts"
+    static let openChosen = "Open the chosen event"
+    static let joinNext = "Join the next meeting"
+    static let chooseEarlier = "Choose the event before"
+    static let chooseLater = "Choose the event after"
+    static let dayBack = "Move a day back"
+    static let dayOn = "Move a day on"
+    static let openDay = "Open the day"
+
+    static func earlier(_ minutes: Int) -> String { "Move \(minutes) minutes earlier" }
+    static func later(_ minutes: Int) -> String { "Move \(minutes) minutes later" }
+    static func shorter(_ minutes: Int) -> String { "End \(minutes) minutes sooner" }
+    static func longer(_ minutes: Int) -> String { "End \(minutes) minutes later" }
+
     static func week(_ number: Int) -> String { "Week \(number)" }
 
     static func days(_ count: Int) -> String { "\(count) days" }

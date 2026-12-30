@@ -88,6 +88,12 @@ enum SearchCopy {
         static let noPeopleDetail = "People appear here once a meeting lists them."
     }
 
+    /// What VoiceOver hears after typing: how many rows stand, then the chosen one.
+    static func spokenResults(_ count: Int, chosen: String?) -> String {
+        let found = count == 0 ? "No results" : "\(count) \(count == 1 ? "result" : "results")"
+        return chosen.map { "\(found), \($0)" } ?? found
+    }
+
     enum Errors {
         static let peopleLoad = "People couldn’t load."
         static let searchLoad = "Search couldn’t load."

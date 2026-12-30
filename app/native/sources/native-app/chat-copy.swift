@@ -321,7 +321,12 @@ enum ChatCopy {
         static let settingsClosedState = "Closed"
         static let searchChatsLabel = "Search chats"
         static let newChatHelp = "New chat (⇧⌘O)"
-        static let deleteChatQuestion = "Delete this chat?"
+        static func deleteChatTitle(_ name: String) -> String { "Delete \"\(name)\"?" }
+        static let deleteChatMessage = "The chat and its messages are removed. Meetings and notes stay."
+        static func chatDeleted(_ name: String) -> String { "Deleted \"\(name)\"" }
+        static func chatNotDeleted(_ name: String) -> String {
+            "\"\(name)\" could not be deleted and is still in your chats."
+        }
         static let renameChatTitle = "Rename chat"
         static let chatTitleField = "Chat title"
         static let openChat = "Open chat"

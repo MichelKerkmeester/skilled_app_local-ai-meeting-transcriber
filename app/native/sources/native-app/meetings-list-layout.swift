@@ -2858,18 +2858,18 @@ struct MeetingsCappedLabel: Layout {
 /// Local lengths for the detail pane facts and their label rows. The theme applies the window
 /// zoom when it reads a length.
 enum MeetingsDetailPaneMetrics {
-    static var paneHorizontalInset: CGFloat { rem(18) }
+    static var paneHorizontalInset: CGFloat { TranscriberSharedSize.paneInset }
     static var factRowSpacing: CGFloat { rem(TranscriberStep.space10) }
     /// A pane under this width uses the narrow label column.
     static var narrowPane: CGFloat { rem(250) }
     static var narrowFactLabel: CGFloat { rem(56) }
-    static var wideFactLabel: CGFloat { rem(80) }
+    static var wideFactLabel: CGFloat { TranscriberSharedSize.factLabelWidth }
     /// The fact label column as drawn: a narrow pane gives the values the room a wide label
     /// would take, so a date or a folder name stands on fewer lines.
     static func factLabelWidth(paneWidth: CGFloat) -> CGFloat {
         paneWidth < narrowPane ? narrowFactLabel : wideFactLabel
     }
-    static var factRowVerticalInset: CGFloat { rem(1.75) }
+    static var factRowVerticalInset: CGFloat { TranscriberSharedSize.factRowInset }
     /// The least room under the facts for the notes to stand on a scroll of their own. Below it
     /// the facts and the notes scroll together.
     static var singleScrollRoom: CGFloat { rem(120) }

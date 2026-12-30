@@ -72,19 +72,20 @@ struct CalendarWeekView: View {
                                 .font(TranscriberTheme.caption())
                                 .foregroundStyle(TranscriberTheme.textTertiary)
                                 .transcriberCut(index < symbols.count ? symbols[index] : "")
-                            // Every number takes the height of the today disc, filled or not, so
-                            // today never pushes its weekday and its line lower than the others.
-                            Text("\(calendar.component(.day, from: column.day))")
-                                .font(TranscriberTheme.captionSemibold())
-                                .foregroundStyle(column.day == snapshot.today ? TranscriberTheme.onAccent : TranscriberTheme.textPrimary)
-                                .frame(width: rem(CalendarWeekMetrics.todayDiscSide),
-                                       height: rem(CalendarWeekMetrics.todayDiscSide))
-                                .background {
-                                    if column.day == snapshot.today {
-                                        Circle().fill(TranscriberTheme.accent)
-                                    }
+                            // Every number takes the room of today's mark, so today never pushes its
+                            // weekday and its line lower than the others.
+                            Group {
+                                if column.day == snapshot.today {
+                                    TranscriberMonthGrid.todayMark(calendar.component(.day, from: column.day))
+                                } else {
+                                    Text("\(calendar.component(.day, from: column.day))")
+                                        .font(TranscriberTheme.captionSemibold())
+                                        .foregroundStyle(TranscriberTheme.textPrimary)
+                                        .lineLimit(1)
                                 }
-                                .lineLimit(1)
+                            }
+                            .frame(width: rem(TranscriberMonthGridMetrics.todayMarkSide),
+                                   height: rem(TranscriberMonthGridMetrics.todayMarkSide))
                         }
                         if let summary {
                             Text(summary)
@@ -309,7 +310,6 @@ private enum CalendarWeekMetrics {
     static let blockTrailingInset: CGFloat = TranscriberStep.space2
     /// The head height in unzoomed points: its top room, the day name line and its count line.
     static let headerHeight: CGFloat = 56
-    static let todayDiscSide: CGFloat = 20
     static let nowDotSide: CGFloat = 7
     static let nowAnchorID = "calendar-week-now-anchor"
 }

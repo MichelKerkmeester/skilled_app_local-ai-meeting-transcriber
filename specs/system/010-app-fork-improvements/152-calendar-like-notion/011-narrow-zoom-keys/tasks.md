@@ -26,8 +26,8 @@ Work in order after the entry condition. Check each item against recorded eviden
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T002 Add keys and actions.
-- [ ] T003 Add the folds.
+- [x] T002 Add keys and actions.
+- [x] T003 Add the folds.
 - [ ] T004 Read the accessibility tree and fix gaps.
 - [ ] T005 Walk the seven rules with long names, many calendars, empty and full weeks.
 <!-- /ANCHOR:phase-2 -->
@@ -35,8 +35,8 @@ Work in order after the entry condition. Check each item against recorded eviden
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T006 Run the named checks and record proof and gaps.
-- [ ] T007 Write the implementation summary and validate this folder.
+- [x] T006 Run the named checks and record proof and gaps.
+- [x] T007 Write the implementation summary and validate this folder.
 <!-- /ANCHOR:phase-3 -->
 
 <!-- ANCHOR:completion -->
@@ -75,29 +75,29 @@ Use the [shared gates](../spec.md#shared-gates).
 ## Testing Checklist
 
 - [ ] CHK-020 [P0] Every requirement has its proof.
-- [ ] CHK-021 [P0] Name the tests that did not run.
+- [x] CHK-021 [P0] Name the tests that did not run.
 <!-- /ANCHOR:testing -->
 
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] Invented data and fakes only; no real account, calendar or library.
+- [x] CHK-030 [P0] Invented data and fakes only; no real account, calendar or library.
 <!-- /ANCHOR:security -->
 
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] Design records of changed parts are updated in the same commit.
+- [x] CHK-040 [P1] Design records of changed parts are updated in the same commit.
 <!-- /ANCHOR:docs -->
 
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Keep evidence names in the implementation summary.
+- [x] CHK-050 [P1] Keep evidence names in the implementation summary.
 <!-- /ANCHOR:file-org -->
 
 <!-- ANCHOR:summary -->
 ## Verification Summary
 
-Nothing verified yet.
+Proof is in the implementation summary. T001, T004, T005, CHK-001, CHK-010 and CHK-020 stay open: no red run of the new tests was made, the accessibility tree of the questions and calendar rows was not read here, two states were not pictured, and files beyond the spec list changed.
 <!-- /ANCHOR:summary -->

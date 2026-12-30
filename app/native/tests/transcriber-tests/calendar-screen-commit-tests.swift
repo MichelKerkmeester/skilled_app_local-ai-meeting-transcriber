@@ -216,6 +216,27 @@ struct CalendarCommitLimitTests {
         }
     }
 
+    @Test("Outlook refusing to move an occurrence past its neighbour is said in plain words")
+    func occurrenceOrder() async throws {
+        let rig = try GateRig()
+        let event = rig.outlook()
+        rig.provider.refusesNext = 400
+        rig.provider.refusalCode = "ErrorOccurrenceCrossingBoundary"
+        await rig.submit(rig.move(event))
+        #expect(rig.gate.failure?.message.contains(CalendarCopy.Write.occurrenceOrder) == true)
+    }
+
+    @Test("Google refusing the calendar list is told apart from another refusal")
+    func calendarListRefused() {
+        let scope = Data(#"{"error":{"status":"PERMISSION_DENIED","details":[{"reason":"ACCESS_TOKEN_SCOPE_INSUFFICIENT"}]}}"#.utf8)
+        let limit = Data(#"{"error":{"errors":[{"reason":"rateLimitExceeded"}]}}"#.utf8)
+        #expect(GoogleCalendarClientError.refusesCalendarList(status: 403, body: scope))
+        #expect(!GoogleCalendarClientError.refusesCalendarList(status: 403, body: limit))
+        #expect(!GoogleCalendarClientError.refusesCalendarList(status: 401, body: scope))
+        #expect(GoogleCalendarClientError.calendarListRefused.errorDescription
+            == "Google did not allow reading your calendar list.")
+    }
+
     @Test("a delete without guests asks once, and Return never deletes")
     func deleteQuestion() async throws {
         let rig = try GateRig()

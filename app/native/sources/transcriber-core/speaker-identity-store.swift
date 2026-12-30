@@ -1577,6 +1577,10 @@ extension DictationStore {
                 try MeetingChatSQL.execute(
                     "UPDATE meeting_people SET display_name = ? WHERE id = ?", [.text(wanted), .text(personID)], db: db
                 )
+                // Their meetings now read differently. Touching their rows lets each index notice.
+                try MeetingChatSQL.execute(
+                    "UPDATE meeting_participants SET display_name = display_name WHERE person_id = ?", [.text(personID)], db: db
+                )
             }
         }
         SpeakerNameChanges.post()

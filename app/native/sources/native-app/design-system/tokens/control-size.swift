@@ -21,9 +21,9 @@ enum TranscriberControlSize: CaseIterable, Equatable, Hashable, Sendable {
 
     var height: CGFloat {
         switch self {
-        case .compact: return 22
-        case .regular: return 28
-        case .large: return 36
+        case .compact: return TranscriberTokenTrial.control(22)
+        case .regular: return TranscriberTokenTrial.control(28)
+        case .large: return TranscriberTokenTrial.control(36)
         }
     }
 

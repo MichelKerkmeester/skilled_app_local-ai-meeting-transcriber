@@ -46,7 +46,7 @@ Preconditions:
 - Step 5: the answer appears under the question, and the window's sidebar lists your chats under their day heading with a title, message count and time.
 - Step 6: the alert reads **Rename chat**. After **Save** the row shows `Lantern check-in`.
 - Step 7: **New chat** clears the composer and the sidebar shows `Lantern check-in` under **Today** with its message count and time. Return opens it and shows the question and the answer again.
-- Step 8: the alert reads **Delete this chat?**. After **Delete** the row is gone from the sidebar.
+- Step 8: the alert reads **Delete "Lantern check-in"?** and says that the chat and its messages are removed. After **Delete** the row is gone from the sidebar.
 
 ### Evidence
 

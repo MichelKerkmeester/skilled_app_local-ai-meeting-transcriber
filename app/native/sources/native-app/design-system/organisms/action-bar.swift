@@ -121,23 +121,6 @@ struct TranscriberActionBarHistory {
     static let redoShortcut = TranscriberShortcut("z", [.command, .shift])
 }
 
-/// Says the toast of a bar to VoiceOver. Every page draws its toast through the bar, so it is said
-/// here and a page says nothing of its own. A bar drawn anew while its toast stands stays quiet.
-@MainActor
-enum TranscriberToastSpeech {
-    static var say: (String) -> Void = { AccessibilityNotification.Announcement($0).post() }
-    private static var last: (text: String, at: Date)?
-
-    static func announce(_ text: String) {
-        if let last, last.text == text, Date().timeIntervalSince(last.at) < 3 { return }
-        last = (text, Date())
-        say(text)
-    }
-
-    /// A test starts from silence.
-    static func forget() { last = nil }
-}
-
 /// The one action control that carries a picture's keyboard ring. A forced focus on the whole
 /// bar rings this slot alone, since keyboard focus in the app is one control at a time.
 enum TranscriberActionBarFocusedSlot: Hashable {

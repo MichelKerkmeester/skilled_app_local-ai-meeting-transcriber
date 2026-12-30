@@ -8,6 +8,7 @@
 - Round 2: the first start said "Everything stays on this Mac". Summaries go to a service by default, so the words now say what is true.
 - Round 2: an imported recording gets the date of its file when that is earlier than today.
 - Command-R renames a meeting on every page. On the meeting page it used to write the summary again without a question, which can cost money. That now has Shift-Command-R.
+- The ring of "Meetings by type" on Insights is larger in a wide window. The names beside it use the free room now, so the larger ring fits.
 
 ## Left to the owner
 
@@ -51,3 +52,15 @@
   2. The right click menu of a meeting has no Export, and global search has no rename, move or delete. Add them?
   3. No delete can be undone, each one asks first. Do you want an Undo for a few seconds after a delete?
   4. Command-F opens the search of the whole app, also on a page with its own search field. Should it go to that field first?
+- From the comparison with Untitled UI, each with a picture:
+  1. Tooltips that also show when a button has the keyboard focus.
+  2. Hold Command to see the shortcut on every button.
+  3. A thin line in the transcript that shows how far the running turn has played.
+  4. Empty pages that show the shortcut of their one button.
+- From the walk through a finished meeting:
+  1. After you name a speaker, the summary and the tasks that were written before keep "Speaker 3". Change those too?
+  2. "Export full meeting" leaves out your own notes when you typed them after the summary. Put them in?
+  3. An export names no attendees. Add them?
+  4. Copying one line of the transcript copies the words alone. Add the speaker and the time?
+  5. A time in the notes shows a play sign but first opens the lines, the sound needs a second press. Play at once?
+  6. A line can only be corrected in the editor of the whole transcript. Correct it on the line itself?

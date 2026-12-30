@@ -10,7 +10,7 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 | Kind | Single part |
 | Swift type | `TranscriberIcon` |
 | Code | [`icon.swift`](../../../../native/sources/native-app/design-system/atoms/icon.swift) |
-| Based on | [Untitled UI featured icons](https://www.untitledui.com/react/components/featured-icons), with Radix Accessible Icon |
+| Based on | No Untitled UI part, Radix Accessible Icon and its button leading icon |
 | Made for this app | Phosphor line glyphs on named sizes that follow the zoom. |
 
 ## When to use it

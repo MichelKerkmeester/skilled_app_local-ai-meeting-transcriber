@@ -11,7 +11,7 @@ The well of a multi-line field and of read-only text shown in its place.
 | Swift type | `TranscriberTextAreaChrome` |
 | Code | [`form-parts.swift`](../../../../native/sources/native-app/design-system/molecules/form-parts.swift) |
 | Based on | [Untitled UI textareas](https://www.untitledui.com/react/components/textareas) |
-| Made for this app | The well of a native editor, which keeps undo, dictation and input methods. |
+| Made for this app | The well of a native editor, which keeps undo and dictation. An invalid one says why underneath. |
 
 ## When to use it
 
@@ -39,7 +39,7 @@ The well of a multi-line field and of read-only text shown in its place.
 |---|---|
 | Rest | The well draws `backgroundRaised` and the `borderStrong` edge |
 | Focused | The shared focus ring draws outside, after keyboard navigation |
-| Invalid | The edge turns `destructiveText` |
+| Invalid | The edge turns `destructiveText` and a field error stands under the well |
 | Disabled | The well draws no focus ring |
 
 ## Keyboard and VoiceOver
@@ -51,6 +51,7 @@ The well of a multi-line field and of read-only text shown in its place.
 ### VoiceOver
 
 - The page labels the editor and its hint.
+- An invalid well says why underneath, with the word Error before it.
 - A read-only text reads in order and relies on the section heading above rather than a label.
 
 ## Properties
@@ -60,6 +61,7 @@ The well of a multi-line field and of read-only text shown in its place.
 |---|---|---|---|---|
 | `isFocused` | `Bool` | `false` | Whether the field holds keyboard focus. | stored property, also .transcriberTextArea(...) |
 | `isInvalid` | `Bool` | `false` | Whether the field stands invalid. | stored property, also .transcriberTextArea(...) |
+| `message` | `String?` | `nil` | What is wrong, said under an invalid well so the red edge never stands alone. | stored property, also .transcriberTextArea(...) |
 | `fill` | `Color` | `TranscriberTheme.backgroundRaised` | The surface inside the edge. A page form raises the well above its own colour; a surface that already draws raised passes its own fill. | stored property, also .transcriberTextArea(...) |
 <!-- component-pages:properties:end -->
 

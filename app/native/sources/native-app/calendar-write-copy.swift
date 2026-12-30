@@ -37,6 +37,7 @@ extension CalendarCopy {
         static let repeatsNeedSeries = "Choose all events to change how it repeats."
         static let linkStays = "The meeting link stays on the event."
         static let lostRule = "Undo can't bring back this repeating event exactly."
+        static let occurrenceOrder = "Outlook does not let one event of a series pass the one before or after it."
         static let noAnswerToRead = "The service did not answer."
         static let unreadable = "The service returned an unreadable answer."
 

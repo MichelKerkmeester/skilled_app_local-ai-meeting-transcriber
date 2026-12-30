@@ -613,6 +613,8 @@ public final class TranscriberController: NSObject {
     var calendarAnswers = CalendarAnswers()
     /// The write layer of the Calendar page, kept here so undo still works after the page was left.
     var calendarScreenWriter: CalendarWriter?
+    /// How a join opens its link. A test replaces it, so it never starts a browser.
+    var openMeetingURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
     private(set) var calendarKeys = CalendarMeetingKeys()
     /// The meetings of a series on the Mac that stored ones were compared with, by `CalendarAnswers.key`.
     private var followedSeriesKeys: Set<String> = []
@@ -4580,13 +4582,23 @@ public final class TranscriberController: NSObject {
         }
     }
 
-    func deleteCustomMeetingTemplate(id: String) {
-        updateConfig {
+    @discardableResult
+    func deleteCustomMeetingTemplate(id: String) -> Bool {
+        let name = config.customMeetingTemplates.first { $0.id == id }?.name ?? TemplatesCopy.templates
+        let saved = updateConfig {
             $0.customMeetingTemplates.removeAll { $0.id == id }
             if $0.defaultMeetingTemplateID == id {
                 $0.defaultMeetingTemplateID = MeetingTemplates.autoID
             }
         }
+        if saved {
+            noteDeleted(MeetingsCopy.Shared.deleted(name))
+        } else {
+            noteDeleteFailed(MeetingsCopy.Shared.notDeleted(name), stays: MeetingsCopy.Shared.templateStays) { [weak self] in
+                self?.deleteCustomMeetingTemplate(id: id)
+            }
+        }
+        return saved
     }
 
     /// Returns nil on success, or an error message on failure.
@@ -9757,11 +9769,31 @@ public final class TranscriberController: NSObject {
     }
 
     func deleteFolder(id: Int64) {
-        try? dictationStore.deleteFolder(id: id)
+        let name = appState.folders.first { $0.id == id }?.name ?? FoldersCopy.folders
+        do {
+            try dictationStore.deleteFolder(id: id)
+        } catch {
+            syncAppState()
+            noteDeleteFailed(MeetingsCopy.Shared.notDeleted(name), stays: MeetingsCopy.Shared.folderStays) { [weak self] in
+                self?.deleteFolder(id: id)
+            }
+            return
+        }
         // A folder that just left the tree cannot stay the selection, the
         // browser place, its history or the page scope.
         reconcileExternalFolderReferences()
         syncAppState()
+        noteDeleted(MeetingsCopy.Shared.deleted(name))
+    }
+
+    /// A deleted row leaves with no other sign, so a card says what went.
+    func noteDeleted(_ message: String) {
+        appState.filingNotice = FilingNotice(message: message, failed: false, offersAction: false)
+    }
+
+    /// A failed delete names what stays and offers the delete again.
+    func noteDeleteFailed(_ title: String, stays: String, retry: @escaping () -> Void) {
+        appState.filingNotice = FilingNotice(title: title, message: stays, failed: true, perform: retry)
     }
 
     func hideCalendarEvent(_ event: UnifiedCalendarEvent) {
@@ -11270,6 +11302,13 @@ public final class TranscriberController: NSObject {
         meetingStartAttempt = (meetingID, owner, Task { @MainActor in await operation(owner) })
     }
 
+    /// Whether lines of a meeting still go to its live text. `status` is nil when the library cannot be
+    /// read, and a read that fails for a moment never costs the shown meeting its words.
+    nonisolated static func keepsLiveLines(isShown: Bool, status: MeetingStatus?, isProcessing: Bool) -> Bool {
+        guard status != .completed else { return false }
+        return isShown || (status != nil && isProcessing)
+    }
+
     private func startMeetingCapture(
         title: String,
         meetingID: Int64,
@@ -11333,10 +11372,9 @@ public final class TranscriberController: NSObject {
                             ownerID: meetingID,
                             generation: transcriptGeneration
                         )
-                        // A read that fails for a moment never costs the shown meeting its words.
-                        let status = self.storedMeeting(id: meetingID)?.status
-                        guard status != .completed,
-                              isShown || (status != nil && self.meetingStopsInFlight[meetingID] != nil) else { return }
+                        guard Self.keepsLiveLines(
+                            isShown: isShown, status: self.storedMeeting(id: meetingID)?.status,
+                            isProcessing: self.meetingStopsInFlight[meetingID] != nil) else { return }
                         let liveTranscriptStart = meetingSession?.startTime ?? Date()
                         let pauses = meetingSession?.pauses ?? []
                         let liveTranscriptCalendar = Calendar(identifier: .gregorian)
@@ -11785,7 +11823,7 @@ public final class TranscriberController: NSObject {
     /// through here with the bare link, so the room is still recognised by that link.
     private func openMeetingLink(_ meetingURL: URL, calendarOccurrence: CalendarOccurrenceReference?) {
         let event = MeetingJoinLink.event(for: meetingURL, occurrence: calendarOccurrence, in: appState.upcomingCalendarEvents)
-        NSWorkspace.shared.open(event?.joinLink() ?? meetingURL)
+        openMeetingURL(event?.joinLink() ?? meetingURL)
     }
 
     enum MeetingDiscardResolution: Equatable {

@@ -1352,7 +1352,7 @@ struct ModelsListRow: View {
                alignment: .leading)
         .background {
             ZStack {
-                TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHovering, radius: rem(7))
+                TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHovering, radius: TranscriberSharedSize.plateCorner)
                 Color.clear
                     .contentShape(Rectangle())
                     .onTapGesture(count: 2, perform: onActivate)
@@ -2060,7 +2060,7 @@ private enum ModelsListLayoutMetrics {
     /// The room a letter mark keeps at each side of its letters.
     static let initialsInset: CGFloat = TranscriberStep.space2
     /// The padding a chip draws around its value and caret, taken out of the value's cap.
-    static let chipPaddingWidth: CGFloat = 12
+    static let chipPaddingWidth: CGFloat = TranscriberStep.space12
     /// What a name keeps before it is cut to nothing.
     static let minimumNameWidth: CGFloat = 40
 

@@ -321,7 +321,7 @@ struct PeopleView: View {
             let measuredWidth = proxy.size.width
             let width = PeoplePanelLayout.paneWidth(page: measuredWidth, factor: factor, chosenWidth: chosen)
             let covers = person != nil
-                && PersonPanelState.coversPage(pageWidth: measuredWidth, panelWidth: width, scale: rem(1))
+                && PersonPanelState.coversPage(pageWidth: measuredWidth, panelWidth: width, scale: TranscriberTheme.zoom.factor)
             // The search row spans the whole page over the table and the panel, from the
             // table's left text edge to the same inset at the right, where the page bar ends.
             let searchWidth = PeoplePanelLayout.searchTableWidth(page: measuredWidth)
@@ -903,7 +903,7 @@ struct PeopleView: View {
             let layout = tableWidthMemory.layout(
                 for: rows,
                 tableWidth: tableWidth,
-                scale: rem(1),
+                scale: TranscriberTheme.zoom.factor,
                 editingEmail: editingEmail,
                 panelOpen: panelOpen,
                 hidesContact: model.recentTotal == 0)
@@ -957,6 +957,7 @@ struct PeopleView: View {
                             .modifier(SidebarWholeRow())
                         ForEach(section.items) { item in
                             tableRow(item, selected: chosen == item.id || isShown(item), layout: layout)
+                                .transcriberListPosition(item.id, in: state.order)
                                 .modifier(SidebarWholeRow(keepsDrawn: activeCell.map {
                                     PeopleListLogic.personItemID($0.row) == item.id
                                 } ?? false))
@@ -1818,11 +1819,7 @@ struct PeopleView: View {
             ) {
                 guard let sample = sampleToDelete else { return }
                 if player.playingSampleID == sample.id { player.stop() }
-                Task {
-                    await model.deleteSample(id: sample.id)
-                    // The deleted seconds leave the measured share, so the card reads again.
-                    await model.loadPanel(personID: panel.personID)
-                }
+                Task { await deleteSample(sample.id) }
             }
             .confirmationDialog(PeopleCopy.Dialog.mergeTitle, isPresented: Binding(
                 get: { mergeChoice != nil }, set: { if !$0 { mergeChoice = nil } }
@@ -2057,6 +2054,19 @@ struct PeopleView: View {
 
     private var lastReviewDatabaseURL: URL {
         controller.speakerIdentityStore.resolvedDatabaseURL
+    }
+
+    private func deleteSample(_ id: Int64) async {
+        if await model.deleteSample(id: id) {
+            controller.noteDeleted(MeetingsCopy.Shared.voiceSampleDeleted)
+        } else {
+            controller.noteDeleteFailed(MeetingsCopy.Shared.voiceSampleNotDeleted,
+                                        stays: MeetingsCopy.Shared.voiceSampleStays) {
+                Task { await deleteSample(id) }
+            }
+        }
+        // The deleted seconds leave the measured share, so the card reads again.
+        await model.loadPanel(personID: panel.personID)
     }
 
     /// A failed first read already speaks inside the Voices card, so the pinned notice skips it.

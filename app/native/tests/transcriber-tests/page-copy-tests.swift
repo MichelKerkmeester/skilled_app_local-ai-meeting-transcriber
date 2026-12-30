@@ -749,7 +749,7 @@ struct PageCopyTests {
         #expect(ChatCopy.ChatPopoverCopy.newChat == "New chat")
         #expect(ChatCopy.ChatPopoverCopy.modelForThisChat("Claude Sonnet 4.6 · High")
             == "Model for this chat, Claude Sonnet 4.6 · High")
-        #expect(ChatCopy.ChatPopoverCopy.deleteChatQuestion == "Delete this chat?")
+        #expect(ChatCopy.ChatPopoverCopy.deleteChatTitle("Launch plan") == "Delete \"Launch plan\"?")
         #expect(ChatCopy.ChatPopoverCopy.renameChatTitle == "Rename chat")
         #expect(ChatCopy.ChatPopoverCopy.chatTitleField == "Chat title")
         #expect(ChatCopy.Common.cancel == "Cancel")

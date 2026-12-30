@@ -184,5 +184,8 @@ struct InterfaceRuleRepairsTests {
         await probe.settle(12)
         #expect(probe.strings.contains { $0.contains("Record a meeting first") }, "\(probe.strings)")
         #expect(probe.node(label: TranscriberCreationActions.newMeetingTitle) != nil)
+        // Nothing is asked about meetings that are not there.
+        #expect(!probe.strings.contains { $0.contains(ChatCopy.ScopePicker.suggestions) }, "\(probe.strings)")
+        #expect(!probe.strings.contains { $0.contains("these meetings") }, "\(probe.strings)")
     }
 }

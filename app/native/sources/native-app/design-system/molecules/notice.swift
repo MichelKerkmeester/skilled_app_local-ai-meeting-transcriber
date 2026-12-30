@@ -134,6 +134,24 @@ enum TranscriberNoticeMessageLogic {
     }
 }
 
+/// Says a toast or a failure to VoiceOver. Every page draws its toast through the action bar and
+/// its failures through a notice, so they are said there and a page says nothing of its own. A
+/// part drawn anew while its words stand stays quiet.
+@MainActor
+enum TranscriberToastSpeech {
+    static var say: (String) -> Void = { AccessibilityNotification.Announcement($0).post() }
+    private static var last: (text: String, at: Date)?
+
+    static func announce(_ text: String) {
+        if let last, last.text == text, Date().timeIntervalSince(last.at) < 3 { return }
+        last = (text, Date())
+        say(text)
+    }
+
+    /// A test starts from silence.
+    static func forget() { last = nil }
+}
+
 /// One notice model for an inline update, error, success or progress state, for an action-bar
 /// invitation and for an action-bar toast. Each style keeps its existing chrome, so the move from
 /// the four notice views leaves every screen looking the same.
@@ -200,7 +218,21 @@ struct TranscriberNotice: View {
     @Environment(\.transcriberZoomExempt) private var exempt
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
+    /// What a failure says aloud when it appears. A toast is left to its bar, which says it.
+    private var spokenFailure: String? {
+        guard style == .failure, presentation != .toast else { return nil }
+        return [title, message].compactMap { $0 }.joined(separator: ". ")
+    }
+
     var body: some View {
+        content
+            .onChange(of: spokenFailure, initial: true) { _, words in
+                if let words { TranscriberToastSpeech.announce(words) }
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
         switch presentation {
         case .banner:
             banner

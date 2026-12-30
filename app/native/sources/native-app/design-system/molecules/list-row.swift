@@ -19,6 +19,7 @@ extension VerticalAlignment {
 /// The numbers of a Raycast list: one 36 point line per item, a 13 point title and a 56 point
 /// time column.
 enum TranscriberListMetrics {
+    static var ringStroke: CGFloat { rem(1.5) }
     // The title sizes stay sizes: a row's title weight follows its state, which no type role does.
     // They are unscaled, since `TranscriberTheme.font(size:)` applies the zoom.
     static let rowHeight = TranscriberRowHeight.list.height
@@ -94,7 +95,7 @@ enum TranscriberListMetrics {
     static let setupControlRowHeight: CGFloat = 68
     static let setupHorizontalPadding: CGFloat = TranscriberStep.space16
     static let setupSpacing: CGFloat = TranscriberStep.space12
-    static let setupTextSpacing: CGFloat = 4
+    static let setupTextSpacing: CGFloat = TranscriberStep.space4
     static let setupTitleSize: CGFloat = TranscriberStep.text13
     static let setupSubtitleSize: CGFloat = TranscriberStep.text13
     static let setupAccessorySpacing: CGFloat = TranscriberStep.space8
@@ -376,6 +377,20 @@ struct TranscriberRowLines: Equatable {
 
 /// One line per item: a 16 point icon, the title, an optional subtitle and the accessories on
 /// the right. A click selects, a double click or return runs the primary action.
+extension View {
+    /// "3 of 40" for a row of a list the app draws itself, which VoiceOver cannot count.
+    func transcriberListPosition<ID: Equatable>(_ id: ID, in order: [ID]) -> some View {
+        accessibilityCustomContent("Position",
+                                   order.firstIndex(of: id).map { "\($0 + 1) of \(order.count)" } ?? "",
+                                   importance: .high)
+    }
+
+    /// The same for a list that prepared its words once, such as "3 of 12 in Research".
+    func transcriberListPosition(words: String) -> some View {
+        accessibilityCustomContent(Text("Position"), Text(words), importance: .high)
+    }
+}
+
 struct TranscriberListRow: View {
     enum Layout: Equatable {
         case list, setup
@@ -1084,7 +1099,7 @@ struct TranscriberListRow: View {
                 .accessibilityLabel(label)
         case .ring(let tone, let label):
             Circle()
-                .strokeBorder(Self.dotColor(tone), lineWidth: rem(1.5))
+                .strokeBorder(Self.dotColor(tone), lineWidth: TranscriberListMetrics.ringStroke)
                 .opacity(shapeOpacity)
                 .frame(width: rem(TranscriberListMetrics.ringSide), height: rem(TranscriberListMetrics.ringSide))
                 .transcriberHelp(label)

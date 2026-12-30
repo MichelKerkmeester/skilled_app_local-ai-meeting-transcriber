@@ -43,7 +43,7 @@
     "entities": [],
     "causal_summary": "A divider can trail the hand even when no meeting row changes",
     "created_at": "2026-12-29T07:47:50.224Z",
-    "last_save_at": "2026-12-29T18:25:32.044Z",
+    "last_save_at": "2026-12-30T00:11:40.629Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -53,13 +53,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f27392348e49e55cdedce8ba69a09b4a6555cba8967d99b51b30d3fdccaa9a6b",
+    "source_fingerprint": "sha256:c10272401f530cf5262bcd2db81b6b7359e21790382e9a674ed0840197ab75d0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "99d00fdad432478f6e6317aa75d0a2172f8315a63b97989be955b827d082c5a3",
       "plan.md": "fb72c5a5ebb668782269623bf59e18204f21f4441b307fc3cbf5158a8cb76b79",
       "tasks.md": "28120b42b587718cfb10ba862b66a29b3cc33b058d6fea8a4cdb154cfe0bcc66",
-      "implementation-summary.md": "326b946671541b5697885c04b71ef8d5bff2a141b79f53965dfd61cff6f57819"
+      "implementation-summary.md": "2778d1ac57d643a542767477f5565cbb3870be954c87d561a9fe26587fc55762"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -2432,7 +2432,10 @@ struct FilingNotice: Identifiable {
     var title: String? = nil
     let message: String
     let failed: Bool
-    let perform: () -> Void
+    /// False for a notice that only says what happened, such as a finished delete.
+    var offersAction = true
+    /// Undo of a finished move, or the retry of what failed.
+    var perform: () -> Void = {}
 }
 
 /// The filing notice as the card a page draws over its content. The page picks the place, and the
@@ -2444,7 +2447,7 @@ struct FilingNoticeBar: View {
         if let notice = appState.filingNotice {
             TranscriberNotice(style: notice.failed ? .failure : .info, presentation: .outcome,
                               title: notice.title, message: notice.message,
-                              actionTitle: notice.failed ? "Try again" : "Undo",
+                              actionTitle: notice.offersAction ? (notice.failed ? "Try again" : "Undo") : nil,
                               action: {
                                   appState.filingNotice = nil
                                   notice.perform()

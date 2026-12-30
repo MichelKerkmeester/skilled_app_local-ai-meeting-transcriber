@@ -149,15 +149,15 @@ The live recording row of a meeting: state, timer, capture mode, wave and contro
 |---|---|---|
 | `transcribing` | `#FFC531` | Transcriber extension amber: transcribing and processing. |
 | `recording` | `#FF6363` | Live state, recording dots, waveforms and badges. |
-| `MeetingPageMetrics.recordingWaveformBarGap` | `2` | The gap between recording waveform bars. |
+| `MeetingPageMetrics.recordingWaveformBarGap` | `TranscriberStep.space2` | The gap between recording waveform bars. |
 | `MeetingPageMetrics.recordingWaveformBarWidth` | `2` | The width of a recording waveform bar. |
 | `MeetingPageMetrics.recordingControlSize` | `.compact` | The step of every control of the bar. Their hit areas stay as high as a regular control. |
 | `MeetingPageMetrics.recordingBarShortHeight` | `36` | The height of the recording bar on a short page. |
 | `MeetingPageMetrics.recordingBarHeight` | `44` | The height of the recording bar. |
-| `MeetingPageMetrics.recordingLineGap` | `6` | Between and around the two lines of a narrow window's bar. |
+| `MeetingPageMetrics.recordingLineGap` | `TranscriberStep.space6` | Between and around the two lines of a narrow window's bar. |
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
-| `MeetingPageMetrics.recordingBarGap` | `12` | The gap between recording bar parts. |
+| `MeetingPageMetrics.recordingBarGap` | `TranscriberStep.space12` | The gap between recording bar parts. |
 | `spacing6` | `6 px` | A gap or inset of 6 points on the shared spacing scale. |
 | `MeetingPageMetrics.recordingDotSize` | `7` | The size of the recording dot. |
 | `MeetingPageMetrics.recordingLabelSize` | `TranscriberStep.text13` | The font size of the recording bar title label. |

@@ -11,7 +11,7 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 | Swift type | `TranscriberActionPanel` |
 | Code | [`action-panel.swift`](../../../../native/sources/native-app/design-system/organisms/action-panel.swift) |
 | Based on | [Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns), with Raycast ActionPanel and React Aria Menu |
-| Made for this app | A command menu with type to select, keys on rows, Option-Up and Down and pages that Escape steps back from. No native menu. |
+| Made for this app | Type to select, keys on rows and pages that Escape steps back from. Arrows say the row and its place. |
 
 ## When to use it
 
@@ -173,6 +173,7 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 
 ### VoiceOver
 
+- The caret stays in the field, so the arrows say the chosen row and its place, such as Move, 2 of 3. Typing first says how many rows stand.
 - VoiceOver skips the More below line, since it reads every row of the list.
 - It reads the panel title, the section labels and the row title.
 - It reads the row's badges through the row help, its shortcut and its enabled state.

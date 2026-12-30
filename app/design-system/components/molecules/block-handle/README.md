@@ -107,7 +107,7 @@ The hover and keyboard-focus strip at the left of a notes block.
 <!-- component-pages:tokens:start -->
 | Role | Value | Meaning |
 |---|---|---|
-| `NotesEditorMetrics.handlePaddingY` | `3` | The vertical padding of the block handle strip. |
+| `NotesEditorMetrics.handlePaddingY` | `TranscriberStep.space3` | The vertical padding of the block handle strip. |
 | `NotesEditorMetrics.handleStripWidth` | `46` | The width of the full block handle strip. |
 | `NotesEditorMetrics.handleGripWidth` | `24` | The width of the grip alone in a narrow margin. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
@@ -116,7 +116,7 @@ The hover and keyboard-focus strip at the left of a notes block.
 | `NotesEditorMetrics.handleControlSize` | `28` | The height of a block handle control. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
-| `NotesEditorMetrics.handleCorner` | `6` | The corner radius of the active block handle grip plate. |
+| `NotesEditorMetrics.handleCorner` | `TranscriberStep.corner6` | The corner radius of the active block handle grip plate. |
 | `NotesEditorMetrics.handleGripDotSize` | `3` | The size of a grip dot in the block handle. |
 <!-- component-pages:tokens:end -->
 

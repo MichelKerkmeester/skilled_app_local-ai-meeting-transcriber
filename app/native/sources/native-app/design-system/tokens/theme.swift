@@ -34,29 +34,29 @@ struct TranscriberMetrics: Equatable {
     // Four sizes only: 20 names a page, 16 names a panel or card and carries long reading,
     // 13 is everything a person reads or presses, and 11 is a badge or key cap. Weight and ink
     // tell the roles of one size apart, and nothing is heavier than 600.
-    func title1() -> Font { font(size: 20, weight: .medium) }
-    func title2() -> Font { font(size: 20, weight: .medium) }
-    func title2Semibold() -> Font { font(size: 20, weight: .semibold) }
-    func title3() -> Font { font(size: 16, weight: .medium) }
-    func headline() -> Font { font(size: 13, weight: .semibold) }
-    func reading() -> Font { font(size: 16) }
-    func body() -> Font { font(size: 13) }
-    func bodyMedium() -> Font { font(size: 13, weight: .medium) }
-    func callout() -> Font { font(size: 13) }
-    func calloutMedium() -> Font { font(size: 13, weight: .medium) }
-    func calloutSemibold() -> Font { font(size: 13, weight: .semibold) }
-    func caption() -> Font { font(size: 13) }
-    func captionMedium() -> Font { font(size: 13, weight: .medium) }
-    func captionSemibold() -> Font { font(size: 13, weight: .semibold) }
-    func sectionHeading() -> Font { font(size: 13, weight: .semibold) }
-    func metadata() -> Font { font(size: 11, weight: .medium) }
+    func title1() -> Font { font(size: TranscriberStep.text20, weight: .medium) }
+    func title2() -> Font { font(size: TranscriberStep.text20, weight: .medium) }
+    func title2Semibold() -> Font { font(size: TranscriberStep.text20, weight: .semibold) }
+    func title3() -> Font { font(size: TranscriberStep.text16, weight: .medium) }
+    func headline() -> Font { font(size: TranscriberStep.text13, weight: .semibold) }
+    func reading() -> Font { font(size: TranscriberStep.text16) }
+    func body() -> Font { font(size: TranscriberStep.text13) }
+    func bodyMedium() -> Font { font(size: TranscriberStep.text13, weight: .medium) }
+    func callout() -> Font { font(size: TranscriberStep.text13) }
+    func calloutMedium() -> Font { font(size: TranscriberStep.text13, weight: .medium) }
+    func calloutSemibold() -> Font { font(size: TranscriberStep.text13, weight: .semibold) }
+    func caption() -> Font { font(size: TranscriberStep.text13) }
+    func captionMedium() -> Font { font(size: TranscriberStep.text13, weight: .medium) }
+    func captionSemibold() -> Font { font(size: TranscriberStep.text13, weight: .semibold) }
+    func sectionHeading() -> Font { font(size: TranscriberStep.text13, weight: .semibold) }
+    func metadata() -> Font { font(size: TranscriberStep.text11, weight: .medium) }
     /// Monospaced metadata for a badge that reads a short identifier as a token.
-    func metadataMonospaced() -> Font { font(size: 11, weight: .medium, design: .monospaced) }
+    func metadataMonospaced() -> Font { font(size: TranscriberStep.text11, weight: .medium, design: .monospaced) }
     /// A pane header's title: 15 point semibold at actual size, above its subtitle.
-    func paneTitle() -> Font { font(size: 16, weight: .semibold) }
+    func paneTitle() -> Font { font(size: TranscriberStep.text16, weight: .semibold) }
     /// Inline code in a rendered answer: 14 point monospaced, so a command or identifier reads
     /// apart from the reading text and follows the zoom with it.
-    func inlineCode() -> Font { font(size: 13, design: .monospaced) }
+    func inlineCode() -> Font { font(size: TranscriberStep.text13, design: .monospaced) }
 
     /// System text styles. At actual size this returns the very style value the call site used,
     /// so a `.caption` stays a `.caption`. Other sizes use the style's own AppKit font, resized.
@@ -124,7 +124,7 @@ struct TranscriberMetrics: Equatable {
     /// The onboarding setup surface lengths beyond the shared spacing, radius and glyph scales.
     var setupContentWidth: CGFloat { rem(604) }
     var setupContentTopPadding: CGFloat { rem(40) }
-    var setupCardVerticalPadding: CGFloat { rem(14) }
+    var setupCardVerticalPadding: CGFloat { rem(TranscriberStep.space14) }
     var setupCheckboxSize: CGFloat { rem(15) }
     var setupCheckboxCheckSize: CGFloat { rem(13) }
     var setupCheckboxCorner: CGFloat { rem(5) }
@@ -132,7 +132,7 @@ struct TranscriberMetrics: Equatable {
     var setupRadioDotSize: CGFloat { rem(6) }
     var setupDownloadGlyphSize: CGFloat { rem(18) }
     var setupLiveDotSize: CGFloat { rem(7) }
-    var setupChipRowGap: CGFloat { rem(10) }
+    var setupChipRowGap: CGFloat { rem(TranscriberStep.space10) }
     var setupWaveformHeight: CGFloat { rem(64) }
     var setupWaveformBarWidth: CGFloat { rem(3) }
     var setupWaveformPitch: CGFloat { rem(5) }
@@ -249,7 +249,7 @@ struct TranscriberMetrics: Equatable {
     /// Markdown answer rhythm. A parent heading takes more room than a child so the outline
     /// reads before the type shrinks, block spacing sits between blocks and blankHeight is the
     /// empty line a loose list item keeps.
-    var markdownBlockSpacing: CGFloat { rem(6) }
+    var markdownBlockSpacing: CGFloat { rem(TranscriberStep.space6) }
     var markdownBlankHeight: CGFloat { rem(4) }
     var markdownHeadingTop1: CGFloat { rem(16) }
     var markdownHeadingTop2: CGFloat { rem(14) }
@@ -312,8 +312,8 @@ struct TranscriberTextFont: Equatable {
     var weight: Font.Weight = .regular
     var design: Font.Design = .default
 
-    static let body = TranscriberTextFont(size: 13)
-    static let callout = TranscriberTextFont(size: 13)
+    static let body = TranscriberTextFont(size: TranscriberStep.text13)
+    static let callout = TranscriberTextFont(size: TranscriberStep.text13)
 
     var font: Font {
         TranscriberTheme.metrics.font(size: size, weight: weight, design: design)
@@ -422,7 +422,7 @@ enum TranscriberTheme {
     static let borderStrong = Color.white.opacity(borderStrongAlpha)
     /// Raycast's list hairline, one step above the chip fill: the rule under a search bar,
     /// between columns and under the page header of a keyboard list screen.
-    static let listHairlineHex = TranscriberPalette.warmListHairlineHex
+    static let listHairlineHex = TranscriberTokenTrial.hairline(TranscriberPalette.warmListHairlineHex)
     /// With Increase Contrast it draws as `surfaceBorder` does, so it steps up with that edge.
     static var listHairline: Color { increasesContrast ? surfaceBorder : Color(hex: listHairlineHex) }
     /// Raycast's Slate: the edge of a disabled control and the track of a part that is not a
@@ -464,7 +464,7 @@ enum TranscriberTheme {
     /// Raycast's Mist. Transcriber has no chromatic accent: selection marks, tints, links, focus
     /// and sort controls are all drawn from this neutral. A button face rests dark, so no button
     /// takes this step as its fill.
-    static let defaultAccentHex = TranscriberPalette.mistHex
+    static let defaultAccentHex = TranscriberTokenTrial.accent(TranscriberPalette.mistHex)
     static var defaultAccent: Color { Color(hex: defaultAccentHex) }
     /// Raycast's Iron, the label on a Mist mark.
     static let onAccentHex = TranscriberPalette.ironHex
@@ -674,8 +674,8 @@ enum TranscriberTheme {
     }
 
     /// The AppKit faces of `callout()` and `captionMedium()`, for measuring a text drawn in them.
-    static var nativeCallout: NSFont { nativeFont(size: 13) }
-    static var nativeCaptionMedium: NSFont { nativeFont(size: 13, weight: .medium) }
+    static var nativeCallout: NSFont { nativeFont(size: TranscriberStep.text13) }
+    static var nativeCaptionMedium: NSFont { nativeFont(size: TranscriberStep.text13, weight: .medium) }
 
     /// A system text style that follows the zoom. Keep chained modifiers such as `.weight`.
     static func textStyle(_ style: Font.TextStyle) -> Font { metrics.textStyle(style) }
@@ -688,7 +688,7 @@ enum TranscriberTheme {
 
     static func font(_ style: Font.TextStyle) -> Font {
         switch style {
-        case .largeTitle: return font(size: 20, weight: .semibold)
+        case .largeTitle: return font(size: TranscriberStep.text20, weight: .semibold)
         case .title: return title1()
         case .title2: return title2()
         case .title3: return title3()
@@ -883,8 +883,8 @@ enum TranscriberTheme {
 
 extension TranscriberMetrics {
     /// Weight variants of the type scale roles for headings, controls and compact metadata.
-    func title3Semibold() -> Font { font(size: 16, weight: .semibold) }
-    func metadataRegular() -> Font { font(size: 11, weight: .regular) }
+    func title3Semibold() -> Font { font(size: TranscriberStep.text16, weight: .semibold) }
+    func metadataRegular() -> Font { font(size: TranscriberStep.text11, weight: .regular) }
 }
 
 extension TranscriberTheme {
@@ -1091,7 +1091,7 @@ enum TranscriberChartMetrics {
     static let gridRowCount = 5
 
     // BARS  ─────────────────────────────────────────────────────
-    static var barCornerRadius: CGFloat { rem(4) }
+    static var barCornerRadius: CGFloat { rem(TranscriberStep.corner4) }
     static let barSlotInset = 0.16
     /// The white laid over a series colour for the peak bar and for today in a streak, so the one
     /// that matters reads lighter without a second hue.
@@ -1105,21 +1105,21 @@ enum TranscriberChartMetrics {
     /// The drawn plot between its axis lines, for a chart that stands over two lines of text.
     static var plotHeightStory: CGFloat { rem(80) }
     static var plotLeadingMargin: CGFloat { rem(36) }
-    static var plotTrailingMargin: CGFloat { rem(12) }
-    static var plotTopMargin: CGFloat { rem(12) }
-    static var axisLabelGap: CGFloat { rem(10) }
+    static var plotTrailingMargin: CGFloat { rem(TranscriberStep.space12) }
+    static var plotTopMargin: CGFloat { rem(TranscriberStep.space12) }
+    static var axisLabelGap: CGFloat { rem(TranscriberStep.space10) }
     /// The point size of the axis labels' `metadata` role, unscaled: a font applies the zoom itself.
     static var axisLabelSize: CGFloat { 11 }
     static var chartCardHeight: CGFloat { rem(316) }
     static var chartCardHeightNarrow: CGFloat { rem(284) }
-    static var chartCardPadding: CGFloat { rem(20) }
-    static var tooltipCornerRadius: CGFloat { rem(8) }
+    static var chartCardPadding: CGFloat { rem(TranscriberStep.space20) }
+    static var tooltipCornerRadius: CGFloat { rem(TranscriberStep.corner8) }
 
     // HEATMAP CALENDAR  ─────────────────────────────────────────
     static var cellHeight: CGFloat { rem(24) }
     static var cellHeightNarrow: CGFloat { rem(20) }
-    static var cellGap: CGFloat { rem(4) }
-    static var cellCornerRadius: CGFloat { rem(4) }
+    static var cellGap: CGFloat { rem(TranscriberStep.space4) }
+    static var cellCornerRadius: CGFloat { rem(TranscriberStep.corner4) }
     /// A cell grows from this share of its full size, so the sweep reads as growth beside its neighbours.
     static let cellEntranceScale = 0.6
     static var heatmapWidth: CGFloat { rem(298) }
@@ -1128,8 +1128,8 @@ enum TranscriberChartMetrics {
     static var heatmapCardHeight: CGFloat { rem(316) }
     static var heatmapCardHeightNarrow: CGFloat { rem(176) }
     static var legendSwatchSize: CGFloat { rem(12) }
-    static var legendSwatchRadius: CGFloat { rem(3) }
-    static var legendGap: CGFloat { rem(4) }
+    static var legendSwatchRadius: CGFloat { rem(TranscriberStep.corner3) }
+    static var legendGap: CGFloat { rem(TranscriberStep.space4) }
 
     // BAR FILL, SPARKLINES AND DONUT  ───────────────────────────
     /// The opacity a bar's gradient fades to at its base, after bklit's filled bars.

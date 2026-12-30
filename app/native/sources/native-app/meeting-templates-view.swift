@@ -3546,9 +3546,9 @@ struct TemplatesPage: View {
         let previousCustomIDs = customTemplates.map(\.id)
         let remainingCustomIDs = customTemplates.filter { $0.id != template.id }.map(\.id)
         let selectedWasDeleted = selection == template.id || draft?.id == template.id
-        controller.deleteCustomMeetingTemplate(id: template.id)
+        let deleted = controller.deleteCustomMeetingTemplate(id: template.id)
         templateToDelete = nil
-        guard selectedWasDeleted else { return }
+        guard deleted, selectedWasDeleted else { return }
         let next = MeetingTemplatesPageLogic.reconciledSelection(
             selectedID: selection ?? template.id,
             previousOrder: previousCustomIDs,
@@ -4554,7 +4554,7 @@ private enum TemplatesViewMetrics {
     static let rawLayoutMinHeight: CGFloat = 170
     static let rawEmptyLayoutMinHeight: CGFloat = 60
     /// The room the system text view keeps inside its own edge, which does not follow the zoom.
-    static let textEditorLinePadding: CGFloat = 5
+    static let textEditorLinePadding: CGFloat = TranscriberStep.space5
     /// What the outside focus ring takes around a field.
     static var ringRoom: CGFloat { TranscriberTheme.focusRingGap + TranscriberTheme.focusRingWidth }
     /// Puts "More below" on the text line of the headings and plates of the list, past the room
@@ -4566,7 +4566,7 @@ private enum TemplatesViewMetrics {
     static var firstRowHeight: CGFloat { rem(TranscriberControlSize.regular.height) }
     /// Where the title's text starts inside its field. The lines under it start there too.
     static var titleTextInset: CGFloat { TranscriberTheme.spacing8 + TranscriberTheme.focusRingGap }
-    static var defaultSwitchTextSpacing: CGFloat { rem(2) }
+    static var defaultSwitchTextSpacing: CGFloat { rem(TranscriberStep.space2) }
     /// The icon button and the title share one height, so the name sits centred on the icon.
     static var titleIconSize: CGFloat { rem(36) }
     static var titleFieldHeight: CGFloat { rem(44) }

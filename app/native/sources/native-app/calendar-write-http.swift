@@ -78,7 +78,10 @@ struct CalendarWriteHTTP {
 
     private func message(_ response: CalendarHTTPResponse) -> String {
         let json = (try? JSONSerialization.jsonObject(with: response.data)) as? CalendarFields
-        return (json?["error"] as? CalendarFields)?["message"] as? String
+        let error = json?["error"] as? CalendarFields
+        // Outlook's own words for this name a rule the person cannot act on.
+        if error?["code"] as? String == "ErrorOccurrenceCrossingBoundary" { return CalendarCopy.Write.occurrenceOrder }
+        return error?["message"] as? String
             ?? (response.statusCode == 0 ? CalendarCopy.Write.noAnswerToRead : "\(response.statusCode)")
     }
 

@@ -10,7 +10,7 @@ The one header row of a browsing page: back and forward, the full path, a quiet 
 | Kind | Single part |
 | Swift type | `TranscriberPathBar` |
 | Code | [`path-bar.swift`](../../../../native/sources/native-app/design-system/organisms/path-bar.swift) |
-| Based on | [Untitled UI's public breadcrumbs page](https://www.untitledui.com/react/components/breadcrumbs) and React Aria Breadcrumbs |
+| Based on | [Untitled UI's public breadcrumbs page](https://www.untitledui.com/react/components/breadcrumbs) (public page, not in the open library) and React Aria Breadcrumbs |
 | Made for this app | Carets list sibling folders, Command and the brackets go back and forward. |
 
 ## When to use it
@@ -122,7 +122,7 @@ The one header row of a browsing page: back and forward, the full path, a quiet 
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 16 tokens</b></summary>
+<summary><b>All 17 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -136,6 +136,7 @@ The one header row of a browsing page: back and forward, the full path, a quiet 
 | `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `TranscriberPathBarMetrics.currentWordsMinimum` | `rem(44)` | The least room for the words of the current part before the fold in front of it gives way. |
+| `TranscriberPathBarMetrics.fitSlack` | `rem(1)` | - |
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `TranscriberPathBarMetrics.leadingInset` | `rem(TranscriberPageGrid.listTextInset) - (pathTarget - TranscriberTheme.glyphSmall) / 2` | Puts the Back chevron, which stands centered in its target, on the text line of the page. |

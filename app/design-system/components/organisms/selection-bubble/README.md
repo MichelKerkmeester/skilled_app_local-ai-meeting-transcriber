@@ -105,26 +105,26 @@ The bar over selected notes text in a column that holds it whole.
 | `NotesEditorMetrics.bubbleColorBarHeight` | `3` | The height of the bar under the letter of the color button. |
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `NotesEditorMetrics.bubbleGlyphGap` | `2` | The gap between controls in the selection bubble row. |
-| `NotesEditorMetrics.selectionBubblePaddingX` | `6` | The horizontal padding inside the selection bubble rows. |
+| `NotesEditorMetrics.bubbleGlyphGap` | `TranscriberStep.space2` | The gap between controls in the selection bubble row. |
+| `NotesEditorMetrics.selectionBubblePaddingX` | `TranscriberStep.space6` | The horizontal padding inside the selection bubble rows. |
 | `NotesEditorMetrics.selectionBubbleRowHeight` | `32` | The height of the selection bubble row. |
-| `NotesEditorMetrics.selectionBubblePaddingY` | `4` | The vertical padding inside the selection bubble. |
+| `NotesEditorMetrics.selectionBubblePaddingY` | `TranscriberStep.space4` | The vertical padding inside the selection bubble. |
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
-| `NotesEditorMetrics.selectionBubbleCorner` | `12` | The corner radius of the selection bubble. |
+| `NotesEditorMetrics.selectionBubbleCorner` | `TranscriberStep.corner12` | The corner radius of the selection bubble. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `spacing16` | `16 px` | A gap or inset of 16 points on the shared spacing scale. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `NotesEditorMetrics.dueChipGlyphSize` | `10` | The size of a due chip glyph. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
-| `NotesEditorMetrics.toolbarPaddingX` | `6` | The horizontal padding inside the notes toolbar bar. |
+| `NotesEditorMetrics.toolbarPaddingX` | `TranscriberStep.space6` | The horizontal padding inside the notes toolbar bar. |
 | `NotesEditorMetrics.bubbleButtonHeight` | `28` | The height of a selection bubble button. |
 | `NotesEditorMetrics.toolbarIconSize` | `TranscriberStep.text13` | The size of a notes toolbar glyph. |
 | `NotesEditorMetrics.bubbleGlyphButtonWidth` | `28` | The width of a glyph-only selection bubble button. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
-| `NotesEditorMetrics.bubbleButtonCorner` | `6` | The corner radius of a selection bubble button. |
+| `NotesEditorMetrics.bubbleButtonCorner` | `TranscriberStep.corner6` | The corner radius of a selection bubble button. |
 | `NotesEditorMetrics.dueChipFontSize` | `TranscriberStep.text11` | The font size of a due chip label. |
-| `NotesEditorMetrics.bubbleButtonPaddingX` | `8` | The horizontal padding of a labelled selection bubble button. |
+| `NotesEditorMetrics.bubbleButtonPaddingX` | `TranscriberStep.space8` | The horizontal padding of a labelled selection bubble button. |
 | `textLabel` | `#9C9C9D` | Labels in a detail pane and a keyboard list such as row times and section headers. |
 | `warningText` | `#FFC531` | Warning labels and the call countdown strip. |
 | `destructiveText` | `#FF6363` | Destructive labels, trash glyphs and error text on neutral surfaces and red tints. |

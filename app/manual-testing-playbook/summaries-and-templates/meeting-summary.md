@@ -63,7 +63,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Read the **Transcript** segment: an empty transcript means the microphone captured nothing.
 2. Check that **Summary provider** still reads **OpenAI** and that its **API key** row holds a key.
-3. Press Command-R on the meeting to write the notes once more.
+3. Press Control-Command-R on the meeting to write the notes once more.
 
 ---
 

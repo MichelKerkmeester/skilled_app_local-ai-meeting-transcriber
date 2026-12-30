@@ -76,6 +76,34 @@ public enum TranscriptTimeBase {
         return TimeInterval(seconds < -day / 2 ? seconds + day : seconds)
     }
 
+    /// The time that passed from the start of a recording to the line with this time. The clock readings
+    /// differ by an hour from it after a daylight saving change. The hour a clock runs through twice is
+    /// read as its first pass, unless the line before it, `previous`, already stands later.
+    public static func passedSeconds(
+        of stamp: Int, since start: Date, after previous: TimeInterval = 0, timeZone: TimeZone = .current
+    ) -> TimeInterval {
+        let clock = clockSeconds(of: stamp, since: secondOfDay(start, in: timeZone))
+        let opening = timeZone.secondsFromGMT(for: start)
+        // The offsets on both sides of the reading cover a change between the start and the line.
+        let readings = Set([-6, 6].map { timeZone.secondsFromGMT(for: start.addingTimeInterval(clock + Double($0) * 3_600)) })
+            .compactMap { offset -> TimeInterval? in
+                let passed = clock - TimeInterval(offset - opening)
+                return timeZone.secondsFromGMT(for: start.addingTimeInterval(passed)) == offset ? passed : nil
+            }.sorted()
+        // Lines of two sides can swap by some seconds, which is no sign of the second pass.
+        let floor = max(previous - 60, -slack)
+        return readings.first { $0 >= floor } ?? readings.last ?? clock
+    }
+
+    /// The same for the lines of one recording, in their order.
+    public static func passedSeconds(ofStamps stamps: [Int], since start: Date, timeZone: TimeZone = .current) -> [TimeInterval] {
+        var previous: TimeInterval = 0
+        return stamps.map { stamp in
+            previous = passedSeconds(of: stamp, since: start, after: previous, timeZone: timeZone)
+            return previous
+        }
+    }
+
     // MARK: - 4. READING
     /// Whether the times of one session count from the start of its recording instead of being times
     /// on the clock. The recording decides: the reading that places more lines inside it is right, and
@@ -103,13 +131,11 @@ public enum TranscriptTimeBase {
     private static func linesInside(
         stamps: [Int], start: Date, pauses: MeetingPauses, recordedLength: TimeInterval, timeZone: TimeZone
     ) -> (onClock: Int, fromZero: Int) {
-        let startSecond = secondOfDay(start, in: timeZone)
         let limit = recordedLength + slack
         var onClock = 0
         var fromZero = 0
-        for stamp in stamps {
+        for (stamp, clock) in zip(stamps, passedSeconds(ofStamps: stamps, since: start, timeZone: timeZone)) {
             if TimeInterval(stamp) <= limit { fromZero += 1 }
-            let clock = clockSeconds(of: stamp, since: startSecond)
             if clock >= -slack, pauses.recordedSeconds(forClock: clock, from: start) <= limit { onClock += 1 }
         }
         return (onClock, fromZero)

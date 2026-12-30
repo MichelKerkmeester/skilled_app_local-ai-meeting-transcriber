@@ -316,21 +316,25 @@ struct CalendarScreenMonthView: View {
         }
     }
 
-    /// The day number. Today stands on coral, as the line of now does.
+    /// The day number. Today carries the mark of the month grid.
     private func number(_ day: CalendarScreenMonthDay, today: Bool, hovered: Bool) -> some View {
         HStack(spacing: TranscriberTheme.spacing4) {
-            Text("\(day.dayNumber)")
-                .font(TranscriberTheme.captionSemibold())
-                .monospacedDigit()
-                .foregroundStyle(today ? TranscriberTheme.onRecordingFill
-                                 : day.isOutsideMonth ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
-                .frame(width: rem(CalendarScreenMonthMetrics.discSide),
-                       height: rem(CalendarScreenMonthMetrics.discSide))
-                .background {
-                    RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
-                        .fill(today ? TranscriberTheme.recording
-                              : hovered ? TranscriberTheme.surfaceSelected : Color.clear)
+            Group {
+                if today {
+                    TranscriberMonthGrid.todayMark(day.dayNumber)
+                } else {
+                    Text("\(day.dayNumber)")
+                        .font(TranscriberTheme.captionSemibold())
+                        .monospacedDigit()
+                        .foregroundStyle(day.isOutsideMonth ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
+                        .frame(width: rem(CalendarScreenMonthMetrics.discSide),
+                               height: rem(CalendarScreenMonthMetrics.discSide))
+                        .background(hovered ? TranscriberTheme.surfaceSelected : Color.clear,
+                                    in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
                 }
+            }
+            // Today's disc is a little larger and keeps its number on the line of the others.
+            .frame(width: rem(CalendarScreenMonthMetrics.discSide))
             if day.isOutsideMonth, day.dayNumber == 1 {
                 let symbol = day.date.formatted(Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)
                     .month(.abbreviated))
@@ -354,19 +358,24 @@ struct CalendarScreenMonthView: View {
         let found = !search.isEmpty && block.title.localizedCaseInsensitiveContains(search)
         let pick = { context.model.choose(.block(block.id)) }
         let sections = block.event.map { CalendarScreenBlockMenu.sections(for: $0, context: context) } ?? []
+        let room = (width - 2 * TranscriberTheme.spacing2) / max(TranscriberTheme.zoom.factor, 0.01)
+        let keepsStart = TranscriberEventCardLineLayout.rowKeepsStart(
+            title: block.title, startText: start, availableWidth: room, titleSize: TranscriberStep.text13,
+            titleWeight: entry.isPast ? .regular : .medium)
         return TranscriberEventCard(
             title: block.title,
             isSelected: context.model.chosenBlockID == block.id || found,
             form: .row,
             lineColor: hue.opacity(CalendarScreenTint.bar(isPast: entry.isPast)),
-            startText: start,
-            availableWidth: (width - 2 * TranscriberTheme.spacing2) / max(TranscriberTheme.zoom.factor, 0.01),
+            startText: keepsStart ? start : nil,
+            availableWidth: room,
             // A line still to come stands heavier than one that is over.
             titleFont: entry.isPast ? TranscriberTheme.caption() : TranscriberTheme.captionMedium(),
             titleTextWeight: entry.isPast ? .regular : .medium,
             titleInk: entry.isPast ? TranscriberTheme.textRow : TranscriberTheme.textPrimary,
             timeInk: live ? TranscriberTheme.recording : TranscriberTheme.textTertiary,
-            helpText: block.folderName.map { "\(block.title), \($0)" } ?? block.title,
+            helpText: ([keepsStart ? nil : start, block.title, block.folderName] as [String?])
+                .compactMap { $0 }.joined(separator: ", "),
             accessibilityLabel: CalendarCopy.Shared.blockLabel(
                 title: block.title, start: start,
                 end: CalendarPageModel.clockLabel(block.end, calendar: calendar),

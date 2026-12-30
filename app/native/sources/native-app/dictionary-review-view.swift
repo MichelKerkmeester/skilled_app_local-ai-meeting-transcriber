@@ -538,6 +538,8 @@ struct DictionaryReviewView: View {
                         }
                     }
                 }
+                .transcriberChoiceRow(Array(CustomWordCategory.allCases), chosen: category,
+                                      clear: { category = nil }) { category = $0 }
             }
             if let evidence = openEvidence, evidence.totalMatches > 0 {
                 HStack(spacing: TranscriberTheme.spacing12) {

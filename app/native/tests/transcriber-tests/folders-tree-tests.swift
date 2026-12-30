@@ -43,6 +43,17 @@ struct FoldersTreeTests {
         FoldersTree.rows(folders: folders, summaries: [], meetings: meetings, state: state, sort: sort, query: query)
     }
 
+    @Test("a meeting's place counts the meetings of its folder, the held back ones too")
+    func placeWithinFolder() {
+        var state = FoldersPageState()
+        state.open = [1]
+        let shown = rows(state)
+        let places = FoldersTree.positions(shown)
+        let newest = shown.first { $0.meeting != nil && $0.parent == .folder(1) }!
+        #expect(places[newest.item]?.index == 1)
+        #expect(places[newest.item]?.count == 6, "two shown and four held back")
+    }
+
     @Test("the last value of a row stands a cell inset inside its plate, and a row is as wide as its list")
     @MainActor
     func lastValueStandsInsideThePlate() {

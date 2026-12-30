@@ -158,7 +158,10 @@ final class GlobalSearchPresentation {
             if typed || !found.contains(where: { $0.participantIdentifier == selection }) {
                 selection = found.first?.participantIdentifier
             }
-            if typed { typedAnswers += 1 }
+            if typed {
+                typedAnswers += 1
+                TranscriberToastSpeech.say(SearchCopy.spokenResults(people.count, chosen: chosenTitle))
+            }
         } catch is CancellationError {} catch {
             guard generation == token, !Task.isCancelled else { return }
             people = []; peopleMeetingCounts = [:]; selection = nil; answersEarlierQuery = false
@@ -250,7 +253,10 @@ final class GlobalSearchPresentation {
             // The order is ranked per query, so a row picked for the words before is not the best hit
             // for these. Only a live refresh keeps the choice.
             if typed || !results.contains(where: { $0.id == selection }) { selection = results.first?.id }
-            if typed { typedAnswers += 1 }
+            if typed {
+                typedAnswers += 1
+                TranscriberToastSpeech.say(SearchCopy.spokenResults(results.count, chosen: chosenTitle))
+            }
         } catch is CancellationError { return } catch {
             guard generation == token, !Task.isCancelled else { return }
             setRanked([]); selection = nil; unavailableKinds = []
@@ -349,7 +355,17 @@ final class GlobalSearchPresentation {
         let ids = showingPeople ? people.map(\.participantIdentifier) : results.map(\.id)
         guard !ids.isEmpty else { return }
         let current = ids.firstIndex { $0 == selection } ?? 0
-        selection = ids[max(0, min(ids.count - 1, current + delta))]
+        let next = max(0, min(ids.count - 1, current + delta))
+        selection = ids[next]
+        // The caret stays in the field, so the arrows say the row they reach and its place.
+        if let words = TranscriberRowSpeech.words(title: chosenTitle, index: next, count: ids.count, empty: "") {
+            TranscriberToastSpeech.say(words)
+        }
+    }
+
+    private var chosenTitle: String? {
+        showingPeople ? people.first { $0.participantIdentifier == selection }?.displayName
+            : results.first { $0.id == selection }?.title
     }
 }
 
@@ -847,6 +863,7 @@ struct GlobalSearchPanel: View {
                 }
             }
         }
+        .transcriberChoiceRow(GlobalSearchScope.options, chosen: current) { choose($0) }
         .padding(.horizontal, TranscriberTheme.spacing16)
         // The room under the chips is wider, so they do not read as part of the first caption.
         .padding(.top, TranscriberTheme.spacing8)
@@ -1693,7 +1710,7 @@ private struct GlobalSearchCutList<Content: View>: View {
     @State private var end: CGFloat = .greatestFiniteMagnitude
 
     var body: some View {
-        let showsEnd = rows.map { TranscriberActionPanelLogic.listEndIsInView(end: end / rem(1), rowsHeight: $0) } ?? true
+        let showsEnd = rows.map { TranscriberActionPanelLogic.listEndIsInView(end: end / TranscriberTheme.zoom.factor, rowsHeight: $0) } ?? true
         let isScrolled = start < -TranscriberTheme.hairline
         VStack(spacing: 0) {
             ScrollView {

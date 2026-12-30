@@ -8,6 +8,7 @@ import SwiftUI
 // MARK: - 1. METRICS
 /// The lengths of the path row. The theme applies the window zoom when it reads a length.
 private enum TranscriberPathBarMetrics {
+    static var fitSlack: CGFloat { rem(1) }
     static var crumbSpacing: CGFloat { TranscriberTheme.spacing5 }
     static var crumbHorizontalInset: CGFloat { TranscriberTheme.spacing5 }
     /// The height of every control in the path and the width of its carets and its ellipsis.
@@ -80,7 +81,7 @@ struct FolderBrowserCrumbLabel: View {
             // whatever the row has left, never less than their floor.
             PathNameFloorLayout(ideal: isAlone ? nil : TranscriberPathBarMetrics.currentWordsMinimum,
                                 // A point of slack, so rounding never cuts the floor itself.
-                                slack: rem(1)) {
+                                slack: TranscriberPathBarMetrics.fitSlack) {
                 Text(Self.floorName(crumb.title))
                     .font(TranscriberTheme.captionMedium())
                     .transcriberCut(Self.floorName(crumb.title))

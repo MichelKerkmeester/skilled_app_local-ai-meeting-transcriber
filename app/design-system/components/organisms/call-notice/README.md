@@ -10,7 +10,7 @@ The floating card for the call countdown, Undo, signal loss and the meeting prom
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberCallNotice` |
 | Code | [`call-notice.swift`](../../../../native/sources/native-app/design-system/organisms/call-notice.swift) |
-| Based on | [Untitled UI's public alerts page](https://www.untitledui.com/react/components/alerts), React Aria and Radix dialogs |
+| Based on | [Untitled UI's public alerts page](https://www.untitledui.com/react/components/alerts) (public page, not in the open library), React Aria and Radix dialogs |
 | Made for this app | A floating notice that never takes the keyboard and counts down to recording. |
 
 ## When to use it

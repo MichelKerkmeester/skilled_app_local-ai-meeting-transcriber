@@ -49,6 +49,7 @@ struct MeetingPageProbe {
     static func make(width: CGFloat = 1_225, height: CGFloat = 790, recording: Bool = false,
                      choices: UserDefaults = .standard,
                      notesRender: NotesEditorRenderState? = nil,
+                     proofSeconds: Int? = nil,
                      meeting pick: @MainActor (SampleLibrary) -> Int64 = { $0.openMeetingID },
                      prepare: @MainActor (SampleLibrary, Int64) async throws -> Void = { _, _ in }) async throws -> MeetingPageProbe {
         let support = FileManager.default.temporaryDirectory
@@ -72,6 +73,7 @@ struct MeetingPageProbe {
         let page = AnyView(Page(library: library, meetingID: id, chrome: chrome, width: width, size: size)
             .environment(\.meetingRecordingElapsedText, recording ? "1:21:09" : nil)
             .environment(\.meetingNotesEditorRender, notesRender)
+            .environment(\.meetingProofRender, proofSeconds.map { MeetingProofRender(seconds: $0) })
             .defaultAppStorage(choices))
         let probe = RenderedViewProbe(page, width: width, height: height)
         await probe.settle(20)

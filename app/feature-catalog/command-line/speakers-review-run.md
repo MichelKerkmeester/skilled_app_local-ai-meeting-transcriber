@@ -52,8 +52,8 @@ The `SpeakerReviewRunPayload` carries `dryRun`, `batchID`, `speakerModelCached`,
 | `native/sources/transcriber-cli/speakers-review-command.swift` | Shared | line 226: runUntilInterrupted runs the review as a task that a SIGINT cancels |
 | `native/sources/transcriber-cli/speakers-review-command.swift` | Shared | line 26: SpeakerReviewRunPayload shapes the printed result |
 | `native/sources/transcriber-core/speaker-backfill-service.swift` | Shared | line 134: candidates lists the completed meetings with a recording, a transcript and no stored print |
-| `native/sources/transcriber-core/speaker-backfill-service.swift` | Shared | line 241: run diarizes each recording, stores suggestions under the batch and removes them on a cancel |
-| `native/sources/transcriber-core/speaker-backfill-service.swift` | Shared | line 216: readable is the one check of whether the run would read a meeting, which the run and the dry run audio count share |
+| `native/sources/transcriber-core/speaker-backfill-service.swift` | Shared | line 245: run diarizes each recording, stores suggestions under the batch and removes them on a cancel |
+| `native/sources/transcriber-core/speaker-backfill-service.swift` | Shared | line 217: readable is the one check of whether the run would read a meeting, which the run and the dry run audio count share |
 | `native/sources/native-app/native-recording-diarizer.swift` | Shared | line 20: NativeRecordingDiarizer exposes the model cache check and one diarizer per run |
 
 ### Validation And Tests

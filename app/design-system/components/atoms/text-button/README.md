@@ -45,7 +45,7 @@ A text-only secondary action beside a message.
 | Hover | A neutral fill adds behind the title |
 | Pressed | The neutral fill deepens to `stateOverlayPressed` |
 | Focused | `transcriberFocusRing` draws after keyboard navigation. A mouse click leaves none |
-| Disabled | The title takes `textTertiary` on the quiet style's plate and edge |
+| Disabled | The quiet style fades the whole button once, so the title is not grayed a second time |
 
 ## Keyboard and VoiceOver
 
@@ -75,7 +75,6 @@ A text-only secondary action beside a message.
 |---|---|---|
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `captionMedium` | `fontSize 13 px, fontWeight 500` | The captionMedium type role at 13 points with medium weight. |
-| `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `controlHeight` | `28 px` | The height of a regular control. |
 <!-- component-pages:tokens:end -->

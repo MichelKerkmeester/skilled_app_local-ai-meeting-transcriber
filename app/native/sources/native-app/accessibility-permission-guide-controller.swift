@@ -588,6 +588,8 @@ final class AccessibilityPermissionGuideModel: ObservableObject {
 // MARK: - ACCESSIBILITY PERMISSION GUIDE METRICS
 /// Actual-size lengths of the permission guide, which stays fixed under the window zoom.
 private enum AccessibilityPermissionGuideMetrics {
+    /// Keeps the outer half of the dashed outline inside the window.
+    static let outlineInset: CGFloat = 1
     /// The room under the instruction where the drag row's own panel lies.
     static let dragRowRoom: CGFloat = 82
     static let appIconSide: CGFloat = 30
@@ -692,7 +694,7 @@ struct AccessibilityPermissionDragRowView: View {
                         style: StrokeStyle(lineWidth: TranscriberTheme.fixed.strokeStrong, dash: [7, 5])
                     )
             )
-            .padding(1)
+            .padding(AccessibilityPermissionGuideMetrics.outlineInset)
     }
 }
 

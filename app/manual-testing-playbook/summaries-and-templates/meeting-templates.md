@@ -36,7 +36,7 @@ Preconditions:
 3. Click **Meetings** in the sidebar and open the fixture recording.
 4. Press Command-T, which opens **Change template** in the action panel.
 5. Choose **Stand-up** under **Built-in templates**.
-6. Press Command-K and read the notes actions, then press Command-R.
+6. Press Command-K and read the notes actions, then press Control-Command-R.
 7. Wait until the notes stop changing and read the headings of the notes.
 8. Press Command-K, choose **Regenerate with** and then the entry that starts with **Use Settings**, then read the headings again.
 9. Click **Templates** in the sidebar, read the list at the left, open **Stand-up** under **Built in**, and read its blocks beside the example.
@@ -49,8 +49,8 @@ Preconditions:
 
 - Step 2: the **Default template** row shows `Stand-up`.
 - Step 4: the panel page starts with **Auto** and then lists **Built-in templates** with **Stand-up** in it.
-- Step 5: the panel closes and the bar shows **Stand-up chosen. Apply it with ⌘R** for a few seconds.
-- Step 6: the summary entry reads **Apply template** with `⌘R`, and Command-R starts the run.
+- Step 5: the panel closes and the bar shows **Stand-up chosen. Apply it with ⌃⌘R** for a few seconds.
+- Step 6: the summary entry reads **Apply template** with `⌃⌘R`, and Control-Command-R starts the run.
 - Step 7: the notes carry the headings **Yesterday**, **Today** and **Blockers**.
 - Step 8: the notes still carry those headings.
 - Step 9: the starter stands read only as blocks under its instructions, with its lock and Read-only beside the name, no grips, and the example shows a section for each block.

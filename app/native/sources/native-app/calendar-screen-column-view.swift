@@ -61,6 +61,11 @@ struct CalendarScreenColumnView: View {
             guard renderInput == nil else { return }
             await context.controller.refreshAvailableEventKitCalendars()
         }
+        .onChange(of: model.wantsSearch, initial: true) { _, wanted in
+            guard wanted else { return }
+            model.wantsSearch = false
+            isSearching = true
+        }
     }
 
     // MARK: Search and new event
@@ -323,7 +328,9 @@ private struct CalendarColumnMonth: View {
 
     private var calendar: Calendar { context.calendar }
     private var day: Date { calendar.startOfDay(for: context.appState.calendarPageDay) }
-    private var month: Date { shownMonth ?? TranscriberCalendarLogic.startOfMonth(day, calendar: calendar) }
+    /// The day the arrows of the keyboard stand on, which only the open picker has.
+    private var focusDay: Date { (form == .floating ? context.model.pickerDay : nil) ?? day }
+    private var month: Date { shownMonth ?? TranscriberCalendarLogic.startOfMonth(focusDay, calendar: calendar) }
 
     private var key: CalendarMonthDotsCache.Key {
         CalendarMonthDotsCache.Key(
@@ -345,7 +352,7 @@ private struct CalendarColumnMonth: View {
         TranscriberMonthPickerView(
             month: Binding(get: { month }, set: { shownMonth = $0 }),
             selected: day,
-            focusDay: day,
+            focusDay: focusDay,
             today: calendar.startOfDay(for: context.now),
             recordedDays: dots.recorded,
             upcomingDays: dots.upcoming,
@@ -354,7 +361,7 @@ private struct CalendarColumnMonth: View {
             onToday: onToday,
             form: form,
             columnRoom: room)
-            .onChange(of: day) { _, _ in shownMonth = nil }
+            .onChange(of: focusDay) { _, _ in shownMonth = nil }
             .task(id: key) { await load(key) }
     }
 

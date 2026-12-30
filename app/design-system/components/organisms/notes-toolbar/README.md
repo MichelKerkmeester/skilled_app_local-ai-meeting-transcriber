@@ -123,24 +123,24 @@ The one-row formatting bar that floats over selected text in the notes document.
 | Role | Value | Meaning |
 |---|---|---|
 | `backgroundRaised` | `#181513` | Raised surfaces such as the action bar, panels, floating cards and input wells. |
-| `NotesEditorMetrics.toolbarCorner` | `8` | The corner radius of the notes toolbar bar. |
+| `NotesEditorMetrics.toolbarCorner` | `TranscriberStep.corner8` | The corner radius of the notes toolbar bar. |
 | `listBorder` | `#2F3031` | The edge of a disabled control and the track of a part that is not a control. |
 | `hairline` | `1 px` | A one point rule at every zoom. |
 | `NotesEditorMetrics.toolbarSeparatorHeight` | `14` | The height of a notes toolbar group separator. |
-| `NotesEditorMetrics.toolbarSeparatorGap` | `6` | The gap around a notes toolbar group separator. |
+| `NotesEditorMetrics.toolbarSeparatorGap` | `TranscriberStep.space6` | The gap around a notes toolbar group separator. |
 | `spacing2` | `2 px` | A gap or inset of 2 points on the shared spacing scale. |
-| `NotesEditorMetrics.toolbarPaddingX` | `6` | The horizontal padding inside the notes toolbar bar. |
+| `NotesEditorMetrics.toolbarPaddingX` | `TranscriberStep.space6` | The horizontal padding inside the notes toolbar bar. |
 | `NotesEditorMetrics.toolbarHeight` | `32` | The height of the notes toolbar bar. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `NotesEditorMetrics.toolbarFontSize` | `TranscriberStep.text13` | The font size of notes toolbar labels. |
 | `NotesEditorMetrics.dueChipGlyphSize` | `10` | The size of a due chip glyph. |
-| `NotesEditorMetrics.toolbarButtonPaddingX` | `4` | The horizontal padding of a labelled notes toolbar button. |
+| `NotesEditorMetrics.toolbarButtonPaddingX` | `TranscriberStep.space4` | The horizontal padding of a labelled notes toolbar button. |
 | `NotesEditorMetrics.toolbarButtonMinimumWidth` | `24` | The least width of a button that shows a glyph alone. |
 | `NotesEditorMetrics.toolbarButtonHeight` | `24` | The height of a notes toolbar button. |
 | `surfaceSelected` | `#26221F` | The plate of a selected row and the fill of a primary button. |
-| `NotesEditorMetrics.toolbarButtonCorner` | `6` | The corner radius of a notes toolbar button. |
+| `NotesEditorMetrics.toolbarButtonCorner` | `TranscriberStep.corner6` | The corner radius of a notes toolbar button. |
 | `NotesEditorMetrics.toolbarIconSize` | `TranscriberStep.text13` | The size of a notes toolbar glyph. |
 | `NotesEditorMetrics.dueChipFontSize` | `TranscriberStep.text11` | The font size of a due chip label. |
 

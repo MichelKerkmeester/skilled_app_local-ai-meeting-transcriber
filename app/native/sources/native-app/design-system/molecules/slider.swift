@@ -67,7 +67,14 @@ struct TranscriberSlider<Value: Hashable>: View {
         self.onFocusChange = onFocusChange
     }
 
+    @Environment(\.transcriberLooksEnabled) private var looksEnabled
+
     var body: some View {
+        form.opacity(looksEnabled ? 1 : TranscriberTheme.disabledGraphic)
+    }
+
+    @ViewBuilder
+    private var form: some View {
         switch mode {
         case .steps(let values, let selection):
             stepsBody(values: values, selection: selection)

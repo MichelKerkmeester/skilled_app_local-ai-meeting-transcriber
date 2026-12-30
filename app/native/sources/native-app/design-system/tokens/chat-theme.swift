@@ -85,28 +85,28 @@ public struct TranscriberChatTheme {
 /// The named lengths and type of the chat parts, on the host's zoom. The parts read these, so a
 /// step is written once and follows the host as the rest of the chat does.
 extension TranscriberChatTheme {
-    var spacing2: CGFloat { metric(2) }
-    var spacing4: CGFloat { metric(4) }
-    var spacing6: CGFloat { metric(6) }
-    var spacing8: CGFloat { metric(8) }
-    var spacing10: CGFloat { metric(10) }
-    var spacing12: CGFloat { metric(12) }
+    var spacing2: CGFloat { metric(TranscriberStep.space2) }
+    var spacing4: CGFloat { metric(TranscriberStep.space4) }
+    var spacing6: CGFloat { metric(TranscriberStep.space6) }
+    var spacing8: CGFloat { metric(TranscriberStep.space8) }
+    var spacing10: CGFloat { metric(TranscriberStep.space10) }
+    var spacing12: CGFloat { metric(TranscriberStep.space12) }
 
-    var glyphSmall: CGFloat { metric(14) }
-    var glyphMedium: CGFloat { metric(16) }
-    var glyphDisplay: CGFloat { metric(32) }
+    var glyphSmall: CGFloat { metric(TranscriberStep.glyph14) }
+    var glyphMedium: CGFloat { metric(TranscriberStep.glyph16) }
+    var glyphDisplay: CGFloat { metric(TranscriberStep.glyph32) }
 
-    var compactControlHeight: CGFloat { metric(22) }
+    var compactControlHeight: CGFloat { metric(TranscriberControlSize.compact.height) }
 
     /// The corner of a task mark, small beside its side so the box reads square.
-    var cornerTask: CGFloat { metric(2) }
-    var cornerTiny: CGFloat { metric(4) }
-    var cornerSmall: CGFloat { metric(6) }
-    var cornerMedium: CGFloat { metric(8) }
+    var cornerTask: CGFloat { metric(TranscriberStep.corner2) }
+    var cornerTiny: CGFloat { metric(TranscriberStep.corner4) }
+    var cornerSmall: CGFloat { metric(TranscriberStep.corner6) }
+    var cornerMedium: CGFloat { metric(TranscriberStep.corner8) }
 
-    func metadata(_ weight: Font.Weight = .regular) -> Font { font(size: 11, weight: weight) }
-    func caption(_ weight: Font.Weight = .regular) -> Font { font(size: 13, weight: weight) }
-    func callout(_ weight: Font.Weight = .regular) -> Font { font(size: 13, weight: weight) }
+    func metadata(_ weight: Font.Weight = .regular) -> Font { font(size: TranscriberStep.text11, weight: weight) }
+    func caption(_ weight: Font.Weight = .regular) -> Font { font(size: TranscriberStep.text13, weight: weight) }
+    func callout(_ weight: Font.Weight = .regular) -> Font { font(size: TranscriberStep.text13, weight: weight) }
 }
 
 // ═══════════════════════════════════════════════════════════════

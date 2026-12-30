@@ -506,10 +506,50 @@ struct FoldersMatchRequestInput: Equatable {
     let timeZoneIdentifier: String
 }
 
+/// When the page content can next change by the clock alone. The rows and the folder summaries
+/// change with the day and when a meeting enters or leaves the eight week window, the week when
+/// a block starts or ends. Between those moments a passing minute changes nothing they show.
+enum FoldersClockLogic {
+    static func nextChange(after now: Date, input: FoldersContentInput, weekEvents: [TodayCard],
+                           calendar: Calendar) -> Date {
+        // A live recording and a period that runs to now move by the minute.
+        guard input.recordingID == nil,
+              MeetingBrowserLogic.threshold(for: input.selectedFilter, now: now, calendar: .current) == nil
+                || { if case .dates = input.selectedFilter { return true } else { return false } }()
+        else { return now.addingTimeInterval(60) }
+        var next = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))
+            ?? now.addingTimeInterval(60)
+        let window = Double(FolderSummaryLogic.timelineDays) * 86_400
+        for row in input.folderBrowserMeetings {
+            guard let date = MeetingBrowserLogic.parseDate(row.startTime, timeZone: calendar.timeZone) else { continue }
+            if date > now { next = min(next, date) } else if date + window > now { next = min(next, date + window) }
+        }
+        for card in weekEvents {
+            if card.start > now { next = min(next, card.start) } else if card.end > now { next = min(next, card.end) }
+        }
+        return next
+    }
+}
+
 /// The content kept between draws, keyed by its input. A width step hands
 /// back the kept content. A real change builds it once and replaces it.
 @MainActor
 final class FoldersContentCacheBox {
+    private var clockAnchor: Date?
+    private var clockValidUntil: Date?
+
+    /// The moment the content is built for. Until the clock can change what the content shows,
+    /// it stays the moment of the last build, so a passing minute keeps every part below.
+    func contentClock(_ now: Date) -> Date {
+        if let clockAnchor, let clockValidUntil, now >= clockAnchor, now < clockValidUntil { return clockAnchor }
+        clockAnchor = now
+        clockValidUntil = nil
+        return now
+    }
+
+    /// Set by each build, from the moment it was built for.
+    func keepClock(until moment: Date) { clockValidUntil = moment }
+
     private(set) var input: FoldersContentInput?
     private(set) var content: FoldersContent?
     private var filterInput: FoldersFilterInput?
@@ -636,6 +676,39 @@ final class FoldersContentCacheBox {
         rowsInput = input
         rowsValue = built
         return built
+    }
+
+    private var positionRows: [FoldersTree.Row] = []
+    private var positionValues: [FoldersTree.Item: String] = [:]
+
+    /// The meeting positions of these rows. Every row asks with the same array, so the answer is
+    /// made once and each later read costs one comparison of the same storage.
+    func positions(of rows: [FoldersTree.Row],
+                   places: [FoldersTree.Item: FoldersPreparedPlaceContent]) -> [FoldersTree.Item: String] {
+        if rows == positionRows { return positionValues }
+        positionRows = rows
+        positionValues = FoldersTree.positions(rows).mapValues { position in
+            let words = "\(position.index) of \(position.count)"
+            return position.parent.flatMap { places[$0]?.name }.map { "\(words) in \($0)" } ?? words
+        }
+        return positionValues
+    }
+}
+
+extension FoldersTree {
+    /// Where each meeting row stands among the meetings of its folder, the held back ones counted.
+    static func positions(_ rows: [Row]) -> [Item: (index: Int, count: Int, parent: Item?)] {
+        var shown: [Item?: Int] = [:]
+        var held: [Item?: Int] = [:]
+        var places: [Item: (index: Int, parent: Item?)] = [:]
+        for row in rows {
+            if row.meeting != nil {
+                shown[row.parent, default: 0] += 1
+                places[row.item] = (shown[row.parent, default: 0], row.parent)
+            }
+            held[row.parent, default: 0] += row.hiddenCount
+        }
+        return places.mapValues { ($0.index, shown[$0.parent, default: 0] + held[$0.parent, default: 0], $0.parent) }
     }
 }
 
@@ -1145,6 +1218,8 @@ extension MeetingsView {
         let preparedRows = foldersContentBox.rowContent(for: rowsInput) {
             self.buildFoldersPreparedRows(rowsInput)
         }
+        foldersContentBox.keepClock(until: FoldersClockLogic.nextChange(
+            after: now, input: input, weekEvents: week.events, calendar: calendar))
         let chosenWeekCard = state.chosenWeekEvent.flatMap { key in
             week.events.first { card in
                 if case .event(let eventKey) = card.id { return eventKey == key }
@@ -1189,7 +1264,7 @@ extension MeetingsView {
         }
         let now = fixedNow ?? TodayOverviewMemory.minuteStart(Date())
         let state = appState.foldersPage
-        let input = foldersContentInput(now: now)
+        let input = foldersContentInput(now: foldersContentBox.contentClock(now))
         let content = foldersContentBox.content(for: input) {
             self.buildFoldersContent(input)
         }
@@ -1598,7 +1673,7 @@ extension MeetingsView {
                     .frame(maxWidth: .infinity)
                 if (context.widthUnzoomed - (appState.foldersPage.panelOpen
                         ? (context.previewWidth + TranscriberTheme.hairline) / TranscriberTheme.zoom.factor : 0))
-                    >= FoldersPageMetrics.countLeavesBelow {
+                    >= FoldersPageMetrics.countLeavesBelow, !(context.rows.isEmpty && (!foldersQuery.isEmpty || hasListFilters)) {
                     Text(facts)
                         .font(TranscriberTheme.callout())
                         .monospacedDigit()
@@ -1953,6 +2028,8 @@ extension MeetingsView {
                 }
             },
             editor: EmptyView?.none)
+        .transcriberListPosition(words: foldersContentBox.positions(
+            of: context.rows, places: context.preparedRows.places)[row.item] ?? "")
         .transcriberItemContextMenu(
             itemID: (row.parent == .library ? "recent-" : "") + folderGridID(.meeting(meeting.id)), title: meeting.title,
             // Read at the click, so a row whose notes still load has its menu too.

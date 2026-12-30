@@ -532,10 +532,7 @@ private struct CalendarAccountRowView: View {
                     .fixedSize()
                     .accessibilityLabel(CalendarCopy.Integration.showAccount(account.email))
                     .transcriberHelp(account.isEnabled ? CalendarCopy.Integration.hideAccountEvents : CalendarCopy.Integration.showAccountEvents)
-                Rectangle()
-                    .fill(TranscriberTheme.surfaceBorder)
-                    .frame(width: TranscriberTheme.hairline, height: CalendarCardMetrics.accountRule)
-                    .accessibilityHidden(true)
+                TranscriberDivider(orientation: .vertical).frame(height: CalendarCardMetrics.accountRule)
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                     Text(account.email)
                         .font(TranscriberTheme.headline())
@@ -697,9 +694,7 @@ struct CalendarCardRule: View {
     var outset: CGFloat = 0
 
     var body: some View {
-        Rectangle()
-            .fill(TranscriberTheme.listHairline)
-            .frame(height: TranscriberTheme.hairline)
+        TranscriberDivider(tone: .list)
             .padding(.horizontal, -outset)
             .accessibilityHidden(true)
     }
@@ -719,7 +714,7 @@ struct CalendarCheck: View {
                 ZoomedCheckboxStyle.Face(isOn: isOn)
                 if let dot {
                     Circle().fill(dot)
-                        .frame(width: TranscriberTheme.spacing6, height: TranscriberTheme.spacing6)
+                        .frame(width: TranscriberSharedSize.statusDotSide, height: TranscriberSharedSize.statusDotSide)
                 }
                 Text(title)
                     .font(TranscriberTheme.callout())

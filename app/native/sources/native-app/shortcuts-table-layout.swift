@@ -523,6 +523,7 @@ enum ShortcutsTableLogic {
             row(.meetingPage, "Show transcript", MeetingDetailShortcuts.transcript, "Go to the transcript of this meeting.", ShortcutsScope.meetingPage),
             row(.meetingPage, "Copy notes", MeetingDetailShortcuts.copy, "Copy the meeting notes.", ShortcutsScope.meetingPage),
             row(.meetingPage, "Edit transcript", MeetingDetailShortcuts.edit, "Correct the words of the transcript.", ShortcutsScope.meetingPage),
+            row(.meetingPage, "Rename", MeetingDetailShortcuts.rename, "Rename this meeting.", ShortcutsScope.meetingPage),
             row(.meetingPage, "Regenerate summary", MeetingDetailShortcuts.regenerate, "Write the summary again.", ShortcutsScope.meetingPage),
             row(.meetingPage, "Change template", MeetingDetailShortcuts.template, "Pick another summary template.", ShortcutsScope.meetingPage),
             row(.meetingPage, "Export", MeetingDetailShortcuts.export, "Save this meeting as a file.", ShortcutsScope.meetingPage),

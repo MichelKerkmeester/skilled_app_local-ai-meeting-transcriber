@@ -746,6 +746,40 @@ struct MeetingNotificationControllerTests {
         unifiedCalendarEvent(id: id, startDate: Date().addingTimeInterval(seconds), meetingURL: URL(string: "https://zoom.us/j/\(room)"))
     }
 
+    @Test("a recording started by a join, by the meeting card or by itself is filed in the event's folder")
+    @MainActor
+    func everyStartTakesTheEventsFolder() async throws {
+        for route in ["join", "card", "automatic"] {
+            let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: directory) }
+            let meeting = zoomMeeting("meeting", in: -60, room: "111")
+            let controller = try makeRecordingController(directory, [meeting])
+            var opened: [URL] = []
+            controller.openMeetingURL = { opened.append($0) }
+            controller.appState.upcomingCalendarEvents = controller.calendarEventsToActOn()
+            let store = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+            let folder = try store.createFolder(name: "Quillet")
+            CalendarEventFolder.choose(folder, for: meeting.resolvedCalendarOccurrence, wholeSeries: false, store: store)
+            switch route {
+            case "join":
+                controller.joinCalendarEvent(meeting, action: .joinAndRecord)
+            case "card":
+                controller.appState.meetingNowOverlay = MeetingNowCandidate(
+                    event: meeting, phase: .started,
+                    occurrenceKey: MeetingNowLogic.occurrenceKey(id: meeting.id, startDate: meeting.startDate),
+                    peopleLine: nil, timeLabel: "", otherMeetingCount: 0)
+                controller.meetingNowOverlayDidAct(.recordOnly)
+            default:
+                #expect(controller.testingAutoRecord(zoomCall("call", room: "111")))
+            }
+            let recording = try #require(try store.meetingByCalendarOccurrence(meeting.resolvedCalendarOccurrence),
+                                         "\(route)")
+            #expect(recording.folderID == folder, "\(route)")
+            #expect(opened.count == (route == "join" ? 1 : 0), "\(route)")
+            try await endRecording(controller)
+        }
+    }
+
     @Test("a recorded call without a link leaves no question to switch to its own meeting, and one for the next")
     @MainActor
     func recordedCallAsksNoSwitchToItsMeeting() async throws {

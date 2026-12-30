@@ -88,6 +88,7 @@ The transport row of the recording player: skip back, the play or pause circle a
 |---|---|---|
 | `spacing4` | `4 px` | A gap or inset of 4 points on the shared spacing scale. |
 | `glyphMedium` | `16 px` | A glyph in the sidebar and fields. |
+| `TranscriberPlayerMetrics.playGlyphNudge` | `rem(1)` | A play triangle looks left of centre until it moves this far right. |
 | `TranscriberPlayerMetrics.playSize` | `30` | The size of the player play circle. |
 | `TranscriberPlayerMetrics.skipGlyph` | `TranscriberStep.glyph20` | The size of a player skip glyph. |
 | `TranscriberPlayerMetrics.skipLabelSize` | `8` | The font size of the player skip seconds label. |

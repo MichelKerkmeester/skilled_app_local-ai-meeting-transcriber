@@ -215,12 +215,12 @@ enum TranscriptPlayback {
         meetingStart: Date,
         pauses: MeetingPauses = MeetingPauses(),
         recordingDuration: TimeInterval,
-        calendar: Calendar
+        calendar: Calendar,
+        after previous: TimeInterval = 0
     ) -> TimeInterval? {
         guard let lineSecond = TranscriptTimeBase.seconds(ofStamp: lineTime) else { return nil }
-        let start = calendar.dateComponents([.hour, .minute, .second], from: meetingStart)
-        let startSecond = (start.hour ?? 0) * 3600 + (start.minute ?? 0) * 60 + (start.second ?? 0)
-        var delta = TimeInterval(lineSecond - startSecond)
+        var delta = TranscriptTimeBase.passedSeconds(of: lineSecond, since: meetingStart, after: previous,
+                                                     timeZone: calendar.timeZone)
         // A line stamped earlier in the day belongs to the previous evening, which only a
         // meeting that ran across midnight can produce.
         if delta < 0 { delta += 86_400 }
@@ -235,8 +235,9 @@ enum TranscriptPlayback {
     static func place(ofSourceTime seconds: TimeInterval, in meeting: MeetingRecord, calendar: Calendar = .current) -> TimeInterval {
         guard meeting.durationSeconds > 0, seconds < 86_400,
               let start = MeetingBrowserLogic.parseDate(meeting.startTime) else { return seconds }
-        let clock = (Int(seconds) - TranscriptTimeBase.secondOfDay(start, in: calendar.timeZone) + 86_400) % 86_400
-        let place = meeting.pauses.recordedSeconds(forClock: TimeInterval(clock), from: start)
+        var clock = TranscriptTimeBase.passedSeconds(of: Int(seconds), since: start, timeZone: calendar.timeZone)
+        if clock < 0 { clock += 86_400 }
+        let place = meeting.pauses.recordedSeconds(forClock: clock, from: start)
         guard place <= meeting.durationSeconds + 2 else { return seconds }
         guard seconds <= meeting.durationSeconds else { return place }
         // Each session of a resumed meeting has its own reading, so the one with this very time goes first.
@@ -268,6 +269,7 @@ enum TranscriptPlayback {
                 TranscriptTimeBase.countsFromZero(stamps: stamps, start: $0, pauses: pauses,
                                                   recordedLength: recordedLength, timeZone: calendar.timeZone)
             } ?? false
+            var passed: TimeInterval = 0
             for message in session {
                 guard let timestamp = message.timestamp else { continue }
                 if let relative = relativeOffset(timestamp) {
@@ -276,7 +278,12 @@ enum TranscriptPlayback {
                     offsets[message.id] = TranscriptTimeBase.seconds(ofStamp: timestamp).map(TimeInterval.init)
                 } else if let meetingStart {
                     offsets[message.id] = offset(lineTime: timestamp, meetingStart: meetingStart, pauses: pauses,
-                                                 recordingDuration: .infinity, calendar: calendar)
+                                                 recordingDuration: .infinity, calendar: calendar, after: passed)
+                    // The clock goes on through pauses, so the next line is held against the time on it.
+                    if let second = TranscriptTimeBase.seconds(ofStamp: timestamp) {
+                        passed = TranscriptTimeBase.passedSeconds(of: second, since: meetingStart, after: passed,
+                                                                  timeZone: calendar.timeZone)
+                    }
                 }
             }
         }
@@ -370,6 +377,9 @@ struct MeetingTranscriptView: View {
     var audioHold: () -> MeetingAudioHold? = { nil }
     /// Told the least height in which three rows and one speaker lane both stand, zero without lanes.
     var onNeededHeight: (CGFloat) -> Void = { _ in }
+    /// Where the search stood before the words gave way, and what keeps it up to date.
+    var place: TranscriptPlace? = nil
+    var onPlace: (TranscriptPlace) -> Void = { _ in }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.meetingPlayerRenderPreview) private var playerPreview
     @Environment(\.meetingTranscriptRenderFind) private var renderFind
@@ -424,8 +434,12 @@ struct MeetingTranscriptView: View {
         following: Binding<TranscriptFollowingState>? = nil,
         onRecordingRead: @escaping (String, Bool) -> Void = { _, _ in },
         audioHold: @escaping () -> MeetingAudioHold? = { nil },
-        onNeededHeight: @escaping (CGFloat) -> Void = { _ in }
+        onNeededHeight: @escaping (CGFloat) -> Void = { _ in },
+        place: TranscriptPlace? = nil,
+        onPlace: @escaping (TranscriptPlace) -> Void = { _ in }
     ) {
+        self.place = place
+        self.onPlace = onPlace
         self.onNeededHeight = onNeededHeight
         self.speakerSections = speakerSections
         self.onQuoteTurn = onQuoteTurn
@@ -540,6 +554,10 @@ struct MeetingTranscriptView: View {
                         if let speaker = renderFind.speaker { findSpeaker = speaker }
                         pendingRenderFindIndex = renderFind.matchIndex
                         findQuery = renderFind.query
+                    } else if let place, findQuery.isEmpty, presetFindQuery == nil, place != TranscriptPlace() {
+                        findSpeaker = place.speaker
+                        pendingRenderFindIndex = place.matchIndex
+                        findQuery = place.query
                     } else {
                         applyPresetFindQuery(proxy: proxy)
                     }
@@ -605,6 +623,9 @@ struct MeetingTranscriptView: View {
             .onChange(of: findSpeaker) { _, _ in
                 readMatches()
                 selectMatch(0, proxy: proxy)
+            }
+            .onChange(of: TranscriptPlace(query: findQuery, speaker: findSpeaker, matchIndex: findIndex)) { _, now in
+                onPlace(now)
             }
             .onChange(of: quotedTurn, initial: true) { _, turn in onQuoteTurn(turn) }
             // A task keyed by the shown names, the zoom and the name font measures a changed
@@ -1081,7 +1102,100 @@ struct MeetingTranscriptView: View {
     }
 }
 
-// MARK: - 5. SPEAKER COLUMN WIDTH
+// MARK: - 5. PLACE IN THE WORDS
+
+/// What a reader was looking for, kept while the transcript gives way to its editor.
+struct TranscriptPlace: Equatable {
+    var query = ""
+    var speaker: String? = nil
+    var matchIndex: Int? = nil
+
+    /// Where the match the search stands on is in the stored words.
+    @MainActor
+    func editorRange(in stored: String) -> NSRange? {
+        let turns = TranscriptTurns.cachedTurns(from: stored)
+        let matches = TranscriptFind.matchIDs(in: turns, query: query, speaker: speaker)
+        guard let matchIndex, matches.indices.contains(matchIndex) else { return nil }
+        let words = stored as NSString
+        var from = 0
+        // Each turn is found after the one before it, so words said twice are told apart.
+        for turn in turns {
+            guard let line = turn.text.split(whereSeparator: \.isNewline).first else { continue }
+            let found = words.range(of: String(line), range: NSRange(location: from, length: words.length - from))
+            if turn.id == matches[matchIndex] {
+                let start = found.location == NSNotFound ? from : found.location
+                let match = words.range(of: query.trimmingCharacters(in: .whitespacesAndNewlines),
+                                        options: [.caseInsensitive, .diacriticInsensitive],
+                                        range: NSRange(location: start, length: words.length - start))
+                return match.location == NSNotFound ? nil : match
+            }
+            if found.location != NSNotFound { from = NSMaxRange(found) }
+        }
+        return nil
+    }
+}
+
+@MainActor
+final class TranscriptPlaceMemory {
+    var place = TranscriptPlace()
+}
+
+/// Puts the caret of the editor that holds `text` on `range` and brings it into view, once.
+struct TranscriptEditorReveal: NSViewRepresentable {
+    let range: NSRange?
+    let text: String
+
+    func makeNSView(context: Context) -> MarkerView { MarkerView() }
+
+    func updateNSView(_ view: MarkerView, context: Context) { view.reveal(range, in: text) }
+
+    final class MarkerView: NSView {
+        private var isPlaced = false
+        private var range: NSRange?
+        private var text = ""
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            place(tries: 10)
+        }
+
+        func reveal(_ range: NSRange?, in text: String) {
+            self.range = range
+            self.text = text
+            place(tries: 10)
+        }
+
+        /// The editor's text view stands only after the layout that made it, so this looks again.
+        private func place(tries: Int) {
+            guard !isPlaced, range != nil, tries > 0 else { return }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, !self.isPlaced, let range = self.range else { return }
+                guard let window = self.window, let field = window.contentView.flatMap(self.editor) else {
+                    self.place(tries: tries - 1)
+                    return
+                }
+                self.isPlaced = true
+                window.makeFirstResponder(field)
+                field.setSelectedRange(range)
+                field.scrollRangeToVisible(range)
+                // A page that scrolls as a whole holds the editor at its full height.
+                guard let page = MeetingPageScroll.page(around: field) else { return }
+                let screen = field.firstRect(forCharacterRange: range, actualRange: nil)
+                MeetingPageScroll.bring(field.convert(window.convertFromScreen(screen), from: nil),
+                                        of: field, centred: true, in: page)
+            }
+        }
+
+        private func editor(in view: NSView) -> NSTextView? {
+            if let field = view as? NSTextView, field.isEditable, field.string == text { return field }
+            return view.subviews.lazy.compactMap { self.editor(in: $0) }.first
+        }
+    }
+}
+
+// MARK: - 6. SPEAKER COLUMN WIDTH
 
 /// The speaker column grown for the longest shown name. Every row of the transcript shares the
 /// column and the words start that follows from it. The player starts its wave and its lanes on
@@ -1152,7 +1266,7 @@ extension PerformanceCounters.Name {
     static let transcriptSpeakerNameMeasurement = PerformanceCounters.Name(rawValue: "transcriptSpeakerNameMeasurement")
 }
 
-// MARK: - 6. TRANSCRIPT PLAYBACK AND SCROLL OBSERVERS
+// MARK: - 7. TRANSCRIPT PLAYBACK AND SCROLL OBSERVERS
 
 /// Reports the active turn whenever the playback clock or play state changes, so the page's
 /// scroll view keeps only the active row id and never rebuilds the list on every tick.
@@ -1228,4 +1342,12 @@ private struct TranscriptScrollObserver: NSViewRepresentable {
             if let observation { NotificationCenter.default.removeObserver(observation) }
         }
     }
+}
+
+/// Draws its content with whether the recording sounds, and nothing else on a tick.
+struct MeetingPlaybackReader<Content: View>: View {
+    @ObservedObject var playback: MeetingPlaybackModel
+    @ViewBuilder let content: (Bool) -> Content
+
+    var body: some View { content(playback.isPlaying) }
 }

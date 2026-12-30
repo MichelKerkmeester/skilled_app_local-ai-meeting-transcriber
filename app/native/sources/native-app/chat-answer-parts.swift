@@ -165,13 +165,13 @@ private struct ChatStepRow: View {
         HStack(alignment: .top, spacing: TranscriberTheme.spacing8) {
             VStack(spacing: 0) {
                 stepGlyph
-                    .frame(width: TranscriberTheme.spacing20, height: TranscriberTheme.spacing20)
+                    .frame(width: ChatAnswerPartsMetrics.stepSide, height: ChatAnswerPartsMetrics.stepSide)
                 if joinsNext {
                     TranscriberDivider(orientation: .vertical, tone: .list)
-                        .frame(height: TranscriberTheme.spacing12 + max(0, textHeight - TranscriberTheme.spacing20))
+                        .frame(height: TranscriberTheme.spacing12 + max(0, textHeight - ChatAnswerPartsMetrics.stepSide))
                 }
             }
-            .frame(width: TranscriberTheme.spacing20)
+            .frame(width: ChatAnswerPartsMetrics.stepSide)
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing2) {
                 Text(step.title)
                     .font(TranscriberTheme.calloutMedium())
@@ -197,7 +197,7 @@ private struct ChatStepRow: View {
         case .done:
             ZStack {
                 Circle()
-                    .stroke(TranscriberTheme.successText, lineWidth: rem(1.25))
+                    .stroke(TranscriberTheme.successText, lineWidth: ChatAnswerPartsMetrics.checkStroke)
                 TranscriberIcon(.check, size: rem(Self.checkSide))
                     .foregroundStyle(TranscriberTheme.successText)
             }
@@ -300,4 +300,10 @@ extension ChatPageStepLogic {
         guard let followUps else { return [] }
         return Array(followUps.prefix(2)).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
     }
+}
+
+private enum ChatAnswerPartsMetrics {
+    static var checkStroke: CGFloat { rem(1.25) }
+    /// The numbered circle of a step, and the column its connector runs in.
+    static var stepSide: CGFloat { rem(20) }
 }

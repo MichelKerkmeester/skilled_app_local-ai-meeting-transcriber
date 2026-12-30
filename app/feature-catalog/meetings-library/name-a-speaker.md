@@ -47,7 +47,7 @@ A failed write leaves the stored label and name as they were and shows the failu
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-transcript-view.swift` | Handler | line 313: MeetingTranscriptView.transcriptTurn wraps the row avatar and name in the speaker picker trigger |
+| `native/sources/native-app/meeting-transcript-view.swift` | Handler | line 320: MeetingTranscriptView.transcriptTurn wraps the row avatar and name in the speaker picker trigger |
 | `native/sources/native-app/transcript-speaker-picker.swift` | Handler | line 63: TranscriptSpeakerPicker.trigger opens Search people and TranscriptSpeakerPicker.sections builds the people, New person, Just this line and Clear name choices |
 | `native/sources/native-app/transcript-speaker-picker.swift` | Handler | line 249: TranscriptSpeakerPickWriter saves a whole-speaker or one-line pick and its Undo |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | `speakerSections` supplies the people and `applySpeakerPick` writes the choice and offers Undo |

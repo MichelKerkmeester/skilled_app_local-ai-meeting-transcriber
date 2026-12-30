@@ -69,7 +69,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no fixture meeting was recorded and none exists.
-- Undo: delete `lantern-notes.md` from the Desktop. Delete the fixture meeting from **Meetings** when your run is over and confirm the alert titled **Delete Meeting**.
+- Undo: delete `lantern-notes.md` from the Desktop. Delete the fixture meeting from **Meetings** when your run is over and confirm the alert titled **Delete meeting**.
 
 ---
 

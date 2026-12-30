@@ -10,7 +10,7 @@ The live instruction panel under the notch for working and review states.
 | Kind | Behaviour model with slots |
 | Swift type | `NotchLiveInstructionView` |
 | Code | [`notch-instruction.swift`](../../../../native/sources/native-app/design-system/organisms/notch-instruction.swift) |
-| Based on | [Untitled UI's public alerts page](https://www.untitledui.com/react/components/alerts) and React Aria Dialog |
+| Based on | [Untitled UI's public alerts page](https://www.untitledui.com/react/components/alerts) (public page, not in the open library) and React Aria Dialog |
 | Made for this app | Live instruction under the notch that leaves the keyboard with the front app. |
 
 ## When to use it
@@ -33,7 +33,7 @@ The live instruction panel under the notch for working and review states.
 | Collapse control | A compact quiet chevron with a 22 point target | No |
 | Request | The instruction words in 13 point medium | No |
 | Divider | A surface divider | No |
-| Working row | A `textSecondary` spinner, status and pinned Cancel action | Yes |
+| Working row | A `textLabel` spinner, status and pinned Cancel action | Yes |
 | Tool results | Up to three finished tool result rows, two lines each | Yes |
 | Outcome row | The outcome glyph, status and Dismiss | Yes |
 | Review block | The amber warning icon, Review needed lead line, reason, Dismiss and Review in app | Yes |
@@ -64,7 +64,7 @@ The live instruction panel under the notch for working and review states.
 | Finished without review | The outcome row alone, with no working row, Cancel or Review in app |
 | Review | The review block with its lead line, reason and actions |
 
-- The `textSecondary` spinner stays legible on black.
+- The `textLabel` spinner stays legible on black.
 - The review state leads with `warningText` and never claims the edit was applied.
 - The reason stays out when it repeats the lead line or the request.
 - The working row reads Working while finished operations are listed, so no operation shows twice.

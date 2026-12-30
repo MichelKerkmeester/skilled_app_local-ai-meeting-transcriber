@@ -381,7 +381,7 @@ public struct MeetingSplitService {
             throw MeetingSplitError.unreadableTimes
         }
         let fromZero = TranscriptTimeBase.countsFromZero(meeting, start: startDate, recordedLength: duration)
-        let startSecond = TranscriptTimeBase.secondOfDay(startDate)
+        var passed: TimeInterval = 0
         var buckets = Array(repeating: [String](), count: segments.count)
         var target = 0
         for line in lines {
@@ -389,9 +389,8 @@ public struct MeetingSplitService {
             if let stamp = TranscriptTimeBase.seconds(ofLine: line.trimmingCharacters(in: .whitespaces)) {
                 // The cuts are places in the recording. A line carries its time on the clock, unless its
                 // text counts from the start of the recording and is such a place already.
-                let offset = fromZero
-                    ? TimeInterval(stamp)
-                    : meeting.pauses.recordedSeconds(forClock: TranscriptTimeBase.clockSeconds(of: stamp, since: startSecond), from: startDate)
+                if !fromZero { passed = TranscriptTimeBase.passedSeconds(of: stamp, since: startDate, after: passed) }
+                let offset = fromZero ? TimeInterval(stamp) : meeting.pauses.recordedSeconds(forClock: passed, from: startDate)
                 target = segments.lastIndex { $0.start <= offset } ?? 0
             }
             buckets[target].append(line)

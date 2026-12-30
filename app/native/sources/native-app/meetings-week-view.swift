@@ -168,7 +168,7 @@ struct MeetingsWeekTimeline<NextLine: View>: View {
         }
         .background(TranscriberTheme.backgroundBase)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(TranscriberTheme.listHairline).frame(height: 1)
+            TranscriberDivider(tone: .list)
         }
         .overlay(alignment: .topLeading) {
             if pickerOpen {
@@ -553,7 +553,7 @@ private struct MeetingsWeekDayContent: View, Equatable {
         .background(hovering ? TranscriberTheme.backgroundHover.opacity(TranscriberTheme.opacityMedium) : Color.clear)
         .overlay(alignment: .leading) {
             if presentation.showsLeadingLine {
-                Rectangle().fill(TranscriberTheme.listHairline).frame(width: 1)
+                TranscriberDivider(orientation: .vertical, tone: .list)
             }
         }
         .onHover { hovering = $0 }

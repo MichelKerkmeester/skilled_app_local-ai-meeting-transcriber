@@ -54,6 +54,7 @@ A slider with a track, fill, marks and thumb, in a step form and a continuous ra
 | Dragged | The thumb follows the pointer and the value snaps to the nearest step |
 | Focused | Keyboard navigation draws the shared `transcriberFocusRing` on the thumb. A mouse drag leaves none |
 | Unset | Step form only: a hollow `backgroundBase` thumb with a 2 point `borderStrong` ring at the middle step |
+| Disabled | The whole slider fades to `disabledGraphic` |
 
 ## Keyboard and VoiceOver
 
@@ -92,6 +93,7 @@ A slider with a track, fill, marks and thumb, in a step form and a continuous ra
 <!-- component-pages:tokens:start -->
 | Role | Value | Meaning |
 |---|---|---|
+| `disabledGraphic` | `0.45` | The strength of a disabled shape that has no gray of its own, such as a switch track or a drawn mark. Disabled text takes `textTertiary` once and never this dimming as well. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `compactControlHeight` | `22 px` | The height of a compact control. |
 | `TranscriberSliderMetrics.thumbSide` | `14` | The side of a slider thumb. |

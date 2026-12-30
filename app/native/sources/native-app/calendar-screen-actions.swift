@@ -1,0 +1,177 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Calendar Screen Actions
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+// What the keys and the Actions panel do to the chosen event, so a person without a pointer can
+// make, open, move, resize, answer and delete one. Every change is a proposal to the commit gate.
+import Foundation
+import TranscriberCore
+
+@MainActor
+struct CalendarScreenActions {
+    let context: CalendarScreenContext
+
+    private var model: CalendarScreenModel { context.model }
+
+    // MARK: - 1. CHOSEN ITEM
+
+    /// The blocks of the shown days in the order they stand, earliest first.
+    var blocks: [CalendarScreenGridBlock] {
+        var seen: Set<TodayCardID> = []
+        return CalendarScreenGridModel.days(
+            context.span.days, inputs: context.data.inputs, now: context.now, proposals: model.pending,
+            draft: nil, calendar: context.calendar)
+            .flatMap { day in
+                day.blocks.map(\.block).sorted { ($0.start, $0.title) < ($1.start, $1.title) }
+            }
+            .filter { seen.insert($0.id).inserted }
+    }
+
+    var chosenEvent: UnifiedCalendarEvent? {
+        guard let id = model.chosenBlockID else { return nil }
+        if let event = blocks.first(where: { $0.id == id })?.event { return event }
+        return (context.data.allDayEvents + context.data.inputs.events)
+            .first { .event(CalendarAnswers.key($0)) == id }
+    }
+
+    func chooseBlock(forward: Bool) {
+        let order = blocks.map(\.id)
+        if let next = TranscriberListSelection.moved(model.chosenBlockID, in: order, by: forward ? 1 : -1) {
+            model.choose(.block(next))
+        }
+    }
+
+    // MARK: - 2. MAKE, MOVE, DELETE
+
+    func newEvent() {
+        let sources = CalendarScreenTargets.sources(
+            appState: context.appState, controller: context.controller, store: .standard)
+        model.choose(.draft(CalendarScreenColumnModel.newEvent(
+            on: context.calendar.startOfDay(for: context.appState.calendarPageDay), now: context.now,
+            sources: sources)))
+    }
+
+    /// False without a chosen event, so the key goes on to the window.
+    @discardableResult
+    func move(minutes: Int, days: Int) -> Bool {
+        change(.move) { slot in
+            // An all day event has no time of day to move.
+            guard !slot.isAllDay || minutes == 0 else { return nil }
+            guard let start = shifted(slot.start, days: days, minutes: minutes),
+                  let end = shifted(slot.end, days: days, minutes: minutes) else { return nil }
+            return CalendarEditSlot(start: start, end: end, isAllDay: slot.isAllDay)
+        }
+    }
+
+    @discardableResult
+    func lengthen(minutes: Int) -> Bool {
+        change(.resize) { slot in
+            guard !slot.isAllDay, let end = shifted(slot.end, days: 0, minutes: minutes),
+                  end.timeIntervalSince(slot.start) >= Double(CalendarScreenKeyLogic.snapMinutes) * 60
+            else { return nil }
+            return CalendarEditSlot(start: slot.start, end: end, isAllDay: false)
+        }
+    }
+
+    @discardableResult
+    func delete() -> Bool {
+        guard let event = chosenEvent else { return false }
+        context.gate.submit(CalendarEditProposal(kind: .delete, event: event, old: slot(of: event)))
+        return true
+    }
+
+    /// The gate says why an event cannot be changed, so nothing is checked here. A second press
+    /// starts from where the first one asked the event to go.
+    private func change(_ kind: CalendarEditKind, _ edit: (CalendarEditSlot) -> CalendarEditSlot?) -> Bool {
+        guard let event = chosenEvent else { return false }
+        let old = slot(of: event)
+        let waiting = model.pending.last { $0.event.map(CalendarAnswers.key) == CalendarAnswers.key(event) }
+        guard let new = edit(waiting?.new ?? old) else { return true }
+        context.gate.submit(CalendarEditProposal(kind: kind, event: event, old: old, new: new))
+        return true
+    }
+
+    private func slot(of event: UnifiedCalendarEvent) -> CalendarEditSlot {
+        CalendarEditSlot(start: event.startDate, end: event.endDate, isAllDay: event.isAllDay)
+    }
+
+    private func shifted(_ date: Date, days: Int, minutes: Int) -> Date? {
+        context.calendar.date(byAdding: .day, value: days, to: date)
+            .flatMap { context.calendar.date(byAdding: .minute, value: minutes, to: $0) }
+    }
+
+    // MARK: - 3. OPEN AND JOIN
+
+    /// The first coming event of the shown days that has a link to join.
+    var nextJoin: UnifiedCalendarEvent? {
+        blocks.filter { $0.meetingID == nil && !$0.isDeclined }
+            .compactMap(\.event)
+            .first { $0.meetingURL != nil && $0.endDate > context.now }
+    }
+
+    /// Joins a coming event, or adds one without a link to the meetings, as the present page does.
+    private func join(_ event: UnifiedCalendarEvent) -> Bool {
+        let inputs = context.data.inputs
+        guard event.endDate > context.now else { return false }
+        switch TodayEventPrimary.resolve(
+            hasMeetingURL: event.meetingURL != nil, joinDefault: inputs.joinDefault,
+            isRecordingBusy: inputs.isRecordingBusy) {
+        case .join(let action):
+            context.controller.joinCalendarEvent(event, action: action)
+        case .addToMeetings:
+            context.controller.createMeetingFromCalendarEvent(event, folderID: nil)
+            model.reload()
+        }
+        return true
+    }
+
+    @discardableResult
+    func joinNext() -> Bool {
+        nextJoin.map(join) ?? false
+    }
+
+    /// Return: the chosen meeting's page or the chosen event's join, else the next join.
+    @discardableResult
+    func openChosen() -> Bool {
+        guard let id = model.chosenBlockID else { return joinNext() }
+        if let meetingID = blocks.first(where: { $0.id == id })?.meetingID {
+            context.controller.showMeetingDocument(id: meetingID)
+            return true
+        }
+        return chosenEvent.map(join) ?? false
+    }
+
+    // MARK: - 4. ACTIONS PANEL
+
+    /// The rows of the chosen event: move and resize with their keys, then what its right click
+    /// menu holds.
+    func chosenSections() -> [TranscriberActionSection] {
+        guard let event = chosenEvent else { return [] }
+        let menu = CalendarScreenBlockMenu.sections(for: event, context: context)
+        guard !menu.isEmpty, event.canModify else { return menu }
+        let step = CalendarScreenKeyLogic.snapMinutes
+        func row(_ id: String, _ title: String, _ symbol: String, _ shortcut: TranscriberShortcut,
+                 _ run: @escaping () -> Void) -> TranscriberAction {
+            TranscriberAction(id: id, title: title, symbol: symbol, shortcut: shortcut, perform: run)
+        }
+        var rows = [
+            row("move-day-back", CalendarScreenCopy.dayBack, "arrow.left",
+                TranscriberShortcut(key: .leftArrow, .command)) { move(minutes: 0, days: -1) },
+            row("move-day-on", CalendarScreenCopy.dayOn, "arrow.right",
+                TranscriberShortcut(key: .rightArrow, .command)) { move(minutes: 0, days: 1) },
+        ]
+        if !event.isAllDay {
+            rows += [
+                row("move-earlier", CalendarScreenCopy.earlier(step), "arrow.up",
+                    TranscriberShortcut(key: .upArrow, .command)) { move(minutes: -step, days: 0) },
+                row("move-later", CalendarScreenCopy.later(step), "arrow.down",
+                    TranscriberShortcut(key: .downArrow, .command)) { move(minutes: step, days: 0) },
+                row("shorter", CalendarScreenCopy.shorter(step), "minus",
+                    TranscriberShortcut(key: .upArrow, [.command, .shift])) { lengthen(minutes: -step) },
+                row("longer", CalendarScreenCopy.longer(step), "plus",
+                    TranscriberShortcut(key: .downArrow, [.command, .shift])) { lengthen(minutes: step) },
+            ]
+        }
+        return [TranscriberActionSection(id: "chosen", title: event.title, actions: rows)] + menu
+    }
+}

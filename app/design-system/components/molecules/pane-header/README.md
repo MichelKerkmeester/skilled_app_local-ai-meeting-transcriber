@@ -10,7 +10,7 @@ The header row of a detail pane, a main-window page, a full-width library page o
 | Kind | Single part |
 | Swift type | `TranscriberPaneHeader` |
 | Code | [`pane-header.swift`](../../../../native/sources/native-app/design-system/molecules/pane-header.swift) |
-| Based on | [Untitled UI's public page headers page](https://www.untitledui.com/react/components/page-headers) |
+| Based on | [Untitled UI's public page headers page](https://www.untitledui.com/react/components/page-headers) (public page, not in the open library) |
 | Made for this app | Header slots in the pane title role. |
 
 ## When to use it

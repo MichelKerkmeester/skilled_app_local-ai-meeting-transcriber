@@ -705,7 +705,7 @@ enum DictionaryTable {
     /// Whether a Match column of this width holds `form`. The layout rounds widths down, so a
     /// column at its floor is up to a point short of the zoomed floor, as 105 is of 105.6 at 110
     /// percent, and the floor is rounded the same way here.
-    static func fits(_ form: MatchForm, columnWidth: CGFloat?, scale: CGFloat = rem(1)) -> Bool {
+    static func fits(_ form: MatchForm, columnWidth: CGFloat?, scale: CGFloat = TranscriberTheme.zoom.factor) -> Bool {
         (columnWidth ?? 0) >= (form.minWidth * scale).rounded(.down)
     }
 
@@ -989,7 +989,7 @@ struct DictionaryColumns: Equatable {
     /// The room the overflow count keeps in every Tags cell, measured once for a three digit
     /// count and its hover padding, so no row measures its own count while it draws.
     static func tagOverflowWidth() -> CGFloat {
-        TranscriberTableMeasurement.textWidth("+999", size: 11, weight: .medium)
+        TranscriberTableMeasurement.textWidth("+999", size: TranscriberStep.text11, weight: .medium)
             + 2 * TranscriberTheme.spacing4
     }
 

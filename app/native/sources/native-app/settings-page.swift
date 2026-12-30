@@ -264,7 +264,7 @@ enum SettingsPageMetrics {
     /// `below` drawn points under the panel's top. It keeps a margin clear of that edge.
     static func jumpPanelRoom(below: CGFloat, factor: CGFloat) -> CGFloat {
         let metrics = TranscriberMetrics(factor: factor)
-        return max(0, below - metrics.spacing12) / metrics.rem(1)
+        return max(0, below - metrics.spacing12) / metrics.factor
     }
 
     /// The drawn widths for a window and zoom: the form's side margin, its column and the side
@@ -1624,6 +1624,6 @@ struct SettingsWindowResults: View {
 /// Local insets for the settings page search empty state and results list. The theme applies
 /// the window zoom when it reads a length.
 private enum SettingsWindowSearchMetrics {
-    static var emptyStateTopInset: CGFloat { rem(48) }
+    static var emptyStateTopInset: CGFloat { TranscriberSharedSize.emptyStateTopInset }
     static var resultsBottomInset: CGFloat { rem(TranscriberStep.space10) }
 }

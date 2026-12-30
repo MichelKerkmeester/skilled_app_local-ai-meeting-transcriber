@@ -156,13 +156,13 @@ struct ChatRecordingFileGlyph: View {
                 path.addLine(to: CGPoint(x: drawnWidth * 0.05, y: drawnHeight * 0.97))
                 path.closeSubpath()
             }
-            .stroke(ink, lineWidth: rem(1.25))
+            .stroke(ink, lineWidth: ChatSourceOutlineMetrics.stroke)
             Path { path in
                 path.move(to: CGPoint(x: drawnWidth * 0.62, y: drawnHeight * 0.03))
                 path.addLine(to: CGPoint(x: drawnWidth * 0.62, y: drawnHeight * 0.23))
                 path.addLine(to: CGPoint(x: drawnWidth * 0.94, y: drawnHeight * 0.23))
             }
-            .stroke(ink, lineWidth: rem(1.25))
+            .stroke(ink, lineWidth: ChatSourceOutlineMetrics.stroke)
         }
     }
 }
@@ -525,4 +525,8 @@ struct ChatSourcePane: View {
             loadedMeetingID = nil
         }
     }
+}
+
+private enum ChatSourceOutlineMetrics {
+    static var stroke: CGFloat { rem(1.25) }
 }

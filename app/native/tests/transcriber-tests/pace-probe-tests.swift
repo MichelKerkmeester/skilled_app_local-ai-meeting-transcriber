@@ -181,6 +181,40 @@ struct QuietPaceTests {
                 "back to the list ran the hidden folded composer body")
     }
 
+    @Test("a minute that passes rebuilds no rows, a day that passes does")
+    @MainActor
+    func passingMinuteKeepsRows() async throws {
+        let fixture = try PaceFixture()
+        defer { fixture.close() }
+        try fixture.prepare()
+        fixture.hostDashboard()
+        fixture.draw()
+        try await fixture.settle(1_500)
+        fixture.showList()
+        try await fixture.settle(800)
+        let start = fixture.clock
+
+        let beforeMinute = fixture.counters()
+        fixture.setClock(start.addingTimeInterval(60))
+        fixture.draw()
+        try await fixture.settle(400)
+        let minute = fixture.delta(from: beforeMinute)
+        fixture.report("a minute passes", before: beforeMinute)
+        for name in ["foldersContentBuild", "foldersMeetingRowRuns", "foldersPlaceRowRuns",
+                     "foldersSummariesBuilds", "foldersWeekEventsBuilds", "foldersTreeIndexBuilds"] {
+            #expect(minute[name, default: 0] == 0, "a passing minute ran \(name) \(minute[name, default: 0]) times")
+        }
+
+        let beforeDay = fixture.counters()
+        fixture.setClock(start.addingTimeInterval(86_400))
+        fixture.draw()
+        try await fixture.settle(400)
+        let day = fixture.delta(from: beforeDay)
+        fixture.report("a day passes", before: beforeDay)
+        #expect(day["foldersContentBuild", default: 0] >= 1, "a passing day kept the page content")
+        #expect(day["foldersMeetingRowRuns", default: 0] > 0, "a passing day kept the row words")
+    }
+
     @Test("open Chat builds the history once and keeps the hidden composer still")
     @MainActor
     func openChatBuildsOnce() async throws {
@@ -432,10 +466,22 @@ private final class PaceFixture {
         }
     }
 
+    /// The clock the page reads. It stands still, so no test falls on a passing minute, and a
+    /// test moves it on purpose.
+    private(set) var clock = TodayOverviewMemory.minuteStart(Date())
+
+    private func dashboard() -> AnyView {
+        AnyView(DashboardRootView(appState: state, controller: controller, sidebarPresentation: presentation)
+            .environment(\.meetingsTodayNow, clock))
+    }
+
+    func setClock(_ moment: Date) {
+        clock = moment
+        host.rootView = dashboard()
+    }
+
     func hostDashboard() {
-        let dashboard = DashboardRootView(
-            appState: state, controller: controller, sidebarPresentation: presentation)
-        host = NSHostingView(rootView: AnyView(dashboard))
+        host = NSHostingView(rootView: dashboard())
         let size = NSSize(width: 2160, height: 1269)
         window = PinnedScaleWindow(
             contentRect: NSRect(x: -20_000, y: -20_000, width: size.width, height: size.height),

@@ -43,7 +43,7 @@ struct ShortcutsRowsTests {
         #expect(screenHelp("Merge with another person", .people) == "Join two entries of one person.")
         // Fails when a present row falls back to the generic line instead of its own.
         #expect(entries.allSatisfy { !$0.help.isEmpty && $0.help != "Use the key for this action." && $0.help.hasSuffix(".") })
-        #expect(ShortcutsTableLogic.screenEntries.count == 35)
+        #expect(ShortcutsTableLogic.screenEntries.count == 36)
     }
 
     @Test("menu rows carry the help of the action their title names")

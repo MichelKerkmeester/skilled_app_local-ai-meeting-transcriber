@@ -129,9 +129,9 @@ The right rail of a finished meeting page for people, chapters and related meeti
 | Role | Value | Meaning |
 |---|---|---|
 | `backgroundBase` | `#0F0D0B` | The page and the sidebar column beside it. |
-| `MeetingPageMetrics.railPaddingHorizontal` | `16` | The horizontal padding of the context rail. |
-| `MeetingPageMetrics.railSectionSpacing` | `16` | The spacing between context rail sections. |
-| `MeetingPageMetrics.railPaddingVertical` | `12` | The vertical padding of the context rail. |
+| `MeetingPageMetrics.railPaddingHorizontal` | `TranscriberStep.space16` | The horizontal padding of the context rail. |
+| `MeetingPageMetrics.railSectionSpacing` | `TranscriberStep.space16` | The spacing between context rail sections. |
+| `MeetingPageMetrics.railPaddingVertical` | `TranscriberStep.space12` | The vertical padding of the context rail. |
 | `MeetingPageMetrics.railPlateOutset` | `8` | How far the plate of a row hangs outside the column, so its glyph stands under the headings. |
 | `spacing8` | `8 px` | A gap or inset of 8 points on the shared spacing scale. |
 | `MeetingPageMetrics.railHeadingSize` | `TranscriberStep.text16` | The font size of a context rail heading. |
@@ -139,7 +139,7 @@ The right rail of a finished meeting page for people, chapters and related meeti
 | `MeetingPageMetrics.railHeadingHeight` | `24` | The height of a context rail heading line. |
 | `MeetingPageMetrics.railLabelSize` | `TranscriberStep.text13` | The font size of a context rail section label. |
 | `textTertiary` | `#8C8D8D` | Tertiary text such as metadata and placeholder words. |
-| `MeetingPageMetrics.railHeadingGap` | `8` | The gap after a context rail heading. |
+| `MeetingPageMetrics.railHeadingGap` | `TranscriberStep.space8` | The gap after a context rail heading. |
 | `MeetingPageMetrics.railPersonRowHeight` | `44` | The height of a rail person row. |
 | `MeetingPageMetrics.personCardWidth` | `306` | The width of the person card on the meeting page. |
 | `MeetingPageMetrics.railPersonAvatarSize` | `24` | The size of a rail person avatar. |

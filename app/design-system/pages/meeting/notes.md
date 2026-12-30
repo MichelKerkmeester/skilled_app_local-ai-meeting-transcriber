@@ -63,8 +63,8 @@ This guide explains how the notes of one meeting are edited, copied and regenera
 
 ### Regenerate and template
 
-- Change template picks a template and applies it with Command-R.
-- Choosing a template on a finished meeting stores the choice until Command-R.
+- Change template picks a template and applies it with Control-Command-R.
+- Choosing a template on a finished meeting stores the choice until Control-Command-R.
 - Regenerate is disabled while a summary runs or while notes or transcript are edited.
 - A missing summary provider explains how to set one up in Settings.
 - Restore previous notes writes back the notes that the last summary replaced.

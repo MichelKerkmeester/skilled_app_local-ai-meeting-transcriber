@@ -10,7 +10,7 @@ The left Setup rail of the onboarding window and the first-start checklist row.
 | Kind | Behaviour model with slots |
 | Swift type | `TranscriberSetupSteps` |
 | Code | [`setup-steps.swift`](../../../../native/sources/native-app/design-system/molecules/setup-steps.swift) |
-| Based on | [Untitled UI's public progress steps page](https://www.untitledui.com/react/components/progress-steps) and Raycast sidebar |
+| Based on | [Untitled UI's public progress steps page](https://www.untitledui.com/react/components/progress-steps) (public page, not in the open library) and Raycast sidebar |
 | Made for this app | A rail with the privacy note and a checklist that opens in place. |
 
 ## When to use it

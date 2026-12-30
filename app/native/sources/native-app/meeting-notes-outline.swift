@@ -99,6 +99,8 @@ struct MeetingNotesProofPane: View {
     let timeLabel: String
     let subtitle: String
     let canPlay: Bool
+    /// True while the recording sounds, so the press that started it can stop it.
+    var isPlaying = false
     var storedWidth: CGFloat? = nil
     let onPlay: () -> Void
     let onClose: () -> Void
@@ -122,12 +124,14 @@ struct MeetingNotesProofPane: View {
     }
 
     private var playButton: some View {
-        Button(action: onPlay) {
-            TranscriberButtonLabel(NotesCopy.Outline.play, leading: .play)
+        let help = isPlaying ? NotesCopy.Outline.pause : NotesCopy.Outline.playFrom(timeLabel)
+        return Button(action: onPlay) {
+            TranscriberButtonLabel(isPlaying ? NotesCopy.Outline.pause : NotesCopy.Outline.play,
+                                   leading: isPlaying ? .pause : .play)
         }
         .buttonStyle(.transcriber(.secondary, size: .regular))
-        .transcriberHelp(NotesCopy.Outline.playFrom(timeLabel))
-        .accessibilityLabel(NotesCopy.Outline.playFrom(timeLabel))
+        .transcriberHelp(help)
+        .accessibilityLabel(help)
     }
 
     private var turns: some View {

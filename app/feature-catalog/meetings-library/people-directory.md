@@ -40,8 +40,8 @@ Each person row starts with a `PeopleMonogram`, a round badge that shows the ini
 | `native/sources/native-app/meetings-view.swift` | Handler | line 1726: MeetingPeopleDirectory holds the search field, the person list and the merge review that the "Meetings view" picker switches to |
 | `native/sources/native-app/global-search-worker.swift` | Shared | `duplicatePeople`, `mergePeople` and `undoPeopleMerge` behind the directory |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | `searchMeetingPeople`, `duplicateMeetingPeople`, `mergeMeetingPeople` and `undoMeetingPeopleMerge` |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1903: moveSpeakerRows moves the voice prints and the speaker names onto the kept person, copies the rejections and journals the rows for the undo |
-| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1991: restoreSpeakerRows returns the moved voice prints, names and dropped name entries to their own people when the merge is undone |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1907: moveSpeakerRows moves the voice prints and the speaker names onto the kept person, copies the rejections and journals the rows for the undo |
+| `native/sources/transcriber-core/speaker-identity-store.swift` | Shared | line 1995: restoreSpeakerRows returns the moved voice prints, names and dropped name entries to their own people when the merge is undone |
 | `native/sources/native-app/controller.swift` | Handler | `showMeetingDocument` opens the meeting a person attended |
 
 ### Validation And Tests

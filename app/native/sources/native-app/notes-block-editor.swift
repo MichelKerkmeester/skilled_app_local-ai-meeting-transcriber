@@ -1372,7 +1372,7 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             if span.styles.contains(.inlineCode) {
                 let smallest = textSize(NotesEditorMetrics.inlineCodeSmallestSize)
                 // token-exempt(fontCall): the inline code face keeps the system monospaced face at its measured size
-                font = NSFont.monospacedSystemFont(ofSize: max(smallest, baseSize - rem(1)), weight: .regular)
+                font = NSFont.monospacedSystemFont(ofSize: max(smallest, baseSize - rem(NotesEditorMetrics.codeSizeStep)), weight: .regular)
             }
             attributed.addAttribute(.font, value: font, range: range)
             if span.styles.contains(.underline) {
@@ -4133,7 +4133,7 @@ struct NotesBlockEditor: View {
         // A template layout is only as high as its text and clips nothing, so its bar may reach past it.
         // The room above the first line stands inside the scroll view now, so the top of the pane
         // is the edge the bar stays under and no gap is kept above it.
-        let y = NotesEditorLayout.barTop(selection: anchor, topGap: 0, height: floatingBarSize.height / rem(1),
+        let y = NotesEditorLayout.barTop(selection: anchor, topGap: 0, height: floatingBarSize.height / TranscriberTheme.zoom.factor,
                                          pageHeight: layout == nil ? height : nil, nextRow: lineUnder(anchor))
         return CGRect(origin: CGPoint(x: x, y: y), size: floatingBarSize)
     }
@@ -4627,7 +4627,7 @@ struct NotesBlockEditor: View {
         let wanted = TranscriberMenuPanelLayout.estimatedHeight(sections: root, variant: .listWithField, roomCap: TranscriberPagePanelLayout.tallest)
         let wantedBeside = TranscriberMenuPanelLayout.estimatedHeight(
             sections: [TranscriberBlockActionMenu.turnIntoSection()], variant: .list,
-            pageTitle: NotesBlockEditorSession.turnIntoTitle, roomCap: TranscriberPagePanelLayout.tallest) + step / rem(1)
+            pageTitle: NotesBlockEditorSession.turnIntoTitle, roomCap: TranscriberPagePanelLayout.tallest) + step / TranscriberTheme.zoom.factor
         return TranscriberPagePanel(
             anchor: anchor, width: isBeside ? both : TranscriberBlockActionMenu.width,
             wantedHeight: holdsBoth ? max(wanted, wantedBeside) : wanted,
@@ -4668,7 +4668,7 @@ struct NotesBlockEditor: View {
                         emptyMessage: NotesCopy.Editor.noMatchingTypes,
                         showsFilterField: false,
                         onBack: { session.menu.back() },
-                        maximumHeight: max(maximumHeight - step / rem(1), 0),
+                        maximumHeight: max(maximumHeight - step / TranscriberTheme.zoom.factor, 0),
                         onHover: { session.menu.selection = $0 },
                         listedSections: state.currentSections(root: root),
                         onRun: { choose($0, root: root) })
@@ -4683,7 +4683,7 @@ struct NotesBlockEditor: View {
     private func slashMenu(blockID: UUID, anchor: CGRect, surfaceWidth: CGFloat) -> some View {
         // The menu lies over the window, not inside the note, so the window and not the text column
         // limits its width.
-        let room = surfaceWidth / rem(1) - 2 * TranscriberPagePanelLayout.margin
+        let room = surfaceWidth / TranscriberTheme.zoom.factor - 2 * TranscriberPagePanelLayout.margin
         let panelWidth = min(TranscriberSlashInserterModel.width, room)
         let columns = NotesEditorLayout.slashColumns(session.slashColumns, panelWidth: panelWidth)
         let wanted = columns.map { column in
@@ -5026,9 +5026,7 @@ struct NotesBlockEditor: View {
 
     /// The rule under a row that is drawn outside the text view.
     private var listRule: some View {
-        Rectangle()
-            .fill(TranscriberTheme.listHairline)
-            .frame(height: TranscriberTheme.hairline)
+        TranscriberDivider(tone: .list)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
@@ -5626,10 +5624,7 @@ private struct NotesDueMenu: View {
     }
 
     private var rule: some View {
-        Rectangle()
-            .fill(TranscriberTheme.listHairline)
-            .frame(height: TranscriberTheme.hairline)
-            .accessibilityHidden(true)
+        TranscriberDivider(tone: .list)
     }
 
     private func rows(_ section: TranscriberActionSection) -> some View {

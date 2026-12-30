@@ -10,8 +10,8 @@ One notice model for inline updates, errors, success and progress states, for an
 | Kind | Single part |
 | Swift type | `TranscriberNotice` |
 | Code | [`notice.swift`](../../../../native/sources/native-app/design-system/molecules/notice.swift) |
-| Based on | [Untitled UI's public alerts and notifications pages](https://www.untitledui.com/react/components/alerts) |
-| Made for this app | One part for panel, bar, banner, toast and blocker notes in the app's surfaces. |
+| Based on | [Untitled UI's public alerts and notifications pages](https://www.untitledui.com/react/components/alerts) (public page, not in the open library) |
+| Made for this app | One part for panel, bar, banner, toast and blocker notes. A failure that appears is spoken once. |
 
 ## When to use it
 
@@ -22,6 +22,7 @@ One notice model for inline updates, errors, success and progress states, for an
 - The meeting page processing banner.
 - A blocker card that states why a surface cannot act and its one remedy.
 - The `outcome` for Undo after a move or Try again after a failure.
+- The `outcome` without an action after a delete of a folder, template or voice sample.
 - The `compact` form in a narrow column, such as under the sidebar recording row.
 - An action such as Retry, Remove line repair, Back to meetings or the blocker's button.
 
@@ -100,7 +101,7 @@ One notice model for inline updates, errors, success and progress states, for an
 ### Bar and banner
 
 - The bar draws one line, with a `textPrimary` title.
-- A `failure` or `warning` bar glyph uses `warningText`. Other bar glyphs use `textSecondary`.
+- A `failure` or `warning` bar glyph uses `warningText`. Other bar glyphs use `textTertiary`.
 - The banner stands a spinner, its text and an optional action on the first line. The message takes at most two lines.
 
 ### Outcome and blocker
@@ -113,7 +114,7 @@ One notice model for inline updates, errors, success and progress states, for an
 
 ### Toast
 
-- The toast draws one `caption` `textSecondary` line. Its action is a `captionMedium` `accentText` text link.
+- The toast draws one `caption` `textRow` line. Its action is a `captionMedium` `accentText` text link.
 
 ### Progress banner
 
@@ -146,6 +147,7 @@ One notice model for inline updates, errors, success and progress states, for an
 - The banner spinner reads `title ?? "In progress"`. The spinners in `panel` and `progressBanner` are hidden.
 - A notice never carries meaning in hue alone, because the message says the state in words.
 - The toast line is marked as frequently updating.
+- A failure that appears is spoken once, its title and its message.
 - The bar combines into one element when it has a symbol with no close button and no action.
 
 ## Properties
@@ -230,8 +232,8 @@ One notice model for inline updates, errors, success and progress states, for an
 | `MeetingPageMetrics.processingDetailSize` | `TranscriberStep.text13` | The font size of the processing banner detail line. |
 | `MeetingPageMetrics.processingActionHeight` | `28` | The height of the processing banner action. |
 | `listHairline` | `#24201E` | The rule under a search bar, between columns and above a list action bar. |
-| `MeetingPageMetrics.processingBannerPaddingX` | `24` | The horizontal padding of the processing banner. |
-| `MeetingPageMetrics.processingBannerPaddingY` | `16` | The vertical padding of the processing banner. |
+| `MeetingPageMetrics.processingBannerPaddingX` | `TranscriberStep.space24` | The horizontal padding of the processing banner. |
+| `MeetingPageMetrics.processingBannerPaddingY` | `TranscriberStep.space16` | The vertical padding of the processing banner. |
 | `MeetingPageMetrics.processingStatusSize` | `TranscriberStep.text13` | The font size of processing status row text. |
 | `MeetingPageMetrics.processingLabelColumnWidth` | `140` | The width of the processing status label column. |
 | `MeetingPageMetrics.processingStatusRowHeight` | `32` | The height of a processing status row. |

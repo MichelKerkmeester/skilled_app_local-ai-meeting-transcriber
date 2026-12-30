@@ -226,7 +226,9 @@ struct CalendarHoursBoard {
     let canDrag: @MainActor (UnifiedCalendarEvent) -> Bool
 
     /// The strip at the lower edge of a block that changes its length.
-    static func edgeHeight(blockHeight: CGFloat) -> CGFloat { min(rem(6), blockHeight / 3) }
+    /// How much of the lower edge takes hold of the end.
+    static let edgeGrab: CGFloat = 6
+    static func edgeHeight(blockHeight: CGFloat) -> CGFloat { min(rem(edgeGrab), blockHeight / 3) }
 
     static func y(_ minute: Int) -> CGFloat {
         rem(CalendarScreenGridMetrics.topInset + CGFloat(Double(minute) / 60 * CalendarScreenGridModel.hourHeight))
@@ -467,8 +469,8 @@ struct CalendarStripBoard {
     }
 
     private func frame(first: Int, last: Int, row: Int) -> CGRect {
-        CGRect(x: CGFloat(first) * columnWidth + rem(1), y: CGFloat(row) * rem(CalendarScreenBarMetrics.pitch),
-               width: max(CGFloat(last - first + 1) * columnWidth - rem(2), 0),
+        CGRect(x: CGFloat(first) * columnWidth + TranscriberTheme.spacing2 / 2, y: CGFloat(row) * rem(CalendarScreenBarMetrics.pitch),
+               width: max(CGFloat(last - first + 1) * columnWidth - TranscriberTheme.spacing2, 0),
                height: rem(CalendarScreenBarMetrics.height))
     }
 
@@ -582,8 +584,8 @@ struct CalendarMonthBoard {
 
     private func lineFrame(_ index: Int, line: Int) -> CGRect {
         let cell = cellFrame(index)
-        return CGRect(x: cell.minX + rem(2), y: cell.minY + numberHeight + CGFloat(line) * pitch,
-                      width: max(cell.width - rem(4), 0), height: rem(CalendarScreenBarMetrics.height))
+        return CGRect(x: cell.minX + TranscriberTheme.spacing2, y: cell.minY + numberHeight + CGFloat(line) * pitch,
+                      width: max(cell.width - TranscriberTheme.spacing4, 0), height: rem(CalendarScreenBarMetrics.height))
     }
 
     @MainActor

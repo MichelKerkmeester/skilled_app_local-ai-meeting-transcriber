@@ -92,7 +92,7 @@ A new page is being built beside this one, in `calendar-screen*.swift`. It stand
 
 ### Month
 
-- Today is marked only by its number in a filled circle. A day gets no plate on hover.
+- Today is marked only by the mark of the month grid on its number: a quiet disc with a coral dot. A day gets no plate on hover.
 - A hovered day shows its state on its number only. The more line carries its own hover.
 - A press on a day chooses it without a pane. A press on a meeting line chooses that meeting for the pane beside the month grid.
 - The more line, a double press and Return open the day.
@@ -117,6 +117,22 @@ A new page is being built beside this one, in `calendar-screen*.swift`. It stand
 - `Return`: opens the chosen block or day.
 - `Command-T`: joins the next meeting.
 - `Escape`: closes the picker or the meeting pane.
+
+### Keys of the new page
+
+The new page stands behind its preference. It keeps the keys above, but not in a field, and no key steps to other days under an open form.
+
+- `C`: a new event.
+- `J` and `K`: one step back and on.
+- `1` to `9`: a run of that many days.
+- `/`: searches the calendar. `?`: opens the Actions panel, which lists every command with its key.
+- `[` and `]`: show or hide the calendar column and the details panel.
+
+### Keys for the chosen event and the picker
+
+- `Up` and `Down`: choose the block before or after. While the date picker is open the arrows move its day and `Return` takes it.
+- `Command` with an arrow: moves the chosen event a quarter hour or a day. With `Shift`, moves its end.
+- `Delete`: deletes the chosen event after the question. `Command-Z`: takes the last change back.
 
 ### VoiceOver
 

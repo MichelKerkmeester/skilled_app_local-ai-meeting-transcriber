@@ -978,6 +978,6 @@ struct SettingsResultChevron: View {
 /// Local insets for the settings search results list. The theme applies the window zoom when it
 /// reads a length.
 private enum SettingsSectionListMetrics {
-    static var emptyStateTopInset: CGFloat { rem(48) }
+    static var emptyStateTopInset: CGFloat { TranscriberSharedSize.emptyStateTopInset }
     static var resultsVerticalInset: CGFloat { rem(TranscriberStep.space10) }
 }

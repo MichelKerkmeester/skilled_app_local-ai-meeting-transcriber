@@ -66,7 +66,7 @@ One joined bar of mutually exclusive choices, such as view modes or a meeting st
 | Hover | The shared button hover feedback shows on the pointer's button |
 | Pressed | The shared button pressed feedback shows |
 | Focused | The shared focus ring on the focused button. Keyboard navigation only, never after a click |
-| Disabled | The whole bar fades to `disabledGraphic` |
+| Disabled | Each segment fades once to `disabledGraphic`. The bar never fades them a second time |
 
 - Choosing cross-fades the fills briefly. Reduce Motion applies the change at once.
 

@@ -6,6 +6,8 @@ import SwiftUI
 
 /// The numbers of the media transport row.
 enum TranscriberPlayerMetrics {
+    /// A play triangle looks left of centre until it moves this far right.
+    static var playGlyphNudge: CGFloat { rem(1) }
     static let playSize: CGFloat = 30
     static let skipTarget: CGFloat = 28
     static let skipGlyph: CGFloat = TranscriberStep.glyph20
@@ -28,7 +30,7 @@ struct TranscriberPlayerControls: View {
             Button(action: onTogglePlayback) {
                 TranscriberIcon(isPlaying ? .pause : .play, size: TranscriberTheme.glyphMedium, weight: .state)
                     // The play triangle sits optically centred a point to the right.
-                    .offset(x: isPlaying ? 0 : rem(1))
+                    .offset(x: isPlaying ? 0 : TranscriberPlayerMetrics.playGlyphNudge)
                     .frame(width: rem(TranscriberPlayerMetrics.playSize), height: rem(TranscriberPlayerMetrics.playSize))
             }
             .buttonStyle(TranscriberPlayerButtonStyle())

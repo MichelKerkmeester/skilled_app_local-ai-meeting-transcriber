@@ -135,6 +135,7 @@ Dictionary lists custom words, heard forms and corrections and reviews suggestio
 - The header box reads as shown words marked, with a selected, partly selected or not selected value.
 - The match cell reads its percent and band and steps one point.
 - The bulk buttons name the number of words they change.
+- After a delete the choice moves to the neighbouring word.
 - The review sentence reads Heard, the word, the meeting title and its text.
 
 ## Change this page

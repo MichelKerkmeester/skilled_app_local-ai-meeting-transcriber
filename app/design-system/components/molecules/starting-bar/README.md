@@ -68,7 +68,7 @@ The state row of a meeting that is asked for and records nothing yet.
 <!-- component-pages:tokens:start -->
 | Role | Value | Meaning |
 |---|---|---|
-| `MeetingPageMetrics.recordingBarGap` | `12` | The gap between recording bar parts. |
+| `MeetingPageMetrics.recordingBarGap` | `TranscriberStep.space12` | The gap between recording bar parts. |
 | `MeetingPageMetrics.recordingLabelSize` | `TranscriberStep.text13` | The font size of the recording bar title label. |
 | `textPrimary` | `#FFFFFF` | Primary text on every surface. |
 | `MeetingPageMetrics.recordingModeSize` | `TranscriberStep.text13` | The font size of the recording bar mode line. |

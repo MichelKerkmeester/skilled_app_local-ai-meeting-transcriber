@@ -14,7 +14,6 @@ struct TranscriberTextButton: View {
     let color: Color
     let action: () -> Void
     @Environment(\.transcriberZoomExempt) private var exempt
-    @Environment(\.transcriberLooksEnabled) private var isEnabled
     private var m: TranscriberMetrics { exempt ? .fixed : .live }
 
     init(_ title: String, font: Font? = nil, color: Color = TranscriberTheme.textPrimary, action: @escaping () -> Void) {
@@ -28,7 +27,7 @@ struct TranscriberTextButton: View {
         Button(action: action) {
             Text(title)
                 .font(font ?? m.captionMedium())
-                .foregroundStyle(isEnabled ? color : TranscriberTheme.textTertiary)
+                .foregroundStyle(color)
                 .transcriberCut(title)
                 .padding(.horizontal, m.spacing8)
                 .frame(minHeight: m.controlHeight)

@@ -58,7 +58,8 @@ The question this guide answers: how the chat composer works and how a conversat
 - Chosen things stand as chips on at most two lines, then a +N chip. Both open the chooser.
 - Suggestion cards show a short question over the meeting title. A press fills the field with the full question naming that meeting.
 - Cards in one row share one height.
-- With no meetings, the four plain starters stand instead, under Record a meeting first with a Start meeting button. No suggestion sends or waits for a model.
+- With no meetings, no suggestion stands. Record a meeting first stands with a Start meeting button, and the field reads Ask a question.
+- No suggestion sends or waits for a model.
 
 ## Meeting scope
 

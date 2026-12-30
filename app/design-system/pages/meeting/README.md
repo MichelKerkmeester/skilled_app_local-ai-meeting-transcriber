@@ -115,7 +115,7 @@ One meeting shows its notes, transcript, player and people.
 - `Command-J`: opens the meeting chat.
 - `Command-F`: moves to the transcript find field when a transcript stands.
 - `Space`: plays or pauses the recording.
-- `Command-R`: regenerates the summary.
+- `Command-R`: renames the meeting. `Control-Command-R`: regenerates the summary.
 - `Command-T`: changes the template.
 
 ### VoiceOver

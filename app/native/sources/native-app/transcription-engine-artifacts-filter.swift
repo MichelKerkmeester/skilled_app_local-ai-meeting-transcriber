@@ -192,7 +192,8 @@ struct TranscriptionEngineArtifactsFilter {
 
     private static func normalizeSpacing(_ text: String) -> String {
         text.replacingOccurrences(of: #"\s{2,}"#, with: " ", options: .regularExpression)
-            .replacingOccurrences(of: #"\s+([,.;:!?])"#, with: "$1", options: .regularExpression)
+            // Only a mark that ends a word joins the word before it, so ".env" and ".NET" stay apart.
+            .replacingOccurrences(of: #"\s+([,.;:!?])(?![\p{L}\p{N}])"#, with: "$1", options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 

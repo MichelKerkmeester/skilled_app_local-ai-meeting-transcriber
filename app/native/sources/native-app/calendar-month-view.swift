@@ -7,7 +7,7 @@ import SwiftUI
 // MARK: - 1. MONTH VIEW
 /// The month of the chosen day: whole week rows from the week the month starts in, the days of
 /// the months before and after dimmed, at most three meetings a day with a more line for the
-/// rest, and today marked by its number in a filled circle. Weekend columns stand narrower
+/// rest, and today marked by the quiet mark of the month grid. Weekend columns stand narrower
 /// than the rest, and below 600 unzoomed points every column stands at one width and each day
 /// shows its count. A press on a day chooses it without a pane, a press on a meeting line
 /// chooses that meeting for its pane, and the more line, a double press or Return opens the day.
@@ -247,23 +247,28 @@ struct CalendarMonthView: View {
 
     private func numberRow(_ cell: CalendarMonthCellData, today: Bool, hovered: Bool) -> some View {
         HStack(spacing: TranscriberTheme.spacing4) {
-            // Every number carries the disc at its back, in the page colour while it stands
-            // plain, so the disc never changes the row it stands in.
-            Text("\(cell.dayNumber)")
-                .font(TranscriberTheme.captionSemibold())
-                .foregroundStyle(today ? TranscriberTheme.onAccent
-                                 : cell.isOutsideMonth ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
-                .frame(width: rem(CalendarMonthMetrics.todayDiscSide), height: rem(CalendarMonthMetrics.todayDiscSide))
-                .background {
-                    Circle().fill(today ? TranscriberTheme.accent
-                                  : hovered ? TranscriberTheme.surfaceSelected : TranscriberTheme.backgroundBase)
+            // Every number keeps one room, so today's mark never changes the row it stands in.
+            Group {
+                if today {
+                    TranscriberMonthGrid.todayMark(cell.dayNumber)
+                        .overlay {
+                            if hovered {
+                                Circle().strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
+                            }
+                        }
+                } else {
+                    Text("\(cell.dayNumber)")
+                        .font(TranscriberTheme.captionSemibold())
+                        .foregroundStyle(cell.isOutsideMonth ? TranscriberTheme.textTertiary : TranscriberTheme.textPrimary)
+                        .frame(width: rem(CalendarMonthMetrics.todayDiscSide),
+                               height: rem(CalendarMonthMetrics.todayDiscSide))
+                        .background {
+                            Circle().fill(hovered ? TranscriberTheme.surfaceSelected : TranscriberTheme.backgroundBase)
+                        }
+                        .lineLimit(1)
                 }
-                .overlay {
-                    if hovered, today {
-                        Circle().strokeBorder(TranscriberTheme.borderStrong, lineWidth: TranscriberTheme.hairline)
-                    }
-                }
-                .lineLimit(1)
+            }
+            .frame(width: rem(CalendarMonthMetrics.todayDiscSide), height: rem(CalendarMonthMetrics.todayDiscSide))
             if cell.isOutsideMonth, cell.dayNumber == 1 {
                 Text(monthSymbol(cell.date))
                     .font(TranscriberTheme.caption())
@@ -317,9 +322,9 @@ private enum CalendarMonthMetrics {
     static let weekendWidth: CGFloat = 28
     /// The least cell width, in unzoomed points, at which a cell still draws its entries.
     static let leastEntryWidth: CGFloat = 56
-    static let todayDiscSide: CGFloat = 20
+    static let todayDiscSide: CGFloat = TranscriberMonthGridMetrics.todayMarkSide
     /// The least height of one week row, so a six week month scrolls instead of crushing.
-    static let rowFloorHeight: CGFloat = 84
+    static let rowFloorHeight: CGFloat = 88
     /// One entry or the more line with the gap over it.
     static let linePitch: CGFloat = 22
     static let mostEntries = 3

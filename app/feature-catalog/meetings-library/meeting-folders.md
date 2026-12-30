@@ -38,7 +38,7 @@ The Meetings page shows every place in one folders tree, described in [folder-br
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 6477: createFolder inserts a folder row with an optional parent |
+| `native/sources/transcriber-core/dictation-store.swift` | Shared | line 6491: createFolder inserts a folder row with an optional parent |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 2016: createFolder makes a folder in the browsed place and starts its inline name field |
 | `native/sources/native-app/controller.swift` | Handler | `createFolder`, `createSubfolder`, `moveMeeting` and `deleteFolder` call the store and refresh app state |
 | `native/sources/native-app/meetings-view.swift` | Handler | line 1172: folderSections lists the folders a meeting can move to and offers a new folder |

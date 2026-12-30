@@ -49,7 +49,7 @@
     "entities": [],
     "causal_summary": "A change can mail guests or touch a whole series without anyone meaning it",
     "created_at": "2026-12-29T05:12:35.083Z",
-    "last_save_at": "2026-12-29T18:50:03.173Z",
+    "last_save_at": "2026-12-29T22:08:15.426Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -59,13 +59,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3731ee4cc95d5f124738e98a3ff67ca8248b0aef62ec608e6dc02a0ae16d5510",
+    "source_fingerprint": "sha256:1d879a44c268e26e822f4283888179d384efd031ddbfb3462faf4f88133499c6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "1df7414157bcefd1314faabc77550388e8733a0863b0108f509c90152d175d85",
       "plan.md": "d591937b0f97cc31ea21993dbfb430af3a42cda52ed42e4594e914341217a471",
       "tasks.md": "536379776471061fb8a4bbb998972a67589a4bf2f17a5e19f3951e897685fc72",
-      "implementation-summary.md": "192854666ea2850bbb960613981e0c26bc76a0b9725b456e9df715db90a02553"
+      "implementation-summary.md": "2b6669b3971fc3940bf914707e417176f9b712c786c571fa9fbd57d77e28f76d"
     },
     "last_active_child_id": null,
     "last_active_at": null

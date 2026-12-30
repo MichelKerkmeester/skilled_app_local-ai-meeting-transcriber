@@ -750,7 +750,8 @@ struct DictationsView: View {
         let columnWidth = min(geo.size.width, rem(TranscriberPageGrid.wideColumn))
         let rowWidth = max(columnWidth - 2 * TranscriberTheme.spacing16, 0)
         let form = DictationFeedForm.form(width: rowWidth / max(TranscriberTheme.zoom.factor, 0.01))
-        ScrollViewReader { proxy in
+        let feedOrder = groups.flatMap { $0.entries.map(\.id) }
+        return ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(groups) { group in
@@ -807,6 +808,7 @@ struct DictationsView: View {
                                     },
                                     card: { width in suggestionCard(for: entry, width: width) }
                                 )
+                                .transcriberListPosition(entry.id, in: feedOrder)
                                 .id(entry.id)
                                 if index < group.entries.count - 1 {
                                     TranscriberDivider(tone: .list)

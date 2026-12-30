@@ -392,7 +392,7 @@ struct FeatureTourOverlay: View {
                     .allowsHitTesting(false)
 
                 RoundedRectangle(cornerRadius: FeatureTourViewMetrics.spotlightCorner)
-                    .stroke(TranscriberTheme.accent, lineWidth: rem(2))
+                    .stroke(TranscriberTheme.accent, lineWidth: FeatureTourViewMetrics.spotlightStroke)
                     .transcriberElevation(.overlay)
                     .frame(width: expandedSpotlight.width, height: expandedSpotlight.height)
                     .position(x: expandedSpotlight.midX, y: expandedSpotlight.midY)
@@ -623,6 +623,7 @@ struct FeatureTourDimmingShape: Shape {
 /// Sizes and the spotlight corner for the tour callout and invitation. The theme applies the
 /// window zoom when it builds a font or reads a length.
 enum FeatureTourViewMetrics {
+    static var spotlightStroke: CGFloat { rem(2) }
     static let calloutIconSize: CGFloat = 19
     static let invitationTitleSize: CGFloat = TranscriberStep.text20
 

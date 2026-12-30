@@ -377,9 +377,9 @@ private enum FolderBrowserViewMetrics {
     static var tileLabelCorner: CGFloat { rem(5) }
     static var subtitleTopInset: CGFloat { TranscriberTheme.spacing3 }
     static var sectionSpacing: CGFloat { TranscriberTheme.spacing14 }
-    static var paneHorizontalInset: CGFloat { rem(18) }
+    static var paneHorizontalInset: CGFloat { TranscriberSharedSize.paneInset }
     static var factLabelSpacing: CGFloat { TranscriberTheme.spacing10 }
-    static var factRowVerticalInset: CGFloat { rem(1.75) }
+    static var factRowVerticalInset: CGFloat { TranscriberSharedSize.factRowInset }
     static var tilePadSmall: CGFloat { rem(5) }
     static var tilePadMedium: CGFloat { rem(9) }
     static var tilePadLarge: CGFloat { rem(12) }
@@ -394,7 +394,7 @@ private enum FolderBrowserViewMetrics {
     /// Half the width of a short month name, and how far under the axis its middle stands.
     static var monthNameHalfWidth: CGFloat { rem(11) }
     static var monthNameDrop: CGFloat { rem(7) }
-    static var factLabelWidth: CGFloat { rem(80) }
+    static var factLabelWidth: CGFloat { TranscriberSharedSize.factLabelWidth }
     /// The leading glyph slot of a newest meeting, and the wider one of the list.
     static var glyphSlot: CGFloat { rem(TranscriberStep.glyph14) }
     static var listGlyphSlot: CGFloat { rem(TranscriberStep.glyph16) }

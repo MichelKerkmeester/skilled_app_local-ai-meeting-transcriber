@@ -128,7 +128,7 @@ enum MeetingCopy {
     /// The question before a saved meeting is deleted. It names the meeting on every surface, so a
     /// delete aimed at another row than the one meant shows before anything is lost.
     enum Delete {
-        static let title = "Delete Meeting"
+        static let title = "Delete meeting"
         static let button = "Delete"
 
         static func message(meetingTitle: String) -> String {

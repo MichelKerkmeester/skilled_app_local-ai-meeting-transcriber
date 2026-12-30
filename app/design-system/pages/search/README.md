@@ -63,6 +63,7 @@ Global search finds meetings, dictations, people and history from one panel.
 - Up and Down move the selection. Return opens it. `Command-K`: Actions.
 - Tab moves between field, app filter and kind buttons.
 - VoiceOver reads the count and the match highlight.
+- It is told the row the arrows choose, and after typing the count.
 
 ## Change this page
 

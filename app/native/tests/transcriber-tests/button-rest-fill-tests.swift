@@ -101,8 +101,6 @@ struct ButtonRestFillTests {
         LightFillException(path: "iphone-bridge-card.swift", snippet: ".background(TranscriberTheme.textPrimary)"),
         LightFillException(path: "design-system/organisms/markdown-response.swift", snippet: "checked ? TranscriberTheme.accent"),
         LightFillException(path: "onboarding-view.swift", snippet: "selected ? TranscriberTheme.accent"),
-        LightFillException(path: "calendar-week-view.swift", snippet: "Circle().fill(TranscriberTheme.accent)"),
-        LightFillException(path: "calendar-month-view.swift", snippet: "today ? TranscriberTheme.accent"),
         LightFillException(path: "meetings-week-view.swift", snippet: "Circle().fill(TranscriberTheme.textPrimary)"),
         LightFillException(path: "overlay-artwork/compositions.swift", snippet: ".fill(TranscriberTheme.accent)"),
         LightFillException(path: "overlay-artwork/compositions.swift", snippet: "Capsule().fill(TranscriberTheme.accent)"),

@@ -69,6 +69,7 @@ The one month of the app: arrows and title, weekday row, weeks and day cells, on
 | Chosen | `surfaceMark` disc without an edge, semibold number | Theirs is a brand colour disc. The app has no blue |
 | Band | `surfaceSelected` with round ends at its first and last day | The same shape |
 | Today | A 4 point `recording` dot under the number, on a quiet `surfaceSelected` disc | The same form. A coral dot is today, a gray one or a ring is a meeting |
+| Today outside a month | `TranscriberMonthGrid.todayMark`, the same disc and dot at 24 points, over a day column and in a month page | So today looks the same wherever the Calendar shows it |
 | Outside month | `textTertiary` | Theirs is half opacity |
 | Disabled | `textTertiary`, no action | Theirs is half opacity |
 | Keyboard day | The shared focus ring inside the cell | The same idea |
@@ -102,7 +103,7 @@ The one month of the app: arrows and title, weekday row, weeks and day cells, on
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 31 tokens</b></summary>
+<summary><b>All 32 tokens</b></summary>
 
 | Role | Value | Meaning |
 |---|---|---|
@@ -128,6 +129,7 @@ The one month of the app: arrows and title, weekday row, weeks and day cells, on
 | `recording` | `#FF6363` | Live state, recording dots, waveforms and badges. |
 | `TranscriberMonthGridMetrics.todayDotSide` | `TranscriberStep.space4` | - |
 | `upcoming` | `#E8C9A0` | A meeting that is still to come. |
+| `TranscriberMonthGridMetrics.todayMarkSide` | `TranscriberStep.space24` | The disc of today where it stands outside a month. |
 | `TranscriberMonthGridMetrics.dotSide` | `TranscriberStep.space3` | - |
 | `TranscriberMonthGridMetrics.ringSide` | `TranscriberStep.space5` | The open ring stands a little larger than the dot, so its middle stays open at every zoom. |
 | `TranscriberMonthGridMetrics.ringWidth` | `TranscriberStep.strokeHairline` | - |
@@ -146,6 +148,10 @@ The one month of the app: arrows and title, weekday row, weeks and day cells, on
 <!-- component-pages:where-used:start -->
 ### Screens
 
+- Calendar month screen: `calendar-month-view.swift`
+- Calendar screen grid screen: `calendar-screen-grid-view.swift`
+- Calendar screen month screen: `calendar-screen-month-view.swift`
+- Calendar week screen: `calendar-week-view.swift`
 - Components screen: `design-system/components-screen.swift`
 - Meetings week screen: `meetings-week-view.swift`
 

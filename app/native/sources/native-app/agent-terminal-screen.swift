@@ -709,9 +709,9 @@ private struct AgentTerminalRestingScroll<Content: View>: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let fit = TranscriberActionPanelLogic.listFit(edges: edges, cap: proxy.size.height / rem(1))
+            let fit = TranscriberActionPanelLogic.listFit(edges: edges, cap: proxy.size.height / TranscriberTheme.zoom.factor)
             let rows: CGFloat? = fit.continues ? fit.rowsHeight : nil
-            let showsEnd = rows.map { TranscriberActionPanelLogic.listEndIsInView(end: end / rem(1), rowsHeight: $0) } ?? true
+            let showsEnd = rows.map { TranscriberActionPanelLogic.listEndIsInView(end: end / TranscriberTheme.zoom.factor, rowsHeight: $0) } ?? true
             let isScrolled = start < -TranscriberTheme.hairline
             VStack(spacing: 0) {
                 ScrollView {
@@ -737,7 +737,7 @@ private struct AgentTerminalRestingScroll<Content: View>: View {
             .frame(maxHeight: .infinity, alignment: .top)
         }
         .onPreferenceChange(AgentTerminalRestEdges.self) { found in
-            edges = found.map { $0 / rem(1) }.sorted()
+            edges = found.map { $0 / TranscriberTheme.zoom.factor }.sorted()
         }
     }
 

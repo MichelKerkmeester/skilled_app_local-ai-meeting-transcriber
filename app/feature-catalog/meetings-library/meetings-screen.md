@@ -48,7 +48,7 @@ A meeting length reads in one short form everywhere, such as 25m or 1h 05m. Whil
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/folders-page.swift` | View | line 731: MeetingsView holds the one page in its foldersPage |
+| `native/sources/native-app/folders-page.swift` | View | line 804: MeetingsView holds the one page in its foldersPage |
 | `native/sources/native-app/folders-tree.swift` | Shared | The tree rows, first use, scope and columns |
 | `native/sources/native-app/folders-panel.swift` | Shared | The folder panel facts |
 | `native/sources/native-app/meetings-week.swift` | Shared | The week strip rules |

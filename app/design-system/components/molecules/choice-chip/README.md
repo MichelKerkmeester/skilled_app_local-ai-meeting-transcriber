@@ -11,7 +11,7 @@ One choice out of a row of filters or values, such as a dictionary word category
 | Swift type | `TranscriberChoiceChip` |
 | Code | [`choice-chip.swift`](../../../../native/sources/native-app/design-system/molecules/choice-chip.swift) |
 | Based on | [Untitled UI tags](https://www.untitledui.com/react/components/tags) |
-| Made for this app | Filter chips with their count in one box. A row holds one choice. |
+| Made for this app | Filter chips with their count in one box. A row of one choice is one stop that arrows walk. |
 
 ## When to use it
 
@@ -57,6 +57,8 @@ One choice out of a row of filters or values, such as a dictionary word category
 ### Keyboard
 
 - The chip is a button that Tab reaches and Space runs.
+- A row of one choice takes `transcriberChoiceRow` and is one stop. Arrows, Home and End move the choice.
+- A chip in that row that is not a choice takes `transcriberOwnStop`.
 
 ### VoiceOver
 

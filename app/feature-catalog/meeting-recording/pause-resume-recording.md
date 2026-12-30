@@ -40,8 +40,8 @@ The pauses are stored with the meeting in `meeting_pauses`, after every Resume a
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/recording-pause-button.swift` | Handler | line 9: RecordingPauseButton swaps the Pause and Resume labels |
-| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4935: recordingBar wires the Pause control of TranscriberRecordingBar to the controller |
-| `native/sources/native-app/controller.swift` | Handler | line 10364: toggleMeetingRecordingPause picks pause or resume |
+| `native/sources/native-app/meeting-detail-view.swift` | Handler | line 4950: recordingBar wires the Pause control of TranscriberRecordingBar to the controller |
+| `native/sources/native-app/controller.swift` | Handler | line 10396: toggleMeetingRecordingPause picks pause or resume |
 | `native/sources/native-app/meeting-session.swift` | Shared | line 1213: pause runs the capture boundary and suspends partials |
 | `native/sources/transcriber-core/meeting-pauses.swift` | Shared | line 30: clockDate turns recorded time into clock time and recordedSeconds goes back |
 | `native/sources/native-app/meeting-screen-recording-controller.swift` | Handler | line 370: setMeetingPaused closes or reopens the screen clip |

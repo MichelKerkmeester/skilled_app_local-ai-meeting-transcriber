@@ -48,6 +48,21 @@ struct MeetingStopLiveTextTests {
         #expect(meeting.liveText == ["Before the cut"])
     }
 
+    // The next meeting has the live view while the stopped one is still processed.
+    @Test("which lines still belong to the live text", arguments: [
+        (isShown: true, status: MeetingStatus.recording, isProcessing: false, keeps: true),
+        (isShown: false, status: .processing, isProcessing: true, keeps: true),
+        (isShown: false, status: .processing, isProcessing: false, keeps: false),
+        (isShown: false, status: .completed, isProcessing: true, keeps: false),
+        (isShown: true, status: .completed, isProcessing: false, keeps: false),
+        (isShown: true, status: nil, isProcessing: false, keeps: true),
+        (isShown: false, status: nil, isProcessing: true, keeps: false),
+    ] as [(isShown: Bool, status: MeetingStatus?, isProcessing: Bool, keeps: Bool)])
+    func liveLines(_ line: (isShown: Bool, status: MeetingStatus?, isProcessing: Bool, keeps: Bool)) {
+        #expect(TranscriberController.keepsLiveLines(
+            isShown: line.isShown, status: line.status, isProcessing: line.isProcessing) == line.keeps)
+    }
+
     private struct StoppedMeeting {
         let producer = ContractProducer(useQueue: false, wrapped: false)
         let session: MeetingSession

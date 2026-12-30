@@ -146,18 +146,18 @@ One action item in the meeting notes reading surface, with a checkbox, owner and
 | `NotesEditorMetrics.taskTextSize` | `TranscriberStep.text13` | The font size of task text. |
 | `callout` | `fontSize 13 px, fontWeight 400` | The callout type role at 13 points with regular weight. |
 | `MeetingPageMetrics.actionTextSize` | `TranscriberStep.text13` | The font size of action item text. |
-| `NotesEditorMetrics.taskRowGap` | `8` | The gap between task row parts. |
+| `NotesEditorMetrics.taskRowGap` | `TranscriberStep.space8` | The gap between task row parts. |
 | `NotesEditorMetrics.taskOwnerChipWidth` | `136` | The width of a task owner chip column. |
 | `NotesEditorMetrics.taskDueChipWidth` | `90` | The width of a task due chip column. |
 | `NotesEditorMetrics.ownerNameSize` | `TranscriberStep.text13` | The words of the owner and due chips, one size with the task they belong to. |
 | `NotesEditorMetrics.dueChipGlyphSize` | `10` | The size of a due chip glyph. |
 | `textRow` | `#E6E6E6` | The words of a dense row under its title, and the resting labels of the sidebar and the action bar. |
-| `NotesEditorMetrics.ownerChipPaddingX` | `6` | The horizontal padding of a task owner chip. |
-| `NotesEditorMetrics.ownerChipPaddingRight` | `2` | The right padding of a task owner chip. |
+| `NotesEditorMetrics.ownerChipPaddingX` | `TranscriberStep.space6` | The horizontal padding of a task owner chip. |
+| `NotesEditorMetrics.ownerChipPaddingRight` | `TranscriberStep.space2` | The right padding of a task owner chip. |
 | `NotesEditorMetrics.chipHeight` | `22` | The height of a task owner or due chip in the notes editor. |
 | `surfacePrimary` | `#201C19` | The chip, badge and secondary button fill. |
-| `NotesEditorMetrics.ownerChipCorner` | `12` | The corner radius of a task owner chip. |
-| `NotesEditorMetrics.dueChipCorner` | `6` | The corner radius of a due chip. |
+| `NotesEditorMetrics.ownerChipCorner` | `TranscriberStep.corner12` | The corner radius of a task owner chip. |
+| `NotesEditorMetrics.dueChipCorner` | `TranscriberStep.corner6` | The corner radius of a due chip. |
 
 </details>
 <!-- component-pages:tokens:end -->
