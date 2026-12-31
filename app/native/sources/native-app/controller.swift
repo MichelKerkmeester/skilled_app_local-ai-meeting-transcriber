@@ -4149,9 +4149,11 @@ public final class TranscriberController: NSObject {
     }
 
     /// Update the Nemotron 3.5 dictation language and push the prompt_id to the runtime.
-    func setNemotron35Language(_ language: Nemotron35Language) async {
+    func setNemotron35Language(_ language: Nemotron35Language) {
         updateConfig { $0.nemotron35Language = language.rawValue }
-        await transcriptionCoordinator.setNemotron35PromptId(language.promptId)
+        // The prompt reaches the live transcriber after the save, in its own task: a busy engine
+        // never holds the control, and a newer choice is never reported as this one's failure.
+        Task { await transcriptionCoordinator.setNemotron35PromptId(language.promptId) }
     }
 
     func selectMeetingTranscriptionBackend(_ option: BackendOption, requireDownloaded: Bool = true) {

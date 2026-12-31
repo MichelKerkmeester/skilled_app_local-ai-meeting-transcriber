@@ -81,6 +81,33 @@ struct SettingsRepairTests {
         #expect(badge.contains("TranscriberTheme.textTertiary"))
         #expect(!badge.contains("strokeBorder"))
     }
+
+    @Test("A calendar switch saves at once and hands the refresh to a task after it")
+    func calendarSwitchSavesAtOnce() throws {
+        let setter = part(try pageSource("settings-definitions.swift"),
+                          from: "add(\"calendar_\" + calendar.id", length: 1200)
+        // Fails when the setter awaits the refresh inside the apply closure again: a slow account
+        // would hold the control and turn a newer click into a false failure of this one.
+        #expect(setter.contains("Task { await self.refreshCalendarEventsAndPrompts() }"))
+        let save = try #require(setter.range(of: "$0.disabledCalendarIDs = disabled.sorted()"))
+        let task = try #require(setter.range(of: "Task { await self.refreshCalendarEventsAndPrompts() }"))
+        #expect(save.upperBound < task.lowerBound)
+        // The bare awaited refresh of the old setter must not stand in the closure.
+        #expect(!setter.contains("\n                await self.refreshCalendarEventsAndPrompts()"))
+    }
+
+    @Test("The Nemotron language saves at once and hands the prompt to a task after it")
+    func nemotronLanguageSavesAtOnce() throws {
+        let setter = part(try pageSource("settings-definitions.swift"),
+                          from: "add(\"nemotron_language\"", length: 400)
+        #expect(setter.contains("self.setNemotron35Language(language)"))
+        #expect(!setter.contains("await self.setNemotron35Language"))
+        let save = part(try pageSource("controller.swift"), from: "func setNemotron35Language", length: 500)
+        #expect(save.contains("Task { await transcriptionCoordinator.setNemotron35PromptId"))
+        let update = try #require(save.range(of: "updateConfig { $0.nemotron35Language"))
+        let task = try #require(save.range(of: "Task { await transcriptionCoordinator.setNemotron35PromptId"))
+        #expect(update.upperBound < task.lowerBound)
+    }
 }
 
 @Suite("Shortcut rows name the missing grant")

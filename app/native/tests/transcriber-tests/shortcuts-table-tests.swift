@@ -613,4 +613,26 @@ extension ShortcutsTableTests {
         let unmeasured = ShortcutsTableWidthDecisions.decided(width: 0, factor: factor)
         #expect(!unmeasured.compact)
     }
+
+    @Test("the selectable rows are the ones that can change, and a move walks over the fixed ones")
+    func selectableRowsSkipFixed() {
+        let config = AppConfig()
+        let entries = ShortcutsTableLogic.entries(config: config, menu: menu)
+        let sections = ShortcutsTableLogic.sections(entries, query: "", config: config)
+        let all = sections.flatMap { $0.entries.map(\.id) }
+        let selectable = ShortcutsTableLogic.selectableRowIDs(in: sections)
+        // Only the three global rows can change; every menu and screen row is fixed.
+        #expect(selectable == ShortcutAssignment.tableOrder.map { "global-\($0.rawValue)" })
+        #expect(selectable.count < all.count)
+        #expect(Set(selectable).isSubset(of: Set(all)))
+        // A move stays inside the selectable rows, so the arrows walk over the fixed ones.
+        #expect(TranscriberListSelection.moved(selectable.first, in: selectable, by: 1) == selectable[1])
+        #expect(TranscriberListSelection.moved(selectable.last, in: selectable, by: 1) == selectable.last)
+        #expect(TranscriberListSelection.moved(nil as String?, in: selectable, by: 1) == selectable.first)
+        #expect(TranscriberListSelection.moved(nil as String?, in: selectable, by: -1) == selectable.last)
+        // A search that matches only fixed rows leaves no selectable row.
+        let fixedOnly = ShortcutsTableLogic.sections(entries, query: "Mark this moment", config: config)
+        #expect(ShortcutsTableLogic.selectableRowIDs(in: fixedOnly).isEmpty)
+        #expect(!fixedOnly.isEmpty)
+    }
 }

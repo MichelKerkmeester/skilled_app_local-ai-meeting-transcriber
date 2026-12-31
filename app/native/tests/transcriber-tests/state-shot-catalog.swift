@@ -26,6 +26,7 @@ enum StateShotCatalog {
             ChatSearchStateShots.screens(),
             SetupSheetStateShots.screens(),
             ControlsStateShots.screens(),
+            HoverTipStateShots.screens(),
             RowsStateShots.screens(),
             MenusStateShots.screens(),
             FrameStateShots.screens(),

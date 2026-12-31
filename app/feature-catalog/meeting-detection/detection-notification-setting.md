@@ -37,8 +37,8 @@ The control in that row is `settingsControl("meeting_detection")`. The definitio
 |---|---|---|
 | `native/sources/native-app/models.swift` | Shared | line 2251: showMeetingDetectionNotification holds the saved value |
 | `native/sources/native-app/settings-definitions.swift` | Shared | line 172: toggle declares the setting id and its label |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3459: settingsCompactRow draws the row and hosts the control |
-| `native/sources/native-app/controller.swift` | Handler | line 5137: syncMeetingDetectionMonitor stops the monitor when nothing needs it |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3456: settingsCompactRow draws the row and hosts the control |
+| `native/sources/native-app/controller.swift` | Handler | line 5139: syncMeetingDetectionMonitor stops the monitor when nothing needs it |
 
 ### Validation And Tests
 

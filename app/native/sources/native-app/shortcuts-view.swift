@@ -61,6 +61,8 @@ struct ShortcutsView: View {
     private struct TableState {
         let sections: [ShortcutsTableSection]
         let order: [String]
+        /// The rows the selection can stand on: fixed rows are read, not chosen.
+        let selectable: [String]
         let selection: String?
         let entry: ShortcutsTableEntry?
         let conflicts: [ShortcutAssignment: String]
@@ -84,7 +86,8 @@ struct ShortcutsView: View {
         let entries = ShortcutsTableLogic.entries(config: config, menu: menu)
         let sections = ShortcutsTableLogic.sections(entries, query: search, config: config, filter: filter)
         let order = sections.flatMap { $0.entries.map(\.id) }
-        let selection = list.selection.flatMap { order.contains($0) ? $0 : nil } ?? order.first
+        let selectable = ShortcutsTableLogic.selectableRowIDs(in: sections)
+        let selection = list.selection.flatMap { selectable.contains($0) ? $0 : nil } ?? selectable.first
         let entry = sections.lazy.flatMap(\.entries).first { $0.id == selection }
         var conflicts: [ShortcutAssignment: String] = [:]
         for assignment in ShortcutAssignment.tableOrder {
@@ -92,7 +95,7 @@ struct ShortcutsView: View {
         }
         let showsOptions = optionTexts.contains(where: optionMatches)
         let conflictSummary = ShortcutConflictLogic.summary(config: config, menu: menu)
-        return TableState(sections: sections, order: order, selection: selection, entry: entry,
+        return TableState(sections: sections, order: order, selectable: selectable, selection: selection, entry: entry,
                           conflicts: conflicts, conflictSummary: conflictSummary,
                           root: actionSections(entry, definitions: definitions),
                           showsOptions: showsOptions,
@@ -478,6 +481,7 @@ struct ShortcutsView: View {
             searchTerms: TranscriberSearchHighlightLogic.terms(in: search),
             compact: compact,
             forceHover: renderPreview?.hover == entry.id,
+            isFixed: entry.isFixed,
             onSelect: { list.selection = entry.id },
             onActivate: {
                 list.selection = entry.id
@@ -869,7 +873,7 @@ struct ShortcutsView: View {
         if command == .shortcut(MeetingsBottomEdge.actionsShortcut) { return false }
         // Past the last shortcut the arrows go on into the settings listed under the table.
         if let settingsMatches,
-           let step = settingsMatches.step(for: command, onLastRow: state.selection == state.order.last) {
+           let step = settingsMatches.step(for: command, onLastRow: state.selection == state.selectable.last) {
             switch step {
             case .move(let index): settingsMatches.cursor.wrappedValue = index
             case .open(let index): settingsMatches.open(index)
@@ -879,8 +883,9 @@ struct ShortcutsView: View {
         }
         switch command {
         case .moveUp, .moveDown:
-            guard !state.order.isEmpty else { return false }
-            let next = TranscriberListSelection.moved(state.selection, in: state.order, by: command == .moveUp ? -1 : 1)
+            // The arrows walk over the fixed rows: the selection stops only where a key can change.
+            guard !state.selectable.isEmpty else { return false }
+            let next = TranscriberListSelection.moved(state.selection, in: state.selectable, by: command == .moveUp ? -1 : 1)
             list.selection = next
             list.scrollTarget = next
             return true
@@ -910,12 +915,10 @@ struct ShortcutsView: View {
         }
     }
 
-    /// Return or a click: a global shortcut starts recording; a fixed one says why it cannot.
+    /// Return or a click on a row that can change: a global shortcut starts recording. A fixed
+    /// row takes no click at all, so it answers nothing and shows no toast.
     private func runPrimary(_ entry: ShortcutsTableEntry) {
-        guard let assignment = entry.assignment else {
-            list.showToast(ShortcutsCopy.Row.fixedToast(entry.title))
-            return
-        }
+        guard let assignment = entry.assignment else { return }
         toggleRecording(assignment)
     }
 
@@ -1295,6 +1298,8 @@ struct ShortcutsTableRow<Trailing: View>: View {
     var compact = false
     /// Draws the row as the pointer would leave it, for a picture. The app never sets it.
     var forceHover = false
+    /// A fixed row is read, not chosen: no plate, no hand and no click, so it never looks active.
+    var isFixed = false
     let onSelect: () -> Void
     let onActivate: () -> Void
     let trailing: () -> Trailing
@@ -1304,7 +1309,8 @@ struct ShortcutsTableRow<Trailing: View>: View {
          isSelected: Bool, detail: ShortcutsRowDetail?,
          reviewAccess: (() -> Void)? = nil, reviewAccessTitle: String? = nil,
          searchTerms: [String] = [], compact: Bool = false,
-         forceHover: Bool = false, onSelect: @escaping () -> Void, onActivate: @escaping () -> Void,
+         forceHover: Bool = false, isFixed: Bool = false,
+         onSelect: @escaping () -> Void, onActivate: @escaping () -> Void,
          @ViewBuilder trailing: @escaping () -> Trailing) {
         self.title = title
         self.help = help
@@ -1317,6 +1323,7 @@ struct ShortcutsTableRow<Trailing: View>: View {
         self.searchTerms = searchTerms
         self.compact = compact
         self.forceHover = forceHover
+        self.isFixed = isFixed
         self.onSelect = onSelect
         self.onActivate = onActivate
         self.trailing = trailing
@@ -1372,14 +1379,26 @@ struct ShortcutsTableRow<Trailing: View>: View {
         .padding(.horizontal, ShortcutsViewMetrics.rowHorizontalInset)
         .frame(minHeight: rem(ShortcutsTableMetrics.rowHeight))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(TranscriberSelectionPlate(isSelected: isSelected, isHovering: isHovering || forceHover, radius: TranscriberSharedSize.plateCorner))
+        .background(TranscriberSelectionPlate(isSelected: isSelected && !isFixed,
+                                              isHovering: (isHovering || forceHover) && !isFixed,
+                                              radius: TranscriberSharedSize.plateCorner))
         .contentShape(Rectangle())
-        .onTapGesture(count: 2, perform: onActivate)
-        .transcriberPointer()
-        .simultaneousGesture(TapGesture().onEnded { onSelect() })
-        .onHover { isHovering = $0 }
+        .onTapGesture(count: 2) { if !isFixed { onActivate() } }
+        .modifier(ShortcutsRowPointer(active: !isFixed))
+        .simultaneousGesture(TapGesture().onEnded { if !isFixed { onSelect() } })
+        .onHover { isHovering = !isFixed && $0 }
         .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+        .accessibilityAddTraits(isSelected && !isFixed ? [.isSelected] : [])
+    }
+
+    /// The hand belongs to a row a click acts on; a fixed row keeps the arrow and stays readable.
+    private struct ShortcutsRowPointer: ViewModifier {
+        let active: Bool
+
+        @ViewBuilder
+        func body(content: Content) -> some View {
+            if active { content.transcriberPointer() } else { content }
+        }
     }
 
     @ViewBuilder

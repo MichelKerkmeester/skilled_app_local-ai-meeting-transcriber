@@ -52,6 +52,8 @@ Preconditions:
 14. Click **2 conflicts** three times, reading the selected row after each press.
 15. In the separate fresh default configuration, select **Start or stop meeting recording**, press Command-K and choose **Reset to default**, then press Command-K and choose **Turn on**.
 16. In that fixture, click **Edit** on **Start or stop meeting recording** and press and release Command-Option-R. Wait until the caps change.
+17. Clear the search, click **All**, press the Down arrow until the selection reaches **Hold for a computer use command**, then press Down once more and read the selected row.
+18. Click a row marked **Fixed**, such as **Mark this moment**, and read the page.
 
 ### Expected Signals
 
@@ -71,6 +73,8 @@ Preconditions:
 - Step 14: the selection moves to **Start or stop meeting recording**, then **Hold for a computer use command**, then **Start or stop meeting recording** again in table order and with a wrap. No capture starts.
 - Step 15: on the fresh default configuration, **Start or stop meeting recording** shows its shipped `⌘⇧R` key without the common-key warning. Other global, menu and list checks still apply.
 - Step 16: the custom `⌘⌥R` chord shows the common-key warning, because the default-key exception does not extend to a custom chord.
+- Step 17: the selection moves only over the three global rows and walks over every **Fixed** row between them; one more Down at the last global row keeps it there or steps into the settings listed under the table.
+- Step 18: no row shows the selected plate, the pointer stays an arrow over the **Fixed** row, and no toast appears; VoiceOver still reads the row's title, help, keys and **Fixed** word.
 - Filters: **Changed** on a fresh configuration shows "No changed shortcuts" with **Show all**. **Free** lists the off shortcuts. **All** brings every row back.
 
 ### Evidence
@@ -81,8 +85,10 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - PASS when the prominent headings are distinct and the row takes the captured chord. Escape leaves the key from step 2 in place. Command-J on the computer use row shows the clash sentence and the count. One conflict starts Replace shortcut and Escape keeps `⌘J`. Two conflicts are visited in table order and wrap. The search finds both Command-J rows, and the chip and **Show first conflict** select **Hold for a computer use command**.
 - PASS when the shipped meeting key has no common-key warning on the fresh default configuration and the custom chord does.
+- PASS when the arrows walk over the Fixed rows and a clicked Fixed row selects nothing, draws no plate and shows no toast.
 - FAIL when the row keeps the old key after a captured chord. Escape must not replace the saved key. The row must prompt while a capture runs. A non-exempt taken key must show its sentence.
 - FAIL when the shipped default key or a custom chord gets the wrong common-key treatment. One conflict must not only select its row. Several conflicts must not skip a row or fail to wrap. A multiple-conflict press must not start a capture. The search must find every row with that key. The chip and **Show first conflict** must select **Hold for a computer use command**.
+- FAIL when a Fixed row takes the selection, draws a plate on click or hover, or shows a toast.
 
 ### Failure Triage
 

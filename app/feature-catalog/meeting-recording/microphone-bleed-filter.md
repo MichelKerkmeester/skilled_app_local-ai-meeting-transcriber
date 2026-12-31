@@ -48,7 +48,7 @@ The reconciler logs `[meeting] bleed filter dropped N mic sentences (M words)` w
 | `native/sources/native-app/settings-definitions.swift` | Handler | line 623: microphone_bleed_filter toggle and microphone_bleed_filter_threshold menu in the settings catalog |
 | `native/sources/native-app/settings-view.swift` | Handler | line 3520: settingsControl renders the microphone_bleed_filter row in the Meetings pane |
 | `native/sources/native-app/meeting-detail-view.swift` | Handler | line 1204: repairSummary formats the kept-versus-dropped result |
-| `native/sources/native-app/controller.swift` | Handler | line 8955: repairMeetingTranscript runs the repair from the meeting page and stores progress |
+| `native/sources/native-app/controller.swift` | Handler | line 8957: repairMeetingTranscript runs the repair from the meeting page and stores progress |
 | `native/sources/transcriber-cli/cli.swift` | Handler | line 810: MeetingsRepairTranscriptCommand declares repair-transcript and its flags |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 4763: updateRawTranscript writes one compare-and-swap transcript change after a backup |
 

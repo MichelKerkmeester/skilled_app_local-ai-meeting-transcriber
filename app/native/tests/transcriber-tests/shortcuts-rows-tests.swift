@@ -147,6 +147,28 @@ struct ShortcutsRowsTests {
         #expect(copy.contains("turns the shortcut off"))
     }
 
+    @Test("a fixed row answers no click, shows no toast and takes no active look")
+    func fixedRowAnswersNothing() throws {
+        let view = try source("shortcuts-view.swift")
+        let copy = try source("shortcuts-copy.swift")
+        // Fails when the fixed toast comes back: a fixed row answers nothing at all.
+        #expect(!copy.contains("fixedToast"))
+        let primaryStart = try #require(view.range(of: "private func runPrimary"))
+        let primaryEnd = try #require(view.range(of: "private func actionSections", range: primaryStart.upperBound..<view.endIndex))
+        let primary = view[primaryStart.lowerBound..<primaryEnd.lowerBound]
+        #expect(!primary.contains("showToast"))
+        let rowStart = try #require(view.range(of: "struct ShortcutsTableRow"))
+        let rowEnd = try #require(view.range(of: "// MARK: - 2c.", range: rowStart.upperBound..<view.endIndex))
+        let row = view[rowStart.lowerBound..<rowEnd.lowerBound]
+        #expect(row.contains("isFixed: Bool = false"))
+        // The plate, the hand and both clicks stand down on a fixed row.
+        #expect(row.contains("isSelected && !isFixed"))
+        #expect(row.contains("(isHovering || forceHover) && !isFixed"))
+        #expect(row.contains("if !isFixed { onActivate() }"))
+        #expect(row.contains("if !isFixed { onSelect() }"))
+        #expect(row.contains("ShortcutsRowPointer(active: !isFixed)"))
+    }
+
     @Test("Clear turns a global shortcut off and keeps its stored key in its row")
     func clearKeepsTheKey() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("shortcut-clear-\(UUID())")
@@ -178,6 +200,61 @@ struct ShortcutsRowsTests {
         #expect(controller.appState.config.enableComputerUseHotkey == false)
         #expect(controller.appState.config.computerUseHotkey == config.computerUseHotkey)
         #expect(probe.nodes.contains { $0.label == "Add shortcut for Hold for a computer use command" })
+    }
+
+    @Test("the arrows walk over the fixed rows, which read as fixed and never take the selection")
+    func arrowsWalkOverFixedRows() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("shortcut-arrows-\(UUID())")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let database = DictationStore(databaseURL: directory.appendingPathComponent("test.db"))
+        try database.migrateIfNeeded()
+        let configStore = makeTestConfigStore(supportDirectory: directory)
+        let controller = TranscriberController(runtime: .init(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+                                               dictationStore: database, configStore: configStore)
+        controller.publishConfig()
+        let query = Binding<String>(get: { "" }, set: { _ in })
+        let probe = RenderedViewProbe(
+            ShortcutsView(appState: controller.appState, controller: controller, pageQuery: query)
+                .environment(\.settingsPageQuery, query),
+            width: 1225, height: 800)
+        defer { probe.close() }
+        await probe.settle()
+
+        let globals = ["Start or stop meeting recording", "Hold to dictate", "Hold for a computer use command"]
+        /// The selected row's title, read from every selected node so a filter chip beside the
+        /// table never hides the row.
+        func selectedTitle() -> String? {
+            let words = probe.nodes.filter { $0.isSelected }
+                .flatMap { RenderedAccessibilityNode.all($0.node).flatMap { $0.text } }
+            return globals.first { words.contains($0) }
+        }
+        func press(_ code: UInt16) async throws {
+            NSApp.sendEvent(try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: probe.window.windowNumber,
+                context: nil, characters: "", charactersIgnoringModifiers: "",
+                isARepeat: false, keyCode: code)))
+            await probe.settle(4)
+        }
+        // The selection starts on the first row that can change and walks only over those.
+        #expect(selectedTitle() == "Start or stop meeting recording")
+        try await press(125)
+        #expect(selectedTitle() == "Hold to dictate")
+        try await press(125)
+        #expect(selectedTitle() == "Hold for a computer use command")
+        // At the last row that can change the arrows stop there, never on a fixed row.
+        try await press(125)
+        #expect(selectedTitle() == "Hold for a computer use command")
+        try await press(126)
+        #expect(selectedTitle() == "Hold to dictate")
+        // A fixed row stays readable for VoiceOver as fixed and never carries the selection.
+        #expect(probe.nodes.contains { $0.text.contains("Fixed") })
+        #expect(probe.nodes.contains { $0.text.contains { $0.hasSuffix(", fixed") } })
+        #expect(probe.nodes.contains { $0.text.contains("Mark this moment") })
+        for node in probe.nodes where node.isSelected {
+            let words = RenderedAccessibilityNode.all(node.node).flatMap { $0.text }
+            #expect(!words.contains { $0 == "Fixed" || $0.hasSuffix(", fixed") }, "a fixed row took the selection: \(words)")
+        }
     }
 
     @Test("Add shortcut asks for a missing permission before it records, and turns on with the saved key")

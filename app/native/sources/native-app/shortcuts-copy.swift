@@ -60,7 +60,6 @@ enum ShortcutsCopy {
         static func clear(_ title: String) -> String { "Clear \(title)" }
         static func addHelp(_ title: String) -> String { "Add a shortcut for \(title)" }
         static func addLabel(_ title: String) -> String { "Add shortcut for \(title)" }
-        static func fixedToast(_ title: String) -> String { "\(title) is a fixed shortcut" }
     }
 
     enum Detail {

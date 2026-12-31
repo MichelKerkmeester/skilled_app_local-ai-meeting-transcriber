@@ -7,9 +7,60 @@
 // gates that throw before audio is saved or meeting content is sent.
 import AppKit
 import Foundation
+import Observation
+import SwiftUI
 import TranscriberCore
 import Testing
 @testable import TranscriberApp
+
+/// A key press sent to one window only, so the Mac in front never sees it.
+private func sheetKey(_ characters: String, code: UInt16, window: NSWindow) throws -> NSEvent {
+    try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+        context: nil, characters: characters, charactersIgnoringModifiers: characters,
+        isARepeat: false, keyCode: code))
+}
+
+// MARK: - THE DIALOG OVER A CHANGING ROW
+
+/// What the page holds beside the row that carries the shared dialog: the row under the dialog,
+/// which a repaint of the page can rebuild or take away while the dialog stands.
+@MainActor
+@Observable
+private final class DialogRowPageModel {
+    var underRowID = 0
+    var underRowAlive = true
+}
+
+/// One row with the shared dialog modifier, as a setting control carries it: its error is the
+/// row's own state, and the dialog stands on the window rather than in the row under it.
+private struct DialogRow: View {
+    @State private var errorMessage: String?
+
+    var body: some View {
+        Text("Row with the dialog")
+            .transcriberDialog(
+                isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } }),
+                title: "The setting was not changed",
+                message: errorMessage ?? "",
+                glyph: .failure,
+                actions: [.init(title: "Close") { errorMessage = nil }])
+            // A setting control sets its error when its apply fails; this row fails on appear.
+            .onAppear { errorMessage = "Could not change Include calendar: Fixture / Barter." }
+    }
+}
+
+private struct DialogRowPage: View {
+    var model: DialogRowPageModel
+
+    var body: some View {
+        VStack {
+            DialogRow()
+            if model.underRowAlive { Text("The row under the dialog").id(model.underRowID) }
+        }
+        .frame(width: 400, height: 200)
+    }
+}
 
 // MARK: - SHEET
 @Suite("Meeting discard sheet")
@@ -228,6 +279,99 @@ struct MeetingConfirmationCardTests {
             try await Task.sleep(for: .milliseconds(20))
         }
         #expect(responses == [.alertFirstButtonReturn])
+    }
+
+    @Test("The sheet stays closable by its button, Return and Escape after its presenter returns",
+          arguments: ["button", "return", "escape"])
+    func sheetStaysClosable(input: String) async throws {
+        _ = NSApplication.shared
+        let parent = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 560),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        parent.isReleasedWhenClosed = false
+        defer { parent.close() }
+        var responses: [NSApplication.ModalResponse] = []
+        weak var weakAlert: TranscriberConfirmationAlert?
+        // The presenter of a setting error: a local alert, shown and then left to the sheet alone.
+        do {
+            let alert = TranscriberConfirmationAlert()
+            alert.glyph = .failure
+            alert.messageText = "The setting was not changed"
+            alert.informativeText = "Could not change Include calendar: Fixture / Barter. Check its requirements in Settings."
+            alert.addButton(withTitle: "Close")
+            weakAlert = alert
+            alert.beginSheetModal(for: parent) { responses.append($0) }
+        }
+        // The rows under the dialog rebuild and go while it stands: the sheet answers to the window.
+        let rows = NSView(frame: NSRect(x: 0, y: 0, width: 800, height: 560))
+        parent.contentView?.addSubview(rows)
+        rows.removeFromSuperview()
+        defer { if let sheet = parent.attachedSheet { parent.endSheet(sheet) } }
+        let panel = try #require(parent.attachedSheet, "\(input): the sheet must stand")
+        // Fails when the alert dies with its presenter: the card's inputs would answer to nothing.
+        #expect(weakAlert != nil, "\(input): the alert must live while its sheet stands")
+        switch input {
+        case "button":
+            pressRendered("Close", in: panel)
+        case "return":
+            panel.makeFirstResponder(panel.contentView)
+            panel.sendEvent(try sheetKey("\r", code: 36, window: panel))
+        case "escape":
+            panel.makeFirstResponder(panel.contentView)
+            panel.sendEvent(try sheetKey("\u{1b}", code: 53, window: panel))
+        default:
+            Issue.record("unknown input \(input)")
+        }
+        for _ in 0..<50 where parent.attachedSheet != nil {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(parent.attachedSheet == nil, "\(input): the sheet must close")
+        #expect(responses == [.alertFirstButtonReturn], "\(input): the answer must reach the presenter")
+    }
+
+    /// Waits until a sheet stands on the probe's window, or until none stands.
+    private func waitSheet<Content: View>(_ probe: RenderedViewProbe<Content>, _ stands: Bool) async throws -> Bool {
+        for _ in 0..<100 where (probe.window.attachedSheet != nil) != stands {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        return (probe.window.attachedSheet != nil) == stands
+    }
+
+    /// Closes the standing sheet by the named input and checks that it goes.
+    private func closeSheet<Content: View>(_ probe: RenderedViewProbe<Content>, by input: String) async throws {
+        let panel = try #require(probe.window.attachedSheet, "\(input): the dialog must stand")
+        switch input {
+        case "button":
+            pressRendered("Close", in: panel)
+        case "return":
+            panel.makeFirstResponder(panel.contentView)
+            panel.sendEvent(try sheetKey("\r", code: 36, window: panel))
+        case "escape":
+            panel.makeFirstResponder(panel.contentView)
+            panel.sendEvent(try sheetKey("\u{1b}", code: 53, window: panel))
+        default:
+            Issue.record("unknown input \(input)")
+        }
+        #expect(try await waitSheet(probe, false), "\(input): the dialog must close")
+    }
+
+    @Test("The dialog closes by its button, Return and Escape after the row under it is rebuilt and gone",
+          arguments: ["button", "return", "escape"])
+    func dialogClosesAfterRowUnderChanges(input: String) async throws {
+        _ = NSApplication.shared
+        let model = DialogRowPageModel()
+        let probe = RenderedViewProbe(DialogRowPage(model: model), width: 400, height: 200)
+        defer { probe.close() }
+        await probe.settle(2)
+        // The row carries the shared dialog and fails on appear, as a setting control does.
+        #expect(try await waitSheet(probe, true), "\(input): the dialog must stand")
+        // The row under the dialog is rebuilt, then taken away; the dialog stands on the window.
+        model.underRowID += 1
+        await probe.settle(3)
+        #expect(probe.window.attachedSheet != nil, "\(input): the dialog must survive the rebuilt row")
+        model.underRowAlive = false
+        await probe.settle(3)
+        #expect(probe.window.attachedSheet != nil, "\(input): the dialog must survive the removed row")
+        try await closeSheet(probe, by: input)
     }
 
     @Test("A dialog hangs centred a little above the middle of its window, and other sheets stay put")

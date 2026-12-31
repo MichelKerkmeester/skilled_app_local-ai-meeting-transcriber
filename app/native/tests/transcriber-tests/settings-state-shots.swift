@@ -225,6 +225,10 @@ enum SettingsStateShots {
                 }
                 fixture.shortcutsPreview = ShortcutsRenderPreview(filter: .changed, selection: "global-computerUse")
             },
+            shortcutsPage("26-shortcuts-fixed", "Shortcuts with the pointer over a fixed row: it draws no plate and takes no selection") { fixture in
+                fixture.shortcutsPreview = ShortcutsRenderPreview(selection: "global-dictation",
+                                                                  hover: "screen-Recording-Mark this moment")
+            },
             shortcutsPage("26-shortcuts-free-empty", "Shortcuts under the Free filter with every global shortcut on: the empty text and Show all") { fixture in
                 change(fixture) { config in
                     config.enableMeetingRecordingHotkey = true

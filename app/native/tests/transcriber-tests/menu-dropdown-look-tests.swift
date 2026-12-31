@@ -196,7 +196,7 @@ struct CursorSharedControlTests {
         final class Control {}
         let row = Control(), icon = Control()
         var log: [String] = []
-        let owner = TranscriberHoverTipOwner(delay: .milliseconds(30), show: { log.append($0) }, hide: { log.append("-") })
+        let owner = TranscriberHoverTipOwner(delay: .milliseconds(30), show: { text, _ in log.append(text) }, hide: { log.append("-") })
         owner.enter(ObjectIdentifier(row), text: "")
         owner.enter(ObjectIdentifier(icon), text: "Next day")
         #expect(log.isEmpty, "the tip waits")

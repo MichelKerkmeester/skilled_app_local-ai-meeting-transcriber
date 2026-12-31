@@ -30,14 +30,32 @@ enum TranscriberHoverTipLayout {
         return CGRect(x: visible.minX, y: visible.minY, width: visible.width, height: top - visible.minY)
     }
 
-    /// The corner of a tip: under the pointer, over it at the foot of the screen, inside its sides
-    /// and never over its top, so a tip of the notch panel comes out under the menu bar.
+    /// The corner of a tip that knows no control: under the pointer, over it at the foot of the
+    /// screen, inside its sides and never over its top.
     static func origin(pointer: CGPoint, size: CGSize, screen: CGRect) -> CGPoint {
         let margin = TranscriberStep.space8
         let x = min(max(pointer.x, screen.minX + margin), max(screen.minX + margin, screen.maxX - margin - size.width))
         let below = pointer.y - drop - size.height
         let y = below >= screen.minY + margin ? below : pointer.y + margin
         return CGPoint(x: x, y: min(y, screen.maxY - margin - size.height))
+    }
+
+    /// The corner of a tip by its control: centred under a control narrower than the tip, under
+    /// the pointer inside a control wider than the tip, slid just enough to stay inside the
+    /// screen's sides, and over the control when the foot of the screen leaves no room below it.
+    static func origin(control: CGRect, pointer: CGPoint, size: CGSize, screen: CGRect) -> CGPoint {
+        let margin = TranscriberStep.space8
+        let x: CGFloat
+        if control.width >= size.width {
+            // A wide row or a calendar block keeps the pointer's place across, inside the control.
+            x = min(max(pointer.x - size.width / 2, control.minX), control.maxX - size.width)
+        } else {
+            x = control.midX - size.width / 2
+        }
+        let slid = min(max(x, screen.minX + margin), max(screen.minX + margin, screen.maxX - margin - size.width))
+        let below = control.minY - drop - size.height
+        let y = below >= screen.minY + margin ? below : control.maxY + margin
+        return CGPoint(x: slid, y: min(y, screen.maxY - margin - size.height))
     }
 }
 
@@ -48,12 +66,13 @@ enum TranscriberHoverTipLayout {
 final class TranscriberHoverTipOwner {
     static let shared = TranscriberHoverTipOwner()
 
-    private let show: @MainActor (String) -> Void
+    private let show: @MainActor (String, CGRect?) -> Void
     private let hide: @MainActor () -> Void
     private let delay: Duration
-    private var tips: [(id: ObjectIdentifier, text: String)] = []
+    private var tips: [(id: ObjectIdentifier, text: String, control: CGRect?)] = []
     private var waiting: Task<Void, Never>?
     private(set) var shown: String?
+    private var shownControl: CGRect?
     private var hiddenAt = Date.distantPast
     private var monitor: Any?
     /// Finds the window of the control the pointer just came over.
@@ -63,10 +82,10 @@ final class TranscriberHoverTipOwner {
     private var watching: Task<Void, Never>?
 
     init(delay: Duration = TranscriberHoverTipLayout.delay,
-         show: (@MainActor (String) -> Void)? = nil, hide: (@MainActor () -> Void)? = nil,
+         show: (@MainActor (String, CGRect?) -> Void)? = nil, hide: (@MainActor () -> Void)? = nil,
          windowUnderPointer: (@MainActor () -> NSWindow?)? = nil) {
         self.delay = delay
-        self.show = show ?? { TranscriberHoverTipWindow.shared.show($0) }
+        self.show = show ?? { TranscriberHoverTipWindow.shared.show($0, control: $1) }
         self.hide = hide ?? { TranscriberHoverTipWindow.shared.orderOut(nil) }
         self.windowUnderPointer = windowUnderPointer ?? {
             NSApp?.window(withWindowNumber: NSWindow.windowNumber(at: NSEvent.mouseLocation,
@@ -74,9 +93,9 @@ final class TranscriberHoverTipOwner {
         }
     }
 
-    func enter(_ id: ObjectIdentifier, text: String) {
+    func enter(_ id: ObjectIdentifier, text: String, control: CGRect? = nil) {
         tips.removeAll { $0.id == id }
-        tips.append((id, text))
+        tips.append((id, text, control))
         // A shown tip is over no control, so the window found is never the tip itself.
         if let window = windowUnderPointer(), window !== host {
             stopWatching()
@@ -110,13 +129,15 @@ final class TranscriberHoverTipOwner {
     }
 
     private func refresh() {
-        let wanted = tips.last { !$0.text.isEmpty }?.text
-        guard wanted != shown || wanted == nil else { return }
+        let wanted = tips.last { !$0.text.isEmpty }
+        // The same words over another control still move the tip to that control.
+        guard wanted == nil || wanted!.text != shown || wanted!.control != shownControl else { return }
         waiting?.cancel()
         waiting = nil
         let follows = shown != nil || Date().timeIntervalSince(hiddenAt) < TranscriberHoverTipLayout.followWindow
         if shown != nil {
             shown = nil
+            shownControl = nil
             hiddenAt = Date()
             hide()
         }
@@ -129,8 +150,9 @@ final class TranscriberHoverTipOwner {
         waiting = Task { [weak self] in
             try? await Task.sleep(for: delay)
             guard !Task.isCancelled, let self else { return }
-            self.shown = wanted
-            self.show(wanted)
+            self.shown = wanted.text
+            self.shownControl = wanted.control
+            self.show(wanted.text, wanted.control)
         }
     }
 
@@ -220,18 +242,21 @@ final class TranscriberHoverTipWindow: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 
-    func show(_ text: String) {
-        let pointer = NSEvent.mouseLocation
-        // The top row of a screen counts too, where the pointer rests on the notch panel.
-        guard let screen = NSScreen.screens.first(where: { NSMouseInRect(pointer, $0.frame, false) })
-            ?? NSScreen.main else { return }
+    func show(_ text: String, control: CGRect? = nil, pointer: CGPoint = NSEvent.mouseLocation) {
+        // The screen of the control, else of the pointer: a tip belongs to its control.
+        let screen = control.flatMap { frame in
+            NSScreen.screens.first { NSMouseInRect(CGPoint(x: frame.midX, y: frame.midY), $0.frame, false) }
+        } ?? NSScreen.screens.first { NSMouseInRect(pointer, $0.frame, false) } ?? NSScreen.main
+        guard let screen else { return }
         let hosting = NSHostingView(rootView: TranscriberHoverTip(text: text))
         let size = hosting.fittingSize
         contentView = hosting
         let room = TranscriberHoverTipLayout.usable(frame: screen.frame, visible: screen.visibleFrame,
                                                     topInset: screen.safeAreaInsets.top)
-        setFrame(NSRect(origin: TranscriberHoverTipLayout.origin(pointer: pointer, size: size, screen: room),
-                        size: size), display: true)
+        let origin = control.map {
+            TranscriberHoverTipLayout.origin(control: $0, pointer: pointer, size: size, screen: room)
+        } ?? TranscriberHoverTipLayout.origin(pointer: pointer, size: size, screen: room)
+        setFrame(NSRect(origin: origin, size: size), display: true)
         orderFrontRegardless()
     }
 }
@@ -242,9 +267,11 @@ final class TranscriberHoverTipWindow: NSPanel {
 @MainActor
 private final class TranscriberHoverTrack: NSResponder {
     var text = ""
+    private weak var view: NSView?
     private var hidden: NSKeyValueObservation?
 
     func follow(_ view: NSView) {
+        self.view = view
         view.addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
                                             owner: self))
         // A hidden control sends no exit, and its tip would stay.
@@ -254,7 +281,11 @@ private final class TranscriberHoverTrack: NSResponder {
     }
 
     override func mouseEntered(with event: NSEvent) {
-        TranscriberHoverTipOwner.shared.enter(ObjectIdentifier(self), text: text)
+        // The tip places itself by the control's frame in screen coordinates, not under the pointer.
+        let frame = view.flatMap { view in
+            view.window.map { $0.convertToScreen(view.convert(view.bounds, to: nil)) }
+        }
+        TranscriberHoverTipOwner.shared.enter(ObjectIdentifier(self), text: text, control: frame)
         TranscriberPointerOwner.shared.enter(ObjectIdentifier(self), kind: .hand)
     }
 
@@ -287,20 +318,83 @@ extension NSView {
 
 // MARK: - 5. MODIFIER
 
+/// The owner a hosted tip reports to; the shared one unless a test or a surface sets its own.
+private struct TranscriberHoverTipOwnerKey: EnvironmentKey {
+    static let defaultValue: TranscriberHoverTipOwner? = nil
+}
+
+extension EnvironmentValues {
+    var transcriberHoverTipOwner: TranscriberHoverTipOwner? {
+        get { self[TranscriberHoverTipOwnerKey.self] }
+        set { self[TranscriberHoverTipOwnerKey.self] = newValue }
+    }
+}
+
+/// Reports the frame of the view it stands behind in screen coordinates, so the tip places
+/// itself by the control and not by the pointer. It never takes a click.
+private struct TranscriberHoverFrameReader: NSViewRepresentable {
+    let report: (CGRect) -> Void
+
+    func makeNSView(context: Context) -> FrameView { FrameView(report: report) }
+
+    func updateNSView(_ view: FrameView, context: Context) {
+        view.report = report
+        view.reportFrame()
+    }
+
+    final class FrameView: NSView {
+        var report: (CGRect) -> Void
+        private var last: CGRect?
+
+        init(report: @escaping (CGRect) -> Void) {
+            self.report = report
+            super.init(frame: .zero)
+        }
+
+        required init?(coder: NSCoder) {
+            report = { _ in }
+            super.init(coder: coder)
+        }
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            reportFrame()
+        }
+
+        override func layout() {
+            super.layout()
+            reportFrame()
+        }
+
+        /// A layout pass that moves nothing reports nothing, so a standing control costs no work.
+        func reportFrame() {
+            guard let window else { return }
+            let frame = window.convertToScreen(convert(bounds, to: nil))
+            guard frame != last else { return }
+            last = frame
+            report(frame)
+        }
+    }
+}
+
 private struct TranscriberHoverTipModifier: ViewModifier {
-    private final class Claim {}
+    private final class Claim { var frame: CGRect? }
     let text: String
     @State private var claim = Claim()
+    @Environment(\.transcriberHoverTipOwner) private var tipOwner
 
     func body(content: Content) -> some View {
         let id = ObjectIdentifier(claim)
+        let owner = tipOwner ?? TranscriberHoverTipOwner.shared
         content
+            .background(TranscriberHoverFrameReader { [claim] frame in claim.frame = frame })
             .onHover { inside in
-                let owner = TranscriberHoverTipOwner.shared
-                if inside { owner.enter(id, text: text) } else { owner.leave(id) }
+                if inside { owner.enter(id, text: text, control: claim.frame) } else { owner.leave(id) }
             }
-            .onChange(of: text) { _, next in TranscriberHoverTipOwner.shared.update(id, text: next) }
-            .onDisappear { TranscriberHoverTipOwner.shared.leave(id) }
+            .onChange(of: text) { _, next in owner.update(id, text: next) }
+            .onDisappear { owner.leave(id) }
     }
 }
 

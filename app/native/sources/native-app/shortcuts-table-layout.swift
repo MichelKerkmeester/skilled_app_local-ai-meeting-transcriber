@@ -234,6 +234,12 @@ enum ShortcutsTableLogic {
         }
     }
 
+    /// The rows a selection can stand on, in table order: the ones whose shortcut can change.
+    /// A fixed row is read, not chosen, so the arrows walk over it and no click selects it.
+    static func selectableRowIDs(in sections: [ShortcutsTableSection]) -> [String] {
+        sections.flatMap { section in section.entries.filter { !$0.isFixed }.map(\.id) }
+    }
+
     /// Whether a global shortcut differs from its default in its key or its on state.
     static func isChanged(_ assignment: ShortcutAssignment, config: AppConfig) -> Bool {
         config[keyPath: assignment.keyPath] != assignment.defaultHotkey

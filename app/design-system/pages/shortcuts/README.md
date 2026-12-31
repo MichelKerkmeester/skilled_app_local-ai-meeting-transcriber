@@ -34,6 +34,7 @@ The Shortcuts page lists every app shortcut and lets you change the global ones.
 - The table scrolls under a More above cue. Area headings, rows and the Options heading and rows leave whole under it, so none stands cut at the top.
 - Rows group by area in one fixed order from Recording to App and window.
 - Global rows show editable key caps, Edit and Clear or Add shortcut. Every other row reads Fixed.
+- A fixed row is read, not chosen. A click selects nothing, hover draws no plate, and the arrow keys walk over it.
 
 ## States
 
@@ -55,11 +56,12 @@ The Shortcuts page lists every app shortcut and lets you change the global ones.
 - Reset all asks first and restores shortcuts, delays and options.
 - Find, Actions or a click in a search field ends a recording.
 - Fixed rows cover menu bar items, list keys and the meeting page.
+- A fixed row shows no toast and takes no active look. The selection stands only on the rows that can change, and VoiceOver still reads it as fixed.
 
 ## Keyboard and VoiceOver
 
 - `Command-K`: opens Actions for the selected row and the page.
-- Up and Down move the selection. Return records on a global row.
+- Up and Down move the selection over the rows that can change, walking over the fixed ones. Return records on a global row.
 - VoiceOver reads each row's help, keys and availability word.
 
 ## Change this page

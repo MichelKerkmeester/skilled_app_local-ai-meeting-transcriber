@@ -19,13 +19,14 @@ The tooltip of the app, shown while the pointer rests on a control.
 | Name | Use it for |
 |---|---|
 | `TranscriberHoverTipOwner` | Shows one tip at a time. The innermost control wins. |
-| `TranscriberHoverTipLayout` | The wait, the most width and the place under the pointer. |
+| `TranscriberHoverTipLayout` | The wait, the most width and the place by the control. |
 | `transcriberHoverTip` | A tip without a word for VoiceOver. |
 | `transcriberClickHelp` | The tip and the hand of a clickable AppKit control. |
 
 ## Rules
 
 - A tip comes after half a second, and at once when the pointer moves on to the next control.
+- It stands centred under its control and slides inside at a screen edge. A wider control keeps the pointer's place across, and the tip stands above the control at the foot of the screen.
 - A click, a key or a scroll ends it.
 - It ends when its window stops being key, closes or is ordered out.
 - It also ends when the app is left or its control goes away.

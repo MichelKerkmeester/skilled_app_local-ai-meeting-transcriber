@@ -127,6 +127,45 @@ struct ComputerUseSettingsTests {
         }
     }
 
+    @Test("a setter that saves and hands its after-work on is verified at once, and quick changes all count")
+    func saveVerifiedAtOnce() async throws {
+        final class Gate { var continuations: [CheckedContinuation<Void, Never>] = [] }
+        let gate = Gate()
+        var stored = "on"
+        var afterworkRuns = 0
+        let setting = TranscriberSetting(id: "calendar_fixture", label: "Include calendar: Fixture / Barter",
+            choices: [.init(id: "on", label: "Included"), .init(id: "off", label: "Hidden")],
+            read: { _ in stored }, unavailable: { _ in nil }, apply: { value in
+                stored = value
+                // The after-work the setter hands on, gated so the test opens it when it chooses.
+                Task {
+                    await withCheckedContinuation { gate.continuations.append($0) }
+                    afterworkRuns += 1
+                }
+            })
+        let config = AppConfig()
+        func click(_ value: String) async throws {
+            let snapshot = setting.snapshot(config: config, source: .manualUI)
+            _ = try await TranscriberSettings.apply(.init(setting: setting.id, value: value),
+                settings: [setting], snapshots: [snapshot], source: .manualUI,
+                config: { config }, persistedConfig: { config })
+        }
+        // Two quick clicks on one calendar: each saves and verifies while its after-work still waits.
+        try await click("off")
+        #expect(stored == "off")
+        #expect(afterworkRuns == 0)
+        try await click("on")
+        #expect(stored == "on")
+        #expect(afterworkRuns == 0)
+        // The newest choice wins, and both handed-on tasks run once the gate opens.
+        for _ in 0..<100 where gate.continuations.count < 2 { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(gate.continuations.count == 2)
+        gate.continuations.forEach { $0.resume() }
+        gate.continuations.removeAll()
+        for _ in 0..<100 where afterworkRuns < 2 { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(afterworkRuns == 2)
+    }
+
     @Test("voice deletion asks locally and cannot accept a model-supplied confirmation flag")
     func voiceDeletionConfirmation() async throws {
         for answer in ["Keep current settings", "Change and allow deletion", "yes", "ambiguous"] {

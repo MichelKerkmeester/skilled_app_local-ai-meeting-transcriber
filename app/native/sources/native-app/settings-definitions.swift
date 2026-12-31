@@ -540,7 +540,7 @@ extension TranscriberController {
             }
         add("nemotron_language", "Nemotron language", Nemotron35Language.allCases.map { .init(id: $0.rawValue, label: $0.label) },
             read: { $0.nemotron35Language }, presentation: .languageMenu) { value in
-            if let language = Nemotron35Language(rawValue: value) { await self.setNemotron35Language(language) }
+            if let language = Nemotron35Language(rawValue: value) { self.setNemotron35Language(language) }
         }
         for (id, label, key, setter) in [
             ("dictation_microphone", "Dictation microphone", \AppConfig.dictationInputDeviceUID, selectDictationInputDeviceUID),
@@ -887,7 +887,10 @@ extension TranscriberController {
                     if value == "off" { disabled.insert(calendar.id) } else { disabled.remove(calendar.id) }
                     $0.disabledCalendarIDs = disabled.sorted()
                 }
-                await self.refreshCalendarEventsAndPrompts()
+                // The save is verified as soon as this setter returns. The refresh waits for every
+                // account, so it runs after the save in its own task: a slow account never holds
+                // the control, and a newer click is never reported as this one's failure.
+                Task { await self.refreshCalendarEventsAndPrompts() }
             }
         }
         for app in TranscriberSettings.meetingDetectionAppOptions {
