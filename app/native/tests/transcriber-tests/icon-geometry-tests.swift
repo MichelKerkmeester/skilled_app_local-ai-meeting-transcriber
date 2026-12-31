@@ -94,6 +94,7 @@ extension IconGeometryTests {
         let root = Self.nativeRoot
         let bold = try FileManager.default.contentsOfDirectory(atPath:
             root.appendingPathComponent("../design-system/assets/icons/phosphor/bold").path)
+            .filter { $0.hasSuffix(".svg") }
         let names = Set(bold.map { file -> String in
             let stem = URL(fileURLWithPath: file).deletingPathExtension().lastPathComponent
             return stem.hasSuffix("-bold") ? String(stem.dropLast(5)) : stem

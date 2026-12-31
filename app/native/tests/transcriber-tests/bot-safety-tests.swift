@@ -734,7 +734,7 @@ native-app/floating-meeting-transcript-panel.swift\u{1F}NSPasteboard.general.cle
 native-app/floating-meeting-transcript-panel.swift\u{1F}NSPasteboard.general.setString(text, forType: .string)
 native-app/global-search-panel.swift\u{1F}NSPasteboard.general.clearContents()
 native-app/global-search-panel.swift\u{1F}NSPasteboard.general.setString(text, forType: .string)
-native-app/google-calendar-auth-manager.swift\u{1F}NSWorkspace.shared.open(authURL)
+native-app/google-calendar-auth-manager.swift\u{1F}openBrowser: @escaping @MainActor (URL) -> Void = { NSWorkspace.shared.open($0) }) {
 native-app/google-calendar-auth-manager.swift\u{1F}let (data, response) = try await URLSession.shared.data(for: request)
 native-app/google-calendar-client.swift\u{1F}let (data, response) = try await URLSession.shared.data(for: request)
 native-app/hotkey-monitor.swift\u{1F}guard RegisterEventHotKey(

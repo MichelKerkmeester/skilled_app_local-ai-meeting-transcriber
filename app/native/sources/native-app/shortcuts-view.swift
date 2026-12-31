@@ -1384,21 +1384,12 @@ struct ShortcutsTableRow<Trailing: View>: View {
                                               radius: TranscriberSharedSize.plateCorner))
         .contentShape(Rectangle())
         .onTapGesture(count: 2) { if !isFixed { onActivate() } }
-        .modifier(ShortcutsRowPointer(active: !isFixed))
+        // The hand belongs to a row a click acts on. A fixed row keeps the arrow and stays readable.
+        .transcriberPointer(isFixed ? .arrow : .hand)
         .simultaneousGesture(TapGesture().onEnded { if !isFixed { onSelect() } })
         .onHover { isHovering = !isFixed && $0 }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(isSelected && !isFixed ? [.isSelected] : [])
-    }
-
-    /// The hand belongs to a row a click acts on; a fixed row keeps the arrow and stays readable.
-    private struct ShortcutsRowPointer: ViewModifier {
-        let active: Bool
-
-        @ViewBuilder
-        func body(content: Content) -> some View {
-            if active { content.transcriberPointer() } else { content }
-        }
     }
 
     @ViewBuilder

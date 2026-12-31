@@ -434,6 +434,24 @@ struct GemmaNativeAudioTests {
         }
     }
 
+    /// Guards the writing model of Computer Use, which stood in memory from every launch.
+    @Test @MainActor func aLaunchLoadsNoWritingModel() throws {
+        let support = FileManager.default.temporaryDirectory.appendingPathComponent("gemma-plan-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: support) }
+        let controller = try SampleLibrary.make(support: support, vault: TestCredentialVault.forDirectory(support), empty: true).controller
+        controller.updateConfig {
+            $0.enablePostProcessor = false
+            $0.computerUseWritingBackend = TranscriptCleanupBackendOption.gemma4LiteRT.backend
+            $0.computerUseWritingModel = Gemma4LiteRTModel.e2b.repoID
+        }
+        #expect(controller.nativePreparationPlan().entries.isEmpty)
+        controller.updateConfig {
+            $0.enablePostProcessor = true
+            $0.postProcessorBackend = TranscriptCleanupBackendOption.gemma4LiteRT.backend
+        }
+        #expect(controller.nativePreparationPlan().entries.count == 1, "cleanup still loads its own model")
+    }
+
     @Test func missingOptionalModelsDoNotBlockDictation() async throws {
         var prepared: [Gemma4LiteRTModel] = []
         let optional = GemmaPreparationPlan(dictation: nil, cleanup: .transcriberCleanupV2, writing: .e4b)

@@ -114,7 +114,20 @@ enum MLXShaderLibrary {
         defer { prepareLock.unlock() }
         guard !didPrepare else { return }
         GPU.metallib = url
+        // MLX keeps every buffer it frees unless it has a limit, which held gigabytes after a load.
+        Memory.cacheLimit = cacheLimit
         didPrepare = true
+    }
+
+    /// The freed memory MLX may keep for the next answer.
+    static let cacheLimit = 256 * 1_048_576
+
+    /// Hands the memory of a released model back to macOS.
+    static func releaseFreedMemory() {
+        prepareLock.lock()
+        defer { prepareLock.unlock() }
+        guard didPrepare else { return }
+        Memory.clearCache()
     }
 }
 
@@ -222,5 +235,6 @@ actor MLXSpeechTranscriber {
 
     func shutdown() {
         loaded = nil
+        MLXShaderLibrary.releaseFreedMemory()
     }
 }

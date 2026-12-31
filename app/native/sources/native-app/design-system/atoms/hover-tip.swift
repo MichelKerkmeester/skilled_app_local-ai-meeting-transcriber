@@ -40,6 +40,12 @@ enum TranscriberHoverTipLayout {
         return CGPoint(x: x, y: min(y, screen.maxY - margin - size.height))
     }
 
+    /// The frame of a control on the screen, from where the pointer stands on the screen and inside
+    /// the control. It is read as the pointer comes in, so it is right after any scroll.
+    static func control(pointer: CGPoint, inside point: CGPoint, size: CGSize) -> CGRect {
+        CGRect(x: pointer.x - point.x, y: pointer.y + point.y - size.height, width: size.width, height: size.height)
+    }
+
     /// The corner of a tip by its control: centred under a control narrower than the tip, under
     /// the pointer inside a control wider than the tip, slid just enough to stay inside the
     /// screen's sides, and over the control when the foot of the screen leaves no room below it.
@@ -69,6 +75,8 @@ final class TranscriberHoverTipOwner {
     private let show: @MainActor (String, CGRect?) -> Void
     private let hide: @MainActor () -> Void
     private let delay: Duration
+    /// Where the pointer stands on the screen.
+    let pointer: @MainActor () -> CGPoint
     private var tips: [(id: ObjectIdentifier, text: String, control: CGRect?)] = []
     private var waiting: Task<Void, Never>?
     private(set) var shown: String?
@@ -83,8 +91,10 @@ final class TranscriberHoverTipOwner {
 
     init(delay: Duration = TranscriberHoverTipLayout.delay,
          show: (@MainActor (String, CGRect?) -> Void)? = nil, hide: (@MainActor () -> Void)? = nil,
-         windowUnderPointer: (@MainActor () -> NSWindow?)? = nil) {
+         windowUnderPointer: (@MainActor () -> NSWindow?)? = nil,
+         pointer: @escaping @MainActor () -> CGPoint = { NSEvent.mouseLocation }) {
         self.delay = delay
+        self.pointer = pointer
         self.show = show ?? { TranscriberHoverTipWindow.shared.show($0, control: $1) }
         self.hide = hide ?? { TranscriberHoverTipWindow.shared.orderOut(nil) }
         self.windowUnderPointer = windowUnderPointer ?? {
@@ -330,57 +340,11 @@ extension EnvironmentValues {
     }
 }
 
-/// Reports the frame of the view it stands behind in screen coordinates, so the tip places
-/// itself by the control and not by the pointer. It never takes a click.
-private struct TranscriberHoverFrameReader: NSViewRepresentable {
-    let report: (CGRect) -> Void
-
-    func makeNSView(context: Context) -> FrameView { FrameView(report: report) }
-
-    func updateNSView(_ view: FrameView, context: Context) {
-        view.report = report
-        view.reportFrame()
-    }
-
-    final class FrameView: NSView {
-        var report: (CGRect) -> Void
-        private var last: CGRect?
-
-        init(report: @escaping (CGRect) -> Void) {
-            self.report = report
-            super.init(frame: .zero)
-        }
-
-        required init?(coder: NSCoder) {
-            report = { _ in }
-            super.init(coder: coder)
-        }
-
-        override func hitTest(_ point: NSPoint) -> NSView? { nil }
-
-        override func viewDidMoveToWindow() {
-            super.viewDidMoveToWindow()
-            reportFrame()
-        }
-
-        override func layout() {
-            super.layout()
-            reportFrame()
-        }
-
-        /// A layout pass that moves nothing reports nothing, so a standing control costs no work.
-        func reportFrame() {
-            guard let window else { return }
-            let frame = window.convertToScreen(convert(bounds, to: nil))
-            guard frame != last else { return }
-            last = frame
-            report(frame)
-        }
-    }
-}
-
 private struct TranscriberHoverTipModifier: ViewModifier {
-    private final class Claim { var frame: CGRect? }
+    private final class Claim {
+        var size = CGSize.zero
+        var isInside = false
+    }
     let text: String
     @State private var claim = Claim()
     @Environment(\.transcriberHoverTipOwner) private var tipOwner
@@ -389,9 +353,18 @@ private struct TranscriberHoverTipModifier: ViewModifier {
         let id = ObjectIdentifier(claim)
         let owner = tipOwner ?? TranscriberHoverTipOwner.shared
         content
-            .background(TranscriberHoverFrameReader { [claim] frame in claim.frame = frame })
-            .onHover { inside in
-                if inside { owner.enter(id, text: text, control: claim.frame) } else { owner.leave(id) }
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { [claim] in claim.size = $0 }
+            .onContinuousHover(coordinateSpace: .local) { [claim] phase in
+                switch phase {
+                case .active(let point):
+                    guard !claim.isInside else { return }
+                    claim.isInside = true
+                    owner.enter(id, text: text, control: TranscriberHoverTipLayout.control(
+                        pointer: owner.pointer(), inside: point, size: claim.size))
+                case .ended:
+                    claim.isInside = false
+                    owner.leave(id)
+                }
             }
             .onChange(of: text) { _, next in owner.update(id, text: next) }
             .onDisappear { owner.leave(id) }

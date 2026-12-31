@@ -1128,8 +1128,8 @@ struct SettingsReviewTests {
     // Fails when the results head keeps an inset of its own again instead of the page bar's:
     // The head takes the whole content column, keeps the bar title's inset and draws the bar's
     // rule, and the empty state stands in the same column.
-    @Test("the search results head is the page bar of the results column")
-    func searchHeadIsPageBarOfColumn() throws {
+    @Test("the search results head is the page bar over the whole width, and the results keep their column")
+    func searchHeadIsPageBar() throws {
         let page = try Self.source("settings-page.swift")
         let start = try #require(page.range(of: "private var header: some View"))
         let rest = page[start.lowerBound...]
@@ -1137,7 +1137,8 @@ struct SettingsReviewTests {
         let head = rest[..<end.lowerBound]
         #expect(head.contains("SettingsFormMetrics.formTextInset"))
         #expect(head.contains("TranscriberDivider(tone: .list)"))
-        #expect(head.contains("contentColumn("))
+        #expect(head.contains("row.frame(maxWidth: .infinity)"))
+        #expect(!head.contains("contentColumn("))
         let bodyStart = try #require(page.range(of: "private var page: some View"))
         let bodyRest = page[bodyStart.lowerBound...]
         let bodyEnd = try #require(bodyRest.range(of: "/// The found settings under their headings"))

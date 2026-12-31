@@ -166,7 +166,7 @@ struct ShortcutsRowsTests {
         #expect(row.contains("(isHovering || forceHover) && !isFixed"))
         #expect(row.contains("if !isFixed { onActivate() }"))
         #expect(row.contains("if !isFixed { onSelect() }"))
-        #expect(row.contains("ShortcutsRowPointer(active: !isFixed)"))
+        #expect(row.contains(".transcriberPointer(isFixed ? .arrow : .hand)"))
     }
 
     @Test("Clear turns a global shortcut off and keeps its stored key in its row")

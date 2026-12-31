@@ -15613,7 +15613,7 @@ public final class TranscriberController: NSObject {
         selectedDictationProvider.usesStreamingBackend(selectedBackend)
     }
 
-    private func nativePreparationPlan() -> GemmaPreparationPlan {
+    func nativePreparationPlan() -> GemmaPreparationPlan {
         #if DEBUG
         if let testingPreparationPlan { return testingPreparationPlan }
         #endif
@@ -15632,9 +15632,9 @@ public final class TranscriberController: NSObject {
             option.isCompatible(with: selectedBackend)
                 ? option.id + ":" + option.effectiveSystemPrompt(configuredSystemPrompt: config.postProcessorSystemPrompt) : nil
         }
-        let writing: Gemma4LiteRTModel? = config.computerUseWritingBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend
-            ? Gemma4LiteRTModel.resolved(config.computerUseWritingModel) : nil
-        return GemmaPreparationPlan(dictation: dictation, cleanup: cleanup, writing: writing,
+        // The writing model of Computer Use loads on its first use. Named here it stood in memory
+        // from every launch, 4 GB for a function that may never run, and dictation waited for it.
+        return GemmaPreparationPlan(dictation: dictation, cleanup: cleanup, writing: nil,
             localCleanupKey: cleanupKey)
     }
 

@@ -168,6 +168,7 @@ actor GemmaNativeAudioTranscriber {
         warmedAudio = false; warmedText = false
         drafter = nil
         vad = nil
+        MLXShaderLibrary.releaseFreedMemory()
     }
     func prepare(model: Gemma4LiteRTModel) async throws {
         try await leased { try await self.prepareLeased(model: model) }
