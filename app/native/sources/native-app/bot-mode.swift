@@ -577,6 +577,9 @@ final class BotSessionRunner {
             backing: .buffered, defer: false
         )
         window.isReleasedWhenClosed = false
+        // The app's own window has a see-through title bar, and pages draw their first line there.
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
         window.contentView = host
         window.setFrameOrigin(NSPoint(x: -100_000, y: -100_000))
         // SwiftUI exposes its content tree only to a client that asks for the enhanced user
