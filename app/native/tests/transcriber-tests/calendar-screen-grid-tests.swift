@@ -175,7 +175,13 @@ struct CalendarScreenGridTests {
         #expect(short.isOneLine)
         let hour = TranscriberEventCardBlockLayout.plan(height: 49, wantedTitleLines: 3, details: 0)
         #expect(!hour.isOneLine)
-        #expect(hour.titleLines == 2)
+        // The title comes first, and the time gives way to its last line.
+        #expect(hour.titleLines == 2 && hour.showsTime)
+        let threeQuarters = TranscriberEventCardBlockLayout.plan(height: 36, wantedTitleLines: 2, details: 0, isNarrow: true)
+        #expect(threeQuarters.titleLines == 2 && !threeQuarters.showsTime)
+        let cut = TranscriberEventCardLineLayout.filledLines(
+            "Quarterly planning", availableWidth: 90, maxLines: 1, size: 11, weight: .semibold)
+        #expect(cut.count == 1 && cut[0].hasPrefix("Quarterly p") && cut[0].hasSuffix("…"))
         let tall = TranscriberEventCardBlockLayout.plan(height: 100, wantedTitleLines: 1, details: 9)
         #expect(tall.detailLines == 4)
         #expect(tall.used <= 100)

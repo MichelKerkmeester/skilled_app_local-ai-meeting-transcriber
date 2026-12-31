@@ -74,6 +74,9 @@ enum CalendarScreenGridStateShots {
     private static var overlaps: [UnifiedCalendarEvent] {
         week + [
             event("Printer setup", 8, 11, colour: green),
+            event("Catch-up with Sam", 11, 17, minutes: 20, colour: violet),
+            event("Catch-up with Jordan", 11, 17, 20, minutes: 20, colour: violet),
+            event("Catch-up with Avery", 11, 17, 40, minutes: 20, colour: violet),
             event("Design crit", 10, 10, 15, minutes: 75, colour: amber),
             event("Interview prep", 11, 10, minutes: 60, colour: rose),
             event("Pricing review", 9, 14, 45, minutes: 50, colour: rose),

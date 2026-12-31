@@ -118,8 +118,10 @@ enum TranscriberEventCardBlockLayout {
     static let topInset: CGFloat = TranscriberStep.space2
     static let leadingInset: CGFloat = TranscriberStep.space4
     static let trailingInset: CGFloat = TranscriberStep.space4
-    /// The one line of a low block, in the small type.
-    static let lowLine: CGFloat = 14
+    /// A line of the small type: the one line of a low block, and every title line in a narrow column.
+    static let smallLine: CGFloat = 14
+    /// A block narrower than this takes the small type, as a week column does.
+    static let narrowWidth: CGFloat = 160
     /// A long title takes the room its block has, as the hours show how much there is.
     static let mostTitleLines = 6
 
@@ -127,22 +129,25 @@ enum TranscriberEventCardBlockLayout {
         /// The title and the start stand side by side, as no second line fits.
         let isOneLine: Bool
         let titleLines: Int
+        /// The title comes first. The time stands where the title leaves a line for it.
+        let showsTime: Bool
         let detailLines: Int
         /// The height the planned lines take, with the room above them.
         let used: CGFloat
     }
 
-    static func plan(height: CGFloat, wantedTitleLines: Int, details: Int) -> Plan {
+    static func plan(height: CGFloat, wantedTitleLines: Int, details: Int, isNarrow: Bool = false) -> Plan {
         let room = height - topInset
-        guard room >= titleLine + timeLine else {
-            return Plan(isOneLine: true, titleLines: 1, detailLines: 0, used: topInset + lowLine)
+        let line = isNarrow ? smallLine : titleLine
+        guard room >= line + timeLine else {
+            return Plan(isOneLine: true, titleLines: 1, showsTime: false, detailLines: 0, used: topInset + smallLine)
         }
-        let fitting = Int((room - timeLine) / titleLine)
-        let titles = max(1, min(wantedTitleLines, fitting, mostTitleLines))
-        let left = room - timeLine - CGFloat(titles) * titleLine
-        let shown = max(0, min(details, Int(left / detailLine)))
-        return Plan(isOneLine: false, titleLines: titles, detailLines: shown,
-                    used: topInset + timeLine + CGFloat(titles) * titleLine + CGFloat(shown) * detailLine)
+        let titles = max(1, min(wantedTitleLines, Int(room / line), mostTitleLines))
+        let left = room - CGFloat(titles) * line
+        let showsTime = left >= timeLine
+        let shown = showsTime ? max(0, min(details, Int((left - timeLine) / detailLine))) : 0
+        return Plan(isOneLine: false, titleLines: titles, showsTime: showsTime, detailLines: shown,
+                    used: topInset + CGFloat(titles) * line + (showsTime ? timeLine : 0) + CGFloat(shown) * detailLine)
     }
 }
 
@@ -373,6 +378,18 @@ enum TranscriberEventCardLineLayout {
         var result = kept.map { $0.joined(separator: " ") }
         result[result.count - 1] += "…"
         return result
+    }
+
+    /// The title wrapped between words, whose last line is cut at the last letter that fits. A
+    /// narrow block so says as much of its name as it holds.
+    static func filledLines(_ title: String, availableWidth: CGFloat, maxLines: Int,
+                            size: CGFloat, weight: NSFont.Weight) -> [String] {
+        let lines = fittedLines(title, availableWidth: availableWidth, maxLines: .max, size: size, weight: weight)
+        guard maxLines > 0, lines.count > maxLines else { return Array(lines.prefix(max(maxLines, 0))) }
+        let kept = lines.prefix(maxLines - 1)
+        let used = kept.reduce(0) { $0 + $1.split(separator: " ").count }
+        let rest = title.split(whereSeparator: \.isWhitespace).dropFirst(used).joined(separator: " ")
+        return kept + [rowTitle(rest, availableWidth: availableWidth, size: size, weight: weight) ?? "…"]
     }
 
     /// The title of a row, cut at the last letter that fits. A row stands on one line beside
@@ -760,26 +777,28 @@ struct TranscriberEventCard: View {
     /// hue at its strength, the bar and the words.
     private var blockPlate: some View {
         let style = fill ?? TranscriberEventCardFill(hue: TranscriberTheme.textTertiary, strength: 0)
+        let isNarrow = availableWidth < TranscriberEventCardBlockLayout.narrowWidth
+        let size = isNarrow ? TranscriberStep.text11 : titleTextSize
         let inner = max(availableWidth - TranscriberEventCardMetrics.lineWidth
             - TranscriberEventCardBlockLayout.leadingInset - TranscriberEventCardBlockLayout.trailingInset, 0)
         let dotRoom = style.showsRecordDot ? TranscriberStep.glyph12 + TranscriberStep.space4 : 0
         let wanted = TranscriberEventCardLineLayout.fittedLines(
             title, availableWidth: max(inner - dotRoom, 0), maxLines: TranscriberEventCardBlockLayout.mostTitleLines,
-            size: titleTextSize, weight: titleTextWeight).count
+            size: size, weight: titleTextWeight).count
         let plan = TranscriberEventCardBlockLayout.plan(
-            height: availableHeight, wantedTitleLines: wanted, details: details.count)
+            height: availableHeight, wantedTitleLines: wanted, details: details.count, isNarrow: isNarrow)
         let actionWidth = action.map {
             TranscriberEventCardLineLayout.textWidth($0.label, size: TranscriberStep.text13, weight: .semibold)
                 + 2 * TranscriberControlSize.compact.sidePadding + TranscriberStep.glyph14 + TranscriberStep.space6
         } ?? 0
-        let wholeTitle = TranscriberEventCardLineLayout.textWidth(title, size: titleTextSize, weight: titleTextWeight)
+        let wholeTitle = TranscriberEventCardLineLayout.textWidth(title, size: size, weight: titleTextWeight)
         // The action stands only where the whole title fits beside it. The panel offers it too.
         let showsAction = action != nil && wholeTitle + dotRoom + TranscriberStep.space8 + actionWidth <= inner
             && availableHeight >= TranscriberControlSize.compact.height + 2 * TranscriberStep.space2
         let textWidth = max(showsAction ? inner - actionWidth - TranscriberStep.space8 : inner, 0)
-        let lines = TranscriberEventCardLineLayout.fittedLines(
+        let lines = TranscriberEventCardLineLayout.filledLines(
             title, availableWidth: max(textWidth - dotRoom, 0), maxLines: plan.titleLines,
-            size: titleTextSize, weight: titleTextWeight)
+            size: size, weight: titleTextWeight)
         return VStack(alignment: .leading, spacing: 0) {
             if plan.isOneLine {
                 blockOneLine(style, room: textWidth - dotRoom)
@@ -788,11 +807,11 @@ struct TranscriberEventCard: View {
                     if style.showsRecordDot { recordDot }
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                            blockTitle(style, line)
+                            blockTitle(style, line, isNarrow: isNarrow)
                         }
                     }
                 }
-                if let time = timeTextFormed(in: textWidth) {
+                if plan.showsTime, let time = timeTextFormed(in: textWidth) {
                     blockTime(style, time)
                 }
                 ForEach(Array(details.prefix(plan.detailLines).enumerated()), id: \.offset) { _, detail in
@@ -842,9 +861,8 @@ struct TranscriberEventCard: View {
                 .allowsHitTesting(false)
         }
         .interfaceFact("eventCard", element: title, text: title,
-                       font: .systemFont(ofSize: TranscriberTheme.textSize(titleTextSize),
-                                         weight: titleTextWeight),
-                       textStep: TranscriberTextStep.named(points: titleTextSize) ?? .text13,
+                       font: .systemFont(ofSize: TranscriberTheme.textSize(size), weight: titleTextWeight),
+                       textStep: TranscriberTextStep.named(points: size) ?? .text13,
                        semantic: "name")
     }
 
@@ -855,13 +873,13 @@ struct TranscriberEventCard: View {
             .accessibilityHidden(true)
     }
 
-    private func blockTitle(_ style: TranscriberEventCardFill, _ line: String) -> some View {
+    private func blockTitle(_ style: TranscriberEventCardFill, _ line: String, isNarrow: Bool) -> some View {
         Text(line)
-            .font(lineTitleFont)
+            .font(isNarrow ? TranscriberTheme.metadata().weight(.semibold) : lineTitleFont)
             .strikethrough(style.isStruck)
             .foregroundStyle(style.titleInk)
             .transcriberCut(line)
-            .frame(height: rem(TranscriberEventCardBlockLayout.titleLine))
+            .frame(height: rem(isNarrow ? TranscriberEventCardBlockLayout.smallLine : TranscriberEventCardBlockLayout.titleLine))
     }
 
     private func blockTime(_ style: TranscriberEventCardFill, _ time: String) -> some View {
@@ -894,7 +912,7 @@ struct TranscriberEventCard: View {
                 .transcriberCut(line)
             if let start { blockTime(style, start) }
         }
-        .frame(height: rem(TranscriberEventCardBlockLayout.lowLine))
+        .frame(height: rem(TranscriberEventCardBlockLayout.smallLine))
     }
 
     private func blockDetail(_ style: TranscriberEventCardFill, _ detail: TranscriberEventCardDetail,
