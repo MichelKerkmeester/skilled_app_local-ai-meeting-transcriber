@@ -230,8 +230,11 @@ struct MeetingPageScrollZoomTests {
             let root = try #require(editor.window?.contentView)
             let text = editor.convert(editor.bounds, to: root)
             let textBottom = root.isFlipped ? text.maxY : root.bounds.height - text.minY
-            let card = try #require(page.textFrame(ChatCopy.NoteSuggestion.fromChat), "no waiting card names its source")
-            #expect(textBottom <= card.minY + 1, "the note ends at \(textBottom), the first card starts at \(card.minY)")
+            // The chip over the line is hidden from VoiceOver, so the first line of a card stands for it.
+            let line = try #require((1...cards).compactMap { page.textFrame(ChatCopy.NoteSuggestion.spoken(
+                kind: $0 == 1 ? "Risk" : nil, text: "Waiting line \($0) holds the frame.", timestamp: "06:52")) }
+                .min { $0.minY < $1.minY }, "no waiting card shows its line")
+            #expect(textBottom <= line.minY + 1, "the note ends at \(textBottom), the first line starts at \(line.minY)")
         }
         let pane = try #require(page.control("Details"), "the page has no details pane")
         let paneFrame = try #require(page.frame(pane),

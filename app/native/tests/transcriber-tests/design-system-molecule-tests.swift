@@ -1383,6 +1383,7 @@ extension TranscriberZoomGlobalTests {
         struct Edges {
             var leadingInset: CGFloat
             var trailingInset: CGFloat
+            var tabUnderCaret: CGFloat
             var leadingTab: CGFloat
             var trailingTab: CGFloat
         }
@@ -1409,29 +1410,31 @@ extension TranscriberZoomGlobalTests {
                     .usingColorSpace(.sRGB)).redComponent
             }
             let room = TranscriberTabStripLogic.caretRoom
-            func brightest(from edge: CGFloat) throws -> CGFloat {
+            func brightest(from edge: CGFloat, to bottom: CGFloat = rem(40) - 1) throws -> CGFloat {
                 var most: CGFloat = 0
                 for x in stride(from: edge + 1, to: edge + room - 1, by: 1) {
-                    for y in stride(from: 1, to: rem(40) - 1, by: 1) {
+                    for y in stride(from: 1, to: bottom, by: 1) {
                         most = max(most, try red(x, y))
                     }
                 }
                 return most
             }
             return Edges(leadingInset: try brightest(from: 0), trailingInset: try brightest(from: place - room),
+                         tabUnderCaret: try max(brightest(from: 0, to: rem(8)), brightest(from: place - room, to: rem(8))),
                          leadingTab: try red(room + 2, rem(4)), trailingTab: try red(place - room - 2, rem(4)))
         }
 
-        // The caret's grey reads above a quarter and well under a white tab.
+        // A tab is as high as the strip and a caret stands in its middle, so white near the top of
+        // a caret's room is a tab.
         let first = try await edges(open: 0)
         #expect(first.trailingInset > 0.25, "no caret where tabs follow: \(first)")
         #expect(first.leadingInset < 0.25, "a caret or a tab before the first tab: \(first)")
-        #expect(first.trailingInset < 0.75, "a tab under the caret: \(first)")
+        #expect(first.tabUnderCaret < 0.25, "a tab under the caret: \(first)")
         #expect(first.leadingTab > 0.5 && first.trailingTab > 0.5, "the tabs stop short of the inset: \(first)")
         let last = try await edges(open: 5)
         #expect(last.leadingInset > 0.25, "no caret where tabs precede: \(last)")
         #expect(last.trailingInset < 0.25, "a caret or a tab after the last tab: \(last)")
-        #expect(last.leadingInset < 0.75, "a tab under the caret: \(last)")
+        #expect(last.tabUnderCaret < 0.25, "a tab under the caret: \(last)")
         #expect(last.leadingTab > 0.5 && last.trailingTab > 0.5, "the tabs stop short of the inset: \(last)")
     }
 

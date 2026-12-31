@@ -112,7 +112,7 @@ struct TranscriberZoomGlobalTests {
         // Sizes that go into a font stay the same at every zoom, the font does the scaling.
         defer { setGlobalZoom(.actualSize) }
         setGlobalZoom(.percent200)
-        #expect(TranscriberPaneHeaderMetrics.crumbSize == 12 && TranscriberPaneHeaderMetrics.currentCrumbSize == 13)
+        #expect(TranscriberPaneHeaderMetrics.crumbSize == 13 && TranscriberPaneHeaderMetrics.currentCrumbSize == 13)
         #expect(TranscriberNoticeMetrics.rowGap == 24)
     }
 

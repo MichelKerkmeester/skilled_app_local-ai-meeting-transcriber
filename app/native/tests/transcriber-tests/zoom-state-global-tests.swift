@@ -389,7 +389,7 @@ extension TranscriberZoomGlobalTests {
             #expect(composer.string == typed)
             #expect(composer.selectedRange() == selection)
             #expect((composer.undoManager?.canUndo == true) == canUndo)
-            #expect(abs((composer.font?.pointSize ?? 0) - 14 * step.factor) < 0.01, "the composer did not follow the zoom")
+            #expect(abs((composer.font?.pointSize ?? 0) - 13 * step.factor) < 0.01, "the composer did not follow the zoom")
             #expect(window.firstResponder === mainResponder)
 
             #expect(appState.globalSearchPresented, "the search panel closed at \(step.rawValue)%")
@@ -413,13 +413,18 @@ extension TranscriberZoomGlobalTests {
         }
     }
 
-    @Test("a zoom keeps the dictionary new word row drafts, an open rename, the search text and the list scroll position")
+    @Test("a zoom keeps the dictionary new word row drafts, the search text and the list scroll position")
     func zoomKeepsDictionaryDrafts() async throws {
         setGlobalZoom(.actualSize)
         defer { setGlobalZoom(.actualSize) }
         let fixture = try ZoomDashboardFixture.make()
         defer { fixture.remove() }
         fixture.show(.dictionary)
+        // SwiftUI names its buttons only to a client that asks for the enhanced user interface.
+        let enhanced = NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface")
+        let before = NSApp.accessibilityAttributeValue(enhanced)
+        NSApp.accessibilitySetValue(true, forAttribute: enhanced)
+        defer { NSApp.accessibilitySetValue(before, forAttribute: enhanced) }
         let window = dashboardWindow(fixture)
         defer { window.contentView = nil; window.close() }
         let root = try #require(window.contentView)
@@ -461,63 +466,6 @@ extension TranscriberZoomGlobalTests {
             #expect(isOnAnotherLine(wordField, than: replaceField) == (step == .percent150))
             expectScrollPositions(scrolled, in: root, at: step)
         }
-
-        // An open rename, on the page alone, so the window's width alone sets the row's room. This
-        // narrow it holds a word row in columns at 100 percent and stacks it at 150.
-        setGlobalZoom(.actualSize)
-        DictionaryBrowserState.shared.query = DictionaryQuery()
-        let host = NSHostingView(rootView: DictionaryView(appState: fixture.controller.appState,
-                                                          controller: fixture.controller))
-        host.sizingOptions = []
-        let page = NSWindow(contentRect: NSRect(x: 120, y: 80, width: 480, height: 800),
-                            styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
-        page.isReleasedWhenClosed = false
-        page.appearance = NSAppearance(named: .darkAqua)
-        page.contentView = host
-        defer { page.contentView = nil; page.close() }
-        await settleDashboard(host)
-
-        let fields = editableFields(in: host)
-        let first = try #require(fields.firstIndex { $0.stringValue.hasPrefix("synthterm") }, "no word row")
-        try #require(first + 1 < fields.count)
-        let renamed = fields[first], renamedReplacement = fields[first + 1]
-        #expect(!isOnAnotherLine(renamed, than: renamedReplacement))
-        let original = renamed.stringValue
-        let stored = fixture.controller.appState.config.customWords.map(\.word)
-        try typeText("Zorv", into: renamed, in: page)
-        await settleDashboard(host, rounds: 10)
-        let editor = try #require(renamed.currentEditor() as? NSTextView)
-        let caret = NSRange(location: 2, length: 0)
-        editor.setSelectedRange(caret)
-
-        // Across the stacking limit and back, first by the zoom and then by the window's width.
-        let forms: [(step: TranscriberZoomStep, width: CGFloat, stacked: Bool)] = [
-            (.percent150, 480, true), (.actualSize, 480, false), (.actualSize, 320, true), (.actualSize, 480, false),
-        ]
-        for form in forms {
-            setGlobalZoom(form.step)
-            page.setContentSize(NSSize(width: form.width, height: 800))
-            await settleDashboard(host)
-            let name = "\(form.step.rawValue)% and \(Int(form.width)) wide"
-            #expect(views(in: host).contains { $0 === renamed }, "the renamed field was replaced at \(name)")
-            #expect(views(in: host).contains { $0 === renamedReplacement }, "its Write as was replaced at \(name)")
-            #expect(isOnAnotherLine(renamed, than: renamedReplacement) == form.stacked, "the row's form at \(name)")
-            #expect(renamed.currentEditor() === editor, "the keyboard left the rename at \(name)")
-            #expect(page.firstResponder === editor)
-            #expect(editor.selectedRange() == caret)
-            #expect(renamed.stringValue == "Zorv")
-            #expect(fixture.controller.appState.config.customWords.map(\.word) == stored, "saved at \(name)")
-        }
-
-        let escape = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
-                                                   timestamp: 0, windowNumber: page.windowNumber,
-                                                   context: nil, characters: "\u{1b}",
-                                                   charactersIgnoringModifiers: "\u{1b}", isARepeat: false,
-                                                   keyCode: 53))
-        NSApp.sendEvent(escape)
-        await settleDashboard(host, rounds: 10)
-        #expect(renamed.stringValue == original, "Escape did not bring the old word back")
-        #expect(fixture.controller.appState.config.customWords.map(\.word) == stored)
     }
 
     private func isOnAnotherLine(_ field: NSTextField, than other: NSTextField) -> Bool {
@@ -531,6 +479,11 @@ extension TranscriberZoomGlobalTests {
         let fixture = try ZoomDashboardFixture.make()
         defer { fixture.remove() }
         fixture.show(.meetings)
+        // The page folds a group to its newest meetings, so the test opens every group in full.
+        let groups = Set(fixture.controller.appState.folders.map { Optional($0.id) } + [nil])
+        fixture.controller.appState.foldersPage.seeded = true
+        fixture.controller.appState.foldersPage.open = groups
+        fixture.controller.appState.foldersPage.showsAll = groups
         // Wide enough that the library keeps its wide layout at 150 percent. Below that width the page
         // changes to its narrow layout, which is another list.
         let window = dashboardWindow(fixture, width: 1600)

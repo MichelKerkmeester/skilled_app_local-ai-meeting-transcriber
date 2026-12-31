@@ -32,9 +32,10 @@ extension TranscriberZoomGlobalTests {
         let title = await idealRowWidth(Text("Move to folder").font(m.calloutMedium()))
         let cap = await idealRowWidth(TranscriberShortcutHint(shortcut: shortcut))
         let chevron = await idealRowWidth(TranscriberIcon(.caretRight, size: m.glyphSmall))
-        // The two sides, the mark column of 14 pulled in by 4, the icon slot of 15, and one gap each
-        // after the mark, the icon and the name.
-        let parts = 2 * m.spacing10 + m.rem(14) - m.spacing4 + m.rem(15) + 3 * m.spacing10
+        // The two sides, the icon slot of 15, the tick's slot of 14 at the end, and one gap each after the icon,
+        // the name and the chevron.
+        let parts = 2 * m.rem(TranscriberListMetrics.menuRowSidePadding) + m.rem(15)
+            + m.rem(14) + 3 * m.spacing10
             + title + cap + m.spacing4 + chevron
         let row = await idealRowWidth(moveRow(shortcut: shortcut))
         #expect(abs(row - parts) <= m.spacing4, "\(row) against \(parts)")
@@ -63,16 +64,13 @@ extension TranscriberZoomGlobalTests {
         #expect(marked != plain)
     }
 
-    @Test("Move to folder keeps its key cap in the panel of a 520 window at 150 percent")
-    func keyCapStaysInTheNarrowWindow() async throws {
+    @Test("a row keeps its key cap in exactly the room it asks for, and drops it before the name is cut")
+    func keyCapStaysWhereItFits() async throws {
         setGlobalZoom(.percent150)
         defer { setGlobalZoom(.actualSize) }
-        let m = TranscriberTheme.metrics
-        // The pane beside the folded sidebar of a 520 window is 418 drawn points wide.
-        let panel = TranscriberActionPanelLogic.cappedWidth(maximum: TranscriberListMetrics.actionPanelWidth,
-                                                            visibleWidth: 418, metrics: m)
-        let width = m.rem(panel) - 2 * m.rem(TranscriberListMetrics.actionPanelPadding)
-        func picture(_ shortcut: TranscriberShortcut?) async throws -> Data {
+        let shortcut = TranscriberShortcut("m", [.command, .shift])
+        let asked = await idealRowWidth(moveRow(shortcut: shortcut)).rounded(.up)
+        func picture(_ shortcut: TranscriberShortcut?, width: CGFloat) async throws -> Data {
             let probe = RenderedViewProbe(moveRow(shortcut: shortcut), width: width, height: 60)
             defer { probe.close() }
             await probe.settle()
@@ -82,8 +80,7 @@ extension TranscriberZoomGlobalTests {
             return try #require(bitmap.tiffRepresentation)
         }
         // A row that dropped its cap draws exactly as the row that never had a key.
-        let keyed = try await picture(TranscriberShortcut("m", [.command, .shift]))
-        let plain = try await picture(nil)
-        #expect(keyed != plain)
+        #expect(try await picture(shortcut, width: asked) != picture(nil, width: asked))
+        #expect(try await picture(shortcut, width: asked - 12) == picture(nil, width: asked - 12))
     }
 }
