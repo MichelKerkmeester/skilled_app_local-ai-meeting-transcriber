@@ -46,13 +46,13 @@ enum InsightsSection: String, CaseIterable, Sendable {
 // MARK: - 5. SETTINGS PANE
 enum SettingsPane: String, CaseIterable, Identifiable {
     case general
-    case meetings
-    case dictation
-    case notifications
-    case calendar
-    case privacy
     case appearance
+    case calendar
+    case dictation
     case experimental
+    case meetings
+    case notifications
+    case privacy
 
     var id: String { rawValue }
 

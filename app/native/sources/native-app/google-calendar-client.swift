@@ -43,6 +43,9 @@ struct UnifiedCalendarEvent: Identifiable, Equatable, Sendable {
     /// Only a series' own entry lists the rule, so an occurrence of a connected account has none.
     var repeatRule: CalendarRepeatRule? = nil
     var calendarUID: String? = nil
+    /// The key of the Mac calendar's copy that this event stands for, so a meeting recorded from
+    /// that copy is still found.
+    var macCopyKey: String? = nil
     var googleETag: String? = nil
     var hasHiddenGuests = false
     /// The zone the event's clock times are read in, where the source names one.

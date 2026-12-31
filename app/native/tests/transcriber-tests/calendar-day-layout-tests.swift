@@ -55,11 +55,11 @@ struct CalendarDayLayoutTests {
         #expect(placed["b"]?.width == 1)
     }
 
-    @Test("a very short block keeps the least height, which the overlap rule reads")
+    @Test("a very short block keeps the least height and takes no width from the next one")
     func veryShort() {
         let placed = place([span("a", at(10, 10), at(10, 10, 5)), span("b", at(10, 10, 10), at(10, 10, 15))], on: at(10, 0))
         #expect(placed["a"]?.bottomMinute == 10 * 60 + 24)
-        #expect(placed["b"]?.slots == 2)
+        #expect(placed["b"]?.width == 1)
         let late = place([span("late", at(10, 23, 55), at(10, 23, 58))], on: at(10, 0))
         #expect(late["late"]?.topMinute == 1440 - 24)
         #expect(late["late"]?.bottomMinute == 1440)

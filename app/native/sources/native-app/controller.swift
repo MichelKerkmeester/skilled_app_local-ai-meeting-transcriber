@@ -19521,6 +19521,8 @@ extension TranscriberController {
                 setCalendarAccountWriteConsent(account.id, true)
                 await refreshCalendarAccountCalendars(for: account)
                 await refreshCalendarEventsAndPrompts()
+            } catch is CancellationError {
+                // A newer click took over.
             } catch {
                 presentErrorAlert(title: "Google was not connected", message: error.localizedDescription)
             }
@@ -19553,6 +19555,8 @@ extension TranscriberController {
             addCalendarAccount(account)
             await refreshCalendarAccountCalendars(for: account)
             await refreshCalendarEventsAndPrompts()
+        } catch is CancellationError {
+            // A newer click took over.
         } catch {
             presentErrorAlert(title: "Google was not connected", message: error.localizedDescription)
         }

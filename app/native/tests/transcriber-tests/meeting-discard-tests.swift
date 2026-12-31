@@ -292,7 +292,8 @@ struct MeetingConfirmationCardTests {
         var responses: [NSApplication.ModalResponse] = []
         weak var weakAlert: TranscriberConfirmationAlert?
         // The presenter of a setting error: a local alert, shown and then left to the sheet alone.
-        do {
+        // The pool drains as it does after every event of the running app.
+        autoreleasepool {
             let alert = TranscriberConfirmationAlert()
             alert.glyph = .failure
             alert.messageText = "The setting was not changed"

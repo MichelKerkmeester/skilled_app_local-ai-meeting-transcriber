@@ -26,7 +26,7 @@ enum GoogleCalendarAuthError: Error, LocalizedError {
         case .callbackStateMismatch: return "OAuth state mismatch — possible CSRF attack"
         case .tokenExchangeFailed(let msg): return "Token exchange failed: \(msg)"
         case .refreshFailed(let msg): return "Token refresh failed: \(msg)"
-        case .portInUse: return "Callback port 1456 is already in use"
+        case .portInUse: return "Another app uses port 1456, which the sign-in needs. Quit that app and try again."
         }
     }
 }
@@ -54,8 +54,15 @@ final class GoogleCalendarAuthManager {
 
     private let tokenStorage: CredentialFileMigration
 
-    init(supportDirectory: URL = AppIdentity.supportDirectoryURL, vault: (any CredentialVault)? = nil) {
-        credentials = GoogleCalendarCredentials.load()
+    private let port: NWEndpoint.Port
+    private let openBrowser: @MainActor (URL) -> Void
+
+    init(supportDirectory: URL = AppIdentity.supportDirectoryURL, vault: (any CredentialVault)? = nil,
+         credentials: GoogleCalendarCredentials? = GoogleCalendarCredentials.load(), port: NWEndpoint.Port = 1456,
+         openBrowser: @escaping @MainActor (URL) -> Void = { NSWorkspace.shared.open($0) }) {
+        self.credentials = credentials
+        self.port = port
+        self.openBrowser = openBrowser
         tokenStorage = .init(legacyURL: supportDirectory.appendingPathComponent("google-calendar-auth.json"),
                              account: "google-calendar-auth", vault: vault ?? KeychainCredentialVault(supportDirectory: supportDirectory))
     }
@@ -84,11 +91,19 @@ final class GoogleCalendarAuthManager {
     }
 
     private var signingIn = false
+    /// Ends the attempt that still waits for its browser page. Nil once Google has answered.
+    private var endWaitingAttempt: (() -> Void)?
 
-    /// Validate the tentative token before replacing the one working Google session.
+    /// Validate the tentative token before replacing the one working Google session. A new click
+    /// takes the place of an attempt whose browser page was never finished, and that attempt ends
+    /// with a `CancellationError`, which is no failure to show.
     func signIn(editing: Bool = false, expected: String? = nil) async throws -> String {
         guard let credentials else { throw GoogleCalendarAuthError.notAvailable }
-        guard !signingIn else { throw GoogleCalendarAuthError.portInUse }
+        while signingIn {
+            guard let endWaitingAttempt else { throw CancellationError() }
+            endWaitingAttempt()
+            try await Task.sleep(for: .milliseconds(20))
+        }
         signingIn = true
         defer { signingIn = false }
         let proof = try MicrosoftPKCE.generate()
@@ -160,8 +175,8 @@ final class GoogleCalendarAuthManager {
     }
 
     private func startCallbackServerAndOpenBrowser(codeChallenge: String, expectedState: String, clientId: String, editing: Bool) async throws -> String {
-        try await withCheckedThrowingContinuation { continuation in
-            let port: NWEndpoint.Port = 1456
+        defer { endWaitingAttempt = nil }
+        return try await withCheckedThrowingContinuation { continuation in
             let params = NWParameters.tcp
             params.requiredLocalEndpoint = NWEndpoint.hostPort(host: .ipv4(.loopback), port: port)
 
@@ -170,6 +185,7 @@ final class GoogleCalendarAuthManager {
                 return
             }
             var resumed = false
+            var isReplaced = false
 
             let timeoutWork = DispatchWorkItem { [weak listener] in
                 guard !resumed else { return }
@@ -181,7 +197,13 @@ final class GoogleCalendarAuthManager {
                 deadline: .now() + Self.callbackTimeoutSeconds,
                 execute: timeoutWork
             )
-
+            self.endWaitingAttempt = {
+                guard !resumed else { return }
+                resumed = true
+                isReplaced = true
+                timeoutWork.cancel()
+                listener.cancel()
+            }
 
             // Pre-build the auth URL on the main actor before entering the closure
             let authURL = self.buildAuthorizationURL(
@@ -196,15 +218,17 @@ final class GoogleCalendarAuthManager {
                 case .ready:
                     // Listener is accepting connections — now safe to open browser
                     if let authURL {
-                        DispatchQueue.main.async {
-                            NSWorkspace.shared.open(authURL)
-                        }
+                        DispatchQueue.main.async { self.openBrowser(authURL) }
                     }
                 case .failed:
                     guard !resumed else { return }
                     resumed = true
                     timeoutWork.cancel()
                     continuation.resume(throwing: GoogleCalendarAuthError.portInUse)
+                case .cancelled where isReplaced:
+                    // The port is free only now, so the next attempt starts after this.
+                    isReplaced = false
+                    continuation.resume(throwing: CancellationError())
                 default:
                     break
                 }
@@ -213,16 +237,17 @@ final class GoogleCalendarAuthManager {
             listener.newConnectionHandler = { connection in
                 connection.start(queue: .main)
                 connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { data, _, _, _ in
+                    // A browser also opens empty connections and asks for an icon. Only Google's
+                    // answer, which carries the state, ends the attempt.
+                    guard !resumed, let data, let request = String(data: data, encoding: .utf8),
+                          self.extractParam(named: "state", from: request) != nil else {
+                        connection.cancel()
+                        return
+                    }
+                    resumed = true
                     defer {
                         listener.cancel()
                         timeoutWork.cancel()
-                    }
-                    guard !resumed else { return }
-                    resumed = true
-
-                    guard let data, let request = String(data: data, encoding: .utf8) else {
-                        continuation.resume(throwing: GoogleCalendarAuthError.callbackMissingCode)
-                        return
                     }
 
                     let code = self.extractParam(named: "code", from: request)

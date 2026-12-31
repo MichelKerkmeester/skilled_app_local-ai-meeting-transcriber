@@ -358,7 +358,12 @@ struct CalendarPageModelTests {
         google.calendarUID = "shared"
         google.canModify = true
         let merged = CalendarRangeMerger.merge([[mac], [google]])
-        #expect(merged == [google])
+        var kept = google
+        kept.macCopyKey = CalendarAnswers.key(mac)
+        #expect(merged == [kept])
+        // One changed day of a series carries a number behind its UID on the Mac alone.
+        mac.calendarUID = "shared/RID=787912200"
+        #expect(CalendarRangeMerger.merge([[mac], [google]]) == [kept])
         mac.calendarUID = "other"
         #expect(CalendarRangeMerger.merge([[mac], [google]]).count == 2)
     }

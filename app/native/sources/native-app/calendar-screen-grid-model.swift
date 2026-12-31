@@ -109,8 +109,8 @@ enum CalendarScreenHue {
 enum CalendarScreenGridModel {
     /// The height of one hour in unzoomed points. It never follows the window.
     static let hourHeight: Double = 51
-    /// The least height of a block in unzoomed points, which holds one line of its title.
-    static let leastBlockHeight: Double = 22
+    /// The least height of a block in unzoomed points, which holds one small line of its title.
+    static let leastBlockHeight: Double = 17
     static var leastMinutes: Int { Int((leastBlockHeight / hourHeight * 60).rounded(.up)) }
     /// Where a grid opens when the present time needs no other place.
     static let morningMinute = 8 * 60

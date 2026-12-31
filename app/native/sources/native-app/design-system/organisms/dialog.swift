@@ -207,9 +207,13 @@ final class TranscriberConfirmationAlert: NSAlert {
             parent.endSheet(panel, returnCode: response)
         }
         let dim = sheetWindow is NSPanel ? nil : TranscriberDialogDim.add(to: sheetWindow)
+        // The sheet holds the alert until it ends. A caller lets go of it at once, and the buttons
+        // of an alert that is gone answer to nothing.
         sheetWindow.beginSheet(panel) { response in
-            dim?.removeFromSuperview()
-            handler?(response)
+            withExtendedLifetime(self) {
+                dim?.removeFromSuperview()
+                handler?(response)
+            }
         }
     }
 

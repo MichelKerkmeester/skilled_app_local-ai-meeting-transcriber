@@ -26,8 +26,8 @@ struct SettingsWindowTabsTests {
     @Test("The page section navigation holds the eleven sections in order")
     func tabOrder() {
         #expect(SettingsTab.allCases.map(\.title) == [
-            "General", "Meetings", "Dictation", "Models", "Shortcuts", "Notifications",
-            "Calendar", "Privacy", "Appearance", "Experimental", "About",
+            "General", "About", "Appearance", "Calendar", "Dictation", "Experimental",
+            "Meetings", "Models", "Notifications", "Privacy", "Shortcuts",
         ])
         #expect(Set(SettingsTab.allCases.map(\.symbol)).count == SettingsTab.allCases.count)
         #expect(SettingsTab.allCases.compactMap(\.pane) == SettingsPane.allCases)

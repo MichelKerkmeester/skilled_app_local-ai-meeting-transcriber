@@ -244,7 +244,8 @@ struct ModelsView: View {
         SettingsPageLayout(
             search: SettingsPageSearch(placeholder: ModelsCopy.searchModelsPlaceholder, accessibilityLabel: ModelsCopy.searchModelsLabel,
                                        identifier: "models.search", text: queryBinding,
-                                       scope: effectiveAllModels && !effectiveCompare && !detailsReplaceList ? AnyView(scopeMenu()) : nil)
+                                       scope: effectiveAllModels && !effectiveCompare && !detailsReplaceList ? AnyView(scopeMenu()) : nil,
+                                       title: SettingsCopy.Page.tabModels)
         ) {
             modelsPage
         }

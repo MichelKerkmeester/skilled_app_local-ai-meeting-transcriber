@@ -87,12 +87,13 @@ enum CalendarRangeMerger {
     static func isSameMeeting(_ first: UnifiedCalendarEvent, _ second: UnifiedCalendarEvent) -> Bool {
         if (first.source == .eventKit && second.source == .googleCalendar) ||
             (second.source == .eventKit && first.source == .googleCalendar),
-           let a = first.calendarUID, let b = second.calendarUID, !a.isEmpty, !b.isEmpty {
+           let a = first.calendarUID.map(entryUID), let b = second.calendarUID.map(entryUID), !a.isEmpty, !b.isEmpty {
             guard a == b else { return false }
             let left = first.resolvedCalendarOccurrence
             let right = second.resolvedCalendarOccurrence
             if left.seriesID == nil && right.seriesID == nil { return true }
             return left.originalStartTime == right.originalStartTime
+                || CalendarMeetings.isSameStart(first.startDate, second.startDate)
         }
         if first.source != .eventKit, second.source != .eventKit,
            first.resolvedCalendarOccurrence.provider == second.resolvedCalendarOccurrence.provider,
@@ -106,14 +107,29 @@ enum CalendarRangeMerger {
         return true
     }
 
+    /// The Mac adds "/RID=" and a number to the UID of one changed day of a series. Google does not.
+    private static func entryUID(_ uid: String) -> String {
+        uid.range(of: "/RID=").map { String(uid[..<$0.lowerBound]) } ?? uid
+    }
+
     private static func calendar(of event: UnifiedCalendarEvent) -> String {
         "\(event.source.rawValue)|\(event.calendarID ?? event.accountID ?? "")"
     }
 
+    private static func standing(_ event: UnifiedCalendarEvent, for macCopy: UnifiedCalendarEvent) -> UnifiedCalendarEvent {
+        var event = event
+        event.macCopyKey = CalendarAnswers.key(macCopy)
+        return event
+    }
+
     private static func joined(_ first: UnifiedCalendarEvent, _ second: UnifiedCalendarEvent) -> UnifiedCalendarEvent {
         // The connected copy carries the version and the guest list used for edits.
-        if first.source == .eventKit, second.source == .googleCalendar, second.calendarUID != nil { return second }
-        if first.source == .googleCalendar, first.calendarUID != nil, second.source == .eventKit { return first }
+        if first.source == .eventKit, second.source == .googleCalendar, second.calendarUID != nil {
+            return standing(second, for: first)
+        }
+        if first.source == .googleCalendar, first.calendarUID != nil, second.source == .eventKit {
+            return standing(first, for: second)
+        }
         var event = first
         if event.meetingURL == nil { event.meetingURL = second.meetingURL }
         event.joinAccount = MeetingJoinLink.preferredAccount([first.joinAccount, second.joinAccount])

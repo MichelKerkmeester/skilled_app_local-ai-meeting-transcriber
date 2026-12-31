@@ -13,9 +13,9 @@ import SwiftUI
 import TranscriberCore
 
 // MARK: - 1. SECTIONS
-/// The sections of the Settings page, in their order.
+/// The sections of the Settings page in their order: General first, then A to Z by title.
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case general, meetings, dictation, models, shortcuts, notifications, calendar, privacy, appearance, experimental, about
+    case general, about, appearance, calendar, dictation, experimental, meetings, models, notifications, privacy, shortcuts
 
     var id: String { rawValue }
 
@@ -1449,9 +1449,8 @@ struct SettingsWindowResults: View {
 
     /// The named header above the results: the query in quotes with its record count, then the
     /// Go to setting hint with its Return cap while a target can open, and the Clear hint with its
-    /// Escape cap. On the Settings page it is the results' page bar: it takes the page's whole
-    /// content column, its words keep the bar title's inset and its rule spans the column edge to
-    /// edge, as the bar over a form does.
+    /// Escape cap. On the Settings page it is the results' page bar and takes the whole
+    /// width of the page, with its rule from edge to edge.
     @ViewBuilder
     private var header: some View {
         let head = search.header
@@ -1500,11 +1499,10 @@ struct SettingsWindowResults: View {
         .padding(.top, TranscriberTheme.spacing24)
         .padding(.bottom, TranscriberTheme.spacing8)
         if inSettingsColumn {
-            contentColumn(
-                row.overlay(alignment: .bottom) {
+            row.frame(maxWidth: .infinity)
+                .overlay(alignment: .bottom) {
                     TranscriberDivider(tone: .list).allowsHitTesting(false)
                 }
-            )
         } else {
             row
         }

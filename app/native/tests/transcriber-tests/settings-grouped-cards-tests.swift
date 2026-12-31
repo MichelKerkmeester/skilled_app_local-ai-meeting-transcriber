@@ -215,12 +215,12 @@ struct SettingsGroupedCardsTests {
         #expect(page.contains("struct SettingsSectionsList<Header: View>"))
         #expect(page.contains("SettingsSectionsList(selection: tabSelection"))
         #expect(SettingsTab.allCases.map(\.title) == [
-            "General", "Meetings", "Dictation", "Models", "Shortcuts", "Notifications",
-            "Calendar", "Privacy", "Appearance", "Experimental", "About",
+            "General", "About", "Appearance", "Calendar", "Dictation", "Experimental",
+            "Meetings", "Models", "Notifications", "Privacy", "Shortcuts",
         ])
         #expect(SettingsPane.allCases.map(\.rawValue) == [
-            "general", "meetings", "dictation", "notifications", "calendar", "privacy",
-            "appearance", "experimental",
+            "general", "appearance", "calendar", "dictation", "experimental", "meetings",
+            "notifications", "privacy",
         ])
         // Below the list width the sections are one menu, not a tab row.
         #expect(page.contains("TranscriberPopUpButton(itemID: \"settings.sections\""))

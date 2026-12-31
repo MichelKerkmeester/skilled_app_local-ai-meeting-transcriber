@@ -118,7 +118,10 @@ enum TranscriberEventCardBlockLayout {
     static let topInset: CGFloat = TranscriberStep.space2
     static let leadingInset: CGFloat = TranscriberStep.space4
     static let trailingInset: CGFloat = TranscriberStep.space4
-    static let mostTitleLines = 3
+    /// The one line of a low block, in the small type.
+    static let lowLine: CGFloat = 14
+    /// A long title takes the room its block has, as the hours show how much there is.
+    static let mostTitleLines = 6
 
     struct Plan: Equatable {
         /// The title and the start stand side by side, as no second line fits.
@@ -132,7 +135,7 @@ enum TranscriberEventCardBlockLayout {
     static func plan(height: CGFloat, wantedTitleLines: Int, details: Int) -> Plan {
         let room = height - topInset
         guard room >= titleLine + timeLine else {
-            return Plan(isOneLine: true, titleLines: 1, detailLines: 0, used: topInset + titleLine)
+            return Plan(isOneLine: true, titleLines: 1, detailLines: 0, used: topInset + lowLine)
         }
         let fitting = Int((room - timeLine) / titleLine)
         let titles = max(1, min(wantedTitleLines, fitting, mostTitleLines))
@@ -779,7 +782,7 @@ struct TranscriberEventCard: View {
             size: titleTextSize, weight: titleTextWeight)
         return VStack(alignment: .leading, spacing: 0) {
             if plan.isOneLine {
-                blockOneLine(style, line: lines.first ?? "", room: textWidth - dotRoom)
+                blockOneLine(style, room: textWidth - dotRoom)
             } else {
                 HStack(alignment: .top, spacing: TranscriberTheme.spacing4) {
                     if style.showsRecordDot { recordDot }
@@ -871,20 +874,27 @@ struct TranscriberEventCard: View {
             .frame(height: rem(TranscriberEventCardBlockLayout.timeLine))
     }
 
-    /// A block too low for a second line: the title, and the start where the whole title and
-    /// the start both fit.
-    private func blockOneLine(_ style: TranscriberEventCardFill, line: String, room: CGFloat) -> some View {
+    /// A block too low for a second line: the title in the small type, cut at the last letter that
+    /// fits, and the start where the whole title and the start both fit.
+    private func blockOneLine(_ style: TranscriberEventCardFill, room: CGFloat) -> some View {
+        let size = TranscriberStep.text11
         let start = startText.flatMap { text -> String? in
-            let need = TranscriberEventCardLineLayout.textWidth(title, size: titleTextSize, weight: titleTextWeight)
-                + TranscriberStep.space6
-                + TranscriberEventCardLineLayout.textWidth(text, size: TranscriberStep.text11, weight: .medium)
+            let need = TranscriberEventCardLineLayout.textWidth(title, size: size, weight: titleTextWeight)
+                + TranscriberStep.space6 + TranscriberEventCardLineLayout.textWidth(text, size: size, weight: .medium)
             return need <= room ? text : nil
         }
-        return HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing6) {
+        let line = TranscriberEventCardLineLayout.rowTitle(
+            title, availableWidth: max(room, 1), size: size, weight: titleTextWeight) ?? ""
+        return HStack(alignment: .center, spacing: TranscriberTheme.spacing6) {
             if style.showsRecordDot { recordDot }
-            blockTitle(style, line)
+            Text(line)
+                .font(TranscriberTheme.metadata().weight(.semibold))
+                .strikethrough(style.isStruck)
+                .foregroundStyle(style.titleInk)
+                .transcriberCut(line)
             if let start { blockTime(style, start) }
         }
+        .frame(height: rem(TranscriberEventCardBlockLayout.lowLine))
     }
 
     private func blockDetail(_ style: TranscriberEventCardFill, _ detail: TranscriberEventCardDetail,

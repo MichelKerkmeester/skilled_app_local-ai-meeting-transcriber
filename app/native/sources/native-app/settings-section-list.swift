@@ -526,6 +526,8 @@ struct SettingsPageSearch {
     let text: Binding<String>
     /// A scope menu drawn as the chip on the right of the field.
     var scope: AnyView? = nil
+    /// The section's name, on one line with the scope chip.
+    var title: String? = nil
 }
 
 /// A section of the Settings page: the form, under the page's own search bar when the page has
@@ -553,17 +555,19 @@ struct SettingsPageLayout<Content: View>: View {
         .environment(\.settingsGroupStyle, .form)
     }
 
-    /// Under the page's one field only the scope chip is left, and without one no line at all. The
+    /// Under the page's one field the section's name and its scope chip are left, and without a chip no line at all. The
     /// section's own query follows that field both ways, so it filters its rows and clearing it
     /// clears the field.
     private func scopeRow(_ search: SettingsPageSearch, mirroring pageQuery: Binding<String>) -> some View {
-        HStack(spacing: 0) {
-            Spacer(minLength: 0)
+        HStack(spacing: TranscriberTheme.spacing12) {
             if let scope = search.scope {
+                if let title = search.title { SettingsPaneTitle(title: title) }
+                Spacer(minLength: 0)
                 scope
             }
         }
-        .padding(.horizontal, TranscriberTheme.spacing16)
+        // On the text line of the headings and rows under it.
+        .padding(.horizontal, rem(SettingsFormMetrics.formTextInset))
         .padding(.top, search.scope == nil ? 0 : TranscriberTheme.spacing8)
         // Room below the chip lets the scroll end rest on a whole row clear of it.
         .padding(.bottom, search.scope == nil ? 0 : TranscriberTheme.spacing12)

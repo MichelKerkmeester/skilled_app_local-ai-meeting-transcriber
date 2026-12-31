@@ -33,8 +33,9 @@ struct CalendarBlockPlacement<ID: Hashable>: Equatable {
     }
 }
 
-/// Places the blocks of one day. Blocks that start close together share the width. A block that
-/// starts later lies over the right part of what still runs.
+/// Places the blocks of one day. Blocks that run at the same time and start close together share
+/// the width. A block that starts later lies over the right part of what still runs. Only the
+/// real times count: a short meeting drawn taller than it lasts takes no width from the next.
 enum CalendarDayLayout {
     static let minutesPerDay = 24 * 60
     /// Starts closer than this many minutes share the width.
@@ -43,7 +44,7 @@ enum CalendarDayLayout {
     static let mostShift = 0.66
 
     /// The blocks of the day that starts at `day`, in the order they are drawn. A block never
-    /// gets shorter than `leastMinutes`, and the overlap rule reads that drawn length.
+    /// gets shorter than `leastMinutes`, and the overlap rule reads its real length.
     static func place<ID: Hashable>(
         _ intervals: [CalendarInterval<ID>], on day: Date, leastMinutes: Int, calendar: Calendar
     ) -> [CalendarBlockPlacement<ID>] {
@@ -59,7 +60,7 @@ enum CalendarDayLayout {
             // The hour that runs twice in autumn can end a block at an earlier clock time.
             let end = minute(of: max(interval.end, interval.start), from: dayStart, to: dayEnd, calendar: calendar)
             return Span(id: interval.id, order: index, top: top,
-                        bottom: min(max(end, top + least), minutesPerDay),
+                        bottom: min(max(end, top + least), minutesPerDay), end: end,
                         startsEarlier: interval.start < dayStart, endsLater: interval.end > dayEnd)
         }
         .sorted { ($0.top, -$0.bottom, $0.order) < ($1.top, -$1.bottom, $1.order) }
@@ -67,7 +68,7 @@ enum CalendarDayLayout {
         var groups: [[Span<ID>]] = []
         for span in spans {
             if let group = groups.last, let first = group.first, span.top - first.top < closeStartMinutes,
-               span.top < group.map(\.bottom).max() ?? 0 {
+               span.top < group.map(\.end).max() ?? 0 {
                 groups[groups.count - 1].append(span)
             } else {
                 groups.append([span])
@@ -75,8 +76,9 @@ enum CalendarDayLayout {
         }
 
         var placed: [CalendarBlockPlacement<ID>] = []
+        var ends: [Int] = []
         for group in groups {
-            let running = placed.filter { $0.bottomMinute > group[0].top }.map(\.level)
+            let running = zip(placed, ends).filter { $0.1 > group[0].top }.map(\.0.level)
             let level = running.max().map { $0 + 1 } ?? 0
             placed += group.enumerated().map { slot, span in
                 CalendarBlockPlacement(
@@ -84,6 +86,7 @@ enum CalendarDayLayout {
                     startsEarlier: span.startsEarlier, endsLater: span.endsLater,
                     level: level, slot: slot, slots: group.count)
             }
+            ends += group.map(\.end)
         }
         return placed
     }
@@ -101,6 +104,7 @@ enum CalendarDayLayout {
         let order: Int
         let top: Int
         let bottom: Int
+        let end: Int
         let startsEarlier: Bool
         let endsLater: Bool
     }

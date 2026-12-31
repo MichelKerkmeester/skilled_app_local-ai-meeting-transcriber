@@ -612,7 +612,7 @@ enum CalendarMeetings {
     ) -> Bool {
         let own = event.resolvedCalendarOccurrence
         let copy = CalendarAnswers.Copy(event: event, key: CalendarAnswers.key(own), askedAt: event.startDate)
-        let names = names.union(copy.names)
+        let names = names.union(copy.names).union([event.macCopyKey].compactMap { $0 })
         if let occurrence = meeting.calendarOccurrence {
             let key = CalendarAnswers.key(occurrence)
             if names.contains(key) || occurrence.identityKey == own.identityKey { return true }
