@@ -198,6 +198,8 @@ struct StandardMenuShortcutTests {
             if host.attachedSheet != nil { host.endSheet(alert.window, returnCode: .alertSecondButtonReturn) }
             host.close()
         }
+        let left = NSApp.windows.compactMap { window in window.attachedSheet.map { "\(type(of: window)) \(window.title) holds \(type(of: $0)) \($0.title)" } }
+        try #require(left.isEmpty && NSApp.modalWindow == nil, "an earlier test left a sheet: \(left)")
         #expect(AppDelegate.meetingCommandsEnabled(isMeetingRecording: true))
         #expect(!AppDelegate.meetingCommandsEnabled(isMeetingRecording: false))
         alert.beginSheetModal(for: host) { _ in }
