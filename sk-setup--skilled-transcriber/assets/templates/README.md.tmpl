@@ -1,19 +1,39 @@
 # Skilled Transcriber at {{ORGANISATION}}
 
-A private skill with the facts of one Skilled Transcriber library. It names people and meetings, so it never becomes public.
+> The names, folders and habits of one meeting library, so your agent knows who and what you mean.
+
+A private skill. It names people and meetings, so it never becomes public.
 
 ---
 
 ## 1. OVERVIEW
 
-It sits beside `sk-cli--skilled-transcriber/`, and the public repository ignores this folder. A session reads it after the public skill. Start with [`SKILL.md`](./SKILL.md).
+It sits beside `sk-cli--skilled-transcriber/`, and the public repository ignores this folder. A session reads it after the public skill. The public skill owns the steps. This one owns the facts.
+
+| File | Holds |
+|---|---|
+| `references/people.md` | Names, nicknames, roles and regular guests |
+| `references/folders-and-names.md` | Folders, series and the form of a meeting name |
+| `references/sharing.md` | Where summaries may go and what stays out |
+| `references/decisions.md` | Exceptions you decided, with their date |
+| `assets/folder-map.json` | Which app folder belongs to which shared page |
+
+Transcripts, summaries, audio, database copies and API keys never go in here. The rules are in [`SKILL.md`](./SKILL.md).
 
 ---
 
-## 2. CHECK
+## 2. KEEP IT TRUE
+
+Tell your agent when a colleague, a folder or a series changes. It updates this skill in the same turn. A renamed folder also needs its filing rule changed in `local-settings.json`.
+
+---
+
+## 3. CHECK
 
 Run this from the repository root after a change:
 
 ```bash
 python3 -I sk-setup--skilled-transcriber/scripts/check_local_skill.py
 ```
+
+No line may say `FAIL`. A `note` is something to look at.

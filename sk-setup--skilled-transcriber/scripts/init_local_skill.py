@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# MODULE: LOCAL SKILL SCAFFOLDER
+# COMPONENT: LOCAL SKILL SCAFFOLDER
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 
@@ -22,10 +22,19 @@ import sys
 from pathlib import Path
 from typing import Optional
 
+# ───────────────────────────────────────────────────────────────
+# 1. CONFIGURATION
+# ───────────────────────────────────────────────────────────────
+
 LOCAL_NAME = "sk-local--skilled-transcriber"
 TEMPLATES = Path(__file__).resolve().parent.parent / "assets" / "templates"
 SUFFIX = ".tmpl"
 CHANGELOG_TARGET = f"../{LOCAL_NAME}/changelog"
+
+
+# ───────────────────────────────────────────────────────────────
+# 2. CHECKS BEFORE WRITING
+# ───────────────────────────────────────────────────────────────
 
 
 def missing_changelog_link(root: Path) -> Optional[Path]:
@@ -54,6 +63,7 @@ def git_problem(root: Path) -> str:
         A one-line problem, or an empty string when the folder is safe or there is no repository.
     """
     def git(*args: str) -> "subprocess.CompletedProcess[str]":
+        """Run one git command in the root and keep its output."""
         return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
 
     if git("rev-parse", "--is-inside-work-tree").returncode != 0:
@@ -65,8 +75,17 @@ def git_problem(root: Path) -> str:
     return ""
 
 
+# ───────────────────────────────────────────────────────────────
+# 3. MAIN
+# ───────────────────────────────────────────────────────────────
+
+
 def main() -> int:
-    """Scaffold the local skill and return the exit status."""
+    """Scaffold the local skill.
+
+    Returns:
+        0 when every file is written, 1 when the folder exists or git would pick it up.
+    """
     parser = argparse.ArgumentParser(description="Scaffold a git-ignored local skill.")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--dry-run", action="store_true")

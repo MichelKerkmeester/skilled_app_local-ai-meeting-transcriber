@@ -4,7 +4,11 @@
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for the command linker and the paths the commands name."""
+"""Tests for the command linker and the paths the commands name.
+
+Usage: python3 -m unittest discover -s sk-setup--skilled-transcriber/tests
+Output: the unittest report. Every case works in a temporary folder.
+"""
 
 import re
 import subprocess
@@ -13,22 +17,35 @@ import tempfile
 import unittest
 from pathlib import Path
 
+# ───────────────────────────────────────────────────────────────
+# 1. CONFIGURATION
+# ───────────────────────────────────────────────────────────────
+
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "sk-setup--skilled-transcriber/scripts/link_commands.py"
 COMMANDS = sorted((ROOT / "commands/transcriber").glob("*.md"))
 
 
+# ───────────────────────────────────────────────────────────────
+# 2. TESTS
+# ───────────────────────────────────────────────────────────────
+
+
 class LinkTests(unittest.TestCase):
-    def setUp(self):
+    """The links of each agent and the contract of the command files."""
+
+    def setUp(self) -> None:
+        """Make an empty target folder."""
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.target = Path(folder.name).resolve()
 
-    def run_script(self, *args):
+    def run_script(self, *args: str) -> "subprocess.CompletedProcess[str]":
+        """Run the linker on the target folder."""
         return subprocess.run([sys.executable, "-I", str(SCRIPT), *args, "--target", str(self.target)],
                               capture_output=True, text=True)
 
-    def test_each_runtime_links_every_command_and_a_rerun_is_ok(self):
+    def test_each_runtime_links_every_command_and_a_rerun_is_ok(self) -> None:
         for runtime, pattern in (("claude", ".claude/commands/transcriber/*.md"),
                                  ("opencode", ".opencode/commands/transcriber/*.md"), ("pi", ".pi/prompts/*.md")):
             self.assertEqual(self.run_script("--runtime", runtime).returncode, 0)
@@ -36,14 +53,14 @@ class LinkTests(unittest.TestCase):
             self.assertNotIn("linked", self.run_script("--runtime", runtime).stdout)
         self.assertEqual(self.run_script("--check").returncode, 0)
 
-    def test_an_existing_file_is_kept(self):
+    def test_an_existing_file_is_kept(self) -> None:
         mine = self.target / ".pi/prompts/transcriber-doctor.md"
         mine.parent.mkdir(parents=True)
         mine.write_text("mine")
         self.assertEqual(self.run_script("--runtime", "pi").returncode, 1)
         self.assertEqual(mine.read_text(), "mine")
 
-    def test_a_commands_folder_that_links_elsewhere_is_left_alone(self):
+    def test_a_commands_folder_that_links_elsewhere_is_left_alone(self) -> None:
         other = self.target / "other"
         other.mkdir()
         (self.target / ".opencode").mkdir()
@@ -52,12 +69,13 @@ class LinkTests(unittest.TestCase):
         self.assertEqual(list(other.iterdir()), [])
         self.assertEqual(self.run_script("--check").returncode, 0)
 
-    def test_every_path_a_command_names_exists(self):
+    def test_every_path_a_command_names_exists(self) -> None:
         for command in COMMANDS:
-            for name in re.findall(r"(?:sk-cli|sk-setup)--skilled-transcriber/[\w./-]*\w|scripts/app\.sh", command.read_text()):
+            for name in re.findall(r"(?:sk-cli|sk-setup)--skilled-transcriber/[\w./-]*\w|scripts/app\.sh",
+                                   command.read_text()):
                 self.assertTrue((ROOT / name).exists(), f"{command.name}: {name}")
 
-    def test_every_command_keeps_the_command_contract(self):
+    def test_every_command_keeps_the_command_contract(self) -> None:
         approved = {"PURPOSE", "CONTRACT", "ARGUMENT ROUTING", "INSTRUCTIONS", "FAILURE RECOVERY",
                     "EXAMPLES", "RELATED COMMANDS"}
         index = (ROOT / "commands/README.md").read_text()
@@ -80,11 +98,11 @@ class LinkTests(unittest.TestCase):
                 self.assertLessEqual(set(re.findall(r"/transcriber:([a-z-]+)", text)), names)
                 self.assertIn(f"/transcriber:{command.stem}`", index)
 
-    def test_no_command_keeps_a_template_placeholder(self):
+    def test_no_command_keeps_a_template_placeholder(self) -> None:
         for command in COMMANDS:
             self.assertEqual(re.findall(r"\{+[A-Za-z_]+\}+", command.read_text()), [], command.name)
 
-    def test_every_command_has_a_playbook_scenario(self):
+    def test_every_command_has_a_playbook_scenario(self) -> None:
         tested = set()
         for skill in ("sk-cli", "sk-setup"):
             playbook = ROOT / f"{skill}--skilled-transcriber/manual-testing-playbook"

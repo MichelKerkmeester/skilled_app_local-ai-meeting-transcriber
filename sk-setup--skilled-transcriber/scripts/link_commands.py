@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# MODULE: COMMAND LINKER
+# COMPONENT: COMMAND LINKER
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 
@@ -20,9 +20,18 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Tuple
 
+# ───────────────────────────────────────────────────────────────
+# 1. CONFIGURATION
+# ───────────────────────────────────────────────────────────────
+
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "commands" / "transcriber"
 FOLDERS = {"claude": ".claude/commands", "opencode": ".opencode/commands", "pi": ".pi/prompts"}
+
+
+# ───────────────────────────────────────────────────────────────
+# 2. LINKS
+# ───────────────────────────────────────────────────────────────
 
 
 def wanted_links(runtime: str, target: Path) -> Dict[Path, Path]:
@@ -42,7 +51,16 @@ def wanted_links(runtime: str, target: Path) -> Dict[Path, Path]:
 
 
 def process(runtime: str, target: Path, check: bool) -> List[Tuple[str, str]]:
-    """Check or create the links of one runtime and return the findings."""
+    """Check or create the links of one runtime.
+
+    Args:
+        runtime: A key of FOLDERS.
+        target: The folder the agent starts in.
+        check: True only looks. False makes the missing links.
+
+    Returns:
+        One (kind, text) finding per link. The kind is ok, linked, note or FAIL.
+    """
     folder = target / FOLDERS[runtime]
     # A commands folder that links elsewhere belongs to another repository, so a link made there would land in it.
     if folder.resolve() != target.resolve() / FOLDERS[runtime]:
@@ -66,8 +84,17 @@ def process(runtime: str, target: Path, check: bool) -> List[Tuple[str, str]]:
     return found
 
 
+# ───────────────────────────────────────────────────────────────
+# 3. MAIN
+# ───────────────────────────────────────────────────────────────
+
+
 def main() -> int:
-    """Run the chosen mode and return the exit status."""
+    """Run the chosen mode.
+
+    Returns:
+        0 without a FAIL line, otherwise 1.
+    """
     parser = argparse.ArgumentParser(description="Link the Skilled Transcriber commands into an agent CLI.")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--runtime", choices=sorted(FOLDERS))

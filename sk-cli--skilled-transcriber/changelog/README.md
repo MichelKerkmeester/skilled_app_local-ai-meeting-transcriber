@@ -45,6 +45,7 @@ Each release gets one file named after its version, such as `v0.1.3.0.md`. The f
 | [`v0.1.18.0.md`](./v0.1.18.0.md) | Templates made through the command line, with one worked example |
 | [`v0.1.19.0.md`](./v0.1.19.0.md) | Files imported as meetings, and note colors that stay when notes are written back |
 | [`v0.1.20.0.md`](./v0.1.20.0.md) | The Do not share mark, with the command that sets it and the scripts that leave marked meetings out |
+| [`v0.1.20.1.md`](./v0.1.20.1.md) | A README that shows what you can ask, and one code style for scripts and tests |
 
 ---
 

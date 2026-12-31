@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# MODULE: LOCAL SKILL CHECK
+# COMPONENT: LOCAL SKILL CHECK
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 
@@ -25,12 +25,28 @@ from typing import Dict, List, Tuple
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from init_local_skill import LOCAL_NAME, git_problem  # noqa: E402
 
+# ───────────────────────────────────────────────────────────────
+# 1. CONFIGURATION
+# ───────────────────────────────────────────────────────────────
+
 DEFAULT_DB = Path.home() / "Library/Application Support/Skilled Transcriber/transcriber.db"
 Finding = Tuple[str, str]
 
 
+# ───────────────────────────────────────────────────────────────
+# 2. CHECKS
+# ───────────────────────────────────────────────────────────────
+
+
 def check_files(skill: Path) -> List[Finding]:
-    """Check the package: required files, leftover placeholders and router paths."""
+    """Check the package: required files, leftover placeholders and router paths.
+
+    Args:
+        skill: The local skill folder.
+
+    Returns:
+        One finding per problem, or a single ok finding.
+    """
     found: List[Finding] = []
     for name in ("SKILL.md", "ROUTER.md"):
         if not (skill / name).is_file():
@@ -50,7 +66,14 @@ def check_files(skill: Path) -> List[Finding]:
 
 
 def folder_paths(db: sqlite3.Connection) -> Dict[int, str]:
-    """Map each folder id to its 'Parent / Child' path."""
+    """Map each folder id to its 'Parent / Child' path.
+
+    Args:
+        db: The library, open read-only.
+
+    Returns:
+        The path of every live folder. A parent loop ends instead of running on.
+    """
     rows = {fid: (name, parent) for fid, name, parent in db.execute("SELECT id, name, parent_id FROM meeting_folders")}
     paths = {}
     for fid in rows:
@@ -63,7 +86,16 @@ def folder_paths(db: sqlite3.Connection) -> Dict[int, str]:
 
 
 def check_rules(root: Path, skill: Path, paths: Dict[int, str]) -> List[Finding]:
-    """Check that each filing rule names exactly one folder and that the copy is current."""
+    """Check that each filing rule names exactly one folder and that the copy is current.
+
+    Args:
+        root: The repository root, which holds local-settings.json.
+        skill: The local skill folder, which holds the copy.
+        paths: The folder paths from folder_paths.
+
+    Returns:
+        One finding per problem, or a single ok finding.
+    """
     live = root / "local-settings.json"
     if not live.is_file():
         return [("note", "local-settings.json is absent, so no filing rule applies")]
@@ -73,7 +105,8 @@ def check_rules(root: Path, skill: Path, paths: Dict[int, str]) -> List[Finding]
     for rule in settings.get("filing_rules", []):
         name = rule.get("folder") or settings.get("company_folder", "")
         if leaves.count(name) != 1:
-            found.append(("FAIL", f"filing rule {rule.get('rule')} names {name!r}, and {leaves.count(name)} folders have that name"))
+            found.append(("FAIL", f"filing rule {rule.get('rule')} names {name!r}, "
+                                  f"and {leaves.count(name)} folders have that name"))
     copy = skill / "assets/local-settings.backup.json"
     if not copy.is_file():
         found.append(("note", "no copy of local-settings.json in assets/"))
@@ -83,7 +116,16 @@ def check_rules(root: Path, skill: Path, paths: Dict[int, str]) -> List[Finding]
 
 
 def check_map(skill: Path, db: sqlite3.Connection, paths: Dict[int, str]) -> List[Finding]:
-    """Check the folder map and list meetings in shared folders that have no page."""
+    """Check the folder map and list meetings in shared folders that have no page.
+
+    Args:
+        skill: The local skill folder, which holds assets/folder-map.json.
+        db: The library, open read-only.
+        paths: The folder paths from folder_paths.
+
+    Returns:
+        The findings, with an ok finding first when nothing fails.
+    """
     source = skill / "assets/folder-map.json"
     if not source.is_file():
         return [("note", "no assets/folder-map.json")]
@@ -113,15 +155,32 @@ def check_map(skill: Path, db: sqlite3.Connection, paths: Dict[int, str]) -> Lis
 
 
 def check_changelog_link(root: Path) -> List[Finding]:
-    """Hint when the root changelog folder holds no link to the local skill's changelog."""
+    """Hint when the root changelog folder holds no link to the local skill's changelog.
+
+    Args:
+        root: The repository root.
+
+    Returns:
+        One note with the command that makes the link, or nothing.
+    """
     folder = root / "changelog"
     if not folder.is_dir() or os.path.lexists(folder / LOCAL_NAME):
         return []
-    return [("note", f"changelog/{LOCAL_NAME} is missing. Link it with: ln -s ../{LOCAL_NAME}/changelog changelog/{LOCAL_NAME}")]
+    return [("note", f"changelog/{LOCAL_NAME} is missing. "
+                     f"Link it with: ln -s ../{LOCAL_NAME}/changelog changelog/{LOCAL_NAME}")]
+
+
+# ───────────────────────────────────────────────────────────────
+# 3. MAIN
+# ───────────────────────────────────────────────────────────────
 
 
 def main() -> int:
-    """Run every check and return the exit status."""
+    """Run every check.
+
+    Returns:
+        0 without a FAIL line and also without a local skill, otherwise 1.
+    """
     parser = argparse.ArgumentParser(description="Check a local skill, read-only.")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)

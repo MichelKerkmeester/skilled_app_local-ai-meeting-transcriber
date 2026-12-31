@@ -23,6 +23,7 @@ Each release gets one file named after its version on the pre-release `0.1.x` li
 
 | File | Release |
 | --- | --- |
+| [`v0.1.4.1.md`](./v0.1.4.1.md) | Fuller pages, every metadata file and one code style |
 | [`v0.1.4.0.md`](./v0.1.4.0.md) | The link to the local skill's changelog |
 | [`v0.1.3.0.md`](./v0.1.3.0.md) | Test scenarios for every command |
 | [`v0.1.2.0.md`](./v0.1.2.0.md) | Stricter commands |
