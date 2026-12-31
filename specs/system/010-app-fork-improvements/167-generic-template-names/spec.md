@@ -24,6 +24,9 @@ contextType: "general"
 | **Status** | Complete |
 | **Created** | 2026-12-15 |
 | **Branch** | `main` |
+| **Parent Spec** | `../spec.md` |
+| **Parent Packet** | system/010-app-fork-improvements |
+| **Phase** | 167 |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -79,7 +82,7 @@ ok    templates: Meeting,Daily; default Meeting; summaries via claude_code
 | `references/`, `feature-catalog/`, `manual-testing-playbook/`, `README.md`, `USER-GUIDE.md`, `AGENTS.md`, `SKILL.md`, `ROUTER.md` | Modify | Generic names, routing signals and docs |
 | `changelog/v1.1.5.0.md`, `changelog/v1.1.6.0.md`, `changelog/v1.1.7.0.md`, `changelog/README.md` | Create, Modify | Historical wording and release note |
 | `tests/test_render_summary.py`, `tests/test_resummarize_meetings.py` | Modify | Generic fixtures and test names |
-| `specs/system/017-summary-template-format/`, `specs/system/018-batch-resummarize-workflow/`, `specs/system/019-generic-template-names/`, `specs/system/010-app-fork-improvements/033-ui-references/ui-improvements-plan.md` | Create, Modify | Packet records and historical plan wording |
+| `specs/system/010-app-fork-improvements/165-summary-template-format/`, `specs/system/010-app-fork-improvements/166-batch-resummarize-workflow/`, `specs/system/010-app-fork-improvements/167-generic-template-names/`, `specs/system/010-app-fork-improvements/033-ui-references/ui-improvements-plan.md` | Create, Modify | Packet records and historical plan wording |
 | Skilled Transcriber live config, `transcriber.db` and `meeting-notes/` | Modify | Renamed template metadata and refreshed exports, with backups |
 <!-- /ANCHOR:scope -->
 

@@ -73,14 +73,14 @@ app/native/.swiftpm/
 # Deep-loop write-containment snapshots copy files from the whole working tree, so they never enter the repository
 specs/**/containment/
 
-# specs/system/014-competitor-research: only the packet docs and the research synthesis are tracked.
+# specs/system/010-app-fork-improvements/162-competitor-research: only the packet docs and the research synthesis are tracked.
 # The deep-research machinery (state, ledgers, lineages, iteration records, registries) and scratch stay local.
-/specs/system/014-competitor-research/scratch/
-!/specs/system/014-competitor-research/research/
-/specs/system/014-competitor-research/research/*
-!/specs/system/014-competitor-research/research/research.md
-!/specs/system/014-competitor-research/research/resource-map.md
-!/specs/system/014-competitor-research/research/fanout-attribution.md
+/specs/system/010-app-fork-improvements/162-competitor-research/scratch/
+!/specs/system/010-app-fork-improvements/162-competitor-research/research/
+/specs/system/010-app-fork-improvements/162-competitor-research/research/*
+!/specs/system/010-app-fork-improvements/162-competitor-research/research/research.md
+!/specs/system/010-app-fork-improvements/162-competitor-research/research/resource-map.md
+!/specs/system/010-app-fork-improvements/162-competitor-research/research/fanout-attribution.md
 
 # Local runtime links to the agent tooling on this machine, never part of the repository
 /.opencode

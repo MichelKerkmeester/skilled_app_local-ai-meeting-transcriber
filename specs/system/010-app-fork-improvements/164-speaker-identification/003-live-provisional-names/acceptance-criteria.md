@@ -7,7 +7,7 @@ importance_tier: "important"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "system/016-speaker-identification/003-live-provisional-names"
+    packet_pointer: "system/010-app-fork-improvements/164-speaker-identification/003-live-provisional-names"
     last_updated_at: "2026-12-08T17:00:00Z"
     last_updated_by: "phase-3-close"
     recent_action: "Marked 5 of 6 criteria Met from the phase 3 evidence"
@@ -37,7 +37,7 @@ _memory:
 <!-- ANCHOR:metadata -->
 ## 1. METADATA
 
-**Packet:** system/016-speaker-identification/003-live-provisional-names
+**Packet:** system/010-app-fork-improvements/164-speaker-identification/003-live-provisional-names
 **Level:** 3
 **Status:** In Progress
 **Date:** 2026-12-08

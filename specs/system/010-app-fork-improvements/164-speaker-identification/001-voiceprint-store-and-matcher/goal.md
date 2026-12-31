@@ -7,7 +7,7 @@ importance_tier: "important"
 contextType: "planning"
 _memory:
   continuity:
-    packet_pointer: "system/016-speaker-identification/001-voiceprint-store-and-matcher"
+    packet_pointer: "system/010-app-fork-improvements/164-speaker-identification/001-voiceprint-store-and-matcher"
     last_updated_at: "2026-12-08T13:30:00Z"
     last_updated_by: "phase-1-close"
     recent_action: "Phase 1 built and landed in the build worktree, whole gate and build pass"

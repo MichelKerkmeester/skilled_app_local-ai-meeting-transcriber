@@ -24,6 +24,9 @@ contextType: "general"
 | **Status** | Complete |
 | **Created** | 2026-12-15 |
 | **Branch** | `main` |
+| **Parent Spec** | `../spec.md` |
+| **Parent Packet** | system/010-app-fork-improvements |
+| **Phase** | 168 |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -77,7 +80,7 @@ meeting= 80
 | `AGENTS.md`, `SKILL.md`, `USER-GUIDE.md`, `references/`, `feature-catalog/`, `manual-testing-playbook/` | Modify | Generic operator and example wording |
 | `scripts/file_new_meeting.py`, `local-settings.json` | Modify | Rule 9 folder configurable locally |
 | `assets/config-snapshot/custom-words.json`, `assets/config-snapshot/README.md` | Modify | Neutral example vocabulary snapshot |
-| `specs/system/` historical packets, `specs/system/020-generic-identity-cleanup/` | Modify, Create | Generic mirror names, fixtures, paths and cleanup record |
+| `specs/system/` historical packets, `specs/system/010-app-fork-improvements/168-generic-identity-cleanup/` | Modify, Create | Generic mirror names, fixtures, paths and cleanup record |
 | `transcriber-app/native/tests/transcriber-tests/dictionary-browser-tests.swift` | Modify | Neutral test fixture |
 | `references/history-and-open-items.md`, `changelog/` | Modify, Create | Timeline and release record |
 <!-- /ANCHOR:scope -->

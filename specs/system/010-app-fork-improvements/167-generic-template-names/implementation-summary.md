@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 _memory:
   continuity:
-    packet_pointer: "system/019-generic-template-names"
+    packet_pointer: "system/010-app-fork-improvements/167-generic-template-names"
     last_updated_at: "2026-12-15T23:10:00Z"
     last_updated_by: "opencode"
     recent_action: "Generic template names landed across skill and live metadata"
@@ -20,7 +20,7 @@ _memory:
       - "assets/config-snapshot/meeting-templates.json"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "019-generic-template-names"
+      session_id: "167-generic-template-names"
       parent_session_id: null
     completion_pct: 100
     open_questions: []
@@ -39,7 +39,7 @@ _memory:
 
 | Field | Value |
 |-------|-------|
-| **Spec Folder** | 019-generic-template-names |
+| **Spec Folder** | 167-generic-template-names |
 | **Completed** | 2026-12-15 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
@@ -60,7 +60,7 @@ The public skill and live Skilled Transcriber library now use the generic templa
 | `assets/config-snapshot/meeting-templates.json`, `assets/config-snapshot/README.md` | Modified | Generic snapshot template names and description |
 | `SKILL.md`, `ROUTER.md`, `AGENTS.md`, `README.md`, `USER-GUIDE.md`, `references/`, `feature-catalog/`, `manual-testing-playbook/` | Modified | Generic template wording, routing signals and docs |
 | `changelog/v1.1.5.0.md`, `changelog/v1.1.6.0.md`, `changelog/v1.1.7.0.md`, `changelog/README.md` | Modified, Created | Historical wording, release note, version bump |
-| `specs/system/017-summary-template-format/`, `specs/system/018-batch-resummarize-workflow/`, `specs/system/010-app-fork-improvements/033-ui-references/ui-improvements-plan.md` | Modified | Generic names in tracked packet records |
+| `specs/system/010-app-fork-improvements/165-summary-template-format/`, `specs/system/010-app-fork-improvements/166-batch-resummarize-workflow/`, `specs/system/010-app-fork-improvements/033-ui-references/ui-improvements-plan.md` | Modified | Generic names in tracked packet records |
 | `references/history-and-open-items.md` | Modified | Dated timeline record with backups and results |
 <!-- /ANCHOR:what-built -->
 

@@ -22,7 +22,7 @@ An agent can read meetings through `transcriber-cli` but cannot see or change th
 
 **Key Decisions**: The browser, the transcript line rule and a reporting matcher move to `TranscriberCore` so the CLI and the screen share one rule (ADR-001). The CLI writes while the app runs, and the app reloads the dictionary on a notice, with verify and retry after the write (ADR-002). Every write takes `--dry-run`, and a threshold outside 70 to 95 is refused, not clamped (ADR-003). The agent reference asks for the operator's yes before any write (ADR-004).
 
-**Critical Dependencies**: Phase P4 of the speaker identification tree (`specs/system/016-speaker-identification/004-cli-speaker-assignment`) lands first in the same tree, and its end state is this phase's baseline.
+**Critical Dependencies**: Phase P4 of the speaker identification tree (`specs/system/010-app-fork-improvements/164-speaker-identification/004-cli-speaker-assignment`) lands first in the same tree, and its end state is this phase's baseline.
 
 ---
 <!-- ANCHOR:metadata -->
@@ -52,7 +52,7 @@ This is **Phase 31** of the Skilled Transcriber app fork improvements. The opera
 **Scope Boundary**: The dictionary only. Logic the CLI needs from the app target moves to `TranscriberCore`. One new app file reloads the dictionary when the CLI changes it, and one line in `controller.swift` starts it. One new CLI file holds the commands. No other setting is read for output or written, no meeting row changes and nothing installs. The parent's decision D2 keeps settings as they are during the work: the build and the tests use a temporary support folder and never the operator's `config.json`.
 
 **Dependencies**:
-- P4 (`specs/system/016-speaker-identification/004-cli-speaker-assignment`) lands first. It changes `cli.swift` and `TEST_FILTERS` too, so this phase starts from its end state. Its gate count and test names are the baseline of task T001, filled in when P4 finishes
+- P4 (`specs/system/010-app-fork-improvements/164-speaker-identification/004-cli-speaker-assignment`) lands first. It changes `cli.swift` and `TEST_FILTERS` too, so this phase starts from its end state. Its gate count and test names are the baseline of task T001, filled in when P4 finishes
 - Phase 012 built `DictionaryBrowser`, the tags and the dates. Phase 011 built `MeetingVocabulary`. Phase 002 built `CustomWordDictionaryCodec.decodeReportingAdjustments`
 - Phase 030 runs agents inside the app, which is why a write must work while Skilled Transcriber runs
 

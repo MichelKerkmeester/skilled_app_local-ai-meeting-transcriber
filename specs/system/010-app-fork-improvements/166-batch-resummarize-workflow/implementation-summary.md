@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 _memory:
   continuity:
-    packet_pointer: "system/018-batch-resummarize-workflow"
+    packet_pointer: "system/010-app-fork-improvements/166-batch-resummarize-workflow"
     last_updated_at: "2026-12-15T21:30:00Z"
     last_updated_by: "opencode"
     recent_action: "Batch resummarize workflow, helper and docs landed"
@@ -20,7 +20,7 @@ _memory:
       - "ROUTER.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "018-batch-resummarize-workflow"
+      session_id: "166-batch-resummarize-workflow"
       parent_session_id: null
     completion_pct: 100
     open_questions: []
@@ -39,7 +39,7 @@ _memory:
 
 | Field | Value |
 |-------|-------|
-| **Spec Folder** | 018-batch-resummarize-workflow |
+| **Spec Folder** | 166-batch-resummarize-workflow |
 | **Completed** | 2026-12-15 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
@@ -98,7 +98,7 @@ Used the `sk-create-skill` workflow packet to place deterministic code in `scrip
 | `python3 -m unittest discover -s tests` | PASS, 16 tests |
 | `python3 -I scripts/resummarize_meetings.py --list --exclude <id>` | PASS, `target_count=173`, `daily= 93`, `meeting= 80` |
 | `python3 -I scripts/resummarize_meetings.py --validate --out-dir specs/personal/001-resummarize-meeting-summaries/scratch --exclude <id>` | PASS, `present=173 bad=0` |
-| `validate.sh specs/system/018-batch-resummarize-workflow --strict` | PASS, `RESULT: PASSED` |
+| `validate.sh specs/system/010-app-fork-improvements/166-batch-resummarize-workflow --strict` | PASS, `RESULT: PASSED` |
 | `check_changelog_shape.py changelog/*.md` | PASS, all files, fail=0 |
 | `validate_document.py --type reference references/batch-resummarize.md`, `--type feature_catalog`, `--type playbook_feature`, `--type changelog`, `--type skill`, `--type skill_router`, `--type readme` on README files | PASS, 0 issues each |
 | `ROUTER.md` bullet keywords vs `INTENT_SIGNALS` and sample routing requests | MATCH all intents; batch requests route to `batch-resummarize.md` |

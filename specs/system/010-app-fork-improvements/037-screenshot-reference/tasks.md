@@ -61,7 +61,7 @@ contextType: "general"
 - [x] T020 Gate on main's code (`86611c6`, the same native tree as the rehearsal) with and without the new filter. Verify: `W/logs/gate-baseline.log` prints `1954 tests in 164 suites passed`, `W/logs/gate-with.log` prints `1955 tests in 165 suites passed` and names the suite skipped.
 - [x] T021 Convention checker on the tests. Verify: `docchecks.sh` prints `convention tests: violations=0`.
 - [x] T022 `check_set.py S` on the published set prints `RESULT: PASS` (273 PNGs, 0 missing, 0 unlinked, sheet 273, 0 blank). The gate on the main tree prints `1955 tests in 165 suites passed`.
-- [x] T023 The main tree's status shows only the harness, the filter line and `S` as changes, beside the untracked `specs/system/014-competitor-research/` that was there before.
+- [x] T023 The main tree's status shows only the harness, the filter line and `S` as changes, beside the untracked `specs/system/010-app-fork-improvements/162-competitor-research/` that was there before.
 - [x] T024 `validate.sh --strict` on this packet prints `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 

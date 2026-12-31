@@ -1,14 +1,13 @@
 {
   "schema_version": 1,
-  "packet_id": "system/016-speaker-identification",
-  "spec_folder": "system/016-speaker-identification",
-  "parent_id": "system",
-  "parent_id_review_required": true,
+  "packet_id": "system/010-app-fork-improvements/164-speaker-identification",
+  "spec_folder": "system/010-app-fork-improvements/164-speaker-identification",
+  "parent_id": "system/010-app-fork-improvements",
   "children_ids": [
-    "system/016-speaker-identification/001-voiceprint-store-and-matcher",
-    "system/016-speaker-identification/002-people-page-and-assignment",
-    "system/016-speaker-identification/003-live-provisional-names",
-    "system/016-speaker-identification/004-cli-speaker-assignment"
+    "system/010-app-fork-improvements/164-speaker-identification/001-voiceprint-store-and-matcher",
+    "system/010-app-fork-improvements/164-speaker-identification/002-people-page-and-assignment",
+    "system/010-app-fork-improvements/164-speaker-identification/003-live-provisional-names",
+    "system/010-app-fork-improvements/164-speaker-identification/004-cli-speaker-assignment"
   ],
   "manual": {
     "depends_on": [],
@@ -165,7 +164,7 @@
       "spec.md": "2fd4bd8fb2a9460c00cc108bb108261e5342368a1d4ad363543c4a6ce5f8fa51",
       "decision-record.md": "2863a72f1405eebe28f5b8575ce1c4a98bf8d665be34d0535dd7bd16b9398491"
     },
-    "last_active_child_id": "system/016-speaker-identification/004-cli-speaker-assignment",
+    "last_active_child_id": "system/010-app-fork-improvements/164-speaker-identification/004-cli-speaker-assignment",
     "last_active_at": "2026-12-10T15:28:18.233Z"
   }
 }

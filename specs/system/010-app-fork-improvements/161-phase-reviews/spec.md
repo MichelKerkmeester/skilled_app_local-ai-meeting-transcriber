@@ -23,6 +23,9 @@ contextType: "general"
 | **Status** | Draft |
 | **Created** | 2026-12-05 |
 | **Branch** | `main` |
+| **Parent Spec** | `../spec.md` |
+| **Parent Packet** | system/010-app-fork-improvements |
+| **Phase** | 161 |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -60,14 +63,14 @@ $ wc -l transcriber-app/fork/patches/0009-auto-export-overwrite-and-log-rotation
 
 ### Out of Scope
 - Fixing any finding - this run only reports, and the phase 007 packet fixes.
-- Packets `011-fork-patch-deep-review` and `012-competitor-idea-designs` - other runs own them.
+- Packets `114-fork-patch-deep-review` and `160-competitor-idea-designs` - other runs own them.
 - Running `fork.sh` or `swift test` in the shared fork cache - another session uses it.
 
 ### Files to Change
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `specs/system/013-phase-reviews/review/` | Create | Deep-review packet: config, state, lineages, report |
+| `specs/system/010-app-fork-improvements/161-phase-reviews/review/` | Create | Deep-review packet: config, state, lineages, report |
 | `transcriber-app/native/TranscriberNative/` | None | Review target, read-only |
 <!-- /ANCHOR:scope -->
 
@@ -97,7 +100,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## 5. SUCCESS CRITERIA
 
 - **SC-001**: `review/review-report.md` exists with a verdict and a merged, deduplicated finding list.
-- **SC-002**: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/013-phase-reviews --strict` prints `RESULT: PASSED`.
+- **SC-002**: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/161-phase-reviews --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:success-criteria -->
 
 ---

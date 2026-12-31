@@ -7,7 +7,7 @@ importance_tier: "important"
 contextType: "planning"
 _memory:
   continuity:
-    packet_pointer: "system/016-speaker-identification"
+    packet_pointer: "system/010-app-fork-improvements/164-speaker-identification"
     last_updated_at: "2026-12-08T15:00:00Z"
     last_updated_by: "planner"
     recent_action: "Plan amended to the operator's answers of 2026-12-08"
@@ -85,7 +85,7 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Stage 1: `validate.sh specs/system/016-speaker-identification --strict --recursive` prints `RESULT: PASSED`, the review is triaged and the report exists
+- [ ] Stage 1: `validate.sh specs/system/010-app-fork-improvements/164-speaker-identification --strict --recursive` prints `RESULT: PASSED`, the review is triaged and the report exists
 - [ ] Stage 2: each child's completion criteria are met in the worktree
 - [ ] The worktree merges after the convention phases on the operator's go-ahead
 <!-- /ANCHOR:completion -->

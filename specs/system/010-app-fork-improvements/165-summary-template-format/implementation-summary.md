@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 _memory:
   continuity:
-    packet_pointer: "system/017-summary-template-format"
+    packet_pointer: "system/010-app-fork-improvements/165-summary-template-format"
     last_updated_at: "2026-12-15T17:10:00Z"
     last_updated_by: "opencode"
     recent_action: "Canonical renderer and template update complete"
@@ -20,7 +20,7 @@ _memory:
       - "assets/config-snapshot/meeting-templates.json"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "017-summary-template-format"
+      session_id: "165-summary-template-format"
       parent_session_id: null
     completion_pct: 100
     open_questions: []
@@ -39,7 +39,7 @@ _memory:
 
 | Field | Value |
 |-------|-------|
-| **Spec Folder** | 017-summary-template-format |
+| **Spec Folder** | 165-summary-template-format |
 | **Completed** | 2026-12-15 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->

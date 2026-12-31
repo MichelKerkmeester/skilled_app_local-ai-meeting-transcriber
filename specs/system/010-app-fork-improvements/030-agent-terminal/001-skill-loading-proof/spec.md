@@ -128,7 +128,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 |----|-------------|
 | REQ-004 | `scratch/result.txt` holds exactly three lines, `claude listed|not-listed`, `opencode ...` and `pi ...`, and each `not-listed` line names the fallback tried and its outcome. |
 | REQ-005 | `bash scratch/prepare-folder.sh "$F"` run a second time exits 0, replaces no file the operator edited and leaves the three links in place. |
-| REQ-006 | The repository is unchanged by the phase: `git status --short \| wc -l` prints the same number before and after. The baseline today is 1, the untracked folder `specs/system/014-competitor-research/`. |
+| REQ-006 | The repository is unchanged by the phase: `git status --short \| wc -l` prints the same number before and after. The baseline today is 1, the untracked folder `specs/system/010-app-fork-improvements/162-competitor-research/`. |
 
 > Acceptance criteria for these requirements live in `acceptance-criteria.md`,
 > which is the document that decides whether this packet may close.

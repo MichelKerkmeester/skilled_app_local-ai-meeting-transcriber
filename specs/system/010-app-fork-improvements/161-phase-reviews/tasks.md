@@ -51,7 +51,7 @@ contextType: "general"
 ## Phase 3: Verification
 
 - [x] T006 Read each P0 and P1 finding against the working tree (`review/review-report.md`). Verify: each finding is marked verified or refuted in the report notes.
-- [x] T007 Validate the packet (`specs/system/013-phase-reviews`). Verify: `validate.sh --strict` prints `RESULT: PASSED`.
+- [x] T007 Validate the packet (`specs/system/010-app-fork-improvements/161-phase-reviews`). Verify: `validate.sh --strict` prints `RESULT: PASSED`.
 - [x] T008 Compare `git status` with the starting snapshot. Verify: no path outside `specs/personal/` differs.
 <!-- /ANCHOR:phase-3 -->
 

@@ -1,9 +1,8 @@
 {
   "schema_version": 1,
-  "packet_id": "system/012-competitor-idea-designs",
-  "spec_folder": "system/012-competitor-idea-designs",
-  "parent_id": "system",
-  "parent_id_review_required": true,
+  "packet_id": "system/010-app-fork-improvements/160-competitor-idea-designs",
+  "spec_folder": "system/010-app-fork-improvements/160-competitor-idea-designs",
+  "parent_id": "system/010-app-fork-improvements",
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -191,7 +190,7 @@
         "source": "derived"
       }
     ],
-    "causal_summary": "The competitor research in `specs/system/014-competitor-research` ranked fifteen ideas, and thirteen of them are neither planned in packet 010 nor designed anywhere",
+    "causal_summary": "The competitor research in `specs/system/010-app-fork-improvements/162-competitor-research` ranked fifteen ideas, and thirteen of them are neither planned in packet 010 nor designed anywhere",
     "created_at": "2026-12-05T18:40:23Z",
     "last_save_at": "2026-12-21T23:51:22.648Z",
     "save_lineage": "same_pass",

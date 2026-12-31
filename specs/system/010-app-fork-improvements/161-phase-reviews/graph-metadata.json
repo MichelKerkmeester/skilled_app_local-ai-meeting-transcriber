@@ -1,9 +1,8 @@
 {
   "schema_version": 1,
-  "packet_id": "system/013-phase-reviews",
-  "spec_folder": "system/013-phase-reviews",
-  "parent_id": "system",
-  "parent_id_review_required": true,
+  "packet_id": "system/010-app-fork-improvements/161-phase-reviews",
+  "spec_folder": "system/010-app-fork-improvements/161-phase-reviews",
+  "parent_id": "system/010-app-fork-improvements",
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -44,14 +43,14 @@
       "tasks.md",
       "goal.md",
       "implementation-summary.md",
-      "specs/system/013-phase-reviews/spec.md",
-      "specs/system/013-phase-reviews/goal.md"
+      "specs/system/010-app-fork-improvements/161-phase-reviews/spec.md",
+      "specs/system/010-app-fork-improvements/161-phase-reviews/goal.md"
     ],
     "entities": [
       {
         "name": "spec.md",
         "kind": "doc",
-        "path": "specs/system/013-phase-reviews/spec.md",
+        "path": "specs/system/010-app-fork-improvements/161-phase-reviews/spec.md",
         "source": "derived"
       },
       {
@@ -69,7 +68,7 @@
       {
         "name": "goal.md",
         "kind": "doc",
-        "path": "specs/system/013-phase-reviews/goal.md",
+        "path": "specs/system/010-app-fork-improvements/161-phase-reviews/goal.md",
         "source": "derived"
       },
       {

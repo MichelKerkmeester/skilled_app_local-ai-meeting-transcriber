@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 _memory:
   continuity:
-    packet_pointer: "system/020-generic-identity-cleanup"
+    packet_pointer: "system/010-app-fork-improvements/168-generic-identity-cleanup"
     last_updated_at: "2026-12-15T23:45:00Z"
     last_updated_by: "opencode"
     recent_action: "Generic identity cleanup landed across docs, examples, paths and fixtures"
@@ -20,7 +20,7 @@ _memory:
       - "manual-testing-playbook/notes-and-templates/vocabulary-fix.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "020-generic-identity-cleanup"
+      session_id: "168-generic-identity-cleanup"
       parent_session_id: null
     completion_pct: 100
     open_questions: []
@@ -39,7 +39,7 @@ _memory:
 
 | Field | Value |
 |-------|-------|
-| **Spec Folder** | 020-generic-identity-cleanup |
+| **Spec Folder** | 168-generic-identity-cleanup |
 | **Completed** | 2026-12-15 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->

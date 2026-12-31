@@ -1,5 +1,5 @@
 {
-  "specFolder": "system/018-batch-resummarize-workflow",
+  "specFolder": "system/010-app-fork-improvements/166-batch-resummarize-workflow",
   "description": "Add the reusable Skilled Transcriber batch resummarize workflow, helper script, router intent and tests",
   "keywords": [
     "reusable",
@@ -14,10 +14,11 @@
     "tests"
   ],
   "lastUpdated": "2026-12-15T21:34:40.076Z",
-  "specId": "018",
+  "specId": "166",
   "folderSlug": "batch-resummarize-workflow",
   "parentChain": [
-    "system"
+    "system",
+    "010-app-fork-improvements"
   ],
   "memorySequence": 0,
   "memoryNameHistory": [],

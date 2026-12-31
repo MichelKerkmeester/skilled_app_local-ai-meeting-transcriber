@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 _memory:
   continuity:
-    packet_pointer: "system/013-phase-reviews"
+    packet_pointer: "system/010-app-fork-improvements/161-phase-reviews"
     last_updated_at: "2026-12-06T19:16:21Z"
     last_updated_by: "generate-context"
     recent_action: "Deep review part 07 finished with verdict FAIL after 3 iterations per lineage"
@@ -38,7 +38,7 @@ _memory:
 
 | Field | Value |
 |-------|-------|
-| **Spec Folder** | 013-phase-reviews |
+| **Spec Folder** | 161-phase-reviews |
 | **Completed** | 2026-12-05 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
@@ -84,18 +84,18 @@ Parts 10, 11 and 12 cover phases 017, 018 and 019, the comment conversion of the
 
 | File | Action | Purpose |
 |------|--------|---------|
-| `specs/system/013-phase-reviews/spec.md` | Created | Problem, scope and requirements of the review series |
-| `specs/system/013-phase-reviews/goal.md` | Created | Durable directive, passed the goal checker |
-| `specs/system/013-phase-reviews/review/review-report.md` | Created | Merged verdict and ranked findings with fix proposals |
-| `specs/system/013-phase-reviews/review/lineages/` | Created | Per-lineage iterations, deltas and registries |
-| `specs/system/013-phase-reviews/review/013-phase-reviews-pt-02/` | Created | The phase 008 review: merged report, registry and both lineages |
-| `specs/system/013-phase-reviews/review/013-phase-reviews-pt-03/` | Created | The phase 009 review: merged report, registry and both lineages |
-| `specs/system/013-phase-reviews/review/013-phase-reviews-pt-04/` | Created | The phase 010 review: merged report, registry and both lineages |
-| `specs/system/013-phase-reviews/review/013-phase-reviews-pt-05/` | Created | The phase 011 review: merged report, registry and both lineages |
-| `specs/system/013-phase-reviews/review/013-phase-reviews-pt-06/` | Created | The phase 012 review: merged report, registry and both lineages |
-| `specs/system/013-phase-reviews/review/013-phase-reviews-pt-10/` | Created | The phase 017 review, in a scratch clone |
-| `specs/system/013-phase-reviews/review/013-phase-reviews-pt-11/` | Created | The phase 018 review, in a scratch clone |
-| `specs/system/013-phase-reviews/review/013-phase-reviews-pt-12/` | Created | The phase 019 review, in a scratch clone |
+| `specs/system/010-app-fork-improvements/161-phase-reviews/spec.md` | Created | Problem, scope and requirements of the review series |
+| `specs/system/010-app-fork-improvements/161-phase-reviews/goal.md` | Created | Durable directive, passed the goal checker |
+| `specs/system/010-app-fork-improvements/161-phase-reviews/review/review-report.md` | Created | Merged verdict and ranked findings with fix proposals |
+| `specs/system/010-app-fork-improvements/161-phase-reviews/review/lineages/` | Created | Per-lineage iterations, deltas and registries |
+| `specs/system/010-app-fork-improvements/161-phase-reviews/review/013-phase-reviews-pt-02/` | Created | The phase 008 review: merged report, registry and both lineages |
+| `specs/system/010-app-fork-improvements/161-phase-reviews/review/013-phase-reviews-pt-03/` | Created | The phase 009 review: merged report, registry and both lineages |
+| `specs/system/010-app-fork-improvements/161-phase-reviews/review/013-phase-reviews-pt-04/` | Created | The phase 010 review: merged report, registry and both lineages |
+| `specs/system/010-app-fork-improvements/161-phase-reviews/review/013-phase-reviews-pt-05/` | Created | The phase 011 review: merged report, registry and both lineages |
+| `specs/system/010-app-fork-improvements/161-phase-reviews/review/013-phase-reviews-pt-06/` | Created | The phase 012 review: merged report, registry and both lineages |
+| `specs/system/010-app-fork-improvements/161-phase-reviews/review/013-phase-reviews-pt-10/` | Created | The phase 017 review, in a scratch clone |
+| `specs/system/010-app-fork-improvements/161-phase-reviews/review/013-phase-reviews-pt-11/` | Created | The phase 018 review, in a scratch clone |
+| `specs/system/010-app-fork-improvements/161-phase-reviews/review/013-phase-reviews-pt-12/` | Created | The phase 019 review, in a scratch clone |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -131,7 +131,7 @@ Ran `fanout-run.cjs --preview`, then the real fan-out with `gateway` on `cli-pi`
 | Reviewed files before and after the run (`shasum -a 256 -c`) | 6 of 6 OK |
 | `git status --short` before and after the run | Identical |
 | Findings against the code | Read and traced, none executed |
-| `validate.sh specs/system/013-phase-reviews --strict` | RESULT: PASSED, errors 0, warnings 0 |
+| `validate.sh specs/system/010-app-fork-improvements/161-phase-reviews --strict` | RESULT: PASSED, errors 0, warnings 0 |
 
 <!-- /ANCHOR:verification -->
 

@@ -32,7 +32,7 @@ contextType: "general"
 ## Phase 1: Setup
 
 - [x] T001 Read existing Skilled Transcriber skill routing, scripts, feature catalog and playbook conventions. Verify: `ROUTER.md` and `SKILL.md` identifies the `IMPROVE` intent and reference list.
-- [x] T002 Create system packet `specs/system/018-batch-resummarize-workflow/`. Verify: scaffold files exist.
+- [x] T002 Create system packet `specs/system/010-app-fork-improvements/166-batch-resummarize-workflow/`. Verify: scaffold files exist.
 <!-- /ANCHOR:phase-1 -->
 
 ---

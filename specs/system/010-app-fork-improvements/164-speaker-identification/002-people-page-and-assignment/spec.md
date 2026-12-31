@@ -9,7 +9,7 @@ importance_tier: "normal"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "system/016-speaker-identification/002-people-page-and-assignment"
+    packet_pointer: "system/010-app-fork-improvements/164-speaker-identification/002-people-page-and-assignment"
     last_updated_at: "2026-12-08T16:00:00Z"
     last_updated_by: "round-4-docs"
     recent_action: "Round 7 built in the worktree, whole gate and fork build pass, nothing committed"

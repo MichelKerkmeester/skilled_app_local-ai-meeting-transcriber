@@ -1,5 +1,5 @@
 {
-  "specFolder": "system/020-generic-identity-cleanup",
+  "specFolder": "system/010-app-fork-improvements/168-generic-identity-cleanup",
   "description": "Genericize operator and organization references across the Skilled Transcriber repository",
   "keywords": [
     "genericize",
@@ -11,10 +11,11 @@
     "repository"
   ],
   "lastUpdated": "2026-12-15T22:18:42.042Z",
-  "specId": "020",
+  "specId": "168",
   "folderSlug": "generic-identity-cleanup",
   "parentChain": [
-    "system"
+    "system",
+    "010-app-fork-improvements"
   ],
   "memorySequence": 0,
   "memoryNameHistory": [],

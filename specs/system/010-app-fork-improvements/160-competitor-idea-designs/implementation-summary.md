@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 _memory:
   continuity:
-    packet_pointer: "system/012-competitor-idea-designs"
+    packet_pointer: "system/010-app-fork-improvements/160-competitor-idea-designs"
     last_updated_at: "2026-12-05T19:33:35Z"
     last_updated_by: "generate-context"
     recent_action: "Deep research finished after 20 iterations across four lineages"
@@ -39,7 +39,7 @@ _memory:
 
 | Field | Value |
 |-------|-------|
-| **Spec Folder** | 012-competitor-idea-designs |
+| **Spec Folder** | 160-competitor-idea-designs |
 | **Completed** | 2026-12-05 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->

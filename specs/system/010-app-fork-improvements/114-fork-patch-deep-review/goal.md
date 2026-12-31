@@ -7,7 +7,7 @@ importance_tier: "important"
 contextType: "planning"
 _memory:
   continuity:
-    packet_pointer: "system/011-fork-patch-deep-review"
+    packet_pointer: "system/010-app-fork-improvements/114-fork-patch-deep-review"
     last_updated_at: "2026-12-05T18:40:12Z"
     last_updated_by: "scaffold"
     recent_action: "Amended the durable directive for the fix phase"
@@ -59,7 +59,7 @@ Frozen choices. Changing one is an amendment.
 - [ ] Every row of `acceptance-criteria.md` is `Met`
 - [ ] `gate "$(gate_list)"` ends in `passed` with `gate exit=0`
 - [ ] `bash scripts/fork.sh build` ends with its `ok` line
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/011-fork-patch-deep-review --strict` prints `RESULT: PASSED`
+- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/114-fork-patch-deep-review --strict` prints `RESULT: PASSED`
 <!-- /ANCHOR:completion -->
 
 ---

@@ -10,7 +10,7 @@ importance_tier: "important"
 contextType: "planning"
 _memory:
   continuity:
-    packet_pointer: "system/012-competitor-idea-designs"
+    packet_pointer: "system/010-app-fork-improvements/160-competitor-idea-designs"
     last_updated_at: "2026-12-05T18:43:14Z"
     last_updated_by: "scaffold"
     recent_action: "Authored the durable directive"
@@ -56,12 +56,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/012-competitor-idea-designs --strict` prints `RESULT: PASSED`.
-- [ ] `rg -o 'SOURCE: ' specs/system/012-competitor-idea-designs/research/research.md | wc -l` prints a count above 60.
-- [ ] `specs/system/012-competitor-idea-designs/research/research.md` has one ranking table with thirteen data rows, and a section that names the next packets to plan.
-- [ ] Every competitor citation in `specs/system/012-competitor-idea-designs/research/research.md` names its clone path, line and licence route.
-- [ ] `rg -n 'AGPL|PolyForm' specs/system/012-competitor-idea-designs/research/research.md` shows Shiyin and Biscotti only as design reference, with no code copied from either.
-- [ ] `specs/system/012-competitor-idea-designs/research/research.md` has a disagreement section that names the lineage labels where the executors differed.
+- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/160-competitor-idea-designs --strict` prints `RESULT: PASSED`.
+- [ ] `rg -o 'SOURCE: ' specs/system/010-app-fork-improvements/160-competitor-idea-designs/research/research.md | wc -l` prints a count above 60.
+- [ ] `specs/system/010-app-fork-improvements/160-competitor-idea-designs/research/research.md` has one ranking table with thirteen data rows, and a section that names the next packets to plan.
+- [ ] Every competitor citation in `specs/system/010-app-fork-improvements/160-competitor-idea-designs/research/research.md` names its clone path, line and licence route.
+- [ ] `rg -n 'AGPL|PolyForm' specs/system/010-app-fork-improvements/160-competitor-idea-designs/research/research.md` shows Shiyin and Biscotti only as design reference, with no code copied from either.
+- [ ] `specs/system/010-app-fork-improvements/160-competitor-idea-designs/research/research.md` has a disagreement section that names the lineage labels where the executors differed.
 <!-- /ANCHOR:completion -->
 
 ---

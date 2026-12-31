@@ -32,7 +32,7 @@ contextType: "general"
 ## Phase 1: Setup
 
 - [x] T001 Map tracked occurrences of organization, operator and personal path identifiers by category. Verify: occurrence inventory recorded in the session log.
-- [x] T002 Create system packet `specs/system/020-generic-identity-cleanup/`. Verify: scaffold files exist.
+- [x] T002 Create system packet `specs/system/010-app-fork-improvements/168-generic-identity-cleanup/`. Verify: scaffold files exist.
 <!-- /ANCHOR:phase-1 -->
 
 ---

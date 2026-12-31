@@ -1,5 +1,5 @@
 {
-  "specFolder": "system/019-generic-template-names",
+  "specFolder": "system/010-app-fork-improvements/167-generic-template-names",
   "description": "Rename the branded meeting template names to generic Meeting and Daily",
   "keywords": [
     "rename",
@@ -11,10 +11,11 @@
     "daily"
   ],
   "lastUpdated": "2026-12-15T22:03:41.784Z",
-  "specId": "019",
+  "specId": "167",
   "folderSlug": "generic-template-names",
   "parentChain": [
-    "system"
+    "system",
+    "010-app-fork-improvements"
   ],
   "memorySequence": 0,
   "memoryNameHistory": [],

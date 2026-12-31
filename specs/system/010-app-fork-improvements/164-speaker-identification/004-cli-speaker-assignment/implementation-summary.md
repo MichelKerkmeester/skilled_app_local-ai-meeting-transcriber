@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "system/016-speaker-identification/004-cli-speaker-assignment"
+    packet_pointer: "system/010-app-fork-improvements/164-speaker-identification/004-cli-speaker-assignment"
     last_updated_at: "2026-12-10T15:28:18Z"
     last_updated_by: "generate-context"
     recent_action: "Loop patch merged into main tree with the dictionary loop; end steps recorded"

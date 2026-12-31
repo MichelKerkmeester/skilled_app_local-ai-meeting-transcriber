@@ -62,7 +62,7 @@
       "specs/system/010-app-fork-improvements/083-meeting-templates-page/implementation-summary.md",
       "specs/system/010-app-fork-improvements/spec.md",
       "specs/system/010-app-fork-improvements/065-meetings-folders-navigation/spec.md",
-      "specs/system/018-batch-resummarize-workflow/spec.md"
+      "specs/system/010-app-fork-improvements/166-batch-resummarize-workflow/spec.md"
     ],
     "entities": [
       {

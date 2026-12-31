@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "system/016-speaker-identification/002-people-page-and-assignment"
+    packet_pointer: "system/010-app-fork-improvements/164-speaker-identification/002-people-page-and-assignment"
     last_updated_at: "2026-12-09T13:07:29.237Z"
     last_updated_by: "decision-record-writer"
     recent_action: "Recorded operator decisions"

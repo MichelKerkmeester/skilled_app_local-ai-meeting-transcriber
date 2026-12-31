@@ -1,6 +1,6 @@
 {
   "level": "1",
-  "specFolder": "system/013-phase-reviews",
+  "specFolder": "system/010-app-fork-improvements/161-phase-reviews",
   "description": "Short deep reviews of each fork improvement phase before its commit",
   "keywords": [
     "short",
@@ -12,11 +12,11 @@
     "commit"
   ],
   "lastUpdated": "2026-12-06T19:16:21.741Z",
-  "specId": "013",
+  "specId": "161",
   "folderSlug": "phase-reviews",
   "parentChain": [
-    "personal",
-    "Skilled Transcriber"
+    "system",
+    "010-app-fork-improvements"
   ],
   "memorySequence": 2,
   "memoryNameHistory": [

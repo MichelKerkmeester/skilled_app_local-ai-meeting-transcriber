@@ -1,6 +1,6 @@
 {
   "level": "3",
-  "specFolder": "system/016-speaker-identification/004-cli-speaker-assignment",
+  "specFolder": "system/010-app-fork-improvements/164-speaker-identification/004-cli-speaker-assignment",
   "description": "Phase 4: cli-speaker-assignment",
   "keywords": [
     "phase",
@@ -10,9 +10,9 @@
   "specId": "004",
   "folderSlug": "cli-speaker-assignment",
   "parentChain": [
-    "personal",
-    "Skilled Transcriber",
-    "016-speaker-identification"
+    "system",
+    "010-app-fork-improvements",
+    "164-speaker-identification"
   ],
   "memorySequence": 1,
   "memoryNameHistory": [

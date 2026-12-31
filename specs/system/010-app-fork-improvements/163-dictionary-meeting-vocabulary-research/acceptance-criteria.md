@@ -8,7 +8,7 @@ importance_tier: "important"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "system/015-dictionary-meeting-vocabulary-research"
+    packet_pointer: "system/010-app-fork-improvements/163-dictionary-meeting-vocabulary-research"
     last_updated_at: "2026-12-06T16:11:54Z"
     last_updated_by: "scaffold"
     recent_action: "Authored the acceptance criteria for this packet"
@@ -39,7 +39,7 @@ _memory:
 <!-- ANCHOR:metadata -->
 ## 1. METADATA
 
-**Packet:** system/015-dictionary-meeting-vocabulary-research
+**Packet:** system/010-app-fork-improvements/163-dictionary-meeting-vocabulary-research
 **Level:** 2
 **Status:** Draft
 **Date:** 2026-12-06

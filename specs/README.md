@@ -14,7 +14,7 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-`specs/` holds two tracks. `system/` is for the work on the system itself: the Skilled Transcriber app fork and the skill with its scripts and references. Its packets sit directly under `system/`, numbered `001` to `016` in creation order. It ships with the repository. `personal/` is for setup-specific notes about this one library, such as a filing decision or a local folder shape, and stays on your machine.
+`specs/` holds two tracks. `system/` is for the work on the system itself: the Skilled Transcriber app fork and the skill with its scripts and references. Its packets sit directly under `system/`, numbered `001` to `010`, and `010` is the phase parent of all later work. It ships with the repository. `personal/` is for setup-specific notes about this one library, such as a filing decision or a local folder shape, and stays on your machine.
 
 | Track | Holds | Tracked by git |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ trigger_phrases:
 specs/
 ├── system/
 │   ├── 001-skilled-transcriber-meetings-skill/   first packet (numbered by creation date)
-│   ├── ...                          packets 002 to 016
+│   ├── ...                          packets 002 to 010, the last with all later phases
 │   └── z_archive/                   finished system spec folders
 └── personal/
     └── z_archive/                   your finished or dropped setup notes

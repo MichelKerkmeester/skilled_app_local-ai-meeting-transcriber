@@ -1,6 +1,6 @@
 {
   "level": "2",
-  "specFolder": "system/011-fork-patch-deep-review",
+  "specFolder": "system/010-app-fork-improvements/114-fork-patch-deep-review",
   "description": "Deep review of the shipped Skilled Transcriber fork patches 0003 to 0008",
   "keywords": [
     "deep",
@@ -11,11 +11,11 @@
     "patches"
   ],
   "lastUpdated": "2026-12-05T20:40:00.700Z",
-  "specId": "011",
+  "specId": "114",
   "folderSlug": "fork-patch-deep-review",
   "parentChain": [
-    "personal",
-    "Skilled Transcriber"
+    "system",
+    "010-app-fork-improvements"
   ],
   "memorySequence": 1,
   "memoryNameHistory": [

@@ -26,7 +26,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`P` is `specs/system/012-competitor-idea-designs`. `R` is `P/research`.
+`P` is `specs/system/010-app-fork-improvements/160-competitor-idea-designs`. `R` is `P/research`.
 <!-- /ANCHOR:notation -->
 
 ---

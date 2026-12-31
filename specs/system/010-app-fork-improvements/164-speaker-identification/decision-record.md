@@ -9,7 +9,7 @@ importance_tier: "important"
 contextType: "planning"
 _memory:
   continuity:
-    packet_pointer: "system/016-speaker-identification"
+    packet_pointer: "system/010-app-fork-improvements/164-speaker-identification"
     last_updated_at: "2026-12-08T20:00:00Z"
     last_updated_by: "round-4-docs"
     recent_action: "Round 7 amends ADR-002, ADR-003 and ADR-007"

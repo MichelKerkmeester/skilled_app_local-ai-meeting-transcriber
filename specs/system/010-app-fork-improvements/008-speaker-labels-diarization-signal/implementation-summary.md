@@ -62,7 +62,7 @@ Patch `transcriber-app/fork/patches/0010-system-diarization-failure-signal.patch
 
 Four tests cover the writer: no flag file, append order, never throws and a multi-line description stays one line. The suites `MeetingSessionDiagnosticsTests` and `TranscriptFormatterTests` joined `TEST_FILTERS`, `markers.json` holds a marker for the patch and the fork README and the timeline carry the row.
 
-The short deep review (`specs/system/013-phase-reviews/review/013-phase-reviews-pt-02/`) found no P0 and no P1. Two P2 findings were fixed in the patch test first: a description with a newline could split a log line, and the write-failure stderr line printed the raw error.
+The short deep review (`specs/system/010-app-fork-improvements/161-phase-reviews/review/013-phase-reviews-pt-02/`) found no P0 and no P1. Two P2 findings were fixed in the patch test first: a description with a newline could split a log line, and the write-failure stderr line printed the raw error.
 
 ### P2 notes left open
 

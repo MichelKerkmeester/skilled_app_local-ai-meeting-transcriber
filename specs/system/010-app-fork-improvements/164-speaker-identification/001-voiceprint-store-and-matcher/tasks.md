@@ -39,7 +39,7 @@ Rules for the build, which phases 2 and 3 reuse:
 Run from the repository root with bash:
 
 ```bash
-P="$PWD/specs/system/016-speaker-identification"   # absolute, because land_slice runs git -C "$WT"
+P="$PWD/specs/system/010-app-fork-improvements/164-speaker-identification"   # absolute, because land_slice runs git -C "$WT"
 WT="$PWD/.worktrees/001-speaker-identification"
 S=transcriber-app/native/sources
 T=transcriber-app/native/tests/transcriber-tests

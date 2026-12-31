@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 _memory:
   continuity:
-    packet_pointer: "system/014-competitor-research"
+    packet_pointer: "system/010-app-fork-improvements/162-competitor-research"
     last_updated_at: "2026-12-05T12:46:59Z"
     last_updated_by: "generate-context"
     recent_action: "Completed 40-iteration competitor research"
@@ -39,7 +39,7 @@ _memory:
 
 | Field | Value |
 |-------|-------|
-| **Spec Folder** | 014-competitor-research |
+| **Spec Folder** | 162-competitor-research |
 | **Completed** | 2026-12-05 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
@@ -103,7 +103,7 @@ The fan-out runner started five lineages at once and all five finished without a
 | Lineage outcomes in `research/orchestration-summary.json` | 5 succeeded, 0 failed, 0 quota failures |
 | Iteration files | 40 of 40 present, each with a Findings section |
 | Citation check of `research/research.md` | Every cited path and line resolves |
-| `validate.sh specs/system/014-competitor-research --strict` | `RESULT: PASSED` with 0 errors and 0 warnings |
+| `validate.sh specs/system/010-app-fork-improvements/162-competitor-research --strict` | `RESULT: PASSED` with 0 errors and 0 warnings |
 <!-- /ANCHOR:verification -->
 
 ---

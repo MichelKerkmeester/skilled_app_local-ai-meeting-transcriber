@@ -32,7 +32,7 @@ contextType: "general"
 ## Phase 1: Setup
 
 - [x] T001 Inspect branded template names in tracked files, live config, database and exports. Verify: `git grep` lists the affected files; SQLite counts show Meeting 88 and Daily 93 after rename planning.
-- [x] T002 Create system packet `specs/system/019-generic-template-names/`. Verify: scaffold files exist.
+- [x] T002 Create system packet `specs/system/010-app-fork-improvements/167-generic-template-names/`. Verify: scaffold files exist.
 <!-- /ANCHOR:phase-1 -->
 
 ---

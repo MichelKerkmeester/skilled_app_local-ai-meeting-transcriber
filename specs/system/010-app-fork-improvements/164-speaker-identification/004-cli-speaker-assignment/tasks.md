@@ -25,7 +25,7 @@ contextType: "implementation"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-Shell variables: `S` is `transcriber-app/native/sources`, `T` is `transcriber-app/native/tests/transcriber-tests`, `P4` is `specs/system/016-speaker-identification/004-cli-speaker-assignment`, `G` is `/private/tmp/transcriber-cli/bin/gate.sh`, `N` is `/private/tmp/transcriber-cli/bin/names.sh` and `L` is `/private/tmp/transcriber-cli/logs`. Run every command from the repository root. `$G <log> [filter]` runs the whole gate list, or only the filter when one is given. Skilled Transcriber is running, so every Swift step runs through `$G` under `nice -n 19`. A behavior task writes its suite first, records the red run in `$P4/scratch/runs.txt`, then writes the code.
+Shell variables: `S` is `transcriber-app/native/sources`, `T` is `transcriber-app/native/tests/transcriber-tests`, `P4` is `specs/system/010-app-fork-improvements/164-speaker-identification/004-cli-speaker-assignment`, `G` is `/private/tmp/transcriber-cli/bin/gate.sh`, `N` is `/private/tmp/transcriber-cli/bin/names.sh` and `L` is `/private/tmp/transcriber-cli/logs`. Run every command from the repository root. `$G <log> [filter]` runs the whole gate list, or only the filter when one is given. Skilled Transcriber is running, so every Swift step runs through `$G` under `nice -n 19`. A behavior task writes its suite first, records the red run in `$P4/scratch/runs.txt`, then writes the code.
 
 Evidence lines below quote `$P4/scratch/runs.txt` or a log under `$L`. A fix made after the independent review (T016 to T021) was written together with its test, so it has no failing run of its own: a mutant that undoes the fix, caught by the test, stands in for the red run.
 <!-- /ANCHOR:notation -->
@@ -191,7 +191,7 @@ A failing gate blocks every later task. A blocked task is marked `[B]` with its 
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [x] CHK-050 [P1] Temporary output lives under `/private/tmp/transcriber-cli/` or `$P4/scratch/` only. Met: `git status --porcelain --untracked-files=all` lists nothing outside the 143 paths of this phase and the terminal phase, apart from the untracked `specs/system/014-competitor-research/` of another session.
+- [x] CHK-050 [P1] Temporary output lives under `/private/tmp/transcriber-cli/` or `$P4/scratch/` only. Met: `git status --porcelain --untracked-files=all` lists nothing outside the 143 paths of this phase and the terminal phase, apart from the untracked `specs/system/010-app-fork-improvements/162-competitor-research/` of another session.
 - [x] CHK-051 [P1] New files are kebab-case. Met: the base names of the 42 added paths in `scratch/p4.files` hold no upper-case letter, count 0.
 <!-- /ANCHOR:file-org -->
 

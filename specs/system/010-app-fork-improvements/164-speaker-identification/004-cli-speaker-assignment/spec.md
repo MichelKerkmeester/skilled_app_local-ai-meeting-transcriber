@@ -10,7 +10,7 @@ importance_tier: "normal"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "system/016-speaker-identification/004-cli-speaker-assignment"
+    packet_pointer: "system/010-app-fork-improvements/164-speaker-identification/004-cli-speaker-assignment"
     last_updated_at: "2026-12-09T19:00:00Z"
     last_updated_by: "phase-4-close-docs"
     recent_action: "Closed the build docs: gate 1472 tests passed, build ok, patch rebuilt, review triaged"

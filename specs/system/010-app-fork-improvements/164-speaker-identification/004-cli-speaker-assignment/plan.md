@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "system/016-speaker-identification/004-cli-speaker-assignment"
+    packet_pointer: "system/010-app-fork-improvements/164-speaker-identification/004-cli-speaker-assignment"
     last_updated_at: "2026-12-09T19:00:00Z"
     last_updated_by: "phase-4-close-docs"
     recent_action: "Corrected the plan text the build made false"
@@ -178,7 +178,7 @@ Skilled Transcriber is running, so `gate.sh` runs Swift under `nice -n 19`. A ga
 ## 7. ROLLBACK PLAN
 
 - **Trigger**: a speaker suite fails after the move, the whole gate or the build fails after one fix round or a CLI write leaves a row the app does not read back
-- **Procedure**: reverse the phase with `git apply -R specs/system/016-speaker-identification/004-cli-speaker-assignment/scratch/p4.patch`. No schema changed and the two new store calls only read, so the database needs no rollback
+- **Procedure**: reverse the phase with `git apply -R specs/system/010-app-fork-improvements/164-speaker-identification/004-cli-speaker-assignment/scratch/p4.patch`. No schema changed and the two new store calls only read, so the database needs no rollback
 
 ### Undo of each write command
 

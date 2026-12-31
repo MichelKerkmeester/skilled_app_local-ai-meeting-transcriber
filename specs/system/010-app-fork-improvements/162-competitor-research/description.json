@@ -1,6 +1,6 @@
 {
   "level": "1",
-  "specFolder": "system/014-competitor-research",
+  "specFolder": "system/010-app-fork-improvements/162-competitor-research",
   "description": "Competitor research: what Skilled Transcriber can learn from open-source meeting apps",
   "keywords": [
     "competitor",
@@ -12,10 +12,11 @@
     "apps"
   ],
   "lastUpdated": "2026-12-05T12:46:59.976Z",
-  "specId": "014",
+  "specId": "162",
   "folderSlug": "competitor-research",
   "parentChain": [
-    "system"
+    "system",
+    "010-app-fork-improvements"
   ],
   "memorySequence": 1,
   "memoryNameHistory": [

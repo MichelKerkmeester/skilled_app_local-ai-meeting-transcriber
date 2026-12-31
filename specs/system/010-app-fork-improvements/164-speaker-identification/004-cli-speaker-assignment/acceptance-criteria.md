@@ -7,7 +7,7 @@ importance_tier: "important"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "system/016-speaker-identification/004-cli-speaker-assignment"
+    packet_pointer: "system/010-app-fork-improvements/164-speaker-identification/004-cli-speaker-assignment"
     last_updated_at: "2026-12-09T19:00:00Z"
     last_updated_by: "phase-4-close-docs"
     recent_action: "Marked every criterion from the final gate, build, runs and review; eleven rows stay Unmet"
@@ -39,7 +39,7 @@ _memory:
 <!-- ANCHOR:metadata -->
 ## 1. METADATA
 
-**Packet:** system/016-speaker-identification/004-cli-speaker-assignment
+**Packet:** system/010-app-fork-improvements/164-speaker-identification/004-cli-speaker-assignment
 **Level:** 3
 **Status:** Build complete, not closeable
 **Date:** 2026-12-09

@@ -220,7 +220,7 @@ The read-only gate review of the implement workflow, one Opus worker over the wh
 
 ### Review
 
-The review is part `013-phase-reviews-pt-13` in `specs/system/013-phase-reviews/review/`. It ran in a scratch clone at `070d27b` with the diff of the 249 paths applied, `compared=249 different=0`, with the tooling links inside the clone only. Its scope is 45 sampled code files and 4 docs (`scratch/review-scope-code.txt`, seed 20).
+The review is part `013-phase-reviews-pt-13` in `specs/system/010-app-fork-improvements/161-phase-reviews/review/`. It ran in a scratch clone at `070d27b` with the diff of the 249 paths applied, `compared=249 different=0`, with the tooling links inside the clone only. Its scope is 45 sampled code files and 4 docs (`scratch/review-scope-code.txt`, seed 20).
 
 **Verdict: FAIL, with P0 0, P1 0 and P2 6.** The verdict comes from the terminal gates `coverage` and `scope`, not from a finding. `vibe` finished three iterations on the first attempt. The first attempt of `go` was refused by the runner as `stamped_after_completion` and is kept as `attempt-1/`. The second attempt of `go` finished three iterations. The six P2 are three findings that each lineage wrote once.
 

@@ -23,6 +23,9 @@ contextType: "general"
 | **Status** | Complete |
 | **Created** | 2026-12-15 |
 | **Branch** | `scaffold/018-batch-resummarize-workflow` |
+| **Parent Spec** | `../spec.md` |
+| **Parent Packet** | system/010-app-fork-improvements |
+| **Phase** | 166 |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -107,7 +110,7 @@ OK
 ## 5. SUCCESS CRITERIA
 
 - **SC-001**: `python3 -m unittest discover -s tests` passes and `--list --exclude <id>` prints `target_count=173`, `daily= 93`, `meeting= 80`.
-- **SC-002**: `validate.sh specs/system/018-batch-resummarize-workflow --strict` prints `RESULT: PASSED` and changelog shape check reports `fail=0`.
+- **SC-002**: `validate.sh specs/system/010-app-fork-improvements/166-batch-resummarize-workflow --strict` prints `RESULT: PASSED` and changelog shape check reports `fail=0`.
 - **SC-003**: `validate_document.py --type reference references/batch-resummarize.md`, `--type feature_catalog`, `--type playbook_feature`, `--type changelog`, `--type skill`, `--type skill_router`, and `--type readme` on the READMEs all report 0 issues.
 <!-- /ANCHOR:success-criteria -->
 

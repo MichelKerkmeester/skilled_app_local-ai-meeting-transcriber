@@ -1,6 +1,6 @@
 {
   "level": "2",
-  "specFolder": "system/016-speaker-identification",
+  "specFolder": "system/010-app-fork-improvements/164-speaker-identification",
   "description": "Automatic person identification for the forked Skilled Transcriber app: stored voiceprints, retroactive speaker assignment, a People page and live provisional name",
   "keywords": [
     "automatic",
@@ -21,11 +21,11 @@
     "names"
   ],
   "lastUpdated": "2026-12-09T13:07:29.199Z",
-  "specId": "016",
+  "specId": "164",
   "folderSlug": "speaker-identification",
   "parentChain": [
-    "personal",
-    "Skilled Transcriber"
+    "system",
+    "010-app-fork-improvements"
   ],
   "memorySequence": 7,
   "memoryNameHistory": [

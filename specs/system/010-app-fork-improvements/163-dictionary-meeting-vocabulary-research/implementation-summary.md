@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 _memory:
   continuity:
-    packet_pointer: "system/015-dictionary-meeting-vocabulary-research"
+    packet_pointer: "system/010-app-fork-improvements/163-dictionary-meeting-vocabulary-research"
     last_updated_at: "2026-12-06T15:22:26Z"
     last_updated_by: "template-author"
     recent_action: "Initialize continuity block"
@@ -35,7 +35,7 @@ _memory:
 
 | Field | Value |
 |-------|-------|
-| **Spec Folder** | 015-dictionary-meeting-vocabulary-research |
+| **Spec Folder** | 163-dictionary-meeting-vocabulary-research |
 | **Completed** | Not complete. Research and planning finished on 2026-12-06. The build has not started |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->

@@ -1,5 +1,5 @@
 {
-  "specFolder": "system/017-summary-template-format",
+  "specFolder": "system/010-app-fork-improvements/165-summary-template-format",
   "description": "Skilled Transcriber canonical Meeting summary format",
   "keywords": [
     "Skilled Transcriber",
@@ -9,10 +9,11 @@
     "format"
   ],
   "lastUpdated": "2026-12-15T17:03:14.201Z",
-  "specId": "017",
+  "specId": "165",
   "folderSlug": "summary-template-format",
   "parentChain": [
-    "system"
+    "system",
+    "010-app-fork-improvements"
   ],
   "memorySequence": 0,
   "memoryNameHistory": [],

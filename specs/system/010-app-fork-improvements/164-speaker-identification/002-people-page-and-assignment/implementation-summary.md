@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 _memory:
   continuity:
-    packet_pointer: "system/016-speaker-identification/002-people-page-and-assignment"
+    packet_pointer: "system/010-app-fork-improvements/164-speaker-identification/002-people-page-and-assignment"
     last_updated_at: "2026-12-09T13:07:29Z"
     last_updated_by: "generate-context"
     recent_action: "Round 9 loop converged at iteration 6; 17 findings fixed, gate 1406/111 passed"

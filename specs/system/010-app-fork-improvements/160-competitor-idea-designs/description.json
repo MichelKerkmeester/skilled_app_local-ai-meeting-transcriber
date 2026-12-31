@@ -1,6 +1,6 @@
 {
   "level": "1",
-  "specFolder": "system/012-competitor-idea-designs",
+  "specFolder": "system/010-app-fork-improvements/160-competitor-idea-designs",
   "description": "Competitor idea designs for the Skilled Transcriber fork",
   "keywords": [
     "competitor",
@@ -10,11 +10,11 @@
     "fork"
   ],
   "lastUpdated": "2026-12-05T19:33:35.638Z",
-  "specId": "012",
+  "specId": "160",
   "folderSlug": "competitor-idea-designs",
   "parentChain": [
-    "personal",
-    "Skilled Transcriber"
+    "system",
+    "010-app-fork-improvements"
   ],
   "memorySequence": 1,
   "memoryNameHistory": [

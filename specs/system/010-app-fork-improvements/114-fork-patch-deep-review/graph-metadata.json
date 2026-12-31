@@ -1,9 +1,8 @@
 {
   "schema_version": 1,
-  "packet_id": "system/011-fork-patch-deep-review",
-  "spec_folder": "system/011-fork-patch-deep-review",
-  "parent_id": "system",
-  "parent_id_review_required": true,
+  "packet_id": "system/010-app-fork-improvements/114-fork-patch-deep-review",
+  "spec_folder": "system/010-app-fork-improvements/114-fork-patch-deep-review",
+  "parent_id": "system/010-app-fork-improvements",
   "children_ids": [],
   "manual": {
     "depends_on": [],

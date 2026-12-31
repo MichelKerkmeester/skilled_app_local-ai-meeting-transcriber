@@ -7,7 +7,7 @@ importance_tier: "important"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "system/016-speaker-identification/001-voiceprint-store-and-matcher"
+    packet_pointer: "system/010-app-fork-improvements/164-speaker-identification/001-voiceprint-store-and-matcher"
     last_updated_at: "2026-12-08T16:00:00Z"
     last_updated_by: "phase-1-close"
     recent_action: "Marked AC-008 Met from the fix-up 1G evidence. All 12 criteria Met"
@@ -36,7 +36,7 @@ _memory:
 <!-- ANCHOR:metadata -->
 ## 1. METADATA
 
-**Packet:** system/016-speaker-identification/001-voiceprint-store-and-matcher
+**Packet:** system/010-app-fork-improvements/164-speaker-identification/001-voiceprint-store-and-matcher
 **Level:** 3
 **Status:** In Progress
 **Date:** 2026-12-08

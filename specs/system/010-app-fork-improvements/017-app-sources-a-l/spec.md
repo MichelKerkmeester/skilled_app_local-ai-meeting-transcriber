@@ -50,7 +50,7 @@ This is **Phase 17** of the Skilled Transcriber app fork improvements specificat
 - A line in the change table of `transcriber-app/fork/README.md`
 - `scratch/proof.txt` with the proof lines and `scratch/commit.txt` with the commit id
 - No new test suite, so `TEST_FILTERS` in `scripts/fork.sh` stays as phase 013 left it
-- A review part in `specs/system/013-phase-reviews`
+- A review part in `specs/system/010-app-fork-improvements/161-phase-reviews`
 
 **Swarm**: 18 workers at most: 3 on `go`, 9 on `vibe`, 6 on `devin` and 0 on `codex`, by an orchestrator ruling of 2026-12-07. `go` is capped at three after its 429 in phase 016, and `vibe` takes the three freed slots. Work units: about 18 slices, one wave. One slice per worker. The counts follow the independent slices of this phase, one file in exactly one slice and one slice in one worktree, with a cap of 20. No route documents a rate limit, so the first wave starts half the workers.
 

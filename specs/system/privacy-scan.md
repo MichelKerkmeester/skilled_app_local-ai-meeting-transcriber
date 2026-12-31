@@ -56,7 +56,7 @@ No requirement, decision or evidence was deleted. Sentences that read badly afte
 | `003-library-open-items/description.json` | A possessive restored |
 | `010-app-fork-improvements/040-dictionary-people-redesign/redesign-proposal.md` | The duplicate-pair quote uses colleague A and colleague B |
 | `010-app-fork-improvements/068-today-card-click-actions/spec.md` | The screenshot quote reads "16:45 to 17:00, a team meeting" |
-| `016-speaker-identification/004-cli-speaker-assignment/decision-record.md` | The two gaps read "one colleague's name" and "a team name" |
+| `010-app-fork-improvements/164-speaker-identification/004-cli-speaker-assignment/decision-record.md` | The two gaps read "one colleague's name" and "a team name" |
 
 ---
 
@@ -74,11 +74,11 @@ No requirement, decision or evidence was deleted. Sentences that read badly afte
 | `008-improvement-research` | 6 | 0 |
 | `009-app-improvement-research` | 6 | 0 |
 | `010-app-fork-improvements` | 600 | 0 |
-| `011-fork-patch-deep-review` | 8 | 0 |
-| `012-competitor-idea-designs` | 7 | 0 |
-| `013-phase-reviews` | 7 | 0 |
-| `015-dictionary-meeting-vocabulary-research` | 8 | 0 |
-| `016-speaker-identification` | 39 | 0 |
+| `010-app-fork-improvements/114-fork-patch-deep-review` | 8 | 0 |
+| `010-app-fork-improvements/160-competitor-idea-designs` | 7 | 0 |
+| `010-app-fork-improvements/161-phase-reviews` | 7 | 0 |
+| `010-app-fork-improvements/163-dictionary-meeting-vocabulary-research` | 8 | 0 |
+| `010-app-fork-improvements/164-speaker-identification` | 39 | 0 |
 | Track root files, including this report | 4 | 0 |
 | **Total** | **755** | **0** |
 
@@ -102,21 +102,21 @@ Every file is at zero. The table groups the files by packet because a 754-row ta
 | File | KiB |
 | --- | --- |
 | `010-app-fork-improvements/spec.md` | 144 |
-| `016-speaker-identification/decision-record.md` | 88 |
+| `010-app-fork-improvements/164-speaker-identification/decision-record.md` | 88 |
 | `010-app-fork-improvements/decision-record.md` | 84 |
 | `010-app-fork-improvements/033-ui-references/ui-polish-plan.md` | 68 |
 | `010-app-fork-improvements/012-dictionary-ui-sort-filter-tags/plan.md` | 68 |
-| `016-speaker-identification/004-cli-speaker-assignment/decision-record.md` | 60 |
-| `016-speaker-identification/002-people-page-and-assignment/tasks.md` | 56 |
+| `010-app-fork-improvements/164-speaker-identification/004-cli-speaker-assignment/decision-record.md` | 60 |
+| `010-app-fork-improvements/164-speaker-identification/002-people-page-and-assignment/tasks.md` | 56 |
 | `010-app-fork-improvements/061-component-library/research.md` | 56 |
 | `010-app-fork-improvements/040-dictionary-people-redesign/redesign-proposal.md` | 56 |
 | `010-app-fork-improvements/022-feature-catalog/tasks.md` | 56 |
-| `011-fork-patch-deep-review/plan.md` | 52 |
+| `010-app-fork-improvements/114-fork-patch-deep-review/plan.md` | 52 |
 | `010-app-fork-improvements/033-ui-references/ui-improvements-plan.md` | 52 |
-| `016-speaker-identification/002-people-page-and-assignment/implementation-summary.md` | 48 |
-| `011-fork-patch-deep-review/tasks.md` | 44 |
+| `010-app-fork-improvements/164-speaker-identification/002-people-page-and-assignment/implementation-summary.md` | 48 |
+| `010-app-fork-improvements/114-fork-patch-deep-review/tasks.md` | 44 |
 | `010-app-fork-improvements/031-cli-dictionary/tasks.md` | 44 |
-| `016-speaker-identification/002-people-page-and-assignment/spec.md` | 40 |
+| `010-app-fork-improvements/164-speaker-identification/002-people-page-and-assignment/spec.md` | 40 |
 | `010-app-fork-improvements/070-chat-popover-redesign/spec.md` | 40 |
 | `010-app-fork-improvements/033-ui-references/README.md` | 40 |
 | `010-app-fork-improvements/028-native-folder-names/tasks.md` | 40 |

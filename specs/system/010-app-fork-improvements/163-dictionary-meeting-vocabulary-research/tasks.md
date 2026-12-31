@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`P` is `specs/system/015-dictionary-meeting-vocabulary-research`. `M` is `transcriber-app/native/TranscriberNative`. `S` is `$M/Sources` and `T` is `$M/Tests/TranscriberTests`. `GATE` is the loop at `scripts/fork.sh:166-167` over every name in `TEST_FILTERS`, and it passes when each suite prints a line that ends in `passed`. `CORPUS` is `swift test --filter CustomWordCorpus`, which prints one report row per class. A change id such as C03 points at its entry in the Change Catalog of `plan.md`. File names are those of commit `dce2325`. After the conversion in packet 010 a builder finds the file by the symbol the catalog names.
+`P` is `specs/system/010-app-fork-improvements/163-dictionary-meeting-vocabulary-research`. `M` is `transcriber-app/native/TranscriberNative`. `S` is `$M/Sources` and `T` is `$M/Tests/TranscriberTests`. `GATE` is the loop at `scripts/fork.sh:166-167` over every name in `TEST_FILTERS`, and it passes when each suite prints a line that ends in `passed`. `CORPUS` is `swift test --filter CustomWordCorpus`, which prints one report row per class. A change id such as C03 points at its entry in the Change Catalog of `plan.md`. File names are those of commit `dce2325`. After the conversion in packet 010 a builder finds the file by the symbol the catalog names.
 <!-- /ANCHOR:notation -->
 
 ---

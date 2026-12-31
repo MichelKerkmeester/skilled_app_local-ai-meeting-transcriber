@@ -57,7 +57,7 @@ contextType: "general"
 <!-- FILL: Write one verification task per requirement. Each one runs a command. GOOD: T003 Run both invocations. Verify: `ls logs/archive | wc -l` prints 3 and 10. WEAK: T003 Test everything. -->
 
 - [x] T008 Spot-check the cited lines of the top ideas (`research/research.md`). Verify: each checked file and line exists and shows the claim.
-- [x] T009 Validate the packet (`spec.md`). Verify: `validate.sh specs/system/014-competitor-research --strict` prints `RESULT: PASSED`.
+- [x] T009 Validate the packet (`spec.md`). Verify: `validate.sh specs/system/010-app-fork-improvements/162-competitor-research --strict` prints `RESULT: PASSED`.
 - [x] T010 Save continuity (`implementation-summary.md`). Verify: `rg -n "recent_action" implementation-summary.md` prints one line.
 <!-- /ANCHOR:phase-3 -->
 

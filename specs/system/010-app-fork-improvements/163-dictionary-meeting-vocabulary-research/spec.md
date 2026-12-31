@@ -23,6 +23,9 @@ contextType: "general"
 | **Status** | Draft |
 | **Created** | 2026-12-06 |
 | **Branch** | `main` |
+| **Parent Spec** | `../spec.md` |
+| **Parent Packet** | system/010-app-fork-improvements |
+| **Phase** | 163 |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -148,7 +151,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 
 - **SC-001**: `swift test --filter CustomWordCorpus` prints a per-class table in which no class is below its baseline and the classes `ending`, `whitespace`, `doubled-output` and `separator` report zero misses against the desired column.
 - **SC-002**: The whole gate list of `scripts/fork.sh` passes after each of the eleven changes C01 to C11.
-- **SC-003**: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/015-dictionary-meeting-vocabulary-research --strict` prints `RESULT: PASSED`.
+- **SC-003**: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/163-dictionary-meeting-vocabulary-research --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:success-criteria -->
 
 ---

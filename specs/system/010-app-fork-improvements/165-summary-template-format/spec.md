@@ -23,6 +23,9 @@ contextType: "general"
 | **Status** | Complete |
 | **Created** | 2026-12-15 |
 | **Branch** | `scaffold/017-summary-template-format` |
+| **Parent Spec** | `../spec.md` |
+| **Parent Packet** | system/010-app-fork-improvements |
+| **Phase** | 165 |
 <!-- /ANCHOR:metadata -->
 
 ---

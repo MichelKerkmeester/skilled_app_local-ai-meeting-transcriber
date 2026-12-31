@@ -43,7 +43,7 @@ Five lineages read the competitor clones and the Skilled Transcriber source in p
 
 ### Definition of Done
 - [x] All acceptance criteria met
-- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/014-competitor-research --strict` prints `RESULT: PASSED`
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/162-competitor-research --strict` prints `RESULT: PASSED`
 - [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
@@ -98,7 +98,7 @@ Open every file and line that `research/research.md` cites and confirm it shows 
 ## 7. ROLLBACK PLAN
 <!-- FILL: Name the trigger and the one command that reverts the change. GOOD: Trigger: `--keep 3` removes an archive newer than the three kept. Revert the one commit. WEAK: Roll back if needed. -->
 
-Trigger: the synthesis proves wrong or unwanted. Delete `specs/system/014-competitor-research/`. Nothing outside the packet changed.
+Trigger: the synthesis proves wrong or unwanted. Delete `specs/system/010-app-fork-improvements/162-competitor-research/`. Nothing outside the packet changed.
 <!-- /ANCHOR:rollback -->
 
 ---

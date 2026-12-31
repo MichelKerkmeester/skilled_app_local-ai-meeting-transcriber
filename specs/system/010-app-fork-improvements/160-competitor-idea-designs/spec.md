@@ -24,6 +24,9 @@ contextType: "general"
 | **Status** | Draft |
 | **Created** | 2026-12-05 |
 | **Branch** | `scaffold/012-competitor-idea-designs` |
+| **Parent Spec** | `../spec.md` |
+| **Parent Packet** | system/010-app-fork-improvements |
+| **Phase** | 160 |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -33,7 +36,7 @@ contextType: "general"
 <!-- FILL: State the problem in two sentences: what breaks, and for whom. GOOD: The rotate-logs script never deletes old archives, so a host that copies `logs/archive` fills its disk. WEAK: The script has issues with output. -->
 
 ### Problem Statement
-The competitor research in `specs/system/014-competitor-research` ranked fifteen ideas, and thirteen of them are neither planned in packet 010 nor designed anywhere. Nobody has said which Skilled Transcriber source site each idea would touch, what the patch would look like, what it would cost to keep across a repin or which competitor code it may legally learn from.
+The competitor research in `specs/system/010-app-fork-improvements/162-competitor-research` ranked fifteen ideas, and thirteen of them are neither planned in packet 010 nor designed anywhere. Nobody has said which Skilled Transcriber source site each idea would touch, what the patch would look like, what it would cost to keep across a repin or which competitor code it may legally learn from.
 
 ### Purpose
 One ranked set of concrete designs, each with exact source sites, types, data flow, competitor evidence, licence route, test plan, effort, phase interaction and repin risk, so the next packet to plan is chosen from evidence.
@@ -101,7 +104,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## 5. SUCCESS CRITERIA
 <!-- FILL: Write one measurable outcome per line. A command can prove it. GOOD: With 10 archives in `logs/archive`, `bash scripts/rotate-logs.sh --keep 3` leaves 3. WEAK: The feature is successful. -->
 
-- **SC-001**: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/012-competitor-idea-designs --strict` prints `RESULT: PASSED`.
+- **SC-001**: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/160-competitor-idea-designs --strict` prints `RESULT: PASSED`.
 - **SC-002**: `research/research.md` exists and holds a design, a ranking and a disagreement section for the thirteen ideas.
 <!-- /ANCHOR:success-criteria -->
 

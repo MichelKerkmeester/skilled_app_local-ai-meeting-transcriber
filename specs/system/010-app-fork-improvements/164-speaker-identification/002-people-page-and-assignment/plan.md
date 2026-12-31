@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "system/016-speaker-identification/002-people-page-and-assignment"
+    packet_pointer: "system/010-app-fork-improvements/164-speaker-identification/002-people-page-and-assignment"
     last_updated_at: "2026-12-08T16:00:00Z"
     last_updated_by: "phase-2-close"
     recent_action: "Phase 2 built and landed in the build worktree, whole gate and build pass"

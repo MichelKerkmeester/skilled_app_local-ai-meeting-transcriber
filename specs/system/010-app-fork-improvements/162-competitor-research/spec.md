@@ -24,6 +24,9 @@ contextType: "general"
 | **Status** | Complete |
 | **Created** | 2026-12-05 |
 | **Branch** | `main` |
+| **Parent Spec** | `../spec.md` |
+| **Parent Packet** | system/010-app-fork-improvements |
+| **Phase** | 162 |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -68,8 +71,8 @@ N/A: this packet is research. It changes no command and no code.
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `specs/system/014-competitor-research/research/research.md` | Create | Synthesis of the research run |
-| `specs/system/014-competitor-research/research/` | Create | Iteration files and state of the research loop |
+| `specs/system/010-app-fork-improvements/162-competitor-research/research/research.md` | Create | Synthesis of the research run |
+| `specs/system/010-app-fork-improvements/162-competitor-research/research/` | Create | Iteration files and state of the research loop |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -101,7 +104,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 <!-- FILL: Write one measurable outcome per line. A command can prove it. GOOD: With 10 archives in `logs/archive`, `bash scripts/rotate-logs.sh --keep 3` leaves 3. WEAK: The feature is successful. -->
 
 - **SC-001**: `research/research.md` exists and ranks at least 15 ideas by value against effort.
-- **SC-002**: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/014-competitor-research --strict` prints `RESULT: PASSED`.
+- **SC-002**: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/162-competitor-research --strict` prints `RESULT: PASSED`.
 <!-- /ANCHOR:success-criteria -->
 
 ---

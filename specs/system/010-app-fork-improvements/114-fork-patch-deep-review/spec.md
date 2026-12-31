@@ -24,6 +24,9 @@ contextType: "general"
 | **Status** | Draft |
 | **Created** | 2026-12-05 |
 | **Branch** | `main` |
+| **Parent Spec** | `../spec.md` |
+| **Parent Packet** | system/010-app-fork-improvements |
+| **Phase** | 114 |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -142,7 +145,7 @@ Fix phase, planned:
 | `scripts/fork.sh` | Modify | F-032, four gaps |
 | `transcriber-app/fork/markers.json` | Create | One marker string per covered patch |
 | `transcriber-app/fork/README.md`, `references/cli-capabilities.md`, `references/history-and-open-items.md` | Modify | Patch rows, the search error and the timeline line |
-| `../010-app-fork-improvements/spec.md` | Modify | Step 6 of the patch authoring procedure, the source of goal amendment B. With amendment C also the 0007 file name |
+| `../spec.md` | Modify | Step 6 of the patch authoring procedure, the source of goal amendment B. With amendment C also the 0007 file name |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -183,7 +186,7 @@ REQ ids run in one sequence across the P0 and P1 tables. A new requirement takes
 ## 5. SUCCESS CRITERIA
 
 - **SC-001**: `review/review-report.md` exists with a verdict and a merged, deduplicated finding list.
-- **SC-002**: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/011-fork-patch-deep-review --strict` prints `RESULT: PASSED`.
+- **SC-002**: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/114-fork-patch-deep-review --strict` prints `RESULT: PASSED`.
 - **SC-003**: Every row of `acceptance-criteria.md` is `Met` with observed evidence.
 - **SC-004**: A short deep review of the restacked patches, one gateway lineage and one vibe lineage with three iterations each, reports no P0 and no P1.
 <!-- /ANCHOR:success-criteria -->

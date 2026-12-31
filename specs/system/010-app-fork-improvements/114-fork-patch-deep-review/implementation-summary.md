@@ -7,7 +7,7 @@ importance_tier: "normal"
 contextType: "general"
 _memory:
   continuity:
-    packet_pointer: "system/011-fork-patch-deep-review"
+    packet_pointer: "system/010-app-fork-improvements/114-fork-patch-deep-review"
     last_updated_at: "2026-12-06T01:00:00Z"
     last_updated_by: "generate-context"
     recent_action: "Fix phase built and verified, short review fixed, awaiting the operator go-ahead to commit"
@@ -39,7 +39,7 @@ _memory:
 
 | Field | Value |
 |-------|-------|
-| **Spec Folder** | 011-fork-patch-deep-review |
+| **Spec Folder** | 114-fork-patch-deep-review |
 | **Completed** | 2026-12-06 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->

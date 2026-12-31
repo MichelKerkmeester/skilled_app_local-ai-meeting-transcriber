@@ -48,7 +48,7 @@
       "decision-record.md",
       "implementation-summary.md",
       "app/native/tests/transcriber-tests/meeting-vocabulary-tests.swift",
-      "specs/system/014-competitor-research/research/research.md",
+      "specs/system/010-app-fork-improvements/162-competitor-research/research/research.md",
       "app/native/sources/native-app/transcription-runtime.swift"
     ],
     "entities": [

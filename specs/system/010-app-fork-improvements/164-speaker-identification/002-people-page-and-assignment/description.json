@@ -1,5 +1,5 @@
 {
-  "specFolder": "system/016-speaker-identification/002-people-page-and-assignment",
+  "specFolder": "system/010-app-fork-improvements/164-speaker-identification/002-people-page-and-assignment",
   "description": "Phase 2: people-page-and-assignment",
   "keywords": [
     "phase",
@@ -9,9 +9,9 @@
   "specId": "002",
   "folderSlug": "people-page-and-assignment",
   "parentChain": [
-    "personal",
-    "Skilled Transcriber",
-    "016-speaker-identification"
+    "system",
+    "010-app-fork-improvements",
+    "164-speaker-identification"
   ],
   "memorySequence": 0,
   "memoryNameHistory": [],

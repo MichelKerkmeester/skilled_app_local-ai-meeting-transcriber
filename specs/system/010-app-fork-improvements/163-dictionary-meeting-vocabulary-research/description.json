@@ -1,5 +1,5 @@
 {
-  "specFolder": "system/015-dictionary-meeting-vocabulary-research",
+  "specFolder": "system/010-app-fork-improvements/163-dictionary-meeting-vocabulary-research",
   "description": "Dictionary and meeting vocabulary improvement research",
   "keywords": [
     "dictionary",
@@ -9,11 +9,11 @@
     "research"
   ],
   "lastUpdated": "2026-12-06T15:22:26.533Z",
-  "specId": "015",
+  "specId": "163",
   "folderSlug": "dictionary-meeting-vocabulary-research",
   "parentChain": [
-    "personal",
-    "Skilled Transcriber"
+    "system",
+    "010-app-fork-improvements"
   ],
   "memorySequence": 0,
   "memoryNameHistory": [],

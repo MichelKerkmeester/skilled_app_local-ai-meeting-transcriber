@@ -134,7 +134,7 @@ No test reads the operator's `config.json` or `~/Library/Application Support/Ski
 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
-| P4 end state (`016-speaker-identification/004-cli-speaker-assignment`) | Internal | Yellow: in progress | No baseline. T001 stays open and nothing else starts |
+| P4 end state (`164-speaker-identification/004-cli-speaker-assignment`) | Internal | Yellow: in progress | No baseline. T001 stays open and nothing else starts |
 | Swift Argument Parser, already a dependency of `TranscriberCLI` | External | Green | None. No new package |
 | cli-pi with `opencode-go/deepseek-v4.1-flash` | External | Yellow: not run for this phase | T012 has no review. The phase cannot close without it or the operator's waiver |
 | `xcodegen` and full Xcode on the build Mac | External | Green: required since phase 029 | `fork.sh build` cannot run |

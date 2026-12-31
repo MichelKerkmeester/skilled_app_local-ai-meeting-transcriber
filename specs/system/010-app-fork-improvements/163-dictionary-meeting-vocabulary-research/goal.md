@@ -7,7 +7,7 @@ importance_tier: "important"
 contextType: "planning"
 _memory:
   continuity:
-    packet_pointer: "system/015-dictionary-meeting-vocabulary-research"
+    packet_pointer: "system/010-app-fork-improvements/163-dictionary-meeting-vocabulary-research"
     last_updated_at: "2026-12-06T15:22:26Z"
     last_updated_by: "scaffold"
     recent_action: "Authored the durable directive"

@@ -43,7 +43,7 @@ Four lineages run five iterations each in expansive depth mode. Two use DeepSeek
 
 ### Definition of Done
 - [ ] All acceptance criteria met
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/012-competitor-idea-designs --strict` prints `RESULT: PASSED`
+- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/160-competitor-idea-designs --strict` prints `RESULT: PASSED`
 - [ ] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
@@ -81,7 +81,7 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 ## 5. TESTING STRATEGY
 <!-- FILL: Name the one command you will run and the output it must print. GOOD: `ls logs/archive | wc -l` prints 3 after `--keep 3` and 10 after a plain run. WEAK: Test it manually. -->
 
-`bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/012-competitor-idea-designs --strict` prints `RESULT: PASSED`. A spot check opens five cited `[SOURCE: path:line]` tags and confirms each line.
+`bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/160-competitor-idea-designs --strict` prints `RESULT: PASSED`. A spot check opens five cited `[SOURCE: path:line]` tags and confirms each line.
 <!-- /ANCHOR:testing -->
 
 ---

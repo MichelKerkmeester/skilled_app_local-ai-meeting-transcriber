@@ -1,5 +1,5 @@
 {
-  "specFolder": "system/016-speaker-identification/003-live-provisional-names",
+  "specFolder": "system/010-app-fork-improvements/164-speaker-identification/003-live-provisional-names",
   "description": "Phase 3: live-provisional-names",
   "keywords": [
     "phase",
@@ -9,9 +9,9 @@
   "specId": "003",
   "folderSlug": "live-provisional-names",
   "parentChain": [
-    "personal",
-    "Skilled Transcriber",
-    "016-speaker-identification"
+    "system",
+    "010-app-fork-improvements",
+    "164-speaker-identification"
   ],
   "memorySequence": 0,
   "memoryNameHistory": [],

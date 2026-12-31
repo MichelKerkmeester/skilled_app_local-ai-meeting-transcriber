@@ -9,7 +9,7 @@ importance_tier: "important"
 contextType: "implementation"
 _memory:
   continuity:
-    packet_pointer: "system/016-speaker-identification"
+    packet_pointer: "system/010-app-fork-improvements/164-speaker-identification"
     last_updated_at: "2026-12-09T07:40:00Z"
     last_updated_by: "round8-verify"
     recent_action: "Round 8 fix pass verified, committed as 537a404 to ff66b23 and pushed"
@@ -61,7 +61,8 @@ _memory:
 | **Created** | 2026-12-08 |
 | **Branch** | `worktrees/001-speaker-identification`, worktree `.worktrees/001-speaker-identification`, from `main` at `e5ec3d2` |
 | **Parent Spec** | `../spec.md` |
-| **Parent Packet** | system/016-speaker-identification |
+| **Parent Packet** | system/010-app-fork-improvements |
+| **Phase** | 164 |
 | **Predecessor** | The speaker identification research in the app fork improvements packet |
 | **Successor** | None |
 | **Handoff Criteria** | Stage 1 ends with this plan, a triaged review and the operator's answers, given on 2026-12-08. Stage 2 builds only after a new brief |

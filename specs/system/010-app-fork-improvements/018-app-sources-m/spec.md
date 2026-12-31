@@ -50,7 +50,7 @@ This is **Phase 18** of the Skilled Transcriber app fork improvements specificat
 - A line in the change table of `transcriber-app/fork/README.md`
 - `scratch/proof.txt` with the proof lines and `scratch/commit.txt` with the commit id
 - No new test suite, so `TEST_FILTERS` in `scripts/fork.sh` stays as phase 013 left it
-- A review part in `specs/system/013-phase-reviews`
+- A review part in `specs/system/010-app-fork-improvements/161-phase-reviews`
 
 **Swarm**: 18 workers at most, with `go` capped at 3 and `vibe` dispatched first, by the orchestrator rulings of phase 017. 0 writers on `codex`. Work units: 19 slices, one wave plus the long files. One slice per worker. `controller.swift` is one slice on a `vibe` worker, in six runs one after another, and `models.swift` one slice in two runs. On 2026-12-07 at most 10 workers ran at once. The counts follow the independent slices of this phase, one file in exactly one slice and one slice in one worktree, with a cap of 20. No route documents a rate limit, so the first wave starts half the workers.
 

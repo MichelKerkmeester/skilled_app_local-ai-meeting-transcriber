@@ -145,7 +145,7 @@ contextType: "general"
 ## Security
 
 - [x] CHK-030 [P0] No private data read. Evidence: no file under `meeting-notes/`, `config.json`, `local-settings.json` or the app data folder was opened; the recording check read only id, status and start time through `transcriber-cli`.
-- [x] CHK-031 [P0] Only owned paths staged. Evidence: the peer's untracked `specs/system/014-competitor-research/` stayed untracked; the AI Systems commits hold only Skilled Transcriber paths.
+- [x] CHK-031 [P0] Only owned paths staged. Evidence: the peer's untracked `specs/system/010-app-fork-improvements/162-competitor-research/` stayed untracked; the AI Systems commits hold only Skilled Transcriber paths.
 <!-- /ANCHOR:security -->
 
 ---

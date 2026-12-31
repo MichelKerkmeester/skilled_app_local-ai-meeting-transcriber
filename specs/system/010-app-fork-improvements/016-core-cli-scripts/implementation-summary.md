@@ -126,7 +126,7 @@ After the merges the orchestrator folded the mechanical commit back, proved the 
 | Warnings | 5129 on a full recompile. The last full recompile before this phase printed 5139. No distinct message is new |
 | Build | The last line of `~/Library/Caches/transcriber-fork/build-last.log` reads `ok    ~/Library/Caches/transcriber-fork/stage/Skilled Transcriber.app: signature, com.skilled.transcriber, no update feed, LocalVQE, fork settings, fork markers` |
 | Scope | 0 changed files outside the list and the fork README. The tree logic comparison prints `logic_changes=0 files_checked=170` |
-| Review | Part 09 of `013-phase-reviews`, two lineages with three iterations each. Verdict FAIL from the `scope` and `coverage` gates, with P0 0, P1 0 and P2 3. Triage in `scratch/review-triage.txt`: one P2 fixed, one asked of the operator, one accepted, two refuted |
+| Review | Part 09 of `161-phase-reviews`, two lineages with three iterations each. Verdict FAIL from the `scope` and `coverage` gates, with P0 0, P1 0 and P2 3. Triage in `scratch/review-triage.txt`: one P2 fixed, one asked of the operator, one accepted, two refuted |
 | Checks after the review fix | `logic_changes=0 files_checked=170`, `violations=0`, guard 0, `delta=same files=54`, `Test run with 906 tests in 43 suites passed after 20.764 seconds.` with `gate exit=0` and the 904 baseline test names, `build exit=0` with the `ok` line |
 | Acceptance | 8 criteria: 5 Met, 3 Superseded by ADR-001, none waived. Checklist: P0 8 of 8, P1 9 of 9, P2 1 of 1. See `acceptance-criteria.md` |
 | Phase docs validate | `RESULT: PASSED` on 2026-12-18 in the recA lane, after the derived metadata repair |

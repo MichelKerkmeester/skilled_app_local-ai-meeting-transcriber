@@ -55,7 +55,7 @@ contextType: "general"
 - [x] T008 Run the unit tests and script validation. Verify: `python3 -m unittest discover -s tests` exits 0, `for f in scripts/*.py; do python3 -m py_compile "$f" || exit 1; done` exits 0.
 - [x] T009 Check the wait-for path. Verify: `python3 scripts/render_summary.py --wait-for <id> --settle-seconds 0 --dry-run` prints `meeting <id>: unchanged`.
 - [x] T010 Update the recap collector, references, catalog, playbook, history and changelog. Verify: `python3 -I scripts/collect_meetings.py --from 2026-12-15 --to 2026-12-15 --format json` lists Discussion Points and Action Items sections, and `rg -n 'summary-renderer|NOTE-003|v1.1.5.0' feature-catalog manual-testing-playbook references/history-and-open-items.md changelog` lists them.
-- [x] T011 Run the changelog shape check and strict spec validation. Verify: `check_changelog_shape.py` reports `fail=0` and `validate.sh specs/system/017-summary-template-format --strict` reports `RESULT: PASSED`.
+- [x] T011 Run the changelog shape check and strict spec validation. Verify: `check_changelog_shape.py` reports `fail=0` and `validate.sh specs/system/010-app-fork-improvements/165-summary-template-format --strict` reports `RESULT: PASSED`.
 <!-- /ANCHOR:phase-3 -->
 
 ---

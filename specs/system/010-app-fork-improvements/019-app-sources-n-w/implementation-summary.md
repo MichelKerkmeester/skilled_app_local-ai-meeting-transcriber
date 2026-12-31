@@ -211,7 +211,7 @@ The gate review did not compare tokens and did not check `renames.json`, the REA
 
 ### Review
 
-The review is part `013-phase-reviews-pt-12` in `specs/system/013-phase-reviews/review/`. It ran in a scratch clone at `efe597a` with the diff of the 110 paths applied, `compared=110 different=0`, with the tooling links created inside the clone only. Its scope was 22 sampled code files and 4 docs: the 9 files with a checker advice line, the 3 files with a license word and 11 files picked with seed 19. `go` and `vibe` each finished three iterations on the first attempt. `go` took 35 minutes and `vibe` 7.
+The review is part `013-phase-reviews-pt-12` in `specs/system/010-app-fork-improvements/161-phase-reviews/review/`. It ran in a scratch clone at `efe597a` with the diff of the 110 paths applied, `compared=110 different=0`, with the tooling links created inside the clone only. Its scope was 22 sampled code files and 4 docs: the 9 files with a checker advice line, the 3 files with a license word and 11 files picked with seed 19. `go` and `vibe` each finished three iterations on the first attempt. `go` took 35 minutes and `vibe` 7.
 
 **Verdict: FAIL, with P0 0, P1 0 and P2 0.** The verdict comes from one terminal gate, `coverage`, which failed in the `vibe` lineage after three iterations. No finding makes it fail, and phases 016 to 018 ended the same way. Both lineages wrote no finding in any iteration and ruled out 8 candidates. The merge lists the `go` lineage as untrusted for one unexamined pass, though its runner status is `succeeded`. The reviewers saw landing 1. The clone is deleted, and `ls -la .skilled .opencode .pi .vibe` prints the same four lines before the phase and after the clone was removed.
 

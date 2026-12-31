@@ -35,7 +35,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-This is **Phase 11** of the Skilled Transcriber app fork improvements specification. The operator added it on 2026-12-05 with the request for better vocabulary integration during live meeting transcriptions. It covers ideas 1 and 4 of the competitor research in `specs/system/014-competitor-research/research/research.md` and ships as one fork patch.
+This is **Phase 11** of the Skilled Transcriber app fork improvements specification. The operator added it on 2026-12-05 with the request for better vocabulary integration during live meeting transcriptions. It covers ideas 1 and 4 of the competitor research in `specs/system/010-app-fork-improvements/162-competitor-research/research/research.md` and ships as one fork patch.
 
 **Scope Boundary**: One new fork file, `MeetingVocabulary.swift`, and small call-site hunks in the three places that save a meeting transcript, in the live caption callback, in the two meeting functions of the transcription coordinator and in the Whisper decode call. `CustomWordMatcher.swift`, `TranscriptReconciler.swift`, `TranscriptFormatter.swift` and `MeetingRecordingTranscriber.swift` get no hunk.
 

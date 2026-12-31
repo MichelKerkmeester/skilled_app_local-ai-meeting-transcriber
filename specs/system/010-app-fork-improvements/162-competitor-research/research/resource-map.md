@@ -13,7 +13,7 @@ description: "Auto-generated research resource map from convergence evidence."
 - **Total references**: 316
 - **By category**: READMEs=1, Documents=76, Commands=0, Agents=0, Skills=0, Specs=229, Scripts=0, Tests=0, Config=1, Meta=9
 - **Missing on disk**: 39
-- **Scope**: research convergence output for 014-competitor-research
+- **Scope**: research convergence output for 162-competitor-research
 - **Generated**: 2026-12-05T12:44:59.098Z
 
 > **Action vocabulary**: `Created` · `Updated` · `Analyzed` · `Removed` · `Cited` · `Validated` · `Moved` · `Renamed`.
@@ -118,28 +118,28 @@ description: "Auto-generated research resource map from convergence evidence."
 
 | Path | Action | Status | Note |
 |------|--------|--------|------|
-| specs/system/014-competitor-research/research/lineages/deepseek-1/findings-registry.json | Cited | OK | Citations=1; Iterations=1 |
-| specs/system/014-competitor-research/research/lineages/deepseek-1/iterations/iteration-001.md | Cited | OK | Citations=2; Iterations=2 |
-| specs/system/014-competitor-research/research/lineages/deepseek-1/iterations/iteration-002.md | Cited | OK | Citations=2; Iterations=2 |
-| specs/system/014-competitor-research/research/lineages/deepseek-1/iterations/iteration-003.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system/014-competitor-research/research/lineages/deepseek-1/iterations/iteration-004.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system/014-competitor-research/research/lineages/deepseek-1/iterations/iteration-006.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system/014-competitor-research/research/lineages/deepseek-1/iterations/iteration-009.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system/014-competitor-research/research/lineages/deepseek-2/deep-research-strategy.md | Cited | OK | Citations=10; Iterations=10 |
-| specs/system/014-competitor-research/research/lineages/deepseek-2/frontier-focus.txt | Cited | OK | Citations=10; Iterations=10 |
-| specs/system/014-competitor-research/research/lineages/deepseek-2/iterations/iteration-001.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system/014-competitor-research/research/lineages/deepseek-2/iterations/iteration-009.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system/014-competitor-research/research/lineages/deepseek-3/deep-research-strategy.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system/014-competitor-research/research/lineages/deepseek-3/findings-registry.json | Cited | OK | Citations=1; Iterations=1 |
-| specs/system/014-competitor-research/research/lineages/deepseek-3/iterations/iteration-002.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system/014-competitor-research/research/lineages/deepseek-3/iterations/iteration-007.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system/014-competitor-research/research/lineages/deepseek-3/steer.md (absent) | Cited | MISSING | Citations=10; Iterations=10 |
-| specs/system/014-competitor-research/research/lineages/luna-1/findings-registry.json | Cited | OK | Citations=1; Iterations=1 |
-| specs/system/014-competitor-research/research/lineages/luna-1/frontier-nodes.jsonl | Cited | OK | Citations=1; Iterations=1 |
-| specs/system/014-competitor-research/research/lineages/luna-1/iterations/iteration-001.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system/014-competitor-research/research/lineages/luna-1/iterations/iteration-002.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system/014-competitor-research/research/lineages/luna-1/iterations/iteration-003.md | Cited | OK | Citations=1; Iterations=1 |
-| specs/system/014-competitor-research/research/lineages/luna-1/iterations/iteration-004.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/deepseek-1/findings-registry.json | Cited | OK | Citations=1; Iterations=1 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/deepseek-1/iterations/iteration-001.md | Cited | OK | Citations=2; Iterations=2 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/deepseek-1/iterations/iteration-002.md | Cited | OK | Citations=2; Iterations=2 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/deepseek-1/iterations/iteration-003.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/deepseek-1/iterations/iteration-004.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/deepseek-1/iterations/iteration-006.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/deepseek-1/iterations/iteration-009.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/deepseek-2/deep-research-strategy.md | Cited | OK | Citations=10; Iterations=10 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/deepseek-2/frontier-focus.txt | Cited | OK | Citations=10; Iterations=10 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/deepseek-2/iterations/iteration-001.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/deepseek-2/iterations/iteration-009.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/deepseek-3/deep-research-strategy.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/deepseek-3/findings-registry.json | Cited | OK | Citations=1; Iterations=1 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/deepseek-3/iterations/iteration-002.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/deepseek-3/iterations/iteration-007.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/deepseek-3/steer.md (absent) | Cited | MISSING | Citations=10; Iterations=10 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/luna-1/findings-registry.json | Cited | OK | Citations=1; Iterations=1 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/luna-1/frontier-nodes.jsonl | Cited | OK | Citations=1; Iterations=1 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/luna-1/iterations/iteration-001.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/luna-1/iterations/iteration-002.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/luna-1/iterations/iteration-003.md | Cited | OK | Citations=1; Iterations=1 |
+| specs/system/010-app-fork-improvements/162-competitor-research/research/lineages/luna-1/iterations/iteration-004.md | Cited | OK | Citations=1; Iterations=1 |
 | specs/system/context/repositories/anarlog/apps/cli/src/cli.rs | Cited | OK | Citations=1; Iterations=1 |
 | specs/system/context/repositories/anarlog/apps/cli/src/cli.rs:95-110,283-287 | Cited | MISSING | Citations=1; Iterations=1 |
 | specs/system/context/repositories/anarlog/apps/desktop-gpui/src/meeting/automation/apps.rs | Cited | OK | Citations=1; Iterations=1 |

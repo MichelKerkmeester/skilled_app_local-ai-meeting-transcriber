@@ -10,7 +10,7 @@ importance_tier: "important"
 contextType: "planning"
 _memory:
   continuity:
-    packet_pointer: "system/013-phase-reviews"
+    packet_pointer: "system/010-app-fork-improvements/161-phase-reviews"
     last_updated_at: "2026-12-05T19:40:00Z"
     last_updated_by: "scaffold"
     recent_action: "Authored the durable directive"
@@ -61,7 +61,7 @@ Frozen choices. Changing one is an amendment.
 - [ ] Active Finding Registry rows in `review/review-report.md` name a severity, a file:line, a defect and a fix proposal
 - [ ] All P0 and P1 findings in `review/review-report.md` are marked verified or refuted against the working tree
 - [ ] `git status --short` lists no path outside `specs/personal/` that a pre-review snapshot did not list
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/013-phase-reviews --strict` prints `RESULT: PASSED`
+- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/161-phase-reviews --strict` prints `RESULT: PASSED`
 <!-- /ANCHOR:completion -->
 
 ---

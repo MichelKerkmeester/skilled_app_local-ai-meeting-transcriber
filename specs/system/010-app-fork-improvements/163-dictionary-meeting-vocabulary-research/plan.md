@@ -48,7 +48,7 @@ The plan builds measurement first, then the fixes that change no match score, th
 ### Definition of Done
 - [ ] All acceptance criteria met: no row of `acceptance-criteria.md` reads `Unmet`
 - [ ] The whole gate list of `scripts/fork.sh` passed after the last change, with the test count recorded
-- [ ] `validate.sh specs/system/015-dictionary-meeting-vocabulary-research --strict` prints `RESULT: PASSED`
+- [ ] `validate.sh specs/system/010-app-fork-improvements/163-dictionary-meeting-vocabulary-research --strict` prints `RESULT: PASSED`
 - [ ] Docs updated: `references/history-and-open-items.md` holds one dated line per change
 <!-- /ANCHOR:quality-gates -->
 
