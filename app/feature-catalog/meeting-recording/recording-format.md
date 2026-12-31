@@ -55,7 +55,7 @@ An older one-channel recording still transcribes. `RecordingAudioWindowReader` w
 | `native/sources/native-app/models.swift` | Shared | line 2277: meetingRecordingFileFormat stores the choice and defaults to wav |
 | `native/sources/native-app/models.swift` | Shared | line 3084: resolvedMeetingRecordingFileFormat resolves the stored value |
 | `native/sources/native-app/settings-definitions.swift` | Handler | line 654: recording_format exposes the format menu |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3440: settingsRow renders the "Recording format" menu |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3441: settingsRow renders the "Recording format" menu |
 | `native/sources/native-app/controller.swift` | Handler | line 13464: persistTemporaryRecordingAsync receives the resolved format on the stop path |
 
 ### Validation And Tests

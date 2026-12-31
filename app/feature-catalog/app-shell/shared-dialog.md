@@ -43,12 +43,12 @@ The Calendar page's question card is built on the same anatomy, so the question 
 |---|---|---|
 | `native/sources/native-app/design-system/organisms/dialog.swift` | Shared | line 13: TranscriberConfirmationContent holds a dialog as plain values |
 | `native/sources/native-app/design-system/organisms/dialog.swift` | Handler | line 155: TranscriberConfirmationAlert draws the card in the alert's own window |
-| `native/sources/native-app/design-system/organisms/dialog.swift` | Shared | line 296: TranscriberDialogPlacement centres every dialog |
-| `native/sources/native-app/design-system/organisms/dialog.swift` | Shared | line 318: TranscriberDialogCentered stands a card inside a page |
-| `native/sources/native-app/design-system/organisms/dialog.swift` | Shared | line 335: TranscriberDialogSurface draws the raised surface |
-| `native/sources/native-app/design-system/organisms/dialog.swift` | Shared | line 443: TranscriberDialogButtonRow draws the buttons in one row or stacked |
-| `native/sources/native-app/design-system/organisms/dialog.swift` | Handler | line 475: TranscriberConfirmationCard composes the anatomy with the field and the checkbox |
-| `native/sources/native-app/design-system/organisms/dialog.swift` | Handler | line 749: TranscriberDialogHost presents one alert in the view's window |
+| `native/sources/native-app/design-system/organisms/dialog.swift` | Shared | line 300: TranscriberDialogPlacement centres every dialog |
+| `native/sources/native-app/design-system/organisms/dialog.swift` | Shared | line 322: TranscriberDialogCentered stands a card inside a page |
+| `native/sources/native-app/design-system/organisms/dialog.swift` | Shared | line 339: TranscriberDialogSurface draws the raised surface |
+| `native/sources/native-app/design-system/organisms/dialog.swift` | Shared | line 447: TranscriberDialogButtonRow draws the buttons in one row or stacked |
+| `native/sources/native-app/design-system/organisms/dialog.swift` | Handler | line 479: TranscriberConfirmationCard composes the anatomy with the field and the checkbox |
+| `native/sources/native-app/design-system/organisms/dialog.swift` | Handler | line 753: TranscriberDialogHost presents one alert in the view's window |
 | `native/sources/native-app/calendar-screen-question-card.swift` | Handler | line 9: CalendarScreenQuestionCard builds the calendar question on the same anatomy |
 
 ### Validation And Tests
