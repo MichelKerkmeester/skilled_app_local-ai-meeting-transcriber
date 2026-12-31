@@ -36,34 +36,6 @@ struct InterfaceRuleRepairsTests {
         FileManager.default.temporaryDirectory.appendingPathComponent("interface-repairs-\(UUID().uuidString)")
     }
 
-    @Test("A busy day of the month keeps every drawn line whole above the next week, also at 150 percent",
-          arguments: [TranscriberZoomStep.actualSize, .percent150])
-    func monthLinesStandInTheirRow(step: TranscriberZoomStep) async throws {
-        TranscriberTheme.zoom.set(step)
-        defer { TranscriberTheme.zoom.set(.actualSize) }
-        let events = (0..<6).map { index in
-            UnifiedCalendarEvent(id: "busy-\(index)", title: "Busy \(index)", startDate: day(10, 9 + index),
-                                 endDate: day(10, 9 + index, 30), isAllDay: false, source: .googleCalendar)
-        }
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.firstWeekday = 2
-        calendar.locale = Locale(identifier: "en_US")
-        let snapshot = CalendarPageModel.monthSnapshot(
-            anchor: day(10), now: day(1, 8), inputs: CalendarPageInputs(events: events), calendar: calendar)
-        let probe = RenderedViewProbe(AnyView(CalendarMonthView(
-            snapshot: snapshot, chosenDay: day(10), calendar: calendar, onChooseDay: { _ in }, onOpenDay: { _ in })),
-            width: rem(700), height: rem(300))
-        defer { probe.close() }
-        await probe.settle()
-        let more = try #require(probe.nodes.first { $0.label?.hasSuffix(" more") == true }, "no more line")
-        let below = try #require(probe.node(containing: "December 17, 2026"))
-        // Screen frames count upward, so a line inside the row ends above the next row's number.
-        #expect(more.frame.minY >= below.frame.maxY - 0.5, "more \(more.frame), next \(below.frame)")
-        for node in probe.nodes where node.label?.hasPrefix("Busy ") == true {
-            #expect(node.frame.minY >= more.frame.maxY - 0.5, "\(node.label ?? "") \(node.frame), more \(more.frame)")
-        }
-    }
-
     /// The rail at 200 percent in a low window: the centred row stands whole and in its own ink.
     @Test("A list too low for a cue above draws nothing over its centred row", arguments: [false, true])
     func cueLeavesALowList(tall: Bool) async throws {
@@ -108,7 +80,7 @@ struct InterfaceRuleRepairsTests {
 
     @Test("A join button draws the sign of its own action, never a fixed microphone")
     func joinSignsFollowTheAction() throws {
-        for file in ["calendar-detail-pane.swift", "calendar-page-view.swift", "calendar-screen-grid-view.swift"] {
+        for file in ["calendar-screen-grid-view.swift", "calendar-screen-panel-view.swift", "calendar-screen-head.swift"] {
             let text = try source(file)
             #expect(!text.contains("symbol: .microphone"), "\(file) fixes the microphone")
         }
@@ -137,23 +109,6 @@ struct InterfaceRuleRepairsTests {
         #expect(search.detail == "Searched all meetings.")
         #expect(MeetingsEmptyCause.filters.detail(in: "All meetings") == "Searched all meetings.")
         #expect(MeetingsEmptyCause.filters.detail(in: "Workshops") == "Searched in Workshops.")
-    }
-
-    @Test("The calendar access notice stands at the leading edge, as on Meetings")
-    func accessNoticeLeads() async throws {
-        let directory = temporaryDirectory()
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let controller = try makeController(directory)
-        controller.appState.calendarPageDay = day(10)
-        let notice = CalendarAccessNotice(message: "Calendar access is off.", action: "Allow access")
-        let input = CalendarPageRenderInput(now: day(10, 13), accessNotice: notice)
-        let probe = RenderedViewProbe(AnyView(CalendarPageView(appState: controller.appState, controller: controller)
-            .environment(\.calendarPageNow, day(10, 13))
-            .environment(\.calendarPageRenderInput, input)), width: rem(924), height: rem(640))
-        defer { probe.close() }
-        await probe.settle()
-        let message = try #require(probe.node(containing: "Calendar access is off."))
-        #expect(message.frame.minX - probe.window.frame.minX < rem(70), "\(message.frame) in \(probe.window.frame)")
     }
 
     @Test("An empty category has one name in the table, the pane and the edit menu")

@@ -900,7 +900,7 @@ struct MeetingAudioCleanupTests {
         #expect(samplePlayer.contains("self.hold = hold"))
         let people = try cleanupSource("people-view.swift")
         #expect(people.contains("hold: controller.meetingAudioHold(for: meetingID)"))
-        let calendarPage = try cleanupSource("calendar-page-view.swift")
+        let calendarPage = try cleanupSource("calendar-screen-panel-view.swift")
         #expect(calendarPage.contains("hold: controller.meetingAudioHold(for: meetingID)"))
         let player = try cleanupSource("meeting-recording-player-view.swift")
         #expect(player.contains("playback.load(url: url, hold: hold)"))

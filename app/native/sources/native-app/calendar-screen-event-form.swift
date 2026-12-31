@@ -44,6 +44,12 @@ struct CalendarScreenEventForm: View {
     private var appState: AppState { context.appState }
     private var gate: CalendarScreenCommit? { context.gate as? CalendarScreenCommit }
 
+    /// The calendar the form shows and reads in: the page's own, in the zone of the draft. The
+    /// grid keeps the page's zone, so only the form's own fields read this one.
+    private var formCalendar: Calendar {
+        CalendarScreenFormModel.calendar(for: draft.event, base: context.calendar)
+    }
+
     // MARK: - 1. CALENDAR
 
     private var targets: [CalendarEventWriteTarget] {
@@ -88,9 +94,11 @@ struct CalendarScreenEventForm: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                     titleField
-                    timeRows
+                    timeRows(fields: formFields)
+                    eventTypeRow(fields: formFields)
                     row(.arrowsClockwise) { repeatField }
-                    if formFields.guests {
+                    let quietType = CalendarScreenFormModel.isQuietType(draft.event.eventType)
+                    if formFields.guests && !quietType {
                         row(.users) {
                             CalendarScreenGuestField(
                                 context: context, draft: draft, lastTime: lastTime,
@@ -99,7 +107,7 @@ struct CalendarScreenEventForm: View {
                         // The floating list belongs to this row, above every row that follows it.
                         .zIndex(guestsFocused ? 1 : 0)
                     }
-                    meetingLink(fields: formFields)
+                    if !quietType { meetingLink(fields: formFields) }
                     row(.pushPinSimple) {
                         CalendarField(placeholder: CalendarScreenFormCopy.placePlaceholder, text: binding(\.location),
                                       accessibilityLabel: CalendarCopy.EventEditor.location,
@@ -120,7 +128,7 @@ struct CalendarScreenEventForm: View {
                 .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
-            if state.holdsWork || failed != nil {
+            if state.holdsWork || failed != nil || draft.original?.canModify == true {
                 TranscriberDivider()
                 footer(state: state, failed: failed, target: writeTarget)
             }
@@ -221,9 +229,10 @@ struct CalendarScreenEventForm: View {
     }
 
     @ViewBuilder
-    private var timeRows: some View {
+    private func timeRows(fields formFields: CalendarFormFields) -> some View {
         let event = draft.event
-        let spansDays = event.isAllDay || !context.calendar.isDate(event.start, inSameDayAs: event.end)
+        let calendar = formCalendar
+        let spansDays = event.isAllDay || !calendar.isDate(event.start, inSameDayAs: event.end)
         if !event.isAllDay {
             row(.clock) {
                 ViewThatFits(in: .horizontal) {
@@ -242,20 +251,20 @@ struct CalendarScreenEventForm: View {
             dateField(CalendarCopy.EventEditor.startDate, itemID: "calendar-screen.form.start",
                       date: Binding(get: { event.start }, set: { day in
                           change {
-                              $0.event.moveStart(to: CalendarTimeEntry.date(on: day, keepingTimeOf: $0.event.start))
+                              $0.event.moveStart(to: CalendarTimeEntry.date(on: day, keepingTimeOf: $0.event.start, calendar: calendar))
                           }
                       }), typed: $typed.startDay, focus: $startDateFocused)
             if spansDays {
                 dateField(CalendarCopy.EventEditor.endDate, itemID: "calendar-screen.form.end",
                           date: Binding(get: {
-                              event.isAllDay ? CalendarScreenFormModel.lastDay(of: event) : event.end
+                              event.isAllDay ? CalendarScreenFormModel.lastDay(of: event, calendar: calendar) : event.end
                           }, set: { day in
                               change {
                                   if $0.event.isAllDay {
-                                      let next = context.calendar.date(byAdding: .day, value: 1, to: day) ?? day
-                                      $0.event.end = context.calendar.startOfDay(for: next)
+                                      let next = calendar.date(byAdding: .day, value: 1, to: day) ?? day
+                                      $0.event.end = calendar.startOfDay(for: next)
                                   } else {
-                                      $0.event.end = CalendarTimeEntry.date(on: day, keepingTimeOf: $0.event.end)
+                                      $0.event.end = CalendarTimeEntry.date(on: day, keepingTimeOf: $0.event.end, calendar: calendar)
                                   }
                               }
                           }), typed: $typed.endDay, focus: $endDateFocused)
@@ -263,7 +272,7 @@ struct CalendarScreenEventForm: View {
             HStack(spacing: TranscriberTheme.spacing8) {
                 Toggle(CalendarCopy.EventEditor.allDay, isOn: Binding(
                     get: { event.isAllDay },
-                    set: { on in change { CalendarScreenFormModel.setAllDay(on, in: &$0.event) } }))
+                    set: { on in change { CalendarScreenFormModel.setAllDay(on, in: &$0.event, calendar: calendar) } }))
                     .labelsHidden()
                     .toggleStyle(.transcriberSwitch)
                 Text(CalendarCopy.EventEditor.allDay)
@@ -271,7 +280,36 @@ struct CalendarScreenEventForm: View {
                     .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize()
                 Spacer(minLength: TranscriberTheme.spacing8)
-                if !event.isAllDay { zone }
+                // No zone word for an event whose zone name this Mac cannot read: the word would
+                // name this Mac's zone over times that are not in it.
+                if !event.isAllDay && formFields.takesTimeZone && draft.original?.timeZoneName == nil { zone }
+            }
+        }
+    }
+
+    /// The event type, chosen only in a new draft on a calendar that takes it; a stored event
+    /// only shows the type it was made with, which cannot change after the event is made.
+    @ViewBuilder
+    private func eventTypeRow(fields formFields: CalendarFormFields) -> some View {
+        if CalendarScreenFormModel.choosesEventType(draft: draft, fields: formFields) {
+            row(.tag) {
+                popUp("eventtype", label: CalendarScreenFormCopy.eventTypeLabel,
+                      titles: CalendarScreenFormModel.eventTypes.map(\.title),
+                      selected: CalendarScreenFormModel.eventTypes.firstIndex {
+                          $0.id == (draft.event.eventType ?? "default")
+                      }) { index in
+                    change {
+                        let id = CalendarScreenFormModel.eventTypes[index].id
+                        $0.event.eventType = id == "default" ? nil : id
+                    }
+                }
+            }
+        } else if let original = draft.original, original.eventType != nil {
+            row(.tag) {
+                Text(CalendarScreenFormCopy.eventTypeTitle(original.eventType))
+                    .font(TranscriberTheme.callout())
+                    .foregroundStyle(TranscriberTheme.textRow)
+                    .frame(minHeight: rem(TranscriberControlSize.regular.height))
             }
         }
     }
@@ -282,13 +320,13 @@ struct CalendarScreenEventForm: View {
             label: CalendarCopy.EventEditor.startTime,
             date: Binding(get: { draft.event.start }, set: { time in change { $0.event.moveStart(to: time) } }),
             typed: $typed.startTime, width: rem(CalendarScreenFormMetrics.timeWidth),
-            onSubmit: { trigger(.returnInField) }, externalFocus: $startTimeFocused)
+            onSubmit: { trigger(.returnInField) }, calendar: formCalendar, externalFocus: $startTimeFocused)
         TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphSmall)
             .foregroundStyle(TranscriberTheme.textTertiary)
             .accessibilityHidden(true)
         CalendarTimeField(label: CalendarCopy.EventEditor.endTime, date: binding(\.end), typed: $typed.endTime,
                           width: rem(CalendarScreenFormMetrics.timeWidth),
-                          onSubmit: { trigger(.returnInField) }, externalFocus: $endTimeFocused)
+                          onSubmit: { trigger(.returnInField) }, calendar: formCalendar, externalFocus: $endTimeFocused)
     }
 
     /// The length beside the times, typed as words like "45m" or "1h 30m". The end follows when
@@ -296,7 +334,8 @@ struct CalendarScreenEventForm: View {
     /// length without a word of error.
     @ViewBuilder
     private var length: some View {
-        let seconds = draft.event.end.timeIntervalSince(draft.event.start)
+        let seconds = CalendarScreenFormModel.wallLength(
+            from: draft.event.start, to: draft.event.end, calendar: formCalendar)
         if seconds > 0 {
             let shown = CalendarPageModel.durationLabel(seconds: seconds)
             let text = Binding(get: { lengthEdit ?? shown }, set: { lengthEdit = $0 })
@@ -321,16 +360,46 @@ struct CalendarScreenEventForm: View {
         change { $0.event.end = $0.event.start.addingTimeInterval(seconds) }
     }
 
-    /// The times are those of this Mac's zone, which is named so they are never in doubt.
+    /// The zone word beside All day, now a menu that opens from it: this Mac's zone first,
+    /// then the recent ones, then all, with a search field. Changing it keeps the clock time
+    /// the form shows and moves the moment; the grid stays in this Mac's zone. The rows are
+    /// built only when the menu opens, and the recent zones go through the page model's store.
+    /// The word wears the quiet trigger face — its caret, its hover edge and the hand — at the
+    /// same size, so the row around it does not grow.
     private var zone: some View {
-        let identifier = context.calendar.timeZone.identifier
-        let name = (identifier.split(separator: "/").last.map(String.init) ?? identifier)
-            .replacingOccurrences(of: "_", with: " ")
-        return Text(name)
-            .font(TranscriberTheme.caption())
-            .foregroundStyle(TranscriberTheme.textTertiary)
-            .transcriberCut(name)
-            .transcriberHelp(context.calendar.timeZone.localizedName(for: .generic, locale: .current) ?? name)
+        let macZone = context.calendar.timeZone
+        let current = draft.event.timeZone ?? macZone
+        let name = CalendarScreenFormModel.zoneName(current)
+        return TranscriberMenuTrigger(
+            itemID: "calendar-screen.form.zone",
+            title: CalendarScreenFormCopy.timeZone,
+            sections: [],
+            sectionsProvider: { [self] in
+                CalendarScreenFormModel.zoneSections(
+                    current: current, macZone: macZone, recent: model.recentZones(macZone: macZone),
+                    onSelect: { zone in
+                        model.rememberZone(zone, macZone: macZone)
+                        change { $0.event = CalendarScreenFormModel.movedToZone($0.event, to: zone, macZone: macZone) }
+                    })
+            },
+            placeholder: CalendarScreenFormCopy.searchTimeZones,
+            selectedID: "zone-\(current.identifier)",
+            queryLabel: CalendarScreenFormCopy.timeZone,
+            face: .bare
+        ) {
+            HStack(spacing: TranscriberTheme.spacing4) {
+                Text(name)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .transcriberCut(name)
+                TranscriberTriggerCaret(size: rem(TranscriberStep.glyph12))
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .transcriberHelp(current.localizedName(for: .generic, locale: .current) ?? name)
+        .accessibilityLabel(CalendarScreenFormCopy.timeZone)
+        .accessibilityValue(name)
     }
 
     private func dateField(
@@ -339,6 +408,7 @@ struct CalendarScreenEventForm: View {
     ) -> some View {
         TranscriberDateField(
             itemID: itemID, label: label, selection: date, fillsWidth: true, display: .weekday,
+            timeZone: formCalendar.timeZone,
             onTyping: { typed.wrappedValue = $0 }, onSubmit: { trigger(.returnInField) },
             externalFocus: focus)
     }
@@ -368,7 +438,7 @@ struct CalendarScreenEventForm: View {
     // MARK: - 4. CHOICES
 
     private var repeatField: some View {
-        let choices = CalendarScreenFormModel.repeatChoices(for: draft, calendar: context.calendar)
+        let choices = CalendarScreenFormModel.repeatChoices(for: draft, calendar: formCalendar)
         // A kept rule of another shape stays what the calendar holds.
         let selected = choices.firstIndex { $0.value == draft.event.repeats } ?? 0
         return popUp("repeat", label: CalendarScreenFormCopy.repeatLabel, titles: choices.map(\.title),
@@ -554,7 +624,7 @@ struct CalendarScreenEventForm: View {
     private var notices: some View {
         if let problem = model.validationProblem {
             TranscriberNotice(style: .warning, message: problem.sentence)
-        } else if typed.endsTooEarly(in: draft.event) && !draft.event.isAllDay {
+        } else if typed.endsTooEarly(in: draft.event, calendar: formCalendar) && !draft.event.isAllDay {
             TranscriberNotice(style: .warning, message: CalendarCopy.EventEditor.endAfterStart)
         }
     }
@@ -588,17 +658,49 @@ struct CalendarScreenEventForm: View {
             }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: TranscriberTheme.spacing12) {
-                    if !state.hasGuests && failed == nil { savesCaption }
+                    trashButton
+                    if !state.hasGuests && failed == nil && state.holdsWork { savesCaption }
                     Spacer(minLength: 0)
                     buttons
                 }
                 HStack(spacing: TranscriberTheme.spacing12) {
+                    trashButton
                     Spacer(minLength: 0)
                     buttons
                 }
             }
         }
         .padding(TranscriberTheme.spacing12)
+    }
+
+    /// A quiet trash at the foot of a stored event's form, never of a new draft. It sends the
+    /// same delete proposal the panel foot and the Delete key send, so the gate asks its
+    /// questions about guests and series and the Undo stands.
+    private var trashButton: some View {
+        Group {
+            if let original = draft.original, original.canModify {
+                Button {
+                    let proposal = CalendarEditProposal(
+                        kind: .delete, event: original,
+                        old: CalendarEditSlot(start: original.startDate, end: original.endDate,
+                                              isAllDay: original.isAllDay))
+                    // The delete is a proposal this form sends, so it marks its id on the
+                    // draft: the gate closes this form when it lands and names a failure here.
+                    change { $0.saving = proposal.id }
+                    context.gate.submit(proposal)
+                } label: {
+                    TranscriberIcon(.trash, size: TranscriberTheme.glyphSmall)
+                        .frame(width: rem(TranscriberControlSize.regular.height),
+                               height: rem(TranscriberControlSize.regular.height))
+                        .contentShape(Rectangle())
+                }
+                .transcriberIconButton(help: CalendarScreenPanelCopy.removeWord(for: original),
+                                       size: .regular, tone: .quiet)
+                .accessibilityLabel(CalendarScreenPanelCopy.removeWord(for: original))
+                // A running write comes first: the delete queues behind it otherwise.
+                .disabled(gate?.isWriting == true)
+            }
+        }
     }
 
     /// The quiet word at the left of the foot of a form without guests: with guests nothing

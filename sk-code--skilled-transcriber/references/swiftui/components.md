@@ -103,7 +103,7 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 
 ### Calendar page
 
-- The page the app shows by default is `CalendarScreen` in `calendar-screen.swift`. `CalendarScreenPreference.isOn()` in `calendar-screen-seams.swift` answers true while its key is absent, and `dashboard-root-view.swift` draws `CalendarScreen` when `usesCalendarScreen` holds. `CalendarScreenLayout` in `calendar-screen.swift` holds its widths and heights, and its words stand in the `calendar-screen-*` copy files beside it. The `CalendarPageModel`, `CalendarPageKeyLogic` and `CalendarPageLayout` types below are the fallback page that a stored false brings back.
+- The page the app shows is `CalendarScreen` in `calendar-screen.swift`, the only calendar page, and `dashboard-root-view.swift` draws it for the Calendar tab. `CalendarScreenLayout` in `calendar-screen.swift` holds its widths and heights, and its words stand in the `calendar-screen-*` copy files beside it. The `CalendarPageModel`, `CalendarPageKeyLogic` and `CalendarPageLayout` types below are the shared rules the page reads.
 - The page keeps its own range answers from `CalendarRangeMerger`. It never writes `calendarAnswers` or the upcoming lists, so reminders and automatic recording cannot see a wider read.
 - A sidebar page can stand outside the row count with a fixed key. `SidebarShortcuts.destinations(in:)` numbers the other rows and puts Calendar last on Command-8.
 - A title that opens a picker takes `TranscriberPageBar(measureTitle:leading:controls:)`. `TranscriberMonthPickerView` commits on a day press and leaves the arrow keys to its host.

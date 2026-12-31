@@ -149,6 +149,5 @@ The pane at the trailing side of a page for the chosen item and its actions.
 
 ### Other files
 
-- Calendar detail pane file: `calendar-detail-pane.swift`
 - Meeting notes outline file: `meeting-notes-outline.swift`
 <!-- component-pages:where-used:end -->

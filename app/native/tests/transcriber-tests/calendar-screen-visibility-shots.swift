@@ -65,7 +65,6 @@ enum CalendarScreenVisibilityShots {
     private static func seed(_ fixture: Fixture) {
         fixture.appState.selectedTab = .calendar
         fixture.appState.calendarPageDay = date(10)
-        fixture.appState.usesCalendarScreen = true
         fixture.appState.calendarAccounts = [google, microsoft]
         fixture.appState.availableEventKitCalendars = macCalendars
         // Through the controller, so a later publish of the config keeps the choice.

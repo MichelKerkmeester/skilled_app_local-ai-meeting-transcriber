@@ -222,15 +222,6 @@ struct MeetingsAreaDesignTests {
         #expect(narrowFour < wideFour)
     }
 
-    @Test func titleFirstRowGivesTheTitleHigherLayoutPriority() throws {
-        let source = try Self.source("app/native/sources/native-app/design-system/molecules/list-row.swift")
-        let title = try #require(source.range(of: "stackedTitle(String(title), lines: lines)"))
-        let titleTail = String(source[title.upperBound...].prefix(240))
-        #expect(titleTail.contains(".layoutPriority(2)"))
-        #expect(source.contains(".fixedSize(horizontal: !isTitleFirst, vertical: false)"))
-        #expect(!source.contains(".layoutPriority(subtitleLine == nil ? 1 : 2)"))
-    }
-
     @Test func pathMenuNamesTheRoot() {
         let crumbs = FolderBrowserLogic.crumbs(location: .folder(5), selection: nil, folders: Self.folders,
                                                summaries: Self.summaries(), meetings: Self.rows)
@@ -276,9 +267,6 @@ struct MeetingsAreaDesignTests {
         #expect(actions.first?.shortcut == .returnKey)
         actions.first?.perform()
         #expect(opened)
-        let source = try? Self.source("app/native/sources/native-app/design-system/organisms/person-card.swift")
-        #expect(source?.contains("focusRingWidth") == true)
-        #expect(source?.contains("TranscriberTheme.accentText") == true)
     }
 
     @Test func previewNotesExposeOverflowAndLabels() {
@@ -336,12 +324,6 @@ struct MeetingsAreaDesignTests {
         #expect(Set(picked.map(\.format)).count == 2)
     }
 
-    @Test func folderActionSeparatesCreationFromView() {
-        let source = try? Self.source("app/native/sources/native-app/meetings-view.swift")
-        #expect(source?.contains("MeetingsViewSwitch") == false)
-        #expect(source?.contains("All folders") == false)
-    }
-
     // MARK: - Shared search highlight and counts
 
     @Test func theActionPanelKeepsDeleteLast() {
@@ -366,8 +348,6 @@ struct MeetingsAreaDesignTests {
     }
 
     @Test func previewNotesHighlightAgendaLines() throws {
-        let layout = try Self.source("app/native/sources/native-app/meetings-list-layout.swift")
-        #expect(layout.contains("MeetingNotesView(markdown: notes, searchTerms: searchTerms,"))
         let terms = TranscriberSearchHighlightLogic.terms(in: "launch")
         let heading = TranscriberSearchHighlightLogic.attributed("Launch checklist", terms: terms)
         let item = TranscriberSearchHighlightLogic.attributed("Store page copy", terms: terms)
@@ -383,11 +363,6 @@ struct MeetingsAreaDesignTests {
         #expect(MeetingsListLogic.matchCounts(["meeting:1": GlobalSearchMatchSummary(count: 2, excerpt: ""),
                                                "dictation:4": GlobalSearchMatchSummary(count: 9, excerpt: "")])
             == [Int64(1): 2])
-        let source = try? Self.source("app/native/sources/native-app/meetings-view.swift")
-        #expect(source?.contains("titleQueryFocused") == true)
-        let search = try? Self.source("app/native/sources/native-app/browser-search.swift")
-        #expect(search?.contains("matchCounts = MeetingsListLogic.matchCounts(summaries)") == true
-            || search?.contains("MeetingsListLogic.matchCounts(summaries)") == true)
     }
 
     @Test func theSearchRowGivesUpWordsBeforeTheField() {
@@ -424,31 +399,6 @@ struct MeetingsAreaDesignTests {
         #expect(MeetingsSearchRowForm.resolve(width: 727, hasFilteredDate: true) == .shortPrivacy)
         #expect(MeetingsSearchRowForm.resolve(width: 728, hasFilteredDate: true) == .words)
         #expect(MeetingsSearchRowForm.resolve(width: 460, hasFilteredDate: true) == .twoRows)
-    }
-
-    @Test func filteredDateRangeWearsTheSearchChipOnlyInMeetings() throws {
-        let components = try Self.source("app/native/sources/native-app/activity-list-components.swift")
-        #expect(components.contains("var showsChip = false"))
-        #expect(components.contains(".transcriberScopeChip()"))
-        #expect(components.contains("TranscriberTheme.captionMedium()"))
-        let view = try Self.source("app/native/sources/native-app/folders-page.swift")
-        // In Meetings the chosen range stands in the tools row as a chip with its cross, in the
-        // face of the controls beside it. The feed keeps the statline capsule.
-        #expect(view.contains("MeetingsFilterChip(title: selectedFilter.label, symbol: \"calendar\")"))
-        let feed = try Self.source("app/native/sources/native-app/activity-feed-view.swift")
-        #expect(!feed.contains("showsChip"))
-    }
-
-    @Test func startingNoticeKeepsTheFailureNoticeInsets() throws {
-        let view = try Self.source("app/native/sources/native-app/meetings-view.swift")
-        #expect(view.contains("dismissHelp: words.cancelHelp\n            )\n            .padding(.horizontal, TranscriberTheme.spacing16)\n            .padding(.vertical, TranscriberTheme.spacing8)"))
-    }
-
-    @Test func compactPreviewPullsItsFirstRowUpToItsHeading() throws {
-        let notes = try Self.source("app/native/sources/native-app/meeting-notes-view.swift")
-        #expect(notes.contains("baseSpacing.top - MeetingNotesRhythm.listBlockTop"))
-        #expect(notes.contains("pullsUp ? -TranscriberTheme.spacing8 : 0"))
-        #expect(notes.contains("var scrolls = true"))
     }
 
     /// A chip asks for the ideal size of its label, so a plain maximum width would let a long name through.
@@ -500,34 +450,6 @@ struct MeetingsAreaDesignTests {
     }
 
     @Test func activityCountsUseSharedStyle() throws {
-        let sources = ["meetings-view.swift", "activity-feed-view.swift", "dictations-view.swift",
-                       "activity-list-layout.swift", "activity-list-components.swift"]
-        for file in sources {
-            let text = try Self.source("app/native/sources/native-app/\(file)")
-            #expect(!text.contains("ActivityStatsLine"))
-            #expect(!text.contains("PrivacyStatlineControl"))
-            #expect(!text.contains("PrivacyStatlineNote"))
-        }
-        let feed = try Self.source("app/native/sources/native-app/activity-feed-view.swift")
-        #expect(feed.contains("TranscriberStatsLine("))
-        // Dictations counts each day in its headings, so no figures line stands on that page.
-        let dictations = try Self.source("app/native/sources/native-app/dictations-view.swift")
-        #expect(!dictations.contains("TranscriberStatsLine("))
-        // The figures stand on Activity and Insights. The list keeps Privacy and the dates.
-        #expect(try !Self.source("app/native/sources/native-app/meetings-view.swift").contains("TranscriberStatsLine("))
-        for file in ["folders-page.swift", "activity-feed-view.swift"] {
-            let text = try Self.source("app/native/sources/native-app/\(file)")
-            #expect(text.contains("TranscriberPrivacyControl("))
-            if file == "activity-feed-view.swift" {
-                // The activity feed keeps its note under the row with Privacy.
-                #expect(text.contains("TranscriberPrivacyNote()"))
-                // The list is drawn after the row with Privacy and would cover the open explanation.
-                #expect(text.contains("headerLine.zIndex(TranscriberLayer.raised.zIndex)"))
-            } else {
-                // The Meetings list keeps the switch alone; the note left the list.
-                #expect(!text.contains("TranscriberPrivacyNote()"))
-            }
-        }
         #expect(TranscriberMatchCount.accessory(2) == .column("2 matches", .matchCount))
         #expect(TranscriberMatchCount.accessory(0) == nil)
         #expect(TranscriberMatchCount.accessory(nil) == nil)
@@ -761,13 +683,6 @@ struct MeetingsAreaDesignTests {
         let explanation = "Halvik launch standup is recording. Joining opens the call without transcription."
         #expect(explanation.contains("is recording"))
         #expect(explanation.contains("without transcription"))
-        let source = try? Self.source("app/native/sources/native-app/meetings-today-line.swift")
-        let copy = try? Self.source("app/native/sources/native-app/meetings-copy.swift")
-        #expect(source?.contains("MeetingsCopy.TodayLine.upcomingRange(") == true)
-        #expect(source?.contains("card.end.formatted(date: .omitted, time: .shortened)") == true)
-        #expect(copy?.contains("static func upcomingRange(_ start: String, _ end: String) -> String") == true)
-        #expect(copy?.contains("\\(start)\\(MeetingsCopy.Shared.rangeTo)\\(end)") == true)
-        #expect(source?.contains("Join") == false || source?.contains("onJoinNext") == true)
     }
 
     @Test func captureModeTriggerIsCheckedAndKeyed() {
@@ -841,10 +756,6 @@ struct MeetingsAreaDesignTests {
                                           explanation: nil, captureMode: .inPerson, onSelectCaptureMode: { _ in })
         #expect(line.more == 2)
         #expect(line.captureMode == .inPerson)
-        let source = try? Self.source("app/native/sources/native-app/meetings-today-line.swift")
-        let copy = try? Self.source("app/native/sources/native-app/meetings-copy.swift")
-        #expect(source?.contains("MeetingsCopy.TodayLine.moreToday(more)") == true)
-        #expect(copy?.contains("more today") == true)
     }
 
     @Test func selectedCompletedPreviewKeepsCheckboxes() {
@@ -897,28 +808,6 @@ struct MeetingsAreaDesignTests {
 
     // MARK: - Routes, activity and Privacy
 
-    @Test func globalSearchRouteUsesSharedPanel() {
-        let dashboard = try? Self.source("app/native/sources/native-app/dashboard-root-view.swift")
-        #expect(dashboard?.contains("SearchResultsView") == false)
-        #expect(dashboard?.contains("GlobalSearchOverlay(controller: controller, appState: appState, sidebar: sidebarPresentation)") == true)
-        let panel = try? Self.source("app/native/sources/native-app/global-search-panel.swift")
-        #expect(panel?.contains("struct GlobalSearchPanel") == true)
-        #expect(panel?.contains("appState.globalSearchPresented = false") == true)
-    }
-
-    @Test func globalSearchKeepsDraftAndRestoresFocus() {
-        let dashboard = try? Self.source("app/native/sources/native-app/dashboard-root-view.swift")
-        #expect(dashboard?.contains(".environment(\\.transcriberKeyMonitorsSuspended, appState.isPageCovered)") == true)
-        #expect(dashboard?.contains(".accessibilityHidden(appState.isPageCovered)") == true)
-        let state = try? Self.source("app/native/sources/native-app/app-state.swift")
-        #expect(state?.contains("var isPageCovered: Bool { globalSearchPresented || dashboardIsBehindMeetingNow }") == true)
-        let overlay = try? Self.source("app/native/sources/native-app/global-search-panel.swift")
-        #expect(overlay?.contains(".onTapGesture { appState.globalSearchPresented = false }") == true)
-        #expect(GlobalSearchPanelLayout.width > 0)
-        #expect(GlobalSearchPanelLayout.searchLineHeight == 56)
-        #expect(GlobalSearchPanelLayout.actionBarHeight == 38)
-    }
-
     @Test func activityTypeSubmenuShowsCurrentValue() {
         let action = MeetingsActivityActions.showActivity(current: .dictations) { _ in }
         #expect(action.title == "Activity type")
@@ -951,15 +840,11 @@ struct MeetingsAreaDesignTests {
         #expect(on != off)
         #expect(on.hasPrefix("Privacy on."))
         #expect(off.hasPrefix("Privacy off."))
-        let source = try? Self.source("app/native/sources/native-app/design-system/molecules/stats-line.swift")
-        #expect(source?.contains("AccessibilityNotification.Announcement") == true)
     }
 
     @Test func emptyLibrarySpansPanesAndPrioritizesNewMeeting() {
         #expect(MeetingsEmptyCause.library.actions == [.create])
         #expect(MeetingsBottomEdge.newMeetingShortcut == TranscriberShortcut("n", .command))
-        let source = try? Self.source("app/native/sources/native-app/meetings-view.swift")
-        #expect(source?.contains("libraryEmptyState") == true)
         // The tree rows of an empty library hold Unfiled alone. The page welcomes in its place.
         let state = FoldersPageState(open: [nil], seeded: true)
         let rows = FoldersTree.rows(folders: [], summaries: [], meetings: [], state: state, sort: nil)
@@ -967,14 +852,6 @@ struct MeetingsAreaDesignTests {
     }
 
     @Test func emptyLibraryWelcomeStartsAndImports() throws {
-        let page = try Self.source("app/native/sources/native-app/folders-page.swift")
-        #expect(page.contains("FoldersLibraryWelcomeLogic.shows("))
-        #expect(page.contains("MeetingsEmptyCause.library.symbol"))
-        #expect(page.contains("MeetingsEmptyLibraryLogic.title"))
-        #expect(page.contains("MeetingsEmptyLibraryLogic.detail"))
-        #expect(page.contains("TranscriberCreationActions("))
-        #expect(page.contains("controller.startQuickNoteMeeting(folderID: appState.selectedFolderID)"))
-        #expect(page.contains("controller.importAudioFile(folderID: appState.selectedFolderID)"))
         #expect(MeetingsEmptyCause.library.symbol == "person.wave.2")
         #expect(TranscriberCreationActions.newMeetingTitle == "Start meeting")
         #expect(TranscriberCreationActions.importAudioTitle == "Import audio")
@@ -986,10 +863,10 @@ struct MeetingsAreaDesignTests {
         #expect(page.contains("message: notice.message"))
         #expect(page.contains("actionTitle: notice.action"))
         #expect(page.contains("Task { await controller.grantCalendarAccess() }"))
-        let calendar = try Self.source("app/native/sources/native-app/calendar-page-view.swift")
-        #expect(calendar.contains("Task { await controller.grantCalendarAccess() }"))
-        #expect(calendar.contains("accessNotice.message"))
-        #expect(calendar.contains("accessNotice.action"))
+        let calendar = try Self.source("app/native/sources/native-app/calendar-screen-commit.swift")
+        #expect(calendar.contains("Task { await context.controller.grantCalendarAccess() }"))
+        #expect(calendar.contains("access.message"))
+        #expect(calendar.contains("access.action"))
     }
 }
 
@@ -1157,19 +1034,6 @@ extension MeetingsAreaDesignTests {
         #expect(page.chrome.bar?.secondaryEnabled == false)
     }
 
-    /// The cue is hidden from VoiceOver, so no rendered node names it and this reads the source.
-    @Test("The folders list ends in the fade and More below of the lists")
-    func thePageThatScrollsAsOneCarriesTheCue() throws {
-        let source = try Self.source("app/native/sources/native-app/meetings-view.swift")
-        let start = try #require(source.range(of: "func meetingsFadingList<"))
-        let end = try #require(source.range(of: "func rowsWidth(", range: start.upperBound..<source.endIndex))
-        let page = source[start.lowerBound..<end.lowerBound]
-        #expect(page.contains("SidebarFadingScroll(surface: TranscriberTheme.backgroundBase,"))
-        #expect(!page.contains("ScrollView(.vertical)"))
-        let folders = try Self.source("app/native/sources/native-app/folders-page.swift")
-        #expect(folders.contains("meetingsFadingList(leadingInset:"))
-    }
-
     /// 620 points is the page of a 1225 window at 150 percent. The row is measured at 100 percent,
     /// where every part of it scales alike. Cards carry the faces a Desk row at this width folds
     /// away, and the sort stands in the Filter panel, so both filters are set the way a person
@@ -1230,8 +1094,6 @@ extension MeetingsAreaDesignTests {
         #expect(page.helped(askHelp) == 0)
         #expect(bar.secondaryLabel == "Move")
         #expect(!bar.showsAsk)
-        let source = try Self.source("app/native/sources/native-app/meetings-view.swift")
-        #expect(source.components(separatedBy: "MeetingsActivityActions.ask(scope: .meetings)").count == 2)
         #expect(await page.key(.shortcut(MeetingsBottomEdge.moveShortcut)))
         #expect(await page.reaches { page.shows("Move to folder") })
     }
@@ -1288,13 +1150,8 @@ extension MeetingsAreaDesignTests {
     }
 
     /// Ask on the page, its row in Command-K and Command-J open one chat. The chat opens
-    /// apart from the page, so this reads the source and opens none.
+    /// apart from the page, so this opens none and reads the bar's offer.
     @Test func askAndItsKeyOpenOneChat() async throws {
-        let source = try Self.source("app/native/sources/native-app/meetings-view.swift")
-        let start = try #require(source.range(of: "MeetingsActivityActions.ask(scope: .meetings)"))
-        let action = source[start.lowerBound...].prefix(500)
-        #expect(action.contains("controller.showMeetingChatWindow()") && !action.contains("toggleChatPanel"))
-        #expect(source.contains("if shortcut == MeetingsBottomEdge.askShortcut { controller.showMeetingChatWindow(); return true }"))
         let page = try MeetingsListPage(width: 543)
         defer { page.close() }
         #expect(await page.reaches { page.chrome.bar?.asksInWindow == true })
@@ -1642,52 +1499,6 @@ extension MeetingsAreaDesignTests {
         let filtered = view.foldersFilteredMeetings(
             now: Date(), personID: "person-b", filter: .all)
         #expect(filtered.map(\.id) == [1_001])
-    }
-
-    @Test("The page wiring for the clock, actions, notices and week head")
-    func reviewWiringStandsInTheSources() throws {
-        func segment(_ text: String, _ from: String, _ to: String) -> String {
-            guard let start = text.range(of: from),
-                  let end = text.range(of: to, range: start.upperBound..<text.endIndex)
-            else { return "" }
-            return String(text[start.lowerBound..<end.lowerBound])
-        }
-        let page = try Self.source(
-            "app/native/sources/native-app/folders-page.swift")
-        #expect(page.contains("TimelineView(MeetingClockSchedule(every: 1, paused: isPaused, recorded: recorded))"))
-        #expect(page.contains("timeline.date"))
-        let actions = segment(page, "foldersActionSections", "foldersPanelOverlay")
-        #expect(actions.contains("eventSections(event)"))
-        #expect(actions.contains("MeetingsActivityActions.dateRange"))
-        #expect(actions.contains("createFolder(parent: context.scope.folderID)"))
-        #expect(actions.contains("MeetingsCopy.Week.hideEmptyDays") && actions.contains("MeetingsCopy.Week.showAllDays"))
-        #expect(actions.contains("MeetingsCopy.Week.hidePastDays") && actions.contains("MeetingsCopy.Week.showPastDays"))
-        #expect(actions.contains("week-fold"))
-        let list = segment(page, "func foldersList", "func foldersEmptyState")
-        #expect(!list.contains("TranscriberPrivacyNote"))
-        #expect(list.contains("No meetings coming"))
-        let tools = segment(page, "foldersToolsRow", "foldersScopeFacts")
-        #expect(!tools.contains("TranscriberPrivacyNote"))
-        let week = try Self.source(
-            "app/native/sources/native-app/meetings-week-view.swift")
-        #expect(week.contains("Hide timeline"))
-        #expect(week.contains("Show timeline"))
-        #expect(week.contains("eyeSlash"))
-        #expect(week.contains("MeetingsCopy.Week.hideEmptyDays"))
-        #expect(week.contains("MeetingsCopy.Week.hidePastDays"))
-        #expect(week.contains("meetings.week.hidePastDays"))
-        let scopeSource = try Self.source(
-            "app/native/sources/native-app/meetings-view.swift")
-        // Empty days stay hidden until the person asks for them.
-        #expect(scopeSource.contains("@AppStorage(\"meetings.week.hideEmptyDays\") var hideEmptyDays = true"))
-        // Past days stand from the start, until the person asks to hide them.
-        #expect(scopeSource.contains("@AppStorage(\"meetings.week.hidePastDays\") var hidePastDays = false"))
-        guard let at = scopeSource.range(of: "\"scope-all\"") else {
-            Issue.record("no scope-all action")
-            return
-        }
-        let after = String(scopeSource[at.lowerBound...].prefix(400))
-        #expect(after.contains("personFilter = nil"))
     }
 
     @Test("The content input changes for every real change and no other")

@@ -32,6 +32,11 @@ struct CalendarWriteCapabilities: Equatable {
     var canMove: Bool { provider != .microsoft }
     var canBePrivate: Bool { provider != .apple }
     var takesFollowing: Bool { provider == .apple || allowsSplit }
+    /// Every provider writes the event's own zone beside its clock times.
+    var takesTimeZone: Bool { true }
+    /// Google knows focusTime and outOfOffice as eventType, only on the primary calendar of some
+    /// company accounts, and the type cannot change after the event is made.
+    var takesEventType: Bool { provider == .google && calendar.isPrimary }
     var makesMeetingLink: Bool {
         switch provider {
         case .google: calendar.onlineMeetingProvider == "hangoutsMeet"

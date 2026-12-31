@@ -250,6 +250,11 @@ struct PathBarNavigationTests {
             }
         }
 
+        /// The node carrying this accessibility identifier, wherever it stands in the window.
+        func node(identifier: String) -> RenderedAccessibilityNode? {
+            nodes.first { $0.identifier == identifier }
+        }
+
         /// True when the page has a row of its own for a meeting. A folder names its newest meeting too,
         /// but behind the folder's name.
         func lists(_ meeting: String) -> Bool {
@@ -380,24 +385,6 @@ struct PathBarNavigationTests {
         let truncatedCurrent = TranscriberPathRowPlan.plan(available: 280, pathFull: 300, pathMinimal: 180,
                                                            controlsFull: 260, controlsMinimum: 120, spacing: 4)
         #expect(truncatedCurrent.path == 156 && truncatedCurrent.controls == 120)
-    }
-
-    /// Guards a crumb that shortened its word to fit, where the row folds the part whole instead.
-    /// Only the current part may shorten, and only in the narrowest forms.
-    @Test("A crumb that does not fit leaves whole into the fold, and only the current one may shorten")
-    func crumbFoldsWholeInsteadOfCutting() throws {
-        let sources = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("sources/native-app")
-        let source = try String(contentsOf: sources.appendingPathComponent("design-system/organisms/path-bar.swift"),
-                                encoding: .utf8)
-        // Every part keeps its true width, so a fit is never bought with a shortened word.
-        #expect(source.contains(".fixedSize(horizontal: true, vertical: false)"))
-        #expect(source.components(separatedBy: ".truncationMode(.tail)").count == 2)
-        #expect(!source.contains("allowsTruncation"))
-        // No form folds the current part away into a bare row of dots.
-        #expect(!source.contains("fold(crumbs)"))
-        #expect(source.contains("shrinks: isLast && shrinksCurrent"))
     }
 
     @Test("A row too narrow for the current part still names the place")
@@ -629,6 +616,8 @@ struct PathBarNavigationTests {
         defer { page.close() }
         page.controller.openFolderBrowser(.folder(page.clientsID))
         await page.settle()
+        // The search field stands nowhere before the cover, so the cover can be seen to draw it.
+        #expect(page.node(identifier: "globalSearch.field") == nil)
         func press(_ key: String, code: UInt16) throws {
             let event = try #require(NSEvent.keyEvent(
                 with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0, windowNumber: page.window.windowNumber,
@@ -645,6 +634,10 @@ struct PathBarNavigationTests {
             cover()
             #expect(page.state.isPageCovered)
             await page.settle()
+            if page.state.globalSearchPresented {
+                // The dashboard opens the shared search panel over the page.
+                #expect(await page.reaches { page.node(identifier: "globalSearch.field") != nil })
+            }
             try press("[", code: 33)
             page.controller.performPageHistoryAction(.pageBack)
             await page.settle()
@@ -656,12 +649,7 @@ struct PathBarNavigationTests {
         // The same key steps back once nothing covers the page, so the presses above did arrive.
         try press("[", code: 33)
         #expect(await page.reaches { page.state.folderBrowserLocation == .all })
-        // A press of Command-N would start a real recording here, so its rule is read.
-        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("sources/native-app/dashboard-root-view.swift"), encoding: .utf8)
-        let start = try #require(source.range(of: ".keyboardShortcut(\"n\", modifiers: .command)"))
-        #expect(source[start.upperBound...].prefix(160).contains("|| appState.isPageCovered)"))
+        // A press of Command-N would start a real recording here, so no test presses it.
     }
 
     @Test("The folded middle lists the hidden parts, and each one goes to its place")

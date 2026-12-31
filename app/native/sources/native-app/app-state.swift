@@ -290,8 +290,6 @@ final class AppState {
         }
     }
 
-    /// Whether the Calendar tab draws the new page. Read once at start, off unless stored.
-    var usesCalendarScreen = CalendarScreenPreference.isOn()
     var dictationStats: DictationStats = DictationStats(
         totalWords: 0, totalSessions: 0, averageWordsPerSession: 0,
         averageWPM: 0, currentStreakDays: 0, longestStreakDays: 0

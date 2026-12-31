@@ -152,7 +152,6 @@ One joined bar of mutually exclusive choices, such as view modes or a meeting st
 ### Screens
 
 - Appearance screen: `appearance-view.swift`
-- Calendar screen: `calendar-page-view.swift`
 - Components screen: `design-system/components-screen.swift`
 - Dictionary screen: `dictionary-view.swift`
 - Insights ranking screen: `insights-ranking-view.swift`

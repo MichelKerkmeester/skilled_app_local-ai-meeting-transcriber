@@ -40,10 +40,10 @@ Undo takes an answer back to the answer before it, and asks about mail again whe
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/calendar-screen-panel-view.swift` | Handler | line 13: CalendarScreenPanelView draws the answer card and its three buttons |
-| `native/sources/native-app/calendar-screen-panel-model.swift` | Shared | line 135: CalendarScreenPanelModel sets canAnswer and the answer sentence |
+| `native/sources/native-app/calendar-screen-panel-model.swift` | Shared | line 137: CalendarScreenPanelModel sets canAnswer and the answer sentence |
 | `native/sources/native-app/calendar-screen-commit.swift` | Handler | line 259: CalendarScreenBlockMenu offers the answers in the row menu |
-| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 1026: mailQuestion asks whether the organizer gets mail |
-| `native/sources/native-app/calendar-writer.swift` | Service | line 625: undo puts the previous answer back |
+| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 1033: mailQuestion asks whether the organizer gets mail |
+| `native/sources/native-app/calendar-writer.swift` | Service | line 647: undo puts the previous answer back |
 | `native/sources/native-app/calendar-write-capabilities.swift` | Shared | line 23: CalendarWriteCapabilities takesAnswers says which providers answer |
 
 ### Validation And Tests

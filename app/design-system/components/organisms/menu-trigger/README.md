@@ -175,6 +175,7 @@ The anchored Menu panel trigger around any custom label, such as a scope chip or
 ### Other files
 
 - Activity list components file: `activity-list-components.swift`
+- Calendar screen event form file: `calendar-screen-event-form.swift`
 - Chat note suggestion file: `chat-note-suggestion.swift`
 - Chat settings inspector file: `chat-settings-inspector.swift`
 - Compositions file: `overlay-artwork/compositions.swift`

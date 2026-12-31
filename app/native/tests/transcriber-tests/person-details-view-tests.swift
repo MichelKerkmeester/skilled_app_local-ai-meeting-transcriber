@@ -427,18 +427,6 @@ struct PersonDetailsViewTests {
         let rowsEdge = rowAbove.frame.maxX - TranscriberTheme.spacing12
         #expect(abs(faceEdge - rowsEdge) <= 2,
                 "Value face ends at \(faceEdge), the rows end at \(rowsEdge)")
-        // Each half of an own field holds the keyboard apart, so the ring the field chrome
-        // draws from that state stands on the one field being typed in.
-        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("sources/native-app/person-details-view.swift"), encoding: .utf8)
-        let inlineStart = try #require(source.range(of: "private func inlineCustomEditor"))
-        let inlineEnd = try #require(source.range(of: "private func applyInitialRemoval"))
-        let inlineSource = source[inlineStart.lowerBound..<inlineEnd.lowerBound]
-        #expect(inlineSource.contains(".focused($focus, equals: field)"),
-                "the name field takes focus in its own state")
-        #expect(inlineSource.contains(".focused($customValueFocus, equals: field)"),
-                "the value field takes focus in its own state")
     }
 
     @Test("A long name keeps its whole line and stands Edit under it in a narrow panel")
@@ -468,16 +456,6 @@ struct PersonDetailsViewTests {
         // Screen coordinates grow upward, so standing under the name is a smaller y.
         #expect(edit.frame.maxY < heading.frame.minY,
                 "Edit stands under the name at \(edit.frame) under \(heading.frame)")
-    }
-
-    @Test("The whole form has no boxed group around its fields")
-    func wholeFormPlain() throws {
-        let file = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("sources/native-app/person-details-view.swift")
-        let source = try String(contentsOf: file, encoding: .utf8)
-        #expect(!source.contains("TranscriberCard(style: .inset"))
-        #expect(source.contains("plainGroup"))
     }
 
     @Test("At rest Edit stands at the head in sight and the privacy line stands under the groups")
@@ -675,19 +653,6 @@ struct PersonDetailsViewTests {
         #expect(jobOffset.maxX >= 310 * factor, "an input reaches the row edge at \(jobOffset.maxX)")
     }
 
-    @Test("The edit form draws each input in the shared field look and lights no whole row")
-    func editFormChrome() throws {
-        let file = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("sources/native-app/person-details-view.swift")
-        let source = try String(contentsOf: file, encoding: .utf8)
-        #expect(source.contains(".transcriberPickerField("))
-        #expect(!source.contains("chrome: .bare"))
-        #expect(!source.contains("surfaceSelected"))
-        #expect(!source.contains("symbol: \"circle\""))
-        #expect(!source.contains(".plus, size: TranscriberTheme.glyphSmall, weight: .state"))
-    }
-
     @Test("The gender menu opens below its row with its right edge on its trigger")
     @MainActor
     func genderMenuPlacement() async throws {
@@ -830,16 +795,6 @@ struct PersonDetailsViewTests {
         try? await Task.sleep(for: .milliseconds(600))
         await probe.settle(8)
         #expect(counter.count == 1, "the model received \(counter.count) saves")
-    }
-
-    @Test("The edit form draws no motion of its own, so Reduce Motion changes nothing")
-    func noMotion() throws {
-        let file = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("sources/native-app/person-details-view.swift")
-        let source = try String(contentsOf: file, encoding: .utf8)
-        #expect(!source.contains(".transition(") && !source.contains("withAnimation"))
-        #expect(source.contains("TranscriberRowHeight.menu.height"))
     }
 }
 

@@ -22,14 +22,17 @@ protocol CalendarMacEventStore: AnyObject {
 final class CalendarMacBackend: CalendarWriteBackend {
     private let store: any CalendarMacEventStore
     private let calendar: CalendarAccountCalendar
+    /// The zone of this Mac, as the writer reads it; a change back to it writes this word.
+    private let timeZone: TimeZone
     /// Stands in a repeat rule field for a rule that the repeat value cannot hold.
     static let unheldRule = "unheld"
 
     let splitsNatively = true
 
-    init(calendar: CalendarAccountCalendar, store: any CalendarMacEventStore) {
+    init(calendar: CalendarAccountCalendar, store: any CalendarMacEventStore, timeZone: TimeZone = .current) {
         self.calendar = calendar
         self.store = store
+        self.timeZone = timeZone
     }
 
     private static func span(_ ref: CalendarWriteRef) -> EKSpan {
@@ -67,6 +70,11 @@ final class CalendarMacBackend: CalendarWriteBackend {
             case .guests: throw CalendarWriteError.refused(CalendarCopy.Write.noGuests)
             case .visibility: throw CalendarWriteError.refused(CalendarCopy.Write.noPrivate)
             case .meetingLink: throw CalendarWriteError.refused(CalendarCopy.Write.noMeetingLink)
+            case .timeZone:
+                // Nil in the draft is this Mac's zone, so a change back to it writes this word
+                // rather than leaving the event's old zone standing over a moved moment.
+                body["timeZone"] = (draft.timeZone ?? timeZone).identifier
+            case .eventType: throw CalendarWriteError.refused(CalendarCopy.Write.noEventType)
             }
         }
         return body
@@ -165,6 +173,7 @@ final class CalendarMacBackend: CalendarWriteBackend {
         event.isRecurring = isRecurring
         event.calendarName = calendar.name
         event.calendarColorHex = calendar.colorHex
+        event.timeZone = (fields["timeZone"] as? String).flatMap { $0.isEmpty ? nil : TimeZone(identifier: $0) }
         return event
     }
 }
@@ -240,7 +249,12 @@ final class EventKitCalendarStore: CalendarMacEventStore {
             // EventKit ends an all day event inside its last day.
             event.endDate = Date(timeIntervalSince1970: event.isAllDay ? end - 1 : end)
         }
-        if let zone = fields["timeZone"] as? String, !zone.isEmpty { event.timeZone = TimeZone(identifier: zone) }
+        if let zone = fields["timeZone"] as? String {
+            // An empty word clears the zone, as the way back of a zone change asks; a word this
+            // Mac cannot read leaves the event's zone alone rather than making it float.
+            if zone.isEmpty { event.timeZone = nil }
+            else if let read = TimeZone(identifier: zone) { event.timeZone = read }
+        }
         if let location = fields["location"] as? String { event.location = location }
         if let notes = fields["notes"] as? String { event.notes = notes }
         if let url = fields["url"] as? String { event.url = url.isEmpty ? nil : URL(string: url) }
@@ -286,34 +300,41 @@ final class EventKitCalendarStore: CalendarMacEventStore {
 
 extension TranscriberController {
     /// The page's write layer over the accounts of this app. The caller keeps it, since the way
-    /// back of a write lives in it.
-    func makeCalendarWriter(macStore: (any CalendarMacEventStore)? = nil) -> CalendarWriter {
+    /// back of a write lives in it. `macZone` is the one zone the writer and its backends read
+    /// this Mac's zone from, the same zone the page's form hands to the draft.
+    func makeCalendarWriter(macStore: (any CalendarMacEventStore)? = nil, macZone: TimeZone = .current) -> CalendarWriter {
         let mac = macStore ?? EventKitCalendarStore()
-        return CalendarWriter { [weak self] account, calendar in
-            guard let account else { return CalendarMacBackend(calendar: calendar, store: mac) }
+        return CalendarWriter(macZone: macZone) { [weak self] account, calendar in
+            guard let account else { return CalendarMacBackend(calendar: calendar, store: mac, timeZone: macZone) }
             guard let self else { throw CalendarWriteError.refused(CalendarCopy.Write.notConfigured) }
             guard self.calendarWriteConsentStore.isConsented(account.id) else {
                 throw CalendarWriteError.refused(CalendarClientError.writeNotConsented.localizedDescription)
             }
             switch account.provider {
             case .google:
-                return CalendarGoogleBackend(calendar: calendar, transport: self.calendarHTTPTransport) { [weak self] fresh in
-                    let token = try await GoogleCalendarAuthManager.shared.validAccessToken(
-                        forceRefresh: fresh, editing: true, expected: account.email)
-                    guard let self, self.calendarWriteConsentStore.isConsented(account.id),
-                          self.calendarAccountStore.load().contains(where: { $0.id == account.id && $0.isEnabled }) else {
-                        throw CalendarClientError.writeNotConsented
-                    }
-                    return token
-                }
+                return CalendarGoogleBackend(
+                    calendar: calendar, transport: self.calendarHTTPTransport,
+                    token: { [weak self] fresh in
+                        let token = try await GoogleCalendarAuthManager.shared.validAccessToken(
+                            forceRefresh: fresh, editing: true, expected: account.email)
+                        guard let self, self.calendarWriteConsentStore.isConsented(account.id),
+                              self.calendarAccountStore.load().contains(where: { $0.id == account.id && $0.isEnabled }) else {
+                            throw CalendarClientError.writeNotConsented
+                        }
+                        return token
+                    },
+                    timeZone: macZone
+                )
             case .microsoft:
                 return CalendarMicrosoftBackend(
-                    calendar: calendar, accountEmail: account.email, transport: self.calendarHTTPTransport
-                ) { fresh in
-                    try await MicrosoftCalendarAuth.shared.accessToken(for: account, editing: true, forceRefresh: fresh)
-                }
+                    calendar: calendar, accountEmail: account.email, transport: self.calendarHTTPTransport,
+                    token: { fresh in
+                        try await MicrosoftCalendarAuth.shared.accessToken(for: account, editing: true, forceRefresh: fresh)
+                    },
+                    timeZone: macZone
+                )
             case .apple:
-                return CalendarMacBackend(calendar: calendar, store: mac)
+                return CalendarMacBackend(calendar: calendar, store: mac, timeZone: macZone)
             }
         }
     }

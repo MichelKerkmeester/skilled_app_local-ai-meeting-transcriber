@@ -47,7 +47,7 @@ The switch writes `showsEventsWithoutMeeting` under `calendar.screen.eventsWitho
 | `native/sources/native-app/calendar-screen-column-view.swift` | Handler | line 13: CalendarScreenColumnView draws the search, the small month, the calendar list and the switch row |
 | `native/sources/native-app/calendar-screen-column-model.swift` | Shared | line 61: CalendarScreenColumnModel builds the groups, the default calendar and the new event slot |
 | `native/sources/native-app/calendar-screen-visibility.swift` | Shared | CalendarScreenPageCalendars, CalendarScreenEventRules and CalendarScreenKeptEvents hold the page's rules and its kept list |
-| `native/sources/native-app/calendar-screen-seams.swift` | Shared | line 317: CalendarScreenModel stores the hidden and shown calendars, the switch, the kept keys and the hidden column |
+| `native/sources/native-app/calendar-screen-seams.swift` | Shared | line 310: CalendarScreenModel stores the hidden and shown calendars, the switch, the kept keys and the hidden column |
 | `native/sources/native-app/calendar-screen.swift` | Handler | line 93: CalendarScreen folds the column below 1132 points and over the grid |
 | `native/sources/native-app/calendar-screen-keys.swift` | Shared | line 30: CalendarScreenKeyLogic maps / to the search and [ to the column |
 

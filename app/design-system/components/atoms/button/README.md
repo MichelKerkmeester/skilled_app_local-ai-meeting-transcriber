@@ -203,8 +203,6 @@ The one primary, secondary, tertiary or destructive action control of the app.
 - Calendar screen column screen: `calendar-screen-column-view.swift`, through .transcriber(...)
 - Calendar screen grid screen: `calendar-screen-grid-view.swift`, through .transcriber(...)
 - Calendar screen panel screen: `calendar-screen-panel-view.swift`, through .transcriber(...)
-- Calendar screen: `calendar-page-view.swift`, through .transcriber(...)
-- Calendar week screen: `calendar-week-view.swift`, through .transcriber(...)
 - Chat skills manager screen: `chat-skills-manager-view.swift`
 - Components screen: `design-system/components-screen.swift`, through .transcriber(...)
 - Diagnostic incident report screen: `diagnostic-incident-report-view.swift`, through .transcriber(...)
@@ -305,7 +303,6 @@ The one primary, secondary, tertiary or destructive action control of the app.
 ### Other files
 
 - About acknowledgements file: `about-acknowledgements.swift`, through .transcriber(...)
-- Calendar detail pane file: `calendar-detail-pane.swift`, through .transcriber(...)
 - Calendar event editing file: `calendar-event-editing.swift`, through .transcriber(...)
 - Calendar integration views file: `calendar-integration-views.swift`, through .transcriber(...)
 - Calendar screen event form file: `calendar-screen-event-form.swift`, through .transcriber(...)

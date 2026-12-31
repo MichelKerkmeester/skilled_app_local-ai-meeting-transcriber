@@ -54,6 +54,8 @@ struct CalendarPanelDetail: Equatable {
     var canAnswer = false
     var canEdit = false
     var canCopy = false
+    /// A quiet Add to meetings stands at the foot: the event has no meeting behind it.
+    var addsToMeetings = false
     /// The account may not change events.
     var viewOnly = false
 
@@ -189,6 +191,8 @@ enum CalendarScreenPanelModel {
             // Add to meetings is not pushed as the main action of an event no meeting stands
             // behind; it stays in the event's menu.
             detail.canAdd = !Self.isPlain(event, in: source)
+            // The quiet way at the foot stands for an event no meeting stands behind.
+            detail.addsToMeetings = Self.isPlain(event, in: source)
         }
         allow(event, into: &detail, source: source)
         return detail

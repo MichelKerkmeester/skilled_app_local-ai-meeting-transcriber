@@ -43,6 +43,8 @@ extension CalendarCopy {
         static let noAnswerToRead = "The service did not answer."
         static let unreadable = "The service returned an unreadable answer."
         static let alreadyMade = "This event was already made, so this try wrote nothing."
+        static let noEventType = "This calendar does not take an event type."
+        static let noTimeZone = "This calendar does not take its own time zone."
 
         static func unclear(_ reason: String) -> String {
             "The calendar may or may not have changed. \(reason)"

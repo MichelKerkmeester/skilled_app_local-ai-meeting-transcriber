@@ -124,11 +124,8 @@ struct PageCopyTests {
     @Test("the Calendar page names its moves, counts and event times in plain words")
     func calendarPageWords() {
         let copy = CalendarCopy.Page.self
-        #expect([copy.moveByDay, copy.backToToday, copy.chooseADay]
-            == ["Previous or next day", "Back to today", "Choose a day"])
-        #expect(copy.finishedLabel(1) == "Finished today, 1 meeting")
-        #expect(copy.finishedLabel(2) == "Finished today, 2 meetings")
-        #expect(copy.dayPickerLabel(title: "Friday", facts: "2 meetings") == "Friday, 2 meetings. Choose a day")
+        #expect([copy.backToToday, copy.chooseADay]
+            == ["Back to today", "Choose a day"])
         #expect(CalendarCopy.EventEditor.timeRange("14:00", "14:30") == "14:00 to 14:30")
         #expect(CalendarCopy.EventEditor.allDayDetail("18 December") == "18 December · All day")
     }

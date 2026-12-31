@@ -242,14 +242,11 @@ HAND_RULE = re.compile(
     r"\s*\.frame\((?:width|height):\s*(?:1|TranscriberTheme\.hairline)\b")
 # Files that still draw their own, with how many. A count may fall and never rise.
 HAND_RULES_LEFT = {
-    "calendar-month-view.swift": 3,
-    "calendar-page-view.swift": 1,
     "calendar-screen-grid-view.swift": 2,
     "calendar-screen-head.swift": 1,
     "calendar-screen-month-view.swift": 2,
     "calendar-screen-strip-view.swift": 1,
     "calendar-screen.swift": 2,
-    "calendar-week-view.swift": 3,
 }
 
 
@@ -327,10 +324,7 @@ RAW = [
 # Drawings that show the parts or paint a picture, and are no page: their numbers are the drawing.
 RAW_EXEMPT = ("design-system/tokens/", "design-system/components-screen.swift", "overlay-artwork/")
 # Files that still hold raw values, with how many. A count may fall and never rise.
-RAW_LEFT = {
-    "calendar-page-view.swift": 1,
-    "calendar-week-view.swift": 1,
-}
+RAW_LEFT = {}
 
 
 def raw_count(text: str) -> int:

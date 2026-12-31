@@ -16,7 +16,8 @@ struct MicrosoftCalendarClient: CalendarEventEditingClient, CalendarEventLookupC
     private let base = "https://graph.microsoft.com/v1.0"
     private static let eventFields = "id,iCalUId,subject,body,start,end,isAllDay,isCancelled,location,attendees,"
         + "organizer,isOrganizer,responseStatus,onlineMeeting,webLink,showAs,type,seriesMasterId,"
-        + "sensitivity,isReminderOn,reminderMinutesBeforeStart,recurrence"
+        + "sensitivity,isReminderOn,reminderMinutesBeforeStart,recurrence,"
+        + "originalStartTimeZone,originalEndTimeZone"
 
     init(
         transport: @escaping CalendarHTTPTransport = CalendarHTTP.urlSession,
@@ -374,6 +375,7 @@ struct MicrosoftGraphEvent: Decodable {
     let isReminderOn: Bool?
     let reminderMinutesBeforeStart: Int?
     let recurrence: Recurrence?
+    let originalStartTimeZone: String?
 }
 
 extension CalendarEventResponse {
@@ -506,7 +508,11 @@ extension UnifiedCalendarEvent {
             availability: CalendarAvailability(graphShowAs: event.showAs),
             isPrivate: event.sensitivity.map { $0 == "private" || $0 == "confidential" },
             reminders: reminders,
-            repeatRule: CalendarRepeatRule(graph: event.recurrence)
+            repeatRule: CalendarRepeatRule(graph: event.recurrence),
+            timeZone: (event.originalStartTimeZone ?? event.start?.timeZone).flatMap(TimeZone.init(identifier:)),
+            timeZoneName: (event.originalStartTimeZone ?? event.start?.timeZone).flatMap {
+                TimeZone(identifier: $0) == nil ? $0 : nil
+            }
         )
     }
 

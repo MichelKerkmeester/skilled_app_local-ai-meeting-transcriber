@@ -134,7 +134,7 @@ struct CalendarScreenStripTests {
         #expect(CalendarScreenHue.nearest(hexString: "blue") == .rest)
     }
 
-    @Test("a week without all day events gives the strip no height")
+    @Test("a week without all day events gives the strip one standing row")
     func noHeight() throws {
         let fixture = try Fixture.make()
         let model = CalendarScreenModel(store: nil)
@@ -145,8 +145,11 @@ struct CalendarScreenStripTests {
             host.layoutSubtreeIfNeeded()
             return host.fittingSize.height
         }
-        #expect(height(CalendarScreenData()) == 0)
-        #expect(height(CalendarScreenData(allDayEvents: [allDay("a", "A", 10, 11)])) > 0)
+        // The row always stands, one line high when empty, so its free space can be clicked.
+        // One bar fills the same row; the height grows only past the rows that fit.
+        let empty = height(CalendarScreenData())
+        #expect(empty > 0)
+        #expect(height(CalendarScreenData(allDayEvents: [allDay("a", "A", 10, 11)])) >= empty)
     }
 
     @Test("a press on a bar chooses it, and the arrow folds the strip to counts")

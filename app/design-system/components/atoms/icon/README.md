@@ -127,7 +127,6 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 - Calendar screen column screen: `calendar-screen-column-view.swift`
 - Calendar screen panel screen: `calendar-screen-panel-view.swift`
 - Calendar screen strip screen: `calendar-screen-strip-view.swift`
-- Calendar screen: `calendar-page-view.swift`
 - Chat screen: `chat-page-view.swift`
 - Chat skills manager screen: `chat-skills-manager-view.swift`
 - Components screen: `design-system/components-screen.swift`
@@ -230,7 +229,6 @@ A Phosphor glyph drawn as a SwiftUI vector at one of five sizes.
 
 - Accessibility permission guide controller file: `accessibility-permission-guide-controller.swift`
 - Activity list layout file: `activity-list-layout.swift`
-- Calendar detail pane file: `calendar-detail-pane.swift`
 - Calendar event editing file: `calendar-event-editing.swift`
 - Calendar integration views file: `calendar-integration-views.swift`
 - Calendar screen commit file: `calendar-screen-commit.swift`

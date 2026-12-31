@@ -6,11 +6,11 @@ Calendar shows recorded meetings and calendar events by day, week and month.
 
 | Fact | Value |
 |---|---|
-| Opens from | The sidebar and Command-8. An unset stored choice means this page is on |
+| Opens from | The sidebar and Command-8 |
 | Main code | [`calendar-screen.swift`](../../../native/sources/native-app/calendar-screen.swift) and the other `calendar-screen*.swift` files |
 | Words | [`calendar-screen-copy.swift`](../../../native/sources/native-app/calendar-screen-copy.swift) and the other screen copy files |
 
-A stored false brings the older Calendar page back, whose root view stands in `calendar-page-view.swift`.
+This is the only calendar page.
 
 ## What you can do
 
@@ -77,6 +77,25 @@ A stored false brings the older Calendar page back, whose root view stands in `c
 | Month with plain events | Timed events without a meeting in their days, a step quieter than meetings | [View](./screenshots/calendar-screen-month-plain-events.png) |
 | Switch at 150 percent | The week with the switch on at 150 percent | [View](./screenshots/calendar-screen-events-without-meeting-150.png) |
 | Switch in a narrow window | The column over the grid, its switch row last under the list | [View](./screenshots/calendar-screen-events-without-meeting-narrow.png) |
+| Add to meetings at the foot | The quiet button beside the icons of an event no meeting stands behind | [View](./screenshots/calendar-screen-add-meetings.png) |
+| Add to meetings at 240 points | The foot gives its label up before it wraps | [View](./screenshots/calendar-screen-add-meetings-240.png) |
+| Add to meetings at 150 percent | The same foot, one line, at 150 percent | [View](./screenshots/calendar-screen-add-meetings-150.png) |
+| Trash in the form foot | The quiet trash at the leading edge of a stored event's form | [View](./screenshots/calendar-screen-add-trash.png) |
+| The trash's question | The same delete question the panel foot asks | [View](./screenshots/calendar-screen-add-trash-open.png) |
+| Trash at 240 points | Trash and Cancel remain whole | [View](./screenshots/calendar-screen-add-trash-240.png) |
+| Trash at 150 percent | The same foot at 150 percent | [View](./screenshots/calendar-screen-add-trash-150.png) |
+| The standing all day row | One line high over a week without all day events | [View](./screenshots/calendar-screen-add-allday.png) |
+| The free cell's draft | A click on the free cell makes an all day draft on that day | [View](./screenshots/calendar-screen-add-allday-open.png) |
+| The all day form at 240 points | The draft the free cell makes, at 240 points of panel | [View](./screenshots/calendar-screen-add-allday-240.png) |
+| The standing row at 150 percent | The row keeps its height at 150 percent | [View](./screenshots/calendar-screen-add-allday-150.png) |
+| The zone word | The word beside All day in a new draft's form, with its caret | [View](./screenshots/calendar-screen-add-zone.png) |
+| The zone menu | This Mac, then recent, then all, with a search field | [View](./screenshots/calendar-screen-add-zone-open.png) |
+| The zone menu at 240 points | The search field and rows remain readable | [View](./screenshots/calendar-screen-add-zone-open-240.png) |
+| The zone menu at 150 percent | The rows stay whole at 150 percent | [View](./screenshots/calendar-screen-add-zone-open-150.png) |
+| The type row | Event, Focus time, Out of office on a primary Google calendar | [View](./screenshots/calendar-screen-add-type.png) |
+| The type menu | The three choices open from the row | [View](./screenshots/calendar-screen-add-type-open.png) |
+| The type menu at 240 points | The choices remain readable | [View](./screenshots/calendar-screen-add-type-open-240.png) |
+| The type menu at 150 percent | The choices stay whole at 150 percent | [View](./screenshots/calendar-screen-add-type-open-150.png) |
 
 ## Rules
 

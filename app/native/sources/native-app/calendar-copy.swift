@@ -7,25 +7,15 @@
 enum CalendarCopy {
     /// The pane beside the week and the month.
     enum DetailPane {
-        static let nothingThisWeek = "Nothing this week"
         static let summary = "Summary"
         static let lastTime = "Last time"
-        static let nothingFromBefore = "Nothing from before"
         static let addToMeetings = "Add to meetings"
         static let open = "Open"
         static let stop = "Stop"
         static let play = "Play"
-        static let recorded = "Recorded"
-        static let toCome = "To come"
 
         static func openTasks(_ count: Int) -> String {
             count == 1 ? "1 open task" : "\(count) open tasks"
-        }
-
-        static func startsIn(_ startsIn: String) -> String { "· \(startsIn)" }
-
-        static func rowLabel(title: String, time: String, duration: String, startsIn: String?) -> String {
-            "\(title), \(time), \(duration)\(startsIn.map { ", \($0)" } ?? "")"
         }
     }
 
@@ -183,8 +173,6 @@ enum CalendarCopy {
         static let noMeetings = "no meetings"
         static let chosen = "Chosen"
 
-        static func more(_ moreCount: Int) -> String { "\(moreCount) more" }
-
         static func recordedCount(_ recorded: Int) -> String { "\(recorded) recorded" }
 
         static func upcomingCount(_ upcoming: Int) -> String { "\(upcoming) to come" }
@@ -196,12 +184,9 @@ enum CalendarCopy {
 
     /// The Calendar page's bars, cards, hours and picker.
     enum Page {
-        static let moveByWeek = "Previous or next week"
-        static let moveByDay = "Previous or next day"
         static let openMeeting = "Open meeting"
         static let backToToday = "Back to today"
         static let backToTodayHelp = "Back to today (T)"
-        static let joinNextMeeting = "Join next meeting"
         static let previousDay = "Previous day"
         static let nextDay = "Next day"
         static let previousWeek = "Previous week"
@@ -210,16 +195,10 @@ enum CalendarCopy {
         static let nextMonth = "Next month"
         static let detailPaneWidth = "Details pane width"
         static let chooseADay = "Choose a day"
-        static let openChosenMeeting = "Open chosen meeting"
-        static let openDay = "Open day"
         static let view = "View"
         static let hideCalendarAccessHelp = "Hide. Settings, Meetings turns it back on"
         static let loading = "Loading…"
         static let nothingRecordedOnThisDay = "Nothing recorded on this day"
-        static let leftOpen = "Left open"
-        static let prepare = "Prepare"
-        static let expanded = "Expanded"
-        static let collapsed = "Collapsed"
         static let kindRecorded = "recorded"
         static let kindRecording = "recording"
         static let kindUpcoming = "upcoming"
@@ -229,32 +208,8 @@ enum CalendarCopy {
             "\(failure.hasSuffix(".") ? String(failure.dropLast()) : failure). Recorded meetings still show."
         }
 
-        static func dayPickerLabel(title: String, facts: String) -> String {
-            "\(title), \(facts). \(Self.chooseADay)"
-        }
-
         static func meetings(_ count: Int) -> String {
             count == 1 ? "1 meeting" : "\(count) meetings"
-        }
-
-        static func openTasks(_ count: Int) -> String {
-            count == 1 ? "1 open task" : "\(count) open tasks"
-        }
-
-        static func cardTitle(_ title: String, time: String) -> String {
-            "\(title), \(time)"
-        }
-
-        static func cardWithAttendees(_ title: String, time: String, attendees: [String]) -> String {
-            "\(title), \(time)\(attendees.isEmpty ? "" : ", with \(attendees.joined(separator: ", "))")"
-        }
-
-        static func finishedCardLabel(_ title: String, time: String, duration: String) -> String {
-            "\(title), \(time), \(duration)"
-        }
-
-        static func finishedLabel(_ count: Int) -> String {
-            count == 1 ? "Finished today, 1 meeting" : "Finished today, \(count) meetings"
         }
     }
 
@@ -271,7 +226,6 @@ enum CalendarCopy {
         static let today = "Today"
         static let markDone = "Mark as done"
         static let markNotDone = "Mark as not done"
-        static let nothingLeftOpen = "Nothing left open."
         static let nothingOnThisDay = "Nothing on this day"
 
         static func taskToggleLabel(isDone: Bool, title: String) -> String {

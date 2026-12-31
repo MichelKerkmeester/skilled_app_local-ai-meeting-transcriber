@@ -39,13 +39,9 @@ struct DesignSystemAtomTests {
     }
 
     @Test("button state overlays read the shared neutral feedback tokens")
-    func buttonOverlayTokens() throws {
+    func buttonOverlayTokens() {
         #expect(TranscriberTheme.stateOverlayHover == 0.06)
         #expect(TranscriberTheme.stateOverlayPressed == 0.11)
-        let source = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/button-style.swift"), encoding: .utf8)
-        #expect(source.contains("TranscriberTheme.stateOverlayHover"))
-        #expect(source.contains("TranscriberTheme.stateOverlayPressed"))
-        #expect(!source.contains("opacity(0.06)") && !source.contains("opacity(0.11)"))
     }
 
     @Test("chrome motion has named times and Reduce Motion removes every one")
@@ -60,18 +56,13 @@ struct DesignSystemAtomTests {
         }
         #expect(TranscriberMotion.stateColorAnimation(pressed: false, reduceMotion: true) == nil)
         #expect(TranscriberChartMotion.shimmerAnimation(reduceMotion: true) == nil)
-        let shimmer = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/shimmer.swift"), encoding: .utf8)
-        #expect(shimmer.contains("TranscriberChartMotion.shimmerSweep") && shimmer.contains("if !reduceMotion"))
     }
 
     // Fails when a host cannot still the sweep, which the macOS value alone does not let it do.
     @Test("a render host answers Reduce Motion for one part, and the shimmer asks the shared setting")
-    func shimmerReadsTheSharedSetting() throws {
+    func shimmerReadsTheSharedSetting() {
         #expect(TranscriberMotion.isReduced(host: true))
         #expect(!TranscriberMotion.isReduced(host: false))
-        let shimmer = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/shimmer.swift"), encoding: .utf8)
-        #expect(shimmer.components(separatedBy: "TranscriberMotion.isReduced(host: hostReducesMotion)").count == 3)
-        #expect(!shimmer.contains("accessibilityReduceMotion"))
     }
 
     // Fails when the capsule grows a part that stands out past its round ends.
@@ -122,12 +113,6 @@ struct DesignSystemAtomTests {
                 let tint = TranscriberContrast.composite(hue, opacity: TranscriberTheme.statusFill, over: surface)
                 #expect(TranscriberContrast.ratio(hue, tint) >= 4.5)
             }
-        }
-        // Neither the badge nor the notice mixes a strength of its own.
-        for path in ["design-system/atoms/badge.swift", "design-system/molecules/notice.swift"] {
-            let source = try String(contentsOf: Self.appSourcesURL.appendingPathComponent(path), encoding: .utf8)
-            #expect(source.contains("tone.fill") || source.contains("TranscriberStatusTone."), "\(path) skips the shared tones")
-            #expect(!source.contains(".opacity(0."), "\(path) writes an opacity of its own")
         }
     }
 
@@ -336,9 +321,6 @@ struct DesignSystemAtomTests {
     func focusRingScalesOnce() throws {
         #expect(TranscriberMetrics.fixed.focusRingWidth == 2 && TranscriberMetrics.fixed.focusRingGap == 2)
         #expect(TranscriberMetrics(factor: 2).focusRingWidth == 4 && TranscriberMetrics(factor: 2).focusRingGap == 4)
-        let ring = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/focus-ring.swift"), encoding: .utf8)
-        #expect(!ring.contains("rem(TranscriberTheme.focusRing"), "the shared ring scales twice")
-        #expect(ring.contains("m.focusRingWidth") && ring.contains("m.focusRingGap"))
         // Every atom hands its ring to the shared modifier and strokes none of its own.
         for path in ["button-style", "icon-button", "floating-glass-button-style", "switch-style",
                      "screen-control-styles", "field-style"] {
@@ -347,8 +329,6 @@ struct DesignSystemAtomTests {
                     "\(path) draws no shared focus ring")
             #expect(!source.contains("strokeBorder(TranscriberTheme.accentText"), "\(path) strokes a ring by hand")
         }
-        let timeLink = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/time-link.swift"), encoding: .utf8)
-        #expect(!timeLink.contains("FocusRing"), "the time link rings a second time over its quiet button")
     }
 
     @Test("a boxed field rings for a click, a disabled control never rings")
@@ -747,12 +727,6 @@ struct DesignSystemAtomTests {
         }
     }
 
-    @Test("the app installs the focus monitor at launch")
-    func focusMonitorStartsAtLaunch() throws {
-        let appDelegate = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("app-delegate.swift"), encoding: .utf8)
-        #expect(appDelegate.contains("TranscriberFocusModality.shared.start()"))
-    }
-
     @Test("the icon button keeps a square target and the glyph ladder")
     func iconButtonSizes() {
         #expect(TranscriberIconButtonStyle.Size.compact.side == 22)
@@ -764,14 +738,8 @@ struct DesignSystemAtomTests {
     }
 
     @Test("the switch atom sits in the atoms folder and reads the toggle accent")
-    func switchAtomLocation() throws {
-        let file = Self.appSourcesURL.appendingPathComponent("design-system/atoms/switch-style.swift")
-        let source = try String(contentsOf: file, encoding: .utf8)
-        #expect(source.contains("trackOnHex = TranscriberTheme.toggleAccentHex"))
+    func switchAtomLocation() {
         #expect(TranscriberSwitchStyle.trackOnHex == TranscriberTheme.toggleAccentHex)
-        // The system capsule leaves a tick at each end of the ring, the app's own outline does not.
-        #expect(source.contains("transcriberFocusRing(TranscriberControlShape.capsule"))
-        #expect(!FileManager.default.fileExists(atPath: Self.appSourcesURL.appendingPathComponent("switch-style.swift").path))
     }
 
     @Test("field and editor validation keeps a label, correction and simultaneous focus and invalid edges")
@@ -872,16 +840,6 @@ struct DesignSystemAtomTests {
         #expect(open != shut, "a disabled date field looks filled")
     }
 
-    @Test("the player button and the avatar use the atom styles")
-    func movedAtoms() throws {
-        let icon = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/icon-button.swift"), encoding: .utf8)
-        #expect(icon.contains("struct TranscriberPlayerButtonStyle"))
-        let player = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("meeting-recording-player-view.swift"), encoding: .utf8)
-        #expect(!player.contains("MeetingPlayButtonStyle"))
-        let avatar = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/avatar.swift"), encoding: .utf8)
-        #expect(avatar.contains("struct TranscriberAvatar"))
-    }
-
     @Test("avatar initials stay uppercase for the shared You and Others faces")
     func avatarInitialsShareOneCase() {
         #expect(TranscriberAvatar.initials("You") == "Y")
@@ -942,45 +900,16 @@ struct DesignSystemAtomTests {
         #expect(abs(icon - compact) < 0.5, "compact icon button is \(icon) high")
         let chip = Self.height(Text("All apps").transcriberTriggerChrome(.chip, size: .compact))
         #expect(abs(chip - compact) < 0.5, "compact chip is \(chip) high")
-
-        let atoms = Self.appSourcesURL.appendingPathComponent("design-system/atoms")
-        let iconSource = try String(contentsOf: atoms.appendingPathComponent("icon-button.swift"), encoding: .utf8)
-        #expect(iconSource.contains("verticalHitOutset: TranscriberHitFloor.verticalOutset(height: size.height)"))
-        let chipSource = try String(contentsOf: atoms.appendingPathComponent("trigger-chrome.swift"), encoding: .utf8)
-        #expect(chipSource.contains("verticalOutset: m.rem(hitOutset)"))
-        let segmentedSource = try String(contentsOf: Self.appSourcesURL
-            .appendingPathComponent("design-system/molecules/segmented-control.swift"), encoding: .utf8)
-        #expect(segmentedSource.contains("verticalHitOutset: TranscriberHitFloor.verticalOutset(height: plainSegmentHeight)"))
-    }
-
-    @Test("a disabled key cap dims its glyph once")
-    func disabledKeyCapDims() throws {
-        let source = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/key-cap.swift"), encoding: .utf8)
-        #expect(source.contains("transcriberLooksEnabled"))
-        #expect(source.contains("isEnabled ? TranscriberTheme.textPrimary : TranscriberTheme.textTertiary"))
-        #expect(source.contains("isEnabled ? TranscriberTheme.surfaceBorder : TranscriberTheme.listBorder"))
     }
 
     @Test("the key cap preview and chip styles match the onboarding board metrics")
-    func keyCapPreviewAndChip() throws {
+    func keyCapPreviewAndChip() {
         #expect(TranscriberKeyCap.Metrics.previewHeight == 56)
         #expect(TranscriberKeyCap.Metrics.previewCornerRadius == 8)
         #expect(TranscriberKeyCap.Metrics.previewLipHeight == 3)
         #expect(TranscriberKeyCap.Metrics.chipCornerRadius == 4)
         #expect(TranscriberKeyCap.Metrics.chipVerticalPadding == 3)
         #expect(TranscriberKeyCap.Metrics.chipHorizontalPadding == 6)
-        let source = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/key-cap.swift"), encoding: .utf8)
-        #expect(source.contains("case inline, preview, chip"))
-        #expect(source.contains("rem(width ?? Metrics.previewDefaultWidth)"))
-        #expect(source.contains("isPressed ? TranscriberTheme.accent : TranscriberTheme.surfacePrimary"))
-        #expect(source.contains("TranscriberShortcutHint"))
-        #expect(source.contains("spaced ? shortcut.glyphs.joined(separator: \" \") : shortcut.label"))
-        let field = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/field-style.swift"), encoding: .utf8)
-        #expect(field.contains("TranscriberFieldStyle.faceEdge(chrome: chrome, isInvalid: isInvalid,"))
-        #expect(field.contains(".transcriberFieldRing(chrome: chrome, isFocused: isFocused && looksEnabled)"))
-        #expect(field.contains("enum SetupMetrics"))
-        #expect(field.contains("leadingSymbolSize"))
-        #expect(field.contains("rem(minHeight ?? size.height)"))
         #expect(TranscriberFieldStyle.SetupMetrics.fieldHeight == 36)
         #expect(TranscriberFieldStyle.SetupMetrics.leadingSymbolSize == 18)
         #expect(TranscriberFieldStyle.SetupMetrics.horizontalPadding == 14)

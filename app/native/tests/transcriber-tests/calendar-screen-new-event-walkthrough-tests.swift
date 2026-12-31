@@ -42,7 +42,6 @@ struct CalendarScreenNewEventWalkthroughTests {
         fixture.controller.calendarAnswers.setCalendars([calendar(role: role)], for: google.id)
         fixture.appState.selectedTab = .calendar
         fixture.appState.calendarPageDay = date(10)
-        fixture.appState.usesCalendarScreen = true
         let provider = FakeCalendarProvider()
         let model = CalendarScreenModel(store: nil)
         let gate = CalendarScreenCommit(
@@ -245,7 +244,6 @@ struct CalendarScreenNewEventWalkthroughTests {
         fixture.controller.refreshCalendarAccounts()
         fixture.appState.selectedTab = .calendar
         fixture.appState.calendarPageDay = Self.date(10)
-        fixture.appState.usesCalendarScreen = true
         let model = CalendarScreenModel(store: nil)
         let gate = CalendarScreenCommit(
             appState: fixture.appState, controller: fixture.controller, model: model, store: nil)

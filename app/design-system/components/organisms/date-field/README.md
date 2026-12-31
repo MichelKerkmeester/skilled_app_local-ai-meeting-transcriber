@@ -120,7 +120,7 @@ A date entry control with its own calendar panel and a typed date entry.
 
 <!-- component-pages:properties:start -->
 <details>
-<summary><b>All 14 properties</b></summary>
+<summary><b>All 15 properties</b></summary>
 
 | Property | Type | Default | Meaning |
 |---|---|---|---|
@@ -134,6 +134,7 @@ A date entry control with its own calendar panel and a typed date entry.
 | `alongside` | `[Date]` | `[]` | The dates of other fields as wide as this one, so all of them write in one form: the longest that holds every one of these dates. |
 | `marksInvalid` | `Bool` | `false` | Draws the invalid edge for a form that already knows the date is wrong, such as an end before its start. |
 | `locale` | `Locale` | `.autoupdatingCurrent` | The locale the calendar reads. |
+| `timeZone` | `TimeZone?` | `nil` | The zone the field shows and reads in; nil keeps the locale calendar's own zone. A form whose draft stands in another zone passes it, so the day named matches the clock times. |
 | `now` | `() -> Date` | `Date.init` | The current date the part reads. |
 | `onTyping` | `((TranscriberTypedDate?) -> Void)?` | `nil` | Told what the text says on every keystroke, and nil once the field shows its own date again. |
 | `onSubmit` | `() -> Void` | `{}` | Called after Return has committed the typed date, so the form can make its one decision. |

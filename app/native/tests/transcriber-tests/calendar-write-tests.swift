@@ -183,20 +183,21 @@ enum WriteFixture {
 
     static func date(_ text: String) -> Date { ISO8601DateFormatter().date(from: text)! }
 
-    static func writer(_ provider: FakeCalendarProvider, mac: FakeMacStore? = nil) -> CalendarWriter {
+    static func writer(_ provider: FakeCalendarProvider, mac: FakeMacStore? = nil,
+                       macZone: TimeZone = utc) -> CalendarWriter {
         let store = mac ?? FakeMacStore()
-        return CalendarWriter { account, calendar in
+        return CalendarWriter(macZone: macZone) { account, calendar in
             switch account?.provider {
             case .google?:
                 CalendarGoogleBackend(
-                    calendar: calendar, transport: provider.transport, token: { _ in "token" }, timeZone: utc,
+                    calendar: calendar, transport: provider.transport, token: { _ in "token" }, timeZone: macZone,
                     pause: {})
             case .microsoft?:
                 CalendarMicrosoftBackend(
                     calendar: calendar, accountEmail: "me@example.com", transport: provider.transport,
-                    token: { _ in "token" }, timeZone: utc)
+                    token: { _ in "token" }, timeZone: macZone)
             default:
-                CalendarMacBackend(calendar: calendar, store: store)
+                CalendarMacBackend(calendar: calendar, store: store, timeZone: macZone)
             }
         }
     }
@@ -1084,5 +1085,411 @@ struct CalendarWriteRetryTests {
         _ = try await (first, second)
         _ = try await writer.perform(change)
         #expect(provider.writes.count == 1)
+    }
+}
+
+// MARK: Time zones and event types
+
+@Suite("Calendar write time zones")
+@MainActor
+struct CalendarWriteTimeZoneTests {
+    /// A zone that is not this Mac's, so a test can tell the two apart.
+    private static var other: TimeZone {
+        let current = TimeZone.current.identifier
+        return TimeZone.knownTimeZoneIdentifiers.lazy
+            .map { TimeZone(identifier: $0)! }
+            .first { $0.identifier != current }!
+    }
+
+    private func googleWriter(_ provider: FakeCalendarProvider, zone: TimeZone) -> CalendarWriter {
+        CalendarWriter(macZone: zone) { _, calendar in
+            CalendarGoogleBackend(calendar: calendar, transport: provider.transport,
+                                  token: { _ in "token" }, timeZone: zone, pause: {})
+        }
+    }
+
+    private func outlookWriter(_ provider: FakeCalendarProvider, zone: TimeZone) -> CalendarWriter {
+        CalendarWriter(macZone: zone) { _, calendar in
+            CalendarMicrosoftBackend(calendar: calendar, accountEmail: "me@example.com",
+                                     transport: provider.transport, token: { _ in "token" }, timeZone: zone)
+        }
+    }
+
+    /// A Google event held in `zone`, with its moments named in UTC as Google answers them.
+    private func googleHeld(_ zone: TimeZone, start: String = "2027-01-11T09:00:00Z",
+                            end: String = "2027-01-11T09:30:00Z") -> CalendarFields {
+        WriteFixture.googleEvent(extra: [
+            "start": ["dateTime": start, "timeZone": zone.identifier],
+            "end": ["dateTime": end, "timeZone": zone.identifier],
+        ])
+    }
+
+    /// The instant an Outlook moment names: its wall clock read in its own zone word, and in UTC
+    /// when the word is one this Mac cannot read.
+    private static func outlookMoment(_ moment: CalendarFields) -> Date? {
+        guard let time = moment["dateTime"] as? String else { return nil }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
+        formatter.timeZone = (moment["timeZone"] as? String).flatMap(TimeZone.init(identifier:))
+            ?? TimeZone(identifier: "UTC")
+        return formatter.date(from: String(time.prefix(19)))
+    }
+
+    @Test("a change back to this Mac's zone writes that zone on Google, not the zone the event held")
+    func googleBackToMac() async throws {
+        let other = Self.other
+        let provider = FakeCalendarProvider()
+        let held = googleHeld(other)
+        provider.events["evt1"] = held
+        let event = WriteFixture.unified(google: held)
+        #expect(event.timeZone?.identifier == other.identifier)
+        let draft = CalendarScreenFormModel.movedToZone(CalendarEventDraft(event), to: .current, macZone: .current)
+        #expect(draft.timeZone == nil, "back to this Mac reads as no zone of its own")
+        _ = try await googleWriter(provider, zone: .current).perform(WriteFixture.change(.change(event, draft)))
+        let start = try #require(provider.writes.first?.body["start"] as? CalendarFields)
+        #expect(start["timeZone"] as? String == TimeZone.current.identifier)
+    }
+
+    @Test("a change back to this Mac's zone writes that zone on Outlook, not the zone the event held")
+    func outlookBackToMac() async throws {
+        let other = Self.other
+        let provider = FakeCalendarProvider()
+        let held = WriteFixture.outlookEvent(extra: [
+            "originalStartTimeZone": other.identifier, "originalEndTimeZone": other.identifier,
+            "start": ["dateTime": "2027-01-11T09:00:00", "timeZone": "UTC"],
+            "end": ["dateTime": "2027-01-11T09:30:00", "timeZone": "UTC"],
+        ])
+        provider.events["evt1"] = held
+        let event = WriteFixture.unified(outlook: held)
+        #expect(event.timeZone?.identifier == other.identifier)
+        let draft = CalendarScreenFormModel.movedToZone(CalendarEventDraft(event), to: .current, macZone: .current)
+        _ = try await outlookWriter(provider, zone: .current)
+            .perform(WriteFixture.change(.change(event, draft), WriteFixture.outlook))
+        let start = try #require(provider.writes.first?.body["start"] as? CalendarFields)
+        #expect(start["timeZone"] as? String == TimeZone.current.identifier)
+    }
+
+    @Test("a change back to this Mac's zone writes that zone to the Mac store")
+    func macBackToMac() async throws {
+        let other = Self.other
+        let store = FakeMacStore()
+        let start = WriteFixture.date("2027-01-11T09:00:00Z")
+        store.events["mac-1"] = [
+            "title": "Sample review", "start": start.timeIntervalSince1970,
+            "end": start.timeIntervalSince1970 + 1800, "isAllDay": false,
+            "timeZone": other.identifier, "recurrence": "",
+        ]
+        var event = UnifiedCalendarEvent(
+            id: "mac-1", title: "Sample review", startDate: start,
+            endDate: start.addingTimeInterval(1800), isAllDay: false, source: .eventKit)
+        event.calendarOccurrence = CalendarOccurrenceReference(
+            provider: .eventKit, calendarID: nil, eventID: "mac-1", originalStartTime: start)
+        event.canModify = true
+        event.timeZone = other
+        let draft = CalendarScreenFormModel.movedToZone(CalendarEventDraft(event), to: .current, macZone: .current)
+        var change = WriteFixture.change(.change(event, draft))
+        change.account = nil
+        let writer = CalendarWriter(macZone: .current) { _, calendar in
+            CalendarMacBackend(calendar: calendar, store: store, timeZone: .current)
+        }
+        _ = try await writer.perform(change)
+        let save = try #require(store.saves.first)
+        #expect(save.fields["timeZone"] as? String == TimeZone.current.identifier)
+    }
+
+    @Test("an ordinary edit never writes the zone to the Mac store, and undo neither")
+    func macOrdinaryEditsKeepZone() async throws {
+        let other = Self.other
+        let start = WriteFixture.date("2027-01-11T09:00:00Z")
+
+        func macEvent(_ id: String, zone: TimeZone?, allDay: Bool = false) -> UnifiedCalendarEvent {
+            var event = UnifiedCalendarEvent(
+                id: id, title: "Sample review", startDate: start,
+                endDate: start.addingTimeInterval(allDay ? 86_400 : 1800), isAllDay: allDay, source: .eventKit)
+            event.calendarOccurrence = CalendarOccurrenceReference(
+                provider: .eventKit, calendarID: nil, eventID: id, originalStartTime: start)
+            event.canModify = true
+            event.timeZone = zone
+            return event
+        }
+
+        func perform(_ store: FakeMacStore, _ event: UnifiedCalendarEvent,
+                     _ edit: (inout CalendarEventDraft) -> Void) async throws -> CalendarFields {
+            var draft = CalendarEventDraft(event)
+            edit(&draft)
+            var change = WriteFixture.change(.change(event, draft))
+            change.account = nil
+            let writer = CalendarWriter(macZone: .current) { _, calendar in
+                CalendarMacBackend(calendar: calendar, store: store, timeZone: .current)
+            }
+            _ = try await writer.perform(change)
+            return try #require(store.saves.last).fields
+        }
+
+        // A title edit of an event without a zone writes no zone word.
+        let plain = FakeMacStore()
+        plain.events["mac-1"] = [
+            "title": "Sample review", "start": start.timeIntervalSince1970,
+            "end": start.timeIntervalSince1970 + 1800, "isAllDay": false, "recurrence": "",
+        ]
+        let titleOnly = try await perform(plain, macEvent("mac-1", zone: nil)) { $0.title = "Other words" }
+        #expect(titleOnly["timeZone"] == nil)
+
+        // A time edit of a zoned event writes no zone word either.
+        let zoned = FakeMacStore()
+        zoned.events["mac-1"] = [
+            "title": "Sample review", "start": start.timeIntervalSince1970,
+            "end": start.timeIntervalSince1970 + 1800, "isAllDay": false,
+            "timeZone": other.identifier, "recurrence": "",
+        ]
+        let moved = try await perform(zoned, macEvent("mac-1", zone: other)) {
+            $0.moveStart(to: start.addingTimeInterval(3600))
+        }
+        #expect(moved["timeZone"] == nil)
+        #expect(zoned.events["mac-1"]?["timeZone"] as? String == other.identifier)
+
+        // An all day edit writes no zone word.
+        let allDay = FakeMacStore()
+        allDay.events["mac-1"] = [
+            "title": "Sample review", "start": start.timeIntervalSince1970,
+            "end": start.timeIntervalSince1970 + 86_400, "isAllDay": true, "recurrence": "",
+        ]
+        let allDayFields = try await perform(allDay, macEvent("mac-1", zone: nil, allDay: true)) {
+            $0.title = "Other words"
+        }
+        #expect(allDayFields["timeZone"] == nil)
+
+        // A new event without a chosen zone writes none; with one, it writes that zone.
+        let made = FakeMacStore()
+        var newDraft = WriteFixture.newDraft()
+        var create = WriteFixture.change(.create(newDraft))
+        create.account = nil
+        let writer = CalendarWriter(macZone: .current) { _, calendar in
+            CalendarMacBackend(calendar: calendar, store: made, timeZone: .current)
+        }
+        _ = try await writer.perform(create)
+        #expect(try #require(made.saves.last).fields["timeZone"] == nil)
+        newDraft.timeZone = other
+        var zoned2 = WriteFixture.change(.create(newDraft))
+        zoned2.account = nil
+        _ = try await writer.perform(zoned2)
+        #expect(try #require(made.saves.last).fields["timeZone"] as? String == other.identifier)
+
+        // Undo of a title edit writes no zone word.
+        let undone = FakeMacStore()
+        undone.events["mac-1"] = [
+            "title": "Sample review", "start": start.timeIntervalSince1970,
+            "end": start.timeIntervalSince1970 + 1800, "isAllDay": false, "recurrence": "",
+        ]
+        let event = macEvent("mac-1", zone: nil)
+        var change = WriteFixture.change(.change(event, {
+            var draft = CalendarEventDraft(event)
+            draft.title = "Other words"
+            return draft
+        }()))
+        change.account = nil
+        let undoWriter = CalendarWriter(macZone: .current) { _, calendar in
+            CalendarMacBackend(calendar: calendar, store: undone, timeZone: .current)
+        }
+        _ = try await undoWriter.perform(change)
+        _ = try await undoWriter.undo()
+        #expect(try #require(undone.saves.last).fields["timeZone"] == nil)
+    }
+
+    @Test("undo of a zone change puts the zone and both moments back on all three providers")
+    func undoZoneChange() async throws {
+        let other = Self.other
+        let third = TimeZone(identifier: "Asia/Tokyo")!
+        #expect(third.identifier != other.identifier && third.identifier != TimeZone.current.identifier)
+
+        // Google.
+        let google = FakeCalendarProvider()
+        let held = googleHeld(other)
+        google.events["evt1"] = held
+        let googleEvent = WriteFixture.unified(google: held)
+        let googleDraft = CalendarScreenFormModel.movedToZone(
+            CalendarEventDraft(googleEvent), to: third, macZone: .current)
+        let googleW = googleWriter(google, zone: .current)
+        _ = try await googleW.perform(WriteFixture.change(.change(googleEvent, googleDraft)))
+        _ = try await googleW.undo()
+        #expect(WriteFixture.same(google.events["evt1"]!, held))
+
+        // Outlook.
+        let outlook = FakeCalendarProvider()
+        let heldOutlook = WriteFixture.outlookEvent(extra: [
+            "originalStartTimeZone": other.identifier, "originalEndTimeZone": other.identifier,
+            "start": ["dateTime": "2027-01-11T09:00:00", "timeZone": "UTC"],
+            "end": ["dateTime": "2027-01-11T09:30:00", "timeZone": "UTC"],
+        ])
+        outlook.events["evt1"] = heldOutlook
+        let outlookEvent = WriteFixture.unified(outlook: heldOutlook)
+        let outlookDraft = CalendarScreenFormModel.movedToZone(
+            CalendarEventDraft(outlookEvent), to: third, macZone: .current)
+        let outlookW = outlookWriter(outlook, zone: .current)
+        _ = try await outlookW.perform(WriteFixture.change(.change(outlookEvent, outlookDraft), WriteFixture.outlook))
+        _ = try await outlookW.undo()
+        // Outlook restates the way back in the event's own zone word, so the instant and the
+        // word come back, not the UTF wall clock the read happened to answer with.
+        let restored = try #require(outlook.events["evt1"]?["start"] as? CalendarFields)
+        #expect(restored["timeZone"] as? String == other.identifier)
+        #expect(Self.outlookMoment(restored) == outlookEvent.startDate)
+
+        // The Mac.
+        let store = FakeMacStore()
+        let start = WriteFixture.date("2027-01-11T09:00:00Z")
+        let heldMac: CalendarFields = [
+            "title": "Sample review", "start": start.timeIntervalSince1970,
+            "end": start.timeIntervalSince1970 + 1800, "isAllDay": false,
+            "timeZone": other.identifier, "recurrence": "",
+        ]
+        store.events["mac-1"] = heldMac
+        var macEvent = UnifiedCalendarEvent(
+            id: "mac-1", title: "Sample review", startDate: start,
+            endDate: start.addingTimeInterval(1800), isAllDay: false, source: .eventKit)
+        macEvent.calendarOccurrence = CalendarOccurrenceReference(
+            provider: .eventKit, calendarID: nil, eventID: "mac-1", originalStartTime: start)
+        macEvent.canModify = true
+        macEvent.timeZone = other
+        let macDraft = CalendarScreenFormModel.movedToZone(CalendarEventDraft(macEvent), to: third, macZone: .current)
+        var change = WriteFixture.change(.change(macEvent, macDraft))
+        change.account = nil
+        let macW = CalendarWriter(macZone: .current) { _, calendar in
+            CalendarMacBackend(calendar: calendar, store: store, timeZone: .current)
+        }
+        _ = try await macW.perform(change)
+        _ = try await macW.undo()
+        #expect(store.events["mac-1"]?["timeZone"] as? String == other.identifier)
+        #expect(store.events["mac-1"]?["start"] as? Double == start.timeIntervalSince1970)
+    }
+
+    @Test("a zone change of a series keeps its rule and moves the master through the zones, also over a daylight saving change")
+    func seriesZoneChangeAcrossDST() async throws {
+        // The master stands before the American clock change, the occurrence after it, so the
+        // offset between Oslo and New York differs between the two days.
+        let provider = FakeCalendarProvider()
+        provider.events["series1"] = WriteFixture.googleEvent(extra: [
+            "id": "series1", "recurrence": ["RRULE:FREQ=WEEKLY"],
+            "start": ["dateTime": "2027-03-07T09:00:00Z", "timeZone": "Europe/Oslo"],
+            "end": ["dateTime": "2027-03-07T09:30:00Z", "timeZone": "Europe/Oslo"],
+        ])
+        provider.events["evt1"] = WriteFixture.googleEvent(extra: [
+            "recurringEventId": "series1",
+            "start": ["dateTime": "2027-03-21T09:00:00Z", "timeZone": "Europe/Oslo"],
+            "end": ["dateTime": "2027-03-21T09:30:00Z", "timeZone": "Europe/Oslo"],
+        ])
+        var event = WriteFixture.unified(google: provider.events["evt1"]!)
+        event.isRecurring = true
+        let newYork = TimeZone(identifier: "America/New_York")!
+        let draft = CalendarScreenFormModel.movedToZone(CalendarEventDraft(event), to: newYork, macZone: .current)
+        _ = try await googleWriter(provider, zone: .current)
+            .perform(WriteFixture.change(.change(event, draft), span: .series))
+        let body = try #require(provider.writes.first?.body)
+        let start = try #require(body["start"] as? CalendarFields)
+        // The master keeps its wall clock in the new zone: 10:00 in New York on March 7, which
+        // is still standard time there, so 15:00 UTC, not the occurrence's offset applied to it.
+        #expect(start["dateTime"] as? String == "2027-03-07T15:00:00Z")
+        #expect(start["timeZone"] as? String == "America/New_York")
+        #expect(body["recurrence"] == nil, "the rule of the series was written over")
+    }
+}
+
+@Suite("Calendar write event types")
+@MainActor
+struct CalendarWriteEventTypeTests {
+    @Test("Google writes the type with its own properties and keeps a quiet type busy")
+    func googleTypeProperties() throws {
+        let backend = CalendarGoogleBackend(
+            calendar: WriteFixture.calendar(WriteFixture.google.id),
+            transport: { _ in CalendarHTTPResponse(data: Data(), statusCode: 200) },
+            token: { _ in "token" }, pause: {})
+        var draft = WriteFixture.newDraft()
+        draft.eventType = "focusTime"
+        let focus = try backend.encode(draft, [.eventType], before: nil, key: UUID())
+        #expect(focus["eventType"] as? String == "focusTime")
+        #expect(focus["focusTimeProperties"] != nil, "focusTime needs its properties beside the type")
+        #expect(focus["transparency"] as? String == "opaque", "a focus time shows as busy")
+
+        draft.eventType = "outOfOffice"
+        let away = try backend.encode(draft, [.eventType], before: nil, key: UUID())
+        #expect(away["outOfOfficeProperties"] != nil, "outOfOffice needs its properties beside the type")
+
+        // Even a show-as of free may not make a quiet type transparent.
+        draft.availability = .free
+        let both = try backend.encode(draft, [.eventType, .availability], before: nil, key: UUID())
+        #expect(both["transparency"] as? String == "opaque")
+    }
+}
+
+@Suite("Calendar write zone sources")
+@MainActor
+struct CalendarWriteZoneSourceTests {
+    @Test("the writer compares zones against the zone it was handed, not the Mac's current one")
+    func writerUsesItsOwnZone() async throws {
+        // A writer whose Mac zone is not the process's current zone: the comparison must follow
+        // the writer, so a draft back at the writer's zone writes no zone field at all.
+        let auckland = TimeZone(identifier: "Pacific/Auckland")!
+        #expect(auckland.identifier != TimeZone.current.identifier)
+        let provider = FakeCalendarProvider()
+        let held = WriteFixture.googleEvent(extra: [
+            "start": ["dateTime": "2027-01-11T09:00:00Z", "timeZone": auckland.identifier],
+            "end": ["dateTime": "2027-01-11T09:30:00Z", "timeZone": auckland.identifier],
+        ])
+        provider.events["evt1"] = held
+        let event = WriteFixture.unified(google: held)
+        // The form read this event against the writer's zone and the person chose that zone
+        // again: the draft names no zone of its own, which is the writer's zone.
+        let draft = CalendarScreenFormModel.movedToZone(CalendarEventDraft(event), to: auckland, macZone: auckland)
+        #expect(draft.timeZone == nil)
+        var titled = draft
+        titled.title = "Other words"
+        let writer = CalendarWriter(macZone: auckland) { _, calendar in
+            CalendarGoogleBackend(calendar: calendar, transport: provider.transport,
+                                  token: { _ in "token" }, timeZone: auckland, pause: {})
+        }
+        _ = try await writer.perform(WriteFixture.change(.change(event, titled)))
+        let body = try #require(provider.writes.first?.body)
+        #expect(body.keys.sorted() == ["summary"], "a no-op zone choice rewrote the times: \(body.keys)")
+    }
+
+    @Test("Outlook's unreadable zone name stays on the event as a name, not as this Mac's zone")
+    func unreadableZoneNameKept() throws {
+        let held = WriteFixture.outlookEvent(extra: [
+            "originalStartTimeZone": "W. Europe Standard Time",
+            "originalEndTimeZone": "W. Europe Standard Time",
+        ])
+        let event = WriteFixture.unified(outlook: held)
+        #expect(event.timeZone == nil)
+        #expect(event.timeZoneName == "W. Europe Standard Time")
+        // A readable name stays a zone and carries no raw name.
+        let readable = WriteFixture.unified(outlook: WriteFixture.outlookEvent())
+        #expect(readable.timeZone != nil)
+        #expect(readable.timeZoneName == nil)
+    }
+
+    @Test("a time edit on an Outlook event with a Windows zone name keeps the moment")
+    func windowsZoneNameKeepsTheMoment() async throws {
+        let provider = FakeCalendarProvider()
+        provider.events["evt1"] = WriteFixture.outlookEvent(extra: [
+            "originalStartTimeZone": "W. Europe Standard Time",
+            "originalEndTimeZone": "W. Europe Standard Time",
+            "recurrence": [
+                "pattern": ["type": "weekly", "interval": 1, "daysOfWeek": ["monday"]],
+                "range": ["type": "noEnd", "startDate": "2027-01-11"],
+            ],
+        ])
+        let event = WriteFixture.unified(outlook: provider.events["evt1"]!)
+        #expect(event.timeZone == nil, "the fixture must hold a zone name the Mac cannot read")
+        // Outlook reads the clock in the zone named beside it, so a UTC clock beside the Windows
+        // name would move the event by its offset.
+        _ = try await WriteFixture.writer(provider).perform(
+            WriteFixture.change(WriteFixture.moved(event), WriteFixture.outlook))
+        let body = try #require(provider.writes.first?.body)
+        let start = try #require(body["start"] as? CalendarFields)
+        let end = try #require(body["end"] as? CalendarFields)
+        #expect(start["timeZone"] as? String == "UTC")
+        #expect(end["timeZone"] as? String == "UTC")
+        #expect(start["dateTime"] as? String == "2027-01-11T11:00:00")
+        #expect(end["dateTime"] as? String == "2027-01-11T11:30:00")
     }
 }

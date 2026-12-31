@@ -1548,11 +1548,11 @@ See [`meetings-library/today-overview.md`](meetings-library/today-overview.md) f
 
 #### Description
 
-The Calendar page shows a calendar column at the left, one head row with New event, Ask, Actions, the view menu, Today and the arrows, an all-day strip that folds, a grid of one to nine days or the month's week rows, and a details panel at the right. Day, Week, Month and the digit keys 1 to 9 choose what the grid shows, and N and B choose the next and the previous event. A click or a double click on free time starts a new event, whose block stands in the colour of the calendar it lands in, a drag moves, resizes or copies a block, and the panel shows the chosen meeting or event, the day a month press chose, or the form of a new event. The page opens from the sidebar, from the Calendar button in the Today header, from Actions and from the View menu on Command 8. It reads only the range it shows and only the calendars it shows, under the page's own stored lists, and writes none of the upcoming lists. The older page still exists behind a stored choice: a stored false under `calendar.screen.enabled` brings it back.
+The Calendar page shows a calendar column at the left, one head row with New event, Ask, Actions, the view menu, Today and the arrows, an all-day strip that folds, a grid of one to nine days or the month's week rows, and a details panel at the right. Day, Week, Month and the digit keys 1 to 9 choose what the grid shows, and N and B choose the next and the previous event. A click or a double click on free time starts a new event, whose block stands in the colour of the calendar it lands in, a drag moves, resizes or copies a block, and the panel shows the chosen meeting or event, the day a month press chose, or the form of a new event. The page opens from the sidebar, from the Calendar button in the Today header, from Actions and from the View menu on Command 8. It reads only the range it shows and only the calendars it shows, under the page's own stored lists, and writes none of the upcoming lists. It is the only calendar page.
 
 #### Current Reality
 
-Fork feature `calendar-day-view`, implemented by the fork feature `calendar-like-notion`. The page a person sees starts at `CalendarScreen` in `calendar-screen.swift`, and an unset stored choice means on. The older page starts at `CalendarPageView` in `calendar-page-view.swift`, and its day rules start at `CalendarPageModel` in `calendar-page-model.swift`.
+Fork feature `calendar-day-view`, implemented by the fork feature `calendar-like-notion`. The page starts at `CalendarScreen` in `calendar-screen.swift`, and its shared day rules start at `CalendarPageModel` in `calendar-page-model.swift`.
 
 #### Source Files
 

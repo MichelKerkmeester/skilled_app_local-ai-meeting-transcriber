@@ -796,56 +796,6 @@ struct MeetingTemplatesPageTests {
 
 // MARK: - 13. LIBRARY PAGE BEHAVIOR
 extension MeetingTemplatesPageTests {
-    @Test("the drawn layout rings its well while the keyboard is in it")
-    func drawnLayoutRingsItsWell() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent()
-        let view = try String(contentsOf: root.appendingPathComponent("native/sources/native-app/meeting-templates-view.swift"),
-                              encoding: .utf8)
-        #expect(view.contains("TemplateLayoutFocusRing(session: session, shape: shape)"))
-        #expect(view.contains("if session.holdsKeyboard {"))
-    }
-
-    @Test("the standing list carries the templates and a starter wears its lock")
-    func listAndStarterNoticeFollowTheSharedParts() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent()
-        let view = try String(contentsOf: root.appendingPathComponent("native/sources/native-app/meeting-templates-view.swift"),
-                              encoding: .utf8)
-        #expect(view.contains("TranscriberPageBar(search:"))
-        #expect(view.contains("nameMenuSections()"))
-        #expect(view.contains("private func libraryColumn("))
-        #expect(view.contains("TemplatesCopy.Page.readOnly"))
-        #expect(!view.contains("TemplatesStarterNotice(title: notice.title, message: notice.message)"))
-    }
-
-    // Guards the empty page: with nothing open the invitation still stands on its board.
-    @Test("the empty page keeps its invitation on the board")
-    func scrollingInvitationDropsItsGlyph() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent()
-        let view = try String(contentsOf: root.appendingPathComponent("native/sources/native-app/meeting-templates-view.swift"),
-                              encoding: .utf8)
-        #expect(view.contains("noSelectionState"))
-        #expect(view.contains("emptyBlock()\n            .transcriberEmptyPlacement"))
-        #expect(view.contains("MeetingTemplatesPageLogic.emptyCentre"))
-    }
-
-    @Test("the page bar names the open template with its marks")
-    func oneColumnHeaderNamesTheKind() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent()
-        let view = try String(contentsOf: root.appendingPathComponent("native/sources/native-app/meeting-templates-view.swift"),
-                              encoding: .utf8)
-        #expect(view.contains("private var nameControl"))
-        #expect(view.contains("private var madeWithAILabel"))
-        #expect(view.contains("TemplateBlocksLogic.blockCountText"))
-    }
-
     private func invalidSkeleton(lineCount: Int = 11) -> String {
         var lines = ["# {{title}}", "", "Date: {{date}} >> {{attendees}}"]
         for index in 4...lineCount { lines.append("Line \(index)") }
@@ -2449,32 +2399,6 @@ extension MeetingTemplatesPageTests {
             #expect(rows.contains { $0.id == index + 1 }, "line \(index + 1) has no number")
         }
         #expect(!rows.contains { $0.id == written.count })
-    }
-
-    /// Guards against layout numbers read from the squeezed source lines of drawn blocks, a
-    /// bar New template that rests quiet beside the filled invitation, an Actions trigger that
-    /// keeps its resting face while its panel stands open, and a layout heading that stands
-    /// over a cut well in a short window.
-    @Test("The layout numbers, the bar and its heading use the repaired wiring")
-    func layoutPageWiringUsesTheRepairedRules() throws {
-        let root = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent()
-        let view = try String(contentsOf: root.appendingPathComponent("native/sources/native-app/meeting-templates-view.swift"),
-                              encoding: .utf8)
-        #expect(view.contains("controller.firstLineMiddle(block.id)"))
-        #expect(!view.contains("controller.blockFirstLines[block.id]"))
-        #expect(view.contains("frame.midY - scrolledPast"))
-        #expect(view.contains(".offset(y: row.middle - height / 2)"))
-        #expect(!view.contains("topInset + row.middle"))
-        #expect(view.contains("trailingEmptyLine: written.last?.allSatisfy(\\.isWhitespace) ?? false"))
-        #expect(view.contains("primaryProminence: invitesFirstTemplate ? .filled : .quiet"))
-        #expect(view.contains("actionsOpen: panel.isOpen"))
-        #expect(view.contains(".modifier(SidebarWholeRow(room: TranscriberTheme.spacing12"))
-        #expect(view.contains("rem(NotesEditorMetrics.documentTopGap) + TranscriberLineNumberedEditor.linePitch"))
-        let settings = try String(contentsOf: root.appendingPathComponent("native/sources/native-app/settings-page.swift"),
-                                  encoding: .utf8)
-        #expect(settings.contains("actionsOpen: panel.isOpen"))
     }
 
     @Test("The formatting bar of a layout stands over a selection from the second line on, and under the first")

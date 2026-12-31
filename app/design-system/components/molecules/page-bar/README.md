@@ -146,7 +146,6 @@ The bar under a page's window title, with the page content at the left and contr
 <!-- component-pages:where-used:start -->
 ### Screens
 
-- Calendar screen: `calendar-page-view.swift`
 - Components screen: `design-system/components-screen.swift`
 - Dictionary screen: `dictionary-view.swift`
 - Insights ranking screen: `insights-ranking-view.swift`

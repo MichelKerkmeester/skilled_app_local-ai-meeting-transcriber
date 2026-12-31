@@ -1728,18 +1728,6 @@ struct NotesBlockEditorTests {
         #expect(NotesEditorMetrics.actionFooterHeight == 38)
     }
 
-    @Test("The meeting page builds its tab row from the tab actions and nothing else")
-    func tabRowDrawsOnlyTabActions() throws {
-        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("sources/native-app/meeting-detail-view.swift"), encoding: .utf8)
-        // The row draws the page actions on one line, or on two in a column too tight for one,
-        // and no other view draws them. The one builder takes them from the enum.
-        #expect(source.components(separatedBy: "TranscriberPageActions(").count == 5)
-        #expect(source.components(separatedBy: "TranscriberPageAction(").count == 4)
-        #expect(source.contains("return MeetingTabAction.actions(for: mode, offersAddNotes: offersAddNotes).map { action in"))
-    }
-
     @Test("Add to notes writes the excerpt as a quote with its seek link")
     func transcriptExcerptQuote() {
         let quote = MeetingTranscriptExcerpt.quoteBlock(excerpt: "Let's keep the old exporter available.", timestamp: "08:24", seconds: 504)

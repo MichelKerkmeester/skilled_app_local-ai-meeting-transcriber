@@ -391,11 +391,14 @@ struct SetupChecklistTests {
             .flatMap(\.actions).contains { $0.title == SetupChecklistLogic.reopenActionTitle })
         // Models has two menus, the full list and the job cards. Each page hands the row over
         // in every menu it draws, so no page leaves the person without it.
-        for (file, menus) in [("models-view.swift", 2), ("folders-page.swift", 1), ("calendar-page-view.swift", 1)] {
+        for (file, menus) in [("models-view.swift", 2), ("folders-page.swift", 1)] {
             let source = try sourceFile(file)
             #expect(source.components(separatedBy: "panelSections(dashboardSidebar, setUpAgain:").count - 1 == menus, "\(file)")
             #expect(!source.contains("panelSections(dashboardSidebar))"), "\(file)")
         }
+        // The Calendar page hands the row over in the one menu its Actions button draws.
+        let calendar = try sourceFile("calendar-screen.swift")
+        #expect(calendar.components(separatedBy: "panelSections(sidebar, setUpAgain:").count - 1 == 1)
     }
 
     @Test("checklist rows draw their edges, faces and done mark as drawn")

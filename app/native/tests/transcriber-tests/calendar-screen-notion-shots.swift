@@ -41,7 +41,6 @@ enum CalendarScreenNotionShots {
             calendar("green", name: "Green", hex: "#33B679"),
         ], for: google.id)
         fixture.appState.selectedTab = .calendar
-        fixture.appState.usesCalendarScreen = true
         fixture.appState.calendarPageDay = date(11)
     }
 

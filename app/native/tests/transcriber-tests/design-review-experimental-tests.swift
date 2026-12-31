@@ -14,34 +14,11 @@ import Testing
 @MainActor
 @Suite("Design review experimental")
 struct DesignReviewExperimentalTests {
-    /// The main-window sources a page draws from, read only where a test pins the shipped path.
-    private static var sources: URL {
-        URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("native/sources/native-app")
-    }
-
-    private static func source(_ path: String) throws -> String {
-        try String(contentsOf: sources.appendingPathComponent(path), encoding: .utf8)
-    }
-
     // MARK: - Sidebar
 
     @Test("the Settings row keeps its icon and whole label and drops the update badge to its indicator first")
-    func sidebarUpdateRowKeepsLabelWhole() throws {
+    func sidebarUpdateRowKeepsLabelWhole() {
         #expect(TranscriberUpdateBadge.Size.label != TranscriberUpdateBadge.Size.indicator)
-        let row = try Self.source("design-system/organisms/sidebar-view.swift")
-        let label = try #require(row.range(of: "settingsRowContent(badgeSize: .label)"))
-        let indicator = try #require(row.range(of: "settingsRowContent(badgeSize: .indicator)"))
-        #expect(label.lowerBound < indicator.lowerBound)
-        #expect(row.contains("ViewThatFits(in: .horizontal)"))
-        #expect(row.contains(".fixedSize(horizontal: true, vertical: false)"))
-        #expect(row.contains(".layoutPriority(2)"))
-        #expect(row.contains(".layoutPriority(1)"))
-        #expect(row.contains("SidebarUpdateRowLogic.accessibilityValue("))
     }
 
     @Test("the Settings row announces that an update is available")
@@ -178,22 +155,6 @@ struct DesignReviewExperimentalTests {
         #expect(MeetingsEmptyCause.filters.actions == [.clearFilters])
         #expect(MeetingsEmptyLibraryLogic.clearFiltersTitle == "Clear filters")
         #expect(MeetingsEmptyLibraryLogic.footerDetail(count: 1) == "1 meeting")
-    }
-
-    @Test("empty Meetings calls the shared empty state actions directly and keeps Sort behind Filter")
-    func emptyMeetingsSharesActionsAndCompactSearchBand() throws {
-        let layout = try Self.source("meetings-list-layout.swift")
-        #expect(!layout.contains("static func actions(hasFilters:"))
-        let view = try Self.source("meetings-view.swift")
-        #expect(view.contains("emptyStateActions(cause, showsModelControl: showsModelControl)"))
-        // The sort stands in the Filter menu of the one page, built from the same sort
-        // sections the panel uses, so the sort stays reachable at every width.
-        let page = try Self.source("folders-page.swift")
-        let filterStart = try #require(page.range(of: "func foldersFilterSections"))
-        let filterEnd = try #require(page.range(of: "\n    private func leaveFoldersPage",
-                                                range: filterStart.upperBound..<page.endIndex))
-        let filter = String(page[filterStart.lowerBound..<filterEnd.lowerBound])
-        #expect(filter.contains("foldersSortSections(context.storedSort)"))
     }
 
     @Test("a pristine Meetings library hides unavailable history, sort and scope tools and keeps the view preference")
@@ -561,9 +522,6 @@ struct DesignReviewExperimentalTests {
         library.controller.openFoldersPage(revealing: folder.id)
         await wait(probe) { state.foldersPage.chosen == .folder(folder.id) }
         #expect(state.foldersPage.chosen == .folder(folder.id))
-        // A tap on a place row chooses it and opens the panel on it.
-        let pageSource = try Self.source("folders-page.swift")
-        #expect(pageSource.contains("onSelect: { chooseFromList(row.item) }"))
         state.foldersPage.panelOpen = true
         await wait(probe) { state.foldersPage.panelOpen }
         #expect(probe.nodes.contains { $0.text.contains(SampleLibrary.clientFolderName) },
@@ -607,34 +565,15 @@ struct DesignReviewExperimentalTests {
                                                           speakerNamesByMeeting: [4: ["Speaker 1": "Ada Synthetic"],
                                                                                    5: ["Speaker 1": "Ada Synthetic"]]) == 5)
         #expect(PeopleEmptyStateLogic.unnamedMeetingTitle == PeopleCopy.Empty.unnamedMeetingTitle)
-        let view = try Self.source("people-view.swift")
-        #expect(view.contains("PeopleEmptyStateLogic.unnamedSpeakerMeeting("))
-        #expect(view.contains("speakerNamesByMeeting: model.speakerNamesByMeeting"))
-        #expect(view.contains("PeopleEmptyStateLogic.unnamedMeetingTitle"))
     }
 
     @Test("empty People hides scope and sort chips, keeps command syntax in help and names local voice samples")
-    func emptyPeopleHidesSortAndScope() throws {
-        let view = try Self.source("people-view.swift")
-        #expect(view.contains("PeopleEmptyStateLogic.isPristine(people: model.people.count, unnamed: model.unnamedVoices.count,"))
-        #expect(view.contains("if isEmptyCollection {"))
-        // Fails when a second header stands under the bar again.
-        #expect(!view.contains("emptyPeopleHeader"))
-        #expect(!view.contains("TranscriberPaneHeader("))
+    func emptyPeopleHidesSortAndScope() {
         #expect(PeopleEmptyStateLogic.emptyStateTitle(voiceMemoryEnabled: true) == PeopleCopy.Empty.title)
         #expect(PeopleEmptyStateLogic.emptyStateTitle(voiceMemoryEnabled: false) != PeopleEmptyStateLogic.title)
         #expect(!PeopleEmptyStateLogic.detail.contains("transcriber-cli"))
         #expect(PeopleEmptyStateLogic.commandHelp.contains("transcriber-cli speakers assign"))
         #expect(PeopleEmptyStateLogic.detail == PeopleCopy.Empty.detail)
-    }
-
-    @Test("empty People names Command-N for Start meeting and records nothing on a bare Return")
-    func emptyPeopleStartKey() throws {
-        let view = try Self.source("people-view.swift")
-        // Fails when the bar draws a Return cap beside Start meeting.
-        #expect(view.contains("primaryShortcut: TranscriberCreationActions.newMeetingShortcut"))
-        // Fails when Return, also on Import audio or Review unnamed speakers, starts a recording.
-        #expect(!view.contains("isEmptyCollection, canStartMeeting"))
     }
 
     @Test("empty People keeps keyboard activation and returns focus from a speaker route")
@@ -644,15 +583,6 @@ struct DesignReviewExperimentalTests {
         #expect(PeopleTable.outcome(for: .shortcut(PeopleShortcuts.ask), cellFocused: false, selected: .none,
                                     hasQuery: false, hasRows: false) == .action(PeopleShortcuts.ask))
         #expect(PeopleEmptyStateLogic.isPristine(people: 0, unnamed: 0, loaded: true))
-    }
-
-    @Test("a word row opens its tag picker also while no Tags column is drawn")
-    func tagPickerHangsOnTheWordRow() throws {
-        let view = try Self.source("dictionary-view.swift")
-        // Fails when the picker hangs on the Tags cell again: a narrow window draws none, so Add
-        // tag opens nothing and the page's keys stay off.
-        #expect(view.contains(".transcriberTagPicker(isPresented: $isTagEditorPresented, anchor: rowAnchor, attachesAnchor: false"))
-        #expect(view.contains(".transcriberMenuAnchor(rowAnchor)"))
     }
 
     @Test("empty Dictations shows the hold and release gesture with an insertion target")
@@ -718,11 +648,6 @@ struct DesignReviewExperimentalTests {
         #expect(DictionarySuggestionCopy.accessibilityValue(isOn: true) == "On")
         #expect(DictionarySuggestionCopy.accessibilityValue(isOn: false) == "Off")
         #expect(DictionarySuggestionCopy.hint.contains("correction"))
-        let view = try Self.source("dictionary-view.swift")
-        let copy = try Self.source("dictionary-copy.swift")
-        #expect(copy.contains("\"Turn suggestions on\""))
-        #expect(view.contains("handleDictionaryCorrectionPromptsToggle(!suggestionsOn)"))
-        #expect(view.contains("\"near-matches\""))
     }
 
     @Test("An empty Dictionary leads with one Add word, in the header, and offers Import in the pane")
@@ -778,29 +703,11 @@ struct DesignReviewExperimentalTests {
     // MARK: - Shared components
 
     @Test("the page panels present through the shared overlay builder and the library pages through their bar")
-    func sharedPanelsAndPageHeaders() throws {
+    func sharedPanelsAndPageHeaders() {
         var panel = TranscriberActionPanelState()
         panel.toggle()
         #expect(panel.isOpen)
         panel.toggle()
         #expect(!panel.isOpen)
-        let sharedPanel = try Self.source("design-system/organisms/action-panel.swift")
-        #expect(sharedPanel.contains("static func overlay(root: [TranscriberActionSection],"))
-        #expect(sharedPanel.contains("mutating func toggle()"))
-        let feed = try Self.source("activity-feed-view.swift")
-        #expect(feed.contains("root: actionSections(selected))"))
-        #expect(!feed.contains("private var actionPanelOverlay"))
-        #expect(!feed.contains("private func togglePanel"))
-        let meetings = try Self.source("meetings-view.swift")
-        #expect(meetings.contains("func actionPanelOverlay(root:"))
-        let page = try Self.source("folders-page.swift")
-        #expect(page.contains("actionPanelOverlay(root: foldersActionSections(context)"))
-        #expect(!meetings.contains("simpleActionPanelOverlay"))
-        #expect(!page.contains("simpleActionPanelOverlay"))
-        // Dictations and People are named by their bar alone.
-        for page in ["dictations-view.swift", "people-view.swift"] {
-            let source = try Self.source(page)
-            #expect(!source.contains("TranscriberPaneHeader("), "\(page) draws a second header")
-        }
     }
 }

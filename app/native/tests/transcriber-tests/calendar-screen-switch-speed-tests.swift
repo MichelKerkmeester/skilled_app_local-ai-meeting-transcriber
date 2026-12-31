@@ -2,9 +2,9 @@
 // MODULE: Calendar Screen Switch Speed Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// Opening the Calendar page and moving it by a week, the present page beside the new one over the
-// same invented fortnight. Instructions of the process and wall time, alternated so both pages
-// meet the same machine. The figures are printed and belong to the build they were taken on.
+// Opening the Calendar page and moving it by a week over the same invented fortnight.
+// Instructions of the process and wall time. The figures are printed and belong to the build
+// they were taken on.
 import AppKit
 import Darwin
 import Foundation
@@ -21,7 +21,7 @@ struct CalendarScreenSwitchSpeedTests {
     }
 
     private static var input: CalendarPageRenderInput {
-        var input = CalendarPageRenderInput(now: date(10, 13), segment: .week)
+        var input = CalendarPageRenderInput(now: date(10, 13))
         input.events = (7...18).flatMap { day in
             [9, 11, 14].map { hour in
                 UnifiedCalendarEvent(
@@ -59,8 +59,8 @@ struct CalendarScreenSwitchSpeedTests {
         var phases: [Double]
     }
 
-    /// Lays out and draws until the page has taken its change in, which the present page does over
-    /// several turns. The time counts the drawing work, not the pauses between the turns.
+    /// Lays out and draws until the page has taken its change in. The time counts the drawing
+    /// work, not the pauses between the turns.
     private func measure(_ window: () -> NSWindow?, _ work: () -> Void) async -> Cost {
         let before = Self.instructions()
         var spent: UInt64 = 0
@@ -86,55 +86,48 @@ struct CalendarScreenSwitchSpeedTests {
                     busy: Double(busy) / 1e6, phases: phases)
     }
 
-    private func page(new: Bool, _ fixture: Fixture) -> AnyView {
+    private func page(_ fixture: Fixture) -> AnyView {
         let input = Self.input
-        let view = new
-            ? AnyView(CalendarScreen(appState: fixture.appState, controller: fixture.controller,
-                                     model: CalendarScreenModel(store: nil)))
-            : AnyView(CalendarPageView(appState: fixture.appState, controller: fixture.controller))
+        let view = CalendarScreen(appState: fixture.appState, controller: fixture.controller,
+                                  model: CalendarScreenModel(store: nil))
         return AnyView(view.environment(\.calendarPageNow, input.now).environment(\.calendarPageRenderInput, input))
     }
 
-    @Test("opening the page and moving a week, the present page and the new one")
+    @Test("opening the page and moving a week")
     func openAndMove() async throws {
         let fixture = try Fixture.make()
-        var opens: [Bool: [Cost]] = [:]
-        var moves: [Bool: [Cost]] = [:]
-        // The first round warms the fonts and the caches of both and is left out.
+        var opens: [Cost] = []
+        var moves: [Cost] = []
+        // The first round warms the fonts and the caches and is left out.
         for round in 0...7 {
-            for new in [false, true] {
-                fixture.appState.calendarPageDay = Self.date(10)
-                var probe: RenderedViewProbe<AnyView>?
-                let open = await measure({ probe?.window }) {
-                    probe = RenderedViewProbe(page(new: new, fixture), width: 1372, height: 900)
-                }
-                // The first reading of a window's accessibility tree may come back before it is built.
-                _ = probe?.strings
-                await probe?.settle()
-                #expect(probe?.strings.contains { $0.contains("Invented review 10 ") } == true, "new \(new)")
-                // The strings were read through accessibility, which would be billed to the move.
-                await probe?.settle()
-                let move = await measure({ probe?.window }) { fixture.appState.calendarPageDay = Self.date(17) }
-                await probe?.settle()
-                #expect(probe?.strings.contains { $0.contains("Invented review 17 ") } == true, "new \(new)")
-                probe?.close()
-                if round > 0 {
-                    opens[new, default: []].append(open)
-                    moves[new, default: []].append(move)
-                }
+            fixture.appState.calendarPageDay = Self.date(10)
+            var probe: RenderedViewProbe<AnyView>?
+            let open = await measure({ probe?.window }) {
+                probe = RenderedViewProbe(page(fixture), width: 1372, height: 900)
+            }
+            // The first reading of a window's accessibility tree may come back before it is built.
+            _ = probe?.strings
+            await probe?.settle()
+            #expect(probe?.strings.contains { $0.contains("Invented review 10 ") } == true)
+            // The strings were read through accessibility, which would be billed to the move.
+            await probe?.settle()
+            let move = await measure({ probe?.window }) { fixture.appState.calendarPageDay = Self.date(17) }
+            await probe?.settle()
+            #expect(probe?.strings.contains { $0.contains("Invented review 17 ") } == true)
+            probe?.close()
+            if round > 0 {
+                opens.append(open)
+                moves.append(move)
             }
         }
         for (name, costs) in [("open", opens), ("move", moves)] {
-            for new in [false, true] {
-                let list = costs[new] ?? []
-                let count = list.map(\.instructions).sorted()[list.count / 2]
-                let time = list.map(\.milliseconds).sorted()[list.count / 2]
-                func median(_ value: (Cost) -> Double) -> Int { Int(list.map(value).sorted()[list.count / 2]) }
-                print("CALSPEED \(name) \(new ? "new" : "present"): median "
-                      + "\(Int(count / 1e6)) million instructions, \(Int(time)) ms of which the main thread ran "
-                      + "\(median(\.busy)) ms (change \(median { $0.phases[0] }), layout \(median { $0.phases[1] }), "
-                      + "drawing \(median { $0.phases[2] }), commit \(median { $0.phases[3] })), load \(Self.load())")
-            }
+            let count = costs.map(\.instructions).sorted()[costs.count / 2]
+            let time = costs.map(\.milliseconds).sorted()[costs.count / 2]
+            func median(_ value: (Cost) -> Double) -> Int { Int(costs.map(value).sorted()[costs.count / 2]) }
+            print("CALSPEED \(name): median "
+                  + "\(Int(count / 1e6)) million instructions, \(Int(time)) ms of which the main thread ran "
+                  + "\(median(\.busy)) ms (change \(median { $0.phases[0] }), layout \(median { $0.phases[1] }), "
+                  + "drawing \(median { $0.phases[2] }), commit \(median { $0.phases[3] })), load \(Self.load())")
         }
     }
 }

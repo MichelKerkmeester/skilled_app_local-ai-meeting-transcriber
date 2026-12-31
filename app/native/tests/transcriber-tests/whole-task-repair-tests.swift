@@ -282,14 +282,12 @@ struct WholeTaskRepairTests {
         #expect(words == "Not saved, the notes changed meanwhile")
         try await picture("09-calendar-tick",
                           TranscriberActionBar(title: CalendarCopy.Shared.calendar, toast: words,
-                                               hintLabel: CalendarCopy.Page.moveByDay,
+                                               hintLabel: CalendarCopy.Page.previousWeek,
                                                hintShortcut: TranscriberShortcut("←→")),
                           width: 900, height: 80)
         try await picture("10-calendar-hint",
-                          TranscriberActionBar(title: CalendarCopy.Shared.calendar, hintLabel: CalendarCopy.Page.moveByDay,
+                          TranscriberActionBar(title: CalendarCopy.Shared.calendar, hintLabel: CalendarCopy.Page.previousWeek,
                                                hintShortcut: TranscriberShortcut("←→"), primaryLabel: "Join"),
                           width: 900, height: 80)
-        #expect(CalendarCopy.Page.moveByDay == "Previous or next day")
-        #expect(CalendarCopy.Page.moveByWeek == "Previous or next week")
     }
 }

@@ -1,1 +1,0 @@
-../../../../native/sources/native-app/calendar-page-view.swift

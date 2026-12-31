@@ -331,7 +331,6 @@ The header row of a page, the foot of a panel or the onboarding footer.
 <!-- component-pages:where-used:start -->
 ### Screens
 
-- Calendar screen: `calendar-page-view.swift`
 - Chat screen: `chat-page-view.swift`
 - Components screen: `design-system/components-screen.swift`
 - Dashboard root screen: `dashboard-root-view.swift`

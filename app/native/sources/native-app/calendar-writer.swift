@@ -19,7 +19,7 @@ struct CalendarWriteRef: Equatable {
 }
 
 enum CalendarWriteField: CaseIterable {
-    case title, time, location, notes, guests, repeats, availability, visibility, reminders, meetingLink
+    case title, time, location, notes, guests, repeats, availability, visibility, reminders, meetingLink, timeZone, eventType
 }
 
 /// One provider's side of the writes, bound to one calendar. Every method that changes something
@@ -73,6 +73,9 @@ final class CalendarWriter {
     }
 
     private let backend: Factory
+    /// The zone of this Mac, as the page reads it. One source for the writer and the backends:
+    /// the form hands the same zone to the draft, so a comparison never names another zone.
+    let macZone: TimeZone
     /// Off until this and following has been tried on real accounts.
     var allowsSplit = false
     private(set) var journal = CalendarWriteJournal()
@@ -81,7 +84,8 @@ final class CalendarWriter {
     private var running: [UUID: Task<CalendarWriteReceipt, Error>] = [:]
     private var undoing: Task<CalendarWriteReceipt, Error>?
 
-    init(backend: @escaping Factory) {
+    init(macZone: TimeZone = .current, backend: @escaping Factory) {
+        self.macZone = macZone
         self.backend = backend
     }
 
@@ -104,7 +108,8 @@ final class CalendarWriter {
     }
 
     // MARK: - 3. CHECKS
-    static func changedFields(_ draft: CalendarEventDraft, from event: UnifiedCalendarEvent?) -> Set<CalendarWriteField> {
+    static func changedFields(_ draft: CalendarEventDraft, from event: UnifiedCalendarEvent?,
+                              macZone: TimeZone = .current) -> Set<CalendarWriteField> {
         let old = event.map { normalized(CalendarEventDraft($0)) } ?? CalendarEventDraft()
         let draft = normalized(draft)
         var fields = Set<CalendarWriteField>()
@@ -128,6 +133,13 @@ final class CalendarWriter {
         if let isPrivate = draft.isPrivate, isPrivate != (event?.isPrivate ?? false) { fields.insert(.visibility) }
         if let reminders = draft.reminders, reminders != event?.reminders { fields.insert(.reminders) }
         if draft.addMeet, event?.meetingURL == nil { fields.insert(.meetingLink) }
+        // The zone is written when it differs from the event's own, both read against this Mac's.
+        // Nil in the draft is this Mac's zone, so going back to it is a change like any other.
+        if (draft.timeZone?.identifier ?? macZone.identifier) != (old.timeZone?.identifier ?? macZone.identifier) {
+            fields.insert(.timeZone)
+        }
+        // The type is written only when a new event is made; it cannot change afterwards.
+        if event == nil, draft.eventType != nil { fields.insert(.eventType) }
         return fields
     }
 
@@ -170,6 +182,8 @@ final class CalendarWriter {
         if fields.contains(.guests), !table.takesGuests { try refuse(CalendarCopy.Write.noGuests) }
         if fields.contains(.meetingLink), !table.makesMeetingLink { try refuse(CalendarCopy.Write.noMeetingLink) }
         if fields.contains(.visibility), !table.canBePrivate { try refuse(CalendarCopy.Write.noPrivate) }
+        if fields.contains(.timeZone), !table.takesTimeZone { try refuse(CalendarCopy.Write.noTimeZone) }
+        if fields.contains(.eventType), !table.takesEventType { try refuse(CalendarCopy.Write.noEventType) }
         if case .create(let draft) = change.action {
             try checkReminders(draft, table)
         } else if case .change(_, let draft) = change.action, fields.contains(.reminders) {
@@ -203,7 +217,7 @@ final class CalendarWriter {
         let invites: Bool
         switch change.action {
         case .create(let draft): invites = !(draft.guests ?? []).isEmpty
-        case .change(let event, let draft): invites = Self.changedFields(draft, from: event).contains(.guests)
+        case .change(let event, let draft): invites = Self.changedFields(draft, from: event, macZone: macZone).contains(.guests)
         case .delete, .answer: invites = false
         }
         return quietRefusalSentence(for: change, invites: invites)
@@ -218,8 +232,8 @@ final class CalendarWriter {
     private func run(_ change: CalendarWriteChange) async throws -> CalendarWriteReceipt {
         let fields: Set<CalendarWriteField>
         switch change.action {
-        case .create(let draft): fields = Self.changedFields(draft, from: nil)
-        case .change(let event, let draft): fields = Self.changedFields(draft, from: event)
+        case .create(let draft): fields = Self.changedFields(draft, from: nil, macZone: macZone)
+        case .change(let event, let draft): fields = Self.changedFields(draft, from: event, macZone: macZone)
         case .delete, .answer: fields = []
         }
         try check(change, fields)
@@ -355,7 +369,15 @@ final class CalendarWriter {
             if attempt.ref.span == .series, fields.contains(.time), let start = backend.startDate(of: attempt.before) {
                 // The series moves by as much as the occurrence was moved.
                 let length = target.end.timeIntervalSince(target.start)
-                if change.provider == .google {
+                if fields.contains(.timeZone) {
+                    // A zone change keeps the wall clock of every occurrence, also across a
+                    // daylight saving change, so the master moves through the zones rather than
+                    // by the occurrence's shift, which differs between the two days.
+                    let from = event.timeZone ?? macZone
+                    let to = target.timeZone ?? macZone
+                    target.start = CalendarScreenFormModel.moveToZone(start, from: from, to: to)
+                    target.end = target.start.addingTimeInterval(length)
+                } else if change.provider == .google {
                     var clock = Calendar(identifier: .gregorian)
                     if !target.isAllDay, let moment = attempt.before["start"] as? CalendarFields,
                        let name = moment["timeZone"] as? String, let zone = TimeZone(identifier: name) {

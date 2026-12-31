@@ -410,6 +410,9 @@ final class CalendarMonitor {
         // reader that draws it shows the calendar it stands on.
         unified.calendarName = event.calendar?.title
         unified.calendarColorHex = Self.hexString(from: event.calendar?.cgColor)
+        // And its own zone, so a form opens with the clock times and the zone word the event
+        // was made in, not with this Mac's zone over them.
+        unified.timeZone = event.timeZone
         // Only the Calendar page offers to change a Mac event. The other reads leave it closed,
         // since no editor of theirs can write it.
         if markingChangeable {

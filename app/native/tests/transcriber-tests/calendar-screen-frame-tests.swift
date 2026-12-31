@@ -2,8 +2,8 @@
 // MODULE: Calendar Screen Frame Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The frame of the new Calendar page: the preference that turns it on, the side nav rail, the
-// gate that drops proposals, the rules that share the width and the head row in a hosted window.
+// The frame of the Calendar page: the side nav rail, the gate that drops proposals, the rules
+// that share the width and the head row in a hosted window.
 import Foundation
 import SwiftUI
 import Testing
@@ -26,51 +26,13 @@ struct CalendarScreenFrameTests {
 
     private static let input = CalendarPageRenderInput(now: date(10, 13, 35))
 
-    // MARK: Preference and present page
+    // MARK: Rail
 
-    @Test("the new page is on while no choice is stored")
-    func preferenceDefaultsOn() {
-        let store = Self.store()
-        #expect(CalendarScreenPreference.isOn(store), "an unset key means on")
-        store.set(true, forKey: CalendarScreenPreference.key)
-        #expect(CalendarScreenPreference.isOn(store))
-    }
-
-    @Test("the stored choice is honoured in all three cases: unset, true and false")
-    func preferenceThreeCases() {
-        let unset = Self.store()
-        #expect(CalendarScreenPreference.isOn(unset), "unset means on")
-        let on = Self.store()
-        on.set(true, forKey: CalendarScreenPreference.key)
-        #expect(CalendarScreenPreference.isOn(on), "a stored true means on")
-        let off = Self.store()
-        off.set(false, forKey: CalendarScreenPreference.key)
-        #expect(!CalendarScreenPreference.isOn(off), "a stored false takes the old page back")
-    }
-
-    @Test("with the choice off the present page draws beside the full side nav")
-    func presentPageUnchanged() async throws {
+    @Test("the page takes the rail, and leaving gives the nav back")
+    func pageTakesTheRail() async throws {
         let fixture = try Fixture.make()
         fixture.appState.selectedTab = .calendar
         fixture.appState.calendarPageDay = Self.date(10)
-        fixture.appState.usesCalendarScreen = false
-        let probe = RenderedViewProbe(
-            fixture.dashboard.environment(\.calendarPageNow, Self.input.now)
-                .environment(\.calendarPageRenderInput, Self.input),
-            width: 1120, height: 660)
-        defer { probe.close() }
-        await probe.settle()
-        #expect(probe.strings.contains { $0.contains(CalendarCopy.Page.moveByDay) })
-        #expect(probe.node(label: CalendarScreenCopy.showColumn) == nil)
-        #expect(!fixture.sidebarPresentation.requiresRail)
-    }
-
-    @Test("with the choice on the new page takes the rail, and leaving gives the nav back")
-    func newPageTakesTheRail() async throws {
-        let fixture = try Fixture.make()
-        fixture.appState.selectedTab = .calendar
-        fixture.appState.calendarPageDay = Self.date(10)
-        fixture.appState.usesCalendarScreen = true
         let probe = RenderedViewProbe(
             fixture.dashboard.environment(\.calendarPageNow, Self.input.now)
                 .environment(\.calendarPageRenderInput, Self.input),
@@ -79,7 +41,6 @@ struct CalendarScreenFrameTests {
         await probe.settle()
         #expect(fixture.sidebarPresentation.style == .rail)
         #expect(!fixture.sidebarPresentation.isWideCollapsed)
-        #expect(!probe.strings.contains { $0.contains(CalendarCopy.Page.moveByWeek) })
         fixture.appState.selectedTab = .meetings
         await probe.settle()
         #expect(fixture.sidebarPresentation.style == .inline)

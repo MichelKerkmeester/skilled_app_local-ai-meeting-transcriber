@@ -35,7 +35,6 @@ enum CalendarScreenNewEventShots {
         fixture.controller.calendarAnswers.setCalendars([calendar(role: role)], for: google.id)
         fixture.appState.selectedTab = .calendar
         fixture.appState.calendarPageDay = date(10)
-        fixture.appState.usesCalendarScreen = true
     }
 
     private static func page(

@@ -248,7 +248,6 @@ One notice model for inline updates, errors, success and progress states, for an
 
 - Activity feed screen: `activity-feed-view.swift`
 - Calendar screen panel screen: `calendar-screen-panel-view.swift`
-- Calendar screen: `calendar-page-view.swift`
 - Components screen: `design-system/components-screen.swift`
 - Dictations screen: `dictations-view.swift`
 - Failed dictations screen: `failed-dictations-view.swift`

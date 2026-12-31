@@ -231,6 +231,11 @@ struct CalendarEventDraft: Equatable {
     var location = ""
     var notes = ""
     var addMeet = false
+    /// The zone the event's clock times are read in. Nil is this Mac's zone, which is what the
+    /// form showed before a zone could be chosen.
+    var timeZone: TimeZone? = nil
+    /// The Google event type. Nil is a plain event; the type cannot change after the event is made.
+    var eventType: String? = nil
     /// Every guest address the event is to have. Nil leaves the guest list as it is, and so does
     /// nil or `.unchanged` in each field below.
     var guests: [CalendarDraftGuest]? = nil
@@ -248,6 +253,8 @@ struct CalendarEventDraft: Equatable {
         isAllDay = event.isAllDay
         location = event.location ?? ""
         notes = event.notes ?? ""
+        timeZone = event.timeZone
+        eventType = event.eventType
     }
 
     /// The draft the event editor shows. It names the last day of an all day event, where the

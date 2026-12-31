@@ -95,7 +95,6 @@ enum CalendarScreenWriteStateShots {
         fixture.appState.folders = (try? fixture.controller.dictationStore.listFolders()) ?? []
         fixture.appState.selectedTab = .calendar
         fixture.appState.calendarPageDay = date(10)
-        fixture.appState.usesCalendarScreen = true
     }
 
     private static func page(

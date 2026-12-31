@@ -34,22 +34,24 @@ struct CalendarTypedDates: Equatable {
     var startTime: TranscriberTypedDate?
     var endTime: TranscriberTypedDate?
 
-    /// The draft with everything typed in it, or nil when a part of it cannot be read.
-    func applied(to draft: CalendarEventDraft) -> CalendarEventDraft? {
+    /// The draft with everything typed in it, or nil when a part of it cannot be read. Typed
+    /// clocks read in `calendar`, the zone the form shows, so a typed wall clock lands in the
+    /// zone the form names rather than in this Mac's.
+    func applied(to draft: CalendarEventDraft, calendar: Calendar = .current) -> CalendarEventDraft? {
         let times = draft.isAllDay ? [] : [startTime, endTime]
         guard !([startDay, endDay] + times).contains(.unreadable) else { return nil }
         var draft = draft
         if case .readable(let day) = startDay {
-            draft.moveStart(to: CalendarTimeEntry.date(on: day, keepingTimeOf: draft.start))
+            draft.moveStart(to: CalendarTimeEntry.date(on: day, keepingTimeOf: draft.start, calendar: calendar))
         }
         if case .readable(let time) = startTime, !draft.isAllDay {
-            draft.moveStart(to: CalendarTimeEntry.date(on: draft.start, keepingTimeOf: time))
+            draft.moveStart(to: CalendarTimeEntry.date(on: draft.start, keepingTimeOf: time, calendar: calendar))
         }
         if case .readable(let day) = endDay {
-            draft.end = CalendarTimeEntry.date(on: day, keepingTimeOf: draft.end)
+            draft.end = CalendarTimeEntry.date(on: day, keepingTimeOf: draft.end, calendar: calendar)
         }
         if case .readable(let time) = endTime, !draft.isAllDay {
-            draft.end = CalendarTimeEntry.date(on: draft.end, keepingTimeOf: time)
+            draft.end = CalendarTimeEntry.date(on: draft.end, keepingTimeOf: time, calendar: calendar)
         }
         return draft
     }
@@ -58,8 +60,8 @@ struct CalendarTypedDates: Equatable {
 extension CalendarTypedDates {
     /// The end is not after the start, counting what is still being typed. The form says so from
     /// the same answer that turns its button off, so the button is never off without a reason.
-    func endsTooEarly(in draft: CalendarEventDraft) -> Bool {
-        applied(to: draft).map { !$0.isValid } ?? false
+    func endsTooEarly(in draft: CalendarEventDraft, calendar: Calendar = .current) -> Bool {
+        applied(to: draft, calendar: calendar).map { !$0.isValid } ?? false
     }
 }
 
@@ -734,6 +736,9 @@ struct CalendarTimeField: View {
     /// The width of the field; a row that shares its room with more fields passes its own.
     let width: CGFloat
     let onSubmit: () -> Void
+    /// The calendar the field shows and reads in; a form in another zone passes its own, so the
+    /// typed clock lands in the zone the form names.
+    let calendar: Calendar
     /// A form can hold the focus binding when a refused save must return to this exact field.
     var externalFocus: FocusState<Bool>.Binding? = nil
     @State private var text = ""
@@ -742,16 +747,17 @@ struct CalendarTimeField: View {
 
     init(label: String, date: Binding<Date>, typed: Binding<TranscriberTypedDate?>,
          width: CGFloat = CalendarCardMetrics.timeWidth, onSubmit: @escaping () -> Void = {},
-         externalFocus: FocusState<Bool>.Binding? = nil) {
+         calendar: Calendar = .current, externalFocus: FocusState<Bool>.Binding? = nil) {
         self.label = label
         self._date = date
         self._typed = typed
         self.width = width
         self.onSubmit = onSubmit
+        self.calendar = calendar
         self.externalFocus = externalFocus
     }
 
-    private var shown: String { CalendarTimeEntry.text(date) }
+    private var shown: String { CalendarTimeEntry.text(date, timeZone: calendar.timeZone) }
     private var focused: Bool { externalFocus?.wrappedValue ?? isFocused }
 
     @ViewBuilder
@@ -785,7 +791,7 @@ struct CalendarTimeField: View {
 
     private func report() {
         typed = text == shown ? nil
-            : CalendarTimeEntry.parse(text).map { .readable(CalendarTimeEntry.date(date, at: $0)) } ?? .unreadable
+            : CalendarTimeEntry.parse(text).map { .readable(CalendarTimeEntry.date(date, at: $0, calendar: calendar)) } ?? .unreadable
     }
 
     private func commit() {
@@ -795,8 +801,8 @@ struct CalendarTimeField: View {
         }
         isInvalid = false
         // Leaving a field that was only looked at must not move the event by its seconds.
-        let now = Calendar.current.dateComponents([.hour, .minute], from: date)
-        if now.hour != time.hour || now.minute != time.minute { date = CalendarTimeEntry.date(date, at: time) }
+        let now = calendar.dateComponents([.hour, .minute], from: date)
+        if now.hour != time.hour || now.minute != time.minute { date = CalendarTimeEntry.date(date, at: time, calendar: calendar) }
         text = shown
         typed = nil
     }

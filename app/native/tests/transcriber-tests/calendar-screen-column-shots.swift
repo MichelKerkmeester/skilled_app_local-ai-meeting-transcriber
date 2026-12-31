@@ -47,7 +47,6 @@ enum CalendarScreenColumnShots {
                              calendars: [CalendarAccountCalendar], mac: [AvailableCalendar] = [Data.home]) {
         fixture.appState.selectedTab = .calendar
         fixture.appState.calendarPageDay = date(10)
-        fixture.appState.usesCalendarScreen = true
         fixture.appState.calendarAccounts = accounts
         fixture.appState.availableEventKitCalendars = mac
         for account in accounts {

@@ -19,24 +19,6 @@ enum CalendarCardPrimary: Equatable {
     case join(MeetingJoinDefaultAction)
     case addToMeetings
     case openMeeting
-
-    var label: String? {
-        switch self {
-        case .none: return nil
-        case .join(let action): return action.buttonLabel
-        case .addToMeetings: return "Add to meetings"
-        case .openMeeting: return "Open"
-        }
-    }
-
-    var glyph: TranscriberPhosphorName? {
-        switch self {
-        case .none: return nil
-        case .join(let action): return action.glyph
-        case .addToMeetings: return .plus
-        case .openMeeting: return .arrowSquareOut
-        }
-    }
 }
 
 /// One open task a card shows, from the notes of the meeting it belongs to. The line is the
@@ -68,8 +50,6 @@ struct CalendarCardData: Equatable, Identifiable {
     var primary: CalendarCardPrimary = .none
     var meetingID: Int64? = nil
     var event: UnifiedCalendarEvent? = nil
-
-    var duration: TimeInterval { end.timeIntervalSince(start) }
 }
 
 /// One meeting block of the hour column, placed by the overlap rule into a column of its group.
@@ -105,6 +85,16 @@ struct CalendarBlockData: Equatable, Identifiable {
     var duration: TimeInterval { end.timeIntervalSince(start) }
 }
 
+extension CalendarBlockData.Kind {
+    var accessibleLabel: String {
+        switch self {
+        case .recorded: return CalendarCopy.Page.kindRecorded
+        case .live: return CalendarCopy.Page.kindRecording
+        case .upcoming: return CalendarCopy.Page.kindUpcoming
+        }
+    }
+}
+
 /// One day column of the week: its blocks at the hours of the day. A block that overlaps another
 /// stands in its own column of the day, so the two share the width of the day.
 struct CalendarWeekColumn: Equatable, Identifiable {
@@ -113,18 +103,6 @@ struct CalendarWeekColumn: Equatable, Identifiable {
     var blocks: [CalendarBlockData] = []
 
     var id: Date { day }
-
-    /// How many meetings the day holds, the count its week head shows under its name.
-    var meetingCount: Int { blocks.count }
-
-    /// The summed length of the meetings of the day.
-    var totalDuration: TimeInterval { blocks.reduce(0) { $0 + max($1.duration, 0) } }
-
-    /// The words under the day name: the count and the total time. An empty day shows none.
-    var headerSummary: String? {
-        guard !blocks.isEmpty else { return nil }
-        return "\(CalendarCopy.Page.meetings(meetingCount)) · \(CalendarPageModel.durationLabel(seconds: totalDuration))"
-    }
 }
 
 /// Everything one shown week draws. The columns hold the blocks of their days, and the counts
@@ -145,11 +123,6 @@ struct CalendarWeekSnapshot: Equatable {
     var nextJoinID: TodayCardID? = nil
     var defaultChosenID: TodayCardID? = nil
     var failures: [String] = []
-
-    /// Every block of the week in the order it starts.
-    var allBlocks: [CalendarBlockData] {
-        columns.flatMap(\.blocks).sorted { ($0.start, $0.end) < ($1.start, $1.end) }
-    }
 }
 
 /// One day cell of the month grid: the meetings that start on that day.
@@ -161,9 +134,6 @@ struct CalendarMonthCellData: Equatable, Identifiable {
     var entries: [CalendarBlockData] = []
 
     var id: Date { date }
-
-    /// The entries past the three a cell draws, as the count line under them.
-    var moreCount: Int { max(0, entries.count - 3) }
 }
 
 /// Everything one shown month draws: whole week rows from the week the month starts in to the
@@ -181,59 +151,6 @@ struct CalendarMonthSnapshot: Equatable {
     var failures: [String] = []
 
     var allCells: [CalendarMonthCellData] { weeks.flatMap { $0 } }
-
-    func cell(for date: Date, calendar: Calendar) -> CalendarMonthCellData? {
-        let dayStart = calendar.startOfDay(for: date)
-        return allCells.first { calendar.isDate($0.date, inSameDayAs: dayStart) }
-    }
-}
-
-/// One row of the day pane: a meeting of the chosen day with the words its line reads.
-struct CalendarPaneRow: Equatable, Identifiable {
-    let id: TodayCardID
-    let title: String
-    let start: Date
-    let duration: TimeInterval
-    let isUpcoming: Bool
-    var attendees: [String] = []
-    /// How soon the next meeting to come starts, in the words of the day blocks, when it holds.
-    var startsIn: String? = nil
-}
-
-/// Everything the day pane draws for one chosen day of the month.
-struct CalendarDayPaneData: Equatable {
-    let day: Date
-    let factsLine: String
-    var recorded: [CalendarPaneRow] = []
-    var upcoming: [CalendarPaneRow] = []
-    var nextPrimary: CalendarCardPrimary = .none
-    var nextEvent: UnifiedCalendarEvent? = nil
-
-    var isEmpty: Bool { recorded.isEmpty && upcoming.isEmpty }
-}
-
-/// Everything the meeting pane draws for one chosen block of the week.
-struct CalendarMeetingPaneData: Equatable {
-    let id: TodayCardID
-    let title: String
-    /// The weekday and date with the start time and length, in one line of facts.
-    let dateLine: String
-    /// The second line of facts: the state of the meeting in words.
-    let stateLine: String
-    let kind: CalendarBlockData.Kind
-    var attendees: [String] = []
-    /// The folder of the meeting, or of its last meeting, when one stands.
-    var folderName: String? = nil
-    /// The words under Summary for a recorded meeting and under Last time for a coming one.
-    var summary: String? = nil
-    var tasks: [CalendarTaskLine] = []
-    var primary: CalendarCardPrimary = .none
-    var meetingID: Int64? = nil
-    var event: UnifiedCalendarEvent? = nil
-    /// The recording file a Play press opens, when the recording is still on disk.
-    var recordingPath: String? = nil
-
-    var isUpcoming: Bool { kind == .upcoming }
 }
 
 /// Everything one shown day draws, built from the recorded meetings and the merged range events.
@@ -258,15 +175,6 @@ struct CalendarDaySnapshot: Equatable {
     var nextJoinID: TodayCardID? = nil
     var defaultChosenID: TodayCardID? = nil
     var failures: [String] = []
-
-    var isToday: Bool { relation == .today }
-
-    /// The card a Return press opens and a past card's Open button belongs to.
-    var chosenCard: CalendarCardData? {
-        guard let defaultChosenID else { return cards.first }
-        return cards.first { $0.id == defaultChosenID }
-            ?? finishedCards.first { $0.id == defaultChosenID }
-    }
 }
 
 /// The two sources of one day, already read. Recorded meetings come from the store by their
@@ -295,82 +203,6 @@ struct CalendarPageInputs {
     /// The keys of the shown events no meeting stands behind. They draw a step quieter and
     /// never count as a meeting. Empty on the older page, which never marks any.
     var plainEventKeys: Set<String> = []
-}
-
-/// Which ranges have read their recorded meetings and their account events. A day may
-/// only say it is empty once both reads for its range have landed, so a slow account
-/// never makes a loaded day look bare while its meetings already stand.
-struct CalendarRangeLoadState: Equatable {
-    private(set) var recordedKeys: Set<String> = []
-    private(set) var eventsKeys: Set<String> = []
-
-    /// Starts a fresh read of one range. The last content stays on screen, but the
-    /// empty claim waits for the new read to land.
-    mutating func beginReload(_ key: String) {
-        recordedKeys.remove(key)
-        eventsKeys.remove(key)
-    }
-
-    mutating func markRecorded(_ key: String) {
-        recordedKeys.insert(key)
-    }
-
-    mutating func markEvents(_ key: String) {
-        eventsKeys.insert(key)
-    }
-
-    func allowsEmptyDay(key: String) -> Bool {
-        recordedKeys.contains(key) && eventsKeys.contains(key)
-    }
-}
-
-/// The last snapshots the page built, one per kind. A snapshot parses the notes of
-/// its range, so a redraw that changes nothing the snapshot reads, such as a window
-/// resize step, takes the kept snapshot instead of parsing the range again. The key
-/// names the range, the chosen day, the version of its inputs and the minute, and a
-/// changed key rebuilds once.
-final class CalendarSnapshotCache {
-    struct Key: Equatable {
-        let range: String
-        let day: Date
-        let version: Int
-        let minute: Int
-    }
-
-    private var daySlot: (Key, CalendarDaySnapshot)?
-    private var weekSlot: (Key, CalendarWeekSnapshot)?
-    private var monthSlot: (Key, CalendarMonthSnapshot)?
-    private var weekPaneSlot: (String, CalendarMeetingPaneData)?
-
-    func day(key: Key, build: () -> CalendarDaySnapshot) -> CalendarDaySnapshot {
-        if let slot = daySlot, slot.0 == key { return slot.1 }
-        let built = build()
-        daySlot = (key, built)
-        return built
-    }
-
-    func week(key: Key, build: () -> CalendarWeekSnapshot) -> CalendarWeekSnapshot {
-        if let slot = weekSlot, slot.0 == key { return slot.1 }
-        let built = build()
-        weekSlot = (key, built)
-        return built
-    }
-
-    func month(key: Key, build: () -> CalendarMonthSnapshot) -> CalendarMonthSnapshot {
-        if let slot = monthSlot, slot.0 == key { return slot.1 }
-        let built = build()
-        monthSlot = (key, built)
-        return built
-    }
-
-    /// The pane of one week block, kept until its key changes. The pane reads the
-    /// summary and open tasks of one meeting, so a redraw must not read them again.
-    func weekPane(key: String, build: () -> CalendarMeetingPaneData?) -> CalendarMeetingPaneData? {
-        if let slot = weekPaneSlot, slot.0 == key { return slot.1 }
-        let built = build()
-        weekPaneSlot = built.map { (key, $0) }
-        return built
-    }
 }
 
 /// The dots a date picker draws for one month: the days with a recorded meeting and the
@@ -423,149 +255,30 @@ struct CalendarMonthDotsCache {
 }
 
 // MARK: - 2. LAYOUT RULES
-/// How the page shares its width and height: the timeline takes the room the window
-/// leaves, and below the narrow breakpoint the meeting pane stands over the grid.
-enum CalendarPageLayout {
-    static func pageBarWraps(pageWidth: CGFloat, controls: CGFloat, titleLeast: CGFloat = 240, factor: CGFloat) -> Bool {
-        TranscriberPageBarPlan.plan(available: pageWidth / factor, least: titleLeast, controls: controls, gap: 12).wraps
-    }
+/// The lengths of the day grid that no shared role carries, in unzoomed points. The theme
+/// applies the window zoom when a length is read.
+enum CalendarPageMetrics {
+    static let hourLabelHeight: CGFloat = 16
+    static let nowChipWidth: CGFloat = 44
+    static let nowChipHeight: CGFloat = 16
+    static let nowChipRaise: CGFloat = 8
+    static let nowLineHeight: CGFloat = 1
+    static let taskTickSide: CGFloat = 20
+}
 
+/// How the page shares its width: below the narrow breakpoint the meeting pane stands over
+/// the grid, and a narrow month draws a count per day in place of its entries.
+enum CalendarPageLayout {
     /// Whether the pane stands over the grid instead of beside it. Below the narrow breakpoint
     /// the grid keeps the width and the pane opens over it from a chosen meeting or day.
     static func paneCovers(pageWidth: CGFloat, factor: CGFloat) -> Bool {
         TranscriberPageGrid.isBelow(TranscriberPageGrid.narrowBreakpoint, width: pageWidth, factor: factor)
     }
 
-    /// Whether month weekend columns take the width of the other columns. Below 600
-    /// unzoomed points every column of the month stands at one width.
-    static func equalWeekendColumns(pageWidth: CGFloat, factor: CGFloat) -> Bool {
-        TranscriberPageGrid.isBelow(600, width: pageWidth, factor: factor)
-    }
-
     /// Whether the month draws a count per day in place of its entries. Below 600 unzoomed
     /// points a cell holds the number and the count, and nothing else.
     static func showsMonthCounts(pageWidth: CGFloat, factor: CGFloat) -> Bool {
         TranscriberPageGrid.isBelow(600, width: pageWidth, factor: factor)
-    }
-
-    /// The least height of one hour in unzoomed points. Under it the timeline scrolls.
-    static let leastHourHeight: Double = 56
-
-    /// The height of one hour in unzoomed points for a timeline: the room a window leaves
-    /// between its edge insets split over the shown hours, and never under the least height,
-    /// so the hours fill the window and a short window scrolls instead.
-    static func hourHeight(availableHeight: CGFloat, spanHours: Int, factor: CGFloat) -> CGFloat {
-        guard availableHeight > 0, spanHours > 0, factor > 0 else { return CGFloat(leastHourHeight) }
-        let fitting = (availableHeight / factor - CalendarPageMetrics.hourEdgeInset * 2) / CGFloat(spanHours)
-        return max(CGFloat(leastHourHeight), fitting)
-    }
-
-    /// The width of one week column in drawn points: seven equal columns after the gutter.
-    static func weekColumnWidth(availableWidth: CGFloat, gutterWidth: CGFloat) -> CGFloat {
-        max((availableWidth - gutterWidth) / 7, 0)
-    }
-
-    /// The words under a week day name at a column width in unzoomed points. The count and the
-    /// total stand together while they fit whole, then the count alone, then the count number.
-    /// No form is cut in its middle.
-    static func weekHeaderSummary(count: Int, totalText: String, availableWidth: CGFloat) -> String? {
-        guard count > 0 else { return nil }
-        func fits(_ text: String) -> Bool {
-            TranscriberEventCardLineLayout.textWidth(text, size: TranscriberStep.text11, weight: .medium)
-                <= availableWidth
-        }
-        let countText = CalendarCopy.Page.meetings(count)
-        let full = "\(countText) · \(totalText)"
-        if fits(full) { return full }
-        if fits(countText) { return countText }
-        return "\(count)"
-    }
-
-    /// The least height a block stands at in unzoomed points, so its one line reads whole
-    /// when the lane after it is free.
-    static let leastBlockHeight: Double = 24
-
-    /// The height of one block in unzoomed points: its length at the hour scale less a two
-    /// point gap, at least the one line height, and never past the next block in its lane
-    /// or the last hour, so meetings close together never cover each other.
-    static func blockHeight(durationSeconds: Double, hourHeightPoints: Double,
-                            nextStartPoints: Double?, remainingPoints: Double) -> Double {
-        let scaled = durationSeconds / 3_600 * hourHeightPoints - 2
-        let wanted = max(scaled, leastBlockHeight)
-        let nextLimit = nextStartPoints.map { $0 - 2 } ?? .infinity
-        return min(wanted, max(min(remainingPoints, nextLimit), 0))
-    }
-
-    /// What a block shows beside its time: one line, a title block, or the tall stack with
-    /// the people and the folder.
-    enum BlockTextLevel: Equatable {
-        case short, medium, tall
-    }
-
-    /// The drawn line height of the metadata role at a zoom, in drawn points. A line box
-    /// here is 1.25 times the font size, the leading the block text stands at.
-    private static func drawnMetadataLine(factor: CGFloat) -> Double { 11 * 1.25 * Double(max(factor, 0.01)) }
-
-    /// The drawn line height of the caption role at a zoom, in drawn points.
-    private static func drawnCaptionLine(factor: CGFloat) -> Double { 12 * 1.25 * Double(max(factor, 0.01)) }
-
-    /// The drawn height the week tall stack needs: its padding, the time line, two title
-    /// lines, the people line, the folder line and the gaps between them. The people line
-    /// stands apart from the title by its own small gap.
-    static func weekTallHeight(factor: CGFloat) -> Double {
-        let f = Double(max(factor, 0.01))
-        return 6 * f + drawnMetadataLine(factor: factor) + 4 * drawnCaptionLine(factor: factor) + 10 * f
-    }
-
-    /// The drawn height the week medium stack needs: its padding, the time line, one title
-    /// line and the gap between them.
-    static func weekMediumHeight(factor: CGFloat) -> Double {
-        let f = Double(max(factor, 0.01))
-        return 6 * f + drawnMetadataLine(factor: factor) + drawnCaptionLine(factor: factor) + 2 * f
-    }
-
-    /// The week text level at a drawn height. The height a view measured and the zoom the
-    /// window stands at decide it, so the same meeting shows the same level at 150 and
-    /// 200 percent on the same unzoomed height.
-    static func weekTextLevel(heightPoints: Double, factor: CGFloat) -> BlockTextLevel {
-        let drawn = heightPoints * Double(max(factor, 0.01))
-        if drawn >= weekTallHeight(factor: factor) { return .tall }
-        if drawn >= weekMediumHeight(factor: factor) { return .medium }
-        return .short
-    }
-
-    /// How many title lines a week block at this height and level can show whole. Two is
-    /// the most a block ever shows, and a tall block reserves its people and folder lines
-    /// before it counts title lines.
-    static func weekTitleLines(heightPoints: Double, factor: CGFloat, level: BlockTextLevel) -> Int {
-        let f = Double(max(factor, 0.01))
-        let drawn = heightPoints * f
-        var room = drawn - 6 * f - drawnMetadataLine(factor: factor) - 2 * f
-        if level == .tall { room -= 2 * drawnCaptionLine(factor: factor) + 8 * f }
-        guard room > 0 else { return 1 }
-        return min(2, max(1, Int(room / drawnCaptionLine(factor: factor))))
-    }
-
-    /// The drawn height the day tall stack needs: its padding, the title, the people and
-    /// the folder lines and the gaps between them.
-    static func dayTallHeight(factor: CGFloat) -> Double {
-        let f = Double(max(factor, 0.01))
-        return 10 * f + 3 * drawnCaptionLine(factor: factor) + 4 * f
-    }
-
-    /// The drawn height the day medium stack needs: its padding, the title and people
-    /// lines and the gap between them.
-    static func dayMediumHeight(factor: CGFloat) -> Double {
-        let f = Double(max(factor, 0.01))
-        return 10 * f + 2 * drawnCaptionLine(factor: factor) + 2 * f
-    }
-
-    /// The day text level at a drawn height, decided as the week level is.
-    static func dayTextLevel(heightPoints: Double, factor: CGFloat) -> BlockTextLevel {
-        let drawn = heightPoints * Double(max(factor, 0.01))
-        if drawn >= dayTallHeight(factor: factor) { return .tall }
-        if drawn >= dayMediumHeight(factor: factor) { return .medium }
-        return .short
     }
 
     /// Whether the present time chip stands over the label of one hour. The centres stand
@@ -1122,7 +835,7 @@ enum CalendarPageModel {
         return parts.joined(separator: " · ")
     }
 
-    // MARK: Week, month and panes
+    // MARK: Week and month
 
     /// The first day of the week that holds a date, on the first weekday of the calendar the
     /// Mac uses. A week everywhere starts on the same day the rest of the system starts it.
@@ -1275,143 +988,6 @@ enum CalendarPageModel {
             weeks: weeks, failures: inputs.failures)
     }
 
-    /// The primary action of one coming event, read as the day cards read it.
-    static func primary(of event: UnifiedCalendarEvent, inputs: CalendarPageInputs) -> CalendarCardPrimary {
-        switch TodayEventPrimary.resolve(hasMeetingURL: event.meetingURL != nil,
-                                         joinDefault: inputs.joinDefault,
-                                         isRecordingBusy: inputs.isRecordingBusy) {
-        case .join(let action): return .join(action)
-        case .addToMeetings: return .addToMeetings
-        }
-    }
-
-    /// The row of one block in the day pane. The next meeting to come carries how soon it starts.
-    static func paneRow(of block: CalendarBlockData, inputs: CalendarPageInputs, now: Date) -> CalendarPaneRow {
-        var row = CalendarPaneRow(
-            id: block.id, title: block.title, start: block.start, duration: max(block.duration, 0),
-            isUpcoming: block.kind == .upcoming)
-        if block.kind == .upcoming {
-            row.attendees = block.event?.attendees.map(\.displayName) ?? []
-        } else if let meetingID = block.meetingID {
-            row.attendees = inputs.attendeesByMeeting[meetingID] ?? []
-        }
-        return row
-    }
-
-    /// The day pane of one day: its recorded meetings and its meetings to come, each row with
-    /// the people of that meeting, and the join of the next one to come.
-    static func dayPane(
-        day inputDay: Date,
-        now: Date,
-        inputs: CalendarPageInputs,
-        calendar: Calendar = .current
-    ) -> CalendarDayPaneData {
-        let day = calendar.startOfDay(for: inputDay)
-        let daySnapshot = snapshot(day: day, now: now, inputs: inputs, calendar: calendar)
-        return dayPane(day: day, now: now, inputs: inputs, daySnapshot: daySnapshot, calendar: calendar)
-    }
-
-    /// The day pane of one day from a snapshot already built for it, so a page that
-    /// holds the day snapshot never builds a second one for the pane beside it.
-    static func dayPane(
-        day inputDay: Date,
-        now: Date,
-        inputs: CalendarPageInputs,
-        daySnapshot: CalendarDaySnapshot,
-        calendar: Calendar = .current
-    ) -> CalendarDayPaneData {
-        let day = calendar.startOfDay(for: inputDay)
-        let blocks = startDayBlocks(of: daySnapshot, day: day, calendar: calendar)
-        var pane = CalendarDayPaneData(
-            day: day,
-            factsLine: dayFacts(recorded: blocks.filter { $0.kind != .upcoming }.count,
-                                upcoming: blocks.filter { $0.kind == .upcoming }.count))
-        pane.recorded = blocks.filter { $0.kind != .upcoming }
-            .map { paneRow(of: $0, inputs: inputs, now: now) }
-        pane.upcoming = blocks.filter { $0.kind == .upcoming }
-            .map { paneRow(of: $0, inputs: inputs, now: now) }
-        if let nextID = daySnapshot.nextJoinID,
-           let next = blocks.first(where: { $0.id == nextID }), let event = next.event {
-            pane.nextPrimary = primary(of: event, inputs: inputs)
-            pane.nextEvent = event
-            if let index = pane.upcoming.firstIndex(where: { $0.id == nextID }),
-               next.start.timeIntervalSince(now) <= 24 * 3_600 {
-                pane.upcoming[index].startsIn = relativeLabel(start: next.start, now: now)
-            }
-        }
-        return pane
-    }
-
-    private static func dayFacts(recorded: Int, upcoming: Int) -> String {
-        var parts: [String] = []
-        if recorded > 0 { parts.append("\(recorded) recorded") }
-        if upcoming > 0 { parts.append("\(upcoming) to come") }
-        return parts.joined(separator: " · ")
-    }
-
-    /// The meeting pane of one chosen block. A recorded meeting reads its own summary and open
-    /// tasks. A coming meeting reads the summary and still open tasks of the last meeting of
-    /// its series, and offers the join or the add of its event.
-    static func meetingPane(
-        for block: CalendarBlockData,
-        inputs: CalendarPageInputs,
-        now: Date,
-        calendar: Calendar = .current
-    ) -> CalendarMeetingPaneData {
-        var pane = CalendarMeetingPaneData(
-            id: block.id, title: block.title,
-            dateLine: paneDateLine(of: block, calendar: calendar),
-            stateLine: paneStateLine(of: block, now: now),
-            kind: block.kind, folderName: block.folderName,
-            meetingID: block.meetingID, event: block.event)
-        switch block.kind {
-        case .recorded, .live:
-            if let meetingID = block.meetingID,
-               let meeting = inputs.recorded.first(where: { $0.id == meetingID }) {
-                pane.summary = summary(of: meeting.formattedNotes)
-                pane.tasks = openTasks(of: meeting)
-                pane.attendees = inputs.attendeesByMeeting[meetingID] ?? []
-            }
-            pane.primary = .openMeeting
-            if block.kind == .recorded, let meetingID = block.meetingID {
-                pane.recordingPath = inputs.playableRecordingPaths[meetingID]
-            }
-        case .upcoming:
-            guard let event = block.event else { return pane }
-            pane.attendees = event.attendees.map(\.displayName)
-            pane.primary = primary(of: event, inputs: inputs)
-            if let last = lastSeriesMeeting(of: event, in: inputs.seriesMeetings + inputs.recorded,
-                                             knownAs: inputs.knownAs) {
-                pane.summary = summary(of: last.formattedNotes)
-                pane.tasks = openTasks(of: last)
-            }
-        }
-        return pane
-    }
-
-    /// The weekday, the date and the start to end times in the words the pane facts read.
-    private static func paneDateLine(of block: CalendarBlockData, calendar: Calendar) -> String {
-        let formatter = DateFormatter()
-        formatter.calendar = calendar
-        formatter.locale = calendar.locale
-        formatter.dateFormat = "EEEE dd.MM.yyyy"
-        let weekday = formatter.string(from: block.start)
-        return "\(weekday) · \(clockLabel(block.start, calendar: calendar)) to \(clockLabel(block.end, calendar: calendar))"
-    }
-
-    private static func paneStateLine(of block: CalendarBlockData, now: Date) -> String {
-        switch block.kind {
-        case .recorded: return "Recorded"
-        case .live: return "Recording"
-        case .upcoming:
-            if block.start > now, block.start.timeIntervalSince(now) <= 24 * 3_600,
-               let relative = relativeLabel(start: block.start, now: now) {
-                return "Starts \(relative)"
-            }
-            return block.start <= now && block.end > now ? "Started" : "To come"
-        }
-    }
-
     // MARK: Words
 
     /// The clock of the day column and the cards, such as 9:53 or 14:00.
@@ -1503,24 +1079,8 @@ private extension CalendarBlockData {
 
 // MARK: - 4. KEYS
 /// The three spans the page shows: the chosen day, the week that holds it and its month.
-enum CalendarPageSegment: String, CaseIterable {
+enum CalendarPageSegment {
     case day, week, month
-
-    var title: String {
-        switch self {
-        case .day: return "Day"
-        case .week: return "Week"
-        case .month: return "Month"
-        }
-    }
-
-    var key: String {
-        switch self {
-        case .day: return "d"
-        case .week: return "w"
-        case .month: return "m"
-        }
-    }
 }
 
 /// What a key press on the page does, settled here so a test reaches every key without a window.
@@ -1532,37 +1092,6 @@ enum CalendarPageKeyAction: Equatable {
 }
 
 enum CalendarPageKeyLogic {
-    static func action(command: TranscriberListCommand, pickerOpen: Bool) -> CalendarPageKeyAction? {
-        switch command {
-        case .escape:
-            return pickerOpen ? .closePicker : nil
-        case .activate:
-            return pickerOpen ? .commitPicker : .openChosen
-        case .moveUp:
-            return pickerOpen ? .movePicker(days: -7) : nil
-        case .moveDown:
-            return pickerOpen ? .movePicker(days: 7) : nil
-        case .shortcut(let shortcut):
-            if shortcut.key == .leftArrow { return pickerOpen ? .movePicker(days: -1) : .previousDay }
-            if shortcut.key == .rightArrow { return pickerOpen ? .movePicker(days: 1) : .nextDay }
-            if shortcut == TranscriberShortcut("t", .command) { return .joinNext }
-            // The shared bar's keys: Actions opens the page panel and Ask the chat window, as
-            // on every list page. While the picker stands open its own keys hold the page.
-            if !pickerOpen, shortcut == MeetingsBottomEdge.actionsShortcut { return .toggleActions }
-            if !pickerOpen, shortcut == MeetingsBottomEdge.askShortcut { return .ask }
-            return nil
-        case .itemMenu:
-            return nil
-        }
-    }
-
-    /// A bare letter typed while nothing holds the keyboard. Only T belongs to the page: it
-    /// brings today back, and closes the picker over it.
-    static func action(typedText: String, pickerOpen: Bool) -> CalendarPageKeyAction? {
-        guard typedText.lowercased() == "t" else { return nil }
-        return .goToday
-    }
-
     /// The keys of one segment with the picker shut, and of the picker over any segment.
     /// Left and right move by day in the day, by week in the week and by day in the month
     /// grid. Up and down walk the chosen block of the week and the chosen day of the month

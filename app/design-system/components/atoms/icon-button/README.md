@@ -114,7 +114,6 @@ A square icon-only control with a shared hit target and the shared button chrome
 
 - Calendar screen panel screen: `calendar-screen-panel-view.swift`, through .transcriberIconButton(...)
 - Calendar screen strip screen: `calendar-screen-strip-view.swift`, through .transcriberIconButton(...)
-- Calendar screen: `calendar-page-view.swift`, through .transcriberIconButton(...)
 - Chat screen: `chat-page-view.swift`, through .transcriberIconButton(...)
 - Components screen: `design-system/components-screen.swift`, through .transcriberIconButton(...)
 - Dictation formatting settings screen: `dictation-formatting-settings-view.swift`, through .transcriberIconButton(...)

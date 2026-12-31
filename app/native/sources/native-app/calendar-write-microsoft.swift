@@ -55,13 +55,27 @@ final class CalendarMicrosoftBackend: CalendarWriteBackend {
         _ draft: CalendarEventDraft, _ fields: Set<CalendarWriteField>, before: CalendarFields?, key: UUID
     ) throws -> CalendarFields {
         var body: CalendarFields = [:]
+        // The zone words the moments are written with, worked out once so a patch that carries
+        // both the times and the zone writes one word per moment: a zone change writes the
+        // draft's zone, or this Mac's when the draft names none; an ordinary edit keeps the word
+        // the event holds where this Mac can read it.
+        let changing = fields.contains(.timeZone)
+        let startWord: String? = changing
+            ? (draft.timeZone?.identifier ?? timeZone.identifier)
+            : (draft.timeZone?.identifier ?? before?["originalStartTimeZone"] as? String)
+        let endWord: String? = changing
+            ? (draft.timeZone?.identifier ?? timeZone.identifier)
+            : (draft.timeZone?.identifier ?? before?["originalEndTimeZone"] as? String)
         for field in fields {
             switch field {
             case .title: body["subject"] = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
             case .time:
-                body["start"] = moment(draft.start, draft.isAllDay, zone: before?["originalStartTimeZone"] as? String)
-                body["end"] = moment(draft.end, draft.isAllDay, zone: before?["originalEndTimeZone"] as? String)
+                body["start"] = moment(draft.start, draft.isAllDay, zone: startWord)
+                body["end"] = moment(draft.end, draft.isAllDay, zone: endWord)
                 body["isAllDay"] = draft.isAllDay
+            case .timeZone:
+                body["start"] = moment(draft.start, draft.isAllDay, zone: startWord)
+                body["end"] = moment(draft.end, draft.isAllDay, zone: endWord)
             case .location:
                 if before != nil || !draft.location.isEmpty { body["location"] = ["displayName": draft.location] }
             case .notes:
@@ -87,6 +101,8 @@ final class CalendarMicrosoftBackend: CalendarWriteBackend {
             case .meetingLink:
                 body["isOnlineMeeting"] = true
                 body["onlineMeetingProvider"] = calendar.onlineMeetingProvider
+            case .eventType:
+                throw CalendarWriteError.refused(CalendarCopy.Write.noEventType)
             }
         }
         return body
@@ -104,7 +120,9 @@ final class CalendarMicrosoftBackend: CalendarWriteBackend {
     }
 
     /// Times are wall clock times in the event's own zone where Outlook's name for it is one this
-    /// Mac reads, and in UTC otherwise, so the same instant is written either way.
+    /// Mac reads, and in UTC otherwise, so the same instant is written either way. The
+    /// name of a zone this Mac cannot read never goes beside a UTC clock: Outlook reads the clock
+    /// in the zone named beside it, and the Prefer header only sets the zone of its answers.
     private func moment(_ date: Date, _ allDay: Bool, zone: String?) -> CalendarFields {
         let held = zone.flatMap { TimeZone(identifier: $0) }
         let named = (held == nil ? nil : zone) ?? (allDay ? timeZone.identifier : "UTC")

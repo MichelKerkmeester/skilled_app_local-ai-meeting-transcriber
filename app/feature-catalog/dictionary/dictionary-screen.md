@@ -73,7 +73,7 @@ A press on a row of the word pane opens that row ready to use. Heard as takes th
 | `native/sources/transcriber-core/custom-word-dictionary.swift` | Shared | line 16: CustomWordDictionaryCodec keeps the category in import and export |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 144: migrateIfNeeded runs the migration of the correction table in its chain |
 | `native/sources/native-app/controller.swift` | Handler | line 8903: DictionaryCorrectionWriter records the corrections of saved meetings and dictations |
-| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1142: DictionaryView takes the `dictionary` destination |
+| `native/sources/native-app/dashboard-root-view.swift` | Handler | line 1138: DictionaryView takes the `dictionary` destination |
 | `native/sources/native-app/sidebar-order.swift` | Shared | line 582: Dictionary names the destination and gives it a sidebar icon |
 
 ### Validation And Tests

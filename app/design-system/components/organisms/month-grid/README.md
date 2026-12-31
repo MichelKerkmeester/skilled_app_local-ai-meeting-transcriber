@@ -148,10 +148,8 @@ The one month of the app: arrows and title, weekday row, weeks and day cells, on
 <!-- component-pages:where-used:start -->
 ### Screens
 
-- Calendar month screen: `calendar-month-view.swift`
 - Calendar screen grid screen: `calendar-screen-grid-view.swift`
 - Calendar screen month screen: `calendar-screen-month-view.swift`
-- Calendar week screen: `calendar-week-view.swift`
 - Components screen: `design-system/components-screen.swift`
 - Meetings week screen: `meetings-week-view.swift`
 

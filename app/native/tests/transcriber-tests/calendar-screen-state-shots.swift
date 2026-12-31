@@ -21,7 +21,6 @@ enum CalendarScreenStateShots {
                  prepare: { fixture in
                      fixture.appState.selectedTab = .calendar
                      fixture.appState.calendarPageDay = Calendar.current.startOfDay(for: now)
-                     fixture.appState.usesCalendarScreen = true
                  },
                  view: { fixture in
                      AnyView(fixture.dashboard

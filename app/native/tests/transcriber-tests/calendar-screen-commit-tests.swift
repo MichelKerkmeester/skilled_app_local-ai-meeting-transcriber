@@ -554,3 +554,86 @@ struct CalendarCommitLeaveCardTests {
         #expect(invite.message.contains("Jordan is invited.") == true)
     }
 }
+
+@Suite("CalendarCommit free cell")
+@MainActor
+struct CalendarCommitFreeCellTests {
+    /// The proposal the free cell of the all day row hands over, as CalendarScreenStripCell
+    /// builds it: an all day draft on the clicked day, through the drag receiver.
+    private func cellProposal(day: Date) -> CalendarEditProposal {
+        let start = Calendar.current.startOfDay(for: day)
+        let end = Calendar.current.date(byAdding: .day, value: 1, to: start)!
+        let slot = CalendarEditSlot(start: start, end: end, isAllDay: true)
+        var draft = CalendarEventDraft()
+        draft.start = start
+        draft.end = end
+        draft.isAllDay = true
+        return CalendarEditProposal(kind: .create, new: slot, draft: draft)
+    }
+
+    private func openChangedDraft(_ rig: GateRig, guests: [CalendarDraftGuest]) {
+        rig.fixture.controller.calendarAnswers.setCalendars(
+            [WriteFixture.calendar(WriteFixture.google.id)], for: WriteFixture.google.id)
+        let start = WriteFixture.date("2027-01-11T16:00:00Z")
+        rig.model.startDraft(in: CalendarEditSlot(start: start, end: start.addingTimeInterval(1800)))
+        rig.model.editDraft {
+            $0.event.title = "Lantern planning"
+            $0.event.guests = guests.isEmpty ? nil : guests
+        }
+    }
+
+    @Test("a click on the free all day cell saves a changed draft without guests, then opens the all day draft")
+    func freeCellSavesChangedDraft() async throws {
+        let rig = try GateRig()
+        openChangedDraft(rig, guests: [])
+        CalendarDragPageReceiver(model: rig.model, gate: rig.gate)
+            .take(cellProposal(day: WriteFixture.date("2027-01-12T12:00:00Z")))
+        await rig.gate.work?.value
+        #expect(rig.writes.count == 1, "the standing draft did not save on the click")
+        guard case .draft(let next) = rig.model.panelContent else {
+            Issue.record("the all day draft did not open: \(rig.model.panelContent)")
+            return
+        }
+        #expect(next.event.isAllDay == true)
+        #expect(next.event.title.isEmpty, "the new draft carries over the old draft's words")
+    }
+
+    @Test("a click on the free all day cell asks before a changed draft with guests, and nothing is lost")
+    func freeCellAsksWithGuests() async throws {
+        let rig = try GateRig()
+        openChangedDraft(rig, guests: [CalendarDraftGuest(email: "jordan@example.com")])
+        CalendarDragPageReceiver(model: rig.model, gate: rig.gate)
+            .take(cellProposal(day: WriteFixture.date("2027-01-12T12:00:00Z")))
+        #expect(rig.gate.question != nil, "no question stood before the draft with guests")
+        #expect(rig.writes.isEmpty, "a write ran before the question was answered")
+        rig.gate.answer(.cancel)
+        guard case .draft(let kept) = rig.model.panelContent else {
+            Issue.record("the draft was lost: \(rig.model.panelContent)")
+            return
+        }
+        #expect(kept.event.title == "Lantern planning")
+        #expect(kept.event.guests?.map(\.email) == ["jordan@example.com"])
+    }
+}
+
+@Suite("CalendarCommit form trash")
+@MainActor
+struct CalendarCommitFormTrashTests {
+    @Test("a delete of the event whose form stands closes the form when it lands")
+    func deleteClosesOpenForm() async throws {
+        let rig = try GateRig()
+        let event = rig.google()
+        rig.model.choose(.draft(CalendarScreenFormModel.editing(event, folderID: nil)))
+        // The trash sends the same delete the panel foot sends, with no id marked on the draft.
+        await rig.submit(CalendarEditProposal(
+            kind: .delete, event: event,
+            old: CalendarEditSlot(start: event.startDate, end: event.endDate, isAllDay: event.isAllDay)))
+        #expect(rig.gate.question != nil, "the delete asked no question")
+        await rig.answer(.delete)
+        #expect(rig.writes.map(\.method) == ["DELETE"])
+        guard case .idle = rig.model.panelContent else {
+            Issue.record("the form of the deleted event stayed open: \(rig.model.panelContent)")
+            return
+        }
+    }
+}

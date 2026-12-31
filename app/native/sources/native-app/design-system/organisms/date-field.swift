@@ -1037,6 +1037,9 @@ struct TranscriberDateField: View {
     /// before its start.
     var marksInvalid = false
     var locale: Locale = .autoupdatingCurrent
+    /// The zone the field shows and reads in; nil keeps the locale calendar's own zone. A form
+    /// whose draft stands in another zone passes it, so the day named matches the clock times.
+    var timeZone: TimeZone? = nil
     var now: () -> Date = Date.init
     /// Told what the text says on every keystroke, and nil once the field shows its own date again.
     var onTyping: ((TranscriberTypedDate?) -> Void)? = nil
@@ -1055,7 +1058,11 @@ struct TranscriberDateField: View {
     @Environment(\.transcriberLooksEnabled) private var looksEnabled
     @Environment(\.transcriberForcedInteractionState) private var forcedInteraction
 
-    private var calendar: Calendar { TranscriberCalendarLogic.localeCalendar(locale) }
+    private var calendar: Calendar {
+        var calendar = TranscriberCalendarLogic.localeCalendar(locale)
+        if let timeZone { calendar.timeZone = timeZone }
+        return calendar
+    }
 
     /// The form of the date the field's width has room for.
     private var shownDisplay: TranscriberDateDisplay {

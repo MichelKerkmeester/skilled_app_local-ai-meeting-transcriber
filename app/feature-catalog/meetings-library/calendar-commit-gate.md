@@ -47,22 +47,22 @@ If the event changed elsewhere while a question stood open, the gate drops the q
 |---|---|---|
 | `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 72: CalendarScreenCommit holds the question, the queue and the write |
 | `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 145: trigger executes the save rule and holds the destination until the write lands |
-| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 326: submit queues a proposal and replaces a waiting drag of the same event |
-| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 927: scopeQuestion asks which events of a series are meant |
-| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 1026: mailQuestion asks whether guests get mail and names them |
-| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 997: deleteQuestion asks before a remove, with Return keeping the event |
-| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 691: undo answers Command Z and the notice's Undo |
+| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 327: submit queues a proposal and replaces a waiting drag of the same event |
+| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 934: scopeQuestion asks which events of a series are meant |
+| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 1033: mailQuestion asks whether guests get mail and names them |
+| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 1004: deleteQuestion asks before a remove, with Return keeping the event |
+| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 698: undo answers Command Z and the notice's Undo |
 | `native/sources/native-app/calendar-screen-question-card.swift` | Handler | line 9: CalendarScreenQuestionCard draws the question on the shared dialog anatomy |
 | `native/sources/native-app/calendar-screen-commit.swift` | Handler | line 65: CalendarScreenQuestionView draws the card, the refusal and the notice over the page |
 | `native/sources/native-app/calendar-screen-commit.swift` | Handler | line 211: CalendarUndoKey monitors Command Z at the window |
-| `native/sources/native-app/calendar-writer.swift` | Service | line 613: undoNeed says what the person must hear before the last write is taken back |
-| `native/sources/native-app/calendar-writer.swift` | Service | line 625: undo runs the steps of the way back |
+| `native/sources/native-app/calendar-writer.swift` | Service | line 635: undoNeed says what the person must hear before the last write is taken back |
+| `native/sources/native-app/calendar-writer.swift` | Service | line 647: undo runs the steps of the way back |
 | `native/sources/native-app/calendar-write-journal.swift` | Shared | line 77: CalendarWriteJournal keeps the last twenty writes with their way back |
 | `native/sources/native-app/calendar-write-journal.swift` | Shared | line 103: passVersion hands a new ETag only along an unbroken older chain |
 | `native/sources/native-app/calendar-write-journal.swift` | Shared | line 116: CalendarUndoNeed names the four answers to an undo |
 | `native/sources/native-app/calendar-write-capabilities.swift` | Shared | line 23: CalendarWriteCapabilities and its mailRule say what each provider does with mail |
-| `native/sources/native-app/calendar-screen-seams.swift` | Shared | line 285: CalendarCommitGate is the one way from a proposal to a write |
-| `native/sources/native-app/calendar-screen-seams.swift` | Shared | line 241: CalendarEditProposal carries what was asked for, unwritten |
+| `native/sources/native-app/calendar-screen-seams.swift` | Shared | line 278: CalendarCommitGate is the one way from a proposal to a write |
+| `native/sources/native-app/calendar-screen-seams.swift` | Shared | line 234: CalendarEditProposal carries what was asked for, unwritten |
 
 ### Validation And Tests
 

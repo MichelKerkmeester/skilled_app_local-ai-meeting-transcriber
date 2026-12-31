@@ -94,7 +94,6 @@ enum CalendarScreenPanelStateShots {
         fixture.appState.availableEventKitCalendars = []
         fixture.appState.selectedTab = .calendar
         fixture.appState.calendarPageDay = Calendar.current.startOfDay(for: variant.input.now)
-        fixture.appState.usesCalendarScreen = true
     }
 
     private static func date(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {

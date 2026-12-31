@@ -27,7 +27,6 @@ private final class SaveRepairRig {
         fixture.controller.calendarAnswers.setCalendars(
             [WriteFixture.calendar(WriteFixture.google.id)], for: WriteFixture.google.id)
         fixture.appState.selectedTab = .calendar
-        fixture.appState.usesCalendarScreen = true
         gate = CalendarScreenCommit(
             appState: fixture.appState, controller: fixture.controller, model: model,
             writer: WriteFixture.writer(provider), store: nil)

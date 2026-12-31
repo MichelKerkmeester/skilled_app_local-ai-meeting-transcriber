@@ -384,16 +384,26 @@ struct CalendarScreenPanelView: View {
         guard let event = detail.event else { return nil }
         let changes = detail.canEdit || detail.canCopy
         let link = event.htmlLink
-        guard changes || link != nil else { return nil }
+        guard changes || link != nil || detail.addsToMeetings else { return nil }
         let outlook = event.source == .microsoftCalendar
         let openWords = outlook ? CalendarCopy.EventEditor.openInOutlook : CalendarCopy.EventEditor.openInGoogleCalendar
         let slot = CalendarEditSlot(start: event.startDate, end: event.endDate, isAllDay: event.isAllDay)
         let glyphInset = (rem(TranscriberControlSize.regular.height) - TranscriberTheme.glyphSmall) / 2
-        return AnyView(HStack(spacing: TranscriberTheme.spacing4) {
-            Text(detail.footLabel)
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-            Spacer(minLength: TranscriberTheme.spacing8)
+        let label = Text(detail.footLabel)
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textTertiary)
+        let add = Group {
+            if detail.addsToMeetings {
+                Button {
+                    controller.createMeetingFromCalendarEvent(event, folderID: nil)
+                    model.reload()
+                } label: {
+                    TranscriberButtonLabel(CalendarCopy.DetailPane.addToMeetings, leading: .plus)
+                }
+                .buttonStyle(.transcriber(.quiet, size: .regular, hangs: .trailing))
+            }
+        }
+        let icons = Group {
             if changes {
                 HStack(spacing: TranscriberTheme.spacing4) {
                     if detail.canEdit {
@@ -425,6 +435,32 @@ struct CalendarScreenPanelView: View {
                     TranscriberButtonLabel(openWords, leading: .arrowSquareOut)
                 }
                 .buttonStyle(.transcriber(.quiet, size: .regular, hangs: .trailing))
+            }
+        }
+        // One line while it fits; the label gives way before the row wraps, and where even
+        // that does not fit the add word takes a line of its own above the icons.
+        return AnyView(ViewThatFits(in: .horizontal) {
+            HStack(spacing: TranscriberTheme.spacing4) {
+                label
+                Spacer(minLength: TranscriberTheme.spacing8)
+                add
+                icons
+            }
+            HStack(spacing: TranscriberTheme.spacing4) {
+                add
+                Spacer(minLength: TranscriberTheme.spacing8)
+                icons
+            }
+            VStack(alignment: .trailing, spacing: TranscriberTheme.spacing4) {
+                HStack(spacing: TranscriberTheme.spacing4) {
+                    label
+                    Spacer(minLength: TranscriberTheme.spacing8)
+                    add
+                }
+                HStack(spacing: TranscriberTheme.spacing4) {
+                    Spacer(minLength: 0)
+                    icons
+                }
             }
         })
     }

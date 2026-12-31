@@ -106,7 +106,6 @@ A key cap naming one shortcut in tooltips, bar hints, menu rows and onboarding.
 <!-- component-pages:where-used:start -->
 ### Screens
 
-- Calendar screen: `calendar-page-view.swift`
 - Dictionary screen: `dictionary-view.swift`
 - Meeting detail screen: `meeting-detail-view.swift`
 - Meeting speaker assignment screen: `meeting-speaker-assignment-view.swift`

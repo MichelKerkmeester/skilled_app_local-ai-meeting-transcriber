@@ -7,6 +7,11 @@
 import Foundation
 import TranscriberCore
 
+extension PerformanceCounters.Name {
+    /// The rows of the zone menu built, which may only happen when the menu opens.
+    static let calendarZoneMenuRows = PerformanceCounters.Name(rawValue: "calendarZoneMenuRows")
+}
+
 // MARK: - 1. FIELDS
 /// What the chosen calendar lets the form show, from the capability table.
 struct CalendarFormFields: Equatable {
@@ -23,10 +28,15 @@ struct CalendarFormFields: Equatable {
     var reminderLimit: (count: Int, sentence: String)? = nil
     /// False for an event whose calendar cannot be changed.
     var choosesCalendar = true
+    /// The zone menu stands beside All day.
+    var takesTimeZone = false
+    /// The event type choice stands in a new draft on this calendar.
+    var eventTypes = false
 
     static func == (a: CalendarFormFields, b: CalendarFormFields) -> Bool {
         a.guests == b.guests && a.meetingLink == b.meetingLink && a.visibility == b.visibility
             && a.reminderLimit?.count == b.reminderLimit?.count && a.choosesCalendar == b.choosesCalendar
+            && a.takesTimeZone == b.takesTimeZone && a.eventTypes == b.eventTypes
     }
 
     static func make(
@@ -36,6 +46,9 @@ struct CalendarFormFields: Equatable {
         var fields = CalendarFormFields(guests: table.takesGuests, visibility: table.canBePrivate)
         fields.reminderLimit = table.reminderLimit
         fields.choosesCalendar = original == nil || table.canMove
+        fields.takesTimeZone = table.takesTimeZone
+        // The type is chosen only in a new draft; a stored event only shows its own.
+        fields.eventTypes = original == nil && table.takesEventType
         if original?.meetingURL != nil, provider != .apple {
             fields.meetingLink = .fixed(
                 provider == .microsoft ? CalendarCopy.Write.meetingLinkStays : CalendarCopy.Write.linkStays)
@@ -79,6 +92,8 @@ enum CalendarScreenFormModel {
         guard on != draft.isAllDay else { return }
         if on {
             draft.isAllDay = true
+            // The type choice stands only for timed events, so it goes with the row that hides.
+            draft.eventType = nil
             draft = CalendarWriter.normalized(draft, calendar: calendar)
         } else {
             let day = calendar.startOfDay(for: draft.start)
@@ -161,7 +176,7 @@ enum CalendarScreenFormModel {
     ) -> Result<CalendarEventDraft, Problem> {
         var named = draft
         if draft.isAllDay { named.end = lastDay(of: draft, calendar: calendar) }
-        guard var read = typed.applied(to: named) else { return .failure(.unreadable) }
+        guard var read = typed.applied(to: named, calendar: calendar) else { return .failure(.unreadable) }
         if read.isAllDay {
             guard calendar.startOfDay(for: read.end) >= calendar.startOfDay(for: read.start) else {
                 return .failure(.endsTooEarly)
@@ -185,6 +200,11 @@ enum CalendarScreenFormModel {
             if !fields.guests { sent.event.guests = nil }
             if !fields.visibility { sent.event.isPrivate = nil }
             if case .offer = fields.meetingLink {} else { sent.event.addMeet = false }
+            // A focus time or out of office takes no guests and no meeting link.
+            if isQuietType(sent.event.eventType) {
+                sent.event.guests = []
+                sent.event.addMeet = false
+            }
             if let limit = fields.reminderLimit, let reminders = sent.event.reminders, reminders.count > limit.count {
                 sent.event.reminders = Array(reminders.prefix(limit.count))
             }
@@ -244,6 +264,155 @@ enum CalendarScreenFormModel {
         }
         add(nil, "")
         return choices
+    }
+
+    // MARK: - 3b. TIME ZONE
+
+    /// The calendar the form shows and reads in: the page's own calendar in the zone of the
+    /// draft, so the clock times stand in the zone the zone word names. The grid keeps the
+    /// page's own zone.
+    static func calendar(for draft: CalendarEventDraft, base: Calendar = .current) -> Calendar {
+        guard let zone = draft.timeZone, zone.identifier != base.timeZone.identifier else { return base }
+        var calendar = base
+        calendar.timeZone = zone
+        return calendar
+    }
+
+    /// The length the form shows beside the times: the wall-clock distance in the calendar the
+    /// form reads in, so a zone change that keeps the clock times keeps the length, also across
+    /// a daylight saving change.
+    static func wallLength(from start: Date, to end: Date, calendar: Calendar) -> TimeInterval {
+        // Both moments as wall parts in `calendar`, counted in one fixed zone, so a daylight
+        // saving change between them moves no shown length.
+        let components: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
+        var fixed = Calendar(identifier: .gregorian)
+        fixed.timeZone = TimeZone(secondsFromGMT: 0)!
+        guard let first = fixed.date(from: calendar.dateComponents(components, from: start)),
+              let last = fixed.date(from: calendar.dateComponents(components, from: end)) else {
+            return end.timeIntervalSince(start)
+        }
+        return last.timeIntervalSince(first)
+    }
+
+    /// The short name of a zone as the form shows it: the last part of its identifier, with
+    /// underscores as spaces, so "Europe/Amsterdam" reads "Amsterdam".
+    static func zoneName(_ zone: TimeZone) -> String {
+        let identifier = zone.identifier
+        return (identifier.split(separator: "/").last.map(String.init) ?? identifier)
+            .replacingOccurrences(of: "_", with: " ")
+    }
+
+    /// The same clock time in another zone: the wall-clock parts `date` has in `from` are read
+    /// in `to`, so the moment moves and the time the form shows stays. A wall time the change
+    /// to summer time skips does not exist in `to`: the moment lands on the next real time,
+    /// the clock change itself, where the clock reads the first real time at or after the asked
+    /// one — never back on the old moment.
+    static func moveToZone(_ date: Date, from: TimeZone, to: TimeZone) -> Date {
+        guard from != to else { return date }
+        let components: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = from
+        let parts = calendar.dateComponents(components, from: date)
+        calendar.timeZone = to
+        if let moved = calendar.date(from: parts),
+           calendar.dateComponents(components, from: moved) == parts {
+            return moved
+        }
+        // The asked wall time does not exist in `to`. The change that skipped it stands within
+        // a day of the moment whatever the two zones' offsets are; a zone with no change keeps
+        // the moment the calendar made of the parts.
+        if let change = to.nextDaylightSavingTimeTransition(after: date.addingTimeInterval(-172_800)),
+           change.timeIntervalSince(date) < 172_800 {
+            return change
+        }
+        return calendar.date(from: parts) ?? date
+    }
+
+    /// The draft's times moved to another zone, keeping the clock time the form shows.
+    static func movedToZone(_ draft: CalendarEventDraft, to zone: TimeZone, macZone: TimeZone) -> CalendarEventDraft {
+        let from = draft.timeZone ?? macZone
+        guard from != zone, !draft.isAllDay else {
+            var moved = draft
+            moved.timeZone = zone == macZone ? nil : zone
+            return moved
+        }
+        var moved = draft
+        moved.start = moveToZone(draft.start, from: from, to: zone)
+        moved.end = moveToZone(draft.end, from: from, to: zone)
+        moved.timeZone = zone == macZone ? nil : zone
+        return moved
+    }
+
+    /// The stored list of recently chosen zones, newest first, without the Mac's own zone.
+    static func recentZones(in store: UserDefaults?, macZone: TimeZone, limit: Int = 5) -> [TimeZone] {
+        let identifiers = store?.stringArray(forKey: CalendarScreenFormModel.recentZonesKey) ?? []
+        return identifiers.compactMap { TimeZone(identifier: $0) }
+            .filter { $0.identifier != macZone.identifier }
+            .prefix(limit)
+            .map { $0 }
+    }
+
+    /// Remembers a chosen zone at the front of the recent list, without the Mac's own zone.
+    static func rememberZone(_ zone: TimeZone, macZone: TimeZone, in store: UserDefaults?, limit: Int = 5) {
+        guard let store, zone.identifier != macZone.identifier else { return }
+        var identifiers = (store.stringArray(forKey: CalendarScreenFormModel.recentZonesKey) ?? [])
+            .filter { $0 != zone.identifier && $0 != macZone.identifier }
+        identifiers.insert(zone.identifier, at: 0)
+        store.set(Array(identifiers.prefix(limit)), forKey: CalendarScreenFormModel.recentZonesKey)
+    }
+
+    static let recentZonesKey = "calendar.screen.recentTimeZones"
+
+    /// The rows of the zone menu: this Mac's zone first, then the recent ones, then all. Built
+    /// only when the menu opens; every row built is counted, so a test can prove the form does
+    /// not build them at rest.
+    static func zoneSections(
+        current: TimeZone, macZone: TimeZone, recent: [TimeZone], onSelect: @escaping (TimeZone) -> Void
+    ) -> [TranscriberActionSection] {
+        func action(_ zone: TimeZone) -> TranscriberAction {
+            TranscriberAction(
+                id: "zone-\(zone.identifier)", title: zoneName(zone), symbol: "",
+                subtitle: zone.localizedName(for: .generic, locale: .current)) {
+                    onSelect(zone)
+                }
+        }
+        var sections: [TranscriberActionSection] = [
+            TranscriberActionSection(id: "zone-mac", title: CalendarScreenFormCopy.thisMac,
+                                     actions: [action(macZone)]),
+        ]
+        let recentRows = recent.filter { $0.identifier != macZone.identifier && $0.identifier != current.identifier }
+        if !recentRows.isEmpty {
+            sections.append(TranscriberActionSection(
+                id: "zone-recent", title: CalendarScreenFormCopy.recent,
+                actions: recentRows.map(action)))
+        }
+        let all = TimeZone.knownTimeZoneIdentifiers.compactMap { TimeZone(identifier: $0) }
+            .filter { $0.identifier != macZone.identifier && !recent.contains($0) }
+            .sorted { zoneName($0) < zoneName($1) }
+        sections.append(TranscriberActionSection(
+            id: "zone-all", title: CalendarScreenFormCopy.allZones, actions: all.map(action)))
+        PerformanceCounters.count(.calendarZoneMenuRows, by: sections.reduce(0) { $0 + $1.actions.count })
+        return sections
+    }
+
+    // MARK: - 3c. EVENT TYPE
+
+    /// The Google event types the form offers, in the order they stand.
+    static let eventTypes: [(id: String, title: String)] = [
+        ("default", CalendarScreenFormCopy.eventTypeDefault),
+        ("focusTime", CalendarScreenFormCopy.eventTypeFocus),
+        ("outOfOffice", CalendarScreenFormCopy.eventTypeOutOfOffice),
+    ]
+
+    /// Whether the type choice stands in this draft: only a new, timed draft on a calendar that
+    /// takes it. Google takes the type only on timed events.
+    static func choosesEventType(draft: CalendarScreenDraft, fields: CalendarFormFields) -> Bool {
+        draft.original == nil && fields.eventTypes && !draft.event.isAllDay
+    }
+
+    /// A focus time or out of office takes no guests and no meeting link.
+    static func isQuietType(_ eventType: String?) -> Bool {
+        eventType == "focusTime" || eventType == "outOfOffice"
     }
 }
 
@@ -367,6 +536,19 @@ enum CalendarScreenFormCopy {
     static let moreWaysToSave = "More ways to save"
     static let optional = "optional"
     static let lengthLabel = "Length"
+    static let timeZone = "Time zone"
+    static let thisMac = "This Mac"
+    static let recent = "Recent"
+    static let allZones = "All time zones"
+    static let searchTimeZones = "Search time zones…"
+    static let eventTypeLabel = "Type"
+    static let eventTypeDefault = "Event"
+    static let eventTypeFocus = "Focus time"
+    static let eventTypeOutOfOffice = "Out of office"
+    /// The type of a stored event, shown where it cannot be changed.
+    static func eventTypeTitle(_ id: String?) -> String {
+        CalendarScreenFormModel.eventTypes.first { $0.id == (id ?? "default") }?.title ?? eventTypeDefault
+    }
 
     static func weekly(_ day: String) -> String { "Every week on \(day)" }
     static func monthly(_ day: Int) -> String { "Every month on day \(day)" }

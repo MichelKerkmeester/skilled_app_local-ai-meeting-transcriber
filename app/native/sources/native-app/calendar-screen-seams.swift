@@ -10,16 +10,7 @@ import Observation
 import SwiftUI
 import TranscriberCore
 
-// MARK: - 1. PREFERENCE
-/// The new page is the page a person sees. The stored choice is honoured either way and an
-/// unset key means on, so going back to the old page stays possible with a stored false.
-enum CalendarScreenPreference {
-    static let key = "calendar.screen.enabled"
-
-    static func isOn(_ store: UserDefaults = .standard) -> Bool { store.object(forKey: key) == nil || store.bool(forKey: key) }
-}
-
-// MARK: - 2. SHOWN SPAN
+// MARK: - 1. SHOWN SPAN
 /// What the view menu shows. `days` is a run of that many days from the chosen one.
 enum CalendarScreenMode: Equatable, Hashable {
     case day, week, month
@@ -99,7 +90,7 @@ struct CalendarScreenSpan: Equatable {
     }
 }
 
-// MARK: - 3. DATA
+// MARK: - 2. DATA
 /// Everything read for the shown range. Calendars hidden on this page are already left out.
 struct CalendarScreenData {
     var inputs = CalendarPageInputs()
@@ -122,7 +113,7 @@ struct CalendarScreenData {
     }
 }
 
-// MARK: - 4. CHOSEN ITEM AND PANEL
+// MARK: - 3. CHOSEN ITEM AND PANEL
 /// A new event that has no provider copy yet, as the form in the panel fills it.
 struct CalendarScreenDraft: Equatable {
     var event: CalendarEventDraft
@@ -166,7 +157,7 @@ enum CalendarScreenPanelContent: Equatable {
     case draft(CalendarScreenDraft)
 }
 
-// MARK: - 4b. THE WORK A DRAFT HOLDS
+// MARK: - 3b. THE WORK A DRAFT HOLDS
 /// Whether dropping a draft would lose work the person put into it. An untouched new draft goes
 /// away without a word; anything typed or chosen in the form asks first, and so does a change to
 /// an existing event.
@@ -196,6 +187,8 @@ enum CalendarScreenDraftRule {
         if event.availability != nil || event.isPrivate != nil { return true }
         if !(event.reminders ?? []).isEmpty { return true }
         if event.addMeet { return true }
+        if event.timeZone != nil { return true }
+        if event.eventType != nil { return true }
         if draft.choosesTarget || draft.setsFolder || draft.folderID != nil { return true }
         // The times count as typed once they leave the slot the draft was made in.
         if event.isAllDay != draft.slot.isAllDay || event.start != draft.slot.start || event.end != draft.slot.end {
@@ -205,7 +198,7 @@ enum CalendarScreenDraftRule {
     }
 }
 
-// MARK: - 5. BLOCK TINTS
+// MARK: - 4. BLOCK TINTS
 /// The strengths every area that draws an event takes, so a block, a bar and a month entry of
 /// one state look alike.
 enum CalendarScreenTint {
@@ -225,7 +218,7 @@ enum CalendarScreenTint {
     }
 }
 
-// MARK: - 6. EDIT PROPOSAL AND GATE
+// MARK: - 5. EDIT PROPOSAL AND GATE
 /// Where an event stands in time.
 struct CalendarEditSlot: Equatable {
     var start: Date
@@ -288,7 +281,7 @@ protocol CalendarCommitGate: AnyObject {
     func undo()
 }
 
-// MARK: - 7. MODEL
+// MARK: - 6. MODEL
 /// Where a trigger takes the page after the draft is saved, closed or discarded. The gate holds
 /// this destination while a write runs or a question stands; a failed write keeps it for Try again.
 enum CalendarScreenDestination: Equatable {
@@ -405,6 +398,17 @@ final class CalendarScreenModel {
         store?.set(folded, forKey: Self.stripFoldedKey)
     }
 
+    /// The recently chosen zones, through the page's own store, never the real settings: a
+    /// model with no store keeps them in memory, so a test or a picture touches no settings.
+    func recentZones(macZone: TimeZone) -> [TimeZone] {
+        CalendarScreenFormModel.recentZones(in: store, macZone: macZone)
+    }
+
+    /// Remembers a chosen zone at the front of the recent list, in the page's own store.
+    func rememberZone(_ zone: TimeZone, macZone: TimeZone) {
+        CalendarScreenFormModel.rememberZone(zone, macZone: macZone, in: store)
+    }
+
     var chosenBlockID: TodayCardID? {
         if case .block(let id) = panelContent { return id }
         return nil
@@ -423,6 +427,8 @@ final class CalendarScreenModel {
     ) {
         var resolved = draft
         var problem: CalendarScreenFormModel.Problem?
+        // Typed clocks read in the zone of the draft, the zone the form showed them in.
+        let calendar = CalendarScreenFormModel.calendar(for: draft.event)
         if let text = draft.lengthEdit {
             let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
             if cleaned.isEmpty {
@@ -434,7 +440,7 @@ final class CalendarScreenModel {
                 problem = .unreadable
             }
         }
-        switch CalendarScreenFormModel.typedIn(resolved.event, draft.typedDates) {
+        switch CalendarScreenFormModel.typedIn(resolved.event, draft.typedDates, calendar: calendar) {
         case .success(let event):
             resolved.event = event
             resolved.typedDates = CalendarTypedDates()
@@ -576,6 +582,14 @@ final class CalendarScreenModel {
         guard case .draft(let current) = panelContent else { return }
         var next = current
         edit(&next)
+        // A quiet type takes no guests and no Meet, so choosing it clears them in the same
+        // change, with the typed guest text that would block every save while its row is hidden.
+        if next.event.eventType != current.event.eventType,
+           CalendarScreenFormModel.isQuietType(next.event.eventType) {
+            next.event.guests = []
+            next.event.addMeet = false
+            next.guestText = ""
+        }
         guard next != current else { return }
         if let failure = commit?.failure, failure.proposalID == current.saving {
             if !failure.mayHaveLanded { next.saving = nil }
@@ -773,7 +787,7 @@ final class CalendarScreenModel {
     }
 }
 
-// MARK: - 8. CONTEXT
+// MARK: - 7. CONTEXT
 /// What every area is handed on each pass.
 struct CalendarScreenContext {
     let appState: AppState
@@ -790,7 +804,7 @@ struct CalendarScreenContext {
     var panelCovers = false
 }
 
-// MARK: - 9. PICTURE INPUT
+// MARK: - 8. PICTURE INPUT
 private struct CalendarScreenAllDayKey: EnvironmentKey {
     static let defaultValue: [UnifiedCalendarEvent] = []
 }

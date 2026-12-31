@@ -475,12 +475,14 @@ struct CalendarScreenDragWindowTests {
         let block = try page.frame(of: "Invented own")
         let morning = try page.frame(of: "Invented morning 8")
         let column = try page.frame(of: "Invented morning 9").minX - morning.minX
-        // The heads stand between the title row and the hours.
-        // The heads stand right over the hours. The column names the same days, so no name finds them.
+        // The heads stand between the title row and the hours, with the strip between them.
+        // The strip always takes one row now, so the heads sit that much higher over the hours.
         let hours = try #require(page.model.drag.scrollView)
         let height = page.probe.window.contentView?.bounds.height ?? 0
         let top = height - hours.convert(hours.bounds, to: nil).maxY
-        let headMiddle = top - rem(CalendarScreenGridMetrics.headHeight) / 2
+        let stripRow = rem(CalendarScreenBarMetrics.pitch) + TranscriberTheme.spacing4
+            + TranscriberTheme.spacing2 + TranscriberTheme.hairline * 2
+        let headMiddle = top - stripRow - rem(CalendarScreenGridMetrics.headHeight) / 2
         let from = CGPoint(x: morning.midX, y: headMiddle)
         try await page.mouse(.leftMouseDown, from)
         let before = page.counts

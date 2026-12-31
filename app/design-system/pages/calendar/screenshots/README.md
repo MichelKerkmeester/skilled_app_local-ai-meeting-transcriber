@@ -15,6 +15,120 @@ Every picture of the [Calendar](../README.md) page, drawn from invented data.
 
 `calendar-grid-day.png`
 
+## Calendar screen add allday 150
+
+![calendar screen add allday 150](calendar-screen-add-allday-150.png)
+
+`calendar-screen-add-allday-150.png`
+
+## Calendar screen add allday 240
+
+![calendar screen add allday 240](calendar-screen-add-allday-240.png)
+
+`calendar-screen-add-allday-240.png`
+
+## Calendar screen add allday open
+
+![calendar screen add allday open](calendar-screen-add-allday-open.png)
+
+`calendar-screen-add-allday-open.png`
+
+## Calendar screen add allday
+
+![calendar screen add allday](calendar-screen-add-allday.png)
+
+`calendar-screen-add-allday.png`
+
+## Calendar screen add meetings 150
+
+![calendar screen add meetings 150](calendar-screen-add-meetings-150.png)
+
+`calendar-screen-add-meetings-150.png`
+
+## Calendar screen add meetings 240
+
+![calendar screen add meetings 240](calendar-screen-add-meetings-240.png)
+
+`calendar-screen-add-meetings-240.png`
+
+## Calendar screen add meetings
+
+![calendar screen add meetings](calendar-screen-add-meetings.png)
+
+`calendar-screen-add-meetings.png`
+
+## Calendar screen add trash 150
+
+![calendar screen add trash 150](calendar-screen-add-trash-150.png)
+
+`calendar-screen-add-trash-150.png`
+
+## Calendar screen add trash 240
+
+![calendar screen add trash 240](calendar-screen-add-trash-240.png)
+
+`calendar-screen-add-trash-240.png`
+
+## Calendar screen add trash open
+
+![calendar screen add trash open](calendar-screen-add-trash-open.png)
+
+`calendar-screen-add-trash-open.png`
+
+## Calendar screen add trash
+
+![calendar screen add trash](calendar-screen-add-trash.png)
+
+`calendar-screen-add-trash.png`
+
+## Calendar screen add type open 150
+
+![calendar screen add type open 150](calendar-screen-add-type-open-150.png)
+
+`calendar-screen-add-type-open-150.png`
+
+## Calendar screen add type open 240
+
+![calendar screen add type open 240](calendar-screen-add-type-open-240.png)
+
+`calendar-screen-add-type-open-240.png`
+
+## Calendar screen add type open
+
+![calendar screen add type open](calendar-screen-add-type-open.png)
+
+`calendar-screen-add-type-open.png`
+
+## Calendar screen add type
+
+![calendar screen add type](calendar-screen-add-type.png)
+
+`calendar-screen-add-type.png`
+
+## Calendar screen add zone open 150
+
+![calendar screen add zone open 150](calendar-screen-add-zone-open-150.png)
+
+`calendar-screen-add-zone-open-150.png`
+
+## Calendar screen add zone open 240
+
+![calendar screen add zone open 240](calendar-screen-add-zone-open-240.png)
+
+`calendar-screen-add-zone-open-240.png`
+
+## Calendar screen add zone open
+
+![calendar screen add zone open](calendar-screen-add-zone-open.png)
+
+`calendar-screen-add-zone-open.png`
+
+## Calendar screen add zone
+
+![calendar screen add zone](calendar-screen-add-zone.png)
+
+`calendar-screen-add-zone.png`
+
 ## Calendar screen event without meeting chosen
 
 ![calendar screen event without meeting chosen](calendar-screen-event-without-meeting-chosen.png)

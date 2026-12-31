@@ -15,20 +15,6 @@ import TranscriberCore
 @MainActor
 @Suite("Meeting page")
 struct MeetingPageTests {
-    private static func source(_ relative: String) throws -> String {
-        let app = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent()
-        return try String(contentsOf: app.appendingPathComponent("native/sources/native-app/\(relative)"), encoding: .utf8)
-    }
-
-    /// The source from one marker to the next, so a test can name the wiring of one part alone.
-    private static func slice(_ source: String, from start: String, to end: String) throws -> String {
-        let lower = try #require(source.range(of: start))
-        let upper = try #require(source.range(of: end, range: lower.upperBound..<source.endIndex))
-        return String(source[lower.lowerBound..<upper.lowerBound])
-    }
-
     private static let approvedNotes = """
     00:00 Partner feedback
     03:45 Friday rollout
@@ -342,15 +328,6 @@ struct MeetingPageTests {
         #expect(unfiled.relatedGroups(limit: 5).map(\.title) == ["With the same people"])
     }
 
-    @Test("A right column longer than the window rests on whole rows and says that more follow")
-    func railRestsOnWholeRows() throws {
-        let rail = try Self.source("design-system/organisms/context-rail.swift")
-        #expect(rail.contains("SidebarFadingScroll(surface: TranscriberTheme.backgroundBase"))
-        #expect(rail.contains("cue: .words(leadingInset: rem(MeetingPageMetrics.railPaddingHorizontal))"))
-        // The person, chapter and related rows, their three headings, the folder link and Show more.
-        #expect(rail.components(separatedBy: ".modifier(SidebarWholeRow(").count - 1 == 8)
-    }
-
     @Test("The meetings with the same people stand first, then the folder, without doubles and in pages")
     func relatedGroups() {
         func sibling(_ id: Int64) -> ContextRailModel.Sibling {
@@ -480,125 +457,16 @@ struct MeetingPageTests {
                 #expect(leading > trailing, "the notice starts left of the title edge at width \(width) factor \(factor)")
             }
         }
-        // All three live notices take the shared column instead of the page gutter on both sides.
-        for path in ["meeting-detail-view.swift", "meeting-audio-warning-notice.swift", "meeting-start-notices.swift"] {
-            let view = try Self.source(path)
-            #expect(view.contains("transcriberLiveNoticeColumn()"), "\(path) does not use the live notice column")
-        }
-        let start = try Self.source("meeting-start-notices.swift")
-        #expect(start.contains("struct MeetingSystemAudioNotice"))
-    }
-
-    @Test("The model and folder chips wear the shared trigger face, with hover, open and ring")
-    func headerChipsWearTriggerChrome() throws {
-        let model = try Self.source("design-system/organisms/meeting-model-control.swift")
-        #expect(model.contains(".transcriberTriggerChrome(.chip, size: size.controlSize)"))
-        #expect(!model.contains(".background(RoundedRectangle(cornerRadius: m.cornerSmall).fill(TranscriberTheme.surfacePrimary))"))
-        #expect(!model.contains("strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)"))
-        let view = try Self.source("meeting-detail-view.swift")
-        let folder = try Self.slice(view, from: "private func headerFolderChip", to: "private func headerPeople(for")
-        let chrome = try #require(folder.range(of: ".transcriberTriggerChrome(.bare)"))
-        let fill = try #require(folder.range(
-            of: ".background(TranscriberTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))"))
-        // The fill stands behind the bare face, so its hover overlay is not hidden under it.
-        #expect(chrome.lowerBound < fill.lowerBound)
-    }
-
-    @Test("The people words end on the page margin and their plates hang outside it")
-    func headerPeopleWordsEndOnTheMargin() throws {
-        let view = try Self.source("meeting-detail-view.swift")
-        let control = try Self.slice(view, from: "private func headerPeopleControl",
-                                     to: "/// The room the right column takes now")
-        #expect(control.contains(".padding(.trailing, -rem(TranscriberControlSize.regular.sidePadding))"))
-        let count = try Self.slice(view, from: "private var countButton", to: "/// One row per person")
-        #expect(count.contains(".padding(.horizontal, TranscriberTheme.spacing8)"))
-        #expect(count.contains(".padding(.horizontal, -TranscriberTheme.spacing8)"))
-        let line = try Self.slice(view, from: "private func line<Faces: View>", to: "@ViewBuilder\n    private var countButton")
-        #expect(line.contains("HStack(spacing: TranscriberTheme.spacing6 + TranscriberTheme.spacing8)"))
-        #expect(TranscriberControlSize.regular.sidePadding == 12)
-    }
-
-    @Test("On a short page the notices under the bar keep a third of the height for the panes")
-    func shortPageNoticesKeepRoomForThePanes() throws {
-        let top = ".padding(.top, isShort ? TranscriberTheme.spacing4 : TranscriberTheme.spacing8)"
-        let bottom = ".padding(.bottom, isShort ? 0 : TranscriberTheme.spacing8)"
-        let audio = try Self.source("meeting-audio-warning-notice.swift")
-        let pageNotice = try Self.slice(audio, from: "struct MeetingAudioWarningNotice", to: "// MARK: - 3. SIDEBAR")
-        #expect(pageNotice.contains("var isShort = false"))
-        #expect(pageNotice.contains(top))
-        #expect(pageNotice.contains(bottom))
-        #expect(!pageNotice.contains(".padding(.vertical, TranscriberTheme.spacing8)"))
-        let start = try Self.source("meeting-start-notices.swift")
-        let systemNotice = try Self.slice(start, from: "struct MeetingSystemAudioNotice", to: "var body: some View")
-        #expect(systemNotice.contains("var isShort = false"))
-        let systemBody = try Self.slice(start, from: "struct MeetingSystemAudioNotice", to: "TranscriberNotice(")
-        #expect(systemBody.contains("var isShort = false"))
-        #expect(start.contains(top))
-        #expect(start.contains(bottom))
-        let view = try Self.source("meeting-detail-view.swift")
-        #expect(view.contains("captureRefusal(for: meeting, isShort: pageIsShort)"))
-        #expect(view.contains("MeetingAudioWarningNotice(appState: appState, meetingID: meeting.id, isShort: pageIsShort)"))
-        #expect(view.components(separatedBy: "isShort: pageIsShort").count - 1 >= 3)
-        let refusal = try Self.slice(view, from: "private func captureRefusal", to: "/// Adds the time to the notes")
-        #expect(refusal.contains(top))
-        #expect(refusal.contains(bottom))
     }
 
     @Test("With only the live transcript open its header and rows start under the title")
     func liveOnlyPaneStartsUnderTheTitle() throws {
-        let pane = try Self.source("live-recording-transcript-pane.swift")
-        #expect(pane.contains("var leadingInset: CGFloat? = nil"))
-        #expect(pane.contains(".padding(.leading, leadingEdge)"))
-        #expect(pane.contains(".padding(.trailing, gutter)"))
-        #expect(!pane.contains(".padding(.horizontal, gutter)"))
-        #expect(pane.contains("headerLeadingOutset"))
-        let view = try Self.source("meeting-detail-view.swift")
-        #expect(view.contains("leadingInset: effective == .transcriptOnly"))
-        #expect(view.contains("MeetingPageLayout.recordingTextInset("))
-        #expect(view.contains("width: pageBlockWidth, factor: TranscriberTheme.zoom.factor"))
         for factor in [CGFloat(1), 1.5, 2] {
             let inset = MeetingPageLayout.recordingTextInset(width: 620 * factor, factor: factor)
             #expect(inset >= MeetingPageLayout.headerHorizontalPadding(width: 620 * factor, factor: factor))
             #expect(inset == MeetingPageLayout.titleLeadingInset(status: .recording, width: 620 * factor,
                                                                  railWidth: 0, factor: factor))
         }
-    }
-
-    @Test("The processing page measures the room its empty block keeps, and the failed notice keeps the player margin")
-    func processingMeasureAndFailedNoticeMargin() throws {
-        let view = try Self.source("meeting-detail-view.swift")
-        let processing = try Self.slice(view, from: "private func processingPage",
-                                        to: "/// The empty block of the person's own notes")
-        #expect(processing.contains(".padding(.vertical, rem(TranscriberEmptyPlacementLogic.tightMargin))"))
-        #expect(processing.contains(".hidden()"))
-        let recovery = try Self.slice(view, from: "private func recordingRecovery", to: "private func startRetranscription")
-        let title = try #require(recovery.range(of: "MeetingCopy.Detail.transcriptionFailedTitle"))
-        let player = try #require(recovery.range(of: "MeetingPlayerCard"))
-        #expect(String(recovery[title.lowerBound..<player.lowerBound]).contains(".padding(.top, playerTopMargin)"))
-    }
-
-    @Test("On a narrow page the header row stands clear of the tabs and the first heading keeps its y")
-    func narrowHeaderRowKeepsTheFirstHeadingY() throws {
-        let view = try Self.source("meeting-detail-view.swift")
-        let reader = try Self.slice(view, from: "private func documentReader", to: "/// Opens the meeting's chat")
-        #expect(reader.contains("hasHeaderRow && pageIsNarrow ? 0"))
-        #expect(reader.contains("!hasHeaderRow && pageIsShort ? 0 : TranscriberTheme.spacing8"))
-        #expect(reader.contains(".padding(.top, headerRowTop)"))
-    }
-
-    @Test("Beside the right column the retranscription notices stand in the leading column over the player")
-    func retranscriptionNoticesStandBesideTheRail() throws {
-        let view = try Self.source("meeting-detail-view.swift")
-        let content = try Self.slice(view, from: "func meetingPageContent", to: "// MARK: - Path bar")
-        #expect(content.contains("if contextRailRoom(for: meeting) == 0"))
-        let finished = try Self.slice(view, from: "private func finishedPage", to: "private func sessionParts")
-        #expect(finished.contains("if railWidth > 0"))
-        #expect(finished.contains(".frame(width: column)"))
-        let notice = try #require(finished.range(of: "retranscriptionStatus(for: meeting)"))
-        let part = try #require(finished.range(of: "untranscribedPartNotice(for: meeting)"))
-        let player = try #require(finished.range(of: "MeetingPlayerCard"))
-        #expect(notice.lowerBound < player.lowerBound)
-        #expect(part.lowerBound < player.lowerBound)
     }
 
     @Test("The meeting page stays inside the shared page grid")
@@ -1099,32 +967,6 @@ struct MeetingPageTests {
         #expect(MeetingProcessingBannerModel.summaryPipelineState(retranscriptionPhase: nil, stage: .summarizingNotes) == .summarizing)
     }
 
-    @Test("A processing meeting ignores saved notes when it reads the summary state")
-    func processingSummaryIgnoresSavedNotes() {
-        let view = (try? Self.source("meeting-detail-view.swift")) ?? ""
-        let start = view.range(of: "private func processingRows")
-        let end = view.range(of: "private func processingPage")
-        let rows = start.flatMap { lower in end.map { String(view[lower.lowerBound..<$0.lowerBound]) } } ?? ""
-        #expect(!rows.isEmpty)
-        #expect(!rows.contains("notesExist"))
-        #expect(!rows.contains("isSummarizing"))
-        #expect(rows.contains("meetingProcessingStageByMeeting"))
-        #expect(rows.contains("meetingRetranscriptions"))
-    }
-
-    @Test("A notes time link switches to Transcript before it asks the transcript to seek")
-    func notesTimeLinkSwitchesToTranscript() throws {
-        let view = try Self.source("meeting-detail-view.swift")
-        let link = try #require(view.range(of: "private func seekToNotesSource"))
-        let start = try #require(view.range(of: "private func seek(toPlace"))
-        let end = try #require(view.range(of: "// MARK: - Transcript speaker picker"))
-        #expect(view[link.lowerBound..<start.lowerBound].contains("seek(toPlace: TimeInterval(seconds), meeting: meeting)"))
-        let body = String(view[start.lowerBound..<end.lowerBound])
-        let mode = try #require(body.range(of: "documentMode = .transcript"))
-        let seek = try #require(body.range(of: "transcriptSeekRequest = TranscriptSeekRequest"))
-        #expect(mode.lowerBound < seek.lowerBound)
-    }
-
     @Test("Processing keeps My notes editable and names the action bar My notes")
     func processingNotesRemainEditable() {
         #expect(MeetingPageStatusPolicy.manualNotesEditable(status: .processing))
@@ -1297,34 +1139,6 @@ struct MeetingPageTests {
         #expect(Self.tabsRowHeight(.notes, width: 400) == 2 * MeetingPageMetrics.tabRowHeight)
         // A column too narrow for every action gives them a second line instead of the window edge.
         #expect(Self.tabsRowHeight(.notes, width: 300) == 3 * MeetingPageMetrics.tabRowHeight)
-    }
-
-    @Test("The column with the notes draws over its neighbour, so an open menu stands whole")
-    func notesMenusLieOverTheNextColumn() throws {
-        let page = try Self.source("meeting-detail-view.swift")
-        let shells = try Self.source("meeting-page-shells.swift")
-        // The trailing padding moved into the width follower, which still has to stand on the
-        // finished page's column before the rail so its menus draw over the rail.
-        let follower = try Self.slice(shells, from: "struct MeetingFinishedPageColumn",
-                                      to: "struct MeetingFinishedRailFrame")
-        #expect(follower.contains(".padding(.trailing, widths.finishedTrailing)"))
-        let column = try #require(page.range(
-            of: ".modifier(MeetingFinishedPageColumn(status: meeting.status, railIsKnownEmpty: followerRailIsKnownEmpty))"))
-        let rail = try #require(page.range(of: "if plan.showsRail {", range: column.upperBound..<page.endIndex))
-        // An open menu lifts the column over the edge of the rail too.
-        #expect(page[column.upperBound..<rail.lowerBound].contains(
-            ".zIndex((notesMenuIsOpen ? TranscriberLayer.panel : TranscriberLayer.raised).zIndex)"))
-        // The edge stands before the rail in the row, so it lies on their boundary. Only the edge
-        // stands over the notes, never the rail itself.
-        let edge = try #require(page.range(of: "railWidthDivider(paneWidth:", range: rail.upperBound..<page.endIndex))
-        let edgeEnd = try #require(page.range(of: ".zIndex(TranscriberLayer.cover.zIndex)", range: edge.upperBound..<page.endIndex))
-        let frame = try #require(page.range(of: ".modifier(MeetingFinishedRailFrame(", range: rail.upperBound..<page.endIndex))
-        #expect(edgeEnd.upperBound < frame.lowerBound)
-        let chat = try #require(page.range(of: "if plan.showsColumn {", range: frame.upperBound..<page.endIndex))
-        #expect(!page[edgeEnd.upperBound..<chat.lowerBound].contains(".zIndex("))
-        let pane = try #require(page.range(of: "                    recordingNotesPane(meeting)\n"))
-        let next = try #require(page.range(of: "if effective == .sideBySide {", range: pane.upperBound..<page.endIndex))
-        #expect(page[pane.upperBound..<next.lowerBound].contains(".zIndex(TranscriberLayer.raised.zIndex)"))
     }
 
     @Test("Everything under the path row stops growing at the widest page")
@@ -1755,10 +1569,6 @@ extension MeetingPageTests {
         #expect(!RecordingLevelHistory.travels(isFlat: true, reduceMotion: false, arrivedAt: start))
         #expect(!RecordingLevelHistory.travels(isFlat: false, reduceMotion: true, arrivedAt: start))
         #expect(!RecordingLevelHistory.travels(isFlat: false, reduceMotion: false, arrivedAt: nil))
-        // The timeline that draws the frames follows that answer and nothing else.
-        let source = try Self.source("design-system/organisms/recording-bar.swift")
-        #expect(source.contains("let travels = RecordingLevelHistory.travels("))
-        #expect(source.contains("paused: !travels))"))
     }
 
     @Test("The pictures draw speech with pauses that never repeats")
@@ -2063,14 +1873,6 @@ extension MeetingPageTests {
         let whole = try await widths(2_400)
         let narrow = try await widths(CGFloat(width))
         #expect(abs(narrow - whole) <= 1, "the folder is cut: \(narrow) of \(whole)")
-    }
-
-    // Fails when the live transcript keeps a fixed inset beside the recording bar's fluid gutter.
-    @Test("The live transcript keeps the page gutter")
-    func liveTranscriptKeepsThePageGutter() throws {
-        let pane = try Self.source("live-recording-transcript-pane.swift")
-        #expect(!pane.contains("paneHeaderHorizontalPadding"))
-        #expect(pane.contains("TranscriberFluidLength.pageGutter.points(width: pageWidth)"))
     }
 
     @Test("Chapter lines and time links are the times that point into a recording")

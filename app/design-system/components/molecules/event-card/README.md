@@ -239,11 +239,8 @@ The answer is no where the title's first word would be cut. The page then puts t
 <!-- component-pages:where-used:start -->
 ### Screens
 
-- Calendar month screen: `calendar-month-view.swift`
 - Calendar screen grid screen: `calendar-screen-grid-view.swift`
 - Calendar screen month screen: `calendar-screen-month-view.swift`
-- Calendar screen: `calendar-page-view.swift`
-- Calendar week screen: `calendar-week-view.swift`
 - Components screen: `design-system/components-screen.swift`
 - Meetings week screen: `meetings-week-view.swift`
 <!-- component-pages:where-used:end -->

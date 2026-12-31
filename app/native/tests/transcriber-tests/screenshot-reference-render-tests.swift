@@ -1128,9 +1128,6 @@ final class Fixture {
         veilBlocked = false
         veilCaptureMode = nil
         state.selectedTab = .meetings
-        // Back to what a fresh app state holds: the new Calendar page is on unless a stored
-        // choice says otherwise, and a picture of the old page says so in its own prepare.
-        state.usesCalendarScreen = CalendarScreenPreference.isOn()
         state.chatPageMode = .chat
         state.selectedSettingsPane = .general
         state.selectedSettingsTab = .general
@@ -6722,7 +6719,6 @@ enum ScreenCatalog {
             prepare: { fixture in
                 CalendarShotCalendars.seed(fixture)
                 fixture.appState.selectedTab = .calendar
-                fixture.appState.usesCalendarScreen = true
                 fixture.appState.calendarPageDay = Calendar.current.startOfDay(for: now)
                 fixture.appState.totalMeetingCount = 37
                 if let folderID = fixture.folderID("Client projects") {

@@ -52,12 +52,34 @@ final class CalendarGoogleBackend: CalendarWriteBackend {
         _ draft: CalendarEventDraft, _ fields: Set<CalendarWriteField>, before: CalendarFields?, key: UUID
     ) throws -> CalendarFields {
         var body: CalendarFields = [:]
+        // The zone the moments are written in, worked out once so a patch that carries both the
+        // times and the zone writes one word: a zone change writes the draft's zone, or this
+        // Mac's when the draft names none; an ordinary edit keeps the zone the event holds.
+        let writeZone = fields.contains(.timeZone) ? (draft.timeZone ?? timeZone) : draft.timeZone
+        // A focus time or an out of office shows as busy, whatever the show-as field says.
+        if CalendarScreenFormModel.isQuietType(draft.eventType),
+           fields.contains(.eventType) || fields.contains(.availability) {
+            body["transparency"] = "opaque"
+        } else if fields.contains(.availability) {
+            body["transparency"] = draft.availability == .free ? "transparent" : "opaque"
+        }
         for field in fields {
             switch field {
             case .title: body["summary"] = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
             case .time:
-                body["start"] = moment(draft.start, draft.isAllDay, held: before?["start"] as? CalendarFields, isNew: before == nil)
-                body["end"] = moment(draft.end, draft.isAllDay, held: before?["end"] as? CalendarFields, isNew: before == nil)
+                body["start"] = moment(draft.start, draft.isAllDay, held: before?["start"] as? CalendarFields, isNew: before == nil, zone: writeZone)
+                body["end"] = moment(draft.end, draft.isAllDay, held: before?["end"] as? CalendarFields, isNew: before == nil, zone: writeZone)
+            case .timeZone:
+                // The zone rides with the times; a zone-only change rewrites them.
+                body["start"] = moment(draft.start, draft.isAllDay, held: before?["start"] as? CalendarFields, isNew: before == nil, zone: writeZone)
+                body["end"] = moment(draft.end, draft.isAllDay, held: before?["end"] as? CalendarFields, isNew: before == nil, zone: writeZone)
+            case .eventType:
+                if let type = draft.eventType {
+                    body["eventType"] = type
+                    // Google wants the type's own properties beside it, even when they are empty.
+                    if type == "focusTime" { body["focusTimeProperties"] = CalendarFields() }
+                    if type == "outOfOffice" { body["outOfOfficeProperties"] = CalendarFields() }
+                }
             case .location: if before != nil || !draft.location.isEmpty { body["location"] = draft.location }
             case .notes: if before != nil || !draft.notes.isEmpty { body["description"] = draft.notes }
             case .guests: body["attendees"] = try attendees(draft.guests ?? [], before: before)
@@ -69,7 +91,9 @@ final class CalendarGoogleBackend: CalendarWriteBackend {
                     try checkKept(before)
                     body["recurrence"] = [String]()
                 }
-            case .availability: body["transparency"] = draft.availability == .free ? "transparent" : "opaque"
+            case .availability:
+                // Written once above, with the type's busy rule, so the two fields never race.
+                break
             case .visibility: body["visibility"] = draft.isPrivate == true ? "private" : "default"
             case .reminders:
                 body["reminders"] = [
@@ -95,7 +119,8 @@ final class CalendarGoogleBackend: CalendarWriteBackend {
         throw CalendarWriteError.refused(CalendarCopy.Write.keptRule)
     }
 
-    private func moment(_ date: Date, _ allDay: Bool, held: CalendarFields?, isNew: Bool) -> CalendarFields {
+    private func moment(_ date: Date, _ allDay: Bool, held: CalendarFields?, isNew: Bool,
+                        zone: TimeZone? = nil) -> CalendarFields {
         var value: CalendarFields
         if allDay {
             value = ["date": CalendarRuleWords.day(date)]
@@ -104,7 +129,7 @@ final class CalendarGoogleBackend: CalendarWriteBackend {
             // A series repeats in its own zone, which a move must not swap for this Mac's.
             value = [
                 "dateTime": ISO8601DateFormatter().string(from: date),
-                "timeZone": held?["timeZone"] as? String ?? timeZone.identifier,
+                "timeZone": zone?.identifier ?? held?["timeZone"] as? String ?? timeZone.identifier,
             ]
             if !isNew { value["date"] = NSNull() }
         }
@@ -303,8 +328,8 @@ final class CalendarGoogleBackend: CalendarWriteBackend {
             entry.filter { ["email", "optional", "displayName"].contains($0.key) }
         }
         let isAllDay = draft.isAllDay
-        body["start"] = moment(draft.start, isAllDay, held: series["start"] as? CalendarFields, isNew: true)
-        body["end"] = moment(draft.end, isAllDay, held: series["end"] as? CalendarFields, isNew: true)
+        body["start"] = moment(draft.start, isAllDay, held: series["start"] as? CalendarFields, isNew: true, zone: draft.timeZone)
+        body["end"] = moment(draft.end, isAllDay, held: series["end"] as? CalendarFields, isNew: true, zone: draft.timeZone)
         for (key, value) in changes where key != "start" && key != "end" { body[key] = value }
         return body
     }

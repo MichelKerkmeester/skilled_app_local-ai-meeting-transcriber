@@ -269,7 +269,8 @@ final class CalendarScreenCommit: CalendarCommitGate {
         let fields = CalendarFormFields.make(
             provider: target.account.provider, calendar: target.calendar, original: resolved.original)
         switch CalendarScreenFormModel.submission(
-            resolved, typed: CalendarTypedDates(), fields: fields, calendar: .current
+            resolved, typed: CalendarTypedDates(), fields: fields,
+            calendar: CalendarScreenFormModel.calendar(for: resolved.event)
         ) {
         case .failure(let problem):
             failure = CalendarCommitFailure(message: problem.sentence, proposalID: draft.saving)
@@ -669,7 +670,13 @@ final class CalendarScreenCommit: CalendarCommitGate {
     /// Closes the form a proposal came from. After a saved change or a new event the panel shows
     /// that event, not the idle panel; a delete or an unchanged edit clears to idle.
     private func closeForm(_ proposal: CalendarEditProposal, receipt: CalendarWriteReceipt? = nil) {
-        guard case .draft(let draft) = model.panelContent, draft.saving == proposal.id else { return }
+        guard case .draft(let draft) = model.panelContent else { return }
+        // The form a proposal came from closes by its marked id; a delete of the event whose
+        // form stands closes that form too, whatever sent it, so no form of a gone event stays open.
+        let marksItsForm = draft.saving == proposal.id
+        let deletesItsEvent = proposal.kind == .delete
+            && proposal.event.map({ CalendarAnswers.key($0) }) == draft.original.map({ CalendarAnswers.key($0) })
+        guard marksItsForm || deletesItsEvent else { return }
         if let saved = receipt?.event, proposal.kind != .delete {
             model.closeForm(onto: .block(.event(CalendarAnswers.key(saved))))
         } else {

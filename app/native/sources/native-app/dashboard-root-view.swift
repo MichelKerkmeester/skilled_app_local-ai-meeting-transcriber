@@ -675,9 +675,9 @@ struct DashboardRootView: View {
         return false
     }
 
-    /// Whether the new Calendar page is what the detail shows, which takes the side nav as its rail.
+    /// Whether the Calendar page is what the detail shows, which takes the side nav as its rail.
     private var showsCalendarScreen: Bool {
-        appState.usesCalendarScreen && appState.selectedTab == .calendar
+        appState.selectedTab == .calendar
             && !(appState.isSearchActive && hasOpenMeeting)
     }
 }
@@ -1125,11 +1125,7 @@ private struct DashboardDetailContentView: View {
             case .meetings:
                 MeetingsView(appState: appState, controller: controller, chrome: meetingsChrome)
             case .calendar:
-                if appState.usesCalendarScreen {
-                    CalendarScreen(appState: appState, controller: controller)
-                } else {
-                    CalendarPageView(appState: appState, controller: controller)
-                }
+                CalendarScreen(appState: appState, controller: controller)
             case .templates:
                 TemplatesPage(appState: appState, controller: controller)
             case .meetingChat:

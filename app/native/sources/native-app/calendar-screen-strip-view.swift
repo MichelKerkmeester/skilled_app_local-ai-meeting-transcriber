@@ -161,6 +161,48 @@ struct CalendarScreenBarRows: View {
     }
 }
 
+// MARK: - 3b. FREE CELL
+/// The free space of one day column in the strip. A click makes an all day draft on that day,
+/// through the same receiver a drag hands its proposal to, so a standing draft is answered
+/// first. A quiet plus shows on hover. The bars stand over this cell and take their own clicks.
+struct CalendarScreenStripCell: View {
+    let day: Date
+    let width: CGFloat
+    let height: CGFloat
+    let context: CalendarScreenContext
+
+    @State private var isHovering = false
+
+    var body: some View {
+        let calendar = context.calendar
+        let words = CalendarScreenPanelModel.words(day, format: "EEEE d MMM", calendar: calendar)
+        Button {
+            let start = calendar.startOfDay(for: day)
+            let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
+            let slot = CalendarEditSlot(start: start, end: end, isAllDay: true)
+            var draft = CalendarEventDraft()
+            draft.start = start
+            draft.end = end
+            draft.isAllDay = true
+            context.dragReceiver.take(CalendarEditProposal(kind: .create, new: slot, draft: draft))
+        } label: {
+            ZStack {
+                Color.clear
+                if isHovering {
+                    TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)
+                        .foregroundStyle(TranscriberTheme.textTertiary)
+                }
+            }
+            .frame(width: width, height: height)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.transcriberPlain)
+        .onHover { isHovering = $0 }
+        .transcriberHelp(CalendarScreenStripMonthCopy.newAllDay(words))
+        .accessibilityLabel(CalendarScreenStripMonthCopy.newAllDay(words))
+    }
+}
+
 // MARK: - 4. STRIP
 /// The all day bars over the day columns of the grid. It takes the height its bars need, none
 /// without them. Past five rows it scrolls by itself and names what lies below under each day,
@@ -178,9 +220,8 @@ struct CalendarScreenStripView: View {
         let _ = PerformanceCounters.count(.calendarStripDrawing, scope: context.model.drag.scope)
         let list = shownItems
         let layout = CalendarScreenBarItem.layout(list, days: context.span.days, calendar: context.calendar)
-        if !layout.bars.isEmpty {
-            strip(layout, items: Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }))
-        }
+        // The row always stands in day and week, one line high when no bar fills it.
+        strip(layout, items: Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }))
     }
 
     /// The events of the strip, with a new all day event that is not written yet among them.
@@ -198,7 +239,8 @@ struct CalendarScreenStripView: View {
         let folds = layout.rowCount > 1
         let folded = folds && isFolded
         let pitch = rem(CalendarScreenBarMetrics.pitch)
-        let shown = folded ? 1 : min(layout.rowCount, CalendarScreenBarMetrics.shownRows)
+        // One row stands even without bars, so its free space can be clicked.
+        let shown = folded ? 1 : max(min(layout.rowCount, CalendarScreenBarMetrics.shownRows), 1)
         let overflows = !folded && layout.rowsBelow(CalendarScreenBarMetrics.shownRows) > 0
         let rowsHeight = CGFloat(shown) * pitch
         let height = rowsHeight + (overflows ? pitch : 0) + TranscriberTheme.spacing4
@@ -251,25 +293,31 @@ struct CalendarScreenStripView: View {
     private func unfolded(_ layout: CalendarStripLayout<String>, items: [String: CalendarScreenBarItem],
                           columnWidth: CGFloat, rowsHeight: CGFloat, overflows: Bool) -> some View {
         let pitch = rem(CalendarScreenBarMetrics.pitch)
+        // The cells stand one row high even when no bar does, so free space is always clickable.
+        let contentHeight = max(CGFloat(layout.rowCount), 1) * pitch
         let hidden = layout.hiddenCounts(keeping: firstRow + CalendarScreenBarMetrics.shownRows)
         return ScrollViewReader { scroll in
             VStack(spacing: 0) {
                 ScrollView(.vertical) {
                     CalendarScreenBarRows(layout: layout, items: items, columnWidth: columnWidth, context: context)
                         .frame(width: columnWidth * CGFloat(layout.columnCount),
-                               height: CGFloat(layout.rowCount) * pitch, alignment: .topLeading)
+                               height: contentHeight, alignment: .topLeading)
+                        // Free space makes an all day draft on its day; the bars stand over
+                        // this layer and take their own clicks. The cells stand inside the drag
+                        // surface, as the day heads do: behind it its full-frame shape would
+                        // take every click before the cells saw it.
+                        .background {
+                            HStack(spacing: 0) {
+                                ForEach(context.span.days, id: \.self) { day in
+                                    CalendarScreenStripCell(
+                                        day: day, width: columnWidth, height: contentHeight, context: context)
+                                }
+                            }
+                        }
                         .calendarDragSurface(.strip, space: Self.dragSpace, context: context) { point in
                             CalendarStripBoard(
                                 days: context.span.days, layout: layout, items: items, columnWidth: columnWidth,
                                 context: context).track(at: point)
-                        }
-                        .background {
-                            // Between the bars is outside the form too: a click there answers a
-                            // standing draft instead of falling through to nothing.
-                            Color.clear
-                                .contentShape(Rectangle())
-                                .onTapGesture { context.model.trigger(.clickAway) }
-                                .accessibilityHidden(true)
                         }
                         // Marks under the offset bars, so a press on N more has a place to scroll to.
                         .background(alignment: .top) {
@@ -328,10 +376,11 @@ struct CalendarScreenStripView: View {
                     .compactMap { items[$0.id]?.title }
                 Group {
                     if titles.isEmpty {
-                        Color.clear
-                            .contentShape(Rectangle())
-                            .onTapGesture { context.model.trigger(.clickAway) }
-                            .accessibilityHidden(true)
+                        // An empty column of the folded row is free space too: the same cell
+                        // the unfolded row stands on, so its click makes an all day draft.
+                        CalendarScreenStripCell(
+                            day: context.span.days[column], width: columnWidth,
+                            height: rem(CalendarScreenBarMetrics.height), context: context)
                     } else {
                         Button { context.model.setStripFolded(false) } label: {
                             Text(CalendarScreenStripMonthCopy.events(titles.count))

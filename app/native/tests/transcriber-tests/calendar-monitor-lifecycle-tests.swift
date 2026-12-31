@@ -110,3 +110,19 @@ struct CalendarMonitorLifecycleTests {
         h.monitor.stop()
     }
 }
+
+@Suite("Calendar monitor zone")
+@MainActor
+struct CalendarMonitorZoneTests {
+    @Test("the page's read of a Mac event carries the event's own zone")
+    func readCarriesEventZone() throws {
+        let event = EKEvent(eventStore: EKEventStore())
+        event.title = "Sample review"
+        event.startDate = Date(timeIntervalSince1970: 1_799_710_200)
+        event.endDate = event.startDate.addingTimeInterval(1800)
+        event.timeZone = TimeZone(identifier: "America/New_York")
+        let unified = try #require(CalendarMonitor.unified(event))
+        #expect(unified.timeZone?.identifier == "America/New_York",
+                "the page's read dropped the event's zone, so its form would show this Mac's zone over the event's clock times")
+    }
+}

@@ -57,7 +57,6 @@ enum CalendarScreenReachShots {
             prepare: { fixture in
                 fixture.appState.selectedTab = .calendar
                 fixture.appState.calendarPageDay = date(10)
-                fixture.appState.usesCalendarScreen = true
             },
             view: { fixture in
                 let model = CalendarScreenModel(store: nil)
@@ -109,7 +108,6 @@ enum CalendarScreenReachShots {
         shot.prepare = { fixture in
             fixture.appState.selectedTab = .calendar
             fixture.appState.calendarPageDay = date(10)
-            fixture.appState.usesCalendarScreen = true
             fixture.appState.calendarAccounts = [Data.work, Data.other]
             fixture.appState.availableEventKitCalendars = mac
             for account in [Data.work, Data.other] {
@@ -146,7 +144,6 @@ enum CalendarScreenReachShots {
         shot.prepare = { fixture in
             fixture.appState.selectedTab = .calendar
             fixture.appState.calendarPageDay = date(day)
-            fixture.appState.usesCalendarScreen = true
         }
         shot.view = { fixture in
             let model = CalendarScreenModel(store: nil)

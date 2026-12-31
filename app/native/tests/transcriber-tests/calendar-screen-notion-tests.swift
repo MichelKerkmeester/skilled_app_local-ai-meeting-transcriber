@@ -61,7 +61,6 @@ private struct NotionPage {
             calendar("green", name: "Green", hex: "#33B679"),
         ], for: google.id)
         fixture.appState.selectedTab = .calendar
-        fixture.appState.usesCalendarScreen = true
         fixture.appState.calendarPageDay = date(11)
         let first = event("evt1", "Sample review", date(11, 10), date(11, 10, 30), calendarID: "team", hex: "#4DB8FF")
         let second = event("evt2", "Quillet sync", date(11, 14), date(11, 15), calendarID: "green", hex: "#33B679")
@@ -594,5 +593,193 @@ struct CalendarNotionSavingTests {
         await page.gate.work?.value
         #expect(page.provider.writes.count == 1)
         #expect(!page.model.holdsDraft)
+    }
+}
+
+// MARK: - Zone repairs, hosted
+
+/// A page over one invented account, for the zone repairs: the form of a stored event whose
+/// zone is not this Mac's, and of an Outlook event whose zone name the Mac cannot read.
+@MainActor
+private struct ZonePage {
+    let fixture: Fixture
+    let model: CalendarScreenModel
+    let gate: CalendarScreenCommit
+    let probe: RenderedViewProbe<AnyView>
+
+    static func make(account: CalendarAccount, calendar: CalendarAccountCalendar,
+                     event: UnifiedCalendarEvent, now: Date) async throws -> ZonePage {
+        let fixture = try Fixture.make()
+        fixture.controller.calendarAccountStore = CalendarAccountStore(
+            defaults: nil, initialAccounts: [account])
+        fixture.controller.calendarWriteConsentStore = CalendarWriteConsentStore(
+            defaults: nil, initialConsent: [account.id: true])
+        fixture.controller.refreshCalendarAccounts()
+        fixture.controller.calendarAnswers.setCalendars([calendar], for: account.id)
+        fixture.appState.selectedTab = .calendar
+        fixture.appState.calendarPageDay = now
+        let model = CalendarScreenModel(store: nil)
+        let gate = CalendarScreenCommit(
+            appState: fixture.appState, controller: fixture.controller, model: model,
+            writer: WriteFixture.writer(FakeCalendarProvider()), store: nil)
+        gate.announce = { _ in }
+        var input = CalendarPageRenderInput(now: now)
+        input.events = [event]
+        let probe = RenderedViewProbe(
+            AnyView(CalendarScreen(appState: fixture.appState, controller: fixture.controller, model: model, gate: gate)
+                .environment(\.calendarPageNow, now)
+                .environment(\.calendarPageRenderInput, input)),
+            width: 1372, height: 900)
+        await probe.settle()
+        TranscriberHeadlessPresentationOrderInTransparent(probe.window)
+        await probe.settle()
+        return ZonePage(fixture: fixture, model: model, gate: gate, probe: probe)
+    }
+
+    func close() { probe.close() }
+
+    func type(_ text: String, into label: String) async throws {
+        let node = try #require(probe.node(label: label), "no field named \(label)")
+        let frame = try #require(probe.localFrame(node))
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            let height = probe.window.contentView?.bounds.height ?? 0
+            let event = try #require(NSEvent.mouseEvent(
+                with: type, location: NSPoint(x: frame.midX, y: height - frame.midY), modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: probe.window.windowNumber,
+                context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1))
+            probe.window.sendEvent(event)
+        }
+        await probe.settle(2, milliseconds: 10)
+        let editor = try #require(probe.window.firstResponder as? NSTextView, "\(label) took no caret")
+        editor.selectAll(nil)
+        editor.insertText(text, replacementRange: editor.selectedRange())
+        await probe.settle()
+    }
+}
+
+@MainActor
+@Suite("CalendarNotion zone repairs", .serialized)
+struct CalendarNotionZoneRepairTests {
+    private static func date(_ day: Int, _ hour: Int = 0, _ minute: Int = 0) -> Date {
+        Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: day, hour: hour, minute: minute))!
+    }
+
+    private static let now = date(11, 9)
+
+    @Test("a typed clock time reads in the zone of the draft, not in this Mac's zone")
+    func typedTimeReadsInDraftZone() async throws {
+        let newYork = TimeZone(identifier: "America/New_York")!
+        #expect(newYork.identifier != TimeZone.current.identifier)
+        let account = CalendarAccount(id: "work", email: "alex@example.com", provider: .google)
+        let calendar = CalendarAccountCalendar(
+            id: "team", accountID: account.id, name: "Team", isPrimary: true, colorHex: "#4DB8FF",
+            accessRole: "writer", onlineMeetingProvider: "hangoutsMeet")
+        var event = UnifiedCalendarEvent(
+            id: "evt1", title: "Sample review",
+            startDate: Self.date(11, 10), endDate: Self.date(11, 10, 30),
+            isAllDay: false, source: .googleCalendar, calendarID: calendar.id)
+        event.accountID = account.id
+        event.canModify = true
+        event.timeZone = newYork
+        let page = try await ZonePage.make(account: account, calendar: calendar, event: event, now: Self.now)
+        defer { page.close() }
+        page.model.choose(.draft(CalendarScreenFormModel.editing(event, folderID: nil)))
+        await page.probe.settle()
+
+        // What the field must hand over when the person types 14:00 into a form that reads New York.
+        var newYorkCalendar = Calendar(identifier: .gregorian)
+        newYorkCalendar.timeZone = newYork
+        let expected = CalendarTimeEntry.date(event.startDate, at: (14, 0), calendar: newYorkCalendar)
+        try await page.type("14:00", into: CalendarCopy.EventEditor.startTime)
+        guard case .draft(let draft) = page.model.panelContent else {
+            Issue.record("the form closed while typing")
+            return
+        }
+        #expect(draft.typedDates.startTime == .readable(expected),
+                "the typed clock was read in this Mac's zone: \(String(describing: draft.typedDates.startTime))")
+    }
+
+    @Test("an Outlook event whose zone name this Mac cannot read shows no zone word in its form")
+    func unreadableZoneShowsNoWord() async throws {
+        let held = WriteFixture.outlookEvent(extra: [
+            "originalStartTimeZone": "W. Europe Standard Time",
+            "originalEndTimeZone": "W. Europe Standard Time",
+        ])
+        let event = WriteFixture.unified(outlook: held)
+        #expect(event.timeZone == nil, "the fixture must hold a zone name the Mac cannot read")
+        let page = try await ZonePage.make(
+            account: WriteFixture.outlook, calendar: WriteFixture.calendar(WriteFixture.outlook.id),
+            event: event, now: Self.now)
+        defer { page.close() }
+        page.model.choose(.draft(CalendarScreenFormModel.editing(event, folderID: nil)))
+        await page.probe.settle()
+        #expect(page.probe.node(label: CalendarScreenFormCopy.timeZone) == nil,
+                "the form named a zone for an event whose zone it cannot read")
+    }
+
+    @Test("the zone menu builds its rows only when the menu opens")
+    func zoneRowsBuiltOnlyOnOpen() async throws {
+        let page = try await NotionPage.make()
+        defer { page.close() }
+        let start = Self.date(11, 16)
+        page.model.startDraft(in: CalendarEditSlot(start: start, end: start.addingTimeInterval(1800)))
+        let before = PerformanceCounters.value(.calendarZoneMenuRows)
+        await page.probe.settle()
+        #expect(PerformanceCounters.value(.calendarZoneMenuRows) == before,
+                "the form built the zone rows while it only stood there")
+        // Opening the menu builds them, once.
+        page.fixture.openItemContextMenu(in: page.probe.window) { $0 == "calendar-screen.form.zone" }
+        await page.probe.settle()
+        #expect(PerformanceCounters.value(.calendarZoneMenuRows) > before, "opening the menu built no rows")
+    }
+}
+
+@MainActor
+@Suite("Calendar strip free cell", .serialized)
+struct CalendarStripCellClickTests {
+    private static func date(_ day: Int, _ hour: Int = 0, _ minute: Int = 0) -> Date {
+        Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: day, hour: hour, minute: minute))!
+    }
+
+    @Test("a click on the free cell of the standing all day row makes an all day draft on that day")
+    func freeCellClickMakesAllDayDraft() async throws {
+        let account = CalendarAccount(id: "work", email: "alex@example.com", provider: .google)
+        let calendar = CalendarAccountCalendar(
+            id: "team", accountID: account.id, name: "Team", isPrimary: true, colorHex: "#4DB8FF",
+            accessRole: "writer", onlineMeetingProvider: "hangoutsMeet")
+        var event = UnifiedCalendarEvent(
+            id: "evt1", title: "Sample review",
+            startDate: Self.date(11, 10), endDate: Self.date(11, 10, 30),
+            isAllDay: false, source: .googleCalendar, calendarID: calendar.id)
+        event.accountID = account.id
+        event.canModify = true
+        let page = try await ZonePage.make(
+            account: account, calendar: calendar, event: event, now: Self.date(11, 9))
+        defer { page.close() }
+        await page.probe.settle()
+
+        // The standing row holds one free cell per shown day, and each names its day.
+        let cells = page.probe.nodes.filter { ($0.label ?? "").hasPrefix("New all day event, ") }
+        #expect(!cells.isEmpty, "the standing all day row showed no free cell")
+        let cell = try #require(cells.first)
+        let frame = try #require(page.probe.localFrame(cell))
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            let height = page.probe.window.contentView?.bounds.height ?? 0
+            let click = try #require(NSEvent.mouseEvent(
+                with: type, location: NSPoint(x: frame.midX, y: height - frame.midY), modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: page.probe.window.windowNumber,
+                context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1))
+            page.probe.window.sendEvent(click)
+        }
+        await page.probe.settle()
+
+        guard case .draft(let draft) = page.model.panelContent else {
+            Issue.record("a click on the free cell of the standing row opened no all day draft")
+            return
+        }
+        #expect(draft.event.isAllDay, "the click on the free cell made a timed draft")
+        let words = CalendarScreenPanelModel.words(draft.event.start, format: "EEEE d MMM", calendar: .current)
+        #expect(cell.label == CalendarScreenStripMonthCopy.newAllDay(words),
+                "the draft landed on another day than the clicked cell names")
     }
 }

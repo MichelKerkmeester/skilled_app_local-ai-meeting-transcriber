@@ -36,7 +36,6 @@ enum StateShotCatalog {
             NotchStateShots.screens(),
             SidebarStateShots.screens(),
             SystemPanelStateShots.screens(),
-            CalendarPageStateShots.screens(),
             CalendarScreenStateShots.screens(),
             CalendarScreenGridStateShots.screens(),
             CalendarScreenStripMonthShots.screens(),
@@ -46,6 +45,7 @@ enum StateShotCatalog {
             CalendarScreenWriteStateShots.screens() + CalendarScreenReachShots.screens(),
             CalendarScreenNewEventShots.screens(),
             CalendarScreenNotionShots.screens(),
+            CalendarScreenAdditionsShots.screens(),
         ]
         return parts.flatMap { $0 }
     }

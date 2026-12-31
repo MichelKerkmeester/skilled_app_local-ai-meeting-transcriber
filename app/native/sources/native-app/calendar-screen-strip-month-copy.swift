@@ -21,4 +21,7 @@ enum CalendarScreenStripMonthCopy {
     static func barLabel(title: String, span: String) -> String { "\(title), \(span)" }
 
     static func weekNumber(_ number: Int) -> String { "\(week) \(number)" }
+
+    /// The spoken name of a free day cell in the strip, which a click turns into an all day draft.
+    static func newAllDay(_ day: String) -> String { "New all day event, \(day)" }
 }

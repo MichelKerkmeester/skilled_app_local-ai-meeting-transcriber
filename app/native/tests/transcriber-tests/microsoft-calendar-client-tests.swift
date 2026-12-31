@@ -193,6 +193,24 @@ struct MicrosoftCalendarClientTests {
         #expect(request.value(forHTTPHeaderField: "Prefer")?.contains("outlook.timezone") == true)
     }
 
+    @Test("the events read asks for the event's own zone beside the UTC clock")
+    func eventsReadAsksForOriginalZone() async throws {
+        let recorder = RequestRecorder()
+        let client = MicrosoftCalendarClient(
+            transport: { request in
+                recorder.record(request)
+                return CalendarHTTPResponse(data: Data("{\"value\":[]}".utf8), statusCode: 200)
+            },
+            tokenProvider: { _, _ in "fixture-token" }
+        )
+        let range = DateInterval(start: date("2026-12-18T00:00:00Z"), end: date("2026-12-20T00:00:00Z"))
+        _ = try await client.fetchEvents(calendar: calendar, range: range, account: account)
+        let query = try #require(recorder.requests.first?.url?.query)
+        #expect(query.contains("originalStartTimeZone"),
+                "the read never asks for the zone the event was made in, so every event reads as UTC")
+        #expect(query.contains("originalEndTimeZone"))
+    }
+
     @Test("fetches events, follows pages and maps the Graph fixture fields")
     func fetchesEventsFromFixtureJSON() async throws {
         let recorder = RequestRecorder()

@@ -45,6 +45,14 @@ struct UnifiedCalendarEvent: Identifiable, Equatable, Sendable {
     var calendarUID: String? = nil
     var googleETag: String? = nil
     var hasHiddenGuests = false
+    /// The zone the event's clock times are read in, where the source names one.
+    var timeZone: TimeZone? = nil
+    /// The zone name the source gave, where `TimeZone` cannot read it (Outlook answers Windows
+    /// names). Nil when the zone is readable or the source names none, so a reader never shows
+    /// this Mac's zone as the event's own.
+    var timeZoneName: String? = nil
+    /// The Google event type, such as focusTime or outOfOffice, where the source names one.
+    var eventType: String? = nil
 
     enum CalendarSource: String, Sendable {
         case eventKit
@@ -785,7 +793,10 @@ final class GoogleCalendarClient {
             calendarUID: item["iCalUID"] as? String,
             googleETag: item["etag"] as? String,
             hasHiddenGuests: item["attendeesOmitted"] as? Bool == true ||
-                (item["attendees"] as? [CalendarFields] ?? []).contains { $0["resource"] as? Bool == true }
+                (item["attendees"] as? [CalendarFields] ?? []).contains { $0["resource"] as? Bool == true },
+            timeZone: (startDict["timeZone"] as? String).flatMap(TimeZone.init(identifier:)),
+            timeZoneName: (startDict["timeZone"] as? String).flatMap { TimeZone(identifier: $0) == nil ? $0 : nil },
+            eventType: (item["eventType"] as? String).flatMap { $0 == "default" ? nil : $0 }
         )
     }
 }

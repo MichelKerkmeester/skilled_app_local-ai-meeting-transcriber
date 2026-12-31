@@ -143,8 +143,6 @@ struct ControlRowHeightTests {
     private func page(_ tab: DashboardTab, width: CGFloat) async throws -> (Fixture, RenderedViewProbe<AnyView>) {
         let fixture = try Fixture.make()
         fixture.show(tab)
-        // The calendar tab draws the page a person sees: the new page, on by default.
-        if tab == .calendar { fixture.appState.usesCalendarScreen = true }
         let probe = RenderedViewProbe(fixture.dashboard, width: width, height: 790, actsAsKey: true)
         await probe.settle(20)
         return (fixture, probe)

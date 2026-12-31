@@ -2086,14 +2086,14 @@ Desired user-visible outcome: The **Up next** line names the fixture event, its 
 ### MUE-273 | Calendar day
 
 #### Description
-The Calendar page a person sees now shows a calendar column at the left, one head row with New event, the view menu, Today and the arrows, an all-day strip that folds, a grid of one to nine days or the month's week rows, and a details panel at the right. The column searches the shown events and hides a calendar on this page only. The small month and the date title pick a day. Every present sidebar key keeps its page and Calendar keeps Command-8.
+The Calendar page a person sees now shows a calendar column at the left, one head row with New event, the view menu, Today and the arrows, an all-day strip that folds and always stands one row high, a grid of one to nine days or the month's week rows, and a details panel at the right. The column searches the shown events and hides a calendar on this page only. The small month and the date title pick a day. Every present sidebar key keeps its page and Calendar keeps Command-8. The panel foot of an event without a meeting offers Add to meetings quietly, and the open form of a stored event carries a quiet trash at its foot.
 
 #### Scenario Contract
 Prompt: `I want to see my week with its calendars beside it, search my events and hide one calendar without turning it off.`
 
 Needs: calendar-event, permission
 
-Desired user-visible outcome: The five areas stand as described. Day, Week, Month and the digit keys move the grid. The arrows, J, K and T step the days. A click chooses a block for the panel and a double click opens it. The search marks the matching blocks. The eye hides a calendar on this page only, and Settings and the reminders are untouched. The small month and the picker move the day. The strip folds. The narrow window folds the column over the grid and covers the panel without cutting. The stored choices survive a relaunch.
+Desired user-visible outcome: The five areas stand as described. Day, Week, Month and the digit keys move the grid. The arrows, J, K and T step the days. A click chooses a block for the panel and a double click opens it. The search marks the matching blocks. The eye hides a calendar on this page only, and Settings and the reminders are untouched. The small month and the picker move the day. The strip folds, and its row stands even without bars: a click on its free space makes an all day draft on that day, a quiet plus shows on hover, and a click while a form stands follows the same save rule as every other click away, with and without guests. Add to meetings at the panel foot files the event and then disappears; the trash in a stored event's form asks the same questions as the panel foot and Undo takes the delete back. The narrow window folds the column over the grid and covers the panel without cutting. The stored choices survive a relaunch.
 
 #### Test Execution
 > **Feature File:** [MUE-273](meetings-library/calendar-day.md)
@@ -2102,14 +2102,14 @@ Desired user-visible outcome: The five areas stand as described. Day, Week, Mont
 ### MUE-279 | Calendar event writing
 
 #### Description
-The Calendar page makes, changes, copies, moves and removes a test event without guests, from the New event button, the form, a drag, the keys and the row menu. A finished form edit saves once through the commit gate; drags, copies and removes keep their questions. With guests, Send invite or Send update is the yes and leaving asks before anything is sent or discarded.
+The Calendar page makes, changes, copies, moves and removes a test event without guests, from the New event button, the form, a drag, the keys and the row menu. A finished form edit saves once through the commit gate; drags, copies and removes keep their questions. With guests, Send invite or Send update is the yes and leaving asks before anything is sent or discarded. The zone word beside All day opens a menu with a search field, and the form shows and reads its dates and times in the zone of the draft. On a primary Google calendar a new timed draft offers an event type.
 
 #### Scenario Contract
 Prompt: `I want to plan a test meeting on the Calendar page, move it, copy it and take it back out, without mailing anybody.`
 
 Needs: calendar-event, permission
 
-Desired user-visible outcome: The test event is made from the head, changed from the form and by drag, resized from its lower edge, copied with Option, moved by Command with an arrow, and removed after its question. Without guests the form has no Save button, the foot says Saves when you leave, and Command-Return or a click away saves once; a cancelled required question writes nothing and no guest gets mail. Editing Google events is not yet proven with a real account.
+Desired user-visible outcome: The test event is made from the head, changed from the form and by drag, resized from its lower edge, copied with Option, moved by Command with an arrow, and removed after its question. Without guests the form has no Save button, the foot says Saves when you leave, and Command-Return or a click away saves once; a cancelled required question writes nothing and no guest gets mail. A zone choice keeps the clock time on screen and moves the moment, the grid stays in this Mac's zone, and a stored event opens with its own clock times and zone word; a choice back to this Mac's zone writes that zone, an ordinary edit never clears the zone, Command Z puts the zone and both moments back, and a series keeps its wall clock over a daylight change. An event whose zone name the Mac cannot read shows no zone word, and a time edit of it is written in UTC, so the moment stays right. On a primary Google calendar a new timed draft offers a type, written with its properties and shown as busy, with no guests and no Meet; an all day draft offers none. Editing Google events is not yet proven with a real account.
 
 #### Test Execution
 > **Feature File:** [MUE-279](meetings-library/calendar-event-writing.md)
