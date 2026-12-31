@@ -199,8 +199,16 @@ struct StandardMenuShortcutTests {
             if host.attachedSheet != nil { host.endSheet(alert.window, returnCode: .alertSecondButtonReturn) }
             host.close()
         }
-        // Every test shares one app, and a window of an earlier one may still hold its question.
-        for window in NSApp.windows { window.attachedSheet.map { window.endSheet($0) } }
+        // Every test shares one app, and a window of an earlier one may still hold its question. A
+        // question that waited behind it stands up as soon as the first one ends.
+        for _ in 0..<50 {
+            let holders = NSApp.windows.filter { $0.attachedSheet != nil }
+            if holders.isEmpty { break }
+            for window in holders { window.attachedSheet.map { window.endSheet($0) } }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        let leftover = NSApp.windows.filter { $0.attachedSheet != nil }.map { "\(type(of: $0)) \($0.title)" }
+        #expect(leftover.isEmpty, "a question of an earlier test still stands: \(leftover)")
         #expect(AppDelegate.meetingCommandsEnabled(isMeetingRecording: true))
         #expect(!AppDelegate.meetingCommandsEnabled(isMeetingRecording: false))
         alert.beginSheetModal(for: host) { _ in }
