@@ -1442,7 +1442,8 @@ extension MeetingTemplatesPageTests {
         let library = SampleLibrary.preview()
         defer { try? FileManager.default.removeItem(at: library.support) }
         let probe = RenderedViewProbe(
-            TemplatesPage(appState: library.controller.appState, controller: library.controller),
+            TemplatesPage(appState: library.controller.appState, controller: library.controller,
+                          draftKeeper: TemplatesDraftKeeper()),
             width: 1225, height: 800
         )
         await probe.settle()

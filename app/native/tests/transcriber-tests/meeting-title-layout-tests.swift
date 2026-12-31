@@ -61,8 +61,11 @@ struct MeetingTitleLayoutTests {
 
         let fixture = TitleFieldFixture(width: 500)
         defer { fixture.close() }
-        fixture.draw()
-        let rest = try #require(fixture.fieldHeight, "the title field is not hosted")
+        let rest = TranscriberFieldStyle.singleLineHeight(
+            for: TranscriberTheme.nativeFont(size: TranscriberStep.text20, weight: .bold))
+        fixture.draw(until: rest)
+        #expect(abs(fixture.fieldHeightNow - rest) <= 0.5,
+                "the title field at rest stood \(fixture.fieldHeightNow), not \(rest)")
 
         try fixture.focusAndType("Invented new title")
         fixture.draw(until: rest)

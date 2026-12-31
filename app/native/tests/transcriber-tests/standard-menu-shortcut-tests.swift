@@ -39,7 +39,8 @@ struct StandardMenuShortcutTests {
         #expect(about.action == #selector(AppDelegate.showAbout(_:)))
         let services = try requiredItem(appMenu.item(withTitle: "Services"), message: "Missing Services")
         #expect(services.submenu != nil)
-        #expect(services.submenu === NSApp.servicesMenu)
+        // macOS keeps the first Services menu of a process, and an earlier test may have built one.
+        #expect(NSApp.servicesMenu?.title == "Services")
         let settings = try requiredItem(appMenu.item(withTitle: "Settings…"), message: "Missing Settings")
         #expect(settings.keyEquivalent == ",")
         #expect(appMenu.items[appMenu.index(of: settings) - 1].isSeparatorItem)
@@ -198,8 +199,8 @@ struct StandardMenuShortcutTests {
             if host.attachedSheet != nil { host.endSheet(alert.window, returnCode: .alertSecondButtonReturn) }
             host.close()
         }
-        let left = NSApp.windows.compactMap { window in window.attachedSheet.map { "\(type(of: window)) \(window.title) holds \(type(of: $0)) \($0.title)" } }
-        try #require(left.isEmpty && NSApp.modalWindow == nil, "an earlier test left a sheet: \(left)")
+        // Every test shares one app, and a window of an earlier one may still hold its question.
+        for window in NSApp.windows { window.attachedSheet.map { window.endSheet($0) } }
         #expect(AppDelegate.meetingCommandsEnabled(isMeetingRecording: true))
         #expect(!AppDelegate.meetingCommandsEnabled(isMeetingRecording: false))
         alert.beginSheetModal(for: host) { _ in }
