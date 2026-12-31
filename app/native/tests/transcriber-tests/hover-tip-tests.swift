@@ -71,10 +71,6 @@ struct HoverTipTests {
         let screen = CGRect(x: 0, y: 0, width: 1000, height: 800)
         let size = CGSize(width: 200, height: 30)
         // Centred under a button when there is room at both sides.
-        // The control's frame follows from where the pointer stands on the screen and inside it.
-        #expect(TranscriberHoverTipLayout.control(pointer: CGPoint(x: 404, y: 420), inside: CGPoint(x: 4, y: 4),
-                                                  size: CGSize(width: 100, height: 24))
-            == CGRect(x: 400, y: 400, width: 100, height: 24))
         var origin = TranscriberHoverTipLayout.origin(control: CGRect(x: 400, y: 400, width: 100, height: 24),
                                                       pointer: CGPoint(x: 450, y: 412), size: size, screen: screen)
         #expect(origin == CGPoint(x: 350, y: 348))
@@ -148,8 +144,7 @@ struct HoverTipTests {
         let owner = TranscriberHoverTipOwner(delay: .zero, show: { text, control in
             shownFrame = control
             TranscriberHoverTipWindow.shared.show(text, control: control, pointer: pointer.point)
-        }, hide: { TranscriberHoverTipWindow.shared.orderOut(nil) }, windowUnderPointer: { nil },
-        pointer: { pointer.point })
+        }, hide: { TranscriberHoverTipWindow.shared.orderOut(nil) }, windowUnderPointer: { nil })
         defer { owner.dismiss(); TranscriberHoverTipWindow.shared.orderOut(nil) }
         let host = NSHostingView(rootView: Button(action: {}) { Text("Close") }
             .frame(width: 100)
@@ -179,7 +174,7 @@ struct HoverTipTests {
         window.sendEvent(move)
         for _ in 0..<100 where owner.shown == nil { try await Task.sleep(for: .milliseconds(10)) }
         #expect(owner.shown == words)
-        // The frame is the real button's, and the real tip window centres under it.
+        // The frame reader saw the real button, and the real tip window centres under it.
         let control = try #require(shownFrame)
         #expect(abs(control.midX - frame.midX) < 2)
         let tip = TranscriberHoverTipWindow.shared
