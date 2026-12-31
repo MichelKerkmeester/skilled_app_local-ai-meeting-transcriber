@@ -458,14 +458,14 @@ Desired user-visible outcome: The chosen device stays on the row after a restart
 ### MUE-020 | Models page
 
 #### Description
-Prominent category headings and their rules stay with the first rows, the category control switches the model list and a delete action asks for confirmation before it removes a downloaded model. Idle release keeps the downloaded status and the next dictation and meeting load their models again.
+The shared settings headings and their rules stay with the first rows, the category control switches the model list and a delete action asks for confirmation before it removes a downloaded model. Idle release keeps the downloaded status and the next dictation and meeting load their models again.
 
 #### Scenario Contract
 Prompt: `I want to see the models Skilled Transcriber offers, find one, and check what I can do with each from the list.`
 
 Needs: recording, model-download, permission
 
-Desired user-visible outcome: The prominent headings and their rules stay with the first rows, the search and the category menu narrow the list, the **Parakeet** variant menu lists its four variants and cancelling the **Whisper** delete confirmation leaves the row unchanged. The downloaded status survives idle release and the next dictation and meeting reload their models without losing the opening word.
+Desired user-visible outcome: The shared settings headings and their rules stay with the first rows, the search and the category menu narrow the list, the **Parakeet** variant menu lists its four variants and cancelling the **Whisper** delete confirmation leaves the row unchanged. The downloaded status survives idle release and the next dictation and meeting reload their models without losing the opening word.
 
 #### Test Execution
 > **Feature File:** [MUE-020](transcription-models/models-page.md)

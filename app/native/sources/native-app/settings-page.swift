@@ -152,24 +152,16 @@ enum SettingsPageMetrics {
     static var navigationHeight: CGFloat { rem(64) }
 
     /// The side margin of the search head: the page bar inset, so the field starts with the
-    /// title under it. Models sets its text 16 in, so the head over it does too.
-    static func searchInset(tab: SettingsTab, showsResults: Bool, pageWidth: CGFloat,
-                            factor: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
-        let metrics = TranscriberMetrics(factor: factor)
-        if !showsResults, tab == .models { return metrics.spacing16 }
-        return metrics.spacing20
+    /// title under it. Every section keeps this edge, Models included.
+    static func searchInset(factor: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
+        TranscriberMetrics(factor: factor).spacing20
     }
 
     /// The widest the search head's field stands: the text column under it, so the field ends
     /// where the form's controls end. Forms and results keep the form column inside its text
-    /// inset. Models sets its rows in the wide column with the text 16 in, and the field stands
-    /// on those lines.
-    static func searchColumnWidth(tab: SettingsTab, showsResults: Bool,
-                                  factor: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
+    /// inset.
+    static func searchColumnWidth(factor: CGFloat = TranscriberTheme.zoom.factor) -> CGFloat {
         let metrics = TranscriberMetrics(factor: factor)
-        if !showsResults, tab == .models {
-            return metrics.rem(TranscriberPageGrid.wideColumn) - 2 * metrics.spacing16
-        }
         return metrics.rem(TranscriberPageGrid.formColumn) - 2 * metrics.spacing20
     }
 
@@ -225,35 +217,6 @@ enum SettingsPageMetrics {
         let group = metrics.rem(resolvedListPoints(chosenWidth)) + metrics.hairline
             + metrics.rem(TranscriberPageGrid.formColumn) + 2 * gutter + scrollerRoom
         return max(0, min((pageWidth - group) / 2, window - groupingWindowWidth))
-    }
-
-    /// Where the wide Models rows stand in the area beside the side list.
-    /// `room` is the margin left free beyond that area,
-    /// `gutter` the form's side margin and `inset` the one the wide column keeps. Without room the
-    /// column stands centred on the form. With room its left edge moves to the form's and it grows
-    /// to the right, so the side list stays by the page without narrowing the column.
-    static func wideColumnPlacement(area: CGFloat, room: CGFloat, gutter: CGFloat, inset: CGFloat,
-                                    factor: CGFloat) -> (leading: CGFloat, width: CGFloat) {
-        let metrics = TranscriberMetrics(factor: factor)
-        let widest = metrics.rem(TranscriberPageGrid.wideColumn)
-        let formLeading = (area - formSpan(area: area, gutter: gutter, factor: factor)) / 2
-        let centred = (area - min(area - 2 * inset, widest)) / 2
-        let leading = min(formLeading, centred + room)
-        return (leading, min(widest, area + room - inset - leading))
-    }
-
-    /// The width the form's column is drawn at in an area.
-    private static func formSpan(area: CGFloat, gutter: CGFloat, factor: CGFloat) -> CGFloat {
-        max(0, min(area - 2 * gutter, TranscriberMetrics(factor: factor).rem(TranscriberPageGrid.formColumn)))
-    }
-
-    /// The side insets that place Models, which sets its rows in the wide column, once the
-    /// page is grouped. Without a free margin it keeps the whole area and centres itself.
-    static func wideSectionInsets(area: CGFloat, room: CGFloat, gutter: CGFloat,
-                                  factor: CGFloat) -> (leading: CGFloat, trailing: CGFloat) {
-        guard room > 0 else { return (0, 0) }
-        let wide = wideColumnPlacement(area: area, room: room, gutter: gutter, inset: 0, factor: factor)
-        return (wide.leading, area + room - wide.leading - wide.width)
     }
 
     static func usesList(width: CGFloat, factor: CGFloat) -> Bool {
@@ -735,16 +698,6 @@ struct SettingsPageView: View {
                 scrollerRoom: SettingsWindowResults.scrollerRoom(),
                 chosenWidth: chosenSettingsListWidth) : 0
             let tab = appState.selectedSettingsTab
-            let wideSection = margin > 0 && tab == .models
-                ? SettingsPageMetrics.wideSectionInsets(
-                    area: proxy.size.width - 2 * margin
-                        - SettingsPageMetrics.chosenListWidth(chosenSettingsListWidth,
-                                                              factor: TranscriberTheme.zoom.factor)
-                        - TranscriberTheme.hairline,
-                    room: margin,
-                    gutter: TranscriberTheme.spacing20,
-                    factor: TranscriberTheme.zoom.factor)
-                : nil
             VStack(spacing: 0) {
                 actionBar(showsResults: showsResults)
                 if !wide { sectionNavigation(search, showsResults: showsResults) }
@@ -763,7 +716,7 @@ struct SettingsPageView: View {
                         if !wide {
                             // Below the list width the field stands over the page, in the column
                             // under it.
-                            searchHeader(search, showsResults: showsResults, pageWidth: proxy.size.width)
+                            searchHeader(search, showsResults: showsResults)
                                 .padding(.leading, margin)
                                 .padding(.trailing, margin)
                         }
@@ -776,7 +729,7 @@ struct SettingsPageView: View {
                         if !wide { TranscriberDivider(tone: .list) }
                         ZStack(alignment: .topLeading) {
                             // Retain the form's scroll view while filtering or changing window width.
-                            page(search, definitions: definitions, trailingRoom: margin, wideSection: wideSection)
+                            page(search, definitions: definitions, trailingRoom: margin)
                                 .opacity(showsResults ? 0 : 1)
                                 .allowsHitTesting(!showsResults)
                                 .accessibilityHidden(showsResults)
@@ -987,12 +940,9 @@ struct SettingsPageView: View {
                                           tabSelection.wrappedValue = SettingsTab.allCases[index]
                                       })
         .frame(maxWidth: SettingsLayout.menuMaximumWidth, alignment: .leading)
-        .padding(.horizontal, SettingsPageMetrics.searchInset(tab: appState.selectedSettingsTab,
-                                                               showsResults: showsResults, pageWidth: 0))
-        .frame(maxWidth: SettingsPageMetrics.searchColumnWidth(tab: appState.selectedSettingsTab,
-                                                                showsResults: showsResults)
-            + 2 * SettingsPageMetrics.searchInset(tab: appState.selectedSettingsTab,
-                                                  showsResults: showsResults, pageWidth: 0),
+        .padding(.horizontal, SettingsPageMetrics.searchInset())
+        .frame(maxWidth: SettingsPageMetrics.searchColumnWidth()
+            + 2 * SettingsPageMetrics.searchInset(),
                alignment: .leading)
         .frame(maxWidth: .infinity)
         .padding(.vertical, TranscriberTheme.spacing8)
@@ -1069,17 +1019,15 @@ struct SettingsPageView: View {
 
     /// The search head over the page below the list width. In the list the same field stands
     /// at the list's top instead.
-    private func searchHeader(_ search: SettingsWindowSearch, showsResults: Bool, pageWidth: CGFloat) -> some View {
+    private func searchHeader(_ search: SettingsWindowSearch, showsResults: Bool) -> some View {
         HStack(spacing: TranscriberTheme.spacing12) {
             if trimmedQuery.isEmpty && !previousQuery.isEmpty {
                 backToResultsButton
             }
             searchField(search, showsResults: showsResults)
         }
-        .frame(maxWidth: SettingsPageMetrics.searchColumnWidth(tab: appState.selectedSettingsTab,
-                                                               showsResults: showsResults))
-        .padding(.horizontal, SettingsPageMetrics.searchInset(tab: appState.selectedSettingsTab,
-                                                              showsResults: showsResults, pageWidth: pageWidth))
+        .frame(maxWidth: SettingsPageMetrics.searchColumnWidth())
+        .padding(.horizontal, SettingsPageMetrics.searchInset())
         .frame(maxWidth: .infinity)
         // An always-visible scroll bar narrows the column under the field. Models scrolls inside
         // its own column, which the bar leaves where it is.
@@ -1156,20 +1104,21 @@ struct SettingsPageView: View {
     // MARK: Page
     @ViewBuilder
     private func page(_ search: SettingsWindowSearch, definitions: [TranscriberSetting],
-                      trailingRoom: CGFloat,
-                      wideSection: (leading: CGFloat, trailing: CGFloat)?) -> some View {
+                      trailingRoom: CGFloat) -> some View {
         switch appState.selectedSettingsTab {
         case .general, .dictation, .meetings, .notifications, .calendar, .privacy, .appearance, .experimental:
             SettingsView(appState: appState, controller: controller)
                 .environment(\.settingsTrailingRoom, trailingRoom)
         case .models:
+            // The same centred column every other section draws, so switching sections shifts
+            // no edge; the list and its pane share that column.
             modelsSection(search, definitions: definitions)
-                .padding(.leading, wideSection?.leading ?? 0)
-                .padding(.trailing, wideSection?.trailing ?? trailingRoom)
+                .frame(maxWidth: SettingsPageMetrics.formWidth)
+                .frame(maxWidth: .infinity)
+                .padding(.trailing, trailingRoom)
         case .shortcuts:
             shortcutsSection(search, definitions: definitions)
-                .padding(.leading, wideSection?.leading ?? 0)
-                .padding(.trailing, wideSection?.trailing ?? trailingRoom)
+                .padding(.trailing, trailingRoom)
         case .about:
             AboutView(
                 appState: appState,
@@ -1431,9 +1380,9 @@ struct SettingsWindowResults: View {
         VStack(spacing: 0) {
             // The header stands outside the scroll view, so it leaves the room the form's
             // always-visible scroll bar takes and ends on the same edge.
-            settingsColumn(header)
-                .padding(.trailing, inSettingsColumn ? Self.scrollerRoom() : 0)
+            header
             if search.isEmpty {
+            contentColumn(
             TranscriberEmptyState(symbol: "magnifyingglass", title: SettingsCopy.Page.noSettingsFoundTitle,
                              detail: SettingsCopy.Page.noSettingsFoundDetail) {
                 if let onClear {
@@ -1444,6 +1393,7 @@ struct SettingsWindowResults: View {
             .frame(maxWidth: .infinity)
             .padding(.top, SettingsWindowSearchMetrics.emptyStateTopInset)
             .frame(maxHeight: .infinity, alignment: .top)
+            )
         } else {
             GeometryReader { viewport in
             ScrollViewReader { proxy in
@@ -1499,25 +1449,28 @@ struct SettingsWindowResults: View {
 
     /// The named header above the results: the query in quotes with its record count, then the
     /// Go to setting hint with its Return cap while a target can open, and the Clear hint with its
-    /// Escape cap.
+    /// Escape cap. On the Settings page it is the results' page bar: it takes the page's whole
+    /// content column, its words keep the bar title's inset and its rule spans the column edge to
+    /// edge, as the bar over a form does.
+    @ViewBuilder
     private var header: some View {
-        let header = search.header
-        return HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing12) {
+        let head = search.header
+        let row = HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing12) {
             HStack(alignment: .firstTextBaseline, spacing: TranscriberTheme.spacing8) {
-                Text(header.quotedQuery)
+                Text(head.quotedQuery)
                     .font(TranscriberTheme.title2())
                     .foregroundStyle(TranscriberTheme.textPrimary)
-                    .transcriberCut(header.quotedQuery)
-                Text(header.countLabel)
+                    .transcriberCut(head.quotedQuery)
+                Text(head.countLabel)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.textTertiary)
                     .fixedSize()
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel(header.title)
+            .accessibilityLabel(head.title)
             .accessibilityIdentifier("settings.search.header")
             Spacer(minLength: TranscriberTheme.spacing8)
-            if let goTo = target == nil ? nil : header.goToLabel {
+            if let goTo = target == nil ? nil : head.goToLabel {
                 Button(action: onReveal) {
                     HStack(spacing: TranscriberTheme.spacing6) {
                         Text(goTo)
@@ -1532,7 +1485,7 @@ struct SettingsWindowResults: View {
             if let onClear {
                 Button(action: onClear) {
                     HStack(spacing: TranscriberTheme.spacing6) {
-                        Text(header.clearHint)
+                        Text(head.clearHint)
                             .font(TranscriberTheme.caption())
                             .foregroundStyle(TranscriberTheme.textPrimary)
                         TranscriberKeyCap(glyph: "esc")
@@ -1542,10 +1495,34 @@ struct SettingsWindowResults: View {
                 .accessibilityLabel(SettingsCopy.Page.clearSearch)
             }
         }
-        .padding(.horizontal, inSettingsColumn ? rem(SettingsFormMetrics.formRowInset)
+        .padding(.horizontal, inSettingsColumn ? rem(SettingsFormMetrics.formTextInset)
                                                : rem(SettingsFormMetrics.resultListInset))
         .padding(.top, TranscriberTheme.spacing24)
         .padding(.bottom, TranscriberTheme.spacing8)
+        if inSettingsColumn {
+            contentColumn(
+                row.overlay(alignment: .bottom) {
+                    TranscriberDivider(tone: .list).allowsHitTesting(false)
+                }
+            )
+        } else {
+            row
+        }
+    }
+
+    /// The page's one content column: the form's width, centred, leaving the room an
+    /// always-visible scroll bar takes, so the head, the results and the empty state stand on
+    /// the same left and right edge as the form pages.
+    @ViewBuilder
+    private func contentColumn(_ content: some View) -> some View {
+        if inSettingsColumn {
+            content
+                .frame(maxWidth: SettingsPageMetrics.formWidth)
+                .frame(maxWidth: .infinity)
+                .padding(.trailing, Self.scrollerRoom())
+        } else {
+            content
+        }
     }
 
     /// The form's own column: centred at the form's width, its hairlines the line inset in, so

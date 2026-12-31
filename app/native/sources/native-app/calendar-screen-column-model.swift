@@ -23,7 +23,7 @@ struct CalendarColumnRow: Identifiable, Equatable {
     let name: String
     let colorHex: String?
     var isHidden = false
-    /// Off in Settings, Meetings; the page may still show it here.
+    /// Off in Settings, Calendar; the page may still show it here.
     var isOffInSettings = false
     var isDefault = false
     var isReadOnly = false

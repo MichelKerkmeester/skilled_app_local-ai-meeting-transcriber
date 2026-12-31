@@ -233,7 +233,9 @@ struct CalendarScreenColumnView: View {
 
     private var addAccountRow: some View {
         Button {
-            context.controller.openSettings(.pane(.meetings), anchor: SettingsSearchIndex.anchor("Calendar accounts"))
+            // The accounts stand on the Calendar pane, under its Your calendars heading,
+            // spelled as the page spells the anchor it draws.
+            context.controller.openSettings(.pane(.calendar), anchor: SettingsSearchIndex.anchor("Your calendars"))
         } label: {
             HStack(spacing: TranscriberTheme.spacing8) {
                 TranscriberIcon(.plus, size: TranscriberTheme.glyphSmall)

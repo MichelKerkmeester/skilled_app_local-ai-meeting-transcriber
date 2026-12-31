@@ -40,9 +40,10 @@ The question this guide answers: what each Settings section holds and how its pa
 
 ### Widths and dependencies
 
-- Below 540 points of form width, bounded controls stack under their labels.
+- Below 540 points of form width, bounded controls stack under their labels, and a path input under its words.
+- A path input fills the room right of its words instead, at the column spacing.
 - One group's menus share a width fitted to the longest name, between 160 and 240 points.
-- A longer menu name cuts in the middle and stands whole on hover.
+- A longer menu name cuts in the middle and stands whole on hover. A long path does the same in its field.
 - A dependent row stands 24 points in under its switch and stays visible while off.
 - Its name says which switch it depends on.
 - A status line under a menu ends on the control's right edge, with the word then its button.

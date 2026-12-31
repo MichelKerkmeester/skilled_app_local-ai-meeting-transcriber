@@ -399,6 +399,7 @@ struct CalendarScreenColumnTests {
         defer { host.probe.close() }
         #expect(try #require(host.probe.node(label: CalendarScreenColumnCopy.addAccount)).press())
         #expect(host.fixture.appState.selectedTab == .settings)
-        #expect(host.fixture.appState.selectedSettingsTab.pane == .meetings)
+        #expect(host.fixture.appState.selectedSettingsTab.pane == .calendar)
+        #expect(host.fixture.appState.settingsSearchAnchor == SettingsSearchIndex.anchor("Your calendars"))
     }
 }

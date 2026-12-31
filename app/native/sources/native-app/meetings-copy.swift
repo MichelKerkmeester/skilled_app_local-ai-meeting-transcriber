@@ -261,7 +261,7 @@ enum MeetingsCopy {
         static let earlierHours = "Earlier hours"
         static let laterHours = "Later hours"
         static let todayStripHeight = "Today strip height"
-        static let hideAccessNotice = "Hide. Settings, Meetings turns it back on"
+        static let hideAccessNotice = "Hide. Settings, Calendar turns it back on"
         static let selectSentence = "Select a meeting to see it below"
         static let searchModelsPlaceholder = "Search models…"
         static let searchModels = "Search models"

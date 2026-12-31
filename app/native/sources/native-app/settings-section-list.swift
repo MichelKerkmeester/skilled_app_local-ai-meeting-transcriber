@@ -190,7 +190,7 @@ enum SettingsSearchIndex {
             .init("Set up again", detail: "Opens the first-start checklist to change any step."),
         ]),
         .init(heading: "Sync and storage", destination: .pane(.general), rows: [
-            .init("Sync with iPhone or iPad", terms: "iCloud sync"),
+            .init("Sync with iPhone or iPad", terms: "iCloud sync Set up sync Sync now Reconnect sync Reset sync Connect device Continue setup"),
             .init("App data and downloaded models", terms: "Local storage"),
             .init("Keep dictation sound", setting: "keep_dictation_sound"),
         ]),
@@ -198,6 +198,7 @@ enum SettingsSearchIndex {
             .init("Stop recording automatically", detail: SettingsCopy.Row.stopRecordingWhenMeetingEnds, setting: "meeting_auto_stop", terms: "Stop recording when a meeting ends"),
             .init("Countdown before stopping", detail: SettingsCopy.Row.callEndCountdown, setting: "call_end_countdown_seconds"),
             .init("Silence safety net", detail: SettingsCopy.Row.silenceSafetyNet, setting: "call_end_silence_threshold_seconds"),
+            .init("Advanced call-end timing"),
             .init("Wait before stopping", detail: SettingsCopy.Row.callEndGrace, setting: "call_end_grace_seconds"),
             .init("Merge short gaps", detail: SettingsCopy.Row.callEndMergeFloor, setting: "call_end_merge_floor_seconds"),
             .init("Start a new meeting after a gap", detail: SettingsCopy.Row.callEndSplitThreshold, setting: "call_end_split_threshold_seconds"),
@@ -241,14 +242,17 @@ enum SettingsSearchIndex {
             .init("Timeout"),
         ]),
         .init(heading: "Summaries", destination: .pane(.meetings), rows: [
-            .init("Summary provider", setting: "summary_source"),
+            .init("Summary provider", setting: "summary_source", terms: "Locate existing Claude Code"),
             .init("Chat default model", detail: ChatCopy.ChatDefaultSettingsCopy.description),
             .init("Output token limit", detail: "No added limit lets the model finish naturally. Provider and model limits still apply.", setting: "summary_output_limit"),
             .init("Custom executable path", detail: "Override the detected Claude Code CLI"),
             .init("API format", setting: "custom_llm_format"),
             .init("Endpoint"),
+            .init("HTTPS setup"),
             .init("API key command", detail: "Runs shell code with your permissions before each request. Failures use the saved API key."),
+            .init("API key command setup"),
             .init("Headers", detail: "Optional authentication or routing headers."),
+            .init("Add header"),
         ]),
         .init(heading: "Speech recognition", destination: .pane(.dictation), rows: [
             .init("Provider", setting: "dictation_provider"),
@@ -257,7 +261,7 @@ enum SettingsSearchIndex {
             .init("Bodhan language"),
             .init("Whisper language"),
             .init("Bodhan output", setting: "bodhan_output"),
-            .init("Connection"),
+            .init("Connection", terms: "Test connection Test again"),
         ]),
         .init(heading: SettingsCopy.Mistral.heading, destination: .pane(.dictation), rows: [
             .init(SettingsCopy.Mistral.keyTitle, detail: SettingsCopy.Mistral.keyDetail),
@@ -278,8 +282,8 @@ enum SettingsSearchIndex {
         .init(heading: "When you stop", destination: .pane(.dictation), rows: [
             .init("AI transcript cleanup", setting: "transcript_cleanup"),
             .init("Cleanup source", setting: "cleanup_source"),
-            .init("Cleanup model", setting: "cleanup_on_device_model"),
-            .init("Cleanup preset", setting: "cleanup_preset"),
+            .init("Cleanup model", setting: "cleanup_on_device_model", terms: "View cleanup models"),
+            .init("Cleanup preset", setting: "cleanup_preset", terms: "Manage presets"),
             .init("Cleanup prompt"),
             .init("Paste shortcut", detail: "Uses your keyboard layout. Re-record a custom shortcut after changing layouts."),
             .init("Dictionary suggestions", detail: "Suggests words from your corrections. Briefly reads focused app text via Accessibility after dictation.", setting: "dictionary_suggestions"),
@@ -300,6 +304,17 @@ enum SettingsSearchIndex {
         ]),
         .init(heading: "Your calendars", destination: .pane(.calendar), rows: [
             .init("Calendar accounts", terms: "Calendar access accounts"),
+            .init("Connect Google"),
+            .init("Connect Microsoft"),
+            .init("Allow editing"),
+            .init("Make view only"),
+            .init("Microsoft Graph setup"),
+            .init("Client ID"),
+            .init("Open app registrations"),
+            .init("Calendars on this Mac"),
+            .init("Manage accounts"),
+            .init("Open Calendar"),
+            .init("Edit event"),
         ]),
         .init(heading: "Permissions", destination: .pane(.privacy), rows: [
             .init("Microphone"),
@@ -336,6 +351,7 @@ enum SettingsSearchIndex {
             .init("Execution timeout", detail: "Limits desktop observation and actions. Model thinking and time spent answering questions are excluded."),
             .init("Writing model source", detail: "Used by Computer Use writing tasks.", setting: "computer_use_writing_source"),
             .init("Writing model", setting: "computer_use_writing_local_model"),
+            .init("View local models"),
         ]),
         .init(heading: "Transcription", destination: .models(.dictation), rows: [
             .init("Parakeet"),
@@ -343,6 +359,23 @@ enum SettingsSearchIndex {
         ]),
         .init(heading: "Live meetings", destination: .models(.streaming)),
         .init(heading: "Cleanup", destination: .models(.postProcessing)),
+        // The About page draws its own groups; a hit opens the About section, which is short
+        // enough that no scroll anchor is needed.
+        .init(heading: "Support", destination: .about, rows: [
+            .init("Support development", terms: "Coffee Source code"),
+            .init("Report a problem", terms: "Open report"),
+            .init("Automatic issue reporting prompts"),
+        ]),
+        .init(heading: "Local data and licenses", destination: .about, rows: [
+            .init("App data", terms: "Open data folder"),
+            .init("App licenses"),
+            .init("Third-party notices"),
+            .init("Model terms"),
+        ]),
+        .init(heading: "Acknowledgements", destination: .about),
+        .init(heading: "Spread the word", destination: .about, rows: [
+            .init("Share", terms: "Post on X LinkedIn"),
+        ]),
     ]
 
     /// The entries with the models a query names added under their Models category, by the names

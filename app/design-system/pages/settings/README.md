@@ -32,6 +32,7 @@ Settings is a page of the main window that holds every preference and links to M
 | Section pane | Flat groups in the centred form column |
 
 - The side list is 180 points wide, pulled from 180 to 320. The form stands centred at 784 points, as Shortcuts does.
+- The head of the search results is the page bar of that column, its rule edge to edge. The results and the empty state stand in the same column.
 - Rows are 46 points high, or 60 with a description. Below 540 points controls stack.
 - A group's menus share one width between 160 and 240 points.
 - Hairlines stand 10 points in. Text and controls stand 20 points in, where Find, Jump and the filters end.

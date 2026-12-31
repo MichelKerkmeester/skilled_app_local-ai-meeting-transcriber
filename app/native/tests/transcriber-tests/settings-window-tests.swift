@@ -246,18 +246,27 @@ struct SettingsWindowRoutingTests {
         #expect(abs(4920 - 2 * withBar - group - 15) < 1)
     }
 
-    // Fails when grouping the page narrows Models to the form's width.
-    @Test("Models keeps its wide column once the page is grouped")
-    func wideSectionsKeepTheirWidth() {
-        func insets(area: CGFloat, room: CGFloat) -> [CGFloat] {
-            let insets = SettingsPageMetrics.wideSectionInsets(area: area, room: room, gutter: 24, factor: 1)
-            return [insets.leading, insets.trailing]
-        }
-        #expect(insets(area: 1500, room: 0) == [0, 0])
-        // Grouped: the column starts on the form's left edge and is 1240 wide.
-        #expect(insets(area: 832, room: 1500) == [24, 2332 - 24 - 1240])
-        // Too little free margin for the whole column: it takes what there is.
-        #expect(insets(area: 832, room: 200) == [24, 0])
+    // Fails when the search head takes a different edge on one section again: every section
+    // keeps the page bar inset and the form column, Models included.
+    @Test("The search head shares the page bar inset and the form column on every section")
+    func searchInset() {
+        #expect(SettingsPageMetrics.searchInset(factor: 1.5) == 30)
+        #expect(SettingsPageMetrics.searchInset(factor: 1) == 20)
+        #expect(SettingsPageMetrics.searchPlaceholder(for: .models) == "Search settings and models…")
+        #expect(SettingsPageMetrics.searchPlaceholder(for: .shortcuts) == "Search by action or key…")
+        #expect(SettingsPageMetrics.searchPlaceholder(for: .general) == "Search settings…")
+        // Fails when the list width shortens the Shortcuts field to its first word alone.
+        #expect(SettingsPageMetrics.searchShortPlaceholder(for: .shortcuts) == "Search settings…")
+        #expect(SettingsPageMetrics.searchShortPlaceholder(for: .models) == nil)
+        #expect(SettingsPageMetrics.searchShortPlaceholder(for: .general) == nil)
+    }
+
+    // Fails when the field runs over a whole wide window while the column under it stays narrow.
+    @Test("The search field takes the width of the column under it")
+    func searchColumn() {
+        // The form column less the 20 on each side where the form sets its text, on every section.
+        #expect(SettingsPageMetrics.searchColumnWidth(factor: 1.5) == 744 * 1.5)
+        #expect(SettingsPageMetrics.searchColumnWidth(factor: 1) == 744)
     }
 
     // Fails when a status line of the sync row is dropped or two of them run into one.
@@ -385,41 +394,6 @@ struct SettingsWindowRoutingTests {
                                         others: columns.list.map { [$0] } ?? [])
         }
         #expect(findings.isEmpty, "\(findings.prefix(5))")
-    }
-
-    @Test("The search head shares the page bar inset at every width, and Models keeps 16")
-    func searchInset() {
-        func inset(_ tab: SettingsTab, results: Bool = false, width: CGFloat) -> CGFloat {
-            SettingsPageMetrics.searchInset(tab: tab, showsResults: results, pageWidth: width, factor: 1.5)
-        }
-        #expect(inset(.general, width: 278 * 1.5) == 30)
-        #expect(inset(.general, width: 620 * 1.5) == 30)
-        #expect(inset(.shortcuts, width: 620 * 1.5) == 30)
-        #expect(inset(.models, width: 620 * 1.5) == 24)
-        #expect(inset(.models, results: true, width: 620 * 1.5) == 30)
-        #expect(SettingsPageMetrics.searchPlaceholder(for: .models) == "Search settings and models…")
-        #expect(SettingsPageMetrics.searchPlaceholder(for: .shortcuts) == "Search by action or key…")
-        #expect(SettingsPageMetrics.searchPlaceholder(for: .general) == "Search settings…")
-        // Fails when the list width shortens the Shortcuts field to its first word alone.
-        #expect(SettingsPageMetrics.searchShortPlaceholder(for: .shortcuts) == "Search settings…")
-        #expect(SettingsPageMetrics.searchShortPlaceholder(for: .models) == nil)
-        #expect(SettingsPageMetrics.searchShortPlaceholder(for: .general) == nil)
-    }
-
-    // Fails when the field runs over a whole wide window while the column under it stays narrow.
-    @Test("The search field takes the width of the column under it")
-    func searchColumn() {
-        func width(_ tab: SettingsTab, results: Bool = false) -> CGFloat {
-            SettingsPageMetrics.searchColumnWidth(tab: tab, showsResults: results, factor: 1.5)
-        }
-        for tab in SettingsTab.allCases where tab != .models {
-            // The form column less the 20 on each side where the form sets its text.
-            #expect(width(tab) == 744 * 1.5, "\(tab)")
-        }
-        // The wide column less the 16 on each side where Models sets its text.
-        #expect(width(.models) == 1208 * 1.5)
-        // Results stand in the form column on every section.
-        #expect(width(.shortcuts, results: true) == 744 * 1.5)
     }
 
     @Test("The section navigation metrics scale with the zoom from unzoomed points")
@@ -851,11 +825,69 @@ struct SettingsPageRenderedTests {
         #expect(menu.frame.maxX > format.frame.maxX)
     }
 
+    // Fails when a path input keeps the bounded control column again: the field must fill the
+    // room right of its words and keep the column spacing to them, so the two never touch.
+    @Test("A path input fills the room right of its words and never touches them")
+    func pathInputFillsItsRow() async throws {
+        let library = makeLibrary(.meetings)
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let path = "/Users/shared/Library/Audio Clips/Meeting countdown stingers/quarterly all hands 2026 final v3"
+        // Through the controller, as a change in the app goes: a direct write to the state is
+        // overwritten when the form loads its config.
+        library.controller.updateConfig {
+            $0.autoExportMarkdownEnabled = true
+            $0.autoExportMarkdownFolderPath = path
+        }
+        let probe = RenderedViewProbe(page(library), width: 1225, height: 900)
+        defer { probe.close() }
+        await probe.settle(20, milliseconds: 25)
+        // The accessibility tree holds only the rows near the window, so the probe scrolls the
+        // form down in steps, as a person would, until the row joins the tree.
+        func destinationRow() -> RenderedAccessibilityNode? {
+            probe.nodes.first {
+                ($0.label ?? $0.value ?? "").hasPrefix(SettingsCopy.Meetings.destinationFolder)
+            }
+        }
+        let form = probe.scrollViews.max {
+            ($0.documentView?.frame.height ?? 0) < ($1.documentView?.frame.height ?? 0)
+        }
+        var row = destinationRow()
+        var steps = 0
+        while row == nil && steps < 10, let form, let document = form.documentView {
+            steps += 1
+            let clip = form.contentView
+            let room = max(0, document.frame.height - clip.bounds.height)
+            let y = document.isFlipped
+                ? min(clip.bounds.origin.y + clip.bounds.height, room)
+                : max(clip.bounds.origin.y - clip.bounds.height, 0)
+            if y == clip.bounds.origin.y { break }
+            clip.scroll(to: NSPoint(x: clip.bounds.origin.x, y: y))
+            form.reflectScrolledClipView(clip)
+            // The tree rebuilds after the scroll, a beat behind the layout, so each step waits.
+            await probe.settle(15, milliseconds: 20)
+            row = destinationRow()
+        }
+        let label = try #require(row, "no destination folder row")
+        // The field cuts a long path in the middle, so its text keeps the head and the tail,
+        // not the whole string; either end names the field and nothing else on the row.
+        let field = try #require(probe.nodes.first {
+            let text = $0.label ?? $0.value ?? ""
+            return text.contains("Audio Clips") || text.hasSuffix("final v3")
+        }, "no path field")
+        // The field takes the room right of the words instead of the bounded control column.
+        #expect(field.frame.width > SettingsLayout.controlWidth, "field \(field.frame.width)")
+        // The field begins one column spacing after the words, not at the far trailing column
+        // the bounded control kept, and the spacing stays clear, so the two never touch.
+        let gap = field.frame.minX - label.frame.maxX
+        #expect(gap >= SettingsLayout.columnSpacing - 1, "gap \(gap)")
+        #expect(gap < SettingsLayout.controlWidth, "gap \(gap)")
+    }
+
     // Fails when the narrow head takes three different left edges again. The insets are the
     // one page bar token, so the sharing holds at the double zoom by the same numbers.
     @Test("In a narrow window the section menu, search field and page title share one edge")
     func narrowEdgesShareOneEdge() async throws {
-        #expect(SettingsPageMetrics.searchInset(tab: .meetings, showsResults: false, pageWidth: 520, factor: 2)
+        #expect(SettingsPageMetrics.searchInset(factor: 2)
                 == TranscriberMetrics(factor: 2).spacing20)
         let library = makeLibrary(.meetings)
         defer { try? FileManager.default.removeItem(at: library.support) }

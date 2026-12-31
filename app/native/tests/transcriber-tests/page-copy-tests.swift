@@ -118,7 +118,7 @@ struct PageCopyTests {
         #expect([copy.calendarAccounts, copy.connectGoogle, copy.connectMicrosoft]
             == ["Calendar accounts", "Connect Google", "Connect Microsoft"])
         #expect(CalendarCopy.CalendarEditingCopy.writeNotConsented
-            == "Allow editing for this calendar account in Settings > Meetings first.")
+            == "Allow editing for this calendar account in Settings > Calendar first.")
     }
 
     @Test("the Calendar page names its moves, counts and event times in plain words")
@@ -1594,7 +1594,7 @@ struct PageCopyTests {
         #expect(copy.calendarAccessAddOnly == "Calendar access only allows adding events")
         #expect(copy.calendarAccessOff == "Calendar access is off")
         #expect(copy.openSystemSettings == "Open System Settings")
-        #expect(copy.hideAccessNotice == "Hide. Settings, Meetings turns it back on")
+        #expect(copy.hideAccessNotice == "Hide. Settings, Calendar turns it back on")
         #expect(CalendarAccessSnapshot(status: .notDetermined, accountReadable: false).notice
             == CalendarAccessNotice(message: "Calendar access has not been given", action: "Allow access"))
         #expect(CalendarAccessSnapshot(status: .writeOnly, accountReadable: false).notice

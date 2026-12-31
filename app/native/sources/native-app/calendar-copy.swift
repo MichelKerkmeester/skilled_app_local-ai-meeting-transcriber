@@ -19,10 +19,11 @@ enum CalendarCopy {
         }
     }
 
-    /// The words the event form says about write consent.
+    /// The words the event form says about write consent. The accounts and their editing
+    /// stand on the Calendar pane of Settings, under Your calendars.
     enum CalendarEditingCopy {
-        static let writeNotConsented = "Allow editing for this calendar account in Settings > Meetings first."
-        static let viewOnly = "View only. Allow editing in Settings > Meetings to change events."
+        static let writeNotConsented = "Allow editing for this calendar account in Settings > Calendar first."
+        static let viewOnly = "View only. Allow editing in Settings > Calendar to change events."
     }
 
     /// What an event form says when a typed date or time cannot be read.
@@ -196,7 +197,7 @@ enum CalendarCopy {
         static let detailPaneWidth = "Details pane width"
         static let chooseADay = "Choose a day"
         static let view = "View"
-        static let hideCalendarAccessHelp = "Hide. Settings, Meetings turns it back on"
+        static let hideCalendarAccessHelp = "Hide. Settings, Calendar turns it back on"
         static let loading = "Loading…"
         static let nothingRecordedOnThisDay = "Nothing recorded on this day"
         static let kindRecorded = "recorded"

@@ -125,7 +125,6 @@ Section heading for a keyboard list in a quiet or prominent form.
 
 - Activity feed screen: `activity-feed-view.swift`
 - Dictations screen: `dictations-view.swift`
-- Models screen: `models-view.swift`
 - Person details screen: `person-details-view.swift`
 
 ### Other files

@@ -699,8 +699,9 @@ struct ModelsView: View {
         let compact = listWidth < TranscriberPageGrid.mainListMinimum * factor
         let markWidth = columnWidths.mark
         // The room the rows get: the list less its own inset and a scroll bar that always shows.
+        // The inset is the form's line inset, so the rows stand on the form's text line.
         let scrollBar = systemScrollBarWidth
-        let rowsWidth = listWidth - 2 * TranscriberTheme.spacing6 - scrollBar
+        let rowsWidth = listWidth - 2 * rem(SettingsFormMetrics.formLineInset) - scrollBar
         func showsBadge(_ entry: ModelsListEntry) -> Bool {
             isRecommended(entry) && ModelsRecommendedLogic.repeatsInRow(
                 title: entry.title, width: listWidth / factor)
@@ -771,13 +772,22 @@ struct ModelsView: View {
                                 cuesAbove: inputs.settingsMatches == nil) {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(inputs.sections.enumerated()), id: \.element.id) { index, section in
-                        TranscriberListSectionHeader(title: section.title, style: .prominent, showsDivider: index > 0)
-                            // A heading and its rule leave with the first row, so none stands alone over "More below".
-                            .modifier(SidebarWholeRow(room: section.entries.first.map {
-                                ModelsListRowLayout.drawnHeight($0, makerWidth: inputs.makerWidth,
-                                                                nameWidth: inputs.nameWidths?[$0.id])
-                            } ?? 0))
-                        ForEach(section.entries) { entry in
+                        VStack(alignment: .leading, spacing: 0) {
+                            if index > 0 { SettingsDivider() }
+                            // The shared settings heading, on the form's heading line, so the
+                            // list reads as the sections around it do.
+                            SettingsSectionHeading(title: section.title)
+                                .padding(.leading, rem(SettingsFormMetrics.cardHeadingInset))
+                                .padding(.top, rem(SettingsFormMetrics.headingTopSpacing))
+                                .padding(.bottom, rem(SettingsFormMetrics.headingBottomSpacing))
+                        }
+                        // A heading and its rule leave with the first row, so none stands alone over "More below".
+                        .modifier(SidebarWholeRow(room: section.entries.first.map {
+                            ModelsListRowLayout.drawnHeight($0, makerWidth: inputs.makerWidth,
+                                                            nameWidth: inputs.nameWidths?[$0.id])
+                        } ?? 0))
+                        ForEach(Array(section.entries.enumerated()), id: \.element.id) { rowIndex, entry in
+                            if rowIndex > 0 { SettingsDivider() }
                             let actions = entryActions(entry)
                             ModelsListRow(entry: entry,
                                           isSelected: inputs.selection == entry.id && inputs.settingsMatchCursor == nil,
@@ -827,7 +837,7 @@ struct ModelsView: View {
                             .padding(.horizontal, TranscriberTheme.spacing10)
                     }
                 }
-                .padding(.horizontal, TranscriberTheme.spacing6)
+                .padding(.horizontal, rem(SettingsFormMetrics.formLineInset))
                 .padding(.top, TranscriberTheme.spacing4)
                 .padding(.bottom, TranscriberTheme.spacing12)
             }

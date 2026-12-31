@@ -1778,11 +1778,12 @@ struct SettingsView: View {
                 SettingsCardBlock(inset: SettingsFormMetrics.cardBlockCompactInset) {
                 DisclosureGroup(isExpanded: $isShowingClaudeCodeAdvanced) {
                     VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
-                        settingsRow(SettingsCopy.Meetings.customExecutablePath, description: SettingsCopy.Meetings.customExecutablePathDetail, controlWidth: meetingControlWidth) {
+                        settingsRow(SettingsCopy.Meetings.customExecutablePath, description: SettingsCopy.Meetings.customExecutablePathDetail, fillsRow: true) {
                             PastableTextField(
                                 text: appState.config.claudeCodeExecutablePath,
                                 placeholder: SettingsCopy.Fields.optionalPath,
                                 commitsOnEndEditing: true,
+                                showsFullValueOnHover: true,
                                 onChange: { val in controller.updateConfig { $0.claudeCodeExecutablePath = val } },
                                 drawsBezel: false
                             )
@@ -2470,7 +2471,7 @@ struct SettingsView: View {
             }
             Group {
                 SettingsDivider()
-                settingsRow(SettingsCopy.Meetings.destinationFolder, isIndented: true, dependsOn: SettingsCopy.Meetings.autoExportMeetings) {
+                settingsRow(SettingsCopy.Meetings.destinationFolder, isIndented: true, dependsOn: SettingsCopy.Meetings.autoExportMeetings, fillsRow: true) {
                     autoExportFolderPicker
                 }
                 SettingsDivider()
@@ -2502,7 +2503,7 @@ struct SettingsView: View {
             }
             Group {
                 SettingsDivider()
-                settingsRow(SettingsCopy.Meetings.hookScript, controlWidth: meetingControlWidth, isIndented: true, dependsOn: SettingsCopy.Meetings.enablePostMeetingHook) {
+                settingsRow(SettingsCopy.Meetings.hookScript, isIndented: true, dependsOn: SettingsCopy.Meetings.enablePostMeetingHook, fillsRow: true) {
                     meetingHookPathPicker
                 }
                 SettingsDivider()
@@ -3445,10 +3446,12 @@ struct SettingsView: View {
         controlWidth rowControlWidth: CGFloat? = nil,
         isIndented: Bool = false,
         dependsOn: String? = nil,
+        fillsRow: Bool = false,
         @ViewBuilder control: () -> some View
     ) -> some View {
         SettingsRow(label: label, description: description, descriptionTone: descriptionTone, availability: availability,
-                    controlWidth: rowControlWidth ?? controlWidth, isIndented: isIndented, dependsOn: dependsOn,
+                    controlWidth: fillsRow ? nil : (rowControlWidth ?? controlWidth), controlFillsRow: fillsRow,
+                    isIndented: isIndented, dependsOn: dependsOn,
                     control: control)
     }
 
@@ -3772,6 +3775,7 @@ struct SettingsView: View {
                 RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall)
                     .strokeBorder(TranscriberTheme.surfaceBorder, lineWidth: TranscriberTheme.hairline)
             )
+            .frame(maxWidth: .infinity)
             .transcriberHelp(appState.config.autoExportMarkdownFolderPath.isEmpty ? SettingsCopy.Meetings.noDestinationFolderSelected : appState.config.autoExportMarkdownFolderPath)
 
             if !appState.config.autoExportMarkdownFolderPath.isEmpty {
@@ -3796,6 +3800,7 @@ struct SettingsView: View {
             .accessibilityLabel(SettingsCopy.Meetings.chooseDestinationFolder)
             .transcriberHelp(SettingsCopy.Meetings.chooseDestinationFolder)
         }
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
     @ViewBuilder

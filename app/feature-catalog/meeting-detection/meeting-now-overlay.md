@@ -61,7 +61,7 @@ A split button is one face with one hairline between its halves, which are squar
 | `native/sources/native-app/app-state.swift` | Shared | line 420: meetingNowOverlay publishes the candidate to the window |
 | `native/sources/native-app/models.swift` | Shared | line 2247: showMeetingNowOverlay and line 2426: meetingNowLeadTime store the settings with their coding keys and defaults |
 | `native/sources/native-app/settings-definitions.swift` | Shared | line 172: toggle declares `meeting_now_overlay`; line 675: menu declares `meeting_now_lead_time` |
-| `native/sources/native-app/settings-view.swift` | Handler | line 3517: settingsControl shows the "Show a full-screen notice" switch and the "Reminder time" menu in "Before a meeting" |
+| `native/sources/native-app/settings-view.swift` | Handler | line 3520: settingsControl shows the "Show a full-screen notice" switch and the "Reminder time" menu in "Before a meeting" |
 
 ### Validation And Tests
 

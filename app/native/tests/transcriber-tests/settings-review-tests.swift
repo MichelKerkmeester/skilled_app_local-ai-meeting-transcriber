@@ -1120,16 +1120,47 @@ struct SettingsReviewTests {
         #expect(!mutedRest[..<mutedEnd.lowerBound].contains(".padding(.leading, TranscriberTheme.spacing16)"))
         let picker = try Self.source("design-system/organisms/recording-indicator-picker.swift")
         #expect(!picker.contains("formRowInset"))
-        let page = try Self.source("settings-page.swift")
-        let navigation = try #require(page.range(of: "sectionNavigation(_ search:"))
-        let navigationRest = page[navigation.lowerBound...]
-        let navigationEnd = try #require(navigationRest.range(of: "private func sectionList"))
-        let navigationSegment = navigationRest[..<navigationEnd.lowerBound]
-        #expect(navigationSegment.contains("searchColumnWidth"))
-        #expect(navigationSegment.contains("searchInset"))
-        let columnBlock = SettingsPageMetrics.searchColumnWidth(tab: .general, showsResults: false)
-            + 2 * SettingsPageMetrics.searchInset(tab: .general, showsResults: false, pageWidth: 0)
+        // The section menu block spans the form column, so menu and field share the page edges.
+        let columnBlock = SettingsPageMetrics.searchColumnWidth() + 2 * SettingsPageMetrics.searchInset()
         #expect(columnBlock == SettingsPageMetrics.formWidth)
+    }
+
+    // Fails when the results head keeps an inset of its own again instead of the page bar's:
+    // The head takes the whole content column, keeps the bar title's inset and draws the bar's
+    // rule, and the empty state stands in the same column.
+    @Test("the search results head is the page bar of the results column")
+    func searchHeadIsPageBarOfColumn() throws {
+        let page = try Self.source("settings-page.swift")
+        let start = try #require(page.range(of: "private var header: some View"))
+        let rest = page[start.lowerBound...]
+        let end = try #require(rest.range(of: "private func contentColumn"))
+        let head = rest[..<end.lowerBound]
+        #expect(head.contains("SettingsFormMetrics.formTextInset"))
+        #expect(head.contains("TranscriberDivider(tone: .list)"))
+        #expect(head.contains("contentColumn("))
+        let bodyStart = try #require(page.range(of: "private var page: some View"))
+        let bodyRest = page[bodyStart.lowerBound...]
+        let bodyEnd = try #require(bodyRest.range(of: "/// The found settings under their headings"))
+        #expect(bodyRest[..<bodyEnd.lowerBound].contains("contentColumn("))
+    }
+
+    // Fails when the Models list goes back to its own headers and rules: its sections and rows
+    // stand in the page's one column with the shared settings heading, divider and line inset.
+    @Test("the Models list stands in the form column with the shared headings and dividers")
+    func modelsListOnSharedScaffold() throws {
+        let page = try Self.source("settings-page.swift")
+        let pageStart = try #require(page.range(of: "private func page(_ search:"))
+        let pageRest = page[pageStart.lowerBound...]
+        let start = try #require(pageRest.range(of: "case .models:"))
+        let rest = pageRest[start.lowerBound...]
+        let end = try #require(rest.range(of: "case .shortcuts:"))
+        let models = rest[..<end.lowerBound]
+        #expect(models.contains("SettingsPageMetrics.formWidth"))
+        let list = try Self.source("models-view.swift")
+        #expect(list.contains("SettingsSectionHeading(title: section.title)"))
+        #expect(list.contains("SettingsDivider()"))
+        #expect(list.contains("SettingsFormMetrics.formLineInset"))
+        #expect(!list.contains("TranscriberListSectionHeader(title: section.title"))
     }
 }
 

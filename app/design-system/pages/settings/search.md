@@ -13,6 +13,10 @@ The question this guide answers: how the Settings search field finds settings an
 ### Matching and header
 
 - A row matches when every typed word is in its label, description, definition label, heading or page.
+- The index also carries the words of buttons, card titles, disclosure rows and plain rows that are no setting. Connect Google or Calendar accounts answer too.
+- One walk over the page sources asks the index for each word drawn, so a new row without search words fails it.
+- On the Settings page the head of the results is the page bar of the content column, its rule edge to edge.
+- It takes the column's full width on the same edges, and the results and empty state stand in that column.
 - The header names the query in quotes at the pane title role and gives its count.
 - Then it shows Go to setting with a Return cap and Clear with an Escape cap.
 - With no hit the header drops Go to setting. The page reads `No settings found` over `Try another word or clear your search.` and a primary Clear search button.

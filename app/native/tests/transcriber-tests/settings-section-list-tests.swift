@@ -277,12 +277,14 @@ struct SettingsSectionListTests {
         let settingsCopy = try source("settings-copy.swift")
         // The Mistral section draws in its own file, from copy the index shares.
         let mistral = try source("mistral-connection-settings.swift")
+        let calendarCards = try source("calendar-integration-views.swift")
+        let about = try source("about-view.swift")
         let pages = [settings, settingsCopy, mistral, try source("models-view.swift"),
                      try source("local-storage-usage-view.swift"),
-                     try source("calendar-integration-views.swift"), try source("calendar-event-editing.swift"),
+                     calendarCards, try source("calendar-event-editing.swift"),
                      try source("calendar-copy.swift"),
                      try source("settings-options.swift"), try source("dictation-sound-settings-view.swift"),
-                     try source("dictations-copy.swift")]
+                     try source("dictations-copy.swift"), about, try source("about-copy.swift")]
         // Resolve the copy constants of the settings page so the words still stand on a page.
         func copyStrings(_ text: String) -> [String: String] {
             var values: [String: String] = [:]
@@ -342,6 +344,87 @@ struct SettingsSectionListTests {
         let missing = labels.filter { !offered.contains($0.lowercased()) }
         #expect(labels.count >= 80)
         #expect(missing.isEmpty, "Add these row labels to SettingsSearchIndex: \(missing.sorted())")
+
+        // Buttons, card titles, disclosure rows and the About groups stand on the pages too, so
+        // the search must find their words. Each word a person reads is asked of the index
+        // directly, the way a query of that word runs; a word that is a state, a placeholder or
+        // a navigation chip rather than a row stays out, and the rows they stand on are found
+        // by their own names.
+        var copyValues: [String: String] = [:]
+        for text in [settingsCopy, try source("calendar-copy.swift"), try source("about-copy.swift"),
+                     try source("models-copy.swift"), try source("meetings-copy.swift")] {
+            var root = "", group = ""
+            for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
+                let raw = String(line)
+                if raw.hasPrefix("enum ") && raw.hasSuffix(" {") {
+                    root = String(raw.dropFirst(5).dropLast(2)); group = ""
+                } else if raw.hasPrefix("    enum ") && raw.hasSuffix(" {") {
+                    group = String(raw.dropFirst(9).dropLast(2))
+                } else {
+                    let trimmed = raw.trimmingCharacters(in: .whitespaces)
+                    guard trimmed.hasPrefix("static let "),
+                          let marker = trimmed.range(of: " = \""),
+                          trimmed.hasSuffix("\"") else { continue }
+                    let name = String(trimmed[trimmed.index(trimmed.startIndex, offsetBy: 11)..<marker.lowerBound])
+                    let value = String(trimmed[marker.upperBound..<trimmed.index(before: trimmed.endIndex)])
+                    copyValues[[root, group, name].filter { !$0.isEmpty }.joined(separator: ".")] = value
+                }
+            }
+        }
+        func word(_ raw: String) -> String? {
+            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.hasPrefix("\"") && trimmed.hasSuffix("\"") {
+                return String(trimmed.dropFirst().dropLast())
+            }
+            if let value = copyValues[trimmed] { return value }
+            return copyValues.first { $0.key.hasSuffix("." + trimmed) }?.value
+        }
+        func captured(_ pattern: String, in texts: [String]) -> [String] {
+            guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+            var found: [String] = []
+            for text in texts {
+                for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+                    if let range = Range(match.range(at: 1), in: text) { found.append(String(text[range])) }
+                }
+            }
+            return found
+        }
+        let staticWord = #"("[^"]*"|[A-Za-z]+Copy\.[A-Za-z.]+)"#
+        let walks: [(String, [String])] = [
+            (#"formButton\(\s*"# + staticWord, [settings, mistral, calendarCards]),
+            (#"TranscriberButtonLabel\(\s*"# + staticWord, [settings, mistral, calendarCards]),
+            (#"settingsDetails\(\s*"# + staticWord, [settings]),
+            (#"CalendarCard\(title:\s*"# + staticWord, [calendarCards]),
+            (#"CalendarFormRow\(label:\s*"# + staticWord, [calendarCards]),
+            (#"CalendarCheck\(title:\s*"# + staticWord, [calendarCards]),
+            (#"SettingsGroup\(title:\s*"# + staticWord, [about]),
+            (#"SettingsRow\(label:\s*"# + staticWord, [about]),
+            (#"aboutLinkRow\(\s*"# + staticWord, [about]),
+            (#"actionButton\(\s*"# + staticWord, [about]),
+            (#"Text\(\s*(AboutCopy\.[A-Za-z.]+)\s*\)"#, [about]),
+        ]
+        let notRows: Set<String> = [
+            // Progress, error and consent states, placeholders and the jump chip are not rows a
+            // person looks up; the rows they stand on answer by their own names.
+            "Checking", "Working", "Testing", "Signing in", "Try again", "Cancel", "Grant",
+            "Clear search", "Show fewer", "Choose a folder", "Choose a script", "Jump to section",
+        ]
+        var walked = 0
+        var unfound: [String] = []
+        for (pattern, texts) in walks {
+            for raw in captured(pattern, in: texts) {
+                guard var word = word(raw), !word.contains("\\(") else { continue }
+                // A trailing ellipsis is the button's punctuation, not a word of the query.
+                while word.hasSuffix("…") || word.hasSuffix("...") {
+                    word = String(word.dropLast(word.hasSuffix("…") ? 1 : 3))
+                }
+                guard !word.isEmpty, !notRows.contains(word), !word.contains("Marauder") else { continue }
+                walked += 1
+                if SettingsSearchIndex.sections(word).isEmpty { unfound.append(word) }
+            }
+        }
+        #expect(walked >= 40)
+        #expect(unfound.isEmpty, "The search finds none of these words read on the pages: \(unfound.sorted())")
 
         // A label must be the start of a string literal on a page, not a word in a comment.
         // Expand the app-name interpolation the way the running app resolves it.

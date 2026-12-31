@@ -352,6 +352,9 @@ struct SettingsMenuWidthPreferenceKey: PreferenceKey {
 /// under it follows down.
 /// Pass `controlWidth: nil` for switches and other compact controls; they keep their intrinsic
 /// width and never stack. Bounded controls move beneath the label in narrow windows.
+/// `controlFillsRow` is for an input that holds a path: it takes the whole room right of the
+/// words instead of the bounded column, keeping the column spacing to them, and moves beneath
+/// the words in narrow windows like a bounded control.
 struct SettingsRow<Control: View>: View {
     let label: String
     var description: String? = nil
@@ -361,6 +364,8 @@ struct SettingsRow<Control: View>: View {
     /// blocked setting keeps its reason and recovery action beside the label.
     var availability: TranscriberSettingAvailability? = nil
     var controlWidth: CGFloat? = SettingsLayout.controlWidth
+    /// True lets the control fill the room right of the label instead of keeping `controlWidth`.
+    var controlFillsRow = false
     var newFeature: NewFeature? = nil
     /// A row that counts only while another switch or choice is on stands further in, under
     /// the row it depends on. It stays in place while that row is off.
@@ -375,7 +380,7 @@ struct SettingsRow<Control: View>: View {
     @State private var reportedMenuWidth: CGFloat? = nil
 
     var body: some View {
-        let stacked = stacksControls && controlWidth != nil
+        let stacked = stacksControls && (controlWidth != nil || controlFillsRow)
         let reservedWidth = reservedControlWidth
         let layout = stacked
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: TranscriberTheme.spacing8))
@@ -383,7 +388,8 @@ struct SettingsRow<Control: View>: View {
                                            tallHeight: tallHeight,
                                            firstLineCentre: rem(SettingsFormMetrics.labelLineHeight) / 2,
                                            firstControlHeight: SettingsLayout.firstLineHeight,
-                                           rowPadding: verticalPadding))
+                                           rowPadding: verticalPadding,
+                                           labelFirst: controlFillsRow))
         // Keep the same children and modifiers across the breakpoint so native
         // editors preserve their first responder, selection and undo history.
         layout {
@@ -391,12 +397,13 @@ struct SettingsRow<Control: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .layoutPriority(1)
             control
-                .fixedSize(horizontal: controlWidth == nil, vertical: false)
+                .fixedSize(horizontal: controlWidth == nil && !controlFillsRow, vertical: false)
                 // Stacked, the fixed cap can be wider than the column, so the control caps at
-                // the width the column proposes instead.
-                .frame(minWidth: stacked ? nil : reservedWidth,
-                       maxWidth: stacked ? nil : reservedWidth,
-                       alignment: stacked ? .leading : .trailing)
+                // the width the column proposes instead. A filling control takes the room the
+                // column proposes, beside the words or under them.
+                .frame(minWidth: controlFillsRow ? nil : (stacked ? nil : reservedWidth),
+                       maxWidth: controlFillsRow ? .infinity : (stacked ? nil : reservedWidth),
+                       alignment: stacked || controlFillsRow ? .leading : .trailing)
                 .frame(minHeight: SettingsLayout.firstLineHeight)
         }
         .padding(.vertical, verticalPadding)
@@ -484,7 +491,9 @@ enum SettingsRowPlacement {
 }
 
 /// The label and control of a wide row. The control takes its own width first and the label the
-/// rest, as before.
+/// rest, as before. `labelFirst` reverses that for a control that fills the row: the label keeps
+/// the width its words need, the control takes the rest with the spacing between, and never
+/// less than the least menu width, so the two never touch.
 private struct SettingsRowColumns: Layout {
     let spacing: CGFloat
     let tallHeight: CGFloat
@@ -492,11 +501,22 @@ private struct SettingsRowColumns: Layout {
     let firstControlHeight: CGFloat
     /// The padding the row puts above and below this layout.
     let rowPadding: CGFloat
+    var labelFirst = false
+
+    /// The least room a filling control keeps beside the words: the least menu width.
+    private var leastControlRoom: CGFloat { rem(SettingsLayout.menuMinimumWidth) }
 
     private func measure(_ proposal: ProposedViewSize, _ subviews: Subviews) -> (label: CGSize, control: CGSize) {
-        let control = subviews[1].sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
-        let room = proposal.width.map { max(0, $0 - control.width - spacing) }
-        return (subviews[0].sizeThatFits(ProposedViewSize(width: room, height: nil)), control)
+        guard labelFirst, let width = proposal.width else {
+            let control = subviews[1].sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+            let room = proposal.width.map { max(0, $0 - control.width - spacing) }
+            return (subviews[0].sizeThatFits(ProposedViewSize(width: room, height: nil)), control)
+        }
+        let ideal = subviews[0].sizeThatFits(ProposedViewSize(width: nil, height: nil)).width
+        let labelRoom = min(ideal, max(0, width - spacing - leastControlRoom))
+        let controlRoom = max(0, width - labelRoom - spacing)
+        return (subviews[0].sizeThatFits(ProposedViewSize(width: labelRoom, height: nil)),
+                subviews[1].sizeThatFits(ProposedViewSize(width: controlRoom, height: nil)))
     }
 
     private func controlTop(label: CGSize, control: CGSize) -> CGFloat {
