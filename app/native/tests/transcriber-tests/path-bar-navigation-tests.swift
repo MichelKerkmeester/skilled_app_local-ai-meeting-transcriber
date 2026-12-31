@@ -649,7 +649,13 @@ struct PathBarNavigationTests {
         // The same key steps back once nothing covers the page, so the presses above did arrive.
         try press("[", code: 33)
         #expect(await page.reaches { page.state.folderBrowserLocation == .all })
-        // A press of Command-N would start a real recording here, so no test presses it.
+        // A press of Command-N would start a real recording here, so its rule is read. The one
+        // source line kept in this file: a cover that lets the key through records by accident.
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/native-app/dashboard-root-view.swift"), encoding: .utf8)
+        let start = try #require(source.range(of: ".keyboardShortcut(\"n\", modifiers: .command)"))
+        #expect(source[start.upperBound...].prefix(160).contains("|| appState.isPageCovered)"))
     }
 
     @Test("The folded middle lists the hidden parts, and each one goes to its place")
