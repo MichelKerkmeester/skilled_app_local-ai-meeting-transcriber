@@ -55,7 +55,7 @@ struct CalendarScreenEventForm: View {
     }
 
     /// The calendar the form stands on: the chosen one, the event's own, else the default.
-    private var target: CalendarEventWriteTarget? {
+    private func target(among targets: [CalendarEventWriteTarget], sources: CalendarColumnSources) -> CalendarEventWriteTarget? {
         if let chosen = draft.target { return chosen }
         if let original = draft.original {
             return targets.first { $0.calendar.id == original.calendarID }
@@ -68,7 +68,7 @@ struct CalendarScreenEventForm: View {
         CalendarScreenTargets.sources(appState: appState, controller: context.controller, store: .standard)
     }
 
-    private var fields: CalendarFormFields {
+    private func fields(for target: CalendarEventWriteTarget?) -> CalendarFormFields {
         guard let target else { return CalendarFormFields() }
         return CalendarFormFields.make(provider: target.account.provider, calendar: target.calendar,
                                        original: draft.original)
@@ -79,13 +79,18 @@ struct CalendarScreenEventForm: View {
     var body: some View {
         let state = model.saveState(for: draft)
         let failed = gate?.failure.flatMap { $0.proposalID == draft.saving && draft.saving != nil ? $0 : nil }
+        // The calendars, the target and the fields are worked out once per drawing and handed to
+        // every row. A popup choice changes the draft, so the next drawing works them out again.
+        let writeTargets = self.targets
+        let writeTarget = target(among: writeTargets, sources: sources)
+        let formFields = fields(for: writeTarget)
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
                     titleField
                     timeRows
                     row(.arrowsClockwise) { repeatField }
-                    if fields.guests {
+                    if formFields.guests {
                         row(.users) {
                             CalendarScreenGuestField(
                                 context: context, draft: draft, lastTime: lastTime,
@@ -94,7 +99,7 @@ struct CalendarScreenEventForm: View {
                         // The floating list belongs to this row, above every row that follows it.
                         .zIndex(guestsFocused ? 1 : 0)
                     }
-                    meetingLink
+                    meetingLink(fields: formFields)
                     row(.pushPinSimple) {
                         CalendarField(placeholder: CalendarScreenFormCopy.placePlaceholder, text: binding(\.location),
                                       accessibilityLabel: CalendarCopy.EventEditor.location,
@@ -102,10 +107,10 @@ struct CalendarScreenEventForm: View {
                     }
                     row(.textAlignLeft) { descriptionField }
                     TranscriberDivider()
-                    row(.calendarBlank) { calendarField }
+                    row(.calendarBlank) { calendarField(targets: writeTargets, target: writeTarget, fields: formFields) }
                     row(.folderSimple) { folderField }
-                    row(.briefcase) { showAsFields }
-                    row(.bell) { reminderFields }
+                    row(.briefcase) { showAsFields(fields: formFields) }
+                    row(.bell) { reminderFields(fields: formFields) }
                     notices
                 }
                 // While a write runs the fields are off, for as short as it lasts: typing then
@@ -117,7 +122,7 @@ struct CalendarScreenEventForm: View {
             .scrollBounceBehavior(.basedOnSize)
             if state.holdsWork || failed != nil {
                 TranscriberDivider()
-                footer(state: state, failed: failed)
+                footer(state: state, failed: failed, target: writeTarget)
             }
         }
         .frame(minWidth: 0, maxWidth: .infinity)
@@ -373,7 +378,7 @@ struct CalendarScreenEventForm: View {
     }
 
     @ViewBuilder
-    private var meetingLink: some View {
+    private func meetingLink(fields: CalendarFormFields) -> some View {
         switch fields.meetingLink {
         case .hidden:
             EmptyView()
@@ -406,8 +411,8 @@ struct CalendarScreenEventForm: View {
     }
 
     @ViewBuilder
-    private var calendarField: some View {
-        let targets = targets
+    private func calendarField(targets: [CalendarEventWriteTarget], target: CalendarEventWriteTarget?,
+                               fields: CalendarFormFields) -> some View {
         if let target, fields.choosesCalendar, targets.count > 1 {
             popUp("calendar", label: CalendarCopy.Shared.calendar, titles: targets.map(calendarTitle),
                   selected: targets.firstIndex { $0.id == target.id }) { index in
@@ -451,7 +456,7 @@ struct CalendarScreenEventForm: View {
     }
 
     @ViewBuilder
-    private var showAsFields: some View {
+    private func showAsFields(fields: CalendarFormFields) -> some View {
         let isFree = (draft.event.availability ?? draft.original?.availability) == .free
         let showAs = popUp("showas", label: CalendarScreenFormCopy.showAs,
                            titles: [CalendarScreenFormCopy.busy, CalendarScreenFormCopy.free],
@@ -483,7 +488,7 @@ struct CalendarScreenEventForm: View {
     }
 
     @ViewBuilder
-    private var reminderFields: some View {
+    private func reminderFields(fields: CalendarFormFields) -> some View {
         let held = draft.event.reminders ?? draft.original?.reminders
         let reminders = held ?? []
         let limit = fields.reminderLimit
@@ -566,7 +571,8 @@ struct CalendarScreenEventForm: View {
         }
     }
 
-    private func footer(state: CalendarSaveState, failed: CalendarCommitFailure?) -> some View {
+    private func footer(state: CalendarSaveState, failed: CalendarCommitFailure?,
+                        target: CalendarEventWriteTarget?) -> some View {
         var actions: [FooterAction] = [.cancel]
         if failed?.canRetry == true {
             actions.append(.retry)
@@ -574,7 +580,7 @@ struct CalendarScreenEventForm: View {
             actions.append(.send)
         }
         let buttons = TranscriberDialogButtonRow(items: actions) { action in
-            footerButton(action, state: state)
+            footerButton(action, state: state, target: target)
         }
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             if let failed {
@@ -605,7 +611,8 @@ struct CalendarScreenEventForm: View {
     }
 
     @ViewBuilder
-    private func footerButton(_ action: FooterAction, state: CalendarSaveState) -> some View {
+    private func footerButton(_ action: FooterAction, state: CalendarSaveState,
+                              target: CalendarEventWriteTarget?) -> some View {
         switch action {
         case .cancel:
             Button(action: cancel) {

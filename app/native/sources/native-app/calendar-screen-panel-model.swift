@@ -244,6 +244,13 @@ enum CalendarScreenPanelModel {
     // MARK: Idle
 
     static func idle(anchor: Date, running: CalendarPanelLive?, in source: CalendarPanelSource) -> CalendarPanelIdle {
+        idle(anchor: anchor, running: running, next: nextEvent(in: source), in: source)
+    }
+
+    /// The idle panel from a next event already worked out, so a drawing that holds it never
+    /// scans the coming events a second time for the same answer.
+    static func idle(anchor: Date, running: CalendarPanelLive?, next: UnifiedCalendarEvent?,
+                     in source: CalendarPanelSource) -> CalendarPanelIdle {
         var idle = CalendarPanelIdle()
         idle.live = running ?? source.inputs.recorded.first { $0.status == .recording }.flatMap { meeting in
             MeetingBrowserLogic.parseDate(meeting.startTime).map {
@@ -252,7 +259,7 @@ enum CalendarScreenPanelModel {
         }
         var groups: [CalendarPanelTaskGroup] = []
         var grouped: Set<Int64> = []
-        if let event = nextEvent(in: source) {
+        if let event = next {
             let id = TodayCardID.event(CalendarAnswers.key(event))
             let soon = event.startDate.timeIntervalSince(source.now) <= 24 * 3_600
                 && source.calendar.isDate(event.startDate, inSameDayAs: source.now)

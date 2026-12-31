@@ -53,7 +53,7 @@ Editing Google events is not yet proven with a real account. Every write so far 
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/calendar-screen-actions.swift` | Handler | line 11: CalendarScreenActions turns keys and Actions rows into proposals |
-| `native/sources/native-app/calendar-screen-actions.swift` | Handler | line 46: newEvent opens the form for the next half hour of the chosen day |
+| `native/sources/native-app/calendar-screen-actions.swift` | Handler | line 53: newEvent opens the form for the next half hour of the chosen day |
 | `native/sources/native-app/calendar-screen-drag-proposal.swift` | Shared | line 20: take sends a create to the form and every other proposal to the gate |
 | `native/sources/native-app/calendar-screen-drag.swift` | Handler | line 60: CalendarScreenDragRule says who may be dragged and resized |
 | `native/sources/native-app/calendar-screen-drag.swift` | Handler | line 86: CalendarScreenDragSession holds the drag in hand and the Option copy |

@@ -132,6 +132,8 @@ struct CalendarScreenBarRows: View {
                     let leading = bar.startsEarlier ? 0 : gap
                     let trailing = bar.endsLater ? 0 : gap
                     let columns = CGFloat(bar.lastColumn - bar.firstColumn + 1)
+                    // The menu is built once per bar, for its sections and for whether it opens.
+                    let sections = menu(item.id)
                     CalendarScreenBarView(
                         item: item, calendar: context.calendar, now: context.now,
                         isChosen: context.model.chosenBlockID == .event(item.id) || isFound(item),
@@ -142,8 +144,8 @@ struct CalendarScreenBarRows: View {
                             context.model.choose(.block(.event(item.id)))
                         })
                         .transcriberItemContextMenu(
-                            itemID: "calendar-screen-bar-\(item.id)", title: item.title, sections: menu(item.id),
-                            isEnabled: !menu(item.id).isEmpty)
+                            itemID: "calendar-screen-bar-\(item.id)", title: item.title, sections: sections,
+                            isEnabled: !sections.isEmpty)
                         .frame(width: max(columns * columnWidth - leading - trailing, 0),
                                height: rem(CalendarScreenBarMetrics.height))
                         .offset(x: CGFloat(bar.firstColumn) * columnWidth + leading,

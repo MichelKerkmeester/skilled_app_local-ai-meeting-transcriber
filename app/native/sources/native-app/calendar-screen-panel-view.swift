@@ -44,24 +44,35 @@ struct CalendarScreenPanelView: View {
 
     var body: some View {
         let source = source
+        // The next event and the chosen detail are worked out once per drawing and handed on.
+        // The task keys read the same values, so a task fires exactly when what it loads changes.
+        let next = CalendarScreenPanelModel.nextEvent(in: source)
+        let detail = chosenDetail(in: source)
         GeometryReader { proxy in
-            content(source: source, width: proxy.size.width)
+            content(source: source, next: next, detail: detail, width: proxy.size.width)
         }
-        .task(id: nextKey(source)) { await loadNextSeries(source) }
-        .task(id: folderKey(source)) { loadFolder(source) }
+        .task(id: next.map(CalendarAnswers.key) ?? "") { await loadNextSeries(source, next: next) }
+        .task(id: folderKey(detail)) { loadFolder(detail) }
         .onDisappear { player.stop() }
     }
 
+    /// The detail of the chosen block, nil for every other panel content.
+    private func chosenDetail(in source: CalendarPanelSource) -> CalendarPanelDetail? {
+        guard case .block(let id) = model.panelContent else { return nil }
+        return CalendarScreenPanelModel.detail(of: id, in: source)
+    }
+
     @ViewBuilder
-    private func content(source: CalendarPanelSource, width: CGFloat) -> some View {
+    private func content(source: CalendarPanelSource, next: UnifiedCalendarEvent?,
+                         detail: CalendarPanelDetail?, width: CGFloat) -> some View {
         switch model.panelContent {
         case .idle:
-            idle(source: source)
-        case .block(let id):
-            if let detail = CalendarScreenPanelModel.detail(of: id, in: source) {
+            idle(source: source, next: next)
+        case .block:
+            if let detail {
                 detailPane(detail, source: source, width: width)
             } else {
-                idle(source: source)
+                idle(source: source, next: next)
             }
         case .day(let date):
             dayPane(CalendarScreenPanelModel.dayList(date, in: source), width: width)
@@ -356,17 +367,12 @@ struct CalendarScreenPanelView: View {
         }
     }
 
-    private func folderEvent(_ source: CalendarPanelSource) -> UnifiedCalendarEvent? {
-        guard case .block(let id) = model.panelContent else { return nil }
-        return CalendarScreenPanelModel.detail(of: id, in: source)?.event
+    private func folderKey(_ detail: CalendarPanelDetail?) -> String {
+        "\(detail?.event.map(CalendarAnswers.key) ?? "")-\(model.reloadToken)"
     }
 
-    private func folderKey(_ source: CalendarPanelSource) -> String {
-        "\(folderEvent(source).map(CalendarAnswers.key) ?? "")-\(model.reloadToken)"
-    }
-
-    private func loadFolder(_ source: CalendarPanelSource) {
-        chosenFolder = folderEvent(source).map { event in
+    private func loadFolder(_ detail: CalendarPanelDetail?) {
+        chosenFolder = detail?.event.map { event in
             (CalendarAnswers.key(event), CalendarEventFolder.folderID(
                 for: event.resolvedCalendarOccurrence, store: controller.dictationStore))
         }
@@ -436,13 +442,13 @@ struct CalendarScreenPanelView: View {
 
     // MARK: - 3. IDLE
 
-    private func idle(source: CalendarPanelSource) -> some View {
+    private func idle(source: CalendarPanelSource, next: UnifiedCalendarEvent?) -> some View {
         let running = appState.recordingMeetingID.flatMap { id -> CalendarPanelLive? in
             guard let row = appState.folderBrowserMeetings.first(where: { $0.id == id }),
                   let start = MeetingBrowserLogic.parseDate(row.startTime) else { return nil }
             return CalendarPanelLive(meetingID: id, title: row.title, start: start)
         }
-        let idle = CalendarScreenPanelModel.idle(anchor: context.span.anchor, running: running, in: source)
+        let idle = CalendarScreenPanelModel.idle(anchor: context.span.anchor, running: running, next: next, in: source)
         // In a narrow window the idle panel covers the page, and only a press on its button shows it.
         let pressed = model.panelRequest == true
         return ScrollView {
@@ -833,12 +839,8 @@ struct CalendarScreenPanelView: View {
         }
     }
 
-    private func nextKey(_ source: CalendarPanelSource) -> String {
-        CalendarScreenPanelModel.nextEvent(in: source).map(CalendarAnswers.key) ?? ""
-    }
-
-    private func loadNextSeries(_ source: CalendarPanelSource) async {
-        guard renderInput == nil, let event = CalendarScreenPanelModel.nextEvent(in: source) else { return }
+    private func loadNextSeries(_ source: CalendarPanelSource, next: UnifiedCalendarEvent?) async {
+        guard renderInput == nil, let event = next else { return }
         let databaseURL = controller.dictationStore.resolvedDatabaseURL
         let series = event.resolvedCalendarOccurrence.seriesID
         let found = await Task.detached(priority: .utility) {

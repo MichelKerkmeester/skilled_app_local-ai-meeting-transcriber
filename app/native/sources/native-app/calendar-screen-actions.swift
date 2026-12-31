@@ -15,19 +15,26 @@ struct CalendarScreenActions {
 
     // MARK: - 1. CHOSEN ITEM
 
-    /// The blocks of the shown days in the order they stand, earliest first.
+    /// The blocks of the shown days in the order they stand, earliest first. Built for a press
+    /// that acts outside a drawing; a drawing hands its own days in through `blocks(among:)`.
     var blocks: [CalendarScreenGridBlock] {
-        var seen: Set<TodayCardID> = []
-        return CalendarScreenGridModel.days(
+        blocks(among: CalendarScreenGridModel.days(
             context.span.days, inputs: context.data.inputs, now: context.now, proposals: model.pending,
-            draft: nil, calendar: context.calendar)
-            .flatMap { day in
-                day.blocks.map(\.block).sorted { ($0.start, $0.title) < ($1.start, $1.title) }
-            }
-            .filter { seen.insert($0.id).inserted }
+            draft: nil, calendar: context.calendar))
     }
 
-    var chosenEvent: UnifiedCalendarEvent? {
+    /// The blocks of the given days in the order they stand, earliest first, each once.
+    func blocks(among days: [CalendarScreenGridDay]) -> [CalendarScreenGridBlock] {
+        var seen: Set<TodayCardID> = []
+        return days.flatMap { day in
+            day.blocks.map(\.block).sorted { ($0.start, $0.title) < ($1.start, $1.title) }
+        }
+        .filter { seen.insert($0.id).inserted }
+    }
+
+    var chosenEvent: UnifiedCalendarEvent? { chosenEvent(among: blocks) }
+
+    func chosenEvent(among blocks: [CalendarScreenGridBlock]) -> UnifiedCalendarEvent? {
         guard let id = model.chosenBlockID else { return nil }
         if let event = blocks.first(where: { $0.id == id })?.event { return event }
         return (context.data.allDayEvents + context.data.inputs.events)
@@ -107,18 +114,25 @@ struct CalendarScreenActions {
 
     /// The first event of the shown days a press can act on: a running one with a link to join,
     /// else the next one. An event no meeting stands behind is never acted on for a meeting.
-    var nextJoin: UnifiedCalendarEvent? {
+    var nextJoin: UnifiedCalendarEvent? { nextJoin(among: blocks) }
+
+    func nextJoin(among blocks: [CalendarScreenGridBlock]) -> UnifiedCalendarEvent? {
         blocks.filter { $0.meetingID == nil && !$0.isDeclined && !$0.isPlainEvent }
             .compactMap(\.event)
             .first { $0.endDate > context.now && ($0.meetingURL != nil || $0.startDate > context.now) }
     }
 
     /// The event of today with a link that runs now or starts within a quarter of an hour.
-    var joinableSoon: UnifiedCalendarEvent? {
-        CalendarScreenGridModel.days(
-            [context.calendar.startOfDay(for: context.now)], inputs: context.data.inputs, now: context.now,
-            proposals: model.pending, draft: nil, calendar: context.calendar)
-            .flatMap { $0.blocks.map(\.block) }
+    /// Reads today's column of the given days. A narrow grid can trim today out of them, and
+    /// the head still offers its join, so that one day is built on its own then.
+    func joinableSoon(among days: [CalendarScreenGridDay]) -> UnifiedCalendarEvent? {
+        let today = context.calendar.startOfDay(for: context.now)
+        let blocks = days.first(where: { context.calendar.isDate($0.date, inSameDayAs: today) })
+            .map { $0.blocks.map(\.block) }
+            ?? CalendarScreenGridModel.days(
+                [today], inputs: context.data.inputs, now: context.now, proposals: model.pending,
+                draft: nil, calendar: context.calendar).flatMap { $0.blocks.map(\.block) }
+        return blocks
             .filter { $0.meetingID == nil && !$0.isDeclined }
             .compactMap(\.event)
             .filter {
@@ -128,19 +142,31 @@ struct CalendarScreenActions {
             .min { $0.startDate < $1.startDate }
     }
 
+    var joinableSoon: UnifiedCalendarEvent? {
+        joinableSoon(among: CalendarScreenGridModel.days(
+            context.span.days, inputs: context.data.inputs, now: context.now, proposals: model.pending,
+            draft: nil, calendar: context.calendar))
+    }
+
     /// The meeting the head of a week or month offers. A range that holds today offers the one
     /// to join now. A range that lies ahead offers its first link, on the month that of its day,
     /// as the present page's bar does. A range that is over offers none.
     var headJoinable: UnifiedCalendarEvent? {
+        headJoinable(among: CalendarScreenGridModel.days(
+            context.span.days, inputs: context.data.inputs, now: context.now, proposals: model.pending,
+            draft: nil, calendar: context.calendar))
+    }
+
+    func headJoinable(among days: [CalendarScreenGridDay]) -> UnifiedCalendarEvent? {
         if context.span.range.start > context.now {
-            return blocks.filter { $0.meetingID == nil && !$0.isDeclined }
+            return blocks(among: days).filter { $0.meetingID == nil && !$0.isDeclined }
                 .compactMap(\.event)
                 .first {
                     $0.meetingURL != nil
                         && (model.mode != .month || context.calendar.isDate($0.startDate, inSameDayAs: context.span.anchor))
                 }
         }
-        return context.span.range.end > context.now ? joinableSoon : nil
+        return context.span.range.end > context.now ? joinableSoon(among: days) : nil
     }
 
     /// What a press on the event does, in the words of the present page.
@@ -204,8 +230,10 @@ struct CalendarScreenActions {
 
     /// The rows of the chosen event: move and resize with their keys, then what its right click
     /// menu holds.
-    func chosenSections() -> [TranscriberActionSection] {
-        guard let event = chosenEvent else { return [] }
+    func chosenSections() -> [TranscriberActionSection] { chosenSections(among: blocks) }
+
+    func chosenSections(among blocks: [CalendarScreenGridBlock]) -> [TranscriberActionSection] {
+        guard let event = chosenEvent(among: blocks) else { return [] }
         let menu = CalendarScreenBlockMenu.sections(for: event, context: context)
         guard !menu.isEmpty, event.canModify else { return menu }
         let step = CalendarScreenKeyLogic.snapMinutes

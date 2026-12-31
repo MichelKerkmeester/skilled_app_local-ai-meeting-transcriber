@@ -1666,6 +1666,45 @@ struct CalendarPageModelTests {
         #expect(afterCalendarChange == hidden)
     }
 
+    @Test("The bucketed days equal the days built one by one, over a week change and a daylight saving change")
+    func bucketedDaysEqualOneByOne() {
+        var berlin = Calendar(identifier: .gregorian)
+        berlin.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        // Ten days over the turn of the year, and ten over the October Sunday the clocks go back.
+        let windows = [(date(28, 0), calendar),
+                       (berlin.date(from: DateComponents(year: 2026, month: 10, day: 24))!, berlin)]
+        for (start, calendar) in windows {
+            let at = { (day: Int, hour: Int) in
+                calendar.date(byAdding: .day, value: day, to: start)!.addingTimeInterval(TimeInterval(hour * 3600))
+            }
+            let iso = { ISO8601DateFormatter().string(from: $0) }
+            var inputs = CalendarPageInputs()
+            inputs.recorded = [
+                MeetingRecord(id: 1, title: "Earlier", startTime: iso(at(1, 9)), durationSeconds: 1500,
+                              rawTranscript: "", formattedNotes: "", wordCount: 0, folderID: nil,
+                              calendarEventID: nil, calendarOccurrence: nil, micAudioPath: nil,
+                              systemAudioPath: nil, status: .completed),
+                MeetingRecord(id: 2, title: "Running", startTime: iso(at(2, 23)), durationSeconds: 600,
+                              rawTranscript: "", formattedNotes: "", wordCount: 0, folderID: nil,
+                              calendarEventID: nil, calendarOccurrence: nil, micAudioPath: nil,
+                              systemAudioPath: nil, status: .recording),
+            ]
+            inputs.events = [
+                UnifiedCalendarEvent(id: "e1", title: "Coming", startDate: at(3, 10), endDate: at(3, 11),
+                                     isAllDay: false, source: .googleCalendar, calendarID: "work"),
+                UnifiedCalendarEvent(id: "e2", title: "All day", startDate: at(4, 0), endDate: at(5, 0),
+                                     isAllDay: true, source: .googleCalendar, calendarID: "work"),
+            ]
+            let days = (0..<10).map { calendar.date(byAdding: .day, value: $0, to: start)! }
+            let now = at(3, 12)
+            let bucketed = CalendarPageModel.snapshots(days: days, now: now, inputs: inputs, calendar: calendar)
+            for day in days {
+                #expect(bucketed[calendar.startOfDay(for: day)]
+                    == CalendarPageModel.snapshot(day: day, now: now, inputs: inputs, calendar: calendar))
+            }
+        }
+    }
+
     private func readSource(_ relativePath: String) throws -> String {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()

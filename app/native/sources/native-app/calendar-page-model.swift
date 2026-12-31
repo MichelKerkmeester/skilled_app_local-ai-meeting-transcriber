@@ -688,6 +688,47 @@ enum CalendarPageModel {
     static let defaultFirstHour = 9
     static let defaultLastHour = 18
 
+    /// The meetings and the events of a range, put into their start days once, so a week or a
+    /// month builds each of its days from these buckets instead of scanning the whole range
+    /// again for every day.
+    private struct DayBuckets {
+        private var recordedByDay: [Date: [MeetingRecord]] = [:]
+        private var eventsByDay: [Date: [UnifiedCalendarEvent]] = [:]
+        /// A recording still running from an earlier day stands on today as well.
+        private var running: [MeetingRecord] = []
+        let allNames: Set<String>
+
+        init(inputs: CalendarPageInputs, now: Date, calendar: Calendar) {
+            let today = calendar.startOfDay(for: now)
+            for meeting in inputs.recorded {
+                guard let start = MeetingBrowserLogic.parseDate(meeting.startTime) else { continue }
+                let startDay = calendar.startOfDay(for: start)
+                recordedByDay[startDay, default: []].append(meeting)
+                if meeting.status == .recording, start <= now, now.timeIntervalSince(start) < 24 * 3_600,
+                   startDay != today {
+                    running.append(meeting)
+                }
+            }
+            for event in inputs.events where !event.isAllDay {
+                eventsByDay[calendar.startOfDay(for: event.startDate), default: []].append(event)
+            }
+            allNames = inputs.knownAs.values.reduce(into: Set(inputs.events.map(CalendarAnswers.key))) { $0.formUnion($1) }
+        }
+
+        /// The meetings a day reads: those that start on it, and on today a recording still
+        /// running from an earlier day.
+        func recorded(on day: Date, today: Date) -> [MeetingRecord] {
+            var meetings = recordedByDay[day] ?? []
+            if day == today { meetings.append(contentsOf: running) }
+            return meetings
+        }
+
+        /// The timed events that start on a day, in the order the range holds them.
+        func events(on day: Date) -> [UnifiedCalendarEvent] {
+            eventsByDay[day] ?? []
+        }
+    }
+
     static func snapshot(
         day inputDay: Date,
         now: Date,
@@ -695,25 +736,50 @@ enum CalendarPageModel {
         calendar: Calendar = .current
     ) -> CalendarDaySnapshot {
         let day = calendar.startOfDay(for: inputDay)
+        let buckets = DayBuckets(inputs: inputs, now: now, calendar: calendar)
+        return snapshot(
+            day: day, now: now, inputs: inputs, calendar: calendar,
+            recorded: buckets.recorded(on: day, today: calendar.startOfDay(for: now)),
+            events: buckets.events(on: day), allNames: buckets.allNames)
+    }
+
+    /// The snapshots of several days, keyed by their start. The meetings and the events are put
+    /// into their days once, so a week or a month never scans the whole range again per day.
+    /// Each day equals the one `snapshot(day:)` builds for it.
+    static func snapshots(
+        days: [Date],
+        now: Date,
+        inputs: CalendarPageInputs,
+        calendar: Calendar = .current
+    ) -> [Date: CalendarDaySnapshot] {
+        let buckets = DayBuckets(inputs: inputs, now: now, calendar: calendar)
+        let today = calendar.startOfDay(for: now)
+        var result: [Date: CalendarDaySnapshot] = [:]
+        for inputDay in days {
+            let day = calendar.startOfDay(for: inputDay)
+            guard result[day] == nil else { continue }
+            result[day] = snapshot(
+                day: day, now: now, inputs: inputs, calendar: calendar,
+                recorded: buckets.recorded(on: day, today: today),
+                events: buckets.events(on: day), allNames: buckets.allNames)
+        }
+        return result
+    }
+
+    /// One day from the meetings and the events already put into their days.
+    private static func snapshot(
+        day: Date, now: Date, inputs: CalendarPageInputs, calendar: Calendar,
+        recorded candidates: [MeetingRecord], events eventCandidates: [UnifiedCalendarEvent],
+        allNames: Set<String>
+    ) -> CalendarDaySnapshot {
         let today = calendar.startOfDay(for: now)
         let relation: CalendarDayRelation = day < today ? .past : day > today ? .future : .today
 
-        var recorded: [MeetingRecord] = []
-        for meeting in inputs.recorded {
-            guard let start = MeetingBrowserLogic.parseDate(meeting.startTime) else { continue }
-            if meeting.status == .recording, relation == .today, start <= now,
-               now.timeIntervalSince(start) < 24 * 3_600 {
-                recorded.append(meeting)
-            } else if calendar.isDate(start, inSameDayAs: day) {
-                recorded.append(meeting)
-            }
-        }
-        recorded.sort { ($0.startTime, $0.id) < ($1.startTime, $1.id) }
+        let recorded = candidates.sorted { ($0.startTime, $0.id) < ($1.startTime, $1.id) }
 
-        let allNames = inputs.knownAs.values.reduce(into: Set(inputs.events.map(CalendarAnswers.key))) { $0.formUnion($1) }
         var upcoming: [UnifiedCalendarEvent] = []
         if relation != .past {
-            for event in inputs.events where !event.isAllDay && calendar.isDate(event.startDate, inSameDayAs: day) {
+            for event in eventCandidates {
                 if relation == .today, event.endDate <= now { continue }
                 let stored = recorded.contains {
                     CalendarMeetings.isStored($0, for: event, knownAs: inputs.knownAs[CalendarAnswers.key(event)] ?? [],
@@ -1099,11 +1165,16 @@ enum CalendarPageModel {
         let anchor = calendar.startOfDay(for: inputAnchor)
         let start = weekStart(of: anchor, calendar: calendar)
         let today = calendar.startOfDay(for: now)
-        var columns: [CalendarWeekColumn] = []
-        var daySnapshots: [CalendarDaySnapshot] = []
+        var days: [Date] = []
         for offset in 0..<7 {
             guard let day = calendar.date(byAdding: .day, value: offset, to: start) else { continue }
-            let daySnapshot = snapshot(day: day, now: now, inputs: inputs, calendar: calendar)
+            days.append(day)
+        }
+        let byDay = snapshots(days: days, now: now, inputs: inputs, calendar: calendar)
+        var columns: [CalendarWeekColumn] = []
+        var daySnapshots: [CalendarDaySnapshot] = []
+        for day in days {
+            guard let daySnapshot = byDay[calendar.startOfDay(for: day)] else { continue }
             daySnapshots.append(daySnapshot)
             columns.append(CalendarWeekColumn(
                 day: day, isWeekend: isWeekend(day, calendar: calendar),
@@ -1156,11 +1227,17 @@ enum CalendarPageModel {
         let cells = TranscriberCalendarLogic.cells(
             for: monthStart, selected: anchor, today: now, calendar: calendar, fillsAdjacentDays: true)
         var byDay: [Date: [CalendarBlockData]] = [:]
+        var dayOrder: [Date] = []
+        var seen: Set<Date> = []
         for cell in cells {
             guard let date = cell.date else { continue }
             let dayStart = calendar.startOfDay(for: date)
-            if byDay[dayStart] != nil { continue }
-            let daySnapshot = snapshot(day: dayStart, now: now, inputs: inputs, calendar: calendar)
+            guard seen.insert(dayStart).inserted else { continue }
+            dayOrder.append(dayStart)
+        }
+        let daySnapshots = snapshots(days: dayOrder, now: now, inputs: inputs, calendar: calendar)
+        for dayStart in dayOrder {
+            guard let daySnapshot = daySnapshots[dayStart] else { continue }
             byDay[dayStart] = startDayBlocks(of: daySnapshot, day: dayStart, calendar: calendar)
         }
         let mapped = cells.map { cell -> CalendarMonthCellData in

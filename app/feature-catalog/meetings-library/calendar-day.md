@@ -70,10 +70,10 @@ The page reads only the range it shows, and only the calendars it shows: the pag
 | `native/sources/native-app/calendar-screen-seams.swift` | Shared | line 317: CalendarScreenModel holds the state the areas share |
 | `native/sources/native-app/calendar-screen-head.swift` | Handler | line 13: CalendarScreenHead draws the one head row and folds its controls as the width shrinks |
 | `native/sources/native-app/calendar-screen-column-view.swift` | Handler | line 13: CalendarScreenColumnView draws the search, the small month and the calendar list |
-| `native/sources/native-app/calendar-screen-strip-view.swift` | Handler | line 166: CalendarScreenStripView draws the all-day bars and folds to a row of counts |
+| `native/sources/native-app/calendar-screen-strip-view.swift` | Handler | line 168: CalendarScreenStripView draws the all-day bars and folds to a row of counts |
 | `native/sources/native-app/calendar-screen-grid-view.swift` | Handler | line 12: CalendarScreenGridView draws the hours, the blocks, the now line and the drag surface |
 | `native/sources/native-app/calendar-screen-grid-model.swift` | Shared | line 109: CalendarScreenGridModel builds the days and their blocks from pure rules |
-| `native/sources/native-app/calendar-screen-month-view.swift` | Handler | line 146: CalendarScreenMonthView draws the week rows of the month |
+| `native/sources/native-app/calendar-screen-month-view.swift` | Handler | line 148: CalendarScreenMonthView draws the week rows of the month |
 | `native/sources/native-app/calendar-screen-panel-view.swift` | Handler | line 13: CalendarScreenPanelView draws the idle panel, the chosen item, the day list and the form |
 | `native/sources/native-app/calendar-screen-panel-model.swift` | Shared | line 135: CalendarScreenPanelModel works out what the panel says from the inputs the grid reads |
 | `native/sources/native-app/calendar-screen-keys.swift` | Shared | line 30: CalendarScreenKeyLogic maps each key to an action |

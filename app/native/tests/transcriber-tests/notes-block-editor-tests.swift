@@ -776,10 +776,16 @@ struct NotesBlockEditorTests {
     @Test("A long note keeps recent undo steps within the group and byte limits")
     func longNoteUndoHistoryIsBounded() throws {
         let note = String(repeating: "word ", count: 20_000)
+        // 520 turns still cross both limits, so the bound still trims for each of them: more
+        // groups than 128, and more bytes than 48 MB even when one group counts as no more
+        // than the note itself.
+        let turns = 520
+        #expect(turns > 128)
+        #expect(turns * note.utf8.count > 48 * 1_024 * 1_024)
         let harness = makeHarness(source: "Short\n", presentation: .source)
         defer { harness.tearDown() }
         let controller = harness.controller
-        for index in 0..<1_000 {
+        for index in 0..<turns {
             let document = NotesBlockDocument(source: "Edit \(index) " + note + "\n")
             let page = NotesBlockPage(document: document, presentation: .source)
             controller.testingRecordUndoTransition(target: page)
@@ -787,12 +793,14 @@ struct NotesBlockEditorTests {
         #expect(controller.undoHistoryGroupCount <= 128)
         #expect(controller.undoHistoryByteCount <= 48 * 1_024 * 1_024)
         #expect(controller.undoHistoryGroupCount >= 100)
+        // The group limit is crossed and met exactly: only the newest 128 groups remain.
+        #expect(controller.undoHistoryGroupCount == 128)
         controller.undo()
-        #expect(controller.document.serialized().hasPrefix("Edit 999 "))
+        #expect(controller.document.serialized().hasPrefix("Edit 519 "))
         controller.undo()
-        #expect(controller.document.serialized().hasPrefix("Edit 998 "))
+        #expect(controller.document.serialized().hasPrefix("Edit 518 "))
         controller.redo()
-        #expect(controller.document.serialized().hasPrefix("Edit 999 "))
+        #expect(controller.document.serialized().hasPrefix("Edit 519 "))
         controller.redo()
         #expect(controller.document.serialized().hasPrefix("Short"))
     }

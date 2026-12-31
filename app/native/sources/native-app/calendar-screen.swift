@@ -202,11 +202,17 @@ struct CalendarScreen: View {
             mode: model.mode, anchor: day,
             gridWidth: Double(CalendarScreenLayout.roomForDays(gridWidth, pageWidth: width, factor: factor) / factor),
             calendar: calendar)
+        let data = self.data
+        /// The days of the page, built once per drawing and handed to the head, the actions and
+        /// the day head. The grid builds its own days with the standing draft block, which stays
+        /// only there, so a press that lands a proposal redraws it at once even on its own.
+        let days = CalendarScreenGridModel.days(
+            span.days, inputs: data.inputs, now: now, proposals: model.pending, draft: nil, calendar: calendar)
         let context = CalendarScreenContext(
             appState: appState, controller: controller, model: model, gate: gate, span: span,
             data: data, now: now, calendar: calendar, columnFolds: folds, panelShows: shows, panelCovers: covers)
         let columnShows = columnStands || (folds && model.isColumnOpen)
-        let root = actionSections(context: context, folds: folds, columnShows: columnShows, panelShows: shows,
+        let root = actionSections(context: context, days: days, folds: folds, columnShows: columnShows, panelShows: shows,
                                   panelCovers: covers)
 
         return HStack(spacing: 0) {
@@ -217,10 +223,10 @@ struct CalendarScreen: View {
                 divider
             }
             VStack(spacing: 0) {
-                head(context, folds: folds, columnShows: columnShows, panelShows: shows, panelCovers: covers)
+                head(context, days: days, folds: folds, columnShows: columnShows, panelShows: shows, panelCovers: covers)
                 Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
                 CalendarScreenNoticeView(context: context)
-                content(context)
+                content(context, days: days)
                     .overlay(alignment: .topLeading) {
                         if folds && model.isColumnOpen { columnOverlay(context, width: drawnColumn) }
                     }
@@ -309,8 +315,8 @@ struct CalendarScreen: View {
             .onDisappear { columnResizeFocused = false }
     }
 
-    private func head(_ context: CalendarScreenContext, folds: Bool, columnShows: Bool, panelShows: Bool,
-                      panelCovers: Bool) -> some View {
+    private func head(_ context: CalendarScreenContext, days: [CalendarScreenGridDay], folds: Bool, columnShows: Bool,
+                      panelShows: Bool, panelCovers: Bool) -> some View {
         CalendarScreenHead(
             title: context.span.anchor.formatted(.dateTime.month(.wide).year()),
             shortTitle: context.span.anchor.formatted(.dateTime.month(.abbreviated).year()),
@@ -318,7 +324,7 @@ struct CalendarScreen: View {
                 TranscriberCalendarLogic.weekNumber(of: $0, calendar: calendar)
             },
             mode: model.mode, shownDays: context.span.days.count, columnShown: columnShows, panelShown: panelShows,
-            join: headJoin(context, panelShows: panelShows),
+            join: headJoin(context, days: days, panelShows: panelShows),
             onNewEvent: { CalendarScreenActions(context: context).newEvent() },
             onColumn: { toggleColumn(folds: folds) },
             onTitle: { if !columnShows || folds { model.isPickerOpen.toggle() } },
@@ -332,24 +338,23 @@ struct CalendarScreen: View {
 
     /// A week or month without its panel has no join button of its own, so the head shows one.
     /// A day shows it on the block.
-    private func headJoin(_ context: CalendarScreenContext, panelShows: Bool) -> CalendarScreenHead.Join? {
+    private func headJoin(_ context: CalendarScreenContext, days: [CalendarScreenGridDay],
+                          panelShows: Bool) -> CalendarScreenHead.Join? {
         let actions = CalendarScreenActions(context: context)
-        guard model.mode != .day, !panelShows, let event = actions.headJoinable else { return nil }
+        guard model.mode != .day, !panelShows, let event = actions.headJoinable(among: days) else { return nil }
         return CalendarScreenHead.Join(
             help: CalendarScreenCopy.joinHelp(actions.primaryLabel(event), event.title)) { actions.join(event) }
     }
 
     @ViewBuilder
-    private func content(_ context: CalendarScreenContext) -> some View {
+    private func content(_ context: CalendarScreenContext, days: [CalendarScreenGridDay]) -> some View {
         if model.mode == .month {
             CalendarScreenMonthView(context: context)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             VStack(spacing: 0) {
                 // The day names stand over the all day bars as well as over the hours.
-                CalendarScreenDayHeadView(context: context, days: CalendarScreenGridModel.days(
-                    context.span.days, inputs: context.data.inputs, now: context.now,
-                    proposals: model.pending, draft: nil, calendar: context.calendar))
+                CalendarScreenDayHeadView(context: context, days: days)
                 Rectangle().fill(TranscriberTheme.listHairline).frame(height: TranscriberTheme.hairline)
                     .accessibilityHidden(true)
                 CalendarScreenStripView(context: context)
@@ -574,7 +579,8 @@ struct CalendarScreen: View {
         .padding(.top, rem(CalendarScreenLayout.headHeight))
     }
 
-    private func actionSections(context: CalendarScreenContext, folds: Bool, columnShows: Bool, panelShows: Bool,
+    private func actionSections(context: CalendarScreenContext, days: [CalendarScreenGridDay], folds: Bool,
+                                columnShows: Bool, panelShows: Bool,
                                 panelCovers: Bool) -> [TranscriberActionSection] {
         let mode = model.mode
         let previous: String
@@ -598,6 +604,7 @@ struct CalendarScreen: View {
                               symbol: "sidebar.right") { togglePanelShown(panelShows, covers: panelCovers) },
         ]
         let actions = CalendarScreenActions(context: context)
+        let blocks = actions.blocks(among: days)
         // The page's own switch for events without a meeting, the same row the column shows.
         // It carries no key. One stable symbol keeps the title beside its neighbours, and the
         // chosen mark draws the single tick.
@@ -645,7 +652,7 @@ struct CalendarScreen: View {
                 actions.chooseBlock(forward: false)
             },
         ]
-        if let next = actions.nextJoin {
+        if let next = actions.nextJoin(among: blocks) {
             calendarActions.append(TranscriberAction(
                 id: "join-next", title: next.meetingURL == nil ? actions.primaryLabel(next) : CalendarScreenCopy.joinNext,
                 symbol: "video",
@@ -656,7 +663,7 @@ struct CalendarScreen: View {
                 id: "undo", title: CalendarQuestionCopy.undo, symbol: "arrow.uturn.backward",
                 shortcut: TranscriberShortcut("z", .command)) { gate.undo() })
         }
-        var sections = actions.chosenSections()
+        var sections = actions.chosenSections(among: blocks)
         sections.append(TranscriberActionSection(
             id: "calendar", title: CalendarCopy.Shared.calendar, actions: calendarActions))
         sections.append(contentsOf: DashboardSidebarCommand.panelSections(sidebar, setUpAgain: { controller.showOnboardingAgain() }))

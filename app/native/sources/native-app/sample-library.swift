@@ -8,6 +8,7 @@
 #if DEBUG
 import AppKit
 import AVFoundation
+import Darwin
 import Foundation
 import TranscriberCore
 
@@ -573,13 +574,37 @@ struct SampleLibrary {
         }
     }
 
+    /// The rendered tone of this process, kept in the temporary directory so that every library
+    /// clones it instead of rendering the half minute again.
+    private static var syntheticRecordingMaster: URL?
+
     /// Thirty seconds of a swelling and fading tone, so the player has a waveform to draw.
+    /// The tone is rendered once per process; each library clones the master file, so a library
+    /// pays a file clone instead of the render. The bytes are the same as a fresh render.
     static func writeSyntheticRecording(in folder: URL) throws -> String {
         let url = folder.appendingPathComponent("synthetic-recording.wav")
+        let master = try syntheticRecordingMasterFile()
+        try? FileManager.default.removeItem(at: url)
+        // A clone needs one APFS volume; a copy carries the same bytes to any other volume.
+        if clonefile(master.path, url.path, 0) != 0 {
+            try FileManager.default.copyItem(at: master, to: url)
+        }
+        return url.path
+    }
+
+    /// The master tone, rendered on first use. The name carries the process id, so two test
+    /// processes rendering at the same time never write the same file.
+    private static func syntheticRecordingMasterFile() throws -> URL {
+        if let master = syntheticRecordingMaster, FileManager.default.fileExists(atPath: master.path) {
+            return master
+        }
+        let master = FileManager.default.temporaryDirectory
+            .appendingPathComponent("transcriber-synthetic-recording-\(ProcessInfo.processInfo.processIdentifier).wav")
+        try? FileManager.default.removeItem(at: master)
         guard let format = AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1) else {
             throw SampleLibraryError.missingAudioFormat
         }
-        let file = try AVAudioFile(forWriting: url, settings: format.settings)
+        let file = try AVAudioFile(forWriting: master, settings: format.settings)
         let frames = AVAudioFrameCount(16_000 * 30)
         guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames) else {
             throw SampleLibraryError.missingAudioBuffer
@@ -594,7 +619,8 @@ struct SampleLibrary {
             samples[index] = Float(envelope * sin(2 * .pi * 220 * time))
         }
         try file.write(from: buffer)
-        return url.path
+        syntheticRecordingMaster = master
+        return master
     }
 }
 #endif

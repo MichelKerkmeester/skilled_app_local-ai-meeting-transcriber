@@ -76,6 +76,8 @@ struct CalendarScreenMonth: Equatable {
         let recorded: [(meeting: MeetingRecord, start: Date)] = inputs.recorded.compactMap { meeting in
             MeetingBrowserLogic.parseDate(meeting.startTime).map { (meeting, $0) }
         }
+        var recordedByDay: [Date: [(meeting: MeetingRecord, start: Date)]] = [:]
+        for entry in recorded { recordedByDay[calendar.startOfDay(for: entry.start), default: []].append(entry) }
         var eventsByDay: [Date: [UnifiedCalendarEvent]] = [:]
         for event in timed { eventsByDay[calendar.startOfDay(for: event.startDate), default: []].append(event) }
 
@@ -84,7 +86,7 @@ struct CalendarScreenMonth: Equatable {
                 var meetingColors: [Int64: String] = [:]
                 var past: [CalendarScreenMonthEntry] = []
                 let shownKeys = Set(cell.entries.compactMap { $0.event.map(CalendarAnswers.key) })
-                let meetings = recorded.filter { calendar.isDate($0.start, inSameDayAs: cell.date) }
+                let meetings = recordedByDay[calendar.startOfDay(for: cell.date)] ?? []
                 for event in eventsByDay[cell.date] ?? [] {
                     let key = CalendarAnswers.key(event)
                     let stored = meetings.filter {
@@ -145,9 +147,6 @@ struct CalendarScreenMonth: Equatable {
 /// item, and the more line or a double press opens the day. A narrow month shows a count per day.
 struct CalendarScreenMonthView: View {
     let context: CalendarScreenContext
-
-    @State private var hoveredDay: Date? = nil
-    @State private var hoveredMoreDay: Date? = nil
 
     private static let dragSpace = "calendar-screen-month-drag"
 
@@ -214,11 +213,6 @@ struct CalendarScreenMonthView: View {
             .accessibilityHidden(true)
     }
 
-    private var verticalRule: some View {
-        Rectangle().fill(TranscriberTheme.listHairline).frame(width: TranscriberTheme.hairline)
-            .accessibilityHidden(true)
-    }
-
     // MARK: Week row
 
     private func row(_ week: CalendarScreenMonthWeek, month: CalendarScreenMonth, gutter: CGFloat,
@@ -259,6 +253,31 @@ struct CalendarScreenMonthView: View {
 
     private func cell(_ day: CalendarScreenMonthDay, week: CalendarScreenMonthWeek, month: CalendarScreenMonth,
                       column: Int, slots: Int, width: CGFloat, height: CGFloat, countOnly: Bool) -> some View {
+        CalendarScreenMonthCellView(
+            context: context, day: day, week: week, month: month, column: column,
+            slots: slots, width: width, height: height, countOnly: countOnly)
+    }
+}
+
+/// One day cell of the month. It holds its own hover state, so moving the pointer over a day
+/// redraws this cell and never builds the month again.
+private struct CalendarScreenMonthCellView: View {
+    let context: CalendarScreenContext
+    let day: CalendarScreenMonthDay
+    let week: CalendarScreenMonthWeek
+    let month: CalendarScreenMonth
+    let column: Int
+    let slots: Int
+    let width: CGFloat
+    let height: CGFloat
+    let countOnly: Bool
+
+    @State private var hovered = false
+    @State private var moreHovered = false
+
+    private var calendar: Calendar { context.calendar }
+
+    var body: some View {
         let chosen = calendar.isDate(day.date, inSameDayAs: context.span.anchor)
         let today = day.date == month.today
         let covering = week.bars.bars.filter { $0.firstColumn <= column && column <= $0.lastColumn }
@@ -266,7 +285,7 @@ struct CalendarScreenMonthView: View {
         let plan = week.plan(column: column, slots: slots)
         return VStack(alignment: .leading, spacing: 0) {
             Button { choose(day.date) } label: {
-                number(day, today: today, hovered: hoveredDay == day.date)
+                number(day, today: today, hovered: hovered)
             }
             .buttonStyle(.transcriberPlain)
             .frame(height: rem(CalendarScreenMonthMetrics.numberHeight))
@@ -304,13 +323,7 @@ struct CalendarScreenMonthView: View {
         .onTapGesture { choose(day.date) }
         .onTapGesture(count: 2) { open(day.date) }
         .transcriberPointer()
-        .onHover { hovering in
-            if hovering {
-                hoveredDay = day.date
-            } else if hoveredDay == day.date {
-                hoveredDay = nil
-            }
-        }
+        .onHover { hovered = $0 }
         .clipped()
         .overlay(alignment: .leading) { verticalRule }
         .overlay {
@@ -321,6 +334,11 @@ struct CalendarScreenMonthView: View {
                     .accessibilityHidden(true)
             }
         }
+    }
+
+    private var verticalRule: some View {
+        Rectangle().fill(TranscriberTheme.listHairline).frame(width: TranscriberTheme.hairline)
+            .accessibilityHidden(true)
     }
 
     /// The day number. Today carries the mark of the month grid.
@@ -408,17 +426,11 @@ struct CalendarScreenMonthView: View {
                 .transcriberCut(words)
                 .padding(.horizontal, TranscriberTheme.spacing8)
                 .frame(height: rem(CalendarScreenBarMetrics.height))
-                .background(hoveredMoreDay == day ? TranscriberTheme.surfaceSelected : Color.clear,
+                .background(moreHovered ? TranscriberTheme.surfaceSelected : Color.clear,
                             in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerSmall))
         }
         .buttonStyle(.transcriberPlain)
-        .onHover { hovering in
-            if hovering {
-                hoveredMoreDay = day
-            } else if hoveredMoreDay == day {
-                hoveredMoreDay = nil
-            }
-        }
+        .onHover { moreHovered = $0 }
         .transcriberHelp(dayLabel(day))
     }
 

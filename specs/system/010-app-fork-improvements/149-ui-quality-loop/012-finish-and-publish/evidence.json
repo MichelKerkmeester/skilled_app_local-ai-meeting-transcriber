@@ -34,5 +34,20 @@
   ],
   "release": "~/muesli-recovery/lanes/d129/layout/runs/release81.log",
   "alone": []
+ },
+ "publish": {
+  "clones": [
+   [
+    "/Volumes/ExternalSSD/worktrees/meeting-transcriber/public-push",
+    "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app.git"
+   ],
+   [
+    "/Volumes/ExternalSSD/worktrees/barter-transcriber-push",
+    "origin"
+   ]
+  ]
+ },
+ "install": {
+  "built": "/Volumes/ExternalSSD/caches/transcriber/release-1227/stage/Skilled Transcriber.app"
  }
 }
