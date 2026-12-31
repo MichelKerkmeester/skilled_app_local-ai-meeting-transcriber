@@ -56,7 +56,7 @@ One folder per part, page and guide opens the design system beside its code and 
 ## How to change a text
 
 - Start at [START.md](START.md) and open the row for your change.
-- The words recipe is [change-words.md](../../sk-code--skilled-transcriber/recipes/change-words.md).
+- The words recipe is [change-words.md](../../sk-code--skilled-transcriber/assets/recipes/change-words.md).
 - Edit the component page or the words file it names in the same commit as the code.
 - Never edit text between `component-pages` markers. The script writes those blocks.
 

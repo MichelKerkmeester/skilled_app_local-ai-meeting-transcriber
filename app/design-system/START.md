@@ -17,8 +17,8 @@ You want to change one thing. Find your row. Open the file in the middle column.
 | I want to change | Open | Look with |
 | --- | --- | --- |
 | A colour or a space | The [Pick a token table](DESIGN.md) in `DESIGN.md`, and the [token catalog](../native/sources/native-app/design-system/tokens/token-catalog.swift). The [colour ledger](DESIGN.md) below it gives each hue one meaning. | `bash scripts/app.sh look <page>` |
-| Words | The [change words recipe](../../sk-code--skilled-transcriber/recipes/change-words.md). The words of a page stand in its `<page>-copy.swift` file. | `bash scripts/app.sh look <page>` |
-| A card on a page | The [change a card recipe](../../sk-code--skilled-transcriber/recipes/change-a-card.md). An agent does this change. Pictures judge it. | `bash scripts/app.sh look <page>` |
+| Words | The [change words recipe](../../sk-code--skilled-transcriber/assets/recipes/change-words.md). The words of a page stand in its `<page>-copy.swift` file. | `bash scripts/app.sh look <page>` |
+| A card on a page | The [change a card recipe](../../sk-code--skilled-transcriber/assets/recipes/change-a-card.md). An agent does this change. Pictures judge it. | `bash scripts/app.sh look <page>` |
 | How a part behaves | Its component page beside its Swift file. One case stands at [badge.md](components/atoms/badge/README.md). The [manifest](components.json) names the page of every part. The [components folder](components/) shows the page, the code and the picture of each part together. | `bash scripts/app.sh look <part>` |
 
 Your change also belongs in this folder: the README, the picture and the lists. [The folder rule](../../sk-code--skilled-transcriber/references/swiftui/design-system-folder.md) says what each change owes.

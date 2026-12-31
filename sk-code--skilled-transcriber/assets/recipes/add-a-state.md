@@ -41,7 +41,7 @@ For a new state on a shared part, such as loading on a button.
 1. Run `bash scripts/app.sh check-design`.
 2. Read the lane first. A shared part change is amber. A review follows with the sheet.
 3. Fix each line the check prints. Run look and the check again after each fix.
-4. Bring `app/design-system/` along: README, picture and lists. See [the folder rule](../references/swiftui/design-system-folder.md).
+4. Bring `app/design-system/` along: README, picture and lists. See [the folder rule](../../references/swiftui/design-system-folder.md).
 
 ## Hand over
 

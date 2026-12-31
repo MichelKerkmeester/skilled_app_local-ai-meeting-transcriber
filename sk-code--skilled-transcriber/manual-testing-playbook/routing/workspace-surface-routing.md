@@ -17,7 +17,7 @@ version: 1.1.0.0
 
 # MU-001 -- Workspace surface routing
 
-This scenario checks that a prompt for a SwiftUI change selects `IMPLEMENTATION` and exactly the expected resources. It also checks that `detectWorkspaceSurface` reports `TRANSCRIBER` for this repository and `null` for the marker-free fixture. The `fileLabels` regression covers `app/scripts/generate_dmg_background.py`.
+This scenario checks that a prompt for a SwiftUI change selects `IMPLEMENTATION` and exactly the expected resources. It also checks that `detectWorkspaceSurface` reports `TRANSCRIBER` for this repository and `null` for the marker-free fixture. The file label case in `scripts/file-labels.json` covers `app/scripts/generate_dmg_background.py`.
 
 ---
 
@@ -93,7 +93,8 @@ Record `SKIP` only for a named missing Skilled plugin, `local-*` link, trusted r
 | File | Role |
 |---|---|
 | `ROUTER.md` | `RESOURCE_MAP["IMPLEMENTATION"]` |
-| `graph-metadata.json` | `surface_detection` and `fileLabels` |
+| `graph-metadata.json` | `surface_detection` |
+| `scripts/file-labels.json` | The files and the labels they need |
 | `scripts/probe-resource-route.py` | Executable resource-selection probe |
 | `scripts/check-file-labels.cjs` | Per-file regression runner |
 | `scripts/detect-workspace-surface.cjs` | Workspace detection wrapper |

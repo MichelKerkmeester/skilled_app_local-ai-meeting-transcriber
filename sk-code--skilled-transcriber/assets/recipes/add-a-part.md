@@ -17,7 +17,7 @@ For a new small part that a page uses. A designer asks for this. An engineer bui
 ## Find
 
 1. Search `"swiftType"` in `app/design-system/components.json`. The manifest holds one entry per shared part.
-2. Open [the README template](../assets/templates/design-system-readme-template.md). Copy the Part form of section 3 for the new page.
+2. Open [the README template](../templates/design-system-readme-template.md). Copy the Part form of section 3 for the new page.
 3. Open a worked page beside its Swift file. The badge page stands at `app/design-system/components/atoms/badge/README.md`. Search `## Where it is used` in that file for the last block.
 4. Pick the tier folder of the part. Atoms stand in `app/native/sources/native-app/design-system/atoms`. Molecules and organisms have their own folders beside it.
 5. Open the tests of a worked part under `app/native/tests/transcriber-tests`. A new suite runs in the gate with no list to update.
@@ -43,7 +43,7 @@ For a new small part that a page uses. A designer asks for this. An engineer bui
 1. Run `bash scripts/app.sh check-design`.
 2. Read the lane first. A new part is amber. A review follows with the sheet.
 3. Fix each line the check prints. Run look and the check again after each fix.
-4. Bring `app/design-system/` along: README, picture and lists. See [the folder rule](../references/swiftui/design-system-folder.md).
+4. Bring `app/design-system/` along: README, picture and lists. See [the folder rule](../../references/swiftui/design-system-folder.md).
 
 ## Hand over
 

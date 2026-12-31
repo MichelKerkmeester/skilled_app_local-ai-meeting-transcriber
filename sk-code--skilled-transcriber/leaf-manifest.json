@@ -1,0 +1,47 @@
+{
+  "modes": [
+    {
+      "leaves": [
+        "assets/checklists/skilled-transcriber-debugging-checklist.md",
+        "assets/checklists/skilled-transcriber-verification-checklist.md",
+        "assets/recipes/add-a-part.md",
+        "assets/recipes/add-a-state.md",
+        "assets/recipes/change-a-card.md",
+        "assets/recipes/change-a-picture.md",
+        "assets/recipes/change-a-token.md",
+        "assets/recipes/change-words.md",
+        "assets/templates/catalog-entry-template.md",
+        "assets/templates/design-system-readme-template.md",
+        "assets/templates/playbook-scenario-template.md",
+        "assets/templates/swift-testing-suite-template.md",
+        "assets/templates/swiftui-view-template.md",
+        "manual-testing-playbook/routing/advisor-route.md",
+        "manual-testing-playbook/routing/fixtures/marker-free-workspace/.gitkeep",
+        "manual-testing-playbook/routing/workspace-surface-routing.md",
+        "manual-testing-playbook/verification/mode-checks.md",
+        "references/app-internals.md",
+        "references/build-and-land.md",
+        "references/debugging.md",
+        "references/docs-alignment.md",
+        "references/privacy.md",
+        "references/python-and-shell.md",
+        "references/speed.md",
+        "references/swift/skilled-transcriber-swift.md",
+        "references/swiftui/components.md",
+        "references/swiftui/design-system-folder.md",
+        "references/swiftui/design-system.md",
+        "references/swiftui/settings-and-finite.md",
+        "references/testing/gate.md",
+        "references/testing/screenshots.md",
+        "references/testing/swift-testing.md",
+        "references/verification.md",
+        "references/workflow-debug.md",
+        "references/workflow-implement.md",
+        "references/workflow-verify.md"
+      ],
+      "packet": ".",
+      "workflowMode": "sk-code--skilled-transcriber"
+    }
+  ],
+  "resourceContractVersion": 1
+}

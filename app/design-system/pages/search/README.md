@@ -67,8 +67,8 @@ Global search finds meetings, dictations, people and history from one panel.
 
 ## Change this page
 
-- Words: [`change-words.md`](../../../../sk-code--skilled-transcriber/recipes/change-words.md)
-- Picture: [`change-a-picture.md`](../../../../sk-code--skilled-transcriber/recipes/change-a-picture.md)
+- Words: [`change-words.md`](../../../../sk-code--skilled-transcriber/assets/recipes/change-words.md)
+- Picture: [`change-a-picture.md`](../../../../sk-code--skilled-transcriber/assets/recipes/change-a-picture.md)
 
 ## More about this page
 

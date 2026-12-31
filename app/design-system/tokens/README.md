@@ -27,6 +27,6 @@ The export is written from the [token catalog](../../native/sources/native-app/d
 
 Change a value in its Swift file and never in the JSON file. The Swift files here are links to the sources.
 
-The [change a token recipe](../../../sk-code--skilled-transcriber/recipes/change-a-token.md) names each step. The code of each token file is described under [Tokens](../components/tokens/README.md).
+The [change a token recipe](../../../sk-code--skilled-transcriber/assets/recipes/change-a-token.md) names each step. The code of each token file is described under [Tokens](../components/tokens/README.md).
 
 Token files carry their comments in a head box with a Section Index and boxed numbered sections. The form stands in [section 6 of the token reference](../../../sk-code--skilled-transcriber/references/swiftui/design-system.md).

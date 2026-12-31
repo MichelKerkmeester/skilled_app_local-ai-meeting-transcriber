@@ -17,19 +17,19 @@ SKILL_ROOT = ROOT / "sk-code--skilled-transcriber"
 ROUTER = SKILL_ROOT / "ROUTER.md"
 
 DESIGN_REQUESTS = [
-    ("Change the spacing between cards to 20 points.", "recipes/change-a-token.md"),
-    ("Change a color token.", "recipes/change-a-token.md"),
-    ("Make the raised background a little lighter.", "recipes/change-a-token.md"),
-    ("Change the words on the Add word button.", "recipes/change-words.md"),
-    ("Change the words of a button and an empty state on Dictionary.", "recipes/change-words.md"),
-    ("Show me the Dictionary page before and after a word change.", "recipes/change-words.md"),
-    ("Change the layout of the Today card on the Meetings page.", "recipes/change-a-card.md"),
-    ("Add a loading state to the button.", "recipes/add-a-state.md"),
-    ("Add a state to a shared part.", "recipes/add-a-state.md"),
-    ("Build a small badge part and use it on a page.", "recipes/add-a-part.md"),
-    ("Make a new small part and use it on a page.", "recipes/add-a-part.md"),
-    ("Change an icon on a part.", "recipes/change-a-picture.md"),
-    ("Preview one part in all its states.", "recipes/change-a-card.md"),
+    ("Change the spacing between cards to 20 points.", "assets/recipes/change-a-token.md"),
+    ("Change a color token.", "assets/recipes/change-a-token.md"),
+    ("Make the raised background a little lighter.", "assets/recipes/change-a-token.md"),
+    ("Change the words on the Add word button.", "assets/recipes/change-words.md"),
+    ("Change the words of a button and an empty state on Dictionary.", "assets/recipes/change-words.md"),
+    ("Show me the Dictionary page before and after a word change.", "assets/recipes/change-words.md"),
+    ("Change the layout of the Today card on the Meetings page.", "assets/recipes/change-a-card.md"),
+    ("Add a loading state to the button.", "assets/recipes/add-a-state.md"),
+    ("Add a state to a shared part.", "assets/recipes/add-a-state.md"),
+    ("Build a small badge part and use it on a page.", "assets/recipes/add-a-part.md"),
+    ("Make a new small part and use it on a page.", "assets/recipes/add-a-part.md"),
+    ("Change an icon on a part.", "assets/recipes/change-a-picture.md"),
+    ("Preview one part in all its states.", "assets/recipes/change-a-card.md"),
 ]
 
 ENGINEERING_REQUESTS = [
@@ -48,12 +48,12 @@ ENGINEERING_REQUESTS = [
 ]
 
 RECIPE_FILES = [
-    "recipes/change-a-token.md",
-    "recipes/change-words.md",
-    "recipes/change-a-picture.md",
-    "recipes/change-a-card.md",
-    "recipes/add-a-state.md",
-    "recipes/add-a-part.md",
+    "assets/recipes/change-a-token.md",
+    "assets/recipes/change-words.md",
+    "assets/recipes/change-a-picture.md",
+    "assets/recipes/change-a-card.md",
+    "assets/recipes/add-a-state.md",
+    "assets/recipes/add-a-part.md",
 ]
 
 RECIPE_HEADS = ["## Find", "## Change", "## Look", "## Check", "## Hand over"]
@@ -114,18 +114,18 @@ class DesignSkillRouterTest(unittest.TestCase):
     def test_whole_words_only(self) -> None:
         self.assertIsNone(self.intent_for("Rename the department board."))
         self.assertEqual(self.intent_for("Enter the password on the card."), "DESIGN_CHANGE")
-        self.assertEqual(self.selected("Rename the department card."), ["recipes/change-a-card.md"])
+        self.assertEqual(self.selected("Rename the department card."), ["assets/recipes/change-a-card.md"])
         self.assertEqual(self.intent_for("Debug the layout loop."), "DEBUGGING")
         self.assertEqual(self.intent_for("Fix the crash in the meeting state."), "DEBUGGING")
         self.assertEqual(self.intent_for("Run the tests of the search part."), "TESTING")
 
     def test_page_words_leave_a_design_request_alone(self) -> None:
         for request, recipe in [
-            ("Change the colour of the recording badge.", "recipes/change-a-token.md"),
-            ("Change the words on the Done button.", "recipes/change-words.md"),
-            ("Change the words on the permission card.", "recipes/change-words.md"),
-            ("Add a loading state to the store card.", "recipes/add-a-state.md"),
-            ("Make the padding of the heading bigger.", "recipes/change-a-token.md"),
+            ("Change the colour of the recording badge.", "assets/recipes/change-a-token.md"),
+            ("Change the words on the Done button.", "assets/recipes/change-words.md"),
+            ("Change the words on the permission card.", "assets/recipes/change-words.md"),
+            ("Add a loading state to the store card.", "assets/recipes/add-a-state.md"),
+            ("Make the padding of the heading bigger.", "assets/recipes/change-a-token.md"),
         ]:
             with self.subTest(request=request):
                 self.assertEqual(self.selected(request), [recipe])
@@ -147,7 +147,7 @@ class DesignSkillRouterTest(unittest.TestCase):
                      "icon", "picture", "preview", "badge", "token", "corner", "state",
                      "loading", "background", "lighter", "part", "layout"]:
             self.assertIn(word, plain)
-        self.assertTrue(any(base.name == "recipes" for base in self.router["RESOURCE_BASES"]))
+        self.assertTrue(any(base.name == "assets" for base in self.router["RESOURCE_BASES"]))
 
     def test_each_recipe_stands_with_five_heads_and_both_commands(self) -> None:
         for name in RECIPE_FILES:

@@ -1,45 +1,170 @@
 ---
-title: "sk-code-skilled-transcriber: Skilled Transcriber sk-code surface"
-description: "The read-only sk-code TRANSCRIBER surface for the Skilled Transcriber app fork: what it covers, how routing works, how to verify it and related documents."
+title: "sk-code-skilled-transcriber"
+description: "Gives a coding agent the rules of the Skilled Transcriber app, so a change fits the design, passes the tests and leaks nothing private."
 trigger_phrases:
   - "sk-code-skilled-transcriber"
   - "skilled transcriber sk-code surface"
   - "transcriber surface mode"
-version: 0.1.8.0
+version: 0.1.8.1
 ---
 
-# sk-code-skilled-transcriber: Skilled Transcriber sk-code surface
+# sk-code-skilled-transcriber
 
-A read-only `sk-code` surface for the Skilled Transcriber app fork. It carries the app-specific rules that the shared `sk-code` hub does not own and points at shared doctrine for everything generic.
+> Give a coding agent the rules of this app, so its change fits the design, passes the tests and leaks nothing private.
+
+An agent that knows Swift does not know this app. It would pick a native menu, type a color by hand or run the wrong tests. This skill tells it which part to use, where the words stand and what proves that a change is done.
 
 ---
 
 ## 1. OVERVIEW
 
-### Purpose
+### At a Glance
 
-`sk-code-skilled-transcriber` is the `sk-code TRANSCRIBER` surface for this repository. It holds the Swift, SwiftUI, testing, build, privacy, docs and script rules of the app fork. The mode is read-only evidence: `allowed-tools` lists `Read`, `Bash`, `Grep` and `Glob` only.
+| Aspect | What you get |
+|---|---|
+| **Use it for** | Any change to the app: code, design, tests, build or docs |
+| **Invoke with** | Nothing. The `sk-code` hub of Skilled finds it when you work in this repository |
+| **Works on** | `app/`, `scripts/` and the design system |
+| **Produces** | The right rules and checks for one task. It changes no file itself |
 
-### What it covers
+### What It Does
 
-- Swift header, comment, divider, naming and language rules.
-- The design system, component tiers and Finite Settings definitions.
-- swift-testing conventions, the filtered gate and the screenshot render harness.
-- Build, install and land rules.
-- Privacy boundaries and docs alignment.
-- App internals, debugging, verification and speed measurement.
+This is a surface of `sk-code`: a set of local rules on top of the general coding skill. The hub owns how to implement, debug and verify. This skill owns what is special here.
 
-### How routing works
+It only reads. The agent that does your task makes the change.
 
-`graph-metadata.json` declares `family: sk-code` and a `surface_detection` block with label `TRANSCRIBER`, role `specific`, repository path markers and content markers. The advisor reads `domains` and `intent_signals`. The shared `sk-code` hub reads the `surface_detection` block ahead of its `SKILLED` fallback. `ROUTER.md` holds the machine-readable `INTENT_SIGNALS` and `RESOURCE_MAP`.
+### The App Knowledge Layer
 
-### Related documents
+| Area | What the skill knows |
+|---|---|
+| **Swift and SwiftUI** | File headers, names, comments and the parts to build a screen from |
+| **Design system** | Tokens, component pages and pictures, and which files move along with a visible change |
+| **Settings** | The one place that defines a setting and draws its control |
+| **Tests** | How to write a suite, which suites run in the gate and how a screen is drawn without a window |
+| **Build and install** | The steps of `scripts/app.sh` and what must be closed first |
+| **Privacy** | What a test, a picture and a tracked file may never hold |
 
-- [`SKILL.md`](./SKILL.md): contract, detection markers and routing map.
-- [`ROUTER.md`](./ROUTER.md): machine-readable intent signals, resource map and router pseudocode.
-- [`graph-metadata.json`](./graph-metadata.json): advisor identity and surface detection.
-- [`references/verification.md`](./references/verification.md): the checks before a completion claim.
-- [`references/speed.md`](./references/speed.md): how an agent measures release speed and memory with the marks and the hidden walk.
-- [`changelog/v0.1.0.0.md`](./changelog/v0.1.0.0.md): first release.
-- [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md): routing and verification scenarios.
-- [`benchmark/README.md`](./benchmark/README.md): run layout.
+---
+
+## 2. QUICK START
+
+**Step 1: Ask for your change.** Open your agent in this repository. Say it in plain words:
+
+```text
+Change the spacing between the cards
+```
+
+**Step 2: See which rules it loads.**
+
+```bash
+python3 sk-code--skilled-transcriber/scripts/probe-resource-route.py "change the words on a button"
+```
+
+It prints JSON with the intent `DESIGN_CHANGE` and the recipe for words.
+
+**Step 3: Look at the result and check it.**
+
+```bash
+bash scripts/app.sh look settings
+bash scripts/app.sh check-design
+```
+
+The first draws one page beside its saved pictures. The second runs the design checks.
+
+---
+
+## 3. HOW IT WORKS
+
+```text
+┌──────────────────────────────────┐
+│ Your request                     │
+└────────────────┬─────────────────┘
+                 ▼
+┌──────────────────────────────────┐
+│ sk-code sees the TRANSCRIBER     │
+│ markers of this repository       │
+└────────────────┬─────────────────┘
+                 ▼
+┌──────────────────────────────────┐
+│ ROUTER.md picks the intent       │
+└──────┬────────────────────┬──────┘
+       ▼                    ▼
+┌──────────────┐   ┌───────────────┐
+│ One design   │   │ References    │
+│ recipe       │   │ for code work │
+└──────┬───────┘   └────────┬──────┘
+       └─────────┬──────────┘
+                 ▼
+┌──────────────────────────────────┐
+│ The change, then the checks of   │
+│ verification.md                  │
+└──────────────────────────────────┘
+```
+
+### Design Recipes
+
+A designer does not need the code guides. Six short recipes cover the common changes:
+
+| You want to change | Recipe |
+|---|---|
+| A color, size or space | [Change a token](./assets/recipes/change-a-token.md) |
+| Words on a page | [Change words](./assets/recipes/change-words.md) |
+| An icon or picture | [Change a picture](./assets/recipes/change-a-picture.md) |
+| The layout of a card | [Change a card](./assets/recipes/change-a-card.md) |
+| A loading or empty state | [Add a state](./assets/recipes/add-a-state.md) |
+| A new shared part | [Add a part](./assets/recipes/add-a-part.md) |
+
+Start at the [design start page](../app/design-system/START.md).
+
+### Rules That Surprise People
+
+- **No native menus.** Each menu and choice list uses the shared action panel
+- **One dialog.** Every question and message uses the same card, never a system alert
+- **No loose colors or sizes.** They come from the tokens
+- **Tests use invented data.** A test never opens your real library, a browser or another app
+- **No install without a yes.** The app holds real meetings
+
+---
+
+## 4. WHEN TO USE IT
+
+| You want to | Use |
+|---|---|
+| Change the app | This skill, through `sk-code` |
+| Work with your meetings | [`sk-cli--skilled-transcriber`](../sk-cli--skilled-transcriber/README.md) |
+| Keep your own names private | [`sk-setup--skilled-transcriber`](../sk-setup--skilled-transcriber/README.md) |
+
+---
+
+## 5. TROUBLESHOOTING
+
+| What you see | Why | Fix |
+|---|---|---|
+| The agent uses general rules only | The hub does not see this repository | Open the agent in the repository root and check the markers in `graph-metadata.json` |
+| The probe prints `"intent": null` | No word in the request names an intent | Say what kind of change it is, such as words, spacing or a test |
+| `SKIP: SKILLED_ROOT is not set` | Two checks need the Skilled checkout | Set `SKILLED_ROOT` to its folder |
+
+---
+
+## 6. WHAT IS IN THE PACKAGE
+
+| Path | Holds |
+|---|---|
+| `references/` | The rules per subject, from SwiftUI to privacy |
+| `assets/recipes/` | The six design recipes |
+| `assets/checklists/`, `assets/templates/` | The checks before "done" and the page templates |
+| [`scripts/`](./scripts/README.md) | Three small checks of the routing |
+| `manual-testing-playbook/`, `benchmark/` | Scenarios and their saved results |
+| `changelog/` | One file per version |
+
+---
+
+## 7. RELATED DOCUMENTS
+
+| Document | What it gives you |
+|---|---|
+| [Verification](./references/verification.md) | What proves that app work is done |
+| [Speed](./references/speed.md) | How to measure speed and memory |
+| [Design system](../app/design-system/README.md) | Each part and page, with pictures |
+| [App README](../app/README.md) | The app itself |
+| [`SKILL.md`](./SKILL.md) and [`ROUTER.md`](./ROUTER.md) | The instructions and the routing an agent follows |

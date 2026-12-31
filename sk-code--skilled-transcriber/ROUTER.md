@@ -35,7 +35,7 @@ The router answers one question: given a request, which skill-local resources lo
 
 ## 2. INTENT MODEL
 
-- **`DESIGN_CHANGE`** fires on the plain design words colour, color, spacing, copy, words, word, button, card, icon, picture, preview, badge, token, corner, state, loading, background, lighter, part, layout, font, padding and label, matched as whole words. It loads one recipe from `recipes/`. A word inside another word matches nothing, so department is not part and password is not word. One whole word of `DEBUGGING`, `TESTING`, `VERIFICATION`, `BUILD_AND_LAND`, `SETTINGS` and `PRIVACY` wins over a design word. The words done, recording, permission and store also name things on a page, such as the recording badge or the Done button, so beside a design word they do not count. With no such word, this intent still stands before `IMPLEMENTATION`, so build in a design request does not load the implementation files.
+- **`DESIGN_CHANGE`** fires on the plain design words colour, color, spacing, copy, words, word, button, card, icon, picture, preview, badge, token, corner, state, loading, background, lighter, part, layout, font, padding and label, matched as whole words. It loads one recipe from `assets/recipes/`. A word inside another word matches nothing, so department is not part and password is not word. One whole word of `DEBUGGING`, `TESTING`, `VERIFICATION`, `BUILD_AND_LAND`, `SETTINGS` and `PRIVACY` wins over a design word. The words done, recording, permission and store also name things on a page, such as the recording badge or the Done button, so beside a design word they do not count. With no such word, this intent still stands before `IMPLEMENTATION`, so build in a design request does not load the implementation files.
 - **`IMPLEMENTATION`** fires on implement, build, add feature, change the app, swift view and app source. It loads the Swift reference, the three SwiftUI references, the app internals reference and the implement workflow.
 - **`CODE_QUALITY`** fires on quality gate, code quality, comment rules, kebab case, header comment and convention. It loads the Swift reference and the Python and shell reference.
 - **`DEBUGGING`** fires on debug, broken, crash, bug, fix, failing, failing test, slow, gate failure, flake and build error. It loads the debugging reference, the debugging checklist and the debug workflow.
@@ -63,7 +63,7 @@ from pathlib import Path
 # sk-code-skilled-transcriber owns its intent to reference routing. Paths are relative to
 # this skill root. It is the only routing map for this skill.
 SKILL_ROOT = Path(__file__).resolve().parent
-RESOURCE_BASES = (SKILL_ROOT / "references", SKILL_ROOT / "assets", SKILL_ROOT / "recipes")
+RESOURCE_BASES = (SKILL_ROOT / "references", SKILL_ROOT / "assets")
 
 DEFAULT_RESOURCE = [
     "references/swift/skilled-transcriber-swift.md",
@@ -87,12 +87,12 @@ INTENT_SIGNALS = {
 
 RESOURCE_MAP = {
     "DESIGN_CHANGE": [
-        "recipes/change-a-token.md",
-        "recipes/change-words.md",
-        "recipes/change-a-picture.md",
-        "recipes/change-a-card.md",
-        "recipes/add-a-state.md",
-        "recipes/add-a-part.md",
+        "assets/recipes/change-a-token.md",
+        "assets/recipes/change-words.md",
+        "assets/recipes/change-a-picture.md",
+        "assets/recipes/change-a-card.md",
+        "assets/recipes/add-a-state.md",
+        "assets/recipes/add-a-part.md",
     ],
     "IMPLEMENTATION": [
         "references/swift/skilled-transcriber-swift.md",
@@ -207,7 +207,7 @@ def select_recipe_for_request(request):
     tokens = _word_tokens(request)
     for recipe, keywords in RECIPE_SIGNALS:
         if any(_contains_whole_words(tokens, keyword) for keyword in keywords):
-            return "recipes/" + recipe
+            return "assets/recipes/" + recipe
     return None
 
 def select_resources_for_request(request, inventory):

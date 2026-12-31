@@ -13,7 +13,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber Components
 
-Open this when building or changing a view, row, menu or shared component. Start from the recipe that matches the change in `sk-code--skilled-transcriber/recipes/` and the part page beside its Swift file. Read `app/design-system/DESIGN.md` when you pick a token. The visual reference stays in `app/design-system/README.md` and its guides under `app/design-system/guides/`.
+Open this when building or changing a view, row, menu or shared component. Start from the recipe that matches the change in `sk-code--skilled-transcriber/assets/recipes/` and the part page beside its Swift file. Read `app/design-system/DESIGN.md` when you pick a token. The visual reference stays in `app/design-system/README.md` and its guides under `app/design-system/guides/`.
 
 ---
 

@@ -1,0 +1,8 @@
+[
+  {
+    "path": "app/scripts/generate_dmg_background.py",
+    "requires": [
+      "TRANSCRIBER"
+    ]
+  }
+]

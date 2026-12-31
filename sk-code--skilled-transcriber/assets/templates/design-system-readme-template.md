@@ -256,7 +256,7 @@ A part without an axis has no Variants section. A part that never changes has on
 
 ## Change this page
 
-- [Words]: [`change-words.md`](../../../../sk-code--skilled-transcriber/recipes/change-words.md)
+- [Words]: [`change-words.md`](../../../../sk-code--skilled-transcriber/assets/recipes/change-words.md)
 ```
 
 A page with much detail gets more documents beside its README, one topic each, such as `composer.md`. The README links them under a last heading, `## More about this page`.

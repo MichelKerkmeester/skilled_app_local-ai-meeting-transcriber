@@ -1,0 +1,32 @@
+[
+  {
+    "workflowMode": "sk-setup--skilled-transcriber",
+    "leafResourceId": "manual-testing-playbook/routing/local-skill-absent.md",
+    "diskPath": "manual-testing-playbook/routing/local-skill-absent.md"
+  },
+  {
+    "workflowMode": "sk-setup--skilled-transcriber",
+    "leafResourceId": "manual-testing-playbook/routing/local-skill-present.md",
+    "diskPath": "manual-testing-playbook/routing/local-skill-present.md"
+  },
+  {
+    "workflowMode": "sk-setup--skilled-transcriber",
+    "leafResourceId": "manual-testing-playbook/setup/build-a-local-skill.md",
+    "diskPath": "manual-testing-playbook/setup/build-a-local-skill.md"
+  },
+  {
+    "workflowMode": "sk-setup--skilled-transcriber",
+    "leafResourceId": "manual-testing-playbook/setup/local-skill-command.md",
+    "diskPath": "manual-testing-playbook/setup/local-skill-command.md"
+  },
+  {
+    "workflowMode": "sk-setup--skilled-transcriber",
+    "leafResourceId": "references/local-skill-contract.md",
+    "diskPath": "references/local-skill-contract.md"
+  },
+  {
+    "workflowMode": "sk-setup--skilled-transcriber",
+    "leafResourceId": "references/setup-workflow.md",
+    "diskPath": "references/setup-workflow.md"
+  }
+]

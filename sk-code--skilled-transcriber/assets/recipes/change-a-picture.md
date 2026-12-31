@@ -41,7 +41,7 @@ For an icon or a brand mark on a part or a page.
 1. Run `bash scripts/app.sh check-design`.
 2. Read the lane first. An icon file change is amber. A review follows.
 3. Fix each line the check prints. Run the check again.
-4. Bring `app/design-system/` along: README, picture and lists. See [the folder rule](../references/swiftui/design-system-folder.md).
+4. Bring `app/design-system/` along: README, picture and lists. See [the folder rule](../../references/swiftui/design-system-folder.md).
 
 ## Hand over
 

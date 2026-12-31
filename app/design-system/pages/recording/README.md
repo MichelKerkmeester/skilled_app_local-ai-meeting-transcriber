@@ -87,8 +87,8 @@ The recording surfaces show the floating indicator, the meeting recorder card, l
 
 ## Change this page
 
-- Words: [`change-words.md`](../../../../sk-code--skilled-transcriber/recipes/change-words.md)
-- Picture: [`change-a-picture.md`](../../../../sk-code--skilled-transcriber/recipes/change-a-picture.md)
+- Words: [`change-words.md`](../../../../sk-code--skilled-transcriber/assets/recipes/change-words.md)
+- Picture: [`change-a-picture.md`](../../../../sk-code--skilled-transcriber/assets/recipes/change-a-picture.md)
 
 ## More about this page
 

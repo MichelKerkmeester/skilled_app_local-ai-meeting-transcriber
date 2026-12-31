@@ -42,7 +42,7 @@ For one colour, space, corner or time for the whole app.
 1. Run `bash scripts/app.sh check-design`.
 2. Read the lane first. A token value inside its catalog range is green. Outside the range is amber. A new token is amber.
 3. Fix each line the check prints. Run the check again.
-4. Bring `app/design-system/` along: README, picture and lists. See [the folder rule](../references/swiftui/design-system-folder.md).
+4. Bring `app/design-system/` along: README, picture and lists. See [the folder rule](../../references/swiftui/design-system-folder.md).
 
 ## Hand over
 

@@ -1,0 +1,17 @@
+{
+  "modes": [
+    {
+      "leaves": [
+        "manual-testing-playbook/routing/local-skill-absent.md",
+        "manual-testing-playbook/routing/local-skill-present.md",
+        "manual-testing-playbook/setup/build-a-local-skill.md",
+        "manual-testing-playbook/setup/local-skill-command.md",
+        "references/local-skill-contract.md",
+        "references/setup-workflow.md"
+      ],
+      "packet": ".",
+      "workflowMode": "sk-setup--skilled-transcriber"
+    }
+  ],
+  "resourceContractVersion": 1
+}

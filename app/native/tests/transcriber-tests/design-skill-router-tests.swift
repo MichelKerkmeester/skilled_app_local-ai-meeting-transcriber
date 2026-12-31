@@ -21,19 +21,19 @@ struct DesignSkillRouterTests {
     }
 
     static let requests: [RequestCase] = [
-        RequestCase(request: "Change the spacing between cards to 20 points.", recipe: "recipes/change-a-token.md"),
-        RequestCase(request: "Change a color token.", recipe: "recipes/change-a-token.md"),
-        RequestCase(request: "Make the raised background a little lighter.", recipe: "recipes/change-a-token.md"),
-        RequestCase(request: "Change the words on the Add word button.", recipe: "recipes/change-words.md"),
-        RequestCase(request: "Change the words of a button and an empty state on Dictionary.", recipe: "recipes/change-words.md"),
-        RequestCase(request: "Show me the Dictionary page before and after a word change.", recipe: "recipes/change-words.md"),
-        RequestCase(request: "Change the layout of the Today card on the Meetings page.", recipe: "recipes/change-a-card.md"),
-        RequestCase(request: "Add a loading state to the button.", recipe: "recipes/add-a-state.md"),
-        RequestCase(request: "Add a state to a shared part.", recipe: "recipes/add-a-state.md"),
-        RequestCase(request: "Build a small badge part and use it on a page.", recipe: "recipes/add-a-part.md"),
-        RequestCase(request: "Make a new small part and use it on a page.", recipe: "recipes/add-a-part.md"),
-        RequestCase(request: "Change an icon on a part.", recipe: "recipes/change-a-picture.md"),
-        RequestCase(request: "Preview one part in all its states.", recipe: "recipes/change-a-card.md"),
+        RequestCase(request: "Change the spacing between cards to 20 points.", recipe: "assets/recipes/change-a-token.md"),
+        RequestCase(request: "Change a color token.", recipe: "assets/recipes/change-a-token.md"),
+        RequestCase(request: "Make the raised background a little lighter.", recipe: "assets/recipes/change-a-token.md"),
+        RequestCase(request: "Change the words on the Add word button.", recipe: "assets/recipes/change-words.md"),
+        RequestCase(request: "Change the words of a button and an empty state on Dictionary.", recipe: "assets/recipes/change-words.md"),
+        RequestCase(request: "Show me the Dictionary page before and after a word change.", recipe: "assets/recipes/change-words.md"),
+        RequestCase(request: "Change the layout of the Today card on the Meetings page.", recipe: "assets/recipes/change-a-card.md"),
+        RequestCase(request: "Add a loading state to the button.", recipe: "assets/recipes/add-a-state.md"),
+        RequestCase(request: "Add a state to a shared part.", recipe: "assets/recipes/add-a-state.md"),
+        RequestCase(request: "Build a small badge part and use it on a page.", recipe: "assets/recipes/add-a-part.md"),
+        RequestCase(request: "Make a new small part and use it on a page.", recipe: "assets/recipes/add-a-part.md"),
+        RequestCase(request: "Change an icon on a part.", recipe: "assets/recipes/change-a-picture.md"),
+        RequestCase(request: "Preview one part in all its states.", recipe: "assets/recipes/change-a-card.md"),
     ]
 
     static let engineeringRequests: [EngineeringCase] = [
@@ -61,12 +61,12 @@ struct DesignSkillRouterTests {
     """
 
     static let recipeFiles = [
-        "recipes/change-a-token.md",
-        "recipes/change-words.md",
-        "recipes/change-a-picture.md",
-        "recipes/change-a-card.md",
-        "recipes/add-a-state.md",
-        "recipes/add-a-part.md",
+        "assets/recipes/change-a-token.md",
+        "assets/recipes/change-words.md",
+        "assets/recipes/change-a-picture.md",
+        "assets/recipes/change-a-card.md",
+        "assets/recipes/add-a-state.md",
+        "assets/recipes/add-a-part.md",
     ]
 
     static let recipeHeads = ["## Find", "## Change", "## Look", "## Check", "## Hand over"]
@@ -205,7 +205,7 @@ struct DesignSkillRouterTests {
     static func winningRecipe(for request: String, in router: String? = nil) -> String? {
         let tokens = wordTokens(request)
         for signal in recipeSignals(in: router) where signal.keywords.contains(where: { containsWholeWords($0, in: tokens) }) {
-            return "recipes/" + signal.recipe
+            return "assets/recipes/" + signal.recipe
         }
         return nil
     }
@@ -228,7 +228,7 @@ struct DesignSkillRouterTests {
         #expect(Self.requests.count == 13)
         guard Self.repositoryAvailable else {
             #expect(Self.winningIntent(for: "Build a card with spacing", in: Self.plantedRouter) == "DESIGN_CHANGE")
-            #expect(Self.winningRecipe(for: "Change the spacing", in: Self.plantedRouter) == "recipes/change-a-token.md")
+            #expect(Self.winningRecipe(for: "Change the spacing", in: Self.plantedRouter) == "assets/recipes/change-a-token.md")
             return
         }
         #expect(!Self.recipeSignals().isEmpty)
@@ -260,7 +260,7 @@ struct DesignSkillRouterTests {
         #expect(Self.winningIntent(for: "Rename the department board.") == nil)
         #expect(Self.winningIntent(for: "Enter the password on the card.") == "DESIGN_CHANGE")
         #expect(Self.winningIntent(for: "Debug the layout loop.") == "DEBUGGING")
-        #expect(Self.winningRecipe(for: "Rename the department card.") == "recipes/change-a-card.md")
+        #expect(Self.winningRecipe(for: "Rename the department card.") == "assets/recipes/change-a-card.md")
     }
 
     @Test("The design intent stands first with the plain words")
@@ -273,7 +273,7 @@ struct DesignSkillRouterTests {
         for word in ["colour", "color", "spacing", "copy", "words", "button", "card", "icon", "preview", "badge", "token", "corner", "state", "loading"] {
             #expect(words.contains(word), "Missing plain word: \(word)")
         }
-        #expect(Self.routerText.contains(#"SKILL_ROOT / "recipes""#))
+        #expect(Self.routerText.contains(#"SKILL_ROOT / "assets""#))
         #expect(Self.engineeringFirst() == ["DEBUGGING", "TESTING", "VERIFICATION", "BUILD_AND_LAND", "SETTINGS", "PRIVACY"])
         for file in Self.recipeFiles {
             #expect(Self.routerText.contains("\"" + file + "\""), "Unmapped recipe: \(file)")
@@ -301,7 +301,7 @@ struct DesignSkillRouterTests {
                 #expect(handOver.contains(word), "\(file) Hand over lacks \(word)")
             }
         }
-        let words = Self.text(relativeTo: Self.repoRoot, "sk-code--skilled-transcriber/recipes/change-words.md")
+        let words = Self.text(relativeTo: Self.repoRoot, "sk-code--skilled-transcriber/assets/recipes/change-words.md")
         for step in 1...12 {
             #expect(words.contains("\n\(step)."), "Change words lacks step \(step)")
         }

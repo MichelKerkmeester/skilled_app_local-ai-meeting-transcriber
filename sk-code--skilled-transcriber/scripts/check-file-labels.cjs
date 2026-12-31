@@ -15,9 +15,9 @@ function main() {
   if (!skilledRoot) skip('SKILLED_ROOT is not set');
   const skillRoot = path.resolve(__dirname, '..');
   const metadata = JSON.parse(fs.readFileSync(path.join(skillRoot, 'graph-metadata.json'), 'utf8'));
-  const regressions = metadata.fileLabels;
+  const regressions = JSON.parse(fs.readFileSync(path.join(__dirname, 'file-labels.json'), 'utf8'));
   if (!Array.isArray(regressions) || regressions.length === 0) {
-    throw new Error('graph-metadata.json has no fileLabels regressions');
+    throw new Error('file-labels.json holds no label cases');
   }
   const gateFile = path.join(
     skilledRoot,

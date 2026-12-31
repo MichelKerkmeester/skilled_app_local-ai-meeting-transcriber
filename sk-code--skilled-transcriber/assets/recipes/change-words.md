@@ -37,7 +37,7 @@ The words of a page stand in one `<page>-copy.swift` file beside the page. Share
 
 9. Run `bash scripts/app.sh check-design`.
 10. A test that repeats the old words: point it at the constant. Never weaken what it proves.
-11. Bring `app/design-system/` along: README, picture and lists. See [the folder rule](../references/swiftui/design-system-folder.md).
+11. Bring `app/design-system/` along: README, picture and lists. See [the folder rule](../../references/swiftui/design-system-folder.md).
 
 ## Hand over
 

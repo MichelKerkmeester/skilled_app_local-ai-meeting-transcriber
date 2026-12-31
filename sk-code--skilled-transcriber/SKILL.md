@@ -2,7 +2,7 @@
 name: sk-code-skilled-transcriber
 description: "sk-code TRANSCRIBER surface: Skilled Transcriber Swift, SwiftUI, testing, build, privacy and docs rules."
 allowed-tools: [Read, Bash, Grep, Glob]
-version: 0.1.8.0
+version: 0.1.8.1
 metadata:
   family: sk-code
 ---
@@ -45,7 +45,7 @@ Build, app internals, privacy, docs alignment and the shared workflow doctrine l
 
 A request that matches no intent returns `UNKNOWN_FALLBACK` with the router checklist instead of a silent default.
 
-A design request loads one recipe from [`recipes/`](./recipes/) before the implementation files. The designer's front door is [`app/design-system/START.md`](../app/design-system/START.md). The six recipes are [`change-a-token.md`](./recipes/change-a-token.md), [`change-words.md`](./recipes/change-words.md), [`change-a-picture.md`](./recipes/change-a-picture.md), [`change-a-card.md`](./recipes/change-a-card.md), [`add-a-state.md`](./recipes/add-a-state.md) and [`add-a-part.md`](./recipes/add-a-part.md). A designer's agent loads this file, one recipe and the one component page or token table the recipe names. Look at a change with `bash scripts/app.sh look <page>`. Check it with `bash scripts/app.sh check-design`. The words of a page stand in one `<page>-copy.swift` file beside the page. Shared words stand in the `Shared` list of a page copy file where they mean the same everywhere.
+A design request loads one recipe from [`assets/recipes/`](./assets/recipes/) before the implementation files. The designer's front door is [`app/design-system/START.md`](../app/design-system/START.md). The six recipes are [`change-a-token.md`](./assets/recipes/change-a-token.md), [`change-words.md`](./assets/recipes/change-words.md), [`change-a-picture.md`](./assets/recipes/change-a-picture.md), [`change-a-card.md`](./assets/recipes/change-a-card.md), [`add-a-state.md`](./assets/recipes/add-a-state.md) and [`add-a-part.md`](./assets/recipes/add-a-part.md). A designer's agent loads this file, one recipe and the one component page or token table the recipe names. Look at a change with `bash scripts/app.sh look <page>`. Check it with `bash scripts/app.sh check-design`. The words of a page stand in one `<page>-copy.swift` file beside the page. Shared words stand in the `Shared` list of a page copy file where they mean the same everywhere.
 
 Three limits hold for a designer. A designer alone finishes a word, a component page and a token value inside its catalog range, after look and check pass and the before and after picture is kept. A new shared value waits for the panel phase. A card layout change goes through an agent with pictures as the judge. A red lane change stops the designer's agent.
 
@@ -126,7 +126,7 @@ The frontmatter allows `Read`, `Bash`, `Grep` and `Glob` only. The surface never
 - Detection and graph identity: `graph-metadata.json`.
 - Checklists: `assets/checklists/`.
 - Templates: `assets/templates/`.
-- Changelog: `changelog/v0.1.8.0.md` (earlier entries in `changelog/`).
+- Changelog: `changelog/v0.1.8.1.md` (earlier entries in `changelog/`).
 - Playbook: `manual-testing-playbook/manual-testing-playbook.md`.
 - Speed measurement: `references/speed.md`.
 - Benchmark layout: `benchmark/README.md`.
