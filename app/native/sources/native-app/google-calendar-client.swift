@@ -42,6 +42,9 @@ struct UnifiedCalendarEvent: Identifiable, Equatable, Sendable {
     var reminders: [CalendarReminder]? = nil
     /// Only a series' own entry lists the rule, so an occurrence of a connected account has none.
     var repeatRule: CalendarRepeatRule? = nil
+    var calendarUID: String? = nil
+    var googleETag: String? = nil
+    var hasHiddenGuests = false
 
     enum CalendarSource: String, Sendable {
         case eventKit
@@ -133,7 +136,30 @@ enum GoogleCalendarClientError: Error, LocalizedError {
 
 @MainActor
 final class GoogleCalendarClient {
-    private let auth = GoogleCalendarAuthManager.shared
+    private let transport: CalendarHTTPTransport?
+    private let tokenProvider: (Bool) async throws -> String
+
+    init(transport: CalendarHTTPTransport? = nil, token: ((Bool) async throws -> String)? = nil) {
+        self.transport = transport
+        tokenProvider = token ?? { fresh in
+            try await GoogleCalendarAuthManager.shared.validAccessToken(forceRefresh: fresh)
+        }
+    }
+
+    private func read(_ request: URLRequest) async throws -> CalendarHTTPResponse {
+        for attempt in 0...2 {
+            let result: CalendarHTTPResponse
+            if let transport {
+                result = try await transport(request)
+            } else {
+                let (data, response) = try await URLSession.shared.data(for: request)
+                result = CalendarHTTPResponse(data: data, statusCode: (response as? HTTPURLResponse)?.statusCode ?? 0)
+            }
+            guard attempt < 2, CalendarWriteHTTP.limited(result.statusCode, result.data) else { return result }
+            try await Task.sleep(for: .milliseconds((1 << attempt) * 1000 + Int.random(in: 0...500)))
+        }
+        throw GoogleCalendarClientError.requestFailed("429")
+    }
 
     private static let baseURL = "https://www.googleapis.com/calendar/v3"
 
@@ -262,14 +288,25 @@ final class GoogleCalendarClient {
     /// The query of one range page, apart from the window reads, so a range read can be checked
     /// without a network and never reaches the sync tokens or the event cache.
     static func rangeQueryItems(in range: DateInterval, pageToken: String? = nil) -> [URLQueryItem] {
-        if let pageToken { return [URLQueryItem(name: "pageToken", value: pageToken)] }
-        return [
+        var items = [
             URLQueryItem(name: "timeMin", value: isoFormatter.string(from: range.start)),
             URLQueryItem(name: "timeMax", value: isoFormatter.string(from: range.end)),
             URLQueryItem(name: "singleEvents", value: "true"),
             URLQueryItem(name: "orderBy", value: "startTime"),
             URLQueryItem(name: "maxResults", value: "250"),
         ]
+        if let pageToken { items.append(URLQueryItem(name: "pageToken", value: pageToken)) }
+        return items
+    }
+
+    static func syncQueryItems(token: String, page: String?) -> [URLQueryItem] {
+        var items = [
+            URLQueryItem(name: "syncToken", value: token),
+            URLQueryItem(name: "singleEvents", value: "true"),
+            URLQueryItem(name: "maxResults", value: "250")
+        ]
+        if let page { items.append(URLQueryItem(name: "pageToken", value: page)) }
+        return items
     }
 
     /// The events of one shown range from `calendars`, minus any in `disabledCalendarIDs`. It
@@ -304,25 +341,26 @@ final class GoogleCalendarClient {
         canWrite: Bool,
         in range: DateInterval
     ) async throws -> [UnifiedCalendarEvent] {
-        var token = try await auth.validAccessToken()
+        var token = try await tokenProvider(false)
         let escapedID = calendarID.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? calendarID
         var events: [UnifiedCalendarEvent] = []
         var pageToken: String? = nil
         var tokenRetried = false
-        repeat {
+        while true {
             var components = URLComponents(string: "\(Self.baseURL)/calendars/\(escapedID)/events")!
             components.queryItems = Self.rangeQueryItems(in: range, pageToken: pageToken)
             var request = URLRequest(url: components.url!, timeoutInterval: CalendarHTTP.readTimeout)
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            let (data, response) = try await URLSession.shared.data(for: request)
-            let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
+            let result = try await read(request)
+            let data = result.data
+            let statusCode = result.statusCode
             if statusCode == 401 && !tokenRetried {
                 tokenRetried = true
-                token = try await auth.validAccessToken()
+                token = try await tokenProvider(true)
                 continue
             }
             guard statusCode == 200 else {
-                if statusCode == 401 || statusCode == 403 {
+                if statusCode == 401 {
                     throw GoogleCalendarAuthError.notAuthenticated
                 }
                 throw GoogleCalendarClientError.requestFailed("range returned \(statusCode)")
@@ -339,7 +377,8 @@ final class GoogleCalendarClient {
                 }
             }
             pageToken = json["nextPageToken"] as? String
-        } while pageToken != nil
+            if pageToken == nil { break }
+        }
         return events
     }
 
@@ -363,9 +402,7 @@ final class GoogleCalendarClient {
         now: Date,
         isRetry: Bool = false
     ) async throws {
-        var token = try await auth.validAccessToken()
-        let isoFormatter = Self.isoFormatter
-
+        var token = try await tokenProvider(false)
         let isFullWindowFetch = syncTokens[calendarID] == nil
         var bucket = isFullWindowFetch ? [:] : cachedEventsByCalendar[calendarID] ?? [:]
         var pageToken: String? = nil
@@ -373,31 +410,24 @@ final class GoogleCalendarClient {
 
         let escapedID = calendarID.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? calendarID
 
-        repeat {
+        while true {
             var components = URLComponents(string: "\(Self.baseURL)/calendars/\(escapedID)/events")!
 
-            if let pageToken {
-                components.queryItems = [URLQueryItem(name: "pageToken", value: pageToken)]
-            } else if let syncToken = syncTokens[calendarID] {
-                components.queryItems = [URLQueryItem(name: "syncToken", value: syncToken)]
+            if let syncToken = syncTokens[calendarID] {
+                components.queryItems = Self.syncQueryItems(token: syncToken, page: pageToken)
             } else {
                 guard let future = UpcomingMeetingsWindow.endDate(from: now, dayCount: daysAhead) else {
                     throw GoogleCalendarClientError.requestFailed("invalid upcoming events window")
                 }
-                components.queryItems = [
-                    URLQueryItem(name: "timeMin", value: isoFormatter.string(from: now)),
-                    URLQueryItem(name: "timeMax", value: isoFormatter.string(from: future)),
-                    URLQueryItem(name: "singleEvents", value: "true"),
-                    URLQueryItem(name: "orderBy", value: "startTime"),
-                    URLQueryItem(name: "maxResults", value: "250"),
-                ]
+                components.queryItems = Self.rangeQueryItems(in: DateInterval(start: now, end: future), pageToken: pageToken)
             }
 
             var request = URLRequest(url: components.url!, timeoutInterval: CalendarHTTP.readTimeout)
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
 
-            let (data, response) = try await URLSession.shared.data(for: request)
-            let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
+            let result = try await read(request)
+            let data = result.data
+            let statusCode = result.statusCode
 
             if statusCode == 410 {
                 guard !isRetry else {
@@ -420,14 +450,14 @@ final class GoogleCalendarClient {
 
             if statusCode == 401 && !tokenRetried {
                 tokenRetried = true
-                token = try await auth.validAccessToken()
+                token = try await tokenProvider(true)
                 continue
             }
 
             guard statusCode == 200 else {
                 // The status only. The answer of the service can repeat an address or an event.
                 fputs("[google-cal] API error \(statusCode) for one calendar\n", stderr)
-                if statusCode == 401 || statusCode == 403 {
+                if statusCode == 401 {
                     throw GoogleCalendarAuthError.notAuthenticated
                 }
                 throw GoogleCalendarClientError.requestFailed("events returned \(statusCode)")
@@ -460,7 +490,8 @@ final class GoogleCalendarClient {
                 cachedEventsByCalendar[calendarID] = bucket
                 cachedEventScopesByCalendar[calendarID] = windowScope
             }
-        } while pageToken != nil
+            if pageToken == nil { break }
+        }
     }
 
     private func ensureCurrentFetch(_ fetchGeneration: Int) throws {
@@ -471,13 +502,14 @@ final class GoogleCalendarClient {
 
     /// Enumerate every Google calendar the authenticated user can read.
     /// Does not touch the event cache — purely descriptive.
-    func fetchCalendarList() async throws -> [GoogleCalendarSummary] {
-        var token = try await auth.validAccessToken()
+    func fetchCalendarList(candidate: String? = nil, expected: String? = nil) async throws -> [GoogleCalendarSummary] {
+        var token: String
+        if let candidate { token = candidate } else { token = try await tokenProvider(false) }
         var pageToken: String? = nil
         var tokenRetried = false
         var results: [GoogleCalendarSummary] = []
 
-        repeat {
+        while true {
             var components = URLComponents(string: "\(Self.baseURL)/users/me/calendarList")!
             var items: [URLQueryItem] = [
                 URLQueryItem(name: "maxResults", value: "250"),
@@ -491,12 +523,13 @@ final class GoogleCalendarClient {
             var request = URLRequest(url: components.url!, timeoutInterval: CalendarHTTP.readTimeout)
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
 
-            let (data, response) = try await URLSession.shared.data(for: request)
-            let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
+            let result = try await read(request)
+            let data = result.data
+            let statusCode = result.statusCode
 
-            if statusCode == 401 && !tokenRetried {
+            if statusCode == 401 && candidate == nil && !tokenRetried {
                 tokenRetried = true
-                token = try await auth.validAccessToken()
+                token = try await tokenProvider(true)
                 continue
             }
 
@@ -505,7 +538,7 @@ final class GoogleCalendarClient {
                 if GoogleCalendarClientError.refusesCalendarList(status: statusCode, body: data) {
                     throw GoogleCalendarClientError.calendarListRefused
                 }
-                if statusCode == 401 || statusCode == 403 {
+                if statusCode == 401 {
                     throw GoogleCalendarAuthError.notAuthenticated
                 }
                 throw GoogleCalendarClientError.requestFailed("calendarList returned \(statusCode)")
@@ -522,8 +555,12 @@ final class GoogleCalendarClient {
                 }
             }
             pageToken = json["nextPageToken"] as? String
-        } while pageToken != nil
+            if pageToken == nil { break }
+        }
 
+        if let expected, !GoogleCalendarAuthManager.matches(results.first(where: \.isPrimary)?.id, expected: expected) {
+            throw GoogleCalendarAuthError.notAuthenticated
+        }
         return results.sorted { lhs, rhs in
             if lhs.isPrimary != rhs.isPrimary { return lhs.isPrimary }
             return lhs.summary.localizedCaseInsensitiveCompare(rhs.summary) == .orderedAscending
@@ -744,7 +781,11 @@ final class GoogleCalendarClient {
             availability: availability,
             isPrivate: isPrivate,
             reminders: CalendarReminder.google(item["reminders"] as? [String: Any]),
-            repeatRule: CalendarRepeatRule(recurrence: item["recurrence"] as? [String])
+            repeatRule: CalendarRepeatRule(recurrence: item["recurrence"] as? [String]),
+            calendarUID: item["iCalUID"] as? String,
+            googleETag: item["etag"] as? String,
+            hasHiddenGuests: item["attendeesOmitted"] as? Bool == true ||
+                (item["attendees"] as? [CalendarFields] ?? []).contains { $0["resource"] as? Bool == true }
         )
     }
 }

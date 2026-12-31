@@ -14,10 +14,22 @@ struct CalendarWriteHTTP {
     let token: (Bool) async throws -> String
     var headers: [String: String] = [:]
 
-    func send(_ method: String, _ url: String, body: CalendarFields? = nil) async throws -> CalendarHTTPResponse {
+    static func limited(_ status: Int, _ data: Data) -> Bool {
+        if status == 429 { return true }
+        guard status == 403,
+              let json = try? JSONSerialization.jsonObject(with: data) as? CalendarFields,
+              let error = json["error"] as? CalendarFields,
+              let reasons = error["errors"] as? [CalendarFields] else { return false }
+        return reasons.contains { ["rateLimitExceeded", "userRateLimitExceeded"].contains($0["reason"] as? String ?? "") }
+    }
+
+    func send(
+        _ method: String, _ url: String, body: CalendarFields? = nil, matching tag: String? = nil
+    ) async throws -> CalendarHTTPResponse {
         guard let target = URL(string: url) else { throw CalendarWriteError.failed(CalendarCopy.Write.unreadable) }
         var request = URLRequest(url: target)
         request.httpMethod = method
+        request.setValue(tag, forHTTPHeaderField: "If-Match")
         if method == "GET" { request.timeoutInterval = CalendarHTTP.readTimeout }
         for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
         if let body {
@@ -27,6 +39,13 @@ struct CalendarWriteHTTP {
         var response = try await answer(to: request, fresh: false, isRead: method == "GET")
         if response.statusCode == 401 {
             response = try await answer(to: request, fresh: true, isRead: method == "GET")
+        }
+        if provider == .google {
+            for delay in [1, 2] where Self.limited(response.statusCode, response.data) {
+                try await Task.sleep(for: .milliseconds(delay * 1000 + Int.random(in: 0...500)))
+                response = try await answer(to: request, fresh: false, isRead: method == "GET")
+            }
+            if response.statusCode == 412 { throw CalendarWriteError.refused(CalendarCopy.Write.changedSince) }
         }
         return response
     }

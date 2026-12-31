@@ -618,6 +618,9 @@ enum AXReader {
     static func frame(_ element: Any) -> NSRect? {
         guard let value = raw(element, getter: "accessibilityFrame", key: "accessibilityFrame", legacy: "AXFrame") as? NSValue else { return nil }
         let rect = value.rectValue
+        // A degenerate element can answer a non-finite frame; it must not reach the tree,
+        // where formatting it would trap and JSON encoding it would fail.
+        guard rect.minX.isFinite, rect.minY.isFinite, rect.width.isFinite, rect.height.isFinite else { return nil }
         return rect.isEmpty && rect.origin == .zero ? nil : rect
     }
 

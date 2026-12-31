@@ -98,8 +98,18 @@ struct CalendarReader: Sendable {
         eventsInRange: { range, disabledCalendarIDs in
             CalendarMonitor.events(in: range, disabledCalendarIDs: disabledCalendarIDs)
         },
-        accessStatus: { EKEventStore.authorizationStatus(for: .event) },
-        requestAccess: { try await EKEventStore().requestFullAccessToEvents() }
+        accessStatus: {
+            #if DEBUG
+            if CalendarMonitor.refusesBotRead("accessStatus") { return .notDetermined }
+            #endif
+            return EKEventStore.authorizationStatus(for: .event)
+        },
+        requestAccess: {
+            #if DEBUG
+            if CalendarMonitor.refusesBotRead("requestAccess") { return false }
+            #endif
+            return try await EKEventStore().requestFullAccessToEvents()
+        }
     )
 }
 
@@ -110,22 +120,39 @@ final class CalendarMonitor {
         case running(Int)
     }
 
-    private let store: EKEventStore
+    private let store: EKEventStore?
     private let authorizationStatus: () -> EKAuthorizationStatus
     private let requestAccess: (@escaping @Sendable (Bool, Error?) -> Void) -> Void
     private let notificationCenter: NotificationCenter
 
     init(
-        store: EKEventStore = EKEventStore(),
+        store: EKEventStore? = EKEventStore(),
         authorizationStatus: @escaping () -> EKAuthorizationStatus = { EKEventStore.authorizationStatus(for: .event) },
         requestAccess: ((@escaping @Sendable (Bool, Error?) -> Void) -> Void)? = nil,
         notificationCenter: NotificationCenter = .default
     ) {
         self.store = store
         self.authorizationStatus = authorizationStatus
-        self.requestAccess = requestAccess ?? { completion in store.requestFullAccessToEvents(completion: completion) }
+        self.requestAccess = requestAccess ?? { completion in
+            guard let store else { completion(false, nil); return }
+            store.requestFullAccessToEvents(completion: completion)
+        }
         self.notificationCenter = notificationCenter
     }
+    #if DEBUG
+    static func refusesBotRead(_ operation: String) -> Bool {
+        #if DEBUG
+        if BotSafetyCore.isActive {
+            BotSafetyCore.record(.calendarRead, operation,
+                                 action: "would read the system calendar for \(operation); refused in bot mode",
+                                 refused: true)
+            return true
+        }
+        #endif
+        return false
+    }
+    #endif
+
     private var changeObserver: NSObjectProtocol?
     private var generation = 0
     private var state: State = .stopped
@@ -135,6 +162,9 @@ final class CalendarMonitor {
     var onCalendarChanged: (() -> Void)?
 
     func start() {
+        #if DEBUG
+        if Self.refusesBotRead("start") { return }
+        #endif
         // Permission is requested explicitly by onboarding or Settings. In particular,
         // choosing “Not now” must not trigger a prompt from the background monitor.
         guard canConfirmMissingEvents else { return }
@@ -168,6 +198,9 @@ final class CalendarMonitor {
     }
 
     var canConfirmMissingEvents: Bool {
+        #if DEBUG
+        if Self.refusesBotRead("accessStatus") { return false }
+        #endif
         switch authorizationStatus() {
         case .fullAccess, .authorized:
             return true
@@ -181,6 +214,7 @@ final class CalendarMonitor {
     private func registerForChanges(token: Int) {
         guard changeObserver == nil else { return }
         guard case .requesting(let activeToken) = state, activeToken == token else { return }
+        guard let store else { return }
 
         // EKEventStoreChangedNotification fires whenever any calendar event
         // is added, modified, or deleted — including synced changes from
@@ -204,6 +238,10 @@ final class CalendarMonitor {
 
     /// Returns the current calendar event if one is happening right now.
     func currentEvent() -> UpcomingMeetingEvent? {
+        #if DEBUG
+        if Self.refusesBotRead("currentEvent") { return nil }
+        #endif
+        guard let store else { return nil }
         let now = Date()
         let predicate = store.predicateForEvents(withStart: now.addingTimeInterval(-3600), end: now.addingTimeInterval(60), calendars: nil)
         let events = store.events(matching: predicate)
@@ -231,6 +269,10 @@ final class CalendarMonitor {
     /// Returns the current or recently started event (within 15 minutes)
     /// for meeting detection. Prefers currently active events over nearby ones.
     func currentOrNearbyEvent() -> CalendarEventContext? {
+        #if DEBUG
+        if Self.refusesBotRead("currentOrNearbyEvent") { return nil }
+        #endif
+        guard let store else { return nil }
         let now = Date()
         let searchStart = now.addingTimeInterval(-15 * 60)
         let searchEnd = now.addingTimeInterval(5 * 60)
@@ -271,6 +313,9 @@ final class CalendarMonitor {
         disabledCalendarIDs: Set<String> = [],
         now: Date = Date()
     ) -> [UnifiedCalendarEvent] {
+        #if DEBUG
+        if refusesBotRead("upcomingEvents") { return [] }
+        #endif
         // Create a fresh EKEventStore each time to avoid stale cache.
         // EKEventStore instances cache calendar data and don't automatically
         // reflect external changes (e.g., events moved in Google Calendar).
@@ -285,6 +330,14 @@ final class CalendarMonitor {
             .sorted { $0.startDate < $1.startDate }
     }
 
+    /// The calendars a read may take, by identifier. Nil when none may be taken: EventKit
+    /// reads every calendar for a nil or empty list, so a read that may take none must return
+    /// early instead of asking.
+    static func allowedCalendarIDs(available: [String], disabled: Set<String>) -> [String]? {
+        let allowed = available.filter { !disabled.contains($0) }
+        return allowed.isEmpty ? nil : allowed
+    }
+
     /// The events that overlap one range, all day ones included, with the disabled calendars left
     /// out. It reads a fresh store, as the upcoming read does, so a moved event is read at its
     /// new time.
@@ -292,8 +345,18 @@ final class CalendarMonitor {
         in range: DateInterval,
         disabledCalendarIDs: Set<String> = []
     ) -> [UnifiedCalendarEvent] {
+        #if DEBUG
+        if refusesBotRead("events") { return [] }
+        #endif
         let freshStore = EKEventStore()
-        let predicate = freshStore.predicateForEvents(withStart: range.start, end: range.end, calendars: nil)
+        // EventKit reads every calendar for a nil or empty list, so the read asks for the
+        // calendars it may take by name and returns early when it may take none.
+        let available = freshStore.calendars(for: .event)
+        guard let allowedIDs = Self.allowedCalendarIDs(
+            available: available.map(\.calendarIdentifier), disabled: disabledCalendarIDs)
+        else { return [] }
+        let allowed = available.filter { allowedIDs.contains($0.calendarIdentifier) }
+        let predicate = freshStore.predicateForEvents(withStart: range.start, end: range.end, calendars: allowed)
         let events = freshStore.events(matching: predicate)
         return UnifiedCalendarEvent
             .filter(
@@ -343,9 +406,14 @@ final class CalendarMonitor {
             reminders: CalendarReminder.eventKit(event.alarms, start: startDate),
             repeatRule: CalendarRepeatRule(event.recurrenceRules?.first)
         )
+        // The event carries its calendar's name and colour, as an account event does, so every
+        // reader that draws it shows the calendar it stands on.
+        unified.calendarName = event.calendar?.title
+        unified.calendarColorHex = Self.hexString(from: event.calendar?.cgColor)
         // Only the Calendar page offers to change a Mac event. The other reads leave it closed,
         // since no editor of theirs can write it.
         if markingChangeable {
+            unified.calendarUID = event.calendarItemExternalIdentifier
             unified.canModify = isChangeable(
                 calendarAllowsChanges: event.calendar?.allowsContentModifications ?? false,
                 organizerIsMe: event.organizer?.isCurrentUser)
@@ -361,6 +429,9 @@ final class CalendarMonitor {
     /// Finds events that left the read window. An occurrence of a series has no ID of its own, so it
     /// is looked for in the weeks around it.
     static func currentEvents(_ missing: [UnifiedCalendarEvent], now: Date) -> [UnifiedCalendarEvent] {
+        #if DEBUG
+        if refusesBotRead("currentEvents") { return [] }
+        #endif
         guard !missing.isEmpty else { return [] }
         let store = EKEventStore()
         let isSeries = { (event: UnifiedCalendarEvent) in event.resolvedCalendarOccurrence.seriesID != nil }
@@ -410,6 +481,9 @@ final class CalendarMonitor {
     /// Resolves participants at the persistence boundary so recording entry
     /// points only need to carry the existing occurrence identity.
     static func attendees(for occurrence: CalendarOccurrenceReference) -> [CalendarAttendee] {
+        #if DEBUG
+        if refusesBotRead("attendees") { return [] }
+        #endif
         guard occurrence.provider == .eventKit else { return [] }
 
         let freshStore = EKEventStore()
@@ -439,6 +513,9 @@ final class CalendarMonitor {
     /// Produces a value-only snapshot so EventKit objects never cross the
     /// background boundary used by Settings and calendar-monitor refreshes.
     static func availableCalendars() -> [AvailableCalendar] {
+        #if DEBUG
+        if refusesBotRead("availableCalendars") { return [] }
+        #endif
         let freshStore = EKEventStore()
         return freshStore.calendars(for: .event)
             .map { cal in

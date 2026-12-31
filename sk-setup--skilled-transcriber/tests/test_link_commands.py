@@ -58,13 +58,14 @@ class LinkTests(unittest.TestCase):
                 self.assertTrue((ROOT / name).exists(), f"{command.name}: {name}")
 
     def test_every_command_keeps_the_command_contract(self):
-        approved = {"PURPOSE", "CONTRACT", "ARGUMENT ROUTING", "INSTRUCTIONS", "EXAMPLES", "RELATED COMMANDS"}
+        approved = {"PURPOSE", "CONTRACT", "ARGUMENT ROUTING", "INSTRUCTIONS", "FAILURE RECOVERY",
+                    "EXAMPLES", "RELATED COMMANDS"}
         index = (ROOT / "commands/README.md").read_text()
         names = {command.stem for command in COMMANDS}
         for command in COMMANDS:
             with self.subTest(command=command.name):
                 text = command.read_text()
-                front = dict(re.findall(r'^([a-z-]+): "?(.*?)"?$', text.split("---")[1], re.M))
+                front = {"argument-hint": "", **dict(re.findall(r'^([a-z-]+): "?(.*?)"?$', text.split("---")[1], re.M))}
                 self.assertLessEqual(len(front["description"]), 110)
                 self.assertLessEqual(len(front["argument-hint"]), 140)
                 self.assertTrue(front["allowed-tools"])

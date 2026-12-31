@@ -124,6 +124,7 @@ The loop repairs broken rules by itself, shows changes of look or place and remo
 | 9 | 009-hide-recording-window/ | The floating recorder hides to a small dot during a meeting, from a hide button and a setting, with warnings still shown | In Progress |
 | 10 | 010-veil-every-monitor/ | The full screen meeting reminder covers every monitor: one panel per display, one keyboard owner, shared state and clean display changes | In Progress |
 | 11 | 011-refinement-rounds/ | Night loop until 05:00 on 30 December: interface, design system, speed, logic and tests side by side, each round joined, tested, installed and published | In Progress |
+| 12 | 012-finish-and-publish/ | Night loop until 06:00 on 31 December: the calendar work and its pictures end in one tested, published and installed app | In Progress |
 
 ### Phase Transition Rules
 

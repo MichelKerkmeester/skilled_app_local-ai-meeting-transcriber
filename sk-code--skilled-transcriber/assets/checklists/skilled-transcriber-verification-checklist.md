@@ -48,6 +48,7 @@ Run every applicable section before the completion claim. Leave an inapplicable 
 - [ ] `check_catalog_anchors.py` ran and its `violations=` did not rise
 - [ ] `check_playbook_scenarios.py` ran and its `violations=` did not rise
 - [ ] `check_readme_images.py --root .` ran and its counts did not worsen
+- [ ] `check_design_source.py app` ran and its `issues` count did not rise
 - [ ] Changed screens or components were rendered with `TRANSCRIBER_SCREENSHOT_RENDER=1` and `TRANSCRIBER_SCREENSHOT_ROOT=app/assets/screenshots`, the output folder
 - [ ] The render used a synthetic `CFFIXED_USER_HOME`
 - [ ] `python3 app/scripts/check_set.py app/assets/screenshots` ran with plain `python3` and passed

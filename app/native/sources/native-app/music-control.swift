@@ -5,6 +5,7 @@
 // Veil source: Sources/Veil/Sounds.swift lines 127-239
 import AppKit
 import Foundation
+import TranscriberCore
 
 // MARK: - 1. MODEL
 
@@ -71,6 +72,13 @@ final class AppleScriptMusicRunner: MusicScriptRunning {
     }
 
     func runScript(_ script: String) -> MusicScriptOutcome {
+        #if DEBUG
+        // AppleScript and shell choke point: no osascript process is started in bot mode.
+        if BotSafetyCore.isActive {
+            _ = BotSafetyCore.record(.appleScript, "music control script", refused: true)
+            return MusicScriptOutcome(output: nil, blocked: true)
+        }
+        #endif
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
         process.arguments = ["-e", script]

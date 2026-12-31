@@ -3,6 +3,7 @@
   "packet_id": "system/010-app-fork-improvements/158-cli-app-usage/002-headless-first-light",
   "spec_folder": "system/010-app-fork-improvements/158-cli-app-usage/002-headless-first-light",
   "parent_id": "system/010-app-fork-improvements/158-cli-app-usage",
+  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -33,24 +34,29 @@
       "lets"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      "specs/system/010-app-fork-improvements/158-cli-app-usage/002-headless-first-light/spec.md",
-      "specs/system/010-app-fork-improvements/158-cli-app-usage/002-headless-first-light/plan.md",
-      "specs/system/010-app-fork-improvements/158-cli-app-usage/002-headless-first-light/tasks.md",
-      "specs/system/010-app-fork-improvements/158-cli-app-usage/002-headless-first-light/acceptance-criteria.md",
       "app/native/sources/native-app/app-entry.swift",
+      "app/native/sources/native-app/bot-mode.swift",
+      "app/native/sources/transcriber-core/bot-session.swift",
+      "app/native/sources/transcriber-cli/bot-command.swift",
+      "app/native/sources/transcriber-cli/cli.swift",
+      "app/native/sources/transcriber-core/meeting-sharing.swift",
+      "app/native/sources/transcriber-core/ui-inspection.swift",
+      "app/native/sources/native-app/ui-inspection-server.swift",
+      "app/native/tests/transcriber-tests/bot-mode-tests.swift",
+      "app/native/tests/transcriber-tests/bot-cli-tests.swift",
       "app/native/Package.swift"
     ],
     "entities": [],
     "causal_summary": "Nothing lets a bot open the app without a window and look at one page",
     "created_at": "2026-12-30T10:31:14Z",
-    "last_save_at": "2026-12-30T10:42:19.107Z",
+    "last_save_at": "2026-12-30T19:22:29.883Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -60,13 +66,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:146dbf20566404df99a6faf60ad8cb48dbc406ff7921b068c51eadf7651dd604",
+    "source_fingerprint": "sha256:65c60eeeca2b356738ffe71d0119a0bfeed6a2a84fdaa0b234da23332d46653f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "4b45e73945ca19a9861fbe8c24b3089c28b462a8734a7a04a608194e48f13a51",
+      "spec.md": "deb1f97af3908d60c23c0621ed769df759688084471f40fd1ca286c0884e84d9",
       "plan.md": "0f29b417365337e99eae0f0d22c7ee92ec5129ba752ae9a6c8bb55bfce445530",
-      "tasks.md": "36ba27bdc9a11f155e0539a183a78e3636c8f48fc1248ba3ea0602380a5c6f98",
-      "implementation-summary.md": "c8821ac371e4b10581f8c6c24d891c767ffdcb454f3bed6becde7277b86554cb"
+      "tasks.md": "618000dfc1cf4ae8df98ae5db7df8fcd467f134eb976bee616aa9ca5e6df1fea",
+      "implementation-summary.md": "413ad37110db80dbd3d50a9cb906a58994e570365945d6fdc67388f3f59e93a2"
     },
     "last_active_child_id": null,
     "last_active_at": null

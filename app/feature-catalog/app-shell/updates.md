@@ -36,7 +36,7 @@ The application menu and the menu bar icon menu offer "Check for Updates…". Th
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/app-delegate.swift` | Handler | line 575: SparkleUpdateDelegate reports update states and recovery guidance |
-| `native/sources/native-app/controller.swift` | Handler | line 8185: checkForUpdates starts the standard Sparkle check after menu tracking |
+| `native/sources/native-app/controller.swift` | Handler | line 8186: checkForUpdates starts the standard Sparkle check after menu tracking |
 | `native/sources/native-app/status-bar-controller.swift` | Handler | line 195: checkForUpdates adds the status panel update command when an updater exists |
 | `native/sources/native-app/about-view.swift` | Handler | line 190: versionCard renders the version card and update status |
 | `native/sources/native-app/sparkle-update-presentation.swift` | Shared | line 9: SparkleUpdatePresentation defers checks and finds updater windows |

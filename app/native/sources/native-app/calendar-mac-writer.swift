@@ -297,8 +297,14 @@ extension TranscriberController {
             }
             switch account.provider {
             case .google:
-                return CalendarGoogleBackend(calendar: calendar, transport: self.calendarHTTPTransport) { _ in
-                    try await GoogleCalendarAuthManager.shared.validAccessToken()
+                return CalendarGoogleBackend(calendar: calendar, transport: self.calendarHTTPTransport) { [weak self] fresh in
+                    let token = try await GoogleCalendarAuthManager.shared.validAccessToken(
+                        forceRefresh: fresh, editing: true, expected: account.email)
+                    guard let self, self.calendarWriteConsentStore.isConsented(account.id),
+                          self.calendarAccountStore.load().contains(where: { $0.id == account.id && $0.isEnabled }) else {
+                        throw CalendarClientError.writeNotConsented
+                    }
+                    return token
                 }
             case .microsoft:
                 return CalendarMicrosoftBackend(

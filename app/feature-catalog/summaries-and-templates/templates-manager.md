@@ -70,7 +70,7 @@ The Repair board governs the page. A template name reads whole in the page bar a
 | File | Layer | Role |
 |---|---|---|
 | `native/sources/native-app/meeting-templates-manager-view.swift` | Handler | line 125: MeetingTemplatesManagerView draws the list, the editor and the file panels |
-| `native/sources/native-app/controller.swift` | Handler | line 4535: createCustomMeetingTemplate stores a new custom template |
+| `native/sources/native-app/controller.swift` | Handler | line 4536: createCustomMeetingTemplate stores a new custom template |
 | `native/sources/native-app/meeting-templates-view.swift` | Handler | line 985: TemplatesPage draws the page bar, the blocks or text editor, the Example, file panels and banners |
 | `native/sources/native-app/meeting-templates-blocks-view.swift` | Handler | line 705: TemplateBlocksWorkspace draws the cards column, the Example and the panel edges |
 | `native/sources/transcriber-core/meeting-template-blocks.swift` | Shared | line 11: TemplateBlockKind declares the eight block kinds and their heading matches |
@@ -79,8 +79,8 @@ The Repair board governs the page. A template name reads whole in the page bar a
 | `native/sources/native-app/notes-template-layout.swift` | Handler | What the notes block editor does for a template layout: placeholder chips, the insert menu, read-only starters and the byte check |
 | `native/sources/native-app/design-system/molecules/form-parts.swift` | Handler | Shared form section header, callout, insert tag group and popover title |
 | `native/sources/native-app/design-system/organisms/item-context-menu.swift` | Handler | TranscriberMenuButton opens the Menu panel from a primary click for Start from a starter |
-| `native/sources/native-app/controller.swift` | Handler | line 4618: duplicateCustomMeetingTemplate and the move helpers update the custom template array |
-| `native/sources/native-app/controller.swift` | Handler | line 7859: showMeetingTemplatesManager selects the Templates destination |
+| `native/sources/native-app/controller.swift` | Handler | line 4619: duplicateCustomMeetingTemplate and the move helpers update the custom template array |
+| `native/sources/native-app/controller.swift` | Handler | line 7860: showMeetingTemplatesManager selects the Templates destination |
 | `native/sources/native-app/meeting-template-file-operations.swift` | Handler | Runs the import and export tasks and reports the result |
 | `native/sources/native-app/sidebar-order.swift` | Handler | SidebarShortcuts gives Templates its fixed number key |
 | `native/sources/native-app/meeting-templates-manager-view.swift` | Handler | line 125: MeetingTemplatesManagerView remains the Chat skill editor sheet |

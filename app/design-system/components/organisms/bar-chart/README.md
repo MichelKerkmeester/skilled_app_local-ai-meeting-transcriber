@@ -124,8 +124,8 @@ The shared vertical bar chart for one measure over time.
 | Role | Value | Meaning |
 |---|---|---|
 | `chartTrack` | `#454647` | The empty length of a meter or a bar. Neutral, so it never reads as a heat step. |
-| `chartCategory1` | `#56C2FF` | The first categorical series of a chart breakdown, in blue. In Calendar it is the line of a meeting in the first top folder in side navigation order. |
-| `chartCategory5` | `#A48BFF` | Categorical series 5 of a chart breakdown, in violet. In Calendar it is the line of a meeting in the fourth top folder in side navigation order. |
+| `chartCategory1` | `#56C2FF` | The first categorical series of a chart breakdown, in blue. In the Meetings week strip and the older Calendar page it is the line of a meeting in the first top folder in side navigation order. |
+| `chartCategory5` | `#A48BFF` | Categorical series 5 of a chart breakdown, in violet. In the Meetings week strip and the older Calendar page it is the line of a meeting in the fourth top folder in side navigation order. |
 | `chartSequential2` | `#1E5A55` | Step 2 of the chart heat ramp, low to high. |
 | `chartSequential3` | `#268A80` | Step 3 of the chart heat ramp, low to high. |
 | `chartSequential4` | `#4CB987` | Step 4 of the chart heat ramp, low to high. |

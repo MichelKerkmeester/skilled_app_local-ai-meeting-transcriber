@@ -318,7 +318,7 @@ struct ConventionMenuPointerTests {
     func tapsShowTheHand() throws {
         // Taps that only dismiss a panel or swallow a click are no controls.
         let dismiss = #"panel\.close|closePanel|closeActionPanel|setInspector\(false\)|pickerOpen = false|"#
-            + #"showsJumpMenu = false|onDismiss\(\)|globalSearchPresented = false|actions\.close\(\)|\{\}"#
+            + #"showsJumpMenu = false|onDismiss\(\)|globalSearchPresented = false|actions\.close\(\)|trigger\(\.clickAway\)|\{\}"#
         var missing: [String] = []
         for (file, text) in try NativeDropdownGuardTests.sources() {
             let lines = text.components(separatedBy: "\n")

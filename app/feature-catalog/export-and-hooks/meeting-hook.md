@@ -49,8 +49,8 @@ The runner waits up to `meetingHookTimeoutSeconds`, never less than 1. On timeou
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/meeting-hook-runner.swift` | Shared | line 64: MeetingHookRunner builds the payload, runs the executable and writes the log |
-| `native/sources/native-app/controller.swift` | Handler | line 13206: persistCompletedMeetingResultAndDispatchHook dispatches the hook after the meeting is stored |
+| `native/sources/native-app/meeting-hook-runner.swift` | Shared | line 65: MeetingHookRunner builds the payload, runs the executable and writes the log |
+| `native/sources/native-app/controller.swift` | Handler | line 13215: persistCompletedMeetingResultAndDispatchHook dispatches the hook after the meeting is stored |
 | `native/sources/native-app/settings-view.swift` | Handler | line 3802: meetingHookPathPicker chooses and clears the hook executable |
 | `native/sources/native-app/moved-skill-paths.swift` | Shared | MovedSkillPaths follows the one known move of the filing script |
 | `native/sources/native-app/meetings-view.swift` | Handler | Shows the notice when the hook cannot run |

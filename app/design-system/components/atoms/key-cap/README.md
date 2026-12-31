@@ -159,7 +159,6 @@ A drawn key that names a keyboard shortcut in three styles.
 
 ### Other files
 
-- Calendar screen event form file: `calendar-screen-event-form.swift`
 - Meetings today overview file: `meetings-today-overview.swift`
 <!-- component-pages:where-used:end -->
 

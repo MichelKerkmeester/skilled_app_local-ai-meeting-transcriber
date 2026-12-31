@@ -103,6 +103,7 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 
 ### Calendar page
 
+- The page the app shows by default is `CalendarScreen` in `calendar-screen.swift`. `CalendarScreenPreference.isOn()` in `calendar-screen-seams.swift` answers true while its key is absent, and `dashboard-root-view.swift` draws `CalendarScreen` when `usesCalendarScreen` holds. `CalendarScreenLayout` in `calendar-screen.swift` holds its widths and heights, and its words stand in the `calendar-screen-*` copy files beside it. The `CalendarPageModel`, `CalendarPageKeyLogic` and `CalendarPageLayout` types below are the fallback page that a stored false brings back.
 - The page keeps its own range answers from `CalendarRangeMerger`. It never writes `calendarAnswers` or the upcoming lists, so reminders and automatic recording cannot see a wider read.
 - A sidebar page can stand outside the row count with a fixed key. `SidebarShortcuts.destinations(in:)` numbers the other rows and puts Calendar last on Command-8.
 - A title that opens a picker takes `TranscriberPageBar(measureTitle:leading:controls:)`. `TranscriberMonthPickerView` commits on a day press and leaves the arrow keys to its host.
@@ -207,7 +208,7 @@ Distilled from `app/AGENTS.md` lines 145-227 before the app contract became a po
 - A surface that floats over the page passes `covers: true` in its plate, so nothing behind it takes a drop.
 - A view that does not clip reports a `visibleRect` past its own edges. Intersect it with `bounds` before you use it as a frame.
 - `meetings-task-tick.swift` is the one guarded tick of an action item from a list page.
-- `meetings-page-alerts.swift` holds the dialogs and the audio drop that the meeting list and the Folders page share.
+- Every question and message uses the one shared dialog, `TranscriberConfirmationCard` in `design-system/organisms/dialog.swift`, reached through `transcriberDialog` or `transcriberDeleteDialog`. `meetings-page-alerts.swift` applies them and holds the audio drop that the meeting list and the Folders page share.
 - Timeline and Folders share one stored preview width between 240 and 560 points at the side panel standard. Desk stores the list width under its own name, because the stored value names the leading list there and the trailing pane in the other two. The Folders plan folds the preview at the standard width, so a chosen width never folds it away and never brings it back, and the drawn preview fits beside 400 points of list and the room the shown columns need.
 - `MeetingsReadingMemory.loadedEntry` and its `recordLoader` read a record past the loaded rows off the main thread. `MeetingsReadingLayout.factsLine` keeps each middle dot on the line of the word before it.
 
@@ -288,6 +289,8 @@ Insights composes its existing `TranscriberCard` content with the page-local `In
 - Open a dropdown from `TranscriberMenuAnchorModel.listAnchor()`. It gives 8 points under a filled or edged control and 0 under a clear one, as the trigger's style reports, and it turns `TranscriberTriggerCaret` up while the panel is open.
 - A tick stands at the right of its row. No dropdown row shows a Return key cap.
 - A clickable part takes `transcriberClickable()` from its shared style, or `.buttonStyle(.transcriberPlain)`. A tap gesture that opens or picks takes `transcriberPointer()`. A field takes the text cursor over all of itself. Drag grips keep `DragHandCursorOwner`.
+- The pointer of a control comes from `TranscriberPointerKind` in `design-system/atoms/pointer-and-cut.swift`: hand, text and arrow, and a disabled control shows the arrow whatever it would show otherwise. Its tooltip is the app own tip of `design-system/atoms/hover-tip.swift`, because the system tip never showed in the main window.
+- A heading or a dialog text that wraps uses the shared wrap part `TranscriberTextWrap` in `design-system/atoms/text-wrap.swift`, with its `balance` mode for even lines or its `pretty` mode to join a lonely last word, never a hand-set width.
 - A text that may be cut uses `transcriberCut(_:lines:)` in place of `lineLimit` and `truncationMode`. A control with an explanation uses `transcriberHelp(_:)`, so the whole text comes first.
 
 ### Drag hand cursor
@@ -308,5 +311,5 @@ Notes blocks and Insights cards own their drag gestures. Their tracking view rea
 - Native text inputs must accept dictation, paste, IME composition, selection and undo. Test pointer clicks as well as accessibility actions. Decorative borders and overlays must not intercept controls, and clipped content must not cover adjacent headers.
 - Verify composer focus after mounting, collapse and reopen, New chat and index navigation. Copy copies the answer with visible confirmation. Full provenance and model metadata belong in export, not the ordinary clipboard.
 - Keep notch and floating indicators consistent with the same recording or request state. Dismissing UI or pressing Escape must not stop an established meeting. Meeting stop actions remain explicit.
-- For affected behaviour, run the relevant navigation, presentation, storage, transport or recording lifecycle regressions and maintain CI shard registration. Use manual native checks for focus, hit testing, dictation and undo. Unit tests alone do not establish those interactions.
+- For affected behaviour, run the relevant navigation, presentation, storage, transport or recording lifecycle regressions. Use manual native checks for focus, hit testing, dictation and undo. Unit tests alone do not establish those interactions.
 - Documentation-only changes do not require an app rebuild. Report validation against the actual tested commit and app lane, and distinguish pending or skipped review checks from approvals.

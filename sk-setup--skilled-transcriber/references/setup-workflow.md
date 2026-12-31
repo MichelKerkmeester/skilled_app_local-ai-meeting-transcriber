@@ -61,7 +61,7 @@ The sharing answer is a permission. Write down the destination, the meetings it 
 
 ## 4. BUILD
 
-1. `python3 -I sk-setup--skilled-transcriber/scripts/init_local_skill.py` writes the package. It refuses when the folder exists or git does not ignore it.
+1. `python3 -I sk-setup--skilled-transcriber/scripts/init_local_skill.py` writes the package. It refuses when the folder exists or git does not ignore it. When the root `changelog/` folder stands there and the link does not, it also makes the relative link `changelog/sk-local--skilled-transcriber` to the skill's own changelog folder. Git ignores that link.
 2. Replace every `{{PLACEHOLDER}}`. `grep -rn '{{' sk-local--skilled-transcriber` lists what is left.
 3. Fill `assets/folder-map.json`: one entry per app folder. Write paths as `Parent / Child`. Add a page id and link when the folder is shared.
 4. Copy the filing rules: `cp local-settings.json sk-local--skilled-transcriber/assets/local-settings.backup.json`. The file at the root stays the one the app hook reads.
@@ -75,7 +75,7 @@ The sharing answer is a permission. Write down the destination, the meetings it 
 python3 -I sk-setup--skilled-transcriber/scripts/check_local_skill.py
 ```
 
-Fix every `FAIL` line and read each `note`. `/transcriber:local-skill check` runs the same check later. Then ask the operator to open a new session and name one of their own meeting series. The answer should use the local folder and name.
+Fix every `FAIL` line and read each `note`. A `note` that `changelog/sk-local--skilled-transcriber` is missing is a hint, not a fault: make the link with `ln -s ../sk-local--skilled-transcriber/changelog changelog/sk-local--skilled-transcriber` from the repository root, as the root `changelog/README.md` describes. `/transcriber:local-skill check` runs the same check later. Then ask the operator to open a new session and name one of their own meeting series. The answer should use the local folder and name.
 
 ---
 

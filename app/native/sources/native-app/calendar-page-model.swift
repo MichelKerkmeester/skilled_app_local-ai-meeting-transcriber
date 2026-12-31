@@ -292,6 +292,9 @@ struct CalendarPageInputs {
     var joinDefault: MeetingJoinDefaultAction = .joinAndRecord
     var isRecordingBusy: Bool = false
     var failures: [String] = []
+    /// The keys of the shown events no meeting stands behind. They draw a step quieter and
+    /// never count as a meeting. Empty on the older page, which never marks any.
+    var plainEventKeys: Set<String> = []
 }
 
 /// Which ranges have read their recorded meetings and their account events. A day may

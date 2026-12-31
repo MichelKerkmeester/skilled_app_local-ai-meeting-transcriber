@@ -14,7 +14,8 @@
     "system/010-app-fork-improvements/149-ui-quality-loop/008-rules-and-docs",
     "system/010-app-fork-improvements/149-ui-quality-loop/009-hide-recording-window",
     "system/010-app-fork-improvements/149-ui-quality-loop/010-veil-every-monitor",
-    "system/010-app-fork-improvements/149-ui-quality-loop/011-refinement-rounds"
+    "system/010-app-fork-improvements/149-ui-quality-loop/011-refinement-rounds",
+    "system/010-app-fork-improvements/149-ui-quality-loop/012-finish-and-publish"
   ],
   "manual": {
     "depends_on": [],

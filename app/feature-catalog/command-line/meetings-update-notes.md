@@ -43,7 +43,7 @@ The command reads the meeting's applied speaker names and the fresh payload reso
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/cli.swift` | Handler | line 736: MeetingsUpdateNotesCommand declares the command, its ID argument and its notes source options, merges stored colors and emits a fresh payload with the meeting's applied speaker names |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 747: MeetingsUpdateNotesCommand declares the command, its ID argument and its notes source options, merges stored colors and emits a fresh payload with the meeting's applied speaker names |
 | `native/sources/native-app/notes-markup-merge.swift` | Shared | NotesMarkupMerge keeps stored colors on unchanged lines and unchanged words of a changed line |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 4704: updateMeetingNotes writes `formatted_notes` for the meeting row |
 | `native/sources/transcriber-core/paths.swift` | Shared | line 78: postDataDidChange posts the local data-change notification after the write |

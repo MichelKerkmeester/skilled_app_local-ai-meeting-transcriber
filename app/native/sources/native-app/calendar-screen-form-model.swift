@@ -99,6 +99,61 @@ enum CalendarScreenFormModel {
         }
     }
 
+    /// The longest length the field takes: fourteen days. A longer event is no length the field
+    /// can hold, and a number too large for an Int is refused before it overflows.
+    static let maxLengthMinutes = 14 * 24 * 60
+
+    /// The length beside the times as typed words, in seconds: "45m", "1h", "90", "1:30" and
+    /// "1h 30m" all read as minutes. Nil for anything that is not a length, for no length, and
+    /// for a length above fourteen days or a number that does not fit.
+    static func parseLength(_ text: String) -> TimeInterval? {
+        let cleaned = text.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleaned.isEmpty else { return nil }
+        // "1:30" reads as one hour and thirty minutes.
+        if cleaned.contains(":") {
+            let parts = cleaned.split(separator: ":", omittingEmptySubsequences: false)
+            guard parts.count == 2,
+                  let hours = Int(parts[0]), let minutes = Int(parts[1]),
+                  hours >= 0, (0..<60).contains(minutes) else { return nil }
+            let total = hours * 60 + minutes
+            guard total > 0, total <= maxLengthMinutes else { return nil }
+            return TimeInterval(total * 60)
+        }
+        // "1h 30m", "1h30m", "45m" and "1h": every number takes the unit after it.
+        if cleaned.contains("h") || cleaned.contains("m") {
+            var total = 0
+            var index = cleaned.startIndex
+            while index < cleaned.endIndex {
+                while index < cleaned.endIndex, cleaned[index] == " " { index = cleaned.index(after: index) }
+                let start = index
+                while index < cleaned.endIndex, cleaned[index].isNumber { index = cleaned.index(after: index) }
+                guard start < index, let value = Int(cleaned[start..<index]), index < cleaned.endIndex else { return nil }
+                let unit = cleaned[index]
+                guard unit == "h" || unit == "m" else { return nil }
+                // A value that would overflow Int, or push the total past the limit, is no length.
+                let addValue: Int
+                let addOverflow: Bool
+                if unit == "h" {
+                    let product = value.multipliedReportingOverflow(by: 60)
+                    addValue = product.partialValue
+                    addOverflow = product.overflow
+                } else {
+                    addValue = value
+                    addOverflow = false
+                }
+                guard !addOverflow else { return nil }
+                let sum = total.addingReportingOverflow(addValue)
+                guard !sum.overflow, sum.partialValue <= maxLengthMinutes else { return nil }
+                total = sum.partialValue
+                index = cleaned.index(after: index)
+            }
+            return total > 0 ? TimeInterval(total * 60) : nil
+        }
+        // A bare number reads as minutes: "90".
+        guard let minutes = Int(cleaned), minutes > 0, minutes <= maxLengthMinutes else { return nil }
+        return TimeInterval(minutes * 60)
+    }
+
     /// The draft with what is still being typed. An all day draft takes the typed last day and
     /// keeps its end at the midnight after it.
     static func typedIn(
@@ -239,18 +294,40 @@ enum CalendarScreenGuestModel {
         }
     }
 
-    /// People with an address who are not on the list yet. A person without one cannot be invited.
+    /// People with an address who are not on the list yet and whose name or address contains the
+    /// query, so a suggestion always belongs to the text that stands in the field now. A person
+    /// without an address cannot be invited.
     static func suggestions(
-        _ people: [MeetingParticipantDraft], draft: CalendarScreenDraft, limit: Int = 5
+        _ people: [MeetingParticipantDraft], draft: CalendarScreenDraft, query: String, limit: Int = 5
     ) -> [CalendarDraftGuest] {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         var taken = Set(list(draft).map { $0.email.lowercased() })
         var found: [CalendarDraftGuest] = []
         for person in people {
             guard let email = person.emailAddress ?? person.emailAddresses.first, isAddress(email),
-                  taken.insert(email.lowercased()).inserted else { continue }
-            found.append(CalendarDraftGuest(email: email, name: person.displayName))
+                  !taken.contains(email.lowercased()) else { continue }
+            let name = person.displayName
+            guard needle.isEmpty || name.lowercased().contains(needle) || email.lowercased().contains(needle) else {
+                continue
+            }
+            taken.insert(email.lowercased())
+            found.append(CalendarDraftGuest(email: email, name: name))
         }
         return Array(found.prefix(limit))
+    }
+
+    /// What Return in the guest field adds: the row chosen with an arrow key or the pointer,
+    /// else a full typed address, else the first suggestion that belongs to the text. Nil when
+    /// there is nothing to add, and the field says so.
+    static func onReturn(
+        typed: String, suggestions: [CalendarDraftGuest], chosenEmail: String?
+    ) -> CalendarDraftGuest? {
+        if let chosenEmail, let chosen = suggestions.first(where: { $0.email == chosenEmail }) {
+            return chosen
+        }
+        let cleaned = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        if isAddress(cleaned) { return CalendarDraftGuest(email: cleaned) }
+        return suggestions.first
     }
 }
 
@@ -266,6 +343,8 @@ enum CalendarScreenFormCopy {
     static let shortGuestPlaceholder = "Add guests"
     static let guestLabel = "Guests"
     static let badAddress = "Type a full address, or pick a person."
+    /// The quiet line under the guest field while an address stands there not added yet.
+    static let guestTyping = "Press Return to add this guest, or clear it to send."
     static let addLastTime = "Add everyone from last time"
     static let placePlaceholder = "Add a place or room"
     static let descriptionPlaceholder = "Add a description"
@@ -282,8 +361,12 @@ enum CalendarScreenFormCopy {
     static let addReminder = "Add reminder"
     static let reminder = "Reminder"
     static let removeReminder = "Remove reminder"
-    static let save = "Save"
+    /// The quiet caption at the left of the foot of a form without guests.
+    static let savesWhenYouLeave = "Saves when you leave"
+    /// The name of the arrow menu beside the send button, for tooltips and VoiceOver.
+    static let moreWaysToSave = "More ways to save"
     static let optional = "optional"
+    static let lengthLabel = "Length"
 
     static func weekly(_ day: String) -> String { "Every week on \(day)" }
     static func monthly(_ day: Int) -> String { "Every month on day \(day)" }

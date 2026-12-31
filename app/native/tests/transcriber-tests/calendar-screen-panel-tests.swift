@@ -36,7 +36,7 @@ struct CalendarScreenPanelTests {
     """
 
     private static func meeting(_ id: Int64, _ title: String, day: Int, hour: Int, notes: String = "",
-                                eventID: String? = nil, series: String? = nil,
+                                eventID: String? = nil, series: String? = nil, folderID: Int64? = nil,
                                 status: MeetingStatus = .completed) -> MeetingRecord {
         let occurrence = series.map {
             CalendarOccurrenceReference(provider: .googleCalendar, calendarID: "work", eventID: eventID ?? "earlier",
@@ -44,7 +44,7 @@ struct CalendarScreenPanelTests {
         }
         return MeetingRecord(
             id: id, title: title, startTime: ISO8601DateFormatter().string(from: date(day, hour)),
-            durationSeconds: 1_800, rawTranscript: "", formattedNotes: notes, wordCount: 0, folderID: nil,
+            durationSeconds: 1_800, rawTranscript: "", formattedNotes: notes, wordCount: 0, folderID: folderID,
             calendarEventID: eventID, calendarOccurrence: occurrence, micAudioPath: nil, systemAudioPath: nil,
             status: status)
     }
@@ -141,7 +141,7 @@ struct CalendarScreenPanelTests {
         #expect(detail.kind == .coming)
         #expect(detail.joins == [.joinAndRecord, .joinOnly, .recordOnly])
         #expect(detail.canAdd)
-        #expect(detail.facts == "Thu 10 Dec · 15:00–16:00 · 1h · in 85 minutes")
+        #expect(detail.facts == "Thu 10 Dec · 15:00–16:00 · 1h · in\u{00A0}85\u{00A0}minutes")
         #expect(detail.answerSentence == CalendarScreenPanelCopy.invited(by: "Riley Hart"))
         #expect(detail.footLabel == CalendarScreenPanelCopy.invitation)
         #expect(!detail.canEdit && detail.canCopy && !detail.viewOnly)
@@ -229,7 +229,7 @@ struct CalendarScreenPanelTests {
         let probe: RenderedViewProbe<AnyView>
 
         init(_ input: CalendarPageRenderInput, choose content: CalendarScreenPanelContent,
-             fixture: Fixture) {
+             fixture: Fixture, width: CGFloat = 296) {
             self.fixture = fixture
             fixture.appState.calendarAccountWriteConsent = ["account": true]
             model.choose(content)
@@ -240,7 +240,7 @@ struct CalendarScreenPanelTests {
                 now: input.now)
             probe = RenderedViewProbe(
                 AnyView(CalendarScreenPanelView(context: context).environment(\.calendarPageRenderInput, input)),
-                width: 296, height: 900)
+                width: width, height: 900)
         }
     }
 
@@ -319,6 +319,75 @@ struct CalendarScreenPanelTests {
             #expect(rows.contains(CalendarScreenPanelCopy.editEvent), "Actions edit, guests \(guests)")
             #expect(rows.contains(remove), "Actions remove, guests \(guests)")
             #expect(!rows.contains(other), "Actions never the other word, guests \(guests)")
+        }
+    }
+
+    /// An open invitation on an event that may not be changed here, with an earlier meeting of its
+    /// series in a folder: the panel offers the folder picker and names the folder nowhere else.
+    private static func invitationInput() -> (CalendarPageRenderInput, UnifiedCalendarEvent) {
+        let event = event("orvel", "Orvel partner check", day: 10, hour: 15, response: .needsAction, series: "orvel")
+        let earlier = meeting(4, "Orvel budget review", day: 9, hour: 14, series: "orvel", folderID: 1)
+        var input = CalendarPageRenderInput(now: now, recorded: [earlier], events: [event])
+        input.folderNames = [1: "Zorvane"]
+        input.folderTree = [(id: 1, parentID: nil)]
+        return (input, event)
+    }
+
+    @Test("a folder the picker names leaves no empty section and no second rule")
+    func noEmptySectionBesideFolderPicker() async throws {
+        let (input, event) = Self.invitationInput()
+        let host = Host(input, choose: .block(Self.key(event)), fixture: try Fixture.make())
+        defer { host.probe.close() }
+        await host.probe.settle()
+        let picker = try #require(host.probe.node(label: CalendarScreenFormCopy.folderLabel))
+        #expect(picker.value == CalendarScreenFormCopy.noFolder)
+        let call = try #require(
+            host.probe.nodes.first { $0.text.contains(CalendarScreenPanelCopy.googleMeet) },
+            "no call line in \(host.probe.strings)")
+        let pickerFrame = try #require(host.probe.localFrame(picker))
+        let callFrame = try #require(host.probe.localFrame(call))
+        let gap = callFrame.minY - pickerFrame.maxY
+        // One rule and the space around it stand between the picker and the next fact. An empty
+        // section would add a second rule and two more spaces, so the gap would double.
+        #expect(gap < 3 * TranscriberTheme.spacing16, "the gap under the folder picker is \(gap) points")
+    }
+
+    @Test("the answer sentence breaks even at the narrowest panel width")
+    func answerSentenceAtNarrowWidth() async throws {
+        let (input, event) = Self.invitationInput()
+        let fixture = try Fixture.make()
+        fixture.appState.calendarAccountWriteConsent = ["account": true]
+        let model = CalendarScreenModel(store: nil)
+        model.choose(.block(Self.key(event)))
+        let context = CalendarScreenContext(
+            appState: fixture.appState, controller: fixture.controller, model: model, gate: SpyGate(),
+            span: CalendarScreenSpan.make(mode: .week, anchor: input.now, gridWidth: 900, calendar: .current),
+            data: CalendarScreenData(inputs: input.inputs(), recordedLanded: true, eventsLanded: true),
+            now: input.now)
+        let probe = RenderedViewProbe(
+            AnyView(VStack(alignment: .leading, spacing: 0) {
+                CalendarScreenPanelView(context: context).environment(\.calendarPageRenderInput, input)
+                Text("Reference line").font(TranscriberTheme.caption()).fixedSize()
+            }),
+            width: CalendarScreenLayout.panelMinimumWidth, height: 900)
+        defer { probe.close() }
+        await probe.settle()
+        let sentence = CalendarScreenPanelCopy.invited(by: "Riley Hart")
+        let node = try #require(
+            probe.nodes.first { $0.text.contains { $0.contains("invited you") } },
+            "the whole sentence stands, uncut; nodes: \(probe.strings)")
+        #expect(node.text.contains(sentence), "the sentence stands whole: \(node.text)")
+        let line = try #require(
+            probe.nodes.first { $0.text.contains("Reference line") }, "no reference line")
+        let sentenceFrame = try #require(probe.localFrame(node))
+        let lineFrame = try #require(probe.localFrame(line))
+        // Two even lines at the narrowest width, never a third line with one word alone on it.
+        #expect(sentenceFrame.height > 1.5 * lineFrame.height, "the sentence fits one line at \(CalendarScreenLayout.panelMinimumWidth) points")
+        #expect(sentenceFrame.height < 2.5 * lineFrame.height,
+                "the sentence takes \(sentenceFrame.height) points against one line of \(lineFrame.height)")
+        if let folder = ProcessInfo.processInfo.environment["TRANSCRIBER_PANEL_PICTURES"] {
+            let data = try #require(probe.snapshot()?.representation(using: .png, properties: [:]))
+            try data.write(to: URL(fileURLWithPath: folder).appendingPathComponent("panel-240.png"))
         }
     }
 

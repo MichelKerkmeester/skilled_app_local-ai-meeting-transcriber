@@ -47,7 +47,7 @@
     "entities": [],
     "causal_summary": "Parts of this exist in the tests: pages drawn without a window, a register of menus, pointer reports",
     "created_at": "2026-12-30T10:23:24Z",
-    "last_save_at": "2026-12-30T10:43:49.954Z",
+    "last_save_at": "2026-12-30T19:23:26.441Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -56,10 +56,10 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b20dc374260cac14300bb26b4f9efda89483be114778411871a6debef4d80821",
+    "source_fingerprint": "sha256:2b7e3039a0d75ab160aa5289348decd55acefe961e0df74464cc2b1e4b093129",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0799594ab1462465137de4a082e1fb980b00a78f1113137706af735d886ac237",
+      "spec.md": "a596d0b8025f696404b2ae3628e006b2af8a8b18185bcd5cf854420e2334f28f",
       "plan.md": "6906aaae0fc5157b4e9c9df43841a435aef1233f0123472227d8ca2ad51ac24e",
       "tasks.md": "625f3c878ccb3423087aa662a1ea84673944da14df6f53c0985bf60dbe6d2d24",
       "implementation-summary.md": "a943b237c45d843eca5d25c38c6844da6675c9ebb07219faf39eca97adaf5fbb"

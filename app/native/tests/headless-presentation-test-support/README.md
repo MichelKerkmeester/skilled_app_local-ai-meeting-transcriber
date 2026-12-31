@@ -53,6 +53,8 @@ rm -rf "$home"
 
 The Parakeet models lie in `Library/Application Support/FluidAudio` and the Whisper models in `Documents/huggingface`. Clone those to the same place below the new home. Without that variable a check that needs an installed model stops with `TranscriberTestHostModelsHint` and downloads nothing. A new check calls `requireLastingModelHome()` of `support-folder-guard-tests.swift` before it loads or downloads a model. In a home you named, a check that downloads puts the model there, and the others report the missing file.
 
+`WorkspaceOpenLock.m` works the same way for opening things. A join, a link or a settings button ends in `NSWorkspace` opening the person's own browser or an application on the Mac the gate runs on, and no window of the test process is involved, so the window guard cannot see it. A load-time constructor replaces `openURL:`, `openURL:configuration:completionHandler:`, `openURLs:withApplicationAtURL:configuration:completionHandler:`, `openApplicationAtURL:configuration:completionHandler:` and `activateFileViewerSelectingURLs:` on `NSWorkspace`, the `openSystemSettingsLoginItems` class method of `SMAppService`, which opens a settings page past `NSWorkspace`, and `launchAndReturnError:` and `launch` on `Process`: every ask is recorded with its selector, address and call stack, printed as one `REAL OPEN STOPPED <address> via <selector>` line, and answered as if it had succeeded. Nothing is opened. SwiftUI's `openURL` and `Link` end in the same `NSWorkspace` calls, so they are covered too. A `Process` that would run `/usr/bin/open`, directly or inside a shell script, is recorded and never launched; any other process runs as it would, and a stopped process must not be waited on. `TranscriberOpenLockIsActive()`, `TranscriberOpenLockAskCount()` and `TranscriberOpenLockAsks()` report the lock, and `tests/transcriber-tests/open-lock-tests.swift` proves every way. A test that means to join replaces `controller.openMeetingURL` itself, so its ask never reaches the lock.
+
 In the app sources one check, `TranscriberPaths.isPackagedProcess`, decides the support folder, the sounds, the Keychain and the login items. It is true only for an executable inside the packaged app.
 
 ---
@@ -63,8 +65,9 @@ In the app sources one check, `TranscriberPaths.isPackagedProcess`, decides the 
 headless-presentation-test-support/
 +-- HeadlessPresentation.m       # Load-time ordering guard
 +-- TestHostIsolation.m          # Load-time seal over real folders, settings, clipboard and sound
++-- WorkspaceOpenLock.m          # Load-time lock over every way to open a browser, app or settings page
 +-- include/
-|   `-- HeadlessPresentation.h   # Status functions of both guards
+|   `-- HeadlessPresentation.h   # Status functions of all three guards
 `-- README.md
 ```
 
@@ -76,13 +79,14 @@ headless-presentation-test-support/
 |---|---|
 | `HeadlessPresentation.m` | Installs the guard from a constructor when the test bundle loads, records visibility per window, counts the absorbed orders and orders a window in transparently on request. |
 | `TestHostIsolation.m` | Gives the test process one temporary folder that goes away with it, gives it and its children a temporary home, seals the person's library folders, model stores, preferences and login Keychain against them, moves preference domains to a temporary folder, gives the process a clipboard of its own, blocks the system sound service and ends the host when a test starts a sound or player past `SoundOutput`. |
-| `include/HeadlessPresentation.h` | Declares `TranscriberHeadlessPresentationIsActive()`, `TranscriberHeadlessPresentationAbsorbedOrderCount()`, `TranscriberHeadlessPresentationOrderInTransparent(_:)`, `TranscriberTestHostSealedPaths()`, `TranscriberTestHostDecoyDomain`, `TranscriberTestHostModelsHint`, `TranscriberTestHostRemoveDeadFolders(_:)`, `TranscriberTestHostKeptFolder()` and `TranscriberTestHostSoundsPlayed(_:)`. |
+| `WorkspaceOpenLock.m` | Replaces the `NSWorkspace` opening methods and the `Process` launch methods from a constructor, records every ask with its selector, address and call stack, prints one `REAL OPEN STOPPED` line per ask and opens nothing. |
+| `include/HeadlessPresentation.h` | Declares `TranscriberHeadlessPresentationIsActive()`, `TranscriberHeadlessPresentationAbsorbedOrderCount()`, `TranscriberHeadlessPresentationOrderInTransparent(_:)`, `TranscriberTestHostSealedPaths()`, `TranscriberTestHostDecoyDomain`, `TranscriberTestHostModelsHint`, `TranscriberTestHostRemoveDeadFolders(_:)`, `TranscriberTestHostKeptFolder()`, `TranscriberTestHostSoundsPlayed(_:)`, `TranscriberOpenLockIsActive()`, `TranscriberOpenLockAskCount()` and `TranscriberOpenLockAsks()`. |
 
 ---
 
 ## 4. VALIDATION
 
-Section 3 of the [maintenance README](../../../maintenance/README.md) holds the test gate command. The proof test is "The completion notification under the headless guard puts no window on the screen" in `tests/transcriber-tests/meeting-notification-controller-tests.swift`. The isolation is proven by the planted cases in `tests/transcriber-tests/support-folder-guard-tests.swift`.
+Section 3 of the [maintenance README](../../../maintenance/README.md) holds the test gate command. The proof test is "The completion notification under the headless guard puts no window on the screen" in `tests/transcriber-tests/meeting-notification-controller-tests.swift`. The isolation is proven by the planted cases in `tests/transcriber-tests/support-folder-guard-tests.swift`. The open lock is proven by `tests/transcriber-tests/open-lock-tests.swift`, which asks every way for an invented address and reads the ask back from the record.
 
 ---
 

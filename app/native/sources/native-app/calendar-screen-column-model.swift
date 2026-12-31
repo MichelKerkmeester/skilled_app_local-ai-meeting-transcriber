@@ -23,6 +23,8 @@ struct CalendarColumnRow: Identifiable, Equatable {
     let name: String
     let colorHex: String?
     var isHidden = false
+    /// Off in Settings, Meetings; the page may still show it here.
+    var isOffInSettings = false
     var isDefault = false
     var isReadOnly = false
 }
@@ -33,6 +35,8 @@ struct CalendarColumnGroup: Identifiable, Equatable {
     let title: String
     var rows: [CalendarColumnRow] = []
     var note: String? = nil
+    /// The one button that mends the note, such as the access notice's.
+    var actionTitle: String? = nil
 }
 
 /// What the column is built from.
@@ -40,13 +44,17 @@ struct CalendarColumnSources {
     var accounts: [CalendarAccount] = []
     var accountCalendars: [CalendarAccountCalendar] = []
     var macCalendars: [AvailableCalendar] = []
-    /// Calendars turned off in Settings, which the column does not list.
+    /// Calendars turned off in Settings, which stand hidden here unless the page shows them.
     var disabledIDs: Set<String> = []
     var hiddenIDs: Set<String> = []
+    /// Calendars the page shows although Settings turned them off.
+    var shownIDs: Set<String> = []
     /// Read failures as the page names them, each starting with its account's address.
     var failures: [String] = []
     var isReading = false
     var storedDefaultID: String? = nil
+    /// What macOS lets the app read, when no Mac calendar can be listed.
+    var accessNotice: CalendarAccessNotice? = nil
 }
 
 // MARK: - 3. RULES
@@ -62,7 +70,11 @@ enum CalendarScreenColumnModel {
         let defaultID = defaultCalendarID(sources)
         func row(_ id: String, _ name: String, _ colorHex: String?, readOnly: Bool) -> CalendarColumnRow {
             CalendarColumnRow(
-                id: id, name: name, colorHex: colorHex, isHidden: sources.hiddenIDs.contains(id),
+                id: id, name: name, colorHex: colorHex,
+                isHidden: !CalendarScreenPageCalendars.isShown(
+                    calendarID: id, offInSettings: sources.disabledIDs,
+                    hiddenByEye: sources.hiddenIDs, shownOnPage: sources.shownIDs),
+                isOffInSettings: sources.disabledIDs.contains(id),
                 isDefault: id == defaultID, isReadOnly: readOnly)
         }
         var groups: [CalendarColumnGroup] = []
@@ -73,11 +85,11 @@ enum CalendarScreenColumnModel {
                 groups.append(CalendarColumnGroup(id: account.id, title: account.email, note: note(for: account, sources)))
                 continue
             }
-            let rows = known.filter { !sources.disabledIDs.contains($0.id) }
-                .map { row($0.id, $0.displayName, $0.colorHex, readOnly: !$0.canWrite) }
-            if !rows.isEmpty { groups.append(CalendarColumnGroup(id: account.id, title: account.email, rows: rows)) }
+            // Every calendar is listed; one off in Settings stands hidden with the same eye.
+            let rows = known.map { row($0.id, $0.displayName, $0.colorHex, readOnly: !$0.canWrite) }
+            groups.append(CalendarColumnGroup(id: account.id, title: account.email, rows: rows))
         }
-        let mac = sources.macCalendars.filter { !sources.disabledIDs.contains($0.id) }
+        let mac = sources.macCalendars
         let bySource = Dictionary(grouping: mac, by: \.sourceTitle)
         for source in bySource.keys.sorted() {
             let rows = (bySource[source] ?? [])
@@ -87,7 +99,37 @@ enum CalendarScreenColumnModel {
             let title = bySource.count == 1 ? CalendarScreenColumnCopy.onThisMac : source
             groups.append(CalendarColumnGroup(id: "mac:" + source, title: title, rows: rows))
         }
+        // Without calendar access no Mac calendar can be listed; the group says so with the
+        // present words and the present button.
+        if mac.isEmpty, let notice = sources.accessNotice {
+            groups.append(CalendarColumnGroup(
+                id: "mac:access", title: CalendarScreenColumnCopy.onThisMac,
+                note: notice.message, actionTitle: notice.action))
+        }
         return groups
+    }
+
+    /// The failure sentences a group note already names, so the notice under the head does not
+    /// repeat them: a calendar that cannot be read names itself once.
+    static func namedFailures(
+        accounts: [CalendarAccount], accountCalendars: [CalendarAccountCalendar],
+        failures: [String], isReading: Bool
+    ) -> Set<String> {
+        let sources = CalendarColumnSources(
+            accounts: accounts, accountCalendars: accountCalendars,
+            failures: failures, isReading: isReading)
+        var named = Set<String>()
+        for account in accounts where isListed(account) {
+            guard accountCalendars.allSatisfy({ $0.accountID != account.id }) else { continue }
+            let note = note(for: account, sources)
+            let prefix = account.email + ": "
+            if let failure = failures.first(where: {
+                $0.hasPrefix(prefix) && String($0.dropFirst(prefix.count)) == note
+            }) {
+                named.insert(failure)
+            }
+        }
+        return named
     }
 
     private static func note(for account: CalendarAccount, _ sources: CalendarColumnSources) -> String {
@@ -126,6 +168,17 @@ enum CalendarScreenColumnModel {
               let calendar = sources.accountCalendars.first(where: { $0.id == id }),
               let account = sources.accounts.first(where: { $0.id == calendar.accountID }) else { return nil }
         return CalendarEventWriteTarget(account: account, calendar: calendar)
+    }
+
+    /// The calendar a new event goes to by default, as the form's popup marks it: the stored
+    /// choice while it can still take one, else the first target the list offers. `all` is every
+    /// calendar a new event can go to, in the form's order. The form and the draft block's hue
+    /// both read this rule, so they never disagree.
+    static func defaultTarget(
+        among all: [CalendarEventWriteTarget], sources: CalendarColumnSources
+    ) -> CalendarEventWriteTarget? {
+        let id = defaultCalendarID(sources)
+        return all.first { $0.calendar.id == id } ?? all.first
     }
 
     /// Where the new event button puts its event: the next half hour, on the chosen day.

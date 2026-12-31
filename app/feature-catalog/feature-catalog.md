@@ -1548,15 +1548,95 @@ See [`meetings-library/today-overview.md`](meetings-library/today-overview.md) f
 
 #### Description
 
-The page a person sees now stands in `calendar-screen*.swift` and is on by default. A stored false brings the older page back. The older page shows one day with its hours at the left and what to prepare or what was left open at the right. It opens from the sidebar, from the Calendar button in the Today header, from Actions and from the View menu on Command 8. A press on the date title opens a month picker with week numbers and dots. The page reads only the range it shows and writes none of the upcoming lists.
+The Calendar page shows a calendar column at the left, one head row with New event, Ask, Actions, the view menu, Today and the arrows, an all-day strip that folds, a grid of one to nine days or the month's week rows, and a details panel at the right. Day, Week, Month and the digit keys 1 to 9 choose what the grid shows, and N and B choose the next and the previous event. A click or a double click on free time starts a new event, whose block stands in the colour of the calendar it lands in, a drag moves, resizes or copies a block, and the panel shows the chosen meeting or event, the day a month press chose, or the form of a new event. The page opens from the sidebar, from the Calendar button in the Today header, from Actions and from the View menu on Command 8. It reads only the range it shows and only the calendars it shows, under the page's own stored lists, and writes none of the upcoming lists. The older page still exists behind a stored choice: a stored false under `calendar.screen.enabled` brings it back.
 
 #### Current Reality
 
-Fork feature `calendar-day-view`. The page a person sees starts at `CalendarScreen` in `calendar-screen.swift`. The older page starts at `CalendarPageView` in `calendar-page-view.swift`, and its day rules start at `CalendarPageModel` in `calendar-page-model.swift`.
+Fork feature `calendar-day-view`, implemented by the fork feature `calendar-like-notion`. The page a person sees starts at `CalendarScreen` in `calendar-screen.swift`, and an unset stored choice means on. The older page starts at `CalendarPageView` in `calendar-page-view.swift`, and its day rules start at `CalendarPageModel` in `calendar-page-model.swift`.
 
 #### Source Files
 
 See [`meetings-library/calendar-day.md`](meetings-library/calendar-day.md) for full implementation and test file listings.
+
+---
+
+### Calendar event writing
+
+#### Description
+
+The Calendar page makes, changes, copies, moves and removes events. New event in the head, the key C, a click on free time or a drag over it opens the form in the panel, which takes title, dates, repeat, guests, place, description, calendar, folder, show-as and reminders. The length beside the times takes typed words like 45m, 1h, 90, 1:30 or 1h 30m and moves the end; a text that is not a length goes back to the old length without an error. Without guests, Return in a one-line field, Command-Return, a click outside the form, another event or day, or leaving the page saves one finished edit through the commit gate, and the foot says quietly Saves when you leave. With guests nothing saves or sends by itself: the foot shows Cancel beside Send invite or Send update, with Save without mail in the More ways to save menu, and leaving asks Send, Save without mail, Keep editing or Discard, with full width buttons when they stack and no Save without mail where the provider refuses a quiet save. Escape never writes or sends; an empty new draft goes away silently, an unchanged event closes silently, and no title or unreadable text keeps the form. Edit event, a drag on a block, its lower edge and Command with the arrow keys change an event. The Option key copies during a drag, and Duplicate event copies in place. Cancel meeting or Delete event removes one after its question. Editing Google events is not yet proven with a real account.
+
+#### Current Reality
+
+Fork feature `calendar-like-notion`. The writes start at `CalendarScreenActions` in `calendar-screen-actions.swift`, the drag at `CalendarScreenDragSession` in `calendar-screen-drag.swift`, and the form at `CalendarScreenEventForm` in `calendar-screen-event-form.swift`.
+
+#### Source Files
+
+See [`meetings-library/calendar-event-writing.md`](meetings-library/calendar-event-writing.md) for full implementation and test file listings.
+
+---
+
+### Calendar commit gate
+
+#### Description
+
+Every calendar write passes through the commit gate. A finished edit without guests writes once without a mail question. With guests the Send invite or Send update button is the yes and no second mail question follows; a click away or leaving asks Send, Save without mail, Keep editing or Discard, with no Save without mail where the provider refuses a quiet save. An unchanged draft after a failed write is tried again under the same id. A repeating event still asks its scope before any write. The question stands as a card over the page, no answer is remembered, and Return never starts a delete. After a write the page says what became of it and offers Undo. Command Z takes the last write back, asks again where mail went out, restores a deleted event only where the provider can, and hands a new Google ETag only along an unbroken undo chain.
+
+#### Current Reality
+
+Fork feature `calendar-like-notion`. The gate starts at `CalendarScreenCommit` in `calendar-commit-gate.swift`, and the way back at `CalendarWriter.undoNeed` in `calendar-writer.swift` over the `CalendarWriteJournal` in `calendar-write-journal.swift`.
+
+#### Source Files
+
+See [`meetings-library/calendar-commit-gate.md`](meetings-library/calendar-commit-gate.md) for full implementation and test file listings.
+
+---
+
+### Calendar column
+
+#### Description
+
+The calendar column at the left of the Calendar page holds a search over the shown events on the / key, a small month that picks a day, and every calendar of the Mac and the accounts. A press on a row hides that calendar on this page only, with an eye that silences no reminder and no recording; a calendar turned off in Settings stands hidden with the same eye and can be shown on this page, which never turns on its reminders or its recording. Last under the list stands the page's own switch, Events without a meeting, off by default and stored on the page, which also shows timed events without a meeting link; while it is off the row says quietly how many the shown range holds back. The default calendar takes new events, and the column folds below 1132 points or under a pulled-open rail.
+
+#### Current Reality
+
+Fork feature `calendar-like-notion`. The column starts at `CalendarScreenColumnView` in `calendar-screen-column-view.swift`, and its rules at `CalendarScreenColumnModel` in `calendar-screen-column-model.swift`.
+
+#### Source Files
+
+See [`meetings-library/calendar-column.md`](meetings-library/calendar-column.md) for full implementation and test file listings.
+
+---
+
+### Calendar invitation answer
+
+#### Description
+
+An invitation on the Calendar page is answered Yes, Maybe or No in the panel's answer card or in the row menu, through the same gate that asks whether the organizer gets mail. A repeating event asks which events are meant. A declined event stays struck through, and Undo puts the previous answer back.
+
+#### Current Reality
+
+Fork feature `calendar-like-notion`. The answer card starts at `CalendarScreenPanelView` in `calendar-screen-panel-view.swift`, and the answer write at `CalendarScreenCommit` in `calendar-commit-gate.swift`.
+
+#### Source Files
+
+See [`meetings-library/calendar-invitation.md`](meetings-library/calendar-invitation.md) for full implementation and test file listings.
+
+---
+
+### Hide past days
+
+#### Description
+
+The week strip of the Meetings and Folders pages can hide the days before today, so the days that count keep their width. The choice stands beside Hide empty days in the week header and in Actions, starts off and is remembered. Only the week that holds today loses its past days, today always stays, and the button says how many days it hid.
+
+#### Current Reality
+
+Fork feature `hide-past-days`. The rule starts at `MeetingsWeekLogic.shownDays` in `meetings-week.swift`, and the stored choice at `meetings-view.swift`.
+
+#### Source Files
+
+See [`meetings-library/hide-past-days.md`](meetings-library/hide-past-days.md) for full implementation and test file listings.
 
 ---
 
@@ -4311,6 +4391,38 @@ Added by the fork feature `custom-menu-panel`. It starts at `TranscriberActionPa
 #### Source Files
 
 See [`app-shell/custom-menu-panel.md`](app-shell/custom-menu-panel.md) for full implementation and test file listings.
+
+---
+
+### Shared dialog
+
+#### Description
+
+Every question and message of the app draws one shared dialog card, centred in its window over a dim, with one anatomy: a header with its glyph tile, a message that says what follows, and buttons in the order other ways, Cancel, main action. Escape answers Cancel, Return never starts a delete, and a destructive choice takes Command Delete. An NSAlert still carries the buttons, keys and answers under the card.
+
+#### Current Reality
+
+Added by the fork feature `one-dialog`. It starts at `TranscriberConfirmationContent` in `design-system/organisms/dialog.swift`, with the card at `TranscriberConfirmationCard` and the placement at `TranscriberDialogPlacement`.
+
+#### Source Files
+
+See [`app-shell/shared-dialog.md`](app-shell/shared-dialog.md) for full implementation and test file listings.
+
+---
+
+### Undo after a delete
+
+#### Description
+
+A delete waits about eight seconds before it runs. The item leaves the pages at once, a notice at the foot of the window says what was deleted and offers Undo, and Command Z answers through the window's undo history. The wait is held in memory only, so a crash brings the item back. Meetings, folders, dictations, words, templates, prompts, style templates, app formats, themes, chats, voice samples and failed recordings wait this way.
+
+#### Current Reality
+
+Added by the fork feature `undo-after-delete`. It starts at `PendingDeletes` in `pending-delete.swift`, and the controller asks for each kind in `controller+pending-delete.swift`.
+
+#### Source Files
+
+See [`app-shell/undo-after-delete.md`](app-shell/undo-after-delete.md) for full implementation and test file listings.
 
 ---
 

@@ -19,6 +19,9 @@ public enum MeetingSharingState: Sendable, Equatable {
 /// Every way the code itself lets a meeting, or a part of it, leave the app.
 public enum MeetingWayOut: String, CaseIterable, Sendable {
     case export, autoExport, hook, chatExport, commandLineFile, uiInspection
+    #if DEBUG
+    case bot
+    #endif
     /// Ways that put the meeting under the person's own hand.
     case copy, showRecording
 }
@@ -42,6 +45,9 @@ public enum MeetingSharing {
         switch way {
         case .copy, .showRecording: return .ask
         case .export, .autoExport, .hook, .chatExport, .commandLineFile, .uiInspection: return .refuse
+        #if DEBUG
+        case .bot: return .refuse
+        #endif
         }
     }
 }

@@ -171,6 +171,22 @@ struct CalendarCommitMailTests {
 @Suite("CalendarCommit limits")
 @MainActor
 struct CalendarCommitLimitTests {
+    @Test("a copy without a writable source asks for the destination in the form")
+    func copyDestination() async throws {
+        let rig = try GateRig()
+        let event = rig.google(extra: ["visibility": "private"])
+        let slot = CalendarEditSlot(start: event.startDate, end: event.endDate)
+        await rig.submit(CalendarEditProposal(
+            kind: .create, event: event, new: slot, isCopy: true, draft: CalendarEventDraft(event)))
+        guard case .draft(let draft) = rig.model.panelContent else {
+            Issue.record("The destination needs a choice")
+            return
+        }
+        #expect(draft.event.isPrivate == true)
+        #expect(draft.event.guests == nil)
+        #expect(rig.writes.isEmpty)
+    }
+
     @Test("Outlook always mails a moved series of guests, so the quiet button is off and says why")
     func outlookQuietIsOff() async throws {
         let rig = try GateRig()
@@ -286,7 +302,25 @@ struct CalendarCommitLimitTests {
 @Suite("CalendarCommit series")
 @MainActor
 struct CalendarCommitSeriesTests {
-    @Test("a repeating event asks which events first, with this and following off")
+    @Test("an edit of all events keeps the chosen folder on the series")
+    func seriesFolder() async throws {
+        let rig = try GateRig()
+        let store = rig.fixture.controller.dictationStore
+        let folder = try store.createFolder(name: "Sample")
+        let event = rig.series()
+        var draft = CalendarEventDraft(event)
+        draft.title = "Updated"
+        await rig.submit(CalendarEditProposal(
+            kind: .edit, event: event, draft: draft, folderID: folder, setsFolder: true))
+        rig.gate.choose(span: .series)
+        await rig.answer(.proceed)
+        let next = CalendarOccurrenceReference(
+            provider: .googleCalendar, calendarID: "primary", eventID: "other", seriesID: "series1",
+            originalStartTime: event.startDate.addingTimeInterval(604800))
+        #expect(CalendarEventFolder.folderID(for: next, store: store) == folder)
+    }
+
+    @Test("a repeating event asks its scope, and the form's send choice names the button")
     func asksSpanFirst() async throws {
         let rig = try GateRig()
         let event = rig.series(guests: true)
@@ -295,6 +329,7 @@ struct CalendarCommitSeriesTests {
         #expect(rig.gate.question?.span == .occurrence)
         #expect(rig.gate.question?.scopes.map(\.isEnabled) == [true, false, true])
         #expect(rig.gate.question?.scopes[1].reason == CalendarCopy.Write.noFollowing)
+        #expect(rig.choice(.proceed)?.title == CalendarQuestionCopy.proceed)
         rig.gate.choose(span: .following)
         #expect(rig.gate.question?.span == .occurrence)
         rig.gate.stepSpan(1)
@@ -304,6 +339,15 @@ struct CalendarCommitSeriesTests {
         #expect(rig.writes.isEmpty)
         await rig.answer(.quiet)
         #expect(rig.writes.map(\.path) == ["/calendar/v3/calendars/primary/events/series1"])
+
+        let form = try GateRig()
+        var proposal = form.move(form.series(guests: true))
+        proposal.mailChoice = true
+        await form.submit(proposal)
+        #expect(form.gate.question?.title == CalendarQuestionCopy.changeSeries)
+        #expect(form.choice(.proceed)?.title == CalendarQuestionCopy.sendUpdate)
+        await form.answer(.proceed)
+        #expect(form.writes.map(\.query) == ["sendUpdates=all"])
     }
 
     @Test("deleting one occurrence without guests takes one card")
@@ -320,6 +364,21 @@ struct CalendarCommitSeriesTests {
 @Suite("CalendarCommit undo and failures")
 @MainActor
 struct CalendarCommitUndoTests {
+    @Test("two presses on Duplicate make only one copy while saving")
+    func duplicatePress() async throws {
+        let rig = try GateRig()
+        let event = rig.google()
+        let target = CalendarEventWriteTarget(
+            account: WriteFixture.google, calendar: WriteFixture.calendar(WriteFixture.google.id))
+        for _ in 0..<2 {
+            rig.gate.submit(CalendarEditProposal(
+                kind: .create, event: event, isCopy: true, draft: CalendarEventDraft(event), target: target))
+        }
+        #expect(rig.model.pending.count == 1)
+        await rig.gate.work?.value
+        #expect(rig.writes.count == 1)
+    }
+
     @Test("undoing a mailed change asks again before it mails anyone")
     func undoAsks() async throws {
         let rig = try GateRig()
@@ -402,5 +461,96 @@ struct CalendarCommitUndoTests {
         #expect(rig.gate.question == nil)
         #expect(rig.gate.failure?.message == CalendarQuestionCopy.changedWhileAsked)
         #expect(rig.writes.isEmpty)
+    }
+}
+
+@Suite("CalendarCommit leaving card")
+@MainActor
+struct CalendarCommitLeaveCardTests {
+    /// A changed new draft with guests in the panel, on a calendar that may write.
+    private func openDraft(_ rig: GateRig, guests: [CalendarDraftGuest], target: CalendarEventWriteTarget? = nil) {
+        let start = WriteFixture.date("2027-01-11T16:00:00Z")
+        rig.model.startDraft(in: CalendarEditSlot(start: start, end: start.addingTimeInterval(1800)))
+        rig.model.editDraft {
+            $0.event.title = "Lantern planning"
+            $0.event.guests = guests.isEmpty ? nil : guests
+            $0.target = target
+        }
+    }
+
+    private func googleCalendar(_ rig: GateRig) {
+        rig.fixture.controller.calendarAnswers.setCalendars(
+            [WriteFixture.calendar(WriteFixture.google.id)], for: WriteFixture.google.id)
+    }
+
+    @Test("the leave card stands in row order, and only Keep editing carries the default look")
+    func leaveCardOrderAndFaces() async throws {
+        let rig = try GateRig()
+        googleCalendar(rig)
+        openDraft(rig, guests: [CalendarDraftGuest(email: "jordan@example.com", name: "Jordan Vale")])
+        rig.model.clearChoice()
+        let card = try #require(rig.gate.question)
+        // Row order, left to right: Discard, Keep editing, Save without mail, Send invite.
+        #expect(card.choices.map(\.title) == [
+            CalendarQuestionCopy.discard, CalendarQuestionCopy.keepEditing,
+            CalendarQuestionCopy.saveWithoutMail, CalendarQuestionCopy.sendInvite,
+        ])
+        #expect(card.choices.map(\.role) == [.destructive, .primary, .secondary, .secondary])
+        #expect(card.defaultAnswer == .cancel)
+        #expect(card.choices.filter(\.isDefault).map(\.title) == [CalendarQuestionCopy.keepEditing])
+        #expect(rig.provider.writes.isEmpty)
+    }
+
+    @Test("where the provider refuses a quiet write, the leave card has no such button")
+    func outlookLeaveHasNoQuietButton() async throws {
+        let rig = try GateRig()
+        let calendar = WriteFixture.calendar(WriteFixture.outlook.id)
+        rig.fixture.controller.calendarAnswers.setCalendars([calendar], for: WriteFixture.outlook.id)
+        let target = CalendarEventWriteTarget(account: WriteFixture.outlook, calendar: calendar)
+        openDraft(rig, guests: [CalendarDraftGuest(email: "jordan@example.com")], target: target)
+        guard case .draft(let draft) = rig.model.panelContent else {
+            Issue.record("no draft")
+            return
+        }
+        #expect(rig.gate.quietRefused(for: draft) == true)
+        rig.model.clearChoice()
+        let card = try #require(rig.gate.question)
+        #expect(card.choices.map(\.answer) == [.delete, .cancel, .send])
+        #expect(card.choices.allSatisfy { $0.answer != .quiet })
+        #expect(rig.provider.writes.isEmpty)
+        // Google allows the quiet way, so its card keeps the button.
+        let google = try GateRig()
+        googleCalendar(google)
+        openDraft(google, guests: [CalendarDraftGuest(email: "jordan@example.com")])
+        guard case .draft(let googleDraft) = google.model.panelContent else {
+            Issue.record("no draft")
+            return
+        }
+        #expect(google.gate.quietRefused(for: googleDraft) == false)
+        google.model.clearChoice()
+        #expect(google.gate.question?.choices.contains { $0.answer == .quiet } == true)
+    }
+
+    @Test("the leave card tells updated guests and warns only about the quiet way")
+    func leaveCardWords() async throws {
+        let rig = try GateRig()
+        googleCalendar(rig)
+        let event = rig.google(guests: true)
+        rig.model.choose(.draft(CalendarScreenFormModel.editing(event, folderID: nil)))
+        rig.model.editDraft { $0.event.title = "Other words" }
+        rig.model.clearChoice()
+        let card = try #require(rig.gate.question)
+        // An update tells the guests who stand; it does not invite them.
+        #expect(card.message.contains("will be told") == true)
+        #expect(card.message.contains("is invited") == false)
+        #expect(card.warnings == [CalendarCopy.Write.quietLimit])
+        #expect(CalendarCopy.Write.quietLimit == "Without mail, guests outside Google may not see this.")
+        // A new invitation still invites.
+        let new = try GateRig()
+        googleCalendar(new)
+        openDraft(new, guests: [CalendarDraftGuest(email: "jordan@example.com", name: "Jordan Vale")])
+        new.model.clearChoice()
+        let invite = try #require(new.gate.question)
+        #expect(invite.message.contains("Jordan is invited.") == true)
     }
 }

@@ -4,7 +4,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import TranscriberCore
 import AppKit
-import CryptoKit
 import Foundation
 import Network
 
@@ -38,15 +37,17 @@ final class GoogleCalendarAuthManager {
 
     private static let authURL = "https://accounts.google.com/o/oauth2/v2/auth"
     private static let tokenURL = "https://oauth2.googleapis.com/token"
-    private static let redirectURI = "http://localhost:1456/auth/callback"
+    private static let redirectURI = "http://127.0.0.1:1456/auth/callback"
     static let readScope = "https://www.googleapis.com/auth/calendar.events.readonly"
     static let writeScope = "https://www.googleapis.com/auth/calendar.events"
+    /// Google opens the list of calendars to neither event scope, and every read starts at that list.
+    static let listScope = "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
     private static let callbackTimeoutSeconds: TimeInterval = 300
 
     /// The scopes a sign-in asks for. The write scope joins only when the account consented to
     /// editing; an ordinary read-only sign-in never requests it.
     static func scope(editing: Bool) -> String {
-        editing ? "\(readScope) \(writeScope)" : readScope
+        editing ? "\(listScope) \(readScope) \(writeScope)" : "\(listScope) \(readScope)"
     }
 
     private let credentials: GoogleCalendarCredentials?
@@ -72,71 +73,72 @@ final class GoogleCalendarAuthManager {
         tokenRead(key: "access_token") != nil
     }
 
-    func signIn(editing: Bool = false) async throws {
+    static func accepts(_ scope: String?, editing: Bool) -> Bool {
+        let grants = Set((scope ?? "").split(separator: " ").map(String.init))
+        return grants.contains(writeScope) || (!editing && grants.contains(readScope))
+    }
+
+    static func matches(_ primary: String?, expected: String?) -> Bool {
+        guard let primary, !primary.isEmpty else { return false }
+        return expected == nil || primary.lowercased() == expected?.lowercased()
+    }
+
+    private var signingIn = false
+
+    /// Validate the tentative token before replacing the one working Google session.
+    func signIn(editing: Bool = false, expected: String? = nil) async throws -> String {
         guard let credentials else { throw GoogleCalendarAuthError.notAvailable }
-        let (verifier, challenge) = generatePKCE()
+        guard !signingIn else { throw GoogleCalendarAuthError.portInUse }
+        signingIn = true
+        defer { signingIn = false }
+        let proof = try MicrosoftPKCE.generate()
         let code = try await startCallbackServerAndOpenBrowser(
-            codeChallenge: challenge,
-            clientId: credentials.clientId,
-            editing: editing
-        )
-        let tokens = try await exchangeCodeForTokens(
-            code: code,
-            codeVerifier: verifier,
-            credentials: credentials
-        )
+            codeChallenge: proof.challenge, expectedState: proof.state,
+            clientId: credentials.clientId, editing: editing)
+        var tokens = try await exchangeCodeForTokens(
+            code: code, codeVerifier: proof.verifier, credentials: credentials)
+        guard Self.accepts(tokens.scope, editing: editing) else {
+            throw GoogleCalendarAuthError.notAuthenticated
+        }
+        let calendars = try await GoogleCalendarClient().fetchCalendarList(candidate: tokens.accessToken)
+        guard let primary = calendars.first(where: \.isPrimary)?.id, Self.matches(primary, expected: expected) else {
+            throw GoogleCalendarAuthError.notAuthenticated
+        }
+        tokens.primary = primary
         try saveTokens(tokens)
-        fputs("[google-cal] signed in successfully\n", stderr)
+        return primary
     }
 
     func signOut() throws {
         try tokenStorage.delete()
-        fputs("[google-cal] signed out\n", stderr)
     }
 
-    func validAccessToken() async throws -> String {
+    func validAccessToken(forceRefresh: Bool = false, editing: Bool = false, expected: String? = nil) async throws -> String {
         guard let credentials else { throw GoogleCalendarAuthError.notAvailable }
-        guard let accessToken = tokenRead(key: "access_token") else {
+        guard let accessToken = tokenRead(key: "access_token"),
+              let expires = tokenRead(key: "expires_at").flatMap(Double.init) else {
             throw GoogleCalendarAuthError.notAuthenticated
         }
-
-        // Check expiry with 30-second margin
-        if let expiresStr = tokenRead(key: "expires_at"),
-           let expiresMs = Double(expiresStr) {
-            let expiresAt = Date(timeIntervalSince1970: expiresMs / 1000.0)
-            if expiresAt > Date().addingTimeInterval(30) {
-                return accessToken
-            }
-            fputs("[google-cal] token expired, refreshing...\n", stderr)
-            guard let refreshToken = tokenRead(key: "refresh_token") else {
-                throw GoogleCalendarAuthError.notAuthenticated
-            }
-            let tokens = try await refreshAccessToken(
-                refreshToken: refreshToken,
-                credentials: credentials
-            )
-            try saveTokens(tokens)
-            return tokens.accessToken
+        let primary = tokenRead(key: "primary")
+        let scope = tokenRead(key: "scope")
+        if expected != nil && !Self.matches(primary, expected: expected) ||
+            editing && !Self.accepts(scope, editing: true) {
+            throw GoogleCalendarAuthError.notAuthenticated
         }
-
-        return accessToken
-    }
-
-    // MARK: - 2. PKCE (REUSES Data.base64URLEncoded() FROM ChatGPTAuthManager)
-
-    private func generatePKCE() -> (verifier: String, challenge: String) {
-        var bytes = [UInt8](repeating: 0, count: 32)
-        _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
-        let verifier = Data(bytes).base64URLEncoded()
-        let challengeData = Data(SHA256.hash(data: Data(verifier.utf8)))
-        let challenge = challengeData.base64URLEncoded()
-        return (verifier, challenge)
-    }
-
-    private func generateState() -> String {
-        var bytes = [UInt8](repeating: 0, count: 32)
-        _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
-        return Data(bytes).base64URLEncoded()
+        if !forceRefresh, expires > Date().addingTimeInterval(30).timeIntervalSince1970 * 1000 {
+            return accessToken
+        }
+        guard let refresh = tokenRead(key: "refresh_token") else { throw GoogleCalendarAuthError.notAuthenticated }
+        var tokens = try await refreshAccessToken(refreshToken: refresh, credentials: credentials)
+        // Do not overwrite a newer sign-in or a sign-out while refresh was in flight.
+        guard tokenRead(key: "access_token") == accessToken, tokenRead(key: "refresh_token") == refresh else {
+            throw GoogleCalendarAuthError.notAuthenticated
+        }
+        tokens.primary = primary
+        tokens.scope = tokens.scope ?? scope
+        try saveTokens(tokens)
+        if editing && !Self.accepts(tokens.scope, editing: true) { throw GoogleCalendarAuthError.notAuthenticated }
+        return tokens.accessToken
     }
 
     // MARK: - 3. OAUTH FLOW
@@ -157,7 +159,7 @@ final class GoogleCalendarAuthManager {
         return components.url
     }
 
-    private func startCallbackServerAndOpenBrowser(codeChallenge: String, clientId: String, editing: Bool) async throws -> String {
+    private func startCallbackServerAndOpenBrowser(codeChallenge: String, expectedState: String, clientId: String, editing: Bool) async throws -> String {
         try await withCheckedThrowingContinuation { continuation in
             let port: NWEndpoint.Port = 1456
             let params = NWParameters.tcp
@@ -180,7 +182,6 @@ final class GoogleCalendarAuthManager {
                 execute: timeoutWork
             )
 
-            let expectedState = self.generateState()
 
             // Pre-build the auth URL on the main actor before entering the closure
             let authURL = self.buildAuthorizationURL(
@@ -293,6 +294,8 @@ final class GoogleCalendarAuthManager {
         let accessToken: String
         let refreshToken: String
         let expiresAtMs: Double
+        var scope: String?
+        var primary: String?
     }
 
     private func exchangeCodeForTokens(
@@ -312,9 +315,7 @@ final class GoogleCalendarAuthManager {
         var request = URLRequest(url: URL(string: Self.tokenURL)!)
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-        request.httpBody = body.map { "\($0.key)=\($0.value.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? $0.value)" }
-            .joined(separator: "&")
-            .data(using: .utf8)
+        request.httpBody = MicrosoftCalendarAuth.formBody(body)
 
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
@@ -336,7 +337,7 @@ final class GoogleCalendarAuthManager {
         let expiresIn = json["expires_in"] as? Double ?? 3600
         let expiresAtMs = (Date().timeIntervalSince1970 + expiresIn) * 1000.0
 
-        return TokenResponse(accessToken: accessToken, refreshToken: refreshToken, expiresAtMs: expiresAtMs)
+        return TokenResponse(accessToken: accessToken, refreshToken: refreshToken, expiresAtMs: expiresAtMs, scope: json["scope"] as? String)
     }
 
     private func refreshAccessToken(
@@ -353,9 +354,7 @@ final class GoogleCalendarAuthManager {
         var request = URLRequest(url: URL(string: Self.tokenURL)!)
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-        request.httpBody = body.map { "\($0.key)=\($0.value.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? $0.value)" }
-            .joined(separator: "&")
-            .data(using: .utf8)
+        request.httpBody = MicrosoftCalendarAuth.formBody(body)
 
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
@@ -378,17 +377,19 @@ final class GoogleCalendarAuthManager {
         let expiresIn = json["expires_in"] as? Double ?? 3600
         let expiresAtMs = (Date().timeIntervalSince1970 + expiresIn) * 1000.0
 
-        return TokenResponse(accessToken: accessToken, refreshToken: newRefreshToken, expiresAtMs: expiresAtMs)
+        return TokenResponse(accessToken: accessToken, refreshToken: newRefreshToken, expiresAtMs: expiresAtMs, scope: json["scope"] as? String)
     }
 
     // MARK: - 5. KEYCHAIN TOKEN STORAGE WITH VERIFIED LEGACY-FILE MIGRATION
 
     private func saveTokens(_ tokens: TokenResponse) throws {
-        let dict: [String: String] = [
+        var dict: [String: String] = [
             "access_token": tokens.accessToken,
             "refresh_token": tokens.refreshToken,
             "expires_at": String(format: "%.0f", tokens.expiresAtMs),
         ]
+        dict["scope"] = tokens.scope
+        dict["primary"] = tokens.primary
         try tokenStorage.save(JSONSerialization.data(withJSONObject: dict))
     }
 

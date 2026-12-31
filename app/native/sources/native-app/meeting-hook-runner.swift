@@ -5,6 +5,7 @@
 // MARK: - 1. IMPORTS
 import Foundation
 import os
+import TranscriberCore
 
 // MARK: - 2. MEETING HOOK DISPATCHING
 protocol MeetingHookDispatching {
@@ -135,6 +136,14 @@ final class MeetingHookRunner: MeetingHookDispatching {
     @discardableResult
     func executeIfConfigured(event: MeetingHookEvent, config: AppConfig) -> String? {
         guard config.meetingHookEnabled else { return nil }
+        #if DEBUG
+        // The shell choke point: Process.run() is a Swift overlay no swizzle can reach, so the
+        // hook refuses here, before a process object exists.
+        if BotSafetyCore.isActive {
+            _ = BotSafetyCore.record(.hook, "completed meeting hook", refused: true)
+            return "The meeting hook is refused in bot mode; no script ran."
+        }
+        #endif
 
         if let problem = Self.problem(enabled: true, storedPath: config.meetingHookPath, fileManager: fileManager) {
             writeLog(problem.log, path: problem.path)

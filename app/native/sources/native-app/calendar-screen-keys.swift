@@ -42,6 +42,12 @@ enum CalendarScreenKeyLogic {
             return .shared(shared)
         }
         guard !pickerOpen else { return nil }
+        // N chooses the next block, and B or shift-N the one before.
+        switch typedText {
+        case "n": return .chooseBlock(forward: true)
+        case "N", "b", "B": return .chooseBlock(forward: false)
+        default: break
+        }
         switch typedText.lowercased() {
         case "c": return .newEvent
         case "j": return .step(-1)

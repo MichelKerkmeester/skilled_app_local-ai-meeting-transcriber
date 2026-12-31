@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The meeting link filter hides calendar events that have no join link from the calendar surfaces while the cached event list keeps them.
 
-A person sets it in Settings, on the "Meetings" pane under "Calendars", with the "Only show events with a meeting link" switch. The switch starts on.
+A person sets it in Settings, on the "Meetings" pane under "Calendars", with the "Only show events with a meeting link" switch. The switch starts on. It governs the reminders, the prompts and the lists; the Calendar page keeps its own switch, Events without a meeting, under the page's own stored key, and no longer follows this setting. A person who turned this setting off before starts with the page's switch on, so their page keeps showing what it showed.
 
 ---
 
@@ -23,7 +23,7 @@ A person sets it in Settings, on the "Meetings" pane under "Calendars", with the
 
 `updateCalendarMeetingLinkFilter` writes `calendarMeetingLinksOnly` through `updateConfig`, then refreshes the status bar menu and the meeting monitor with the `calendarChanged` trigger. `visibleUpcomingCalendarEvents` on `AppState` reads the cached `upcomingCalendarEvents` and drops the all-day events and the events in `hiddenCalendarEventIDs`. While the setting is on it also drops the events that carry no `meetingURL`. The cached list itself is not changed.
 
-The menu bar section built by `upcomingSections` and the Today band of the Meetings page both work from the filtered list. Scheduled prompts and auto-record read the unfiltered cache and call `isJoinableMeeting`, which needs a link, so turning the filter off does not widen them.
+The menu bar section built by `upcomingSections` and the Today band of the Meetings page both work from the filtered list. Scheduled prompts and auto-record read the unfiltered cache and call `isJoinableMeeting`, which needs a link, so turning the filter off does not widen them. The Calendar page reads its own range through `calendarPageEvents`, which takes the page's own switch as its link filter with the keys that always show, so this setting no longer reaches the page.
 
 ---
 
@@ -33,8 +33,8 @@ The menu bar section built by `upcomingSections` and the Today band of the Meeti
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/controller.swift` | Handler | line 3747: updateCalendarMeetingLinkFilter saves the switch and refreshes the calendar surfaces |
-| `native/sources/native-app/app-state.swift` | Shared | line 402: visibleUpcomingCalendarEvents applies the link filter to the cached events |
+| `native/sources/native-app/controller.swift` | Handler | line 3748: updateCalendarMeetingLinkFilter saves the switch and refreshes the calendar surfaces |
+| `native/sources/native-app/app-state.swift` | Shared | line 428: visibleUpcomingCalendarEvents applies the link filter to the cached events |
 | `native/sources/native-app/models.swift` | Shared | line 2617: calendarMeetingLinksOnly stores the switch |
 | `native/sources/native-app/scheduled-meeting-notification-policy.swift` | Shared | line 218: isJoinableMeeting keeps the link requirement for prompts and auto-record |
 | `native/sources/native-app/status-bar-controller.swift` | Handler | line 406: upcomingSections builds the status panel event sections from the filtered list |

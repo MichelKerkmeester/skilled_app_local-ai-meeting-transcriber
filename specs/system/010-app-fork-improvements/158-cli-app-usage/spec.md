@@ -97,21 +97,21 @@ Per-phase detail lives in each phase folder. The shared surfaces the phases touc
 
 | Phase | Folder | Focus | Status |
 |---|---|---|---|
-| 1 | 001-research-and-way/ | What exists, the four ways compared with proofs, the way recommended, the commands designed, the safety rules, the phases and coverage list written | Research done 2026-12-30; waits for the operator's way decision |
-| 2 | 002-headless-first-light/ | A bot opens the app headless on a throwaway library, reads one page, clicks one control and takes a picture | Planned |
+| 1 | 001-research-and-way/ | What exists, the four ways compared with proofs, the way recommended, the commands designed, the safety rules, the phases and coverage list written | Research done 2026-12-30; the operator chose way A, Debug-only, invented meetings only, on 2026-12-30 |
+| 2 | 002-headless-first-light/ | A bot opens the app headless on a throwaway library, reads one page, clicks one control and takes a picture | Complete 2026-12-30: build bot15 PASSED, 10 named suites / 210 tests rc=0, real session session-run9 every leg as wanted, release search clean; gaps recorded (T006 guard link, row ids, pointer attribution). Order-3 repairs the same day (fail-closed redirects with exit 13, one guarded home remover, keep/reopen propagation, `--app` validation, token notice documented): build bot19, suite BotSafety 27 tests, session-run10/12 |
 | 3 | 003-person-input/ | Hover, double click, right click, drag, scroll, type, key combos, focus and wait, all without a visible window | Planned |
 | 4 | 004-windows-menus-dialogs/ | Windows, navigate, resize, zoom, menu panels, context menus, sheets, floating panels and dialogs answered through the session | Planned |
 | 5 | 005-ids-tree-diffs/ | Stable ids for every control, the compact tree shape, what-changed diffs, errors with fixes, exit codes, JSON, the session between calls | Planned |
 | 6 | 006-pictures-page-audit/ | Pictures (window, element, before/after) and the audit walk: every page, each control without a name, hand pointer or cut off | Planned |
-| 7 | 007-safety-stand-ins/ | The refusal matrix proven with tests: real library word per call, Do not share, no recording/mic/calendar/mail/ClickUp/Notion/network/keys, stand-ins, no foreign driver, nothing ships on | Planned |
+| 7 | 007-safety-stand-ins/ | The refusal matrix proven with tests: real library word per call, Do not share, no recording/mic/calendar/mail/ClickUp/Notion/network/keys, stand-ins, no foreign driver, nothing ships on | Implemented 2026-12-30, brought forward before 003-006 (parent transition rule 5): build bot19 PASSED, 26 named suites / 507 tests rc=0 (runs/joined/joined-drive-10), real session session-run12 (Start meeting refused exit 13, link stand-in `would open https://invented.invalid/meeting`, terminal stand-in, nothing visible, no process, no home), release search release-search3 clean |
 | 8 | 008-coverage-docs-rehearsal/ | The coverage list executed, catalog/playbook/README/user-guide entries, the operator's rehearsal script, packet validation | Planned |
 
 ### Phase Transition Rules
 1. 001 runs alone and writes the phases after it, small ones that each give something usable. Its research, comparison, command design, safety design and coverage list are done (2026-12-30, lane drive); the way decision is the operator's.
-2. The operator decides the way (open question 1) before any code of 002 is written. 001 recommends way A: a headless bot mode of the app itself, started by the CLI on a throwaway home, Debug-only.
+2. The operator decided the way on 2026-12-30 (open questions below): way A, the hidden bot mode in the app itself, Debug builds only, invented meetings only with no real-library option, no Settings toggle, audit findings to the existing interface finder. 001 had recommended way A.
 3. 002 runs first and alone: a bot opens the app without a window, reads one page, clicks and takes a picture. Nothing later starts before 002's proof test passes.
 4. 003 and 004 build input and surfaces on 002's session; 005 makes ids, tree, diffs and errors uniform across everything 002-004 built; 006 adds pictures and the audit walk on top.
-5. 007 runs after the commands exist, because its refusal matrix tests the commands of 002-006; each earlier phase still carries its own safety requirements (throwaway default, hiddenness proof, no foreign driver).
+5. 007 was planned to run after the commands exist, because its refusal matrix tests the commands of 002-006. **The operator brought it forward to run second, directly after 002 and before 003-006** (order of 2026-12-30, lane drive): after 002 first light, nothing yet stopped a click from reaching the real world, so the stand-ins and refusals had to exist before any further input phase widened what a click can reach. Each earlier phase still carries its own safety requirements (throwaway default, hiddenness proof, no foreign driver).
 6. 008 runs last: it executes the coverage list, writes the docs and the rehearsal script, and validates the packet.
 7. Every phase keeps the shared gates below; a phase that cannot keep one stops and reports instead of shipping around it.
 
@@ -131,11 +131,13 @@ A phase is done when its requirements are met with proof, it is joined, the join
 <!-- ANCHOR:questions -->
 ## 4. OPEN QUESTIONS
 
-| Question | Recommendation (phase 001) | Settled by |
+All five were settled by the operator on 30 December 2026, in person, before any code of phase 002 was written.
+
+| Question | Recommendation (phase 001) | Decision (operator, 2026-12-30) |
 |---|---|---|
-| Which way: the app itself headless (A), a driver process beside it (B), accessibility against a copy (C), or events into the process (D)? | A — a Debug-only headless bot mode of the app itself, started by the CLI on a throwaway home; it reuses the proven `SpeedWalk` guards and the `ui` channel, and C and D fail the named behaviors (see 001 `ways-compared.md`) | Operator |
-| May a bot ever use the real library? | Not in the first version. If ever: an explicit word on every call that touches it, and Do not share still blocks marked meetings | Operator |
-| Should the bot mode be Debug-only (compiles out of Release) or a separate driver binary that even Debug builds lack? | Debug-only in the app: zero bot code in what ships, no entry-point drift; B is the fallback if the operator wants even Debug builds clean, at the cost of mirroring the app entry | Operator |
-| Should a Settings toggle replace the env-var launch gate (the open question packet 058 left)? | Keep the env var for bot mode; a Settings toggle is a visible surface and needs its own design phase | Operator |
-| What happens to audit findings (controls without a name, hand pointer or cut text)? | The audit lists them and exits 1; repairing them stays with the interface-finder loop of packet 149, not this packet | Operator |
+| Which way: the app itself headless (A), a driver process beside it (B), accessibility against a copy (C), or events into the process (D)? | A — a Debug-only headless bot mode of the app itself, started by the CLI on a throwaway home; it reuses the proven `SpeedWalk` guards and the `ui` channel, and C and D fail the named behaviors (see 001 `ways-compared.md`) | **Way A**: the hidden bot mode in the app itself, in Debug builds only |
+| May a bot ever use the real library? | Not in the first version. If ever: an explicit word on every call that touches it, and Do not share still blocks marked meetings | **Made-up meetings only.** The bot works on invented meetings; there is no option for the real library, in this packet or later |
+| Should the bot mode be Debug-only (compiles out of Release) or a separate driver binary that even Debug builds lack? | Debug-only in the app: zero bot code in what ships, no entry-point drift; B is the fallback if the operator wants even Debug builds clean, at the cost of mirroring the app entry | **Debug-only in the app**, as recommended |
+| Should a Settings toggle replace the env-var launch gate (the open question packet 058 left)? | Keep the env var for bot mode; a Settings toggle is a visible surface and needs its own design phase | **No toggle in Settings.** The env-var launch gate stays; no visible surface is added |
+| What happens to audit findings (controls without a name, hand pointer or cut text)? | The audit lists them and exits 1; repairing them stays with the interface-finder loop of packet 149, not this packet | **The existing interface finder** (packet 149's loop) receives what the audit finds; this packet only lists |
 <!-- /ANCHOR:questions -->

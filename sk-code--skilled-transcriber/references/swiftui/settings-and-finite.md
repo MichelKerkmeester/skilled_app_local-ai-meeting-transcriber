@@ -60,6 +60,7 @@ Distilled from `app/AGENTS.md` lines 229-283 before the app contract became a po
 
 ### Settings that delete
 
+- Every delete waits eight seconds under one notice with one undo. `PendingDeletes` in `app/native/sources/native-app/pending-delete.swift` holds the wait (`PendingDeletes.seconds` is 8), a second delete within the seconds joins the first, and the files move only when the wait ends. The notice of `pending-delete-copy.swift` names what was deleted and offers Undo, and Command Z answers through the window undo history under the action name Delete. A new delete path joins this wait instead of removing files at once.
 - A setting that deletes content gets no settings definition. Its row writes through a controller method that only its dialog calls, so no voice command, command line path or synced value can store the choice. Its confirm button carries no shortcut and Cancel answers Return.
 - A deletion that cannot be undone plans once and applies that plan. The plan names the guard that kept each file, and each file is planned again right before it goes. The removal stands in a journal first, so the next run records a file a quit left without its record.
 - A choice that a background run reads at every step stands in a thread safe cell, such as `MeetingAudioCleanupChoiceStore`, that the main actor writes in the same step as the config. A narrower choice counts from the next file on. A wider one ends the run and gets a run of its own. `MeetingAudioCleanupRunCoordinator` lets one run go at a time.

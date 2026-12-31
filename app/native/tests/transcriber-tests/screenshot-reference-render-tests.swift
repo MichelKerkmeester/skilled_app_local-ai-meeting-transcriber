@@ -6402,7 +6402,8 @@ enum ScreenCatalog {
     /// and cut to the part each paragraph is about: past the sidebar, below the window bar,
     /// and past the last row that carries the point. The sidebar stands 196 points and its
     /// hairline one more, so a leading edge of 197 leaves the side navigation out. The Meetings
-    /// picture opens the README, so it alone keeps the whole window.
+    /// picture opens the README, so it alone keeps the whole window. The Calendar page reaches
+    /// the top edge beside the 68 point rail, so its picture cuts at 71 and keeps its head row.
     private static func readmeShots() -> [ScreenshotReferenceRenderTests.Shot] {
         [
             readme(page("readme-overview", "README overview: the finished Quillet beta review on its notes, with the summary, the numbered decisions with their play marks and the action items with their owners, drawn at 1440 by 900 and cut past the sidebar, the path bar, the details rail and the empty foot",
@@ -6414,7 +6415,7 @@ enum ScreenCatalog {
             }, crop: ReadmeCrop(leading: 199, top: 72, trailing: 347, bottom: 170)),
             readme(MeetingsStateShots.readmeFolderPanel("readme-meetings", "README meetings: the week with its coloured lines over the folder tree, and the panel of a folder with its figures, as the whole window with the side navigation"),
                    crop: ReadmeCrop()),
-            readme(readmeCalendarShot(), crop: ReadmeCrop(leading: 199, top: 37, trailing: 0, bottom: 30)),
+            readme(readmeCalendarShot(), crop: ReadmeCrop(leading: 71, top: 0, trailing: 0, bottom: 0)),
             readme(page("readme-transcript", "README transcript: the playing turn with its speaker name over the other turns, the find bar above them and the player with its waveform at the foot, cut past the sidebar and the meeting head",
                         size: NSSize(width: 1225, height: 620)) { fixture in
                 _ = try? fixture.prepareBoardNotesMeeting()
@@ -6578,38 +6579,74 @@ enum ScreenCatalog {
         .transcriberPictureState(.rest)
     }
 
-    /// The Week with the Quillet meeting chosen and its pane open: last time and the open
-    /// tasks of the series stand in the pane beside the coloured week.
+    /// The week with the Quillet weekly sync chosen and its panel open. The column lists the
+    /// invented calendars, every block takes its own calendar's colour, no two blocks of a day
+    /// overlap, and the window ends shortly after the last block of the week.
     private static func readmeCalendarShot() -> ScreenshotReferenceRenderTests.Shot {
         func atDay(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
             Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: day,
                                                        hour: hour, minute: minute))!
         }
         func iso(_ date: Date) -> String { ISO8601DateFormatter().string(from: date) }
-        func meeting(_ id: Int64, _ title: String, day: Int, hour: Int, minute: Int = 0, minutes: Double = 25,
-                     notes: String = "", folderID: Int64? = nil,
+        let work = CalendarShotCalendars.work, personal = CalendarShotCalendars.personal
+        let team = CalendarShotCalendars.team
+        let google = CalendarShotCalendars.google, microsoft = CalendarShotCalendars.microsoft
+        func account(of calendar: CalendarAccountCalendar) -> CalendarAccount {
+            calendar.accountID == google.id ? google : microsoft
+        }
+        func source(of account: CalendarAccount) -> UnifiedCalendarEvent.CalendarSource {
+            account.provider == .microsoft ? .microsoftCalendar : .googleCalendar
+        }
+        func meeting(_ id: Int64, _ title: String, day: Int, hour: Int, minute: Int = 0, minutes: Double,
+                     notes: String = "", folderID: Int64? = nil, eventID: String? = nil,
                      occurrence: CalendarOccurrenceReference? = nil) -> MeetingRecord {
             MeetingRecord(id: id, title: title, startTime: iso(atDay(day, hour, minute)),
                           durationSeconds: minutes * 60, rawTranscript: "", formattedNotes: notes,
-                          wordCount: 0, folderID: folderID, calendarEventID: occurrence?.eventID,
+                          wordCount: 0, folderID: folderID, calendarEventID: eventID ?? occurrence?.eventID,
                           calendarOccurrence: occurrence, micAudioPath: nil, systemAudioPath: nil,
                           status: .completed)
         }
-        func occurrence(_ series: String, _ eventID: String) -> CalendarOccurrenceReference {
-            CalendarOccurrenceReference(provider: .googleCalendar, calendarID: "work", eventID: eventID,
-                                        seriesID: series, originalStartTime: atDay(3, 14))
+        /// A coming event on one of the seeded calendars, in that calendar's own colour and name.
+        func event(_ id: String, _ title: String, day: Int, hour: Int, minute: Int = 0, minutes: Double,
+                   calendar: CalendarAccountCalendar, series: String? = nil,
+                   attendees: [String]) -> UnifiedCalendarEvent {
+            let account = account(of: calendar)
+            var event = UnifiedCalendarEvent(
+                id: id, title: title, startDate: atDay(day, hour, minute),
+                endDate: atDay(day, hour, minute).addingTimeInterval(minutes * 60),
+                isAllDay: false, source: source(of: account), calendarID: calendar.id,
+                meetingURL: URL(string: "https://meet.example.com/fixture"),
+                attendees: attendees.compactMap {
+                    CalendarAttendee(identifier: $0, displayName: $0, emailAddress: nil)
+                })
+            event.accountID = account.id
+            event.calendarName = calendar.name
+            event.calendarColorHex = calendar.colorHex
+            event.canModify = calendar.canWrite
+            if let series {
+                event.calendarOccurrence = CalendarOccurrenceReference(
+                    provider: account.provider == .microsoft ? .microsoftCalendar : .googleCalendar,
+                    calendarID: calendar.id, eventID: id, seriesID: series,
+                    originalStartTime: atDay(day, hour, minute))
+            }
+            return event
         }
-        func event(_ id: String, _ title: String, day: Int, hour: Int, minute: Int = 0, minutes: Double = 30,
-                   series: String, attendees: [String]) -> UnifiedCalendarEvent {
-            UnifiedCalendarEvent(id: id, title: title, startDate: atDay(day, hour, minute),
-                                 endDate: atDay(day, hour, minute).addingTimeInterval(minutes * 60),
-                                 isAllDay: false, source: .googleCalendar, calendarID: "work",
-                                 calendarOccurrence: occurrence(series, id),
-                                 meetingURL: URL(string: "https://meet.example.com/fixture"),
-                                 attendees: attendees.compactMap {
-                                     CalendarAttendee(identifier: $0, displayName: $0, emailAddress: nil)
-                                 })
+        /// The past event a recorded meeting stands for, so its block takes that calendar's colour.
+        func pastEvent(_ id: String, _ title: String, day: Int, hour: Int, minute: Int = 0, minutes: Double,
+                       calendar: CalendarAccountCalendar) -> UnifiedCalendarEvent {
+            let account = account(of: calendar)
+            var event = UnifiedCalendarEvent(
+                id: id, title: title, startDate: atDay(day, hour, minute),
+                endDate: atDay(day, hour, minute).addingTimeInterval(minutes * 60),
+                isAllDay: false, source: source(of: account), calendarID: calendar.id,
+                meetingURL: URL(string: "https://meet.example.com/fixture"))
+            event.accountID = account.id
+            event.calendarName = calendar.name
+            event.calendarColorHex = calendar.colorHex
+            event.canModify = calendar.canWrite
+            return event
         }
+
         let quilletNotes = """
         ## Summary
         We chose the second layout.
@@ -6620,67 +6657,72 @@ enum ScreenCatalog {
         - [x] Draft the first layout
         - [ ] Check the header in a small window
         """
+        let quilletSeries = CalendarOccurrenceReference(
+            provider: .googleCalendar, calendarID: work.id, eventID: "quillet-3",
+            seriesID: "quillet-weekly", originalStartTime: atDay(3, 14))
         var input = CalendarPageRenderInput(
             now: atDay(10, 13, 35),
             recorded: [
-                meeting(301, "Quillet weekly sync", day: 1, hour: 13, minutes: 30, folderID: 5),
-                meeting(304, "Telodo roadmap sync", day: 7, hour: 16, minute: 45, minutes: 75, folderID: 2),
-                meeting(305, "Brennix onboarding", day: 8, hour: 10, minute: 30, minutes: 90, folderID: 1),
-                meeting(306, "Quillet design review", day: 9, hour: 9, minute: 53, minutes: 45,
-                        notes: "## Summary\nWe chose the second layout. Shorten the header by one line.\n\n## Action items\n- [ ] Send the second layout to Jordan {owner=Sam Ortega, due=2026-12-11}\n- [ ] Cut one line from the header {owner=Jordan Vale}\n- [ ] Check the header in a small window {owner=Sam Ortega}\n",
-                        folderID: 5),
-                meeting(307, "Orvel budget review", day: 9, hour: 14, minutes: 75,
-                        notes: "## Summary\nTravel is within budget. Tools move to January.\n", folderID: 3),
-                meeting(308, "Zorvane quarterly planning", day: 10, hour: 9, minute: 53, minutes: 70, folderID: 4),
-                meeting(309, "Halvik launch standup", day: 10, hour: 11, minute: 3, minutes: 24, folderID: 7),
+                meeting(305, "Brennix onboarding", day: 7, hour: 9, minute: 30, minutes: 60,
+                        folderID: 1, eventID: "brennix-7"),
+                meeting(304, "Telodo roadmap", day: 7, hour: 16, minute: 45, minutes: 75,
+                        folderID: 2, eventID: "telodo-7"),
+                meeting(312, "Brennix training", day: 8, hour: 10, minute: 30, minutes: 90,
+                        folderID: 1, eventID: "brennix-8"),
+                meeting(306, "Quillet review", day: 9, hour: 9, minute: 30, minutes: 60,
+                        folderID: 5, eventID: "quillet-9"),
+                meeting(307, "Orvel budget", day: 9, hour: 14, minutes: 75,
+                        notes: "## Summary\nTravel is within budget. Tools move to January.\n",
+                        folderID: 3, eventID: "orvel-9"),
+                meeting(308, "Zorvane planning", day: 10, hour: 9, minute: 30, minutes: 70,
+                        folderID: 4, eventID: "zorvane-10"),
+                meeting(309, "Halvik standup", day: 10, hour: 11, minutes: 60,
+                        folderID: 7, eventID: "halvik-10"),
             ],
             seriesMeetings: [
                 meeting(311, "Quillet weekly sync", day: 3, hour: 14, minutes: 30, notes: quilletNotes,
-                        folderID: 5, occurrence: occurrence("quillet-weekly", "quillet-3")),
-                meeting(314, "Brennix training", day: 4, hour: 10, minutes: 60, folderID: 1,
-                        occurrence: occurrence("brennix-4", "brennix-4")),
-                meeting(315, "Halvik launch standup", day: 7, hour: 11, minutes: 30, folderID: 7,
-                        occurrence: occurrence("halvik", "halvik-7")),
-                meeting(316, "Orvel budget review", day: 2, hour: 14, minutes: 45,
-                        notes: "## Summary\nTravel is within budget. Tools move to January.\n", folderID: 3,
-                        occurrence: occurrence("orvel-budget", "orvel-2")),
+                        folderID: 5, occurrence: quilletSeries),
             ],
             events: [
-                event("team-10", "Team check-in", day: 10, hour: 13, minute: 35, minutes: 20,
-                      series: "team-checkin", attendees: ["Jordan Vale", "Sam Ortega"]),
-                event("quillet-10", "Quillet weekly sync", day: 10, hour: 14, minutes: 45,
-                      series: "quillet-weekly", attendees: ["Sam Ortega", "Jordan Vale", "Avery Quinn"]),
-                event("silparth-10", "Silparth hiring loop", day: 10, hour: 16, minutes: 60,
-                      series: "silparth-loop", attendees: ["Jordan Vale"]),
-                event("telodo-10", "Telodo roadmap sync", day: 10, hour: 17, minutes: 45,
-                      series: "telodo-roadmap", attendees: ["Avery Quinn", "Sam Ortega"]),
-                event("brennix-11", "Brennix training", day: 11, hour: 10, minutes: 90,
-                      series: "brennix-training", attendees: ["Avery Quinn", "Jordan Vale"]),
-                event("orvel-17", "Orvel budget review", day: 17, hour: 14, minutes: 45,
-                      series: "orvel-budget", attendees: ["Avery Quinn"]),
+                event("quillet-10", "Quillet weekly sync", day: 10, hour: 14, minutes: 60,
+                      calendar: work, series: "quillet-weekly",
+                      attendees: ["Sam Ortega", "Jordan Vale", "Avery Quinn"]),
+                event("silparth-10", "Silparth hiring", day: 10, hour: 16, minutes: 60,
+                      calendar: personal, attendees: ["Jordan Vale"]),
+                event("telodo-10", "Telodo check-in", day: 10, hour: 17, minute: 15, minutes: 60,
+                      calendar: team, attendees: ["Avery Quinn", "Sam Ortega"]),
+                event("demo-11", "Product demo", day: 11, hour: 10, minutes: 90,
+                      calendar: team, attendees: ["Avery Quinn", "Jordan Vale"]),
+                pastEvent("brennix-7", "Brennix onboarding", day: 7, hour: 9, minute: 30, minutes: 60,
+                          calendar: work),
+                pastEvent("telodo-7", "Telodo roadmap", day: 7, hour: 16, minute: 45, minutes: 75,
+                          calendar: personal),
+                pastEvent("brennix-8", "Brennix training", day: 8, hour: 10, minute: 30, minutes: 90,
+                          calendar: team),
+                pastEvent("quillet-9", "Quillet review", day: 9, hour: 9, minute: 30, minutes: 60,
+                          calendar: work),
+                pastEvent("orvel-9", "Orvel budget", day: 9, hour: 14, minutes: 75,
+                          calendar: personal),
+                pastEvent("zorvane-10", "Zorvane planning", day: 10, hour: 9, minute: 30, minutes: 70,
+                          calendar: work),
+                pastEvent("halvik-10", "Halvik standup", day: 10, hour: 11, minutes: 60,
+                          calendar: team),
             ],
-            attendeesByMeeting: [
-                301: ["Sam Ortega", "Jordan Vale", "Avery Quinn"],
-                306: ["Sam Ortega", "Jordan Vale"],
-                307: ["Avery Quinn", "Jordan Vale"],
-                308: ["Avery Quinn", "Jordan Vale"],
-                309: ["Avery Quinn", "Jordan Vale"],
-            ],
-            folderNames: [1: "Brennix", 2: "Telodo", 3: "Orvel", 4: "Zorvane", 5: "Quillet", 6: "Silparth", 7: "Halvik"],
+            folderNames: [1: "Brennix", 2: "Telodo", 3: "Orvel", 4: "Zorvane", 5: "Quillet", 7: "Halvik"],
             folderTree: [(id: 4, parentID: nil), (id: 1, parentID: nil), (id: 3, parentID: nil),
-                         (id: 5, parentID: nil), (id: 7, parentID: nil), (id: 2, parentID: nil),
-                         (id: 6, parentID: nil)])
-        input.segment = .week
-        input.chosenBlockID = .event("quillet-10")
-        input.opensPane = true
+                         (id: 5, parentID: nil), (id: 7, parentID: nil), (id: 2, parentID: nil)])
         let now = input.now
+        // The coming event of the week the picture chooses, so its panel opens beside the grid.
+        // Its calendar may be written, so the panel offers the edit pencil beside the folder.
+        let chosen = input.events.first { $0.id == "quillet-10" }
+            .map { CalendarScreenPanelContent.block(.event(CalendarAnswers.key($0))) }
         return ScreenshotReferenceRenderTests.Shot(
-            name: "readme-calendar", state: "README calendar: the week of 7 to 13 December 2026 with its coloured blocks and the Quillet weekly sync chosen, its last time and open tasks in the pane at the right",
-            size: NSSize(width: 1225, height: 800),
+            name: "readme-calendar", state: "README calendar: the week of 7 to 13 December 2026 on the page a person sees, with the calendar column listing its calendars, blocks coloured by their own calendar and the Quillet weekly sync chosen, its folder, last time and open tasks in the panel at the right",
+            size: NSSize(width: 1440, height: 640),
             prepare: { fixture in
+                CalendarShotCalendars.seed(fixture)
                 fixture.appState.selectedTab = .calendar
-                // This picture documents the old page, so it names its choice itself.
-                fixture.appState.usesCalendarScreen = false
+                fixture.appState.usesCalendarScreen = true
                 fixture.appState.calendarPageDay = Calendar.current.startOfDay(for: now)
                 fixture.appState.totalMeetingCount = 37
                 if let folderID = fixture.folderID("Client projects") {
@@ -6691,7 +6733,8 @@ enum ScreenCatalog {
             view: { fixture in
                 AnyView(fixture.dashboard
                     .environment(\.calendarPageNow, now)
-                    .environment(\.calendarPageRenderInput, input))
+                    .environment(\.calendarPageRenderInput, input)
+                    .environment(\.calendarScreenInitialChoice, chosen))
             })
     }
 

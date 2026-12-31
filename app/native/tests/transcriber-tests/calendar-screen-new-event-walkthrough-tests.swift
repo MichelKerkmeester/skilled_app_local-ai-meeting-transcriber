@@ -102,19 +102,13 @@ struct CalendarScreenNewEventWalkthroughTests {
         draft.event.guests = [CalendarDraftGuest(email: "jordan@example.com", name: "Jordan Vale")]
         draft.event.addMeet = true
         model.updateDraft(draft)
-        #expect(provider.writes.isEmpty, "nothing is written before Save")
-        // Save hands the draft to the gate; with a guest it asks before mail goes.
-        let proposal = CalendarEditProposal(
-            kind: .create, event: nil, draft: draft.event,
-            target: CalendarEventWriteTarget(account: Self.google, calendar: Self.calendar()))
-        draft.saving = proposal.id
-        model.updateDraft(draft)
-        gate.submit(proposal)
-        #expect(provider.writes.isEmpty, "nothing is written before the mail question is answered")
-        #expect(gate.question != nil, "a guest asks before mail goes")
-        gate.answer(.quiet)
+        #expect(provider.writes.isEmpty, "nothing is written before the save choice")
+        // Save without mail in the send button's arrow menu is the yes; no second mail card follows.
+        model.trigger(.saveQuietButton)
+        #expect(gate.question == nil, "the explicit quiet choice asked about mail again")
         await gate.work?.value
         #expect(provider.writes.count == 1, "one write after the yes")
+        #expect(provider.writes.first?.query.contains("sendUpdates=none") == true)
         #expect(!model.holdsDraft, "the form closes after the save")
     }
 
@@ -133,12 +127,7 @@ struct CalendarScreenNewEventWalkthroughTests {
         draft.event.title = "Quillet follow-up"
         model.updateDraft(draft)
         provider.refusesNext = 500
-        let proposal = CalendarEditProposal(
-            kind: .create, event: nil, draft: draft.event,
-            target: CalendarEventWriteTarget(account: Self.google, calendar: Self.calendar()))
-        draft.saving = proposal.id
-        model.updateDraft(draft)
-        gate.submit(proposal)
+        model.trigger(.commandReturn)
         await gate.work?.value
         #expect(model.holdsDraft, "the form stays open after a failure")
         guard case .draft(let kept) = model.panelContent else {
@@ -162,6 +151,74 @@ struct CalendarScreenNewEventWalkthroughTests {
         #expect(!model.holdsDraft)
         #expect(provider.writes.isEmpty, "Escape wrote nothing")
         #expect(provider.requests.isEmpty, "Escape reached no calendar")
+    }
+
+    // MARK: 2b. A failed write is retried under its own id
+
+    @Test("a failed write is tried again under the same id by every trigger")
+    func failedWriteRetriesUnderSameID() async throws {
+        for trigger in [CalendarSaveTrigger.commandReturn, .clickAway, .returnInField, .sendButton] {
+            let (fixture, provider, model, gate) = try Self.rig()
+            let actions = CalendarScreenActions(context: CalendarScreenContext(
+                appState: fixture.appState, controller: fixture.controller, model: model, gate: gate,
+                span: CalendarScreenSpan.make(mode: .week, anchor: Self.date(10), gridWidth: 900, calendar: .current),
+                data: CalendarScreenData(), now: Self.now))
+            actions.newEvent()
+            guard case .draft = model.panelContent else {
+                Issue.record("no draft")
+                continue
+            }
+            model.editDraft {
+                $0.event.title = "Quillet follow-up"
+                if trigger == .sendButton {
+                    $0.event.guests = [CalendarDraftGuest(email: "jordan@example.com", name: "Jordan Vale")]
+                }
+            }
+            // The stand-in writes and then loses the answer.
+            provider.losesNextAnswer = true
+            model.trigger(trigger == .sendButton ? .sendButton : .commandReturn)
+            await gate.work?.value
+            #expect(gate.failure?.mayHaveLanded == true, "\(trigger): the loss was not marked")
+            #expect(provider.events.count == 1)
+            // The next trigger retries the same change under the same id.
+            model.trigger(trigger)
+            await gate.work?.value
+            #expect(gate.failure == nil, "\(trigger): the retry failed again")
+            #expect(provider.events.count == 1, "\(trigger) made a second event")
+            #expect(provider.writes.filter { $0.method == "POST" }.count == 1,
+                    "\(trigger) posted the create twice")
+            #expect(!model.holdsDraft, "\(trigger): the form did not close after the retry")
+        }
+    }
+
+    @Test("a changed draft after a lost answer looks under the old id before making anything")
+    func changedDraftAfterLostAnswerLooksUnderOldID() async throws {
+        let (fixture, provider, model, gate) = try Self.rig()
+        let actions = CalendarScreenActions(context: CalendarScreenContext(
+            appState: fixture.appState, controller: fixture.controller, model: model, gate: gate,
+            span: CalendarScreenSpan.make(mode: .week, anchor: Self.date(10), gridWidth: 900, calendar: .current),
+            data: CalendarScreenData(), now: Self.now))
+        actions.newEvent()
+        guard case .draft = model.panelContent else {
+            Issue.record("no draft")
+            return
+        }
+        model.editDraft { $0.event.title = "Quillet follow-up" }
+        provider.losesNextAnswer = true
+        model.trigger(.commandReturn)
+        await gate.work?.value
+        #expect(gate.failure?.mayHaveLanded == true)
+        #expect(provider.events.count == 1)
+        // The person changes the draft: the failed try ends, but its id stays while it may have
+        // landed, so the next write looks for the event under it first.
+        model.editDraft { $0.event.title = "Other words" }
+        #expect(gate.failure == nil)
+        model.trigger(.commandReturn)
+        await gate.work?.value
+        #expect(provider.events.count == 1, "a second event was made over the first")
+        #expect(provider.writes.filter { $0.method == "POST" }.count == 1, "the create was posted twice")
+        #expect(gate.failure?.message.contains(CalendarCopy.Write.alreadyMade) == true)
+        #expect(model.holdsDraft, "the form did not stay with the reason")
     }
 
     // MARK: 3. No write access

@@ -344,8 +344,8 @@ struct CalendarReachOpenTests {
             try await page.press("\r", 36)
             await page.probe.settle()
             #expect(page.model.holdsDraft, "Actions made no new event at \(width)")
-            page.model.clearChoice()
-            await page.probe.settle()
+            // Neither way reads the width, so the first head that hides its button proves both.
+            break
         }
         #expect(provedHidden, "no tried width hid the head's button beside the join button")
     }

@@ -560,8 +560,8 @@ public final class TranscriberController: NSObject {
     /// The shortcut save still landing, held past the settings page so a section
     /// switch neither loses it nor lets a second save start beside it.
     let shortcutCommits = ShortcutCommitStore()
-    private let computerUseRecorder = RouteAwareDictationRecorder()
-    private let dictationRecorder = RouteAwareDictationRecorder()
+    private let computerUseRecorder = ControllerExternalServices.computerUseRecorder
+    private let dictationRecorder = ControllerExternalServices.dictationRecorder
     private let dictationCorrectionMonitor = DictationCorrectionMonitor()
     private let dictionarySuggestionPrompt = DictionarySuggestionPromptController()
     private var activeDictionarySuggestionPromptKey: String?
@@ -608,7 +608,7 @@ public final class TranscriberController: NSObject {
     )
     private let dictationLatencyTimestampFormatter = ISO8601DateFormatter()
     private let indicator: FloatingIndicatorController
-    private let calendarMonitor = CalendarMonitor()
+    private let calendarMonitor = ControllerExternalServices.calendarMonitor
     private let calendarEventQuery = CalendarEventQuery()
     /// What the Mac and each account last said, and what was already done with their meetings.
     /// `CalendarMeetings` decides from these what is shown and what may be acted on.
@@ -616,15 +616,15 @@ public final class TranscriberController: NSObject {
     /// The write layer of the Calendar page, kept here so undo still works after the page was left.
     var calendarScreenWriter: CalendarWriter?
     /// How a join opens its link. A test replaces it, so it never starts a browser.
-    var openMeetingURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
+    var openMeetingURL: (URL) -> Void = ControllerExternalServices.openMeetingURL
     private(set) var calendarKeys = CalendarMeetingKeys()
     /// The meetings of a series on the Mac that stored ones were compared with, by `CalendarAnswers.key`.
     private var followedSeriesKeys: Set<String> = []
     /// The coming meetings whose pages have the people of every calendar, by `CalendarAnswers.key`.
     private var meetingsWithAllPeople: Set<String> = []
     /// EventKit in the app; the screenshot harness sets invented calendars.
-    var calendarReader = CalendarReader.eventKit
-    var openCalendarPrivacy: () -> Void = { CalendarIntegration.openPrivacy() }
+    var calendarReader = ControllerExternalServices.calendarReader
+    var openCalendarPrivacy: () -> Void = ControllerExternalServices.openCalendarPrivacy
     private let meetingMonitor = MeetingMonitor()
     private let meetingNotification = MeetingNotificationController()
     private let meetingSourceWindowLocator = MeetingSourceWindowLocator()
@@ -1014,14 +1014,14 @@ public final class TranscriberController: NSObject {
         runtime: RuntimePaths,
         dictationStore: DictationStore? = nil,
         configStore: ConfigStore = ConfigStore(),
-        meetingHookDispatcher: MeetingHookDispatching = MeetingHookRunner(),
-        meetingMarkdownAutoExporter: MeetingMarkdownAutoExporting = MeetingMarkdownAutoExporter(),
-        launchAtLoginManager: LaunchAtLoginManaging = SystemLaunchAtLoginManager(),
-        audioDuckingController: AudioDuckingManaging = AudioDuckingController(),
-        dictationAudioRoutingController: DictationAudioRouting = DictationAudioRouteController(),
-        downloadedBackendOptions: @escaping () -> [BackendOption] = { BackendOption.downloaded },
+        meetingHookDispatcher: MeetingHookDispatching = ControllerExternalServices.meetingHookDispatcher,
+        meetingMarkdownAutoExporter: MeetingMarkdownAutoExporting = ControllerExternalServices.meetingMarkdownAutoExporter,
+        launchAtLoginManager: LaunchAtLoginManaging = ControllerExternalServices.launchAtLoginManager,
+        audioDuckingController: AudioDuckingManaging = ControllerExternalServices.audioDuckingController,
+        dictationAudioRoutingController: DictationAudioRouting = ControllerExternalServices.dictationAudioRoutingController,
+        downloadedBackendOptions: @escaping () -> [BackendOption] = ControllerExternalServices.downloadedBackendOptions,
         modelOSVersion: OperatingSystemVersion = BackendOption.currentOSVersion,
-        hotkeyMonitor: HotkeyMonitor = HotkeyMonitor(),
+        hotkeyMonitor: HotkeyMonitor = ControllerExternalServices.hotkeyMonitor,
         indicator: FloatingIndicatorController? = nil
     ) {
         self.hotkeyMonitor = hotkeyMonitor
@@ -1088,8 +1088,8 @@ public final class TranscriberController: NSObject {
             $0.backend == loadedConfig.meetingSummaryBackend
         }) ?? .chatGPT
         self.selectedPostProcessorBackend = loadedPostProcessorBackend
-        self.indicator = indicator ?? FloatingIndicatorController(configStore: configStore)
-        ComputerUseCursorOverlay.shared.attachIndicator(self.indicator)
+        self.indicator = indicator ?? ControllerExternalServices.makeIndicator(configStore: configStore)
+        ControllerExternalServices.attachIndicator(self.indicator)
         super.init()
         appState.onMeetingPageOpened = { [weak self] id in self?.globalSearchRecents.recordMeeting(id) }
         appState.meetingLevel.power = { [weak self] in self?.activeMeetingSession?.currentPower() ?? -160 }
@@ -1122,6 +1122,7 @@ public final class TranscriberController: NSObject {
     }
 
     func start() {
+        if ControllerExternalServices.refuseControllerStart() { return }
         hasStarted = true
         adoptMovedSkillPaths()
         MeetingCopyGate.liveState = { [weak self] in
@@ -10377,6 +10378,11 @@ public final class TranscriberController: NSObject {
 
     @MainActor
     func shouldTerminateApplication() -> Bool {
+        // A calendar draft uses the same shared leave question as every other exit. The gate
+        // asks again after a write or discard releases this destination.
+        if let guardSave = appState.calendarSaveGuard, !guardSave(.quit, .quit) {
+            return false
+        }
         let state = meetingTerminationState
         let messageText: String
         let informativeText: String
@@ -10478,6 +10484,7 @@ public final class TranscriberController: NSObject {
     }
 
     @objc func startMeetingScreenRecording() {
+        if ControllerExternalServices.refuseScreenCapture() { return }
         guard let session = activeMeetingSession, let id = activeMeetingID, !session.isPaused else { return }
         guard let window = alertPresentationWindow(showHistoryIfNeeded: true) else {
             meetingScreenRecording.messageMeetingID = id
@@ -10586,6 +10593,7 @@ public final class TranscriberController: NSObject {
         folderID: Int64? = nil,
         call: MeetingCandidate? = nil
     ) -> Bool {
+        if ControllerExternalServices.refuseMeetingStart(title: title) { return false }
         guard ensureOnboardingBeforeDashboard() else { return false }
         if isMeetingRecording() {
             if presentation.presentsHistoryWindow {
@@ -10637,6 +10645,7 @@ public final class TranscriberController: NSObject {
         continuing keptMeetingID: Int64? = nil,
         call: MeetingCandidate? = nil
     ) -> Bool {
+        if ControllerExternalServices.refuseMeetingStart(title: title) { return false }
         stopVoiceTestForMeetingStart()
         // A live meeting needs the model the automatic pass holds, so it never
         // starts behind one. The pass guard keeps the earlier transcript. A
@@ -15799,6 +15808,7 @@ public final class TranscriberController: NSObject {
     }
 
     private func handlePrepare() {
+        if ControllerExternalServices.refuseDictationStart() { return }
         if shouldRejectDictationForComputerUseActivity() { return }
         guard canBeginDictationInteraction,
               FeaturePermission.missingForRecording(currentOnboardingPermissionSnapshot(),
@@ -15826,6 +15836,7 @@ public final class TranscriberController: NSObject {
     }
 
     private func handleArm() {
+        if ControllerExternalServices.refuseDictationStart() { return }
         if shouldRejectDictationForComputerUseActivity() { return }
         guard canBeginDictationInteraction else { return }
         guard ensureDictationBackendReady() else { return }
@@ -16763,6 +16774,7 @@ public final class TranscriberController: NSObject {
     }
 
     private func handleStart() {
+        if ControllerExternalServices.refuseDictationStart() { return }
         if shouldRejectDictationForComputerUseActivity() { return }
         if dictationWaitsForMeeting(held: true) { return }
         guard canBeginDictationInteraction else { return }
@@ -17017,6 +17029,7 @@ public final class TranscriberController: NSObject {
 
     @discardableResult
     private func handleToggleStart(outputMode: DictationOutputMode? = nil) -> Bool {
+        if ControllerExternalServices.refuseDictationStart() { return false }
         if shouldRejectDictationForComputerUseActivity() { return false }
         if dictationWaitsForMeeting(held: false) { return false }
         guard canBeginDictationInteraction else { return false }
@@ -19414,15 +19427,15 @@ public final class TranscriberController: NSObject {
         dictationAudioSessionManager.currentPower()
     }
 
-    var calendarAccountStore = CalendarAccountStore.shared
-    var calendarWriteConsentStore = CalendarWriteConsentStore.shared
-    var microsoftCalendarConfiguredProvider: () -> Bool = { MicrosoftCalendarAuthSettings.load().isConfigured }
-    var microsoftCalendarClientIDProvider: () -> String = { MicrosoftCalendarAuthSettings.load().clientID }
-    var calendarHTTPTransport: CalendarHTTPTransport = CalendarHTTP.urlSession
+    var calendarAccountStore = ControllerExternalServices.calendarAccountStore
+    var calendarWriteConsentStore = ControllerExternalServices.calendarWriteConsentStore
+    var microsoftCalendarConfiguredProvider: () -> Bool = ControllerExternalServices.microsoftCalendarConfiguredProvider
+    var microsoftCalendarClientIDProvider: () -> String = ControllerExternalServices.microsoftCalendarClientIDProvider
+    var calendarHTTPTransport: CalendarHTTPTransport = ControllerExternalServices.calendarHTTPTransport
     /// Tests and previews inject their own account fetcher; nil uses the provider clients.
-    var calendarAccountFetcher: CalendarAccountLoop.AccountFetcher?
+    var calendarAccountFetcher: CalendarAccountLoop.AccountFetcher? = ControllerExternalServices.calendarAccountFetcher
     /// The same for reading one event by its ID.
-    var calendarEventLookup: (@MainActor (CalendarAccount, UnifiedCalendarEvent) async throws -> UnifiedCalendarEvent?)?
+    var calendarEventLookup: (@MainActor (CalendarAccount, UnifiedCalendarEvent) async throws -> UnifiedCalendarEvent?)? = ControllerExternalServices.calendarEventLookup
 }
 
 extension TranscriberController {
@@ -19462,6 +19475,16 @@ extension TranscriberController {
     /// Shows a saved, answered or deleted event at once and then reads the calendars again, so the
     /// next edit never starts from what the event was before.
     func calendarEventChanged(_ change: CalendarEventChange) {
+        // An event made or changed in this app keeps showing on the Calendar page, also with its
+        // switch off; a deleted one is forgotten again.
+        switch change {
+        case .saved(let event):
+            if let event {
+                CalendarScreenKeptEvents.remember(CalendarAnswers.key(event), at: Date(), in: .standard)
+            }
+        case .deleted(let event):
+            CalendarScreenKeptEvents.forget(CalendarAnswers.key(event), in: .standard)
+        }
         calendarAnswers.apply(change, at: Date())
         publishUpcomingCalendarEvents()
         checkPromptsWhileMonitoring()
@@ -19470,6 +19493,23 @@ extension TranscriberController {
 
     private func refreshCalendarEventsSoon() {
         Task { await refreshCalendarEventsAndPrompts() }
+    }
+
+    func requestCalendarWriteConsent(_ account: CalendarAccount, _ granted: Bool) {
+        guard granted, account.provider == .google else {
+            return setCalendarAccountWriteConsent(account.id, granted)
+        }
+        Task { @MainActor in
+            do {
+                _ = try await GoogleCalendarAuthManager.shared.signIn(editing: true, expected: account.email)
+                guard calendarAccountStore.load().contains(where: { $0.id == account.id && $0.isEnabled }) else { return }
+                setCalendarAccountWriteConsent(account.id, true)
+                await refreshCalendarAccountCalendars(for: account)
+                await refreshCalendarEventsAndPrompts()
+            } catch {
+                presentErrorAlert(title: "Google was not connected", message: error.localizedDescription)
+            }
+        }
     }
 
     func setCalendarAccountWriteConsent(_ accountID: String, _ granted: Bool) {
@@ -19491,12 +19531,10 @@ extension TranscriberController {
             return
         }
         do {
-            try await auth.signIn(editing: false)
-            let client = GoogleCalendarClient()
-            let list = try? await client.fetchCalendarList()
-            let primary = list?.first(where: \.isPrimary) ?? list?.first
-            let email = [primary?.summary, primary?.id].compactMap { $0 }.first { $0.contains("@") } ?? "Google account"
-            let account = CalendarAccount(email: email, provider: .google)
+            let existing = calendarAccountStore.load().first { $0.provider == .google }
+            let email = try await auth.signIn(editing: false, expected: existing?.email)
+            let account = existing ?? CalendarAccount(email: email, provider: .google)
+            setCalendarAccountWriteConsent(account.id, false)
             addCalendarAccount(account)
             await refreshCalendarAccountCalendars(for: account)
             await refreshCalendarEventsAndPrompts()
@@ -19581,7 +19619,7 @@ extension TranscriberController {
             return CalendarAccountFetchResult()
         case .google:
             let client = GoogleCalendarClient()
-            let summaries = try await client.fetchCalendarList()
+            let summaries = try await client.fetchCalendarList(expected: account.email)
             let calendars = summaries.map { summary in
                 CalendarAccountCalendar(
                     id: summary.id,
@@ -19641,8 +19679,8 @@ extension TranscriberController {
         case .google:
             return GoogleCalendarWriteClient(
                 transport: calendarHTTPTransport,
-                tokenProvider: { _, _ in
-                    try await GoogleCalendarAuthManager.shared.validAccessToken()
+                tokenProvider: { account, fresh in
+                    try await GoogleCalendarAuthManager.shared.validAccessToken(forceRefresh: fresh, expected: account.email)
                 },
                 isWriteConsented: isWriteConsented
             )
@@ -19666,7 +19704,17 @@ extension TranscriberController {
     /// The events of one shown range for the Calendar page, merged into one entry per meeting.
     /// It holds its own answer apart from `calendarAnswers`, so no upcoming list, reminder or
     /// automatic recording can see it. A source that fails names itself and holds back no other.
-    func calendarPageEvents(in range: DateInterval, disabledIDs: Set<String>) async -> CalendarRangeAnswer {
+    ///
+    /// The older page calls this with only the range and the Settings-off calendars and keeps
+    /// today's behaviour: the link filter follows `calendar_meeting_links_only`. The new page
+    /// passes its own choices: the calendars it may read, its own switch, the keys that always
+    /// show, and whether a copy from a calendar on in Settings wins a dedup.
+    func calendarPageEvents(in range: DateInterval, disabledIDs: Set<String>,
+                            linksOnly: Bool? = nil,
+                            alwaysShownKeys: Set<String> = [],
+                            prefersSettingsOnCopies: Bool = false,
+                            countsHiddenEvents: Bool = false
+    ) async -> CalendarRangeAnswer {
         let reader = calendarReader
         let macTask = Task.detached(priority: .utility) {
             reader.eventsInRange(range, disabledIDs)
@@ -19706,13 +19754,29 @@ extension TranscriberController {
                 failures.append("\(account.email): some calendars could not be read")
             }
         }
+        let links = linksOnly ?? appState.config.calendarMeetingLinksOnly
+        let settingsOff = prefersSettingsOnCopies ? Set(appState.config.disabledCalendarIDs) : []
         let events = CalendarRangeMerger.merge(
             groups,
             hiddenIDs: appState.hiddenCalendarEventIDs,
-            linksOnly: appState.config.calendarMeetingLinksOnly)
+            linksOnly: links,
+            alwaysShownKeys: alwaysShownKeys,
+            settingsOffCalendarIDs: settingsOff)
         // The meeting links filter is about joining, which an all day event is not for.
-        let allDayEvents = CalendarRangeMerger.merge(groups, hiddenIDs: appState.hiddenCalendarEventIDs, allDay: true)
-        return CalendarRangeAnswer(events: events, failures: failures, allDayEvents: allDayEvents)
+        let allDayEvents = CalendarRangeMerger.merge(
+            groups, hiddenIDs: appState.hiddenCalendarEventIDs, allDay: true,
+            settingsOffCalendarIDs: settingsOff)
+        // What the switch holds back, once copies are merged, so the page can say how many.
+        // One counting pass over the same copies, not a second merge to subtract counts.
+        var hiddenCount = 0
+        if countsHiddenEvents && links {
+            hiddenCount = CalendarRangeMerger.heldBackCount(
+                groups,
+                hiddenIDs: appState.hiddenCalendarEventIDs,
+                alwaysShownKeys: alwaysShownKeys)
+        }
+        return CalendarRangeAnswer(
+            events: events, failures: failures, allDayEvents: allDayEvents, hiddenEventCount: hiddenCount)
     }
 
     /// One account's events for the Calendar page range, in the page's own read: Google
@@ -19726,7 +19790,7 @@ extension TranscriberController {
             return CalendarAccountFetchResult()
         case .google:
             let client = GoogleCalendarClient()
-            let summaries = try await client.fetchCalendarList()
+            let summaries = try await client.fetchCalendarList(expected: account.email)
             let calendars = summaries.map { summary in
                 CalendarAccountCalendar(
                     id: summary.id,

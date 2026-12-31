@@ -41,7 +41,7 @@ When no live meeting has that id the command fails with a not found error. The `
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-cli/cli.swift` | Handler | line 626: MeetingsGetCommand takes the id, reads the applied speaker names and emits the detail payload |
+| `native/sources/transcriber-cli/cli.swift` | Handler | line 637: MeetingsGetCommand takes the id, reads the applied speaker names and emits the detail payload |
 | `native/sources/transcriber-cli/cli.swift` | Shared | line 312: MeetingDetailPayload maps a MeetingRecord to the response fields and resolves the transcript through the applied speaker names |
 | `native/sources/transcriber-core/dictation-store.swift` | Shared | line 2030: meeting returns one meeting that is not deleted |
 

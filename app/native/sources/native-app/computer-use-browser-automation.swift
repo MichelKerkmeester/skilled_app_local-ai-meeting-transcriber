@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // MARK: - 1. IMPORTS
 import Foundation
+import TranscriberCore
 
 // MARK: - 2. COMPUTER USE BROWSER AUTOMATION
 enum ComputerUseBrowserAutomation {
@@ -278,6 +279,13 @@ enum ComputerUseBrowserAutomation {
     /// Runs a program and returns what it printed. Both pipes are read while it runs, because a
     /// pipe holds only 64 KB and a program that fills one waits forever for a reader.
     static func runProcess(_ executable: URL, arguments: [String]) async throws -> String {
+        #if DEBUG
+        // Browser automation and shell choke point: no process is started in bot mode.
+        if BotSafetyCore.isActive {
+            throw BotSafetyCore.refuse(.appleScript, executable.path,
+                reason: "Browser automation and shell commands are refused in bot mode; no process was started.")
+        }
+        #endif
         let processBox = AppleScriptProcessBox()
         return try await withTaskCancellationHandler {
             try Task.checkCancellation()

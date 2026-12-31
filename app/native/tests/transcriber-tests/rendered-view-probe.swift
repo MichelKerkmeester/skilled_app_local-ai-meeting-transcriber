@@ -106,6 +106,14 @@ func renderedText(_ view: NSView) -> [String] {
     return RenderedAccessibilityNode.all(view).flatMap(\.text)
 }
 
+/// Presses the rendered control whose spoken label matches, in a hidden window's content.
+@MainActor
+func pressRendered(_ label: String, in window: NSWindow) {
+    guard let content = window.contentView else { return }
+    NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+    _ = RenderedAccessibilityNode.all(content).first { $0.label == label }?.press()
+}
+
 // MARK: - 2. VIEW PROBE
 /// A window that behaves as key without ever being ordered to the front, so SwiftUI gives it the
 /// real keyboard focus while the Mac's own key window stays where it is.

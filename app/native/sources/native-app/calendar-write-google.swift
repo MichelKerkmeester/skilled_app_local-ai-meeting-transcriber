@@ -120,7 +120,9 @@ final class CalendarGoogleBackend: CalendarWriteBackend {
         let byEmail = Dictionary(
             held.compactMap { entry in (entry["email"] as? String).map { ($0.lowercased(), entry) } },
             uniquingKeysWith: { first, _ in first })
-        var list = held.filter { $0["self"] as? Bool == true || $0["organizer"] as? Bool == true }
+        var list = held.filter {
+            $0["self"] as? Bool == true || $0["organizer"] as? Bool == true || $0["resource"] as? Bool == true
+        }
         var listed = Set(list.compactMap { ($0["email"] as? String)?.lowercased() })
         for guest in guests where listed.insert(guest.email.lowercased()).inserted {
             var entry = byEmail[guest.email.lowercased()] ?? ["email": guest.email]
@@ -138,6 +140,7 @@ final class CalendarGoogleBackend: CalendarWriteBackend {
                 var value = before[key] as? CalendarFields ?? [:]
                 if value["date"] == nil { value["date"] = NSNull() }
                 if value["dateTime"] == nil { value["dateTime"] = NSNull() }
+                if value["timeZone"] == nil { value["timeZone"] = NSNull() }
                 old[key] = value
             case "summary", "location", "description": old[key] = before[key] ?? ""
             case "attendees", "recurrence": old[key] = before[key] ?? [Any]()
@@ -160,7 +163,7 @@ final class CalendarGoogleBackend: CalendarWriteBackend {
     func write(_ ref: CalendarWriteRef, _ patch: CalendarFields, mail: Bool) async throws -> CalendarFields {
         var query = [Self.updates(mail)]
         if patch["conferenceData"] != nil { query.append(("conferenceDataVersion", "1")) }
-        let item = try http.object(await http.send("PATCH", url(ref.id, "", query), body: patch))
+        let item = try http.object(await http.send("PATCH", url(ref.id, "", query), body: patch, matching: ref.etag))
         return await withLink(item, ref)
     }
 
@@ -174,11 +177,26 @@ final class CalendarGoogleBackend: CalendarWriteBackend {
         body["id"] = Self.eventID(key)
         let response = try await http.send(
             "POST", url(nil, "", [("conferenceDataVersion", "1"), Self.updates(mail)]), body: body)
-        if response.statusCode == 409, let made = try await inserted(key: key) { return made }
+        if response.statusCode == 409, let made = try await inserted(key: key) {
+            try Self.verifyInsert(made.1, fields: fields)
+            return made
+        }
         let item = try http.object(response)
         guard let id = item["id"] as? String else { throw CalendarWriteError.unclear(CalendarCopy.Write.unreadable) }
         let ref = CalendarWriteRef(id: id)
         return (ref, await withLink(item, ref))
+    }
+
+    static func verifyInsert(_ item: CalendarFields, fields: CalendarFields) throws {
+        var current = item
+        current["attendees"] = (item["attendees"] as? [CalendarFields])?.filter {
+            $0["organizer"] as? Bool != true || $0["self"] as? Bool != true
+        }
+        var wanted = fields
+        if wanted["attendees"] == nil { wanted["attendees"] = [CalendarFields]() }
+        guard CalendarWriteValues.matches(current, wanted) else {
+            throw CalendarWriteError.refused(CalendarCopy.Write.changedSince)
+        }
     }
 
     func inserted(key: UUID) async throws -> (CalendarWriteRef, CalendarFields)? {
@@ -201,7 +219,7 @@ final class CalendarGoogleBackend: CalendarWriteBackend {
     }
 
     func remove(_ ref: CalendarWriteRef, before: CalendarFields, mail: Bool) async throws {
-        let response = try await http.send("DELETE", url(ref.id, "", [Self.updates(mail)]))
+        let response = try await http.send("DELETE", url(ref.id, "", [Self.updates(mail)]), matching: before["etag"] as? String)
         if response.statusCode == 410 { return }
         try http.check(response)
     }
@@ -209,9 +227,17 @@ final class CalendarGoogleBackend: CalendarWriteBackend {
     func restore(
         _ ref: CalendarWriteRef, before: CalendarFields, key: UUID, mail: Bool
     ) async throws -> CalendarWriteRef {
-        _ = try http.object(
-            await http.send("PATCH", url(ref.id, "", [Self.updates(mail)]), body: ["status": "confirmed"]))
-        return ref
+        let current = try http.readObject(await http.send("GET", url(ref.id)))
+        guard current["status"] as? String == "cancelled" else {
+            throw CalendarWriteError.refused(CalendarCopy.Write.changedSince)
+        }
+        let status = before["status"] as? String ?? "confirmed"
+        let restored = try http.object(await http.send(
+            "PATCH", url(ref.id, "", [Self.updates(mail)]), body: ["status": status],
+            matching: current["etag"] as? String))
+        var result = ref
+        result.etag = restored["etag"] as? String
+        return result
     }
 
     func answer(
@@ -226,7 +252,7 @@ final class CalendarGoogleBackend: CalendarWriteBackend {
             "attendeesOmitted": true,
             "attendees": [["email": email, "responseStatus": response.rawValue]],
         ]
-        _ = try http.object(await http.send("PATCH", url(ref.id, "", [Self.updates(mail)]), body: body))
+        _ = try http.object(await http.send("PATCH", url(ref.id, "", [Self.updates(mail)]), body: body, matching: before["etag"] as? String))
     }
 
     func response(in fields: CalendarFields) -> CalendarEventResponse? {
@@ -236,8 +262,11 @@ final class CalendarGoogleBackend: CalendarWriteBackend {
 
     func move(_ ref: CalendarWriteRef, to calendarID: String, mail: Bool) async throws -> CalendarWriteRef {
         let query = [("destination", calendarID), Self.updates(mail)]
-        _ = try http.object(await http.send("POST", url(ref.id, "/move", query)))
-        return ref
+        let moved = try http.object(await http.send("POST", url(ref.id, "/move", query), matching: ref.etag))
+        var result = ref
+        result.id = moved["id"] as? String ?? ref.id
+        result.etag = moved["etag"] as? String
+        return result
     }
 
     // MARK: - 4. SERIES
@@ -330,7 +359,7 @@ enum CalendarRuleWords {
     /// The last moment, or day, a series may reach so that `date` falls outside it.
     static func until(before date: Date, isAllDay: Bool) -> String {
         isAllDay
-            ? formatter("yyyyMMdd").string(from: date.addingTimeInterval(-86_400))
+            ? formatter("yyyyMMdd").string(from: date.addingTimeInterval(-1))
             : stamp(date.addingTimeInterval(-1))
     }
 }

@@ -66,6 +66,18 @@ struct CalendarReachKeyTests {
         }
     }
 
+    @Test("N chooses the next block, and B or shift-N the one before")
+    func nextAndPreviousKeys() {
+        #expect(CalendarScreenKeyLogic.action(typedText: "n", mode: .week, pickerOpen: false) == .chooseBlock(forward: true))
+        #expect(CalendarScreenKeyLogic.action(typedText: "N", mode: .week, pickerOpen: false) == .chooseBlock(forward: false))
+        #expect(CalendarScreenKeyLogic.action(typedText: "b", mode: .week, pickerOpen: false) == .chooseBlock(forward: false))
+        #expect(CalendarScreenKeyLogic.action(typedText: "B", mode: .week, pickerOpen: false) == .chooseBlock(forward: false))
+        // The open picker keeps its own keys.
+        for text in ["n", "N", "b", "B"] {
+            #expect(CalendarScreenKeyLogic.action(typedText: text, mode: .week, pickerOpen: true) == nil, "\(text)")
+        }
+    }
+
     private func command(
         _ command: TranscriberListCommand, focus: TranscriberKeyRouting.Focus = .none,
         mode: CalendarScreenMode = .week, picker: Bool = false

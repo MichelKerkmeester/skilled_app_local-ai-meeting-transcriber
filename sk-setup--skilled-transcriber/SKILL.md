@@ -2,7 +2,7 @@
 name: sk-setup-skilled-transcriber
 description: "Set up a private local skill with your own people, folders, meeting names and sharing rules for Skilled Transcriber."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
-version: 0.1.3.0
+version: 0.1.4.0
 ---
 
 <!-- Keywords: set up my local skill, create a local skill, personal skill, private skill, local folders and names, teach the agent my team, sk-local, Skilled Transcriber setup -->
@@ -50,7 +50,7 @@ The machine router, its intent signals and resource map live in [`ROUTER.md`](./
 
 1. **Look first.** Read the live folders, series and people. If `sk-local--skilled-transcriber/` exists, extend it and never scaffold over it.
 2. **Interview.** Ask only what the library cannot answer, per `references/setup-workflow.md`.
-3. **Scaffold.** Run `python3 -I sk-setup--skilled-transcriber/scripts/init_local_skill.py`. It writes the package from `assets/templates/`.
+3. **Scaffold.** Run `python3 -I sk-setup--skilled-transcriber/scripts/init_local_skill.py`. It writes the package from `assets/templates/` and links `changelog/sk-local--skilled-transcriber` to the skill's own changelog folder, relative, when the root `changelog/` folder stands there and the link does not. Git ignores that link.
 4. **Fill.** Replace every `{{PLACEHOLDER}}` with a checked fact or `UNKNOWN`. Delete a reference the operator does not need, with its router entry.
 5. **Check.** Run `python3 -I sk-setup--skilled-transcriber/scripts/check_local_skill.py`.
 6. **Back up.** Offer a private repository, per `references/local-skill-contract.md`.
@@ -108,6 +108,7 @@ One folder at the repository root that git ignores, with no placeholder left. Th
 ### Outputs
 
 - `sk-local--skilled-transcriber/`, read by the optional step in `AGENTS.md` and in `sk-cli--skilled-transcriber/SKILL.md`.
+- `changelog/sk-local--skilled-transcriber`, a relative link to the local skill's changelog folder inside the root `changelog/`. Git ignores it. `check_local_skill.py` prints a `note`, not a `FAIL`, when the link is missing.
 
 ---
 

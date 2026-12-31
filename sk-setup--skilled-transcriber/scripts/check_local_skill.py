@@ -15,6 +15,7 @@ Output: one line per finding, starting with ok, note or FAIL. A note is somethin
 
 import argparse
 import json
+import os
 import re
 import sqlite3
 import sys
@@ -111,6 +112,14 @@ def check_map(skill: Path, db: sqlite3.Connection, paths: Dict[int, str]) -> Lis
     return found
 
 
+def check_changelog_link(root: Path) -> List[Finding]:
+    """Hint when the root changelog folder holds no link to the local skill's changelog."""
+    folder = root / "changelog"
+    if not folder.is_dir() or os.path.lexists(folder / LOCAL_NAME):
+        return []
+    return [("note", f"changelog/{LOCAL_NAME} is missing. Link it with: ln -s ../{LOCAL_NAME}/changelog changelog/{LOCAL_NAME}")]
+
+
 def main() -> int:
     """Run every check and return the exit status."""
     parser = argparse.ArgumentParser(description="Check a local skill, read-only.")
@@ -124,6 +133,7 @@ def main() -> int:
     problem = git_problem(args.root)
     found = [("FAIL", problem) if problem else ("ok", "git: the outer repository does not pick the folder up")]
     found += check_files(skill)
+    found += check_changelog_link(args.root)
     try:
         db = sqlite3.connect(f"{args.db.resolve().as_uri()}?mode=ro", uri=True)
         paths = folder_paths(db)

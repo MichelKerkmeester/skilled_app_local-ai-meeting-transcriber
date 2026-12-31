@@ -36,6 +36,9 @@ struct TranscriberAction: Identifiable {
     /// The row's icon. Empty leaves the icon slot out, for a list of plain values.
     var symbol: String
     var shortcut: TranscriberShortcut? = nil
+    /// A second key that runs the same command, shown beside the first. A move that an arrow
+    /// and a letter both make names both on one row, not on two rows for one move.
+    var secondShortcut: TranscriberShortcut? = nil
     var role: Role = .normal
     var isEnabled = true
     /// Drawn but never matched by the panel: a menu item runs the same command with this key.
@@ -482,7 +485,9 @@ enum TranscriberActionPanelLogic {
 
     /// The enabled action that answers a shortcut. A shortcut a menu item owns is left to the menu.
     static func action(for shortcut: TranscriberShortcut, in sections: [TranscriberActionSection]) -> TranscriberAction? {
-        flattened(sections).first { $0.shortcut == shortcut && $0.isEnabled && !$0.shortcutIsMenuOwned }
+        flattened(sections).first {
+            ($0.shortcut == shortcut || $0.secondShortcut == shortcut) && $0.isEnabled && !$0.shortcutIsMenuOwned
+        }
     }
 
     /// The first enabled action with the id given, such as the move of a chosen folder, whose
@@ -1585,6 +1590,9 @@ struct TranscriberActionRow: View {
                 TranscriberActionRowKeyCap(shortcut: .returnKey)
             } else if !isSelected, let shortcut = action.shortcut {
                 TranscriberActionRowKeyCap(shortcut: shortcut)
+                if let second = action.secondShortcut {
+                    TranscriberActionRowKeyCap(shortcut: second)
+                }
             }
             // A row with a settings page keeps its disclosure chevron even while focused.
             if action.children != nil || action.detail != nil || action.customPage != nil {

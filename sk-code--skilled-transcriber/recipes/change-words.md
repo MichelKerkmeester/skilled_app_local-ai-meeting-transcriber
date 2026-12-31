@@ -14,13 +14,13 @@ version: 1.0.0.0
 
 For a button, a title, an empty state, a hint or an error.
 
-The words of a page stand in one `<page>-copy.swift` file beside the page. Shared words that mean the same everywhere stand in `common-copy.swift`. Change the word there once.
+The words of a page stand in one `<page>-copy.swift` file beside the page. Shared words that mean the same everywhere stand in the `Shared` list of a page copy file. Change the word there once.
 
 ## Find
 
 1. Ask which page, and which words stand there now.
-2. Search the exact words in `app/native/sources/native-app`. An example search finds `"Add word"` in `dictionary-view.swift`.
-3. Look for a list named `<Page>...Copy` in that place. `DictionaryEmptyCopy` stands in `app/native/sources/native-app/dictionary-view.swift`. `DictionaryPageCopy` stands in `app/native/sources/native-app/dictionary-list-layout.swift`. If the words stand elsewhere, move them into the copy list. Use the constant in every place that means the same thing. A shared word joins `common-copy.swift` only where every place means the same. Search `"Cancel"` in `app/native/sources/native-app` to see the shared case.
+2. Search the exact words in `app/native/sources/native-app`. An example search finds `"Add word"` in `dictionary-copy.swift`.
+3. Look for a list named `<Page>...Copy` in that place. `DictionaryEmptyCopy` and `DictionaryPageCopy` stand in `app/native/sources/native-app/dictionary-copy.swift`. If the words stand elsewhere, move them into the copy list. Use the constant in every place that means the same thing. A shared word joins the `Shared` list of a page copy file only where every place means the same. Search `"Cancel"` in `app/native/sources/native-app` to see the shared case.
 
 ## Change
 

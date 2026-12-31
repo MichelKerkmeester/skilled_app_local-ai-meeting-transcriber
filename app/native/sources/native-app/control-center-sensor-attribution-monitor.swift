@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
 import os
+import TranscriberCore
 
 struct SensorAttributionSnapshot: Equatable {
     let micBundleIDs: Set<String>
@@ -34,6 +35,13 @@ final class ControlCenterSensorAttributionMonitor {
     }
 
     func start() {
+        #if DEBUG
+        // Shell choke point: the log stream process is never started in bot mode.
+        if BotSafetyCore.isActive {
+            _ = BotSafetyCore.record(.shell, "control center sensor log stream", refused: true)
+            return
+        }
+        #endif
         lock.lock()
         let alreadyRunning = process != nil
         lock.unlock()

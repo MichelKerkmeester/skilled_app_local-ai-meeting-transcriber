@@ -222,6 +222,14 @@ struct CalendarScreenStripView: View {
                 .accessibilityHidden(true)
         }
         .padding(.top, TranscriberTheme.spacing2)
+        .background {
+            // An empty place of the strip is outside the form too: a click there answers a
+            // standing draft. The bars and their buttons stand over this layer.
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture { context.model.trigger(.clickAway) }
+                .accessibilityHidden(true)
+        }
     }
 
     private func foldButton(folded: Bool) -> some View {
@@ -252,6 +260,14 @@ struct CalendarScreenStripView: View {
                             CalendarStripBoard(
                                 days: context.span.days, layout: layout, items: items, columnWidth: columnWidth,
                                 context: context).track(at: point)
+                        }
+                        .background {
+                            // Between the bars is outside the form too: a click there answers a
+                            // standing draft instead of falling through to nothing.
+                            Color.clear
+                                .contentShape(Rectangle())
+                                .onTapGesture { context.model.trigger(.clickAway) }
+                                .accessibilityHidden(true)
                         }
                         // Marks under the offset bars, so a press on N more has a place to scroll to.
                         .background(alignment: .top) {
@@ -311,6 +327,9 @@ struct CalendarScreenStripView: View {
                 Group {
                     if titles.isEmpty {
                         Color.clear
+                            .contentShape(Rectangle())
+                            .onTapGesture { context.model.trigger(.clickAway) }
+                            .accessibilityHidden(true)
                     } else {
                         Button { context.model.setStripFolded(false) } label: {
                             Text(CalendarScreenStripMonthCopy.events(titles.count))

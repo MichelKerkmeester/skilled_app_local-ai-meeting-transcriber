@@ -166,7 +166,7 @@ A numbered calendar of daily counts with five steps, a tooltip and month paging.
 | `chartTrack` | `#454647` | The empty length of a meter or a bar. Neutral, so it never reads as a heat step. |
 | `TranscriberBarChartMetrics.dashOn` | `TranscriberChartMetrics.gridDashOn` | The on length of a dashed grid line. |
 | `TranscriberBarChartMetrics.dashOff` | `TranscriberChartMetrics.gridDashOff` | The off length of a dashed grid line. |
-| `chartCategory2` | `#59D499` | Categorical series 2 of a chart breakdown, in green. In Calendar it is the line of a meeting in the second top folder in side navigation order. |
+| `chartCategory2` | `#59D499` | Categorical series 2 of a chart breakdown, in green. In the Meetings week strip and the older Calendar page it is the line of a meeting in the second top folder in side navigation order. |
 | `TranscriberChartMetrics.pastStreakOpacity` | `0.33` | A streak's earlier days draw the series colour this faint, under the current run. |
 | `TranscriberChartMetrics.dimmedOpacity` | `0.3` | The dimmed opacity of a chart. |
 | `TranscriberChartMetrics.peakWash` | `0.6` | The white laid over a series colour for the peak bar and for today in a streak, so the one that matters reads lighter without a second hue. |

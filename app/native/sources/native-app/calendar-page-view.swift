@@ -34,13 +34,18 @@ struct CalendarPageRenderInput {
     var hoveredBlockID: TodayCardID? = nil
     /// The day whose more line a picture holds hovered, when it holds one.
     var hoveredMoreDay: Date? = nil
+    /// The keys of the shown events no meeting stands behind, for a picture of the new page.
+    var plainEventKeys: Set<String> = []
+    /// The events the page's switch holds back in the shown range, for a picture of the new page.
+    var hiddenEventCount = 0
 
     func inputs() -> CalendarPageInputs {
         CalendarPageInputs(recorded: recorded, seriesMeetings: seriesMeetings, events: events,
                            knownAs: knownAs, attendeesByMeeting: attendeesByMeeting,
                            folderNamesByID: folderNames, folderTree: folderTree,
                            playableRecordingPaths: playableRecordingPaths,
-                           joinDefault: joinDefault, failures: failures)
+                           joinDefault: joinDefault, failures: failures,
+                           plainEventKeys: plainEventKeys)
     }
 }
 

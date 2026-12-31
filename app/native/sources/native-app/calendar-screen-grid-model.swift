@@ -26,6 +26,10 @@ struct CalendarScreenGridBlock: Identifiable, Equatable {
     var isUnanswered = false
     /// A block that is asked for and not written yet.
     var isActive = false
+    /// An event no meeting stands behind: it draws a step quieter and never counts as one.
+    var isPlainEvent = false
+    /// The block of the standing new draft, whose press keeps the form.
+    var isDraft = false
     var event: UnifiedCalendarEvent? = nil
     var meetingID: Int64? = nil
     var attendees: [String] = []
@@ -123,15 +127,20 @@ enum CalendarScreenGridModel {
 
     static func days(
         _ days: [Date], inputs: CalendarPageInputs, now: Date, proposals: [CalendarEditProposal] = [],
-        draft: CalendarScreenDraft? = nil, calendar: Calendar
+        draft: CalendarScreenDraft? = nil, draftHue: CalendarFolderColour? = nil, calendar: Calendar
     ) -> [CalendarScreenGridDay] {
         var blocks = stored(inputs: inputs, now: now, calendar: calendar)
         apply(proposals, to: &blocks)
         // An event under edit keeps the block it has.
         if let draft, draft.original == nil, !draft.event.isAllDay {
+            // The draft stands in the hue of the calendar it lands in: the one chosen in the form,
+            // else the hue the caller resolved from the same default rule the form's target uses.
+            let hue = draftHue ?? draft.target.map { CalendarScreenHue.nearest(hexString: $0.calendar.colorHex) } ?? .rest
             var block = CalendarScreenGridBlock(
-                id: .event("draft"), title: name(draft.event.title), start: draft.event.start, end: draft.event.end)
+                id: .event("draft"), title: name(draft.event.title), start: draft.event.start, end: draft.event.end,
+                hue: hue)
             block.isActive = true
+            block.isDraft = true
             blocks.append(block)
         }
         let byID = Dictionary(blocks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -139,8 +148,9 @@ enum CalendarScreenGridModel {
         return days.map { day in
             let places = CalendarDayLayout.place(intervals, on: day, leastMinutes: leastMinutes, calendar: calendar)
             // A meeting over several days counts on the day it starts, so a week counts it once.
+            // An event no meeting stands behind is not counted as a meeting.
             let counted = blocks.filter {
-                !$0.isActive && !$0.isDeclined && calendar.isDate($0.start, inSameDayAs: day)
+                !$0.isActive && !$0.isDeclined && !$0.isPlainEvent && calendar.isDate($0.start, inSameDayAs: day)
             }
             return CalendarScreenGridDay(
                 date: day,
@@ -194,6 +204,7 @@ enum CalendarScreenGridModel {
             block.isPast = event.endDate <= now
             block.isDeclined = event.myResponse == .declined
             block.isUnanswered = event.myResponse == .needsAction && !event.isOrganizer
+            block.isPlainEvent = CalendarScreenEventRules.isPlain(event, plainKeys: inputs.plainEventKeys)
             block.event = event
             block.attendees = event.attendees.map(\.displayName)
             if let last = CalendarPageModel.lastSeriesMeeting(of: event, in: earlier, knownAs: inputs.knownAs) {
@@ -234,5 +245,23 @@ enum CalendarScreenGridModel {
                 folderName: block.folderName)
             blocks.append(block)
         }
+    }
+}
+
+// MARK: - 4. THE DRAFT'S HUE
+@MainActor
+extension CalendarScreenContext {
+    /// The hue of the calendar the standing new draft lands in: the one chosen in the form, else
+    /// the default the column marks, by the same rule the form's target uses, so the block and
+    /// the form never disagree about where the event goes.
+    var newDraftHue: CalendarFolderColour? {
+        guard case .draft(let draft) = model.panelContent, draft.original == nil else { return nil }
+        if let chosen = draft.target {
+            return CalendarScreenHue.nearest(hexString: chosen.calendar.colorHex)
+        }
+        let all = CalendarScreenTargets.all(appState: appState, controller: controller)
+        let sources = CalendarScreenTargets.sources(appState: appState, controller: controller, store: .standard)
+        return CalendarScreenColumnModel.defaultTarget(among: all, sources: sources)
+            .map { CalendarScreenHue.nearest(hexString: $0.calendar.colorHex) }
     }
 }

@@ -400,16 +400,41 @@ struct TranscriberDialogMessage: View {
 struct TranscriberDialogButtonLabel: View {
     let title: String
     let cap: String?
+    @Environment(\.transcriberDialogButtonExpands) private var expands
 
     var body: some View {
-        HStack(spacing: 0) {
+        let row = HStack(spacing: 0) {
             TranscriberButtonLabel(title)
+            // A stacked button that takes the full width of its card carries its cap at the
+            // trailing edge, as the confirmation dialog's stacked buttons do.
+            if expands { Spacer(minLength: 0) }
             if let cap {
                 TranscriberKeyCap(glyph: cap)
                     .padding(.trailing, TranscriberTheme.spacing8)
                     .accessibilityHidden(true)
             }
         }
+        // A stacked button that takes the full width of its card needs a label that expands with
+        // it: the button's plate is drawn around this label, so a hugging label would leave the
+        // plate hugging its words in the middle of the row.
+        if expands {
+            row.frame(maxWidth: .infinity)
+        } else {
+            row
+        }
+    }
+}
+
+private struct TranscriberDialogButtonExpandsKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// True when a stacked dialog button takes the full width of its card. The row sets it for
+    /// its own buttons only, so a row that stacks them at their own width keeps the old look.
+    var transcriberDialogButtonExpands: Bool {
+        get { self[TranscriberDialogButtonExpandsKey.self] }
+        set { self[TranscriberDialogButtonExpandsKey.self] = newValue }
     }
 }
 
@@ -417,6 +442,8 @@ struct TranscriberDialogButtonLabel: View {
 /// where one row does not hold them.
 struct TranscriberDialogButtonRow<Item: Identifiable, Label: View>: View {
     let items: [Item]
+    /// True when a stacked button takes the full width of the card instead of its own word.
+    var stacksFullWidth = false
     @ViewBuilder let button: (Item) -> Label
 
     var body: some View {
@@ -424,8 +451,16 @@ struct TranscriberDialogButtonRow<Item: Identifiable, Label: View>: View {
             HStack(spacing: TranscriberTheme.spacing12) {
                 ForEach(items) { button($0).fixedSize() }
             }
-            VStack(alignment: .trailing, spacing: TranscriberTheme.spacing8) {
-                ForEach(items.reversed()) { button($0) }
+            VStack(alignment: stacksFullWidth ? .leading : .trailing, spacing: TranscriberTheme.spacing8) {
+                ForEach(items.reversed()) { item in
+                    if stacksFullWidth {
+                        button(item)
+                            .environment(\.transcriberDialogButtonExpands, true)
+                            .frame(maxWidth: .infinity)
+                    } else {
+                        button(item)
+                    }
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)

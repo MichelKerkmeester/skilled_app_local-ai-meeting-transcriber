@@ -132,6 +132,34 @@ struct CalendarEventDetailsTests {
         #expect(CalendarAvailability(EKEventAvailability.unavailable) == .away)
     }
 
+    @Test("a range read that may take no calendar reads nothing")
+    func allowedCalendars() {
+        // EventKit reads every calendar for a nil or empty list, so the read returns early.
+        #expect(CalendarMonitor.allowedCalendarIDs(available: ["a", "b"], disabled: ["a"]) == ["b"])
+        #expect(CalendarMonitor.allowedCalendarIDs(available: ["a"], disabled: []) == ["a"])
+        #expect(CalendarMonitor.allowedCalendarIDs(available: ["a", "b"], disabled: ["a", "b"]) == nil)
+        #expect(CalendarMonitor.allowedCalendarIDs(available: [], disabled: []) == nil)
+    }
+
+    @Test("the Mac read names the event's calendar with its colour")
+    func macCalendarName() throws {
+        // One store for the event and its calendar: EventKit refuses a calendar of another store.
+        let store = EKEventStore()
+        let event = EKEvent(eventStore: store)
+        event.title = "Fixture day"
+        event.startDate = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 0))!
+        event.endDate = event.startDate.addingTimeInterval(3_600)
+        let calendar = EKCalendar(for: .event, eventStore: store)
+        calendar.title = "Invented home"
+        calendar.cgColor = CGColor(red: 0.2, green: 0.7, blue: 0.7, alpha: 1)
+        event.calendar = calendar
+        let read = try #require(CalendarMonitor.unified(event))
+        #expect(read.calendarName == "Invented home")
+        #expect(read.calendarColorHex != nil)
+        // An event with no calendar carries no name, as before.
+        #expect(CalendarMonitor.unified(macEvent(allDay: false))?.calendarName == nil)
+    }
+
     @Test("the page's list still holds no all day event, which comes apart")
     func allDayStaysApart() {
         func event(_ id: String, _ allDay: Bool, url: URL?) -> UnifiedCalendarEvent {

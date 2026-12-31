@@ -41,9 +41,11 @@ struct CalendarScreenColumnView: View {
             macCalendars: appState.availableEventKitCalendars,
             disabledIDs: Set(appState.config.disabledCalendarIDs),
             hiddenIDs: model.hiddenCalendarIDs,
+            shownIDs: model.shownCalendarIDs,
             failures: context.data.inputs.failures,
             isReading: appState.calendarProviderRequests > 0 || context.data.isLoading,
-            storedDefaultID: storedDefaultID)
+            storedDefaultID: storedDefaultID,
+            accessNotice: appState.calendarAccess?.notice)
     }
 
     var body: some View {
@@ -142,6 +144,7 @@ struct CalendarScreenColumnView: View {
                     groupView(group)
                 }
                 addAccountRow
+                eventsWithoutMeetingRow
             }
             .padding(.horizontal, inset)
             .padding(.top, TranscriberTheme.spacing16)
@@ -166,16 +169,66 @@ struct CalendarScreenColumnView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, TranscriberTheme.spacing6)
             }
+            if let actionTitle = group.actionTitle {
+                Button {
+                    Task { await context.controller.grantCalendarAccess() }
+                } label: {
+                    TranscriberButtonLabel(actionTitle)
+                }
+                .buttonStyle(.transcriber(.secondary, size: .regular))
+                .padding(.horizontal, TranscriberTheme.spacing6)
+                .padding(.top, TranscriberTheme.spacing6)
+            }
             ForEach(group.rows) { row in
                 CalendarColumnRowView(
                     row: row,
-                    onToggle: { model.setCalendar(row.id, hidden: !row.isHidden) },
-                    onMakeDefault: row.isReadOnly || row.isDefault ? nil : {
+                    onToggle: {
+                        model.setCalendar(row.id, shownOnPage: row.isHidden, settingsOn: !row.isOffInSettings)
+                        // The page reads a calendar only while it shows it, so the eye reads again.
+                        model.reload()
+                    },
+                    // A calendar off in Settings takes no new event, so the menu offers no
+                    // Make default for it, as the default rule itself refuses it.
+                    onMakeDefault: row.isReadOnly || row.isDefault || row.isOffInSettings ? nil : {
                         storedDefaultID = row.id
                         CalendarScreenDefaultCalendar.store(row.id, in: store)
                     })
             }
         }
+    }
+
+    /// The page's own switch for timed events without a meeting, last under the calendar list.
+    /// With the switch off it says quietly how many events of the shown range it holds back.
+    private var eventsWithoutMeetingRow: some View {
+        let on = model.showsEventsWithoutMeeting
+        let hidden = context.data.hiddenEventCount
+        return VStack(alignment: .leading, spacing: TranscriberTheme.spacing4) {
+            HStack(spacing: TranscriberTheme.spacing8) {
+                Text(CalendarScreenColumnCopy.otherEvents)
+                    .font(TranscriberTheme.callout())
+                    .foregroundStyle(TranscriberTheme.textPrimary)
+                    // Short words on one line at every width: never cut and never wrapped.
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .onTapGesture { model.setEventsWithoutMeeting(!on); model.reload() }
+                    .transcriberPointer()
+                Toggle("", isOn: Binding(
+                    get: { model.showsEventsWithoutMeeting },
+                    set: { model.setEventsWithoutMeeting($0); model.reload() }))
+                    .toggleStyle(.transcriberSwitch)
+                    .labelsHidden()
+                    .controlSize(.small)
+                    .accessibilityLabel(CalendarScreenColumnCopy.eventsWithoutMeeting)
+            }
+            .frame(minHeight: rem(TranscriberRowHeight.sidebar.height))
+            .transcriberHelp(CalendarScreenColumnCopy.eventsWithoutMeeting)
+            if !on && hidden > 0 {
+                Text(CalendarScreenColumnCopy.hiddenCount(hidden))
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+            }
+        }
+        .padding(.horizontal, TranscriberTheme.spacing6)
     }
 
     private var addAccountRow: some View {
@@ -220,6 +273,11 @@ private struct CalendarColumnRowView: View {
         row.isHidden ? CalendarScreenColumnCopy.show(row.name) : CalendarScreenColumnCopy.hide(row.name)
     }
 
+    /// Why the row stands hidden: the eye here, or Settings.
+    private var hiddenReason: String {
+        row.isOffInSettings ? CalendarScreenColumnCopy.offInSettings : CalendarScreenColumnCopy.hidden
+    }
+
     private var explanation: String {
         row.isReadOnly ? toggleWords + "\n" + CalendarScreenColumnCopy.readOnly : toggleWords
     }
@@ -229,7 +287,7 @@ private struct CalendarColumnRowView: View {
     }
 
     private var spoken: String {
-        var words = [row.isHidden ? CalendarScreenColumnCopy.hidden : CalendarScreenColumnCopy.shown]
+        var words = [row.isHidden ? hiddenReason : CalendarScreenColumnCopy.shown]
         if row.isDefault { words.append(CalendarScreenColumnCopy.defaultMark) }
         if row.isReadOnly { words.append(CalendarScreenColumnCopy.readOnly) }
         return words.joined(separator: ", ")
@@ -246,6 +304,16 @@ private struct CalendarColumnRowView: View {
     }
 
     var body: some View {
+        let base = rowButton
+        // The Make default action stands only where the menu offers it.
+        if let onMakeDefault {
+            base.accessibilityAction(named: CalendarScreenColumnCopy.makeDefault) { onMakeDefault() }
+        } else {
+            base
+        }
+    }
+
+    private var rowButton: some View {
         Button(action: onToggle) {
             HStack(spacing: TranscriberTheme.spacing8) {
                 swatch
@@ -268,7 +336,6 @@ private struct CalendarColumnRowView: View {
         .transcriberHelp(explanation)
         .accessibilityLabel(row.name)
         .accessibilityValue(spoken)
-        .accessibilityAction(named: CalendarScreenColumnCopy.makeDefault) { onMakeDefault?() }
         .transcriberItemContextMenu(itemID: "calendar-column-" + row.id, title: row.name, sections: menu)
     }
 
@@ -304,7 +371,9 @@ private struct CalendarColumnRowView: View {
 
 // MARK: - 3. MONTH
 /// The month of the column and of the title, with its own shown month and the marks of its
-/// days. A month is read once; the eye filters what was read, so it never reads again.
+/// days. A month is read once per key — the month, the reload and the calendars the page may
+/// read — and only the last read is kept, so an eye that changes the shown calendars reads
+/// again and holds nothing of the old set.
 private struct CalendarColumnMonth: View {
     let context: CalendarScreenContext
     let form: TranscriberMonthPickerForm
@@ -330,7 +399,8 @@ private struct CalendarColumnMonth: View {
     private var key: CalendarMonthDotsCache.Key {
         CalendarMonthDotsCache.Key(
             month: month, revision: context.model.reloadToken,
-            disabledCalendarIDs: Set(context.appState.config.disabledCalendarIDs))
+            disabledCalendarIDs: context.model.pageHiddenCalendarIDs(
+                offInSettings: Set(context.appState.config.disabledCalendarIDs)))
     }
 
     private var dots: CalendarMonthDots {
@@ -338,7 +408,7 @@ private struct CalendarColumnMonth: View {
             ?? reads[key] ?? Read()
         return CalendarMonthDots.make(
             recorded: read.recorded,
-            events: UnifiedCalendarEvent.filter(read.events, disabledCalendarIDs: context.model.hiddenCalendarIDs),
+            events: UnifiedCalendarEvent.filter(read.events, disabledCalendarIDs: key.disabledCalendarIDs),
             calendar: calendar)
     }
 
@@ -365,14 +435,22 @@ private struct CalendarColumnMonth: View {
         let end = calendar.date(byAdding: .month, value: 1, to: key.month) ?? key.month.addingTimeInterval(31 * 86_400)
         let range = DateInterval(start: key.month, end: end)
         let databaseURL = context.controller.dictationStore.resolvedDatabaseURL
-        async let answer = context.controller.calendarPageEvents(in: range, disabledIDs: key.disabledCalendarIDs)
+        // The meetings of the month name the events that always show, read lightly first.
         let recorded = await Task.detached(priority: .utility) { () -> [MeetingRecord] in
             let store = DictationStore(databaseURL: databaseURL)
             return (try? store.meetings(startingFrom: range.start, to: range.end, excludingPending: true)) ?? []
         }.value
-        let events = await answer.events
         guard !Task.isCancelled else { return }
-        reads[key] = Read(recorded: recorded, events: events)
+        context.model.refreshKeptEvents(now: Date())
+        let namedKeys = CalendarScreenEventRules.namedKeys(meetings: recorded)
+        let answer = await context.controller.calendarPageEvents(
+            in: range, disabledIDs: key.disabledCalendarIDs,
+            linksOnly: !context.model.showsEventsWithoutMeeting,
+            alwaysShownKeys: namedKeys.union(context.model.keptEventKeys),
+            prefersSettingsOnCopies: true)
+        guard !Task.isCancelled else { return }
+        // One read stands: the key names the calendars it read, and a changed key reads again.
+        reads = [key: Read(recorded: recorded, events: answer.events)]
     }
 }
 

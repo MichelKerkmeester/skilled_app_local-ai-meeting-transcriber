@@ -101,6 +101,7 @@ The one switch style of the app.
 ### Screens
 
 - About screen: `about-view.swift`, through .transcriberSwitch
+- Calendar screen column screen: `calendar-screen-column-view.swift`, through .transcriberSwitch
 - Components screen: `design-system/components-screen.swift`, through .transcriberSwitch
 - Meeting templates screen: `meeting-templates-view.swift`, through .transcriberSwitch
 

@@ -7,6 +7,7 @@
 """Tests for the local skill scaffolder and check, on an invented library."""
 
 import json
+import os
 import re
 import sqlite3
 import subprocess
@@ -91,6 +92,47 @@ class LocalSkillTests(unittest.TestCase):
     def test_a_dry_run_writes_nothing(self):
         self.assertEqual(self.run_script("init_local_skill.py", "--dry-run").returncode, 0)
         self.assertFalse(self.skill.exists())
+
+    def test_the_scaffold_links_the_changelog_when_the_folder_stands_there(self):
+        (self.root / "changelog").mkdir()
+        self.assertEqual(self.run_script("init_local_skill.py").returncode, 0)
+        link = self.root / "changelog" / LOCAL
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(os.readlink(link), f"../{LOCAL}/changelog")
+
+    def test_no_changelog_folder_means_no_link(self):
+        self.assertEqual(self.run_script("init_local_skill.py").returncode, 0)
+        self.assertFalse(os.path.lexists(self.root / "changelog" / LOCAL))
+
+    def test_an_existing_link_is_left_alone(self):
+        (self.root / "changelog").mkdir()
+        link = self.root / "changelog" / LOCAL
+        os.symlink("../elsewhere", link)
+        self.assertEqual(self.run_script("init_local_skill.py").returncode, 0)
+        self.assertEqual(os.readlink(link), "../elsewhere")
+
+    def test_a_dry_run_links_nothing(self):
+        (self.root / "changelog").mkdir()
+        done = self.run_script("init_local_skill.py", "--dry-run")
+        self.assertEqual(done.returncode, 0)
+        self.assertIn("would link", done.stdout)
+        self.assertFalse(os.path.lexists(self.root / "changelog" / LOCAL))
+
+    def test_the_check_hints_when_the_link_is_missing(self):
+        self.build()
+        (self.root / "changelog").mkdir()
+        done = self.check()
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertIn(f"changelog/{LOCAL} is missing", done.stdout)
+        self.assertNotIn("FAIL", done.stdout)
+
+    def test_the_check_is_quiet_when_the_link_stands(self):
+        self.build()
+        (self.root / "changelog").mkdir()
+        os.symlink(f"../{LOCAL}/changelog", self.root / "changelog" / LOCAL)
+        done = self.check()
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertNotIn("is missing", done.stdout)
 
     def test_a_renamed_folder_fails_the_map_and_the_rule(self):
         self.build()

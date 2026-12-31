@@ -731,23 +731,51 @@ struct CalendarTimeField: View {
     let label: String
     @Binding var date: Date
     @Binding var typed: TranscriberTypedDate?
+    /// The width of the field; a row that shares its room with more fields passes its own.
+    let width: CGFloat
+    let onSubmit: () -> Void
+    /// A form can hold the focus binding when a refused save must return to this exact field.
+    var externalFocus: FocusState<Bool>.Binding? = nil
     @State private var text = ""
     @State private var isInvalid = false
     @FocusState private var isFocused: Bool
 
+    init(label: String, date: Binding<Date>, typed: Binding<TranscriberTypedDate?>,
+         width: CGFloat = CalendarCardMetrics.timeWidth, onSubmit: @escaping () -> Void = {},
+         externalFocus: FocusState<Bool>.Binding? = nil) {
+        self.label = label
+        self._date = date
+        self._typed = typed
+        self.width = width
+        self.onSubmit = onSubmit
+        self.externalFocus = externalFocus
+    }
+
     private var shown: String { CalendarTimeEntry.text(date) }
+    private var focused: Bool { externalFocus?.wrappedValue ?? isFocused }
+
+    @ViewBuilder
+    private func applyingFocus<Content: View>(_ content: Content) -> some View {
+        if let externalFocus {
+            content.focused(externalFocus)
+        } else {
+            content.focused($isFocused)
+        }
+    }
 
     var body: some View {
-        TextField("", text: $text)
+        applyingFocus(TextField("", text: $text))
             .textFieldStyle(.plain)
-            .focused($isFocused)
-            .onSubmit(commit)
-            .transcriberField(CalendarCopy.EventEditor.time, value: isFocused || isInvalid ? text : shown, isFocused: isFocused,
+            .onSubmit {
+                commit()
+                onSubmit()
+            }
+            .transcriberField(CalendarCopy.EventEditor.time, value: focused || isInvalid ? text : shown, isFocused: focused,
                               isInvalid: isInvalid, accessibilityLabel: label)
-            .frame(width: CalendarCardMetrics.timeWidth)
+            .frame(width: width)
             .onAppear { text = shown }
-            .onChange(of: date) { _, _ in if !isFocused { text = shown } }
-            .onChange(of: isFocused) { _, focused in if !focused { commit() } }
+            .onChange(of: date) { _, _ in if !focused { text = shown } }
+            .onChange(of: focused) { _, isFocused in if !isFocused { commit() } }
             .onChange(of: text) { _, _ in
                 isInvalid = false
                 report()

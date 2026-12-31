@@ -25,7 +25,7 @@ The choices sit under "Your calendars" in the "Calendar" section of Settings aft
 
 The filter drops an event when its `calendarID` is in the set. An event with no calendar ID passes through. `upcomingEvents` on `CalendarMonitor` applies the filter to EventKit events, and `refreshUpcomingCalendarEvents` passes the same hidden calendar IDs to `CalendarAccountLoop` so disabled account calendars are skipped too.
 
-When every calendar is hidden, the upcoming list can be empty. The settings list still shows each calendar so a person can turn it back on.
+When every calendar is hidden, the upcoming list can be empty. The settings list still shows each calendar so a person can turn it back on. The Calendar page lists every calendar under its own stored choices: one turned off here stands hidden in the column with the same eye and can be shown on that page, which never turns it on here — the reminders, the automatic recording, the join prompts, the week strip, the notifications and this Settings list keep reading `disabledCalendarIDs` alone.
 
 ---
 

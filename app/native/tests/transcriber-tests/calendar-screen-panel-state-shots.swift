@@ -80,6 +80,18 @@ enum CalendarScreenPanelStateShots {
         fixture.controller.calendarWriteConsentStore = CalendarWriteConsentStore(
             defaults: nil, initialConsent: variant.readOnly ? [:] : ["work": true, "other": true])
         fixture.controller.refreshCalendarAccounts()
+        // The calendars the events of these pictures name, so the column lists them by name.
+        fixture.controller.calendarAnswers.setCalendars([
+            CalendarAccountCalendar(id: "team", accountID: "work", name: "Team", isPrimary: true,
+                                    colorHex: "#4DB8FF", accessRole: "writer", onlineMeetingProvider: "hangoutsMeet"),
+        ], for: "work")
+        fixture.controller.calendarAnswers.setCalendars([
+            CalendarAccountCalendar(id: "calendar", accountID: "other", name: "Calendar", isPrimary: true,
+                                    colorHex: "#A78BFA", accessRole: "writer", onlineMeetingProvider: nil),
+            CalendarAccountCalendar(id: "launches", accountID: "other", name: "Launches", isPrimary: false,
+                                    colorHex: "#FACC15", accessRole: "writer", onlineMeetingProvider: nil),
+        ], for: "other")
+        fixture.appState.availableEventKitCalendars = []
         fixture.appState.selectedTab = .calendar
         fixture.appState.calendarPageDay = Calendar.current.startOfDay(for: variant.input.now)
         fixture.appState.usesCalendarScreen = true

@@ -184,7 +184,10 @@ public struct UIRect: Codable, Equatable, Sendable {
     }
 
     public static func number(_ value: Double) -> String {
-        value == value.rounded() ? String(Int(value)) : String(format: "%.1f", value)
+        // A degenerate accessibility frame can carry a non-finite or astronomic coordinate;
+        // Int(_:) traps on both, so they print as a mark instead of killing the reader.
+        guard value.isFinite, abs(value) < 9.0e15 else { return "?" }
+        return value == value.rounded() ? String(Int(value)) : String(format: "%.1f", value)
     }
 }
 

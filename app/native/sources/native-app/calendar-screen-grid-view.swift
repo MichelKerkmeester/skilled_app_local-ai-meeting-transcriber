@@ -20,7 +20,7 @@ struct CalendarScreenGridView: View {
         let _ = PerformanceCounters.count(.calendarGridDrawing, scope: context.model.drag.scope)
         let days = CalendarScreenGridModel.days(
             context.span.days, inputs: context.data.inputs, now: context.now, proposals: context.model.pending,
-            draft: draft, calendar: context.calendar)
+            draft: draft, draftHue: context.newDraftHue, calendar: context.calendar)
         VStack(spacing: 0) {
             if showsHead {
                 CalendarScreenDayHeadView(context: context, days: days)
@@ -57,7 +57,13 @@ struct CalendarScreenGridView: View {
                     Color.clear
                         .contentShape(Rectangle())
                         .onTapGesture(coordinateSpace: .named(Self.dragSpace)) { point in
-                            board.press(at: point, receiver: context.dragReceiver)
+                            if point.x < rem(CalendarScreenLayout.gutter) {
+                                // The hour gutter is outside the form too: a click there answers
+                                // a standing draft instead of making nothing.
+                                context.model.trigger(.clickAway)
+                            } else {
+                                board.press(at: point, receiver: context.dragReceiver)
+                            }
                         }
                         // Free time is not a control, so it keeps the arrow.
                         .transcriberPointer(.arrow)
@@ -65,7 +71,9 @@ struct CalendarScreenGridView: View {
                     ScrollPlaceAnchor(id: CalendarScreenGridMetrics.openingID, axis: .vertical,
                                       place: y(opening) - rem(CalendarScreenGridMetrics.topInset))
                     rules(dayCount: days.count, columnWidth: columnWidth, height: total)
+                        .allowsHitTesting(false)
                     hourLabels(nowMinute: nowMinute)
+                        .allowsHitTesting(false)
                     ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
                         ForEach(day.blocks) { placed in
                             block(placed, column: x(index, columnWidth), columnWidth: columnWidth,
@@ -74,6 +82,7 @@ struct CalendarScreenGridView: View {
                     }
                     if let today, let nowMinute {
                         nowLine(column: x(today, columnWidth), columnWidth: columnWidth, minute: nowMinute)
+                            .allowsHitTesting(false)
                     }
                 }
                 .frame(width: size.width, height: total, alignment: .topLeading)
@@ -236,8 +245,14 @@ struct CalendarScreenGridView: View {
             helpText: [block.title, block.folderName, block.isRecorded ? CalendarScreenGridCopy.recorded : nil]
                 .compactMap { $0 }.joined(separator: ", "),
             accessibilityLabel: spoken(block, start: start, end: end),
-            onSelect: { context.model.choose(.block(block.id)) },
-            onActivate: { CalendarScreenActions(context: context).activate(block.id) })
+            onSelect: {
+                // A press on the draft's own block keeps its form; any other block is chosen.
+                if block.isDraft { context.model.pressDraftBlock() } else { context.model.choose(.block(block.id)) }
+            },
+            onActivate: {
+                if block.isDraft { context.model.pressDraftBlock() }
+                else { CalendarScreenActions(context: context).activate(block.id) }
+            })
             .transcriberItemContextMenu(
                 itemID: "calendar-screen-block-\(block.id)", title: block.title, sections: sections,
                 isEnabled: !sections.isEmpty)
@@ -261,16 +276,19 @@ struct CalendarScreenGridView: View {
         let isOpen = block.isDeclined || block.isUnanswered
         // The bar weakens on every past block. The quiet words wait for the shared rule,
         // which stands over and recorded. One never recorded keeps its white words, so the
-        // gap stays visible.
+        // gap stays visible. An event no meeting stands behind reads one step quieter than
+        // a meeting, with the present tokens, and keeps the hue of its own calendar.
         let isPast = block.isPast && !block.isActive
         let isQuiet = block.isQuiet && !block.isActive
+        let isPlain = block.isPlainEvent && !block.isActive
         return TranscriberEventCardFill(
             hue: block.isLive ? TranscriberTheme.recording : block.hue.color,
-            strength: CalendarScreenTint.fill(isPast: block.isPast, isActive: block.isActive, isPending: isOpen),
-            barStrength: CalendarScreenTint.bar(isPast: isPast),
+            strength: CalendarScreenTint.fill(
+                isPast: block.isPast, isActive: block.isActive, isPending: isOpen, isPlainEvent: isPlain),
+            barStrength: CalendarScreenTint.bar(isPast: isPast, isPlainEvent: isPlain),
             titleInk: block.isDeclined ? TranscriberTheme.textTertiary
-                : isQuiet ? TranscriberTheme.textRow : TranscriberTheme.textPrimary,
-            detailInk: isQuiet || block.isDeclined ? TranscriberTheme.textTertiary : TranscriberTheme.textRow,
+                : isQuiet || isPlain ? TranscriberTheme.textRow : TranscriberTheme.textPrimary,
+            detailInk: isQuiet || block.isDeclined || isPlain ? TranscriberTheme.textTertiary : TranscriberTheme.textRow,
             isOutlined: block.isUnanswered,
             isStruck: block.isDeclined,
             showsRecordDot: block.isLive,
@@ -337,6 +355,7 @@ struct CalendarScreenDayHeadView: View {
                 .foregroundStyle(TranscriberTheme.textTertiary)
                 .frame(width: rem(CalendarScreenLayout.gutter) - TranscriberTheme.spacing8, alignment: .trailing)
                 .padding(.trailing, TranscriberTheme.spacing8)
+                .allowsHitTesting(false)
             ForEach(days) { day in
                 if days.count > 1 {
                     Button { open(day.date) } label: { label(day) }
@@ -351,10 +370,19 @@ struct CalendarScreenDayHeadView: View {
                         .accessibilityLabel(fullDate(day.date))
                         .accessibilityValue(day.summary ?? "")
                         .accessibilityAddTraits(.isHeader)
+                        .allowsHitTesting(false)
                 }
             }
         }
         .frame(height: rem(CalendarScreenGridMetrics.headHeight))
+        .background {
+            // The blank of the day head is outside the form too: a click there answers a
+            // standing draft. The day buttons stand over this layer.
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture { context.model.trigger(.clickAway) }
+                .accessibilityHidden(true)
+        }
         .calendarHeadDrag(context: context)
     }
 
@@ -384,9 +412,7 @@ struct CalendarScreenDayHeadView: View {
     }
 
     private func open(_ date: Date) {
-        context.appState.calendarPageDay = date
-        context.model.mode = .day
-        context.model.clearChoice()
+        context.model.trigger(.chooseOther, destination: .openDay(date))
     }
 
     private var zoneName: String {

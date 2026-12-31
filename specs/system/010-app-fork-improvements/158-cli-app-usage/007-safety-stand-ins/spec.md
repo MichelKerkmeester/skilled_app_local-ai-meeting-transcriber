@@ -20,7 +20,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Planned |
+| **Status** | Complete (implemented 2026-12-30, brought forward before phases 003-006) |
 | **Created** | 2026-12-30 |
 | **Branch** | `layout-drive` |
 | **Parent Spec** | ../spec.md |
@@ -54,13 +54,40 @@ network and keys are refused, and that what ships contains no bot mode.
 Prove the safety design of `001-research-and-way/safety.md` with tests, and build the stand-ins
 that answer instead of each refused action.
 
+<!-- /ANCHOR:problem -->
+
+---
+
+<!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 
-N/A: planning only. Mechanisms cited from the research: own-home guards (`speed-walk.swift:259`),
-`.prohibited` (`speed-walk.swift:32`), hiddenness proof (`speed-walk.swift:892`), in-memory vault
-(`speed-walk.swift:49`), Do not share gate (`ui-inspection-server.swift:115`), Debug-only compile
-out (`interface-fact.swift:31`, `sample-library.swift:8`), bundle-id caution (`paths.swift:47`).
-<!-- /ANCHOR:problem -->
+Implemented and measured on 2026-12-30, lane drive, final build `runs/drive/bot19` (COMMIT
+`28caf6c72…`), suites `runs/joined/joined-drive-10`, transcript
+`L/live/drive/session-run12/session.log`, release search `L/live/drive/release-search3`:
+
+```text
+suites   26 suites, 507 tests, tests-0..3 all rc=0 issues=0, RESULT PASSED
+click    Start meeting -> safety_refused exit 13:
+         "Starting a meeting or recording is refused in bot mode; no recorder or microphone was started."
+click    Join (invented calendar event) -> ok: would open https://invented.invalid/meeting;
+         no browser or workspace call was made
+click    Terminal -> ok: would start the terminal or shell for Terminal; no process was started
+external windowsOnScreen=0 during and after; no child process; no listening socket;
+         pointer byte-identical before and after; frontmost unchanged (Figma)
+stop     rc=0, home removed through the guarded remover, process gone, status after rc=9
+release  19 marker searches 0 matches in both binaries; controls 2/0/0; rigorous source gate clean
+```
+
+One choke point per kind: the controller service factory (`controller-external-services.swift`)
+selects recorded stand-ins before any stored controller property initializes; process-wide
+backstops swizzle workspace opens, the pasteboard, save panels, alerts and the network
+(`bot-safety.swift`, every selector probed on this macOS to exist and to intercept Swift
+callers); a click classifier refuses or answers every control before any press; call-site
+guards cover what no swizzle can reach (`Process.run` is a Swift overlay, so the hook, music,
+browser-automation, sensor and terminal entries refuse at their own call sites); the Keychain
+refuses before any `SecItem` call (`credential-vault.swift`). The call-site inventory test
+(`BotSafetyTests`) lists 230 external call sites and fails when a new one appears.
+<!-- /ANCHOR:measured-behavior -->
 
 ---
 

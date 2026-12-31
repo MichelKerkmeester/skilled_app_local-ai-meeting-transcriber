@@ -7,15 +7,38 @@
 import SwiftUI
 import TranscriberCore
 
+/// The lengths of the form that no shared token carries, in unzoomed points.
+private enum CalendarScreenFormMetrics {
+    /// The field of the typed length beside the times.
+    static var lengthWidth: CGFloat { 76 }
+    /// The time fields beside the length, exactly as wide as "00:00" needs with the field's own
+    /// padding, so start, arrow, end and length stand on one line at the panel's own width.
+    static var timeWidth: CGFloat { 56 }
+}
+
 struct CalendarScreenEventForm: View {
     let context: CalendarScreenContext
     let draft: CalendarScreenDraft
 
-    @State private var typed = CalendarTypedDates()
-    @State private var problem: CalendarScreenFormModel.Problem? = nil
+    @State private var typed: CalendarTypedDates
     @State private var lastTime: [CalendarDraftGuest] = []
+    /// The length still being typed beside the times, nil while the field is not being edited.
+    @State private var lengthEdit: String?
     @FocusState private var titleFocused: Bool
     @FocusState private var notesFocused: Bool
+    @FocusState private var lengthFocused: Bool
+    @FocusState private var startDateFocused: Bool
+    @FocusState private var endDateFocused: Bool
+    @FocusState private var startTimeFocused: Bool
+    @FocusState private var endTimeFocused: Bool
+    @FocusState private var guestsFocused: Bool
+
+    init(context: CalendarScreenContext, draft: CalendarScreenDraft) {
+        self.context = context
+        self.draft = draft
+        _typed = State(initialValue: draft.typedDates)
+        _lengthEdit = State(initialValue: draft.lengthEdit)
+    }
 
     private var model: CalendarScreenModel { context.model }
     private var appState: AppState { context.appState }
@@ -37,9 +60,12 @@ struct CalendarScreenEventForm: View {
         if let original = draft.original {
             return targets.first { $0.calendar.id == original.calendarID }
         }
-        let sources = CalendarScreenTargets.sources(appState: appState, controller: context.controller, store: .standard)
-        let id = CalendarScreenColumnModel.defaultCalendarID(sources)
-        return targets.first { $0.calendar.id == id } ?? targets.first
+        return CalendarScreenColumnModel.defaultTarget(among: targets, sources: sources)
+    }
+
+    /// The accounts and calendars behind the default rule, as the column reads them.
+    private var sources: CalendarColumnSources {
+        CalendarScreenTargets.sources(appState: appState, controller: context.controller, store: .standard)
     }
 
     private var fields: CalendarFormFields {
@@ -51,6 +77,8 @@ struct CalendarScreenEventForm: View {
     // MARK: - 2. BODY
 
     var body: some View {
+        let state = model.saveState(for: draft)
+        let failed = gate?.failure.flatMap { $0.proposalID == draft.saving && draft.saving != nil ? $0 : nil }
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing12) {
@@ -59,13 +87,18 @@ struct CalendarScreenEventForm: View {
                     row(.arrowsClockwise) { repeatField }
                     if fields.guests {
                         row(.users) {
-                            CalendarScreenGuestField(context: context, draft: draft, lastTime: lastTime)
+                            CalendarScreenGuestField(
+                                context: context, draft: draft, lastTime: lastTime,
+                                externalFocus: $guestsFocused)
                         }
+                        // The floating list belongs to this row, above every row that follows it.
+                        .zIndex(guestsFocused ? 1 : 0)
                     }
                     meetingLink
                     row(.pushPinSimple) {
                         CalendarField(placeholder: CalendarScreenFormCopy.placePlaceholder, text: binding(\.location),
-                                      accessibilityLabel: CalendarCopy.EventEditor.location)
+                                      accessibilityLabel: CalendarCopy.EventEditor.location,
+                                      onSubmit: { trigger(.returnInField) })
                     }
                     row(.textAlignLeft) { descriptionField }
                     TranscriberDivider()
@@ -75,30 +108,77 @@ struct CalendarScreenEventForm: View {
                     row(.bell) { reminderFields }
                     notices
                 }
+                // While a write runs the fields are off, for as short as it lasts: typing then
+                // would be discarded when the write lands.
+                .disabled(gate?.isWriting == true)
                 .padding(TranscriberTheme.spacing16)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
-            TranscriberDivider()
-            footer
+            if state.holdsWork || failed != nil {
+                TranscriberDivider()
+                footer(state: state, failed: failed)
+            }
         }
+        .frame(minWidth: 0, maxWidth: .infinity)
         .onAppear {
+            syncFieldState()
             if draft.original == nil && draft.event.title.isEmpty {
                 DispatchQueue.main.async { titleFocused = true }
             }
         }
+        .onChange(of: model.titleFocusRequests) { _, _ in
+            // A press on the draft's own block puts the caret back in the title.
+            DispatchQueue.main.async { titleFocused = true }
+        }
+        .onChange(of: model.focusRequest) { _, _ in
+            // A refused trigger puts the caret in the field that needs work.
+            DispatchQueue.main.async {
+                switch model.focusField {
+                case .title: titleFocused = true
+                case .startDate: startDateFocused = true
+                case .endDate: endDateFocused = true
+                case .startTime: startTimeFocused = true
+                case .endTime: endTimeFocused = true
+                case .length: lengthFocused = true
+                case .guests: guestsFocused = true
+                case nil: break
+                }
+            }
+        }
         .task(id: draft.original?.id) { await loadLastTime() }
-        .onChange(of: typed) { _, _ in problem = nil }
+        .onChange(of: typed) { _, _ in syncFieldState() }
+        .onChange(of: lengthEdit) { _, _ in syncFieldState() }
         .transcriberKeyMonitor(
             isActive: true, editorShortcuts: [Self.saveKey, .escape], composingShortcuts: [Self.saveKey]
-        ) { command, _ in
+        ) { command, focus in
             switch command {
-            case .shortcut(Self.saveKey): save()
+            case .shortcut(Self.saveKey): trigger(.commandReturn)
+            case .activate:
+                // The guest field takes Return itself and only adds. Every other one-line field
+                // saves through the rule; a multi-line editor keeps its newline.
+                guard focus == .singleLineField, !guestsFocused else { return false }
+                trigger(.returnInField)
             case .escape: cancel()
             default: return false
             }
             return true
         }
+    }
+
+    /// Hands the current field text to the model before every key trigger. Click and navigation
+    /// triggers read the same stored fields through the model's one save-state gathering.
+    private func syncFieldState() {
+        let typed = typed, lengthEdit = lengthEdit
+        model.editDraft { next in
+            next.typedDates = typed
+            next.lengthEdit = lengthEdit
+        }
+    }
+
+    private func trigger(_ trigger: CalendarSaveTrigger) {
+        syncFieldState()
+        model.trigger(trigger)
     }
 
     private static let saveKey = TranscriberShortcut(key: .returnKey, .command)
@@ -119,7 +199,7 @@ struct CalendarScreenEventForm: View {
             .frame(width: TranscriberTheme.glyphSmall, height: rem(TranscriberControlSize.regular.height))
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) { content() }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -129,8 +209,10 @@ struct CalendarScreenEventForm: View {
         TextField("", text: binding(\.title))
             .textFieldStyle(.plain)
             .focused($titleFocused)
+            .onSubmit { trigger(.returnInField) }
             .transcriberField(CalendarScreenFormCopy.titlePlaceholder, value: draft.event.title,
-                              isFocused: titleFocused, accessibilityLabel: CalendarCopy.EventEditor.title)
+                              isFocused: titleFocused, font: TranscriberTheme.title3(),
+                              accessibilityLabel: CalendarCopy.EventEditor.title)
     }
 
     @ViewBuilder
@@ -157,7 +239,7 @@ struct CalendarScreenEventForm: View {
                           change {
                               $0.event.moveStart(to: CalendarTimeEntry.date(on: day, keepingTimeOf: $0.event.start))
                           }
-                      }), typed: $typed.startDay)
+                      }), typed: $typed.startDay, focus: $startDateFocused)
             if spansDays {
                 dateField(CalendarCopy.EventEditor.endDate, itemID: "calendar-screen.form.end",
                           date: Binding(get: {
@@ -171,7 +253,7 @@ struct CalendarScreenEventForm: View {
                                       $0.event.end = CalendarTimeEntry.date(on: day, keepingTimeOf: $0.event.end)
                                   }
                               }
-                          }), typed: $typed.endDay)
+                          }), typed: $typed.endDay, focus: $endDateFocused)
             }
             HStack(spacing: TranscriberTheme.spacing8) {
                 Toggle(CalendarCopy.EventEditor.allDay, isOn: Binding(
@@ -194,22 +276,44 @@ struct CalendarScreenEventForm: View {
         CalendarTimeField(
             label: CalendarCopy.EventEditor.startTime,
             date: Binding(get: { draft.event.start }, set: { time in change { $0.event.moveStart(to: time) } }),
-            typed: $typed.startTime)
+            typed: $typed.startTime, width: rem(CalendarScreenFormMetrics.timeWidth),
+            onSubmit: { trigger(.returnInField) }, externalFocus: $startTimeFocused)
         TranscriberIcon(.arrowRight, size: TranscriberTheme.glyphSmall)
             .foregroundStyle(TranscriberTheme.textTertiary)
             .accessibilityHidden(true)
-        CalendarTimeField(label: CalendarCopy.EventEditor.endTime, date: binding(\.end), typed: $typed.endTime)
+        CalendarTimeField(label: CalendarCopy.EventEditor.endTime, date: binding(\.end), typed: $typed.endTime,
+                          width: rem(CalendarScreenFormMetrics.timeWidth),
+                          onSubmit: { trigger(.returnInField) }, externalFocus: $endTimeFocused)
     }
 
+    /// The length beside the times, typed as words like "45m" or "1h 30m". The end follows when
+    /// the field is left or Return is pressed; a text that is not a length goes back to the old
+    /// length without a word of error.
     @ViewBuilder
     private var length: some View {
         let seconds = draft.event.end.timeIntervalSince(draft.event.start)
         if seconds > 0 {
-            Text(CalendarPageModel.durationLabel(seconds: seconds))
-                .font(TranscriberTheme.caption())
-                .foregroundStyle(TranscriberTheme.textTertiary)
-                .fixedSize()
+            let shown = CalendarPageModel.durationLabel(seconds: seconds)
+            let text = Binding(get: { lengthEdit ?? shown }, set: { lengthEdit = $0 })
+            TextField("", text: text)
+                .textFieldStyle(.plain)
+                .focused($lengthFocused)
+                .onSubmit { commitLength(); trigger(.returnInField) }
+                .transcriberField(nil, value: lengthFocused ? (lengthEdit ?? shown) : shown,
+                                  isFocused: lengthFocused,
+                                  accessibilityLabel: CalendarScreenFormCopy.lengthLabel)
+                .frame(width: rem(CalendarScreenFormMetrics.lengthWidth))
+                .onChange(of: lengthFocused) { _, focused in
+                    if focused { lengthEdit = shown } else { commitLength() }
+                }
         }
+    }
+
+    private func commitLength() {
+        guard let text = lengthEdit else { return }
+        lengthEdit = nil
+        guard let seconds = CalendarScreenFormModel.parseLength(text) else { return }
+        change { $0.event.end = $0.event.start.addingTimeInterval(seconds) }
     }
 
     /// The times are those of this Mac's zone, which is named so they are never in doubt.
@@ -225,11 +329,13 @@ struct CalendarScreenEventForm: View {
     }
 
     private func dateField(
-        _ label: String, itemID: String, date: Binding<Date>, typed: Binding<TranscriberTypedDate?>
+        _ label: String, itemID: String, date: Binding<Date>, typed: Binding<TranscriberTypedDate?>,
+        focus: FocusState<Bool>.Binding
     ) -> some View {
         TranscriberDateField(
             itemID: itemID, label: label, selection: date, fillsWidth: true, display: .weekday,
-            onTyping: { typed.wrappedValue = $0 })
+            onTyping: { typed.wrappedValue = $0 }, onSubmit: { trigger(.returnInField) },
+            externalFocus: focus)
     }
 
     private var descriptionField: some View {
@@ -305,7 +411,10 @@ struct CalendarScreenEventForm: View {
         if let target, fields.choosesCalendar, targets.count > 1 {
             popUp("calendar", label: CalendarCopy.Shared.calendar, titles: targets.map(calendarTitle),
                   selected: targets.firstIndex { $0.id == target.id }) { index in
-                change { $0.target = targets[index] }
+                change {
+                    $0.target = targets[index]
+                    $0.choosesTarget = true
+                }
             }
         } else {
             let words = target.map(calendarTitle) ?? draft.original?.calendarName
@@ -438,82 +547,118 @@ struct CalendarScreenEventForm: View {
 
     @ViewBuilder
     private var notices: some View {
-        if let problem {
+        if let problem = model.validationProblem {
             TranscriberNotice(style: .warning, message: problem.sentence)
         } else if typed.endsTooEarly(in: draft.event) && !draft.event.isAllDay {
             TranscriberNotice(style: .warning, message: CalendarCopy.EventEditor.endAfterStart)
         }
     }
 
-    private var footer: some View {
-        let failed = gate?.failure.flatMap { $0.proposalID == draft.saving && draft.saving != nil ? $0 : nil }
+    private enum FooterAction: Identifiable {
+        case cancel, retry, send
+
+        var id: String {
+            switch self {
+            case .cancel: "cancel"
+            case .retry: "retry"
+            case .send: "send"
+            }
+        }
+    }
+
+    private func footer(state: CalendarSaveState, failed: CalendarCommitFailure?) -> some View {
+        var actions: [FooterAction] = [.cancel]
+        if failed?.canRetry == true {
+            actions.append(.retry)
+        } else if state.hasGuests && state.holdsWork {
+            actions.append(.send)
+        }
+        let buttons = TranscriberDialogButtonRow(items: actions) { action in
+            footerButton(action, state: state)
+        }
         return VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
             if let failed {
                 TranscriberNotice(style: .failure, message: failed.message)
             }
-            HStack(spacing: TranscriberTheme.spacing8) {
-                Button(action: cancel) {
-                    HStack(spacing: TranscriberTheme.spacing8) {
-                        TranscriberButtonLabel(CalendarCopy.Shared.cancel)
-                        TranscriberKeyCap(glyph: TranscriberShortcut.escape.label).accessibilityHidden(true)
-                    }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: TranscriberTheme.spacing12) {
+                    if !state.hasGuests && failed == nil { savesCaption }
+                    Spacer(minLength: 0)
+                    buttons
                 }
-                .buttonStyle(.transcriber(.secondary, size: .regular))
-                .fixedSize()
-                Spacer(minLength: 0)
-                Button {
-                    if failed?.canRetry == true { gate?.retry() } else { save() }
-                } label: {
-                    HStack(spacing: TranscriberTheme.spacing8) {
-                        TranscriberButtonLabel(failed?.canRetry == true
-                            ? CalendarCopy.Shared.tryAgain : CalendarScreenFormCopy.save)
-                        TranscriberKeyCap(glyph: Self.saveKey.label).accessibilityHidden(true)
-                    }
+                HStack(spacing: TranscriberTheme.spacing12) {
+                    Spacer(minLength: 0)
+                    buttons
                 }
-                .buttonStyle(.transcriber(.primary, size: .regular))
-                .disabled(gate?.isWriting == true || target == nil)
-                .fixedSize()
             }
         }
         .padding(TranscriberTheme.spacing12)
     }
 
+    /// The quiet word at the left of the foot of a form without guests: with guests nothing
+    /// stands there, and the caption goes when it does not fit beside Cancel.
+    private var savesCaption: some View {
+        Text(CalendarScreenFormCopy.savesWhenYouLeave)
+            .font(TranscriberTheme.caption())
+            .foregroundStyle(TranscriberTheme.textTertiary)
+            .fixedSize()
+    }
+
+    @ViewBuilder
+    private func footerButton(_ action: FooterAction, state: CalendarSaveState) -> some View {
+        switch action {
+        case .cancel:
+            Button(action: cancel) {
+                TranscriberDialogButtonLabel(
+                    title: CalendarCopy.Shared.cancel,
+                    cap: TranscriberShortcut.escape.label)
+            }
+            .buttonStyle(.transcriber(.secondary, size: .regular))
+        case .retry:
+            Button { gate?.retry() } label: {
+                TranscriberDialogButtonLabel(
+                    title: CalendarCopy.Shared.tryAgain, cap: Self.saveKey.label)
+            }
+            .buttonStyle(.transcriber(.primary, size: .regular))
+            .disabled(gate?.isWriting == true)
+        case .send:
+            let sendTitle = draft.original == nil
+                ? CalendarQuestionCopy.sendInvite : CalendarQuestionCopy.sendUpdate
+            // Where the provider refuses a quiet write there is no arrow, only the send button.
+            let sections: [TranscriberActionSection] = gate?.quietRefused(for: draft) == true ? [] : [
+                TranscriberActionSection(id: "save-without-mail", actions: [
+                    TranscriberAction(
+                        id: "save-without-mail", title: CalendarQuestionCopy.saveWithoutMail, symbol: "") {
+                            trigger(.saveQuietButton)
+                        },
+                ]),
+            ]
+            TranscriberSplitButton(
+                title: sendTitle, sections: sections,
+                menuID: "calendar-screen.form.send-options",
+                menuTitle: CalendarScreenFormCopy.moreWaysToSave
+            ) { trigger(.sendButton) }
+            .disabled(
+                !state.hasTitle || state.hasUnreadText || state.hasUnaddedGuest
+                    || gate?.isWriting == true || target == nil)
+        }
+    }
+
     // MARK: - 6. WORK
 
     private func change(_ edit: (inout CalendarScreenDraft) -> Void) {
-        var next = draft
-        edit(&next)
-        // A changed form is a new write, not another try of the one that failed.
-        if next != draft, gate?.failure?.proposalID == draft.saving { next.saving = nil }
-        context.model.updateDraft(next)
+        model.editDraft(edit)
     }
 
     private func binding<Value>(_ path: WritableKeyPath<CalendarEventDraft, Value>) -> Binding<Value> {
         Binding(get: { draft.event[keyPath: path] }, set: { value in change { $0.event[keyPath: path] = value } })
     }
 
-    private func save() {
-        guard gate?.isWriting != true, let target else { return }
-        switch CalendarScreenFormModel.submission(draft, typed: typed, fields: fields, calendar: context.calendar) {
-        case .failure(let found):
-            problem = found
-        case .success(var sent):
-            // Only a calendar other than the event's own is a move.
-            let moves = sent.original == nil || target.calendar.id != sent.original?.calendarID
-            let proposal = CalendarEditProposal(
-                kind: sent.original == nil ? .create : .edit, event: sent.original, draft: sent.event,
-                target: moves ? target : nil, folderID: sent.folderID,
-                setsFolder: sent.original == nil ? sent.folderID != nil : sent.setsFolder)
-            sent.saving = proposal.id
-            model.updateDraft(sent)
-            context.gate.submit(proposal)
-        }
-    }
-
     private func cancel() {
-        // Escape during a drag puts the block back and leaves the form as it is.
-        guard !model.drag.cancel() else { return }
-        model.dismissChoice()
+        // A running write comes first: Escape waits like every other trigger. Otherwise a drag
+        // puts its block back and leaves the form as it is.
+        if gate?.isWriting != true, model.drag.cancel() { return }
+        trigger(.escape)
     }
 
     private func loadLastTime() async {

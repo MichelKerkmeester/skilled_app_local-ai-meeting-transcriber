@@ -34,7 +34,7 @@ A test reads the sources and fails when a new way out appears that does not ask 
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/transcriber-core/meeting-sharing.swift` | Shared | line 40: decide answers for each way out. The states, the ways out, `MeetingSharing.decide`, the store reads and the set of the mark |
+| `native/sources/transcriber-core/meeting-sharing.swift` | Shared | line 43: decide answers for each way out. The states, the ways out, `MeetingSharing.decide`, the store reads and the set of the mark |
 | `native/sources/native-app/meeting-sharing-actions.swift` | Handler | line 220: toggleDoNotShare sets the mark or asks before it goes. The questions and refusals, the copy gate, set, remove and Undo |
 | `native/sources/transcriber-cli/sharing-command.swift` | Handler | line 57: MeetingsDoNotShareCommand sets the mark. The mark in front of answers and `meetings do-not-share` |
 

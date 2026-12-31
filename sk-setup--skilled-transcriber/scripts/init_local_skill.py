@@ -10,16 +10,38 @@ Write a new sk-local--skilled-transcriber/ folder from this skill's templates.
 Usage: python3 -I init_local_skill.py [--root DIR] [--dry-run]
 Output: one line per file. Exit 0, or 1 when the folder exists, when git does not
         ignore it or when git already tracks a file in it. Nothing is overwritten.
+The script also links changelog/sk-local--skilled-transcriber to the skill's own
+changelog folder, relative, only when the root changelog/ folder stands there and
+the link does not.
 """
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
+from typing import Optional
 
 LOCAL_NAME = "sk-local--skilled-transcriber"
 TEMPLATES = Path(__file__).resolve().parent.parent / "assets" / "templates"
 SUFFIX = ".tmpl"
+CHANGELOG_TARGET = f"../{LOCAL_NAME}/changelog"
+
+
+def missing_changelog_link(root: Path) -> Optional[Path]:
+    """Return the link path when the root changelog folder stands there and the link does not.
+
+    Args:
+        root: The repository root the local skill goes into.
+
+    Returns:
+        The path of the missing link, or None when there is no changelog folder or the link stands.
+    """
+    folder = root / "changelog"
+    link = folder / LOCAL_NAME
+    if folder.is_dir() and not os.path.lexists(link):
+        return link
+    return None
 
 
 def git_problem(root: Path) -> str:
@@ -62,6 +84,11 @@ def main() -> int:
             path = target / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+    link = missing_changelog_link(args.root)
+    if link is not None:
+        print(("would link  " if args.dry_run else "linked  ") + f"changelog/{LOCAL_NAME} -> {CHANGELOG_TARGET}")
+        if not args.dry_run:
+            link.symlink_to(CHANGELOG_TARGET)
     return 0
 
 

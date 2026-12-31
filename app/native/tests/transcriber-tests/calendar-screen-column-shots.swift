@@ -62,12 +62,6 @@ enum CalendarScreenColumnShots {
             .environment(\.calendarPageRenderInput, input))
     }
 
-    private static func press(_ label: String, in window: NSWindow) {
-        guard let content = window.contentView else { return }
-        NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
-        _ = RenderedAccessibilityNode.all(content).first { $0.label == label }?.press()
-    }
-
     private static func column(
         _ fixture: Fixture, hidden: [String] = [], search: String = "", failures: [String] = []
     ) -> some View {
@@ -123,14 +117,14 @@ enum CalendarScreenColumnShots {
                  size: NSSize(width: 1024, height: 700),
                  prepare: { seed($0, calendars: drawn) },
                  view: { page($0) },
-                 afterLayout: { _, window in press(CalendarScreenCopy.showColumn, in: window) }),
+                 afterLayout: { _, window in pressRendered(CalendarScreenCopy.showColumn, in: window) }),
             Shot(name: "calendar-screen-column-picker",
                  state: "A narrow window with the month picker the title opens",
                  size: NSSize(width: 1024, height: 700),
                  prepare: { seed($0, calendars: drawn) },
                  view: { page($0) },
                  afterLayout: { _, window in
-                     press(CalendarCopy.Page.chooseADay + ", December 2026", in: window)
+                     pressRendered(CalendarCopy.Page.chooseADay + ", December 2026", in: window)
                  }),
         ]
     }

@@ -35,7 +35,9 @@ on its own.
 
 ## 2. MARKS
 
-`app/native/sources/native-app/speed-signposts.swift` is the one file for the ten action marks.
+`app/native/sources/native-app/speed-signposts.swift` is the one file for the thirteen action marks.
+Ten original labels stand beside three widened probes, `searchBurst`, `dragPanelEdgeSteps` and
+`resizeWindowSteps`, which `SpeedAction.widenedCases` lists.
 It uses `OSSignposter` with subsystem `com.skilled.transcriber.speed` and category `Actions`.
 Every action opens a fixed literal name for input to first frame and another for input to ready.
 A mark carries the action label and numbers only. Never add a meeting title, a person name, a
@@ -61,7 +63,7 @@ frame.
 never activates. It refuses to start unless `NSHomeDirectory()` and the support folder resolve
 inside the home passed in `TRANSCRIBER_SPEED_HOME`. It uses an in-memory credential vault. The
 walk creates the invented library of 320 meetings, 40 folders, 240 dictations, 200 short chats
-and one 40 turn chat, then resets the page before each repeat and runs the ten actions.
+and one 40 turn chat, then resets the page before each repeat and runs the thirteen actions.
 
 A new action in the walk must call the same controller entry the page control calls. If it cannot
 be driven hidden and true, name it in the README and the report instead of faking a pointer or key
@@ -91,7 +93,7 @@ bash app/scripts/speed/run.sh profile --app PATH --out DIR --action "open the lo
 
 Wrap each build and walk in `python3 .../pool.py run <name> --` on the shared builder machine so
 speed runs alone and page builds queue behind it. The walk writes `speed.json` and `speed.md`
-with the ten actions, median, p95 and worst milliseconds and frames, the first-frame figures,
+with the thirteen actions, median, p95 and worst milliseconds and frames, the first-frame figures,
 the Mac state and the memory readings. It reads `footprint` and `leaks` at start, after the walk
 and after 50 meetings opened and closed, and after ten idle minutes only when `--idle-minutes 10`
 is given. Keep logs and leak files outside the tracked tree.

@@ -54,6 +54,9 @@ struct CalendarCommitFailure: Equatable {
     var canRetry = false
     /// The proposal it belongs to, so a form can show it beside its fields.
     var proposalID: UUID? = nil
+    /// True when the first try may have landed, so its id stays until a later write has looked
+    /// for the event under it.
+    var mayHaveLanded = false
 }
 
 /// What the page says after a write.
@@ -90,8 +93,16 @@ final class CalendarScreenCommit: CalendarCommitGate {
     @ObservationIgnored private var settled: [CalendarEditProposal] = []
     @ObservationIgnored private var stage = Stage.none
     @ObservationIgnored private var retryWork: (() -> Void)?
+    /// The id of a create whose answer was lost and that no later write has resolved. A new
+    /// proposal of the same draft carries this id, so the writer looks for the event the first
+    /// try may have made before making anything.
+    @ObservationIgnored private var unsettledCreate: UUID? = nil
+    /// The chosen event, day or page that waits for this proposal's write. A failure keeps it
+    /// for Try again; Keep editing removes it.
+    @ObservationIgnored private var destinations: [UUID: CalendarScreenDestination] = [:]
+    @ObservationIgnored var requestTermination: () -> Void = { ApplicationTermination.request() }
 
-    private enum Stage { case none, scope, mail, delete, undo }
+    private enum Stage { case none, scope, mail, delete, undo, leave }
 
     /// A nil writer is the app's own, made at the first write and kept by the controller so the
     /// way back outlives this page. A nil store keeps the default calendar out of the person's.
@@ -105,6 +116,13 @@ final class CalendarScreenCommit: CalendarCommitGate {
         injectedWriter = writer
         self.store = store
         announce = { [weak controller] in controller?.calendarEventChanged($0) }
+        model.attach(self)
+        appState.calendarSaveGuard = { [weak self] trigger, destination in
+            guard let self else { return true }
+            let decision = self.model.trigger(
+                trigger, destination: destination, performsDestination: false)
+            return decision == .drop || decision == .close
+        }
     }
 
     var writer: CalendarWriter {
@@ -121,13 +139,197 @@ final class CalendarScreenCommit: CalendarCommitGate {
         return writer?.journal.last != nil
     }
 
-    // MARK: - 3. PROPOSALS
+    // MARK: - 3. SAVE TRIGGERS
+    /// Executes the one decision the model made. This is the only form path to `submit`, and a
+    /// destination never runs before its write has landed.
+    func trigger(
+        _ trigger: CalendarSaveTrigger, decision: CalendarSaveDecision, draft: CalendarScreenDraft,
+        destination: CalendarScreenDestination?, performsDestination: Bool
+    ) {
+        switch decision {
+        case .wait:
+            if let destination, let id = draft.saving ?? held?.proposal.id {
+                destinations[id] = destination
+            }
+        case .stay:
+            break
+        case .askDiscard:
+            model.askDiscard(destination: destination)
+        case .askLeave:
+            guard let proposal = prepareProposal(from: draft, mailChoice: nil) else { return }
+            hold(destination, for: proposal.id)
+            switch makePlan(proposal) {
+            case .success(let plan):
+                held = plan
+                ask(.leave, leaveQuestion(plan))
+                showPending()
+            case .failure(let reason):
+                refuse(reason.sentence, proposal)
+            }
+        case .save, .send:
+            let mail = decision == .send
+            // An unchanged draft after a failed write is tried again under the same id, by every
+            // trigger: the gate retries the change that failed instead of proposing a new one.
+            if let saving = draft.saving, failure?.proposalID == saving, retryWork != nil {
+                hold(destination, for: saving)
+                retry()
+                return
+            }
+            guard let proposal = prepareProposal(from: draft, mailChoice: mail) else { return }
+            hold(destination, for: proposal.id)
+            submit(proposal)
+        case .drop, .close, .revert:
+            closeWithoutWrite(
+                decision, draft: draft, destination: destination,
+                performsDestination: performsDestination)
+        }
+    }
+
+    private func hold(_ destination: CalendarScreenDestination?, for id: UUID) {
+        if let destination {
+            destinations[id] = destination
+        } else {
+            destinations[id] = nil
+        }
+    }
+
+    private func closeWithoutWrite(
+        _ decision: CalendarSaveDecision, draft: CalendarScreenDraft,
+        destination: CalendarScreenDestination?, performsDestination: Bool
+    ) {
+        unsettledCreate = nil
+        if let destination {
+            model.closeForm(onto: .idle)
+            if performsDestination { perform(destination) }
+        } else if decision != .drop, let original = draft.original {
+            model.closeForm(onto: .block(.event(CalendarAnswers.key(original))))
+        } else {
+            model.closeForm(onto: .idle)
+        }
+    }
+
+    /// Runs a destination after its write or discard. AppState applies day and page changes with
+    /// its guard suspended for this one assignment.
+    func perform(_ destination: CalendarScreenDestination) {
+        switch destination {
+        case .choose, .dismiss, .clear, .hidePanel, .mode:
+            model.performLocally(destination)
+        case .day, .page:
+            appState.applyCalendarSaveDestination(destination)
+        case .today:
+            appState.applyCalendarSaveDestination(destination)
+            model.askForToday()
+        case .openDay(let day):
+            appState.applyCalendarSaveDestination(.day(day))
+            model.performLocally(destination)
+        case .chooseDay(let day):
+            appState.applyCalendarSaveDestination(.day(day))
+            model.performLocally(destination)
+        case .quit:
+            requestTermination()
+        }
+    }
+
+    private func writeTarget(for draft: CalendarScreenDraft) -> CalendarEventWriteTarget? {
+        let all = CalendarScreenTargets.all(appState: appState, controller: controller)
+        let allowed: [CalendarEventWriteTarget]
+        if let original = draft.original {
+            let account = original.source == .eventKit ? CalendarScreenTargets.macAccount.id : original.accountID
+            allowed = all.filter { $0.account.id == account }
+        } else {
+            allowed = all
+        }
+        if let chosen = draft.target { return chosen }
+        if let original = draft.original {
+            return allowed.first { $0.calendar.id == original.calendarID }
+        }
+        let sources = CalendarScreenTargets.sources(appState: appState, controller: controller, store: store)
+        return CalendarScreenColumnModel.defaultTarget(among: allowed, sources: sources)
+    }
+
+    /// Reads the field text into a proposal and marks its id on the standing draft before the
+    /// gate can ask or write. The explicit mail answer travels with this proposal only.
+    private func prepareProposal(
+        from draft: CalendarScreenDraft, mailChoice: Bool?
+    ) -> CalendarEditProposal? {
+        guard let target = writeTarget(for: draft) else {
+            failure = CalendarCommitFailure(
+                message: CalendarQuestionCopy.noCalendar, proposalID: draft.saving)
+            return nil
+        }
+        let resolved = CalendarScreenModel.resolved(draft).draft
+        let fields = CalendarFormFields.make(
+            provider: target.account.provider, calendar: target.calendar, original: resolved.original)
+        switch CalendarScreenFormModel.submission(
+            resolved, typed: CalendarTypedDates(), fields: fields, calendar: .current
+        ) {
+        case .failure(let problem):
+            failure = CalendarCommitFailure(message: problem.sentence, proposalID: draft.saving)
+            return nil
+        case .success(var sent):
+            sent.typedDates = CalendarTypedDates()
+            sent.lengthEdit = nil
+            sent.guestText = ""
+            let moves = sent.original == nil || target.calendar.id != sent.original?.calendarID
+            let proposal = CalendarEditProposal(
+                kind: sent.original == nil ? .create : .edit, event: sent.original, draft: sent.event,
+                target: moves ? target : nil, folderID: sent.folderID,
+                setsFolder: sent.original == nil ? sent.folderID != nil : sent.setsFolder,
+                mailChoice: mailChoice, id: reuseID(for: draft) ?? UUID())
+            sent.saving = proposal.id
+            model.updateDraft(sent)
+            return proposal
+        }
+    }
+
+    /// The id a new proposal of this draft carries: a fresh one, except while an earlier try of
+    /// this draft may have landed. Then the old id comes first, so the writer looks for the event
+    /// that try may have made before making anything.
+    private func reuseID(for draft: CalendarScreenDraft) -> UUID? {
+        guard let saving = draft.saving else { return nil }
+        if failure?.proposalID == saving { return saving }
+        if unsettledCreate == saving { return saving }
+        return nil
+    }
+
+    /// Whether the provider refuses a quiet write of this draft, as the writer computes it for
+    /// the change the draft stands for. The foot reads this to offer no arrow where quiet is
+    /// refused, and the leave question no such button.
+    func quietRefused(for draft: CalendarScreenDraft) -> Bool {
+        guard let target = writeTarget(for: draft) else { return false }
+        let resolved = CalendarScreenModel.resolved(draft).draft
+        let proposal = CalendarEditProposal(
+            kind: resolved.original == nil ? .create : .edit,
+            event: resolved.original, draft: resolved.event,
+            target: resolved.original == nil ? target : nil)
+        guard let change = CalendarWriteChange(
+            proposal: proposal,
+            account: target.account.provider == .apple ? nil : target.account,
+            calendar: target.calendar
+        ) else { return false }
+        return writer.quietRefusal(for: change) != nil
+    }
+
+    private func sendTitle(_ plan: Plan) -> String {
+        plan.proposal.kind == .create ? CalendarQuestionCopy.sendInvite : CalendarQuestionCopy.sendUpdate
+    }
+
+    // MARK: - 4. PROPOSALS
     func submit(_ proposal: CalendarEditProposal) {
+        // Two presses can produce different UUIDs before the first save finishes.
+        func repeats(_ other: CalendarEditProposal) -> Bool {
+            other.id == proposal.id || (other.kind == proposal.kind && other.event == proposal.event &&
+                other.new == proposal.new && other.target == proposal.target && other.draft == proposal.draft &&
+                other.response == proposal.response && other.isCopy == proposal.isCopy &&
+                other.folderID == proposal.folderID && other.setsFolder == proposal.setsFolder &&
+                other.mailChoice == proposal.mailChoice)
+        }
+        if held.map({ repeats($0.proposal) }) == true || queue.contains(where: repeats) { return }
         notice = nil
         if isDrag(proposal) {
             // A second drag of an event still waiting takes the place of the first.
             queue.removeAll { isDrag($0) && sameEvent($0, proposal) }
-            if let waiting = held, isDrag(waiting.proposal), sameEvent(waiting.proposal, proposal) {
+            if !isWriting, let waiting = held, isDrag(waiting.proposal), sameEvent(waiting.proposal, proposal) {
                 drop()
             }
         }
@@ -157,6 +359,7 @@ final class CalendarScreenCommit: CalendarCommitGate {
     }
 
     private func drop() {
+        if let id = held?.proposal.id { destinations[id] = nil }
         held = nil
         stage = .none
         question = nil
@@ -170,6 +373,20 @@ final class CalendarScreenCommit: CalendarCommitGate {
     private func start(_ proposal: CalendarEditProposal) {
         failure = nil
         retryWork = nil
+        // A copy must never silently put private notes on a different calendar.
+        if proposal.isCopy, proposal.target == nil, let event = proposal.event,
+           writeHome(for: event) == nil {
+            let slot = proposal.new ?? CalendarEditSlot(
+                start: event.startDate, end: event.endDate, isAllDay: event.isAllDay)
+            var draft = CalendarScreenDraft(slot: slot)
+            draft.event = CalendarEventDraft(event)
+            draft.event.start = slot.start
+            draft.event.end = slot.end
+            draft.event.isAllDay = slot.isAllDay
+            draft.event.isPrivate = event.isPrivate
+            model.choose(.draft(draft))
+            return
+        }
         let plan: Plan
         switch makePlan(proposal) {
         case .success(let made): plan = made
@@ -182,8 +399,14 @@ final class CalendarScreenCommit: CalendarCommitGate {
             return openForm(event)
         }
         held = plan
+        proceed(plan)
+    }
+
+    /// Continues after the leave answer or the first proposal check. Scope still comes first;
+    /// the form's explicit mail answer suppresses only the later mail question.
+    private func proceed(_ plan: Plan) {
         if plan.writesNothing {
-            guard proposal.setsFolder else { return finishUnchanged(plan) }
+            guard plan.proposal.setsFolder else { return finishUnchanged(plan) }
             if plan.event?.isRecurring == true {
                 return ask(.scope, folderQuestion(plan))
             }
@@ -201,7 +424,11 @@ final class CalendarScreenCommit: CalendarCommitGate {
     }
 
     private func askMail(_ plan: Plan) {
-        if plan.concernsGuests {
+        if let choice = plan.proposal.mailChoice {
+            // The foot or leave dialog already asked. Other proposals carry nil and keep every
+            // question they had before.
+            write(plan, sendsMail: choice)
+        } else if plan.concernsGuests {
             ask(.mail, mailQuestion(plan))
         } else if plan.proposal.kind == .delete, plan.event?.isRecurring != true {
             ask(.delete, deleteQuestion(plan))
@@ -248,6 +475,21 @@ final class CalendarScreenCommit: CalendarCommitGate {
             write(plan, sendsMail: answer == .send)
         case .delete:
             write(plan, sendsMail: false)
+        case .leave:
+            if answer == .delete {
+                let destination = destinations[plan.proposal.id]
+                drop()
+                unsettledCreate = nil
+                model.closeForm(onto: .idle)
+                if let destination { perform(destination) }
+                return advance()
+            }
+            // Send and Save without mail were answered here, so the mail card does not repeat.
+            plan.proposal.mailChoice = answer == .send
+            held = plan
+            stage = .none
+            question = nil
+            proceed(plan)
         case .none, .undo:
             break
         }
@@ -260,7 +502,7 @@ final class CalendarScreenCommit: CalendarCommitGate {
         settled = []
         if let plan = held, question != nil, let asked = plan.event,
            let now = events.first(where: { CalendarAnswers.key($0) == CalendarAnswers.key(asked) }),
-           now.startDate != asked.startDate || now.endDate != asked.endDate || now.title != asked.title
+           now.googleETag != asked.googleETag || now.startDate != asked.startDate || now.endDate != asked.endDate || now.title != asked.title
             || now.guests.map(\.email) != asked.guests.map(\.email) {
             drop()
             failure = CalendarCommitFailure(message: CalendarQuestionCopy.changedWhileAsked, proposalID: plan.proposal.id)
@@ -298,9 +540,18 @@ final class CalendarScreenCommit: CalendarCommitGate {
         isWriting = false
         held = nil
         retryWork = nil
+        if plan.proposal.id == unsettledCreate { unsettledCreate = nil }
         if plan.proposal.new != nil { settled.append(plan.proposal) }
         fileFolder(plan, change: change, receipt: receipt)
-        closeForm(plan.proposal)
+        let destination = destinations[plan.proposal.id]
+        destinations[plan.proposal.id] = nil
+        if let destination {
+            // The chosen thing opens only now, after the provider accepted the write.
+            closeForm(plan.proposal)
+            perform(destination)
+        } else {
+            closeForm(plan.proposal, receipt: receipt)
+        }
         if plan.proposal.kind == .delete, let event = plan.event,
            model.chosenBlockID == .event(CalendarAnswers.key(event)) {
             model.clearChoice()
@@ -324,12 +575,18 @@ final class CalendarScreenCommit: CalendarCommitGate {
         isWriting = false
         held = nil
         let sentence = error.localizedDescription
-        let refused = if case .refused? = error as? CalendarWriteError { true } else { false }
-        // A refusal sent nothing and would be refused again.
-        retryWork = refused ? nil : { [weak self] in self?.perform(change, plan) }
+        let writeError = error as? CalendarWriteError
+        let refused = if case .refused? = writeError { true } else { false }
+        let alreadyMade = if case .alreadyMade? = writeError { true } else { false }
+        let unclear = if case .unclear? = writeError { true } else { false }
+        // A refusal sent nothing and would be refused again. A lost answer, or an event found
+        // under the old id, may have landed, so that id stays until a write resolves it.
+        let mayHaveLanded = unclear || alreadyMade
+        retryWork = (refused || alreadyMade) ? nil : { [weak self] in self?.perform(change, plan) }
+        if mayHaveLanded, plan.proposal.kind == .create { unsettledCreate = plan.proposal.id }
         failure = CalendarCommitFailure(
-            message: "\(CalendarQuestionCopy.notSaved) \(sentence)", canRetry: !refused,
-            proposalID: plan.proposal.id)
+            message: "\(CalendarQuestionCopy.notSaved) \(sentence)", canRetry: !refused && !alreadyMade,
+            proposalID: plan.proposal.id, mayHaveLanded: mayHaveLanded)
         // A part that was made shows as the calendar has it now.
         model.reload()
         advance()
@@ -343,6 +600,7 @@ final class CalendarScreenCommit: CalendarCommitGate {
     }
 
     func dismissFailure() {
+        if let id = failure?.proposalID { destinations[id] = nil }
         failure = nil
         retryWork = nil
     }
@@ -368,13 +626,25 @@ final class CalendarScreenCommit: CalendarCommitGate {
         return false
     }
 
-    private func closeForm(_ proposal: CalendarEditProposal) {
-        if case .draft(let draft) = model.panelContent, draft.saving == proposal.id { model.clearChoice() }
+    /// Closes the form a proposal came from. After a saved change or a new event the panel shows
+    /// that event, not the idle panel; a delete or an unchanged edit clears to idle.
+    private func closeForm(_ proposal: CalendarEditProposal, receipt: CalendarWriteReceipt? = nil) {
+        guard case .draft(let draft) = model.panelContent, draft.saving == proposal.id else { return }
+        if let saved = receipt?.event, proposal.kind != .delete {
+            model.closeForm(onto: .block(.event(CalendarAnswers.key(saved))))
+        } else {
+            model.closeForm(onto: .idle)
+        }
     }
 
     private func finishUnchanged(_ plan: Plan) {
         drop()
-        closeForm(plan.proposal)
+        // An unchanged edit goes back to its event, which was never left.
+        if let event = plan.event {
+            closeForm(plan.proposal, receipt: CalendarWriteReceipt(event: event))
+        } else {
+            closeForm(plan.proposal)
+        }
     }
 
     // MARK: - 6. UNDO
@@ -561,13 +831,15 @@ final class CalendarScreenCommit: CalendarCommitGate {
     private func writeHome(for original: UnifiedCalendarEvent?) -> (CalendarAccount?, CalendarAccountCalendar)? {
         let targets = CalendarScreenTargets.all(appState: appState, controller: controller)
         let sources = CalendarScreenTargets.sources(appState: appState, controller: controller, store: store)
-        let wanted = [original?.calendarID, CalendarScreenColumnModel.defaultCalendarID(sources)]
-        for id in wanted.compactMap({ $0 }) {
-            if let target = targets.first(where: { $0.calendar.id == id }) {
-                return (target.account.provider == .apple ? nil : target.account, target.calendar)
-            }
+        if let original {
+            let owner = original.source == .eventKit ? CalendarScreenTargets.macAccount.id : original.accountID
+            guard let target = targets.first(where: { $0.account.id == owner && $0.calendar.id == original.calendarID })
+            else { return nil }
+            return (target.account.provider == .apple ? nil : target.account, target.calendar)
         }
-        return nil
+        guard let id = CalendarScreenColumnModel.defaultCalendarID(sources),
+              let target = targets.first(where: { $0.calendar.id == id }) else { return nil }
+        return (target.account.provider == .apple ? nil : target.account, target.calendar)
     }
 
     // MARK: - 8. QUESTIONS
@@ -592,6 +864,26 @@ final class CalendarScreenCommit: CalendarCommitGate {
         return CalendarQuestionCopy.repeats(title(plan), words)
     }
 
+    /// The shared card for leaving a changed draft with guests. The choices stand in row order,
+    /// left to right: Discard, Keep editing, Save without mail where the provider allows it, and
+    /// Send; a stack takes them the other way round, Send first. Keep editing is the default for
+    /// Return and Escape, neither key can send, and only it carries the default look.
+    private func leaveQuestion(_ plan: Plan) -> CalendarQuestion {
+        let mail = mailQuestion(plan)
+        var choices: [CalendarQuestion.Choice] = [
+            .init(answer: .delete, title: CalendarQuestionCopy.discard, role: .destructive),
+            .init(
+                answer: .cancel, title: CalendarQuestionCopy.keepEditing,
+                role: .primary, isDefault: true),
+        ]
+        if let quiet = mail.choices.first(where: { $0.answer == .quiet }), quiet.isEnabled {
+            choices.append(quiet)
+        }
+        choices.append(.init(answer: .send, title: sendTitle(plan), role: .secondary))
+        return CalendarQuestion(
+            title: mail.title, message: mail.message, warnings: mail.warnings, choices: choices)
+    }
+
     private func scopeQuestion(_ plan: Plan) -> CalendarQuestion {
         let kind = plan.proposal.kind
         var this = CalendarQuestion.Scope(span: .occurrence, title: CalendarQuestionCopy.thisEvent)
@@ -611,17 +903,44 @@ final class CalendarScreenCommit: CalendarCommitGate {
         }
         // A delete with no guests has nothing more to ask, so this card deletes.
         let deletes = kind == .delete && !plan.hasGuests
-        let next: CalendarQuestion.Choice = deletes
-            ? .init(answer: .delete, title: CalendarQuestionCopy.delete, role: .destructive)
-            : .init(answer: .proceed, title: CalendarQuestionCopy.proceed, role: .primary, isDefault: true)
+        let formMail = plan.proposal.mailChoice
+        let next: CalendarQuestion.Choice
+        if deletes {
+            next = .init(answer: .delete, title: CalendarQuestionCopy.delete, role: .destructive)
+        } else if let formMail, plan.concernsGuests {
+            // The form already chose mail or quiet. The series card names that same action;
+            // every other proposal keeps its old Continue button.
+            next = .init(
+                answer: .proceed,
+                title: formMail ? sendTitle(plan) : CalendarQuestionCopy.saveWithoutMail,
+                role: .primary, isDefault: true)
+        } else {
+            next = .init(
+                answer: .proceed, title: CalendarQuestionCopy.proceed,
+                role: .primary, isDefault: true)
+        }
         let heading: String
         switch kind {
         case .delete: heading = CalendarQuestionCopy.deleteSeries
         case .answer: heading = CalendarQuestionCopy.answerSeries
         default: heading = CalendarQuestionCopy.changeSeries
         }
+        var message = repeatsLine(plan)
+        if let formMail, plan.concernsGuests {
+            // Name the people and what this answer does with their mail before the scope write.
+            if formMail {
+                message = mailQuestion(plan).message + " " + message
+            } else {
+                let change = kind == .create
+                    ? CalendarQuestionCopy.starts(title(plan), when(plan))
+                    : plan.fields.contains(.time)
+                        ? CalendarQuestionCopy.moves(title(plan), when(plan))
+                        : CalendarQuestionCopy.changes(title(plan))
+                message = change + " " + CalendarQuestionCopy.noMail + " " + message
+            }
+        }
         return CalendarQuestion(
-            title: heading, message: repeatsLine(plan), scopes: scopes,
+            title: heading, message: message, scopes: scopes,
             span: scopes.first(where: \.isEnabled)?.span, warnings: warnings, choices: [cancelChoice, next])
     }
 
@@ -668,7 +987,6 @@ final class CalendarScreenCommit: CalendarCommitGate {
         let kind = plan.proposal.kind
         let name = title(plan)
         let names = guestNames(plan).map { String($0.split(separator: " ").first ?? "") }
-        let invites = CalendarQuestionCopy.invited(names)
         let action = CalendarWriteChange(
             proposal: plan.proposal, account: plan.account, calendar: plan.calendar)?.action
         let table = capabilities(plan)
@@ -715,7 +1033,12 @@ final class CalendarScreenCommit: CalendarCommitGate {
             message = plan.fields.contains(.time)
                 ? CalendarQuestionCopy.moves(name, when(plan)) : CalendarQuestionCopy.changes(name)
         }
-        if kind != .answer, !invites.isEmpty { message += " " + invites }
+        if kind != .answer {
+            // An invitation invites; an update, a removal or a delete tells the guests who stand.
+            let line = kind == .create
+                ? CalendarQuestionCopy.invited(names) : CalendarQuestionCopy.told(names)
+            if !line.isEmpty { message += " " + line }
+        }
         return CalendarQuestion(title: heading, message: message, warnings: warnings, choices: [cancel, quiet, send])
     }
 
@@ -747,6 +1070,7 @@ final class CalendarScreenCommit: CalendarCommitGate {
         let destination = change.moveTo ?? change.calendar
         let old = plan.proposal.kind == .create ? nil : plan.event?.resolvedCalendarOccurrence
         let repeatsNow = if case .rule? = plan.draft?.repeats { true } else { false }
+        let keepsSeries = change.provider == .google && plan.span == .series && plan.draft?.repeats != .never && plan.event?.isRecurring == true
         let new = receipt.eventID.map { id -> CalendarOccurrenceReference in
             let read = receipt.event?.resolvedCalendarOccurrence
             let provider: CalendarOccurrenceReference.Provider =
@@ -755,7 +1079,7 @@ final class CalendarScreenCommit: CalendarCommitGate {
             return CalendarOccurrenceReference(
                 provider: provider, calendarID: destination.id, eventID: id,
                 // A new series is named by the id its first write gave back.
-                seriesID: read?.seriesID ?? (repeatsNow ? id : nil),
+                seriesID: read?.seriesID ?? (repeatsNow || keepsSeries ? id : nil),
                 originalStartTime: read?.originalStartTime ?? plan.draft?.start ?? old?.originalStartTime ?? Date())
         }
         guard plan.proposal.kind != .delete, plan.proposal.kind != .answer else { return }

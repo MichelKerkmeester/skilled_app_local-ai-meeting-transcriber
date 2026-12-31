@@ -83,6 +83,16 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
     /// Starts the shell of the plan in a new terminal view, replacing one that has exited.
     func start(plan: AgentTerminalLaunchPlan) {
         guard state != .running else { return }
+        #if DEBUG
+        // Terminal choke point: the shell process is never started in bot mode; the click
+        // classifier answers the stand-in, and this guard covers every other entry.
+        if BotSafetyCore.isActive {
+            _ = BotSafetyCore.record(.terminal, plan.executable,
+                                     action: "would start the terminal shell \(plan.executable); no process was started",
+                                     refused: false)
+            return
+        }
+        #endif
         privateModeKillTask?.cancel()
         privateModeKillTask = nil
         privateModeForegroundGroup = nil

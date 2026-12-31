@@ -91,6 +91,8 @@ specs/**/containment/
 # sk-local--skilled-transcriber/: your own private skill, built with sk-setup--skilled-transcriber/. It names people and
 # meetings, so it never enters this repository
 /sk-local--skilled-transcriber/
+# The link to its changelog in changelog/ stays on this machine too
+/changelog/sk-local--skilled-transcriber
 
 # Local links to the Skilled agent tooling on this machine, never part of the repository
 # The one command this repository publishes stays tracked

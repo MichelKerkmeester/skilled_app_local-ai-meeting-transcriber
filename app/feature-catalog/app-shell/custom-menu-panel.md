@@ -55,7 +55,7 @@ Every control shows its pointer from the shared styles: a hand where a click act
 | `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 906: TranscriberMenuPanelHost presents and closes the one floating Menu panel |
 | `native/sources/native-app/design-system/organisms/menu-panel.swift` | Shared | line 1660: TranscriberPopUpButton is the closed pop-up control showing its current value |
 | `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 9: TranscriberActionMark and TranscriberActionGroupKind extend the row and section model |
-| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 882: TranscriberActionPanel draws the panel with back row, mark column and value text |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 887: TranscriberActionPanel draws the panel with back row, mark column and value text |
 | `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 27: TranscriberCalendarLogic holds the locale calendar, grid and typed date rules |
 | `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 292: TranscriberDatePickerModel holds the open calendar state |
 | `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 621: TranscriberCalendarPanelView draws the month grid and date entry |

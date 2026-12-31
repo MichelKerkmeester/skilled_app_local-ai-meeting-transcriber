@@ -53,7 +53,7 @@ Notes keep every non-transcript word as Markdown. Tags and unknown frontmatter k
 | `native/sources/native-app/import-meetings-view.swift` | Handler | line 31: ImportMeetingsView draws the sheet |
 | `native/sources/native-app/import-meetings-model.swift` | Shared | line 65: ImportPreview holds what was read, its edits and the number to be stored |
 | `native/sources/native-app/meetings-page-alerts.swift` | Handler | line 64: MeetingsPageDrop opens the sheet and draws the outline |
-| `native/sources/native-app/controller.swift` | Handler | line 1708: importFileMeetings stores items without a hook or auto-export |
+| `native/sources/native-app/controller.swift` | Handler | line 1709: importFileMeetings stores items without a hook or auto-export |
 
 ### Validation And Tests
 

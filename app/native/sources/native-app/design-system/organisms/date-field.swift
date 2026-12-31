@@ -1040,6 +1040,10 @@ struct TranscriberDateField: View {
     var now: () -> Date = Date.init
     /// Told what the text says on every keystroke, and nil once the field shows its own date again.
     var onTyping: ((TranscriberTypedDate?) -> Void)? = nil
+    /// Called after Return has committed the typed date, so the form can make its one decision.
+    var onSubmit: () -> Void = {}
+    /// A form can hold this binding to put the caret back after a refused save.
+    var externalFocus: FocusState<Bool>.Binding? = nil
     @State private var text: String = ""
     @State private var isInvalid = false
     @State private var isOpen = false
@@ -1085,16 +1089,29 @@ struct TranscriberDateField: View {
         width ?? 150
     }
 
+    private var focused: Bool { externalFocus?.wrappedValue ?? isFocused }
+
+    @ViewBuilder
+    private func applyingFocus<Content: View>(_ content: Content) -> some View {
+        if let externalFocus {
+            content.focused(externalFocus)
+        } else {
+            content.focused($isFocused)
+        }
+    }
+
     var body: some View {
         HStack(spacing: TranscriberTheme.spacing4) {
             calendarMark(.calendarBlank)
                 .accessibilityHidden(true)
-            TextField("", text: $text)
+            applyingFocus(TextField("", text: $text))
                 .textFieldStyle(.plain)
                 .font(TranscriberTheme.callout())
                 .foregroundStyle(TranscriberFieldStyle.ink(isPlaceholder: false, looksEnabled: looksEnabled))
-                .focused($isFocused)
-                .onSubmit { commitTyped() }
+                .onSubmit {
+                    commitTyped()
+                    onSubmit()
+                }
                 .accessibilityLabel(label ?? "Date")
                 // AppKit dims a disabled field's own text a second time, so the field draws the
                 // words itself then and they take the one disabled ink.
@@ -1137,7 +1154,7 @@ struct TranscriberDateField: View {
         .frame(maxWidth: fillsWidth ? .infinity : nil)
         .background {
             RoundedRectangle(cornerRadius: corner)
-                .fill(looksEnabled && isHovering && !isFocused && !isOpen
+                .fill(looksEnabled && isHovering && !focused && !isOpen
                     ? TranscriberTheme.backgroundHover
                     : (display.isBoxed ? TranscriberFieldStyle.fill(looksEnabled: looksEnabled)
                        : TranscriberTheme.surfacePrimary))
@@ -1159,20 +1176,20 @@ struct TranscriberDateField: View {
             }
         }
         // Outside the field, so the edge of a wrong date stays in sight under the ring.
-        .transcriberFocusRing(RoundedRectangle(cornerRadius: corner), isFocused: isFocused, showsForPointer: true)
+        .transcriberFocusRing(RoundedRectangle(cornerRadius: corner), isFocused: focused, showsForPointer: true)
         .transcriberMenuAnchor(anchorModel)
         .onHover { isHovering = $0 }
         .onAppear { text = displayed(selection) }
         .onChange(of: selection) { _, date in
-            if !isFocused { text = displayed(date) }
+            if !focused { text = displayed(date) }
         }
         // A second date beside this one, or a narrower column, asks for a shorter form while the
         // field is on screen.
         .onChange(of: shownDisplay) { _, _ in
-            if !isFocused { text = displayed(selection) }
+            if !focused { text = displayed(selection) }
         }
-        .onChange(of: isFocused) { _, focused in
-            if !focused && !isOpen { commitTypedIfFocused() }
+        .onChange(of: focused) { _, isFocused in
+            if !isFocused && !isOpen { commitTypedIfFocused() }
         }
         .onChange(of: text) { _, _ in
             isInvalid = false
@@ -1201,7 +1218,7 @@ struct TranscriberDateField: View {
                     TranscriberIcon(icon, size: TranscriberTheme.glyphSmall)
                 }
             }
-            .foregroundStyle(looksEnabled && (isOpen || isFocused)
+            .foregroundStyle(looksEnabled && (isOpen || focused)
                 ? TranscriberTheme.textRow : TranscriberTheme.textTertiary)
             .frame(width: TranscriberDateFieldMetrics.calendarButton,
                    height: TranscriberDateFieldMetrics.calendarButton)
@@ -1232,11 +1249,13 @@ struct TranscriberDateField: View {
             if clamped != selection { selection = clamped }
             text = displayed(selection)
             isInvalid = false
+            onTyping?(nil)
         } else {
-            text = displayed(selection)
-            isInvalid = false
+            // An unreadable date stays and says so, as the time field beside it does: the text
+            // keeps standing, the ring marks it, and the typing stays unread, so no trigger
+            // writes or drops it silently.
+            isInvalid = true
         }
-        onTyping?(nil)
     }
 
     private func openCalendar() {

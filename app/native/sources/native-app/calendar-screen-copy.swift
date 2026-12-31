@@ -27,6 +27,8 @@ enum CalendarScreenCopy {
     static let joinNext = "Join the next meeting"
     static let chooseEarlier = "Choose the event before"
     static let chooseLater = "Choose the event after"
+    static let chooseNext = "Choose the next event"
+    static let choosePrevious = "Choose the previous event"
     static let dayBack = "Move a day back"
     static let dayOn = "Move a day on"
     static let openDay = "Open the day"

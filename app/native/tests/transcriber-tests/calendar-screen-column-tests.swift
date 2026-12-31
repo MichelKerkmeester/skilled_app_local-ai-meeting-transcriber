@@ -39,11 +39,13 @@ struct CalendarScreenColumnTests {
     private static func sources(
         _ accounts: [CalendarAccount] = [work, other], calendars: [CalendarAccountCalendar] = calendars,
         mac: [AvailableCalendar] = [home], disabled: Set<String> = [], hidden: Set<String> = [],
-        failures: [String] = [], reading: Bool = false, chosen: String? = nil
+        shown: Set<String> = [], failures: [String] = [], reading: Bool = false, chosen: String? = nil,
+        notice: CalendarAccessNotice? = nil
     ) -> CalendarColumnSources {
         CalendarColumnSources(
             accounts: accounts, accountCalendars: calendars, macCalendars: mac, disabledIDs: disabled,
-            hiddenIDs: hidden, failures: failures, isReading: reading, storedDefaultID: chosen)
+            hiddenIDs: hidden, shownIDs: shown, failures: failures, isReading: reading,
+            storedDefaultID: chosen, accessNotice: notice)
     }
 
     private static func store() -> UserDefaults {
@@ -55,15 +57,55 @@ struct CalendarScreenColumnTests {
 
     // MARK: List
 
-    @Test("each account lists its calendars under its address, then the Mac's")
+    @Test("each account lists every calendar under its address, then the Mac's")
     func groups() {
         let groups = CalendarScreenColumnModel.groups(Self.sources(disabled: ["team"], hidden: ["main"]))
         #expect(groups.map(\.title) == ["alex@example.com", "alex@quillet.example", "On this Mac"])
-        #expect(groups[0].rows.map(\.name) == ["Alex", "Holidays"])
-        #expect(groups[0].rows.map(\.isDefault) == [true, false])
-        #expect(groups[0].rows.map(\.isReadOnly) == [false, true])
+        // Every calendar is listed; one off in Settings stands hidden with the same eye.
+        #expect(groups[0].rows.map(\.name) == ["Alex", "Team", "Holidays"])
+        #expect(groups[0].rows.map(\.isDefault) == [true, false, false])
+        #expect(groups[0].rows.map(\.isReadOnly) == [false, false, true])
+        #expect(groups[0].rows.map(\.isHidden) == [false, true, false])
+        #expect(groups[0].rows.map(\.isOffInSettings) == [false, true, false])
         #expect(groups[1].rows.map(\.isHidden) == [true])
         #expect(groups[2].rows.map(\.name) == ["Home"])
+    }
+
+    @Test("a calendar off in Settings but shown on this page stands shown")
+    func shownOffCalendar() {
+        let groups = CalendarScreenColumnModel.groups(Self.sources(disabled: ["team"], shown: ["team"]))
+        #expect(groups[0].rows.map(\.isHidden) == [false, false, false])
+        #expect(groups[0].rows.map(\.isOffInSettings) == [false, true, false])
+        // The same for a Mac calendar: off in Settings, shown here by its eye.
+        let mac = CalendarScreenColumnModel.groups(Self.sources(disabled: ["home"], shown: ["home"]))
+        #expect(mac.map(\.title) == ["alex@example.com", "alex@quillet.example", "On this Mac"])
+        #expect(mac[2].rows.map(\.isHidden) == [false])
+        #expect(mac[2].rows.map(\.isOffInSettings) == [true])
+    }
+
+    @Test("without calendar access the On this Mac group says so with the present words")
+    func noAccessGroup() {
+        let notice = CalendarAccessNotice(message: "Calendar access is off", action: "Open System Settings")
+        let groups = CalendarScreenColumnModel.groups(Self.sources([], calendars: [], mac: [], notice: notice))
+        #expect(groups.map(\.title) == ["On this Mac"])
+        #expect(groups[0].note == "Calendar access is off")
+        #expect(groups[0].actionTitle == "Open System Settings")
+        #expect(groups[0].rows.isEmpty)
+        // With access and no calendar, no such group stands.
+        #expect(CalendarScreenColumnModel.groups(Self.sources([], calendars: [], mac: [])).isEmpty)
+    }
+
+    @Test("a failure named in a group note is named once")
+    func failureNamedOnce() {
+        let failure = "alex@example.com: Google Calendar is not signed in."
+        let named = CalendarScreenColumnModel.namedFailures(
+            accounts: [Self.work], accountCalendars: [], failures: [failure], isReading: false)
+        #expect(named == [failure])
+        // A failure of an account whose calendars answered is not named in a note.
+        let answered = CalendarScreenColumnModel.namedFailures(
+            accounts: [Self.work], accountCalendars: [Self.calendar("alex", Self.work, "Alex")],
+            failures: [failure], isReading: false)
+        #expect(answered.isEmpty)
     }
 
     @Test("an account switched off takes its group, and two Mac sources keep their names")
@@ -158,10 +200,14 @@ struct CalendarScreenColumnTests {
         let probe: RenderedViewProbe<AnyView>
     }
 
-    private func host() async throws -> Host {
+    private func host(
+        disabled: [String] = [], hiddenEventCount: Int = 0, switchOn: Bool = false
+    ) async throws -> Host {
         let fixture = try Fixture.make()
         fixture.appState.calendarAccounts = [Self.work, Self.other]
         fixture.appState.availableEventKitCalendars = [Self.home]
+        // Through the controller, so a later publish of the config keeps the choice.
+        fixture.controller.updateConfig { $0.disabledCalendarIDs = disabled }
         for account in [Self.work, Self.other] {
             fixture.controller.calendarAnswers.setCalendars(
                 Self.calendars.filter { $0.accountID == account.id }, for: account.id)
@@ -171,13 +217,17 @@ struct CalendarScreenColumnTests {
             availableCalendars: { [Self.home] }, upcomingEvents: { _, _, _, _ in [] },
             accessStatus: { .fullAccess }, requestAccess: { true })
         let now = Self.date(10, 13, 35)
-        let model = CalendarScreenModel(store: nil)
         let store = Self.store()
+        // The model and the column share one store, as the running app does.
+        let model = CalendarScreenModel(store: store)
+        if switchOn { model.setEventsWithoutMeeting(true) }
         let context = CalendarScreenContext(
             appState: fixture.appState, controller: fixture.controller, model: model,
             gate: CalendarScreenCommit(appState: fixture.appState, controller: fixture.controller, model: model),
             span: CalendarScreenSpan.make(mode: .week, anchor: Self.date(10), gridWidth: 900, calendar: .current),
-            data: CalendarScreenData(recordedLanded: true, eventsLanded: true), now: now)
+            data: CalendarScreenData(
+                hiddenEventCount: hiddenEventCount, recordedLanded: true, eventsLanded: true),
+            now: now)
         let probe = RenderedViewProbe(
             AnyView(CalendarScreenColumnView(context: context, store: store)
                 .environment(\.calendarPageRenderInput, CalendarPageRenderInput(now: now))
@@ -201,6 +251,80 @@ struct CalendarScreenColumnTests {
         #expect(host.model.hiddenCalendarIDs.isEmpty)
     }
 
+    @Test("the eye shows a calendar that is off in Settings on this page only")
+    func eyeOnSettingsOffCalendar() async throws {
+        let host = try await host(disabled: ["team"])
+        defer { host.probe.close() }
+        let row = try #require(host.probe.node(label: "Team"))
+        #expect(row.value?.contains(CalendarScreenColumnCopy.offInSettings) == true)
+        #expect(row.press())
+        await host.probe.settle()
+        #expect(host.model.shownCalendarIDs == ["team"])
+        // Settings keeps its own choice; the page never writes it.
+        #expect(host.fixture.appState.config.disabledCalendarIDs == ["team"])
+        #expect(host.model.reloadToken > 0)
+        #expect(try #require(host.probe.node(label: "Team")).press())
+        await host.probe.settle()
+        #expect(host.model.shownCalendarIDs.isEmpty)
+        #expect(host.fixture.appState.config.disabledCalendarIDs == ["team"])
+    }
+
+    @Test("the switch row stands under the list as Other events and says quietly how many are hidden")
+    func switchRow() async throws {
+        let off = try await self.host(hiddenEventCount: 3)
+        defer { off.probe.close() }
+        #expect(!off.model.showsEventsWithoutMeeting)
+        // The row's words stand on one line; its spoken name says what the switch means.
+        #expect(off.probe.node(containing: CalendarScreenColumnCopy.otherEvents) != nil)
+        #expect(off.probe.node(label: CalendarScreenColumnCopy.eventsWithoutMeeting) != nil)
+        // With the switch off and three events held back, the row says so quietly.
+        #expect(off.probe.node(containing: "3 events hidden") != nil)
+        // With the switch on it says nothing.
+        let switched = try await self.host(hiddenEventCount: 3, switchOn: true)
+        defer { switched.probe.close() }
+        #expect(switched.probe.node(containing: "events hidden") == nil)
+        // With none held back it says nothing either.
+        let none = try await self.host(hiddenEventCount: 0)
+        defer { none.probe.close() }
+        #expect(none.probe.node(containing: "events hidden") == nil)
+    }
+
+    @Test("the hidden count comes from the page's own read")
+    func hiddenCountFromRead() async throws {
+        let fixture = try Fixture.make()
+        func ev(_ id: String, _ title: String, _ cal: String, link: String? = nil) -> UnifiedCalendarEvent {
+            UnifiedCalendarEvent(id: id, title: title, startDate: Self.date(10, 14), endDate: Self.date(10, 15),
+                isAllDay: false, source: .eventKit, calendarID: cal, meetingURL: link.flatMap(URL.init(string:)))
+        }
+        let link = ev("link", "A", "home", link: "https://meet.example.com/invented")
+        let plain = ev("plain", "B", "home"), twin = ev("twin", "B", "work")
+        fixture.controller.calendarReader = CalendarReader(availableCalendars: { [] }, upcomingEvents: { _, _, _, _ in [] },
+            eventsInRange: { _, _ in [link, plain, twin] })
+        let answer = await fixture.controller.calendarPageEvents(in: DateInterval(start: Self.date(1), end: Self.date(20)),
+            disabledIDs: [], linksOnly: true, countsHiddenEvents: true)
+        #expect(answer.events.map(\.id) == ["link"])
+        // The linkless meeting and its twin copy count once.
+        #expect(answer.hiddenEventCount == 1)
+    }
+
+    @Test("the switch turns on from its row and stores on the page")
+    func switchPress() async throws {
+        let host = try await self.host()
+        defer { host.probe.close() }
+        // Press the row's controls until the switch flips, whatever role the toggle exposes.
+        let candidates = host.probe.nodes.filter {
+            $0.label == CalendarScreenColumnCopy.eventsWithoutMeeting
+        }
+        #expect(!candidates.isEmpty)
+        for node in candidates {
+            _ = node.press()
+            await host.probe.settle()
+            if host.model.showsEventsWithoutMeeting { break }
+        }
+        #expect(host.model.showsEventsWithoutMeeting)
+        #expect(CalendarScreenModel(store: host.store).showsEventsWithoutMeeting)
+    }
+
     @Test("make default on a row marks it and stores it")
     func makeDefault() async throws {
         let host = try await host()
@@ -210,6 +334,18 @@ struct CalendarScreenColumnTests {
         await host.probe.settle()
         #expect(CalendarScreenDefaultCalendar.stored(host.store) == "team")
         #expect(host.probe.node(label: "Team")?.value?.contains(CalendarScreenColumnCopy.defaultMark) == true)
+    }
+
+    @Test("a calendar off in Settings offers no Make default")
+    func makeDefaultRefusedOffInSettings() async throws {
+        let host = try await host(disabled: ["team"])
+        defer { host.probe.close() }
+        let row = try #require(host.probe.node(label: "Team"))
+        #expect(row.value?.contains(CalendarScreenColumnCopy.offInSettings) == true)
+        // The row carries no Make default action, as the default rule refuses the calendar too.
+        #expect(!row.runAction(named: CalendarScreenColumnCopy.makeDefault))
+        #expect(CalendarScreenDefaultCalendar.stored(host.store) == nil)
+        #expect(CalendarScreenColumnModel.defaultCalendarID(Self.sources(disabled: ["team"], chosen: "team")) != "team")
     }
 
     @Test("the column keeps the search alone, and the head's action makes the new event")

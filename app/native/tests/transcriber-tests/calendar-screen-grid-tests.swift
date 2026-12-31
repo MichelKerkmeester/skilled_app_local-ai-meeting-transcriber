@@ -190,6 +190,31 @@ struct CalendarScreenGridTests {
         #expect(top(120) == 0)
     }
 
+    @Test("the draft block stands in the hue of the calendar it lands in, with its active mark")
+    func draftBlockHue() {
+        let day = Self.date(12, 10)
+        var draft = CalendarScreenDraft(
+            slot: CalendarEditSlot(start: Self.date(12, 10, 9), end: Self.date(12, 10, 9, 30)))
+        draft.target = CalendarEventWriteTarget(
+            account: CalendarAccount(id: "a", email: "a@example.com", provider: .google),
+            calendar: CalendarAccountCalendar(
+                id: "green", accountID: "a", name: "Green", isPrimary: true, colorHex: "#33B679",
+                accessRole: "writer", onlineMeetingProvider: nil))
+        let shown = CalendarScreenGridModel.days(
+            [day], inputs: CalendarPageInputs(), now: Self.date(12, 10, 8), draft: draft, calendar: Self.calendar)
+        let block = shown[0].blocks.first { $0.block.id == .event("draft") }.map(\.block)
+        #expect(block?.hue == .two, "the draft block keeps the rest gray instead of its calendar's hue")
+        #expect(block?.isActive == true, "the draft block lost its active mark")
+        #expect(block?.isDraft == true, "the draft block is not marked as the draft")
+        // The hue the caller resolved from the default rule stands when no calendar is chosen.
+        let plain = CalendarScreenDraft(
+            slot: CalendarEditSlot(start: Self.date(12, 10, 9), end: Self.date(12, 10, 9, 30)))
+        let resolved = CalendarScreenGridModel.days(
+            [day], inputs: CalendarPageInputs(), now: Self.date(12, 10, 8), draft: plain, draftHue: .five,
+            calendar: Self.calendar)
+        #expect(resolved[0].blocks.first { $0.block.id == .event("draft") }?.block.hue == .five)
+    }
+
     // MARK: Hosted
 
     private static func probe(
@@ -212,6 +237,11 @@ struct CalendarScreenGridTests {
     @Test("a press on a block chooses it")
     func pressBlock() async throws {
         let fixture = try Fixture.make()
+        // The press is the screen reader's default action, which joins as well as chooses
+        // (the reach suite pins that), so the opener is replaced here: the join is recorded
+        // and never reaches a browser.
+        var opened: [URL] = []
+        fixture.controller.openMeetingURL = { opened.append($0) }
         let model = CalendarScreenModel(store: nil)
         let event = Self.event("press", from: Self.date(12, 10, 15), to: Self.date(12, 10, 16))
         let probe = Self.probe(mode: .week, events: [event], model: model, fixture: fixture)
@@ -220,6 +250,7 @@ struct CalendarScreenGridTests {
         let node = try #require(probe.node(containing: "Invented press"))
         #expect(node.press())
         #expect(model.chosenBlockID == .event(CalendarAnswers.key(event)))
+        #expect(opened.map(\.absoluteString) == ["https://meet.example.com/x"])
     }
 
     @Test("a day head says its count and a press opens the day")

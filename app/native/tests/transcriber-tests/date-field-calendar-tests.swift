@@ -430,4 +430,56 @@ struct DateFieldCalendarTests {
         // The middle of the ring stays open and wide enough to see.
         #expect(TranscriberMonthGrid.ringOpening >= 3)
     }
+
+    @MainActor @Observable
+    fileprivate final class TypingModel { var typed: TranscriberTypedDate? = nil }
+
+    private struct TypingHost: View {
+        let model: TypingModel
+        let day: Date
+        let locale: Locale
+        @State private var other = false
+        var body: some View {
+            VStack(alignment: .leading, spacing: 20) {
+                TranscriberDateField(itemID: "date", label: "Start date", selection: .constant(day),
+                                     fillsWidth: true, display: .weekday, locale: locale,
+                                     onTyping: { model.typed = $0 })
+                Toggle("Other", isOn: $other)
+            }
+            .frame(width: 320)
+            .padding(20)
+        }
+    }
+
+    // Fails when leaving the field reverts an unreadable date: the old code put the old date
+    // back and cleared the typing, so a click away saved or closed with the old date.
+    @Test("a date that cannot be read stays in the field and says so when the field is left")
+    func unreadableDateStaysOnBlur() async throws {
+        let locale = Locale(identifier: "en_GB")
+        let day = date(2025, 10, 9, calendar: calendar("en_GB"))
+        let model = TypingModel()
+        let probe = RenderedViewProbe(TypingHost(model: model, day: day, locale: locale), width: 400, height: 140)
+        defer { probe.close() }
+        await probe.settle()
+        func editableField() -> NSTextField? {
+            func fields(_ view: NSView) -> [NSTextField] {
+                (view as? NSTextField).map { [$0] } ?? view.subviews.flatMap(fields)
+            }
+            guard let content = probe.window.contentView else { return nil }
+            return fields(content).first { $0.isEditable }
+        }
+        let field = try #require(editableField(), "no editable date field")
+        probe.window.makeFirstResponder(field)
+        await probe.settle()
+        let editor = try #require(probe.window.firstResponder as? NSTextView, "the field took no caret")
+        editor.selectAll(nil)
+        editor.insertText("not a date", replacementRange: editor.selectedRange())
+        await probe.settle()
+        #expect(model.typed == .unreadable)
+        // Leave the field: the unreadable text stays and still says it cannot be read.
+        _ = probe.window.makeFirstResponder(nil)
+        await probe.settle()
+        #expect(model.typed == .unreadable, "leaving the field cleared the unread typing")
+        #expect(field.stringValue == "not a date", "leaving the field reverted the text")
+    }
 }

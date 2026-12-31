@@ -100,7 +100,18 @@ public struct KeychainCredentialVault: CredentialVault {
         return query
     }
 
+    #if DEBUG
+    private func refuseInBotMode(_ operation: String) throws {
+        guard BotSafetyCore.isActive else { return }
+        throw BotSafetyCore.refuse(.keychain, operation,
+                                   reason: "Keychain is unavailable in bot mode; the in-memory vault answers instead.")
+    }
+    #endif
+
     public func read(_ account: String) throws -> Data? {
+        #if DEBUG
+        try refuseInBotMode("read")
+        #endif
         guard TranscriberPaths.isPackagedProcess else { return UnpackagedCredentials.shared[service, account] }
         var query = query(account)
         query[kSecReturnData as String] = true
@@ -114,6 +125,9 @@ public struct KeychainCredentialVault: CredentialVault {
     }
 
     public func write(_ data: Data, account: String) throws {
+        #if DEBUG
+        try refuseInBotMode("write")
+        #endif
         guard TranscriberPaths.isPackagedProcess else { return UnpackagedCredentials.shared[service, account] = data }
         let query = query(account)
         let values = [kSecValueData as String: data]
@@ -147,6 +161,9 @@ public struct KeychainCredentialVault: CredentialVault {
     }
 
     public func remove(_ account: String) throws {
+        #if DEBUG
+        try refuseInBotMode("remove")
+        #endif
         guard TranscriberPaths.isPackagedProcess else { return UnpackagedCredentials.shared[service, account] = nil }
         let status = SecItemDelete(query(account) as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else { throw CredentialVaultError.refused(status) }

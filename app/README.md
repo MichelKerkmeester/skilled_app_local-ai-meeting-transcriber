@@ -44,7 +44,7 @@ The public product page, feature screenshots and user-facing install steps live 
 
 ## 3. BUILD FROM SOURCE
 
-Use Xcode 26.6 with Swift 6.3 on macOS 26, matching upstream CI. The app deployment target remains macOS 14.2 and the app runs on Apple Silicon.
+Use Xcode 26.6 or later on macOS 26 or later. The app deployment target remains macOS 14.2 and the app runs on Apple Silicon.
 
 ```bash
 cd app
@@ -59,6 +59,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for build, signing, cache and test instru
 ---
 
 ## 4. TESTS AND CHECKERS
+
+Run these from the repository root, not from `app/`:
 
 ```bash
 python3 -I -m unittest discover -s scripts/checks -p "test_*.py"

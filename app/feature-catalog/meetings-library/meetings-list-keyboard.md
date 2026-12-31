@@ -49,9 +49,9 @@ Command-K opens the action panel under the action bar: 330 points wide with a 12
 | `native/sources/native-app/list-keyboard.swift` | Shared | line 132: TranscriberKeyMonitor watches key presses in its own window |
 | `native/sources/native-app/list-components.swift` | Shared | line 14: TranscriberShortcut models a shortcut and checks the menu bar for it |
 | `native/sources/native-app/design-system/organisms/action-bar.swift` | Shared | line 165: TranscriberActionBar draws the page header row |
-| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 181: TranscriberActionPanelLogic filters the actions and matches their shortcuts |
-| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 882: TranscriberActionPanel draws the action list and its filter field |
-| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 637: TranscriberActionPanelState keeps the open panel's pages, filter and selection for each screen |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 184: TranscriberActionPanelLogic filters the actions and matches their shortcuts |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 887: TranscriberActionPanel draws the action list and its filter field |
+| `native/sources/native-app/design-system/organisms/action-panel.swift` | Shared | line 642: TranscriberActionPanelState keeps the open panel's pages, filter and selection for each screen |
 | `native/sources/native-app/meetings-list-layout.swift` | Handler | line 549: MeetingsBottomEdge decides whether the action bar or the composer shows and names the list shortcuts |
 | `native/sources/native-app/today-card-action.swift` | Handler | line 72: TodayCardActionLogic resolves the Today card row action, the hit routing and the Stop warning |
 | `native/sources/native-app/folders-page.swift` | Handler | line 2500: foldersActionSections builds the actions of the selected item and the screen |

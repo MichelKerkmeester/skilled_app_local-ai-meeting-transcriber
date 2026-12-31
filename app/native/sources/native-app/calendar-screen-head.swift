@@ -7,9 +7,9 @@ import SwiftUI
 /// The one head row of the new Calendar page: the month and week at the left, the page's
 /// controls at the right. A row too short for all of it gives up words before it cuts one: Ask
 /// and Actions fold into one button, then the New event button loses its key cap, then the
-/// month takes its short name and the week goes, then the panel button and Today's word. The
-/// New event word itself stays while it fits beside what remains and gives way to its mark
-/// only where it does not.
+/// month takes its short name and the week goes, then the panel button goes. Today keeps its
+/// word until the last resort, where its letter keeps the same name and help. The New event
+/// word itself stays while it fits beside what remains and gives way to its mark only there.
 struct CalendarScreenHead: View {
     let title: String
     let shortTitle: String
@@ -44,17 +44,21 @@ struct CalendarScreenHead: View {
     /// cap (`foldedNoCap`), the month takes its short name and the week goes (`short`), the panel
     /// button and Today's word go (`tight`), the New event word gives way to its mark where it
     /// does not fit (`tightMark`), and the view menu and the arrows go (`tightest`,
-    /// `tightestMark`). `tightJoin` stands in beside a join button: the Today button and the main
-    /// action give way, which their keys and the Actions panel still do, so the view and the
-    /// arrows stay.
+    /// `tightestMark`). At the last resort (`tightestLetter`) Today keeps its accessible name and
+    /// help but takes its letter, and the side marks stop hanging over the head's edges.
+    /// `tightJoin` stands in beside a join button: the Today button and the main action give way,
+    /// which their keys and the Actions panel still do, so the view and the arrows stay.
     enum Form: CaseIterable {
         case full, folded, foldedNoCap, short, tight, tightMark, tightJoin, tightest, tightestMark
+        case tightestLetter
 
         var folds: Bool { self != .full }
         var isShort: Bool { self != .full && self != .folded && self != .foldedNoCap }
+        var isTightest: Bool { self == .tightest || self == .tightestMark || self == .tightestLetter }
         var showsPanelButton: Bool { self == .full || self == .folded || self == .foldedNoCap || self == .short }
-        /// Today keeps its word while the panel button stands beside it, and its letter below.
-        var todayKeepsWord: Bool { showsPanelButton }
+        /// Today keeps its word wherever the row fits it. Only the last resort uses the letter;
+        /// the button still reads Today and keeps its help.
+        var todayKeepsWord: Bool { self != .tightestLetter }
         /// The main action's label in this form: the word with its key cap, the word alone, or
         /// the mark with its tooltip. The cap gives way before the word, and the word only where
         /// it does not fit.
@@ -62,7 +66,7 @@ struct CalendarScreenHead: View {
             switch self {
             case .full, .folded: .wordAndKey
             case .foldedNoCap, .short, .tight, .tightest: .word
-            case .tightMark, .tightJoin, .tightestMark: .mark
+            case .tightMark, .tightJoin, .tightestMark, .tightestLetter: .mark
             }
         }
     }
@@ -84,7 +88,7 @@ struct CalendarScreenHead: View {
     private func row(_ form: Form) -> some View {
         HStack(spacing: TranscriberTheme.spacing8) {
             sideButton(label: columnShown ? CalendarScreenCopy.hideColumn : CalendarScreenCopy.showColumn,
-                       edge: .leading, action: onColumn)
+                       edge: .leading, hangs: form != .tightestLetter, action: onColumn)
             titleButton(form.isShort ? shortTitle : title)
             if let week, !form.isShort {
                 Text(CalendarScreenCopy.week(week))
@@ -110,14 +114,14 @@ struct CalendarScreenHead: View {
                     .frame(width: TranscriberTheme.hairline, height: rem(CalendarScreenLayout.ruleHeight))
                     .accessibilityHidden(true)
             }
-            if form != .tightest && form != .tightestMark {
+            if !form.isTightest {
                 viewMenu
                 if form != .tightJoin { todayButton(form) }
                 iconButton(.caretLeft, label: stepLabel(-1)) { onStep(-1) }
                 iconButton(.caretRight, label: stepLabel(1)) { onStep(1) }
             } else if join == nil {
-                // At the narrowest width the view and the arrows stand in Actions; Today keeps
-                // its letter and the main action its word or mark, so nothing is only a key.
+                // At the narrowest widths the view and the arrows stand in Actions. Today keeps
+                // its word until the last resort, and the main action its word or mark.
                 todayButton(form)
             }
             if form.folds {
@@ -132,7 +136,6 @@ struct CalendarScreenHead: View {
 
     private func todayButton(_ form: Form) -> some View {
         Button(action: onToday) {
-            // The key's letter stands for the word where the word has no room.
             TranscriberButtonLabel(form.todayKeepsWord ? CalendarCopy.Shared.today : CalendarScreenCopy.todayLetter)
         }
         .buttonStyle(.transcriber(.secondary, size: .regular))
@@ -188,8 +191,11 @@ struct CalendarScreenHead: View {
 
     /// The first and the last control of the row, one for each side area. They have no fill, so
     /// their marks end on the line the row's inset draws and their padding hangs over it.
-    private func sideButton(label: String, edge: HorizontalEdge, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+    private func sideButton(
+        label: String, edge: HorizontalEdge, hangs: Bool = true, action: @escaping () -> Void
+    ) -> some View {
+        let overhang: Edge.Set = hangs ? (edge == .trailing ? .trailing : .leading) : []
+        return Button(action: action) {
             TranscriberIcon(.sidebarSimple, size: TranscriberTheme.glyphSmall)
                 .foregroundStyle(TranscriberTheme.textRow)
                 // The panel stands on the right, so its mark is the side nav's mark turned over.
@@ -198,7 +204,7 @@ struct CalendarScreenHead: View {
                 .frame(height: rem(TranscriberControlSize.regular.height))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.transcriber(.quiet, size: .regular, hangs: edge == .trailing ? .trailing : .leading))
+        .buttonStyle(.transcriber(.quiet, size: .regular, hangs: overhang))
         .transcriberHelp(label)
         .accessibilityLabel(label)
     }

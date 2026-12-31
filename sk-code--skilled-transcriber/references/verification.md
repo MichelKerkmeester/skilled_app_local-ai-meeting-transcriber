@@ -1,6 +1,6 @@
 ---
 title: "Skilled Transcriber Verification"
-description: "The completion gate for app work: build ok line, two equal gate runs, the four checkers at baseline, screenshot renders, manual playbook scenarios and honest evidence."
+description: "The completion gate for app work: build ok line, two equal gate runs, the five checkers at baseline, screenshot renders, manual playbook scenarios and honest evidence."
 trigger_phrases:
   - "skilled transcriber verification"
   - "gate twice and build ok line"
@@ -52,13 +52,14 @@ Set the concrete checks behind a completion claim for the app: the build line, t
 
 ## 3. CHECKERS AND SCREENSHOTS
 
-- Run the four checkers from the repository root and keep the baselines:
+- Run the five checkers from the repository root and keep the baselines:
 
 ```bash
 python3 -I scripts/checks/convention_check.py app
 python3 -I scripts/checks/check_catalog_anchors.py --catalog app/feature-catalog --root app --features app/maintenance/features.tsv
 python3 -I scripts/checks/check_playbook_scenarios.py --playbook app/manual-testing-playbook --catalog app/feature-catalog
 python3 -I scripts/checks/check_readme_images.py --root .
+python3 -I scripts/checks/check_design_source.py app
 ```
 
 - A land may lower a checker count and never raise it. Record the before and after counts.
@@ -88,7 +89,7 @@ Record the following in the land note or implementation summary:
 | Commit and lane | Full commit sha and the app lane tested |
 | Build | The `ok` line and exit 0 from the build log |
 | Gate 1 and gate 2 | Both counts equal and at or above the baseline, both logs end `gate exit=0` |
-| Checkers | The four ending count lines before and after |
+| Checkers | The five ending count lines before and after |
 | Screenshots | Render command, picture count and `app/scripts/check_set.py` result |
 | Privacy | Fixtures only and the scan or read-back result |
 | Docs | `DOCS` line and the catalog, playbook and changelog checks |

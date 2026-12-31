@@ -20,6 +20,15 @@ struct CalendarPanelSource {
     var calendar: Calendar = .current
 
     var rangeEvents: [UnifiedCalendarEvent] { inputs.events + allDayEvents }
+
+    /// The keys of the events no meeting stands behind: the range's own marks, extended to the
+    /// coming events the range's read does not reach, so an event without a meeting is marked
+    /// everywhere the panel reads, also beyond the shown range.
+    var plainKeys: Set<String> {
+        let named = CalendarScreenEventRules.namedKeys(meetings: inputs.recorded + inputs.seriesMeetings)
+        return inputs.plainEventKeys.union(
+            CalendarScreenEventRules.plainEventKeys(events: comingEvents, namedKeys: named))
+    }
 }
 
 // MARK: - 2. CHOSEN ITEM
@@ -161,7 +170,8 @@ enum CalendarScreenPanelModel {
         var words = facts(start: event.startDate, end: event.endDate, isAllDay: event.isAllDay, source: source)
         if !event.isAllDay, event.startDate.timeIntervalSince(source.now) <= 24 * 3_600,
            let soon = CalendarPageModel.relativeLabel(start: event.startDate, now: source.now) {
-            words += " · \(soon)"
+            // The relative phrase never breaks after "in": non-breaking spaces keep it whole.
+            words += " · \(soon.replacingOccurrences(of: " ", with: "\u{00A0}"))"
         }
         var detail = CalendarPanelDetail(
             id: .event(CalendarAnswers.key(event)), title: event.title, kind: hasEnded ? .past : .coming,
@@ -176,10 +186,17 @@ enum CalendarScreenPanelModel {
         }
         if !hasEnded, !event.isAllDay {
             detail.joins = joins(for: event, inputs: source.inputs)
-            detail.canAdd = true
+            // Add to meetings is not pushed as the main action of an event no meeting stands
+            // behind; it stays in the event's menu.
+            detail.canAdd = !Self.isPlain(event, in: source)
         }
         allow(event, into: &detail, source: source)
         return detail
+    }
+
+    /// Whether the page treats one event as an event without a meeting.
+    private static func isPlain(_ event: UnifiedCalendarEvent, in source: CalendarPanelSource) -> Bool {
+        CalendarScreenEventRules.isPlain(event, plainKeys: source.plainKeys)
     }
 
     /// What the account and the provider let a person do with an event.
@@ -274,16 +291,26 @@ enum CalendarScreenPanelModel {
         return idle
     }
 
-    /// The first timed event still to start that the person has not declined.
+    /// The first timed event still to start that the person has not declined. An event no
+    /// meeting stands behind is no next meeting, also beyond the shown range, where the
+    /// range's own marks do not reach.
     static func nextEvent(in source: CalendarPanelSource) -> UnifiedCalendarEvent? {
-        (source.inputs.events + source.comingEvents)
-            .filter { !$0.isAllDay && $0.startDate > source.now && !$0.isDeclined }
+        let plainKeys = source.plainKeys
+        return (source.inputs.events + source.comingEvents)
+            .filter {
+                !$0.isAllDay && $0.startDate > source.now && !$0.isDeclined
+                    && !CalendarScreenEventRules.isPlain($0, plainKeys: plainKeys)
+            }
             .min { ($0.startDate, $0.title) < ($1.startDate, $1.title) }
     }
 
     private static func week(anchor: Date, source: CalendarPanelSource) -> CalendarPanelWeek? {
+        var inputs = source.inputs
+        // An event no meeting stands behind is not counted as a meeting in the week facts.
+        let plainKeys = source.plainKeys
+        inputs.events = inputs.events.filter { !CalendarScreenEventRules.isPlain($0, plainKeys: plainKeys) }
         let week = CalendarPageModel.weekSnapshot(
-            anchor: anchor, now: source.now, inputs: source.inputs, calendar: source.calendar)
+            anchor: anchor, now: source.now, inputs: inputs, calendar: source.calendar)
         var parts: [String] = []
         if week.recordedCount > 0 {
             parts.append("\(week.recordedCount) recorded")

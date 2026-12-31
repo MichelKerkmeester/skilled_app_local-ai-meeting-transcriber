@@ -61,3 +61,7 @@ calendar-day-view	-	feature
 hide-recording-window	-	feature
 file-import	-	feature
 do-not-share	-	feature
+calendar-like-notion	-	feature
+undo-after-delete	-	feature
+hide-past-days	-	feature
+one-dialog	-	feature

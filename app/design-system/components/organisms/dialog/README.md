@@ -150,4 +150,5 @@ The one question or message of the app: a title, what follows from the answer an
 - `cancelIndex` names the button Escape takes where no button is called Cancel.
 - Set `hasDestructiveAction` on a button that loses something. It takes the destructive style.
 - `TranscriberDialogSurface`, `TranscriberDialogHeader`, `TranscriberDialogMessage` and `TranscriberDialogButtonRow` are the anatomy a card inside a page shares, such as the Calendar question.
+- The Calendar form foot uses the same button row for Cancel, Try again and Send. Where one row does not fit, the actions stack instead of clipping at a narrow width.
 - The words follow the Human Voice Rules: the title says what happens, the button names the action.

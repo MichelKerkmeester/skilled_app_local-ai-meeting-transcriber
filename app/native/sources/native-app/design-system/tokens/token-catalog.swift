@@ -291,21 +291,21 @@ enum TranscriberTokenCatalog {
         // CHART CATEGORIES  ─────────────────────────────────────
         // One color per series, in a fixed order.
         .init(name: "chartCategory1", family: .color, value: .color(TranscriberTheme.chartCategory1),
-              meaning: "The first categorical series of a chart breakdown, in blue. In Calendar it is the line of a meeting in the first top folder in side navigation order."),
+              meaning: "The first categorical series of a chart breakdown, in blue. In the Meetings week strip and the older Calendar page it is the line of a meeting in the first top folder in side navigation order."),
         .init(name: "chartCategory2", family: .color, value: .color(TranscriberTheme.chartCategory2),
-              meaning: "Categorical series 2 of a chart breakdown, in green. In Calendar it is the line of a meeting in the second top folder in side navigation order."),
+              meaning: "Categorical series 2 of a chart breakdown, in green. In the Meetings week strip and the older Calendar page it is the line of a meeting in the second top folder in side navigation order."),
         .init(name: "chartCategory3", family: .color, value: .color(TranscriberTheme.chartCategory3),
-              meaning: "Categorical series 3 of a chart breakdown, in amber. In Calendar it is the line of a meeting in the third top folder in side navigation order."),
+              meaning: "Categorical series 3 of a chart breakdown, in amber. In the Meetings week strip and the older Calendar page it is the line of a meeting in the third top folder in side navigation order."),
         .init(name: "chartCategory4", family: .color, value: .color(TranscriberTheme.chartCategory4),
-              meaning: "Categorical series 4 of a chart breakdown, in coral. In Calendar coral stands for the present moment only and never for a folder."),
+              meaning: "Categorical series 4 of a chart breakdown, in coral. Coral stands for the present moment only and never for a folder or a calendar."),
         .init(name: "chartCategory5", family: .color, value: .color(TranscriberTheme.chartCategory5),
-              meaning: "Categorical series 5 of a chart breakdown, in violet. In Calendar it is the line of a meeting in the fourth top folder in side navigation order."),
+              meaning: "Categorical series 5 of a chart breakdown, in violet. In the Meetings week strip and the older Calendar page it is the line of a meeting in the fourth top folder in side navigation order."),
         .init(name: "chartCategory6", family: .color, value: .color(TranscriberTheme.chartCategory6),
-              meaning: "Categorical series 6 of a chart breakdown, in teal. In Calendar it is the line of a meeting in the fifth top folder in side navigation order."),
+              meaning: "Categorical series 6 of a chart breakdown, in teal. In the Meetings week strip and the older Calendar page it is the line of a meeting in the fifth top folder in side navigation order."),
         .init(name: "chartCategory7", family: .color, value: .color(TranscriberTheme.chartCategory7),
-              meaning: "Categorical series 7 of a chart breakdown, in rose. In Calendar it is the line of a meeting in the sixth top folder in side navigation order. The next top folder takes the first colour again."),
+              meaning: "Categorical series 7 of a chart breakdown, in rose. In the Meetings week strip and the older Calendar page it is the line of a meeting in the sixth top folder in side navigation order. The next top folder takes the first colour again."),
         .init(name: "chartCategoryRest", family: .color, value: .color(TranscriberTheme.chartCategoryRest),
-              meaning: "The folded rest of a categorical chart breakdown. In Calendar it is the line of a meeting with no folder."),
+              meaning: "The folded rest of a categorical chart breakdown. In the Meetings week strip and the older Calendar page it is the line of a meeting with no folder."),
 
         // SINGLE-PURPOSE ROLES  ─────────────────────────────────
         // Roles that serve one place each.

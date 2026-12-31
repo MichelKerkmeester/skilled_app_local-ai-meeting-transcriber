@@ -158,6 +158,11 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 - A `keepsTriggerClear` panel, such as block and slash menus, never covers a trigger as wide as its column. It uses the larger side and scrolls there, and a low page keeps it on the edge.
 - `TranscriberCustomPanelHost` hosts a floating panel with content of its own at a button or one table cell. Its window follows the content height.
 
+### Guest suggestions
+
+- The Calendar guest field floats `TranscriberActionPanel` under the text. Arrows, Return and hover choose a row without moving the form.
+- The open guest row stays above later rows, so their text never draws through the panel.
+
 ## Keyboard and VoiceOver
 
 ### Keyboard
@@ -318,6 +323,7 @@ The Command-K panel of a list screen: a searchable, grouped command list on the 
 ### Other files
 
 - About acknowledgements file: `about-acknowledgements.swift`
+- Calendar screen guest field file: `calendar-screen-guest-field.swift`
 - Custom panel file: `custom-panel.swift`
 - Global search panel file: `global-search-panel.swift`
 - Notes block editor file: `notes-block-editor.swift`

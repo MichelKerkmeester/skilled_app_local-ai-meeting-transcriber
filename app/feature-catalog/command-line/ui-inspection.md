@@ -55,8 +55,8 @@ A refused call or unknown window name exits 4 with `invalid_input`. A valid wind
 | `native/sources/transcriber-cli/ui-command.swift` | Handler | line 270: UIClickCommand takes exactly one of the identifier, the label and the point |
 | `native/sources/transcriber-core/ui-inspection.swift` | Shared | line 25: isEnabled reads the environment variable and the default |
 | `native/sources/transcriber-core/ui-inspection.swift` | Shared | line 35: isAcceptableReplyPath admits only reply.json in a real transcriber-ui folder |
-| `native/sources/transcriber-core/ui-inspection.swift` | Shared | line 251: textLines prints one indented line per element |
-| `native/sources/transcriber-core/ui-inspection.swift` | Shared | line 398: UIKeyCombo parses a combo into modifiers, a key code and characters |
+| `native/sources/transcriber-core/ui-inspection.swift` | Shared | line 254: textLines prints one indented line per element |
+| `native/sources/transcriber-core/ui-inspection.swift` | Shared | line 401: UIKeyCombo parses a combo into modifiers, a key code and characters |
 | `native/sources/native-app/ui-inspection-server.swift` | Handler | line 59: start begins listening at launch with the switch read once |
 | `native/sources/native-app/ui-inspection-server.swift` | Handler | line 88: handle answers each request, or ignores it for another bundle id |
 | `native/sources/native-app/ui-inspection-server.swift` | Shared | line 223: write puts the reply in place without replacing one already there |

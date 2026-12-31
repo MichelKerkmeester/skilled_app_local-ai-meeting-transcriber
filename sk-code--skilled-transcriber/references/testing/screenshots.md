@@ -43,7 +43,7 @@ Describe how the fixture-only render suite draws every screen and component, whi
 | `TRANSCRIBER_SCREENSHOT_ROOT` | Required output folder. Screens go to `screens/<theme>/` and components to `components/<theme>/` with `manifest.tsv` beside them |
 | `TRANSCRIBER_SCREENSHOT_THEMES` | Optional comma list. Dark is the only theme and the default |
 | `TRANSCRIBER_SCREENSHOT_ONLY` | Optional comma list of shot names to redraw a few |
-| `TRANSCRIBER_SCREENSHOT_ZOOM` | Optional zoom percent that replaces the zoom of every shot except the shots pinned at 200 percent (`01c-meetings-chat-panel-200`, `04-200-meeting-notes`, `05b-notes-200`, `05c-notes-select-200`, `05j-notes-tasks-200`, `07-200-meeting-recording`, `12d-people-200`, `17f-dictionary-200`, `56r-meeting-now-zoom-200`), which keep 200 under a run zoom and are skipped by a 150 run |
+| `TRANSCRIBER_SCREENSHOT_ZOOM` | Optional zoom percent that replaces the zoom of every shot except the shots pinned at 200 percent (`01c-meetings-chat-panel-200`, `04-200-meeting-notes`, `05-transcript-200`, `05b-notes-200`, `05c-notes-select-200`, `05j-notes-tasks-200`, `07-200-meeting-recording`, `12d-people-200`, `17f-dictionary-200`, `31e-folders-drag-200`, `56r-meeting-now-zoom-200`, `calendar-zoom-200`, `people-cut-200`, `templates-panels-200`), which keep 200 under a run zoom and are skipped by a 150 run |
 | `TRANSCRIBER_SCREENSHOT_SIZE` | Optional `WIDTHxHEIGHT` for every window shot, or `scaled` to grow each shot's own size by the zoom. A `WIDTHxHEIGHT` size (the run variable or an @ term) draws a sheet with a window form over the dimmed main window at that size and keeps that size at every zoom. Otherwise a sheet or gallery grows with the zoom. A floating surface keeps its size and must equal its picture at 100 percent |
 | `TRANSCRIBER_SCREENSHOT_WINDOW` | `1` draws the Settings pages in the real window with its sidebar |
 | `TRANSCRIBER_SCREENSHOT_PART` | Optional part of the catalog such as `2/8`, for several runs side by side. It counts for nothing once `TRANSCRIBER_SCREENSHOT_ONLY` names the shots |
@@ -72,6 +72,7 @@ Describe how the fixture-only render suite draws every screen and component, whi
 - Never run a gate beside a render. The render suite is opt-in outside the gate.
 - Re-take the pictures for every changed screen or state and update the index rows.
 - A gallery drawn only for a check, such as `selection-plate-contrast`, is not filed. The catalog tests report a picture without an index row.
+- A README picture is a shot with `readmeCrop` insets, cut from the drawn canvas before it is filed for the README set. It stands under `app/design-system/pages/<page>/screenshots/`, and the root `README.md` names it from there.
 
 ### Compare with an approved drawing
 

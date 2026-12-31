@@ -17,7 +17,14 @@ struct CalendarScreenNoticeView: View {
 
     var body: some View {
         let access = renderInput.map(\.accessNotice) ?? context.appState.calendarAccessNotice
-        let readFailure = context.data.inputs.failures.first
+        // A failure the column already names in a group note is not repeated here: a calendar
+        // that cannot be read names itself once.
+        let named = CalendarScreenColumnModel.namedFailures(
+            accounts: context.appState.calendarAccounts,
+            accountCalendars: context.controller.calendarAccountCalendars,
+            failures: context.data.inputs.failures,
+            isReading: context.appState.calendarProviderRequests > 0 || context.data.isLoading)
+        let readFailure = context.data.inputs.failures.first { !named.contains($0) }
         if access != nil || readFailure != nil {
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
                 if let access {
@@ -61,11 +68,36 @@ struct CalendarScreenQuestionView: View {
 
     private var gate: CalendarScreenCommit? { context.gate as? CalendarScreenCommit }
 
+    /// True when the open form carries this failure in its own footer, so the page does not
+    /// draw it a second time.
+    private func formShowsFailure(_ failure: CalendarCommitFailure, model: CalendarScreenModel) -> Bool {
+        guard let proposalID = failure.proposalID, case .draft(let draft) = model.panelContent else { return false }
+        return draft.saving == proposalID
+    }
+
     var body: some View {
         if let gate {
             GeometryReader { proxy in
+                let questionStands = context.model.discardQuestion != nil || gate.question != nil
                 ZStack(alignment: .bottom) {
-                    if let question = gate.question {
+                    if let ask = context.model.discardQuestion {
+                        // A press beside the card does nothing: an answer is always a choice.
+                        TranscriberTheme.scrim
+                            .contentShape(Rectangle())
+                            .onTapGesture {}
+                            .accessibilityHidden(true)
+                            .transition(.opacity)
+                        TranscriberDialogCentered {
+                            CalendarScreenQuestionCard(
+                                question: ask,
+                                width: min(rem(CalendarScreenQuestionCard.widthPoints),
+                                           max(0, proxy.size.width - TranscriberTheme.spacing32)),
+                                onSpan: { _ in },
+                                onAnswer: { answerDiscard($0, model: context.model) })
+                                .transcriberElevation(.floating)
+                        }
+                            .transition(.opacity.combined(with: .scale(scale: TranscriberMotion.pressedScale)))
+                    } else if let question = gate.question {
                         // A press beside the card does nothing: an answer is always a choice.
                         TranscriberTheme.scrim
                             .contentShape(Rectangle())
@@ -82,10 +114,9 @@ struct CalendarScreenQuestionView: View {
                                 .transcriberElevation(.floating)
                         }
                             .transition(.opacity.combined(with: .scale(scale: TranscriberMotion.pressedScale)))
-                            .transcriberKeyMonitor(isActive: true, ownsKeys: true) { command, _ in
-                                key(command, gate: gate)
-                            }
-                    } else if let failure = gate.failure {
+                    } else if let failure = gate.failure, !formShowsFailure(failure, model: context.model) {
+                        // The form footer shows a failure of its own draft, with Try again; the
+                        // page overlay shows only what no form carries.
                         refusal(failure, gate: gate, width: proxy.size.width)
                     } else if let notice = gate.notice {
                         outcome(notice, gate: gate)
@@ -93,15 +124,40 @@ struct CalendarScreenQuestionView: View {
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottom)
                 .animation(TranscriberMotion.animation(TranscriberMotion.reveal, reduceMotion: reduceMotion),
-                           value: gate.question != nil)
+                           value: gate.question != nil || context.model.discardQuestion != nil)
+                // The one key monitor for both questions stands on the stack that stays, not on
+                // a card inside its transition: a card fading out after its answer would still
+                // own the window's keys, and the next Escape would reach a card that has no
+                // question any more. It is active and owns the keys only while a question stands.
+                .transcriberKeyMonitor(isActive: questionStands, ownsKeys: questionStands) { command, _ in
+                    questionKey(command, gate: gate, model: context.model)
+                }
             }
             .background(CalendarUndoKey(canUndo: { gate.canUndo }, undo: { gate.undo() })
                 .frame(width: 0, height: 0)
                 .accessibilityHidden(true))
-            .onChange(of: context.data.inputs.events) { _, events in
-                gate.eventsChanged(events + context.data.allDayEvents)
+            .onChange(of: context.data.inputs.events + context.data.allDayEvents) { _, events in
+                gate.eventsChanged(events)
             }
         }
+    }
+
+    /// The standing question answers the key, the discard question first as the stack draws it
+    /// first; with no question standing the key goes on to the window unchanged.
+    private func questionKey(_ command: TranscriberListCommand, gate: CalendarScreenCommit,
+                             model: CalendarScreenModel) -> Bool {
+        if model.discardQuestion != nil {
+            switch command {
+            case .escape: answerDiscard(.cancel, model: model)
+            case .activate:
+                guard let answer = model.discardQuestion?.defaultAnswer else { return true }
+                answerDiscard(answer, model: model)
+            default: return false
+            }
+            return true
+        }
+        if gate.question != nil { return key(command, gate: gate) }
+        return false
     }
 
     private func key(_ command: TranscriberListCommand, gate: CalendarScreenCommit) -> Bool {
@@ -115,6 +171,12 @@ struct CalendarScreenQuestionView: View {
         case .itemMenu, .shortcut: return false
         }
         return true
+    }
+
+    /// Keep editing takes the cancel answer; anything else discards the draft and runs the drop
+    /// that waited.
+    private func answerDiscard(_ answer: CalendarQuestion.Answer, model: CalendarScreenModel) {
+        if answer == .cancel { model.keepEditing() } else { model.discardDraft() }
     }
 
     private func refusal(_ failure: CalendarCommitFailure, gate: CalendarScreenCommit, width: CGFloat) -> some View {
@@ -200,10 +262,22 @@ enum CalendarScreenBlockMenu {
         let consented = isMac || (event.accountID.map {
             context.appState.calendarAccountWriteConsent[$0] == true
         } ?? false)
-        guard consented else { return [] }
+        var sections: [TranscriberActionSection] = []
+        // Add to meetings stays in the menu of an event no meeting stands behind; it writes the
+        // library, not the provider, so no consent guards it. It is never the main action.
+        if !event.isAllDay, event.endDate > context.now,
+           CalendarScreenEventRules.isPlain(event, plainKeys: context.data.inputs.plainEventKeys) {
+            sections.append(TranscriberActionSection(
+                id: "meeting",
+                actions: [TranscriberAction(
+                    id: "add-to-meetings", title: CalendarCopy.DetailPane.addToMeetings, symbol: "plus") {
+                        context.controller.createMeetingFromCalendarEvent(event, folderID: nil)
+                        context.model.reload()
+                    }]))
+        }
+        guard consented else { return sections }
         let gate = context.gate
         let slot = CalendarEditSlot(start: event.startDate, end: event.endDate, isAllDay: event.isAllDay)
-        var sections: [TranscriberActionSection] = []
         if !isMac, event.myResponse != nil, event.endDate > context.now {
             let answers: [(CalendarEventResponse, String)] = [
                 (.accepted, CalendarCopy.EventEditor.yes), (.tentative, CalendarCopy.EventEditor.maybe),

@@ -4460,7 +4460,7 @@ private extension SettingsView {
             microsoftConfigured: appState.microsoftCalendarConfigured,
             microsoftClientID: appState.microsoftCalendarClientID,
             onSetEnabled: { account, enabled in controller.setCalendarAccountEnabled(account.id, enabled) },
-            onSetWriteConsent: { account, granted in controller.setCalendarAccountWriteConsent(account.id, granted) },
+            onSetWriteConsent: { account, granted in controller.requestCalendarWriteConsent(account, granted) },
             onSetMicrosoftClientID: { controller.setMicrosoftCalendarClientID($0) },
             onConnectGoogle: { Task { await controller.connectGoogleCalendarAccount() } },
             onConnectMicrosoft: { Task { await controller.connectMicrosoftCalendarAccount() } },

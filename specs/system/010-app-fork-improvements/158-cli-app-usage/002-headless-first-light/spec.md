@@ -20,7 +20,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Planned |
+| **Status** | Complete |
 | **Created** | 2026-12-30 |
 | **Branch** | `layout-drive` |
 | **Parent Spec** | ../spec.md |
@@ -35,8 +35,11 @@ contextType: "implementation"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Waits for:** the operator's way decision (parent open question 1). Phase 001 recommends way A:
-a Debug-only headless bot mode of the app itself, started by the CLI as a child process.
+**Waits for:** the operator's way decision (parent open question 1) — **settled 2026-12-30**: way A,
+the hidden bot mode in the app itself, Debug builds only; the bot works on made-up meetings only,
+there is no option for the real library; no toggle in Settings; what the audit finds goes to the
+existing interface finder. Recorded in `../spec.md` section 4 and `../001-research-and-way/spec.md`
+section 7.
 
 **Owner in person:** picks the way; builds the Debug dev build the CLI will launch; tries the
 first session once it exists.
@@ -60,16 +63,40 @@ First light: `transcriber-cli bot start` opens the app headless on a throwaway l
 invented meetings, `bot tree` reads one page as a compact text tree with stable ids, `bot click`
 acts on one id and says what changed, `bot snapshot` takes a picture, `bot stop` ends the session
 and removes the home.
+<!-- /ANCHOR:problem -->
 
+---
+
+<!-- ANCHOR:measured-behavior -->
 ### Measured Behavior
 
-N/A: planning only. The mechanisms this phase reuses were read on 2026-12-30 and are cited in
+Measured on 2026-12-30, lane drive, final build `runs/drive/bot16` (COMMIT `675e4f3b8`), full
+transcript `L/live/drive/session-run9/session.log`, suites `runs/joined/joined-drive-6`:
+
+```text
+start rc=0   hidden: windows on screen 0, window visible false, app active false,
+             frontmost is self false, pointer moved true (the operator's own hand,
+             reported, not refused), frontmost unchanged true
+external check during and after the clicks: windowsOnScreen=0
+lsof -a -p <pid> -i: empty (no socket, no connection)
+tree: 139 lines, ids #dashboard.sidebar.toggle, #dashboard.sidebar.startMeeting
+click '#dashboard.sidebar.toggle': ok (accessibility press), diff lists the collapsed sidebar
+click on the row by name: ok (accessibility press), diff lists the opened meeting page
+navigate settings: rc=0, tree 75 lines with AXHeading "Settings / General"
+snapshot: 2880x1800 PNG mode 600 inside the home; outside rc=13; second without --force rc=4
+stop: home removed, process gone, later calls rc=9; stop --keep keeps the home, rc=9 after
+refusals: --home /tmp rc=13, real home direct rc=13, marker token mismatch rc=13
+idle (8 s, no command): process gone, home removed
+suites: 10 named suites, 210 tests, rc=0 issues=0 in all four groups
+```
+
+The mechanisms this phase reuses were read on 2026-12-30 and are cited in
 `001-research-and-way/findings.md`: own-home guards `speed-walk.swift:259`, `.prohibited`
 `speed-walk.swift:32`, hiddenness proof `speed-walk.swift:892`, off-screen hosting
 `speed-walk.swift:431`, channel `ui-inspection.swift:15,35` and `ui-inspection-server.swift:230`,
 tree reader `ui-inspection-server.swift` (`AXReader`), snapshot `ui-inspection-server.swift:320`,
 app entry check `app-entry.swift:15`.
-<!-- /ANCHOR:problem -->
+<!-- /ANCHOR:measured-behavior -->
 
 ---
 
@@ -87,8 +114,12 @@ app entry check `app-entry.swift:15`.
 - Invented library by default (the `SampleLibrary`/`SpeedWalk` fixture pattern): invented meetings,
   folders, people; in-memory credential vault; stub calendars; config with hook, auto-export and
   iCloud off.
-- Off-screen hosting of the real `DashboardRootView`; the off-screen ordering guard linked for bot
-  mode only (from `tests/headless-presentation-test-support/`).
+- Off-screen hosting of the real `DashboardRootView`, never ordered in (the SpeedWalk window
+  pattern). **Corrected 2026-12-30 (CHK-040):** the off-screen ordering guard is *not* linked for
+  bot mode — SwiftPM links targets unconditionally and its load-time constructor would swizzle
+  every build including Release; the never-ordered-in pattern covers tree, click and snapshot
+  headless (measured, `implementation-summary.md`), and the transparent order-in for
+  gesture-driven input belongs to phase 003.
 - The session channel: per-session notice name + session token required in every request;
   `reply.json` in a 0700 folder; no port; a foreign request without the token is dropped.
 - `bot tree [--window] [--json]` — compact text tree: role, name, value, states, place in points
@@ -113,7 +144,7 @@ app entry check `app-entry.swift:15`.
 | `app/native/sources/native-app/bot-mode.swift` | Create | Guards, invented fixture, off-screen hosting, session server |
 | `app/native/sources/transcriber-core/bot-session.swift` | Create | Request, reply, tree node and diff types |
 | `app/native/sources/transcriber-cli/bot-command.swift` | Create | `start`, `status`, `stop`, `tree`, `find`, `click`, `snapshot`, `navigate` |
-| `app/native/Package.swift` | Modify | Link the off-screen guard sources for bot mode only |
+| `app/native/Package.swift` | Not changed | T006 deviation: the guard is not linked (see the corrected scope bullet and `implementation-summary.md`) |
 | `app/native/tests/transcriber-tests/bot-mode-tests.swift` | Create | Guards, fixture, hiddenness, channel, tree, click, snapshot |
 | `app/native/tests/transcriber-tests/bot-cli-tests.swift` | Create | Command parsing, envelopes, exit codes |
 <!-- /ANCHOR:scope -->

@@ -97,6 +97,7 @@ struct CalendarScreen: View {
     @Environment(\.calendarPageNow) private var renderNow
     @Environment(\.calendarPageRenderInput) private var renderInput
     @Environment(\.calendarScreenAllDayEvents) private var renderAllDay
+    @Environment(\.calendarScreenInitialChoice) private var initialChoice
     @Environment(DashboardSidebarPresentation.self) private var sidebar: DashboardSidebarPresentation?
 
     @State private var model: CalendarScreenModel
@@ -118,7 +119,7 @@ struct CalendarScreen: View {
     ) {
         self.appState = appState
         self.controller = controller
-        let model = model ?? CalendarScreenModel()
+        let model = model ?? CalendarScreenModel(linksOnlySetting: appState.config.calendarMeetingLinksOnly)
         _model = State(initialValue: model)
         _gate = State(initialValue: gate
             ?? CalendarScreenCommit(appState: appState, controller: controller, model: model))
@@ -133,12 +134,16 @@ struct CalendarScreen: View {
     }
 
     private var data: CalendarScreenData {
+        // The page reads a calendar only while it shows it here; the same set filters what a
+        // fixture render draws, so a picture never shows a hidden calendar either.
+        let pageHidden = model.pageHiddenCalendarIDs(offInSettings: Set(appState.config.disabledCalendarIDs))
         if let renderInput {
             return CalendarScreenData(
-                inputs: renderInput.inputs(), allDayEvents: renderAllDay, recordedLanded: true, eventsLanded: true)
-                .hiding(calendarIDs: model.hiddenCalendarIDs)
+                inputs: renderInput.inputs(), allDayEvents: renderAllDay, hiddenEventCount: renderInput.hiddenEventCount,
+                recordedLanded: true, eventsLanded: true)
+                .hiding(calendarIDs: pageHidden)
         }
-        return (cache[rangeKey] ?? CalendarScreenData()).hiding(calendarIDs: model.hiddenCalendarIDs)
+        return (cache[rangeKey] ?? CalendarScreenData()).hiding(calendarIDs: pageHidden)
     }
 
     var body: some View {
@@ -150,7 +155,13 @@ struct CalendarScreen: View {
         }
         .background(TranscriberTheme.backgroundBase)
         .dashboardReachesTopEdge()
+        .onAppear {
+            // A fixture render opens the page on the item it names; the app itself opens on nothing chosen.
+            if let initialChoice { model.choose(initialChoice) }
+        }
         .task(id: "\(rangeKey)-\(model.reloadToken)") { await load() }
+        .onChange(of: appState.calendarAccounts) { _, _ in model.reload() }
+        .onChange(of: appState.calendarAccountWriteConsent) { _, _ in model.reload() }
         .task(id: nowTick) { await tickMinute() }
         .onChange(of: day) { _, day in
             // Another day forgets the chosen item, unless the choice is that day itself. A form
@@ -220,6 +231,8 @@ struct CalendarScreen: View {
                 panelView(context, width: panelWidth, most: mostPanel, pageWidth: width)
             }
         }
+        // The offered width, not the head's minimum, places a covering panel and its dialog.
+        .frame(minWidth: width, maxWidth: width, maxHeight: .infinity)
         .overlay(alignment: .trailing) {
             if shows && covers {
                 panelView(context, width: width, most: width, pageWidth: width)
@@ -241,8 +254,9 @@ struct CalendarScreen: View {
                     typedText: text, mode: model.mode, pickerOpen: model.isPickerOpen) else { return false }
             return perform(action, context: context, root: root)
         }) { command, focus in
-            // Escape puts a dragged block back and does nothing else, whoever saw the key first.
-            if command == .escape, model.drag.cancel() { return true }
+            // Escape puts a dragged block back only when no write is running; a running write
+            // makes every trigger wait, Escape included.
+            if command == .escape, gate.isWriting != true, model.drag.cancel() { return true }
             if panel.isOpen { return handlePanelKey(command, root: root) }
             guard let action = CalendarScreenKeyLogic.action(
                 command: command, focus: focus,
@@ -413,13 +427,13 @@ struct CalendarScreen: View {
     // MARK: Actions
 
     private func setMode(_ mode: CalendarScreenMode) {
-        model.mode = mode
-        if !model.holdsDraft { model.clearChoice() }
+        let hadDraft = model.holdsDraft
+        model.chooseMode(mode)
+        if !hadDraft { model.clearChoice() }
     }
 
     private func goToday(now: Date) {
-        appState.calendarPageDay = calendar.startOfDay(for: now)
-        model.askForToday()
+        model.trigger(.chooseOther, destination: .today(calendar.startOfDay(for: now)))
     }
 
     /// One press of an arrow moves by what the view shows.
@@ -462,8 +476,8 @@ struct CalendarScreen: View {
     private func perform(_ action: CalendarScreenKeyAction, context: CalendarScreenContext,
                          root: [TranscriberActionSection]) -> Bool {
         let actions = CalendarScreenActions(context: context)
-        // A form that is being filled in keeps its event and its page: no key may choose, change or
-        // delete another, or step away from the days it stands on.
+        // Keys that were already held out of a filled form stay held out. Pointer choices, day
+        // picks and the side nav go through the save rule instead; this guard is not their path.
         if context.model.holdsDraft {
             switch action {
             case .chooseBlock, .delete, .move, .lengthen,
@@ -584,6 +598,16 @@ struct CalendarScreen: View {
                               symbol: "sidebar.right") { togglePanelShown(panelShows, covers: panelCovers) },
         ]
         let actions = CalendarScreenActions(context: context)
+        // The page's own switch for events without a meeting, the same row the column shows.
+        // It carries no key. One stable symbol keeps the title beside its neighbours, and the
+        // chosen mark draws the single tick.
+        var eventsWithoutMeetingRow = TranscriberAction(
+            id: "events-without-meeting", title: CalendarScreenColumnCopy.showEventsWithoutMeeting,
+            symbol: "eye") {
+            model.setEventsWithoutMeeting(!model.showsEventsWithoutMeeting)
+            model.reload()
+        }
+        eventsWithoutMeetingRow.isChosen = model.showsEventsWithoutMeeting
         calendarActions += [
             TranscriberAction(id: "new-event", title: CalendarScreenCopy.newEvent, symbol: "square.and.pencil",
                               shortcut: TranscriberShortcut("c")) { actions.newEvent() },
@@ -592,6 +616,7 @@ struct CalendarScreen: View {
             },
             TranscriberAction(id: "search-calendar", title: CalendarScreenCopy.search, symbol: "magnifyingglass",
                               shortcut: TranscriberShortcut("/")) { showSearch(context) },
+            eventsWithoutMeetingRow,
             TranscriberAction(id: "view-day", title: CalendarScreenCopy.day, symbol: "calendar",
                               shortcut: TranscriberShortcut("d")) { setMode(.day) },
             TranscriberAction(id: "view-week", title: CalendarScreenCopy.week, symbol: "calendar",
@@ -605,14 +630,21 @@ struct CalendarScreen: View {
                 shortcut: TranscriberShortcut(key: .returnKey)) { setMode(.day) })
         } else {
             calendarActions += [
-                TranscriberAction(id: "choose-before", title: CalendarScreenCopy.chooseEarlier, symbol: "chevron.up",
-                                  shortcut: .upArrow) { actions.chooseBlock(forward: false) },
-                TranscriberAction(id: "choose-after", title: CalendarScreenCopy.chooseLater, symbol: "chevron.down",
-                                  shortcut: .downArrow) { actions.chooseBlock(forward: true) },
                 TranscriberAction(id: "open-chosen", title: CalendarScreenCopy.openChosen, symbol: "arrow.up.forward",
                                   shortcut: TranscriberShortcut(key: .returnKey)) { actions.openChosen() },
             ]
         }
+        // One row per move, carrying both keys: the arrow and the letter that do the same thing.
+        calendarActions += [
+            TranscriberAction(id: "choose-next", title: CalendarScreenCopy.chooseNext, symbol: "chevron.down",
+                              shortcut: .downArrow, secondShortcut: TranscriberShortcut("n")) {
+                actions.chooseBlock(forward: true)
+            },
+            TranscriberAction(id: "choose-previous", title: CalendarScreenCopy.choosePrevious, symbol: "chevron.up",
+                              shortcut: .upArrow, secondShortcut: TranscriberShortcut("b")) {
+                actions.chooseBlock(forward: false)
+            },
+        ]
         if let next = actions.nextJoin {
             calendarActions.append(TranscriberAction(
                 id: "join-next", title: next.meetingURL == nil ? actions.primaryLabel(next) : CalendarScreenCopy.joinNext,
@@ -651,18 +683,29 @@ struct CalendarScreen: View {
         if cache[key] != nil, loadedTokens[key] == token { return }
         let range = CalendarScreenSpan.readRange(mode: model.mode, anchor: day, calendar: calendar)
         let databaseURL = controller.dictationStore.resolvedDatabaseURL
+        model.refreshKeptEvents(now: Date())
+        // The meetings of the range name the events that always show, read lightly and off the
+        // main thread, before the calendar read starts.
+        let plain = await Task.detached(priority: .utility) { () -> [MeetingRecord] in
+            let store = DictationStore(databaseURL: databaseURL)
+            return (try? store.meetings(startingFrom: range.start, to: range.end, excludingPending: true)) ?? []
+        }.value
+        guard !Task.isCancelled else { return }
+        let namedKeys = CalendarScreenEventRules.namedKeys(meetings: plain)
+        let pageHidden = model.pageHiddenCalendarIDs(offInSettings: Set(appState.config.disabledCalendarIDs))
         async let answer = controller.calendarPageEvents(
-            in: range, disabledIDs: Set(appState.config.disabledCalendarIDs))
+            in: range, disabledIDs: pageHidden,
+            linksOnly: !model.showsEventsWithoutMeeting,
+            alwaysShownKeys: namedKeys.union(model.keptEventKeys),
+            prefersSettingsOnCopies: true,
+            countsHiddenEvents: true)
         let recorded = await Task.detached(priority: .utility) {
-            CalendarScreenStored(
-                DictationStore(databaseURL: databaseURL), reading: { store in
-                    (try? store.meetings(startingFrom: range.start, to: range.end, excludingPending: true)) ?? []
-                })
+            CalendarScreenStored(DictationStore(databaseURL: databaseURL), meetings: plain)
         }.value
         guard !Task.isCancelled else { return }
         var held = cache[key] ?? CalendarScreenData()
         held.inputs = inputs(recorded: recorded, series: nil, events: held.inputs.events,
-                             failures: held.inputs.failures)
+                             failures: held.inputs.failures, plainEventKeys: held.inputs.plainEventKeys)
         held.recordedLanded = true
         cache[key] = held
 
@@ -677,14 +720,18 @@ struct CalendarScreen: View {
                 })
         }.value
         guard !Task.isCancelled else { return }
+        let plainKeys = CalendarScreenEventRules.plainEventKeys(events: events.events, namedKeys: namedKeys)
         cache[key] = CalendarScreenData(
-            inputs: inputs(recorded: recorded, series: series, events: events.events, failures: events.failures),
-            allDayEvents: events.allDayEvents, recordedLanded: true, eventsLanded: true)
+            inputs: inputs(recorded: recorded, series: series, events: events.events,
+                           failures: events.failures, plainEventKeys: plainKeys),
+            allDayEvents: events.allDayEvents, hiddenEventCount: events.hiddenEventCount,
+            recordedLanded: true, eventsLanded: true)
         loadedTokens[key] = token
     }
 
     private func inputs(recorded: CalendarScreenStored, series: CalendarScreenStored?,
-                        events: [UnifiedCalendarEvent], failures: [String]) -> CalendarPageInputs {
+                        events: [UnifiedCalendarEvent], failures: [String],
+                        plainEventKeys: Set<String> = []) -> CalendarPageInputs {
         CalendarPageInputs(
             recorded: recorded.meetings, seriesMeetings: series?.meetings ?? [], events: events,
             knownAs: appState.calendarMeetingNames,
@@ -696,7 +743,8 @@ struct CalendarScreen: View {
             playableRecordingPaths: recorded.playable.merging(series?.playable ?? [:]) { first, _ in first },
             joinDefault: appState.config.meetingJoinDefaultAction,
             isRecordingBusy: appState.isMeetingRecording || appState.isMeetingStarting,
-            failures: failures)
+            failures: failures,
+            plainEventKeys: plainEventKeys)
     }
 }
 
@@ -711,7 +759,12 @@ struct CalendarScreenStored: Sendable {
     var taskCounts: [Int64: Int] = [:]
 
     init(_ store: DictationStore, reading: (DictationStore) -> [MeetingRecord]) {
-        meetings = reading(store)
+        self.init(store, meetings: reading(store))
+    }
+
+    /// Builds from meetings already read, so the range's light read and this count share one query.
+    init(_ store: DictationStore, meetings: [MeetingRecord]) {
+        self.meetings = meetings
         for meeting in meetings {
             let people = (try? store.listMeetingParticipants(meetingID: meeting.id)) ?? []
             names[meeting.id] = people.map(\.displayName)

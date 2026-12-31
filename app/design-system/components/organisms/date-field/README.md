@@ -119,6 +119,9 @@ A date entry control with its own calendar panel and a typed date entry.
 ## Properties
 
 <!-- component-pages:properties:start -->
+<details>
+<summary><b>All 14 properties</b></summary>
+
 | Property | Type | Default | Meaning |
 |---|---|---|---|
 | `itemID` | `String` | - | The id of the item the part stands for. |
@@ -133,6 +136,10 @@ A date entry control with its own calendar panel and a typed date entry.
 | `locale` | `Locale` | `.autoupdatingCurrent` | The locale the calendar reads. |
 | `now` | `() -> Date` | `Date.init` | The current date the part reads. |
 | `onTyping` | `((TranscriberTypedDate?) -> Void)?` | `nil` | Told what the text says on every keystroke, and nil once the field shows its own date again. |
+| `onSubmit` | `() -> Void` | `{}` | Called after Return has committed the typed date, so the form can make its one decision. |
+| `externalFocus` | `FocusState<Bool>.Binding?` | `nil` | A form can hold this binding to put the caret back after a refused save. |
+
+</details>
 <!-- component-pages:properties:end -->
 
 ## Tokens

@@ -43,4 +43,16 @@ FOUNDATION_EXPORT NSURL *TranscriberTestHostKeptFolder(void);
 /// Outside such a block one try ends the test host with a message.
 FOUNDATION_EXPORT NSInteger TranscriberTestHostSoundsPlayed(NS_NOESCAPE void (^block)(void));
 
+/// True once the load-time lock has taken over every way this process could open a browser,
+/// an application or a settings page. False when a replacement was missing, so a proof
+/// test stops before it asks anything.
+FOUNDATION_EXPORT BOOL TranscriberOpenLockIsActive(void);
+
+/// How many asks to open something the lock has stopped since load.
+FOUNDATION_EXPORT NSInteger TranscriberOpenLockAskCount(void);
+
+/// Every ask the lock has stopped, oldest first. Each entry holds @"selector", @"url",
+/// @"stack" and, when an application was named, @"application". Nothing was opened.
+FOUNDATION_EXPORT NSArray<NSDictionary<NSString *, id> *> *TranscriberOpenLockAsks(void);
+
 NS_ASSUME_NONNULL_END

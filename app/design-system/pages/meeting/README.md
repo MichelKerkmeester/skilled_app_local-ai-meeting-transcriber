@@ -12,7 +12,7 @@ One meeting shows its notes, transcript, player and people.
 
 ## What you can do
 
-- Edit the title, folder, template and people.
+- Edit the title, folder, template and people, and mark the meeting Do not share.
 - Write and format notes that save as you type.
 - Tick action items and jump to a note section.
 - Read, find, play and edit the transcript.
@@ -27,7 +27,7 @@ One meeting shows its notes, transcript, player and people.
 |---|---|---|
 | Action bar | Page title, saved status, Copy, Ask and Actions | [Action bar](../../components/organisms/action-bar/README.md) |
 | Path bar | Back, forward and the path to the meeting | [Path bar](../../components/organisms/path-bar/README.md) |
-| Header | Title, date, length, folder, people, Template and Export | [Page bar](../../components/molecules/page-bar/README.md) |
+| Header | Title, date, length, folder, people, Template, Export and the Do not share sign | [Page bar](../../components/molecules/page-bar/README.md) |
 | Player card | Transport, waveform, speed, skip silence and lanes | [Recording bar](../../components/organisms/recording-bar/README.md) |
 | Notes pane | Editable notes beside the outline and details rail | [Markdown block](../../components/organisms/markdown-block/README.md) |
 | Transcript pane | Find bar, speaker turns and foot player | [Transcript turn](../../components/molecules/transcript-turn/README.md) |

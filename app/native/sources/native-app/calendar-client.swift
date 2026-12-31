@@ -218,7 +218,7 @@ struct CalendarEventGuest: Identifiable, Equatable, Sendable {
 
 extension UnifiedCalendarEvent {
     var providerEventID: String? { calendarOccurrence?.eventID }
-    var hasOtherGuests: Bool { guests.contains { !$0.isSelf } }
+    var hasOtherGuests: Bool { hasHiddenGuests || guests.contains { !$0.isSelf } }
     var isDeclined: Bool { myResponse == .declined }
 }
 

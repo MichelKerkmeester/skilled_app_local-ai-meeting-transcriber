@@ -28,6 +28,8 @@ struct MeetingSharingWaysOutTests {
         "meetings-view.swift": (3, 0, ""),
         "transcript-bubble.swift": (1, 0, ""),
         "controller.swift": (2, 11, "the gated hand off, the clipboard primitive, dictations, errors, the recording reveal behind the page's gate and a menu copy nothing sends"),
+        "bot-safety.swift": (0, 1, "Debug-only bot backstop: the Finder-reveal swizzle refuses, only its selector name matches"),
+        "controller-external-services.swift": (0, 1, "Debug-only bot stand-in: the auto-export overload records a refusal and exports nothing"),
         "meeting-chat-exporter.swift": (0, 1, "its callers ask"),
         "meeting-exporter.swift": (0, 1, "its callers ask"),
         "meeting-markdown-auto-exporter.swift": (0, 2, "overloads that lead to performExport, which asks"),

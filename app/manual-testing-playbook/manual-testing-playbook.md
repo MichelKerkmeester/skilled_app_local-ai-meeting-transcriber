@@ -1633,7 +1633,7 @@ Desired user-visible outcome: The overlay appears at the lead time with the titl
 
 ---
 
-## 11. MEETINGS LIBRARY (`MUE-078..MUE-092`, `MUE-141`, `MUE-212..MUE-220`, `MUE-244`, `MUE-247..MUE-248`, `MUE-253`, `MUE-257`, `MUE-273`, `MUE-277`)
+## 11. MEETINGS LIBRARY (`MUE-078..MUE-092`, `MUE-141`, `MUE-212..MUE-220`, `MUE-244`, `MUE-247..MUE-248`, `MUE-253`, `MUE-257`, `MUE-273`, `MUE-277..MUE-282`, `MUE-284`)
 
 ### MUE-078 | Meetings screen
 
@@ -2086,18 +2086,98 @@ Desired user-visible outcome: The **Up next** line names the fixture event, its 
 ### MUE-273 | Calendar day
 
 #### Description
-The Calendar page shows one day by the hour with Prepare or Left open cards beside it. It shows the week with seven day columns and the month with week rows, and one pane beside the grid shows the chosen meeting or the chosen day. The date picker jumps to any day. Every present sidebar key keeps its page and Calendar keeps Command-8.
+The Calendar page a person sees now shows a calendar column at the left, one head row with New event, the view menu, Today and the arrows, an all-day strip that folds, a grid of one to nine days or the month's week rows, and a details panel at the right. The column searches the shown events and hides a calendar on this page only. The small month and the date title pick a day. Every present sidebar key keeps its page and Calendar keeps Command-8.
 
 #### Scenario Contract
-Prompt: `I want to look at any day with its meetings and see what to prepare or what was left open. I also want to see a week and a month at once and open one meeting from each.`
+Prompt: `I want to see my week with its calendars beside it, search my events and hide one calendar without turning it off.`
 
 Needs: calendar-event, permission
 
-Desired user-visible outcome: Today and another day show their blocks and cards. The week shows its blocks at their times with today circled and the present line in today. Its pane shows the chosen meeting with Open and Play or the join. The month shows at most three meetings a day with a count of the rest. Its pane lists the chosen day with the join of the next meeting. The picker and the keys move the day, the week and the month choice. A ticked task stays ticked in the notes. The narrow window stacks the day and opens the pane over the grid without cutting.
+Desired user-visible outcome: The five areas stand as described. Day, Week, Month and the digit keys move the grid. The arrows, J, K and T step the days. A click chooses a block for the panel and a double click opens it. The search marks the matching blocks. The eye hides a calendar on this page only, and Settings and the reminders are untouched. The small month and the picker move the day. The strip folds. The narrow window folds the column over the grid and covers the panel without cutting. The stored choices survive a relaunch.
 
 #### Test Execution
 > **Feature File:** [MUE-273](meetings-library/calendar-day.md)
 > **Catalog:** [meetings-library/calendar-day.md](../feature-catalog/meetings-library/calendar-day.md)
+
+### MUE-279 | Calendar event writing
+
+#### Description
+The Calendar page makes, changes, copies, moves and removes a test event without guests, from the New event button, the form, a drag, the keys and the row menu. A finished form edit saves once through the commit gate; drags, copies and removes keep their questions. With guests, Send invite or Send update is the yes and leaving asks before anything is sent or discarded.
+
+#### Scenario Contract
+Prompt: `I want to plan a test meeting on the Calendar page, move it, copy it and take it back out, without mailing anybody.`
+
+Needs: calendar-event, permission
+
+Desired user-visible outcome: The test event is made from the head, changed from the form and by drag, resized from its lower edge, copied with Option, moved by Command with an arrow, and removed after its question. Without guests the form has no Save button, the foot says Saves when you leave, and Command-Return or a click away saves once; a cancelled required question writes nothing and no guest gets mail. Editing Google events is not yet proven with a real account.
+
+#### Test Execution
+> **Feature File:** [MUE-279](meetings-library/calendar-event-writing.md)
+> **Catalog:** [meetings-library/calendar-event-writing.md](../feature-catalog/meetings-library/calendar-event-writing.md)
+
+### MUE-280 | Calendar commit gate
+
+#### Description
+Every calendar write passes through the gate. A form edit without guests saves once without a mail question; guest choices and a series scope ask only what they need. The question stands as a card over the page, Escape and Cancel write nothing, Return never starts a delete, and Command Z takes the last write back.
+
+#### Scenario Contract
+Prompt: `I want to see what the page asks before it changes my calendar, and to take a change back.`
+
+Needs: calendar-event, permission
+
+Desired user-visible outcome: A drag, delete or undo that needs an answer waits for its question, while the automatic form save without guests writes once without a mail question. Escape puts the block back. The notice after a write offers Undo while the write can be taken back. Command Z works outside a text field and asks again where mail went out. The calendar app holds exactly what the answers wrote.
+
+#### Test Execution
+> **Feature File:** [MUE-280](meetings-library/calendar-commit-gate.md)
+> **Catalog:** [meetings-library/calendar-commit-gate.md](../feature-catalog/meetings-library/calendar-commit-gate.md)
+
+### MUE-281 | Calendar column
+
+#### Description
+The calendar column holds a search over the shown events on the / key, a small month that picks a day, and the calendars of every account, each with an eye that hides it on this page only. The default calendar takes new events, and the column folds in a narrow window.
+
+#### Scenario Contract
+Prompt: `I want to search my events in the column, hide one calendar just on this page, and choose where new events go.`
+
+Needs: calendar-event, permission
+
+Desired user-visible outcome: The search marks the matching blocks. The eye hides a calendar on this page only, and Settings and the reminders are untouched. The small month picks a day. The default calendar takes new events. The narrow window folds the column over the grid. The choices survive a relaunch.
+
+#### Test Execution
+> **Feature File:** [MUE-281](meetings-library/calendar-column.md)
+> **Catalog:** [meetings-library/calendar-column.md](../feature-catalog/meetings-library/calendar-column.md)
+
+### MUE-282 | Calendar invitation answer
+
+#### Description
+An invitation on the Calendar page is answered Yes, Maybe or No in the panel's answer card or in the row menu, through the gate that asks whether the organizer gets mail. A declined event stays struck through, and Undo puts the previous answer back.
+
+#### Scenario Contract
+Prompt: `I want to answer an invitation from the Calendar page and see what the page asks before it tells the organizer.`
+
+Needs: calendar-event, permission
+
+Desired user-visible outcome: The answer card and the row menu offer the same three answers with the checkmark on the current one. Every answer asks about mail before it is sent. A declined event stays struck through. Undo puts the previous answer back. No real guest gets mail.
+
+#### Test Execution
+> **Feature File:** [MUE-282](meetings-library/calendar-invitation.md)
+> **Catalog:** [meetings-library/calendar-invitation.md](../feature-catalog/meetings-library/calendar-invitation.md)
+
+### MUE-284 | Hide past days
+
+#### Description
+The week strip of the Meetings and Folders pages can hide the days before today, so the days that count keep their width. The choice stands beside Hide empty days in the week header and in Actions, starts off and is remembered.
+
+#### Scenario Contract
+Prompt: `I want the week strip to give its width to today and the days ahead, without losing a week that is wholly past.`
+
+Needs: recording
+
+Desired user-visible outcome: The days before today leave only in the week that holds today. Today always stays. A week wholly past or ahead keeps its days. The header button and the Actions row agree, and the choice survives a relaunch.
+
+#### Test Execution
+> **Feature File:** [MUE-284](meetings-library/hide-past-days.md)
+> **Catalog:** [meetings-library/hide-past-days.md](../feature-catalog/meetings-library/hide-past-days.md)
 
 ### MUE-277 | Import files as meetings
 
@@ -3941,7 +4021,7 @@ Desired user-visible outcome: With inspection off the command exits 10 and the w
 
 ---
 
-## 22. APP SHELL (`MUE-183..MUE-208`, `MUE-242`, `MUE-255`, `MUE-258`, `MUE-259`, `MUE-260`, `MUE-261`, `MUE-264`, `MUE-265`)
+## 22. APP SHELL (`MUE-183..MUE-208`, `MUE-242`, `MUE-255`, `MUE-258`, `MUE-259`, `MUE-260`, `MUE-261`, `MUE-264`, `MUE-265`, `MUE-283`, `MUE-285`)
 
 ### MUE-183 | Menu bar menu
 
@@ -4471,6 +4551,38 @@ Desired user-visible outcome: Every listed surface opens a custom Menu panel or 
 > **Feature File:** [MUE-259](app-shell/custom-menu-panel.md)
 > **Catalog:** [app-shell/custom-menu-panel.md](../feature-catalog/app-shell/custom-menu-panel.md)
 
+### MUE-283 | Undo after a delete
+
+#### Description
+A delete waits about eight seconds before it runs. The item leaves the pages at once, a notice at the foot of the window offers Undo, and Command Z answers through the window's undo history. A second delete joins the first.
+
+#### Scenario Contract
+Prompt: `I want to delete something by mistake and take it back before it is really gone.`
+
+Needs: recording
+
+Desired user-visible outcome: A deleted item leaves the pages at once. The notice offers Undo and Command Z takes the delete back with the item's place. A second delete joins the first into one notice and one undo. An untaken delete runs after the seconds, and the pointer on the notice holds the seconds.
+
+#### Test Execution
+> **Feature File:** [MUE-283](app-shell/undo-after-delete.md)
+> **Catalog:** [app-shell/undo-after-delete.md](../feature-catalog/app-shell/undo-after-delete.md)
+
+### MUE-285 | Shared dialog
+
+#### Description
+Every question and message of the app draws one shared dialog card, centred over a dim, with one anatomy and one button order. Escape answers Cancel, Return never starts a delete, and a destructive choice takes Command Delete.
+
+#### Scenario Contract
+Prompt: `I want every question in the app to look the same and to be safe to cancel with the keyboard.`
+
+Needs: none
+
+Desired user-visible outcome: Every opened question draws the same centred card over a dim, with the same header, message and button order. Escape answers Cancel and changes nothing. Return never starts a delete. A cancelled question changes nothing.
+
+#### Test Execution
+> **Feature File:** [MUE-285](app-shell/shared-dialog.md)
+> **Catalog:** [app-shell/shared-dialog.md](../feature-catalog/app-shell/shared-dialog.md)
+
 ---
 
 ## 23. AUTOMATED TEST CROSS-REFERENCE
@@ -4752,3 +4864,10 @@ Retired ids, never given to another scenario: `MUE-147`, `MUE-148`, `MUE-149`, `
 | MUE-278 | Do not share | Meetings library | [MUE-278](meetings-library/do-not-share.md) |
 | MUE-277 | Import files as meetings | Meetings library | [MUE-277](meetings-library/import-files.md) |
 | MUE-276 | Import files from the command line | Command line | [MUE-276](command-line/import.md) |
+| MUE-279 | Calendar event writing | Meetings library | [MUE-279](meetings-library/calendar-event-writing.md) |
+| MUE-280 | Calendar commit gate | Meetings library | [MUE-280](meetings-library/calendar-commit-gate.md) |
+| MUE-281 | Calendar column | Meetings library | [MUE-281](meetings-library/calendar-column.md) |
+| MUE-282 | Calendar invitation answer | Meetings library | [MUE-282](meetings-library/calendar-invitation.md) |
+| MUE-283 | Undo after a delete | App shell | [MUE-283](app-shell/undo-after-delete.md) |
+| MUE-284 | Hide past days | Meetings library | [MUE-284](meetings-library/hide-past-days.md) |
+| MUE-285 | Shared dialog | App shell | [MUE-285](app-shell/shared-dialog.md) |

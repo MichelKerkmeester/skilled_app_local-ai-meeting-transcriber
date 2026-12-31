@@ -45,7 +45,7 @@ Collect the app-specific debugging facts: how to read a gate log and flake rerun
 - A passing log ends `gate exit=0 seconds=<n>`. A failing log names each failed suite as `Suite "<display name>" failed`.
 - Run the gate with the by-hand sequence in `app/maintenance/README.md` section 3 (also in `references/testing/gate.md` section 5). Rerun one failed suite with the same command and a filter of that suite's type name.
 - The 059 `gate.sh --rerun` cannot run against the current tree: it reads its filter from `scripts/fork.sh`, which no longer exists, and the 059 packet closed as superseded on 2026-12-18. `node-check.sh` carries a RETIRED header, and the packet `done-check.sh` scripts hold the current land checks.
-- A gate run without the filter fails on an MLX error that is no regression. Always pass the filter.
+- The MLX suites need the metal library that `TRANSCRIBER_MLX_EVAL_METALLIB` names. Without it they fail on an MLX error that is no regression.
 - Run gates one at a time. Timing suites fail when two runs share the cores. Never run a gate beside a render.
 - Counts must match between gate 1 and gate 2 and never fall below the recorded baseline. A count that moves without a code change is a lead to trace.
 

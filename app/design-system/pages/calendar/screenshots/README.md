@@ -3,112 +3,166 @@
 Every picture of the [Calendar](../README.md) page, drawn from invented data.
 
 <!-- component-pages:folder-files:start -->
-## Calendar day hover
+## Calendar grid day empty
 
-![calendar day hover](calendar-day-hover.png)
+![calendar grid day empty](calendar-grid-day-empty.png)
 
-`calendar-day-hover.png`
+`calendar-grid-day-empty.png`
 
-## Calendar day panel 150
+## Calendar grid day
 
-![calendar day panel 150](calendar-day-panel-150.png)
+![calendar grid day](calendar-grid-day.png)
 
-`calendar-day-panel-150.png`
+`calendar-grid-day.png`
 
-## Calendar day panel
+## Calendar screen event without meeting chosen
 
-![calendar day panel](calendar-day-panel.png)
+![calendar screen event without meeting chosen](calendar-screen-event-without-meeting-chosen.png)
 
-`calendar-day-panel.png`
+`calendar-screen-event-without-meeting-chosen.png`
 
-## Calendar empty day
+## Calendar screen events without meeting 150
 
-![calendar empty day](calendar-empty-day.png)
+![calendar screen events without meeting 150](calendar-screen-events-without-meeting-150.png)
 
-`calendar-empty-day.png`
+`calendar-screen-events-without-meeting-150.png`
 
-## Calendar month 150
+## Calendar screen events without meeting narrow
 
-![calendar month 150](calendar-month-150.png)
+![calendar screen events without meeting narrow](calendar-screen-events-without-meeting-narrow.png)
 
-`calendar-month-150.png`
+`calendar-screen-events-without-meeting-narrow.png`
 
-## Calendar month counts
+## Calendar screen events without meeting off
 
-![calendar month counts](calendar-month-counts.png)
+![calendar screen events without meeting off](calendar-screen-events-without-meeting-off.png)
 
-`calendar-month-counts.png`
+`calendar-screen-events-without-meeting-off.png`
 
-## Calendar month hover more
+## Calendar screen events without meeting on
 
-![calendar month hover more](calendar-month-hover-more.png)
+![calendar screen events without meeting on](calendar-screen-events-without-meeting-on.png)
 
-`calendar-month-hover-more.png`
+`calendar-screen-events-without-meeting-on.png`
 
-## Calendar narrow
+## Calendar screen every calendar column
 
-![calendar narrow](calendar-narrow.png)
+![calendar screen every calendar column](calendar-screen-every-calendar-column.png)
 
-`calendar-narrow.png`
+`calendar-screen-every-calendar-column.png`
 
-## Calendar no access
+## Calendar screen month plain events
 
-![calendar no access](calendar-no-access.png)
+![calendar screen month plain events](calendar-screen-month-plain-events.png)
 
-`calendar-no-access.png`
+`calendar-screen-month-plain-events.png`
 
-## Calendar week narrow
+## Calendar screen notion discard
 
-![calendar week narrow](calendar-week-narrow.png)
+![calendar screen notion discard](calendar-screen-notion-discard.png)
 
-`calendar-week-narrow.png`
+`calendar-screen-notion-discard.png`
 
-## Calendar week next
+## Calendar screen notion draft hue
 
-![calendar week next](calendar-week-next.png)
+![calendar screen notion draft hue](calendar-screen-notion-draft-hue.png)
 
-`calendar-week-next.png`
+`calendar-screen-notion-draft-hue.png`
 
-## Calendar week picker
+## Calendar screen notion guest menu
 
-![calendar week picker](calendar-week-picker.png)
+![calendar screen notion guest menu](calendar-screen-notion-guest-menu.png)
 
-`calendar-week-picker.png`
+`calendar-screen-notion-guest-menu.png`
+
+## Calendar screen notion leave 240
+
+![calendar screen notion leave 240](calendar-screen-notion-leave-240.png)
+
+`calendar-screen-notion-leave-240.png`
+
+## Calendar screen notion leave
+
+![calendar screen notion leave](calendar-screen-notion-leave.png)
+
+`calendar-screen-notion-leave.png`
+
+## Calendar screen notion length
+
+![calendar screen notion length](calendar-screen-notion-length.png)
+
+`calendar-screen-notion-length.png`
+
+## Calendar screen notion narrow 240
+
+![calendar screen notion narrow 240](calendar-screen-notion-narrow-240.png)
+
+`calendar-screen-notion-narrow-240.png`
+
+## Calendar screen notion new without guests
+
+![calendar screen notion new without guests](calendar-screen-notion-new-without-guests.png)
+
+`calendar-screen-notion-new-without-guests.png`
+
+## Calendar screen notion saved
+
+![calendar screen notion saved](calendar-screen-notion-saved.png)
+
+`calendar-screen-notion-saved.png`
+
+## Calendar screen notion suggestions
+
+![calendar screen notion suggestions](calendar-screen-notion-suggestions.png)
+
+`calendar-screen-notion-suggestions.png`
+
+## Calendar screen panel invite
+
+![calendar screen panel invite](calendar-screen-panel-invite.png)
+
+`calendar-screen-panel-invite.png`
+
+## Calendar screen reach 520
+
+![calendar screen reach 520](calendar-screen-reach-520.png)
+
+`calendar-screen-reach-520.png`
+
+## Calendar screen reach month
+
+![calendar screen reach month](calendar-screen-reach-month.png)
+
+`calendar-screen-reach-month.png`
+
+## Calendar screen reach week 150
+
+![calendar screen reach week 150](calendar-screen-reach-week-150.png)
+
+`calendar-screen-reach-week-150.png`
+
+## Calendar screen write delete
+
+![calendar screen write delete](calendar-screen-write-delete.png)
+
+`calendar-screen-write-delete.png`
+
+## Calendar screen write form new
+
+![calendar screen write form new](calendar-screen-write-form-new.png)
+
+`calendar-screen-write-form-new.png`
+
+## Calendar screen write unreadable
+
+![calendar screen write unreadable](calendar-screen-write-unreadable.png)
+
+`calendar-screen-write-unreadable.png`
 
 ## Readme calendar
 
 ![readme calendar](readme-calendar.png)
 
 `readme-calendar.png`
-
-## Today 1
-
-![today 1](today-1.png)
-
-`today-1.png`
-
-## Today 2
-
-![today 2](today-2.png)
-
-`today-2.png`
-
-## Today 3
-
-![today 3](today-3.png)
-
-`today-3.png`
-
-## Today 4
-
-![today 4](today-4.png)
-
-`today-4.png`
-
-## Today 5
-
-![today 5](today-5.png)
-
-`today-5.png`
 
 <!-- component-pages:folder-files:end -->

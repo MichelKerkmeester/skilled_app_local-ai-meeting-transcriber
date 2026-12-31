@@ -1,12 +1,12 @@
 ---
 title: "Calendar day"
-description: "The Calendar page shows one day with its hours and what to prepare or what was left open, its week and its month with a pane for the chosen meeting or day, and jumps to any day from its date picker."
+description: "The Calendar page shows a calendar column, one head row, an all-day strip, a day, week or month grid and a right panel, and reads only the range it shows."
 trigger_phrases:
   - "calendar day view"
   - "calendar page"
-  - "prepare for a meeting"
-  - "left open tasks"
-  - "date picker"
+  - "calendar column"
+  - "week grid"
+  - "all day strip"
 version: 1.0.0.0
 ---
 
@@ -14,31 +14,47 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The page a person sees now stands in `calendar-screen*.swift`, with `CalendarScreen` in `calendar-screen.swift` as its root view. An unset stored choice means on, so the new page is the default, and a stored false brings the older page back. This entry describes the older page, which that choice keeps.
+The page a person sees stands in `calendar-screen*.swift`, with `CalendarScreen` in `calendar-screen.swift` as its root view. An unset stored choice means on, so this page is the default.
 
-The Calendar page shows one day at a time. The hours fill the window height and every meeting stands as a block across the full width at its time. A block carries no plate at rest. A line at its left in the colour of its folder carries the colour, full for a meeting still to come, at 55 percent for a past one, and coral for the present moment. A meeting with no folder takes a gray line. Today carries a red line at the present time, and the red label never covers an hour label. A tall block shows the start to end times, the title, the people written out and the folder on the left, and the summary or last time sentence with the open task count on the right. At every level the block also carries its folder, its summary or last time sentence and its task count where they fit. A coming meeting carries its Join beside its words. The level of a block comes from its real height and the text zoom, so no line stands cut through its middle. Every block of the day shares one time column and one trailing action slot, and the second column starts on one fixed line near the middle of the block.
+The older page still exists behind a stored choice. A stored false under the key `calendar.screen.enabled` brings it back, with its day timeline, week columns, month rows and pane. It keeps its own behaviour and its own tests.
 
-A person opens the page from the Calendar row of the sidebar in Library, straight after Meetings and its folders, from the Calendar button in the Today header of the Meetings page, from the Calendar row in Actions, and from the View menu on Command 8. The button and the row reset the shown day to today. The shared action bar of the list pages stands above the page bar. It names Calendar, the Previous or next day hint for the arrow keys, the join of the next meeting or the open of the chosen meeting and Actions on Command K. Ask on Command J opens the chat window and the panel behind Actions lists the same day actions by name. The page bar shows the date, its facts, the arrows, Today and the Day, Week and Month choice with Day chosen. Choosing another of those three views closes the pane and clears the chosen block. In the week the title names the month and the facts name the week with the recorded count and length, any live meeting and the count to come. In the month the facts name the first and last day of the month with the recorded count, any live meeting and the count to come.
+A person opens the page from the Calendar row of the sidebar, from the Calendar button in the Today header of the Meetings page, from the Calendar row in Actions, and from the View menu on Command 8.
 
-The week shows seven equal day columns from the first weekday of the calendar of the Mac. The hours stand at the left and every meeting stands as a block at its time in its day. Today stands on a gray disc with a coral dot and carries the present line. Under each day name stand the number of its meetings and their total time, and nothing on an empty day. A column too narrow for both shows the count alone, then the count number. A tall week block shows its time range, its title over at most two lines, its people and its folder. A medium block shows the time range and the title. A short block shows its start time and title on one line. The whole name stands in the pane and in the help text.
+The page shares its width between five areas. The calendar column stands at the left, as wide as the person pulls it between 216 and 360 points. One head row stands over the rest. Under it, notice lines name a calendar that cannot be read. The all-day strip stands over the grid. The grid shows the hours of one or more days, or the month shows its week rows. The details panel stands at the right, as wide as the person pulls it between 240 and 480 points. Below 1132 unzoomed points, or while the side nav rail is pulled open, the column folds away and opens over the grid on its button. In a narrow window the panel covers the page until it is closed.
 
-The month shows whole week rows. The days of the months before and after stand dimmed. A day shows at most three meetings and a count of the rest. A low row draws fewer meetings and counts the others, so no line is cut and the more line always shows. Today draws its meetings still to come first in its cell, with the rest counted. Today is marked only by its number on a gray disc with a coral dot under it, never by a background of the day. A hovered day shows its state on its number only, and the more line carries its own hover. A press on a day chooses it without a pane. A press on a meeting line chooses that meeting for the pane beside the month grid. The more line, a double press and Return open the day. Below 600 unzoomed points, and in a weekend column, a day shows its count in place of its entries.
+The head row carries the month and year, the week number outside a month, and the page's controls. New event stands there with its key cap C. A join button stands there when a week or month shows no panel of its own. Ask on Command J and Actions on Command K follow, then the view menu with Day, Week and Month on D, W and M, Today, the back and forward arrows, and the buttons that show and hide the column and the panel. A row too narrow for all of it gives up words before it cuts one: Ask and Actions fold into one button, the New event button loses its key cap, the month takes its short name, and the New event word gives way to its mark with a tooltip last.
 
-One pane stands beside the day, the week and the month and opens over the whole page below 760 unzoomed points. It stands closed until a meeting is clicked. Its main action stands at the top under its facts. It shows the people and the folder written out, the summary or the last time of its series, and the open tasks, then Open and Play for a recorded meeting or the join for one to come. Play stands only while the recording file is on disk. The cross and Escape close it, and its width resizes at a remembered width. Left and right move by week in the week and by day in the month. Up and down walk the chosen block of the week and the chosen day of the month by a week. Return opens the chosen meeting or the chosen day. D, W and M switch the view. A press on the date title opens the month picker under it with week numbers and a filled dot for recorded meetings and an open ring for coming ones. Those dots read again after a meeting changes or the chosen calendars change. The days of the months before and after stand dimmed in its first and last rows and its foot reads Pick a day or week. Left and Right move by a day. T brings today back. Return opens the chosen meeting or runs the join of the chosen event. Command T joins the next meeting.
+The view menu chooses the days the grid shows. Day shows one, Week shows seven, Month shows the week rows, and the digit keys 1 to 9 show a run of that many days. Week is the mode the page opens in. One press of an arrow moves by what the view shows: a day, a week, the chosen run of days or a month. T brings today back. The date title opens the month picker while the column is folded, and the small month in the column picks a day at any width.
 
-The page reads only the range it shows. It asks the Mac calendar and the connected accounts for that range and reads the recorded meetings of the day from the store. It keeps its own answers and writes none of the upcoming lists. Reminders and automatic recording therefore read the same windows as before.
+The grid draws the hours at a fixed height of 51 points with the hour labels in a gutter at the left, and scrolls. Every event stands as a block at its time in the colour of its calendar. A block in the hand, an open invitation and a past event take their own strengths of that colour, and an event no meeting stands behind reads one step quieter than a meeting, with the present tokens. Today carries a line at the present time. Overlapping events share the width of their column. A click or a double click on free time starts a new event there, and the block of a new draft stands in the colour of the calendar it lands in, keeping its active mark. A drag over free time draws one of the dragged length. A drag on a block moves it, its lower edge changes its length, and the Option key copies it instead. A click chooses the block for the panel, a double click opens it, and a right click offers its row menu.
+
+The strip draws the all-day events and the events that last a day or more as bars over the day columns. An arrow at its left folds it to one row of counts, and that choice is remembered. Five rows show before it scrolls.
+
+The month draws whole week rows. The days of the months before and after stand dimmed. An event no meeting stands behind draws its line a step quieter than a meeting's, as the grid draws its block. A press on a day chooses it and lists its events in the panel. A double press opens the day in the grid.
+
+The panel shows four things. Idle, it names a meeting recording now, the next meeting with its join, the open tasks of the coming meetings and the facts of the week; an event no meeting stands behind is never the next meeting, also beyond the shown range, and never counts in the week's to come. Chosen, it shows one block with its facts, its calendar's colour and name, people, folder, summary or last time sentence, open tasks and join, and for an event its answer, edit, copy and remove actions; for an event without a meeting it shows no Join button and no Add to meetings as the main action, which stays in the event's menu. A day chosen in the month lists that day's events. A new or edited event fills the form in the panel.
+
+The page keeps the keys of the older page and adds its own. The arrows step, Up and Down choose the block before or after, N chooses the next event and B or Shift N the one before, Return opens the chosen meeting or event, Command T joins the next meeting, D W and M choose the view, and Escape closes what stands open. C starts a new event, J and K step back and forward, / opens the column's search, ? lists the shortcuts, [ and ] show and hide the column and the panel, the digits 1 to 9 choose a run of days, Delete removes the chosen event after its question, Command with an arrow moves the chosen event by 15 minutes or a day, Command Shift with Up or Down changes where it ends, and Command Z takes back the last write.
+
+The page reads only the range it shows, and only the calendars it shows: the page's own stored lists decide which calendars are read, so nothing of a hidden calendar is read or kept. The recorded meetings land first, beside the events a reload already holds, and the account events and the series they name follow. A reload keeps the last content on screen until its replacement lands. The page's own switch for events without a meeting decides whether timed events without a link join the answer; recorded meetings, events with a link, events already added to meetings and events made or changed in this app always show. Copies of one event in two calendars show once, and the copy of a calendar on in Settings wins, so its reminder and link stay. The page writes none of the upcoming lists, so reminders and automatic recording read the same windows as before.
 
 ## 2. HOW IT WORKS
 
-`CalendarPageModel.snapshot` builds one day from the recorded meetings, the series meetings and the merged range events. A meeting across midnight shows on its start day. An event that is already a recorded meeting shows once, as the meeting, by `CalendarMeetings.isStored`. A past day shows recorded meetings only. Two meetings at one time stand side by side in columns. The hour window trims empty hours at the start and end of the day and widens to whole hours that hold every block and, on today, the present time. An empty day and an empty week show the normal hours from 9 to 18. `CalendarPageLayout.hourHeight` gives each hour the room the window leaves from a least of 56 points, so the day and the week fill the height and scroll below it.
+`CalendarScreenPreference.isOn` reads the stored choice under `calendar.screen.enabled`. An unset key means on, so the new page is the default and a stored false is honoured either way.
 
-`CalendarPageModel.weekSnapshot` builds the seven columns from the day snapshots of the week and `CalendarPageModel.monthSnapshot` builds the week rows of the month from the day snapshots of the grid. A recording still running from an earlier day stands only on its start day in both views, so no meeting stands twice. `CalendarPageLayout.blockHeight` gives a block the height of its length at the hour scale and stops it before the next block in its lane. `CalendarPageLayout.weekTextLevel` and `CalendarPageLayout.dayTextLevel` read the level of a block from its drawn height at the text zoom. The month cell of today holds its meetings still to come first. `CalendarPageModel.meetingPane` builds the pane data from the same inputs. A coming meeting reads the summary and open tasks of the last meeting of its series. The page reads the range of the shown segment and caches it under its segment.
+`CalendarScreenModel` holds the state the areas share: the mode, the chosen panel content, the hidden calendars, the folded strip, the search text, the proposals the gate holds open and the drag in hand. The hidden calendars, the hidden column, the hidden panel and the folded strip are stored under their own keys and stay so across launches. Only the drawing layer of a drag follows the pointer, so no area draws again as a block moves.
 
-The people, folder, summary sentence and open task count of every block are counted in the range read off the main thread. Tick a task in the pane and the checkbox line flips in the notes of its meeting, so the note keeps the one truth. A tick that cannot be saved says why, in the words the Meetings pages use, with a warning mark and "Try again". Another try finds the task by its words when its line moved. The colour of a folder comes from the place of its top folder in the side navigation order by `CalendarFolderColour.colour`. Child folders share the colour of their top folder, the row cycles after six, and a meeting with no folder takes the rest gray. `CalendarBlockPalette` holds every block colour in one place.
+`CalendarScreenSpan.readRange` gives the range a mode reads, and it does not depend on the width, so a resize never reads again. `CalendarScreenSpan.make` trims the day columns to the room the grid has, never below the least width of a column, and keeps the chosen day among them.
 
-`CalendarRangeMerger.merge` makes one entry per meeting from the copies of the Mac and the accounts. The first copy stands and the later copies add their people and their meeting link. All-day events, hidden events and events on a disabled calendar stay out, and the choice to show only events with a meeting link applies here as it does on the other surfaces. A source that cannot be read names itself in one line under the bar. The line for missing calendar access stands at the left edge, as on Meetings. The recorded meetings still show.
+`CalendarScreenData` holds everything read for the shown range. The recorded meetings and the account events land apart, and a day may only be called empty once both have landed. `hiding(calendarIDs:)` leaves out the calendars the eye hid on this page.
 
-Below 760 unzoomed points the meeting pane covers the whole page until closed, and closing it brings the same place back. Every block, day, week and month line stands in the shared event card line forms, whose fitting rules never cut a time or a title in its middle and drop a people line that no whole name fits. The page bar wraps its controls onto a second line when the width left for the title falls under 240 unzoomed points.
+`CalendarScreenLayout` shares the width. The column folds below 1132 unzoomed points or while the rail is pulled open. The panel shows for a chosen item, or idle where a whole week still fits beside it, and the person's own press on its button goes before both. Each area takes at most the room that leaves a whole week its days.
+
+`CalendarScreenTint` gives every area the same strengths for one state, so a block, a bar and a month entry of one event look alike.
+
+`CalendarScreenKeyLogic` maps each key to an action. A field being typed in keeps its keys, and a form being filled in keeps its event and its page: no key may choose, change or delete another event, or step away from the days the form stands on.
+
+`CalendarScreen.load` reads the shown range once per range and reload token. The recorded meetings are counted off the main thread, so a month of meetings never stalls the page that draws it.
 
 ## 3. SOURCE FILES
 
@@ -46,23 +62,37 @@ Below 760 unzoomed points the meeting pane covers the whole page until closed, a
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/calendar-page-view.swift` | Handler | line 72: CalendarPageView draws the action bar, the page bar, the day timeline, loads the shown range, answers the page keys and stands the pane beside the day, the week and the month |
-| `native/sources/native-app/calendar-week-view.swift` | Handler | line 13: CalendarWeekView draws the seven equal day columns with their totals, the hours, the blocks and the present line |
-| `native/sources/native-app/calendar-month-view.swift` | Handler | line 14: CalendarMonthView draws the week rows with at most three meetings a day and a count of the rest |
-| `native/sources/native-app/calendar-detail-pane.swift` | Handler | line 14: CalendarDetailPaneView draws the chosen meeting in the shared detail pane with its action at the top |
-| `native/sources/native-app/calendar-page-model.swift` | Shared | line 683: CalendarPageModel builds the blocks, cards, counts, facts, week columns, month rows and pane data from pure rules |
-| `native/sources/native-app/calendar-range-query.swift` | Shared | line 20: CalendarRangeMerger merges the copies of one range into one entry per meeting |
-| `native/sources/native-app/controller.swift` | Service | `calendarPageEvents(in:disabledIDs:)` reads one range from the Mac and the accounts apart from the upcoming lists, `joinCalendarEvent(_:action:)` joins from the page and `toggleCalendarTask(meetingID:line:)` writes a ticked task to its notes |
-| `native/sources/native-app/design-system/organisms/date-field.swift` | Shared | line 688: TranscriberMonthPickerView draws the month grid with week numbers and dots |
-| `native/sources/native-app/sidebar-order.swift` | Shared | Supplies the Calendar row after Meetings, its Library section and its fixed key Command 8 outside the row count |
+| `native/sources/native-app/calendar-screen.swift` | Handler | line 93: CalendarScreen draws the column, the head, the strip, the grid or month and the panel, and reads the shown range |
+| `native/sources/native-app/calendar-screen-visibility.swift` | Shared | CalendarScreenPageCalendars, CalendarScreenEventRules and CalendarScreenKeptEvents hold the page's calendar and event rules and its kept list |
+| `native/sources/native-app/calendar-screen-seams.swift` | Shared | line 19: isOn reads the stored choice, an unset key meaning on |
+| `native/sources/native-app/calendar-screen-seams.swift` | Shared | line 24: CalendarScreenMode names day, week, month and a run of days |
+| `native/sources/native-app/calendar-screen-seams.swift` | Shared | line 50: CalendarScreenSpan gives the days drawn and the range read |
+| `native/sources/native-app/calendar-screen-seams.swift` | Shared | line 317: CalendarScreenModel holds the state the areas share |
+| `native/sources/native-app/calendar-screen-head.swift` | Handler | line 13: CalendarScreenHead draws the one head row and folds its controls as the width shrinks |
+| `native/sources/native-app/calendar-screen-column-view.swift` | Handler | line 13: CalendarScreenColumnView draws the search, the small month and the calendar list |
+| `native/sources/native-app/calendar-screen-strip-view.swift` | Handler | line 166: CalendarScreenStripView draws the all-day bars and folds to a row of counts |
+| `native/sources/native-app/calendar-screen-grid-view.swift` | Handler | line 12: CalendarScreenGridView draws the hours, the blocks, the now line and the drag surface |
+| `native/sources/native-app/calendar-screen-grid-model.swift` | Shared | line 109: CalendarScreenGridModel builds the days and their blocks from pure rules |
+| `native/sources/native-app/calendar-screen-month-view.swift` | Handler | line 146: CalendarScreenMonthView draws the week rows of the month |
+| `native/sources/native-app/calendar-screen-panel-view.swift` | Handler | line 13: CalendarScreenPanelView draws the idle panel, the chosen item, the day list and the form |
+| `native/sources/native-app/calendar-screen-panel-model.swift` | Shared | line 135: CalendarScreenPanelModel works out what the panel says from the inputs the grid reads |
+| `native/sources/native-app/calendar-screen-keys.swift` | Shared | line 30: CalendarScreenKeyLogic maps each key to an action |
+| `native/sources/native-app/calendar-screen-commit.swift` | Handler | line 13: CalendarScreenNoticeView draws the lines under the head that name what cannot be read |
+| `native/sources/native-app/sidebar-order.swift` | Shared | Supplies the Calendar row after Meetings and its fixed key Command 8 outside the row count |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `native/tests/transcriber-tests/calendar-page-model-tests.swift` | Automated test | Checks the day blocks, enrichment, counts, facts, overlaps, odd hours, across midnight, the merge, the keys, the layout sweep, the ticked task in its own store, that the upcoming lists stay untouched, the week columns, totals and block frames, the month rows and counts, the cell of today and its order, the month presses, the meeting panes, the segment keys and the segment layout rules, the hour height, the text levels, the covering rule, the present chip, the folder colours and the closed pane |
-| `native/tests/transcriber-tests/calendar-page-state-shots.swift` | Automated test | Draws today, the day with its pane, another day, the open picker, an empty day, no access, a narrow window, 200 percent, the drawn week with and without its pane, the drawn month, the picker over the week, the week pane over the grid in a narrow window and the month counts in a narrow window in the full window |
-| `native/tests/transcriber-tests/sidebar-layout-tests.swift` | Automated test | Pins every present sidebar key in the default, a reordered and a legacy order and holds Calendar on Command 8 |
+| `native/tests/transcriber-tests/calendar-screen-frame-tests.swift` | Automated test | Checks the preference cases, the span, the layout rules and the model's stored choices |
+| `native/tests/transcriber-tests/calendar-screen-state-shots.swift` | Automated test | Draws the page in its modes, widths and panel states |
+| `native/tests/transcriber-tests/calendar-screen-grid-tests.swift` | Automated test | Checks the days, blocks, overlaps and the now line |
+| `native/tests/transcriber-tests/calendar-screen-column-tests.swift` | Automated test | Checks the column groups, the default calendar and the new event slot |
+| `native/tests/transcriber-tests/calendar-screen-visibility-tests.swift` | Automated test | Checks the page's calendar and event rules, the switch and the readers that keep the Settings choice |
+| `native/tests/transcriber-tests/calendar-screen-visibility-shots.swift` | Automated test | Draws the column with every kind of calendar and the week with the switch off and on |
+| `native/tests/transcriber-tests/calendar-screen-panel-tests.swift` | Automated test | Checks the idle panel, the chosen detail and the day list |
+| `native/tests/transcriber-tests/calendar-screen-reach-tests.swift` | Automated test | Checks the head forms, the New event button and the ways into the page |
+| `native/tests/transcriber-tests/sidebar-layout-tests.swift` | Automated test | Pins every present sidebar key and holds Calendar on Command 8 |
 
 ---
 
@@ -76,3 +106,7 @@ Below 760 unzoomed points the meeting pane covers the whole page until closed, a
 Related references:
 - [today-overview.md](today-overview.md) - The Today band whose header button also opens this page
 - [calendar-access.md](../meeting-detection/calendar-access.md) - The access the page reads with
+- [calendar-event-writing.md](calendar-event-writing.md) - The writes this page proposes
+- [calendar-column.md](calendar-column.md) - The calendar column with search and hiding
+- [calendar-commit-gate.md](calendar-commit-gate.md) - The question before a write and Undo
+- [calendar-invitation.md](calendar-invitation.md) - Answering an invitation on this page

@@ -75,13 +75,18 @@ extension CalendarWriteChange {
         switch proposal.kind {
         case .create:
             guard let draft = proposal.draft else { return nil }
-            action = .create(draft)
+            var copy = draft
+            if proposal.isCopy {
+                copy.guests = nil
+                if proposal.event?.isPrivate == true, account != nil { copy.isPrivate = true }
+            }
+            action = .create(copy)
         case .move, .resize:
             guard let event = proposal.event, proposal.new != nil else { return nil }
             // A copy is a new event of one's own, so nobody is invited to it.
-            action = proposal.isCopy
-                ? .create(placed(CalendarEventDraft(event)))
-                : .change(event, placed(CalendarEventDraft(event)))
+            var draft = placed(CalendarEventDraft(event))
+            if proposal.isCopy, event.isPrivate == true, account != nil { draft.isPrivate = true }
+            action = proposal.isCopy ? .create(draft) : .change(event, draft)
         case .edit:
             guard let event = proposal.event, let draft = proposal.draft else { return nil }
             action = .change(event, draft)
@@ -108,12 +113,15 @@ enum CalendarWriteError: LocalizedError, Equatable {
     case unclear(String)
     /// The first part was made and the second was not.
     case partial(done: String, reason: String)
+    /// An earlier try of this change landed; a second one must not be made over it.
+    case alreadyMade
 
     var errorDescription: String? {
         switch self {
         case .refused(let reason), .failed(let reason): reason
         case .unclear(let reason): CalendarCopy.Write.unclear(reason)
         case .partial(let done, let reason): "\(done) \(reason)"
+        case .alreadyMade: CalendarCopy.Write.alreadyMade
         }
     }
 }

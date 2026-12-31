@@ -19,7 +19,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1, operator request of 30 December 2026 |
-| **Status** | In Progress — research delivered 2026-12-30 in lane drive; waits for the operator's way decision |
+| **Status** | Complete — research delivered 2026-12-30 in lane drive; the operator settled every open question on 2026-12-30 |
 | **Created** | 2026-12-30 |
 | **Branch** | `layout-drive` |
 | **Parent** | `158-cli-app-usage` |
@@ -155,7 +155,7 @@ with its settling check; phases 002-004 rehearse each on a scratch build.
 | Risk | The driver could become a way for another program into the real app | Private meetings leak | No door into the running app, a separate process on its own library, per-session token, Debug-only compile-out (`safety.md` section 4) |
 | Risk | A bot copy inside an .app bundle counts as "packaged" and reaches for the real support folder | Real library touched | The home guard redirects explicitly; it must not rely on `isPackagedProcess` (`paths.swift:47`, `safety.md` section 1) |
 | Risk | Hover, drag and focus-ring behavior under a never-active app differs from a person's | Tests prove the wrong thing | Each is marked UNKNOWN with its settling check; phases 002-004 rehearse on a scratch build before any claim |
-| Dependency | The operator picks the way before 002 writes code | Phases wait | Parent spec open question 1; 001 recommends way A |
+| Dependency | The operator picks the way before 002 writes code | Phases wait | Settled 2026-12-30: way A, Debug-only; see section 7 |
 <!-- /ANCHOR:risks -->
 
 ---
@@ -163,13 +163,11 @@ with its settling check; phases 002-004 rehearse each on a scratch build.
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-For the operator (each with the recommendation in the parent spec's open questions and in
-`L/live/drive/overview.md`):
+Settled by the operator on 30 December 2026, in person, before any code of phase 002 was written:
 
-1. Which way: A headless app mode (recommended), B driver process, C accessibility against a copy,
-   D events into the process?
-2. May a bot ever use the real library (advice: not in the first version)?
-3. Debug-only bot mode in the app (recommended) or a separate driver binary?
-4. Should a Settings toggle replace the env-var gate (packet 058's open question)?
-5. Who repairs audit findings (advice: packet 149's finder loop, not this packet)?
+1. **Way A** — the hidden bot mode in the app itself, in Debug builds only (as recommended).
+2. **Made-up meetings only** — the bot works on invented meetings; there is no option for the real library.
+3. **Debug-only in the app** — the mode compiles out of Release builds (as recommended).
+4. **No toggle in Settings** — the env-var launch gate stays; no visible surface is added.
+5. **The existing interface finder** (packet 149's loop) receives what the audit finds; this packet only lists.
 <!-- /ANCHOR:questions -->

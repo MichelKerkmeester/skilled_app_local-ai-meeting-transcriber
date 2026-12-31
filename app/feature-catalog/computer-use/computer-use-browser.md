@@ -45,7 +45,7 @@ A failed tab list, page read or DOM query does not end the run. The planner gets
 
 | File | Layer | Role |
 |---|---|---|
-| `native/sources/native-app/computer-use-browser-automation.swift` | Handler | line 9: ComputerUseBrowserAutomation runs the Chrome scripts for tabs, navigation and page reads |
+| `native/sources/native-app/computer-use-browser-automation.swift` | Handler | line 10: ComputerUseBrowserAutomation runs the Chrome scripts for tabs, navigation and page reads |
 | `native/sources/native-app/computer-use-executor.swift` | Handler | `execute` routes the browser tool names to the automation calls |
 | `native/sources/native-app/computer-use-tool-registry.swift` | Shared | Declares the browser tool definitions and their required arguments |
 | `native/sources/native-app/computer-use-planner-types.swift` | Shared | Declares the browser tool names and the confirmation rule for unsafe addresses |

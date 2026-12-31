@@ -102,6 +102,7 @@ enum CalendarScreenGridStateShots {
                                recorded: [MeetingRecord] = []) -> Shot {
         Shot(name: name, state: state, size: NSSize(width: 1440, height: 900),
              prepare: { fixture in
+                 CalendarShotCalendars.seed(fixture)
                  fixture.appState.selectedTab = .calendar
                  fixture.appState.calendarPageDay = Calendar.current.startOfDay(for: now)
                  fixture.appState.usesCalendarScreen = true
@@ -120,6 +121,7 @@ enum CalendarScreenGridStateShots {
     ) -> Shot {
         Shot(name: name, state: state, size: NSSize(width: 1372, height: 900),
              prepare: { fixture in
+                 CalendarShotCalendars.seed(fixture)
                  fixture.appState.calendarPageDay = Calendar.current.startOfDay(for: now)
              },
              view: { fixture in

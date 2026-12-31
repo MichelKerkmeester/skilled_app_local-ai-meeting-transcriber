@@ -45,7 +45,7 @@ An answer covers a range of days, so a meeting that moved out of it is only miss
 |---|---|---|
 | `native/sources/native-app/google-calendar-auth-manager.swift` | Shared | line 36: GoogleCalendarAuthManager runs the sign-in, the refresh and the token storage |
 | `native/sources/native-app/google-calendar-credentials.swift` | Shared | line 8: GoogleCalendarCredentials loads the client values from the bundled file |
-| `native/sources/native-app/google-calendar-client.swift` | Shared | line 135: GoogleCalendarClient reads calendar events with the access token |
+| `native/sources/native-app/google-calendar-client.swift` | Shared | line 138: GoogleCalendarClient reads calendar events with the access token |
 | `native/sources/native-app/microsoft-calendar-client.swift` | Shared | `MicrosoftCalendarClient` reads Graph calendars and events and sends consented writes |
 | `native/sources/native-app/microsoft-calendar-auth.swift` | Shared | `MicrosoftCalendarAuth` runs the PKCE loopback sign-in, token refresh and token storage |
 | `native/sources/native-app/calendar-client.swift` | Shared | `CalendarAccountLoop` asks the enabled accounts together and hands over each answer or failure as it arrives |

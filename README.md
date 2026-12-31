@@ -50,7 +50,7 @@ Every meeting then gets its place. Folders, your calendar, the people you meet a
 
 ### Install
 
-You need an Apple Silicon Mac on macOS 14.2 or later. Some models need a newer macOS. To build the app you also need Xcode 26.6 with Swift 6.3 on macOS 26.
+You need an Apple Silicon Mac on macOS 14.2 or later. Some models need a newer macOS. To build the app you also need macOS 26 or later with Xcode 26.6 or later.
 
 There is no ready-made download yet. You build the app yourself from this repository:
 
@@ -161,14 +161,16 @@ Every meeting has one place: your folders, with this week above them. Click a me
 See your day, week or month in one place. Choose a meeting to read what was agreed last time and which tasks are still open.
 
 <p align="center">
-  <img src="app/design-system/pages/calendar/screenshots/readme-calendar.png" alt="The week of 7 to 13 December 2026 with coloured meeting blocks and the Quillet weekly sync chosen, its last time and open tasks in the pane at the right" width="900" />
+  <img src="app/design-system/pages/calendar/screenshots/readme-calendar.png" alt="The week of 7 to 13 December 2026 on the Calendar page, with the calendar column listing its calendars, blocks coloured by their own calendar and the Quillet weekly sync chosen, its folder, last time and open tasks in the panel at the right" width="900" />
 </p>
 
 - **Room to scroll** - a longer meeting takes more room, the hours scroll, and a tall block shows its people and folder
 - **Coloured by calendar** - you recognise the calendar before you read the title
 - **Join from the block** - or open the notes when the meeting is over
 - **Jump anywhere** - the small month in the calendar column picks a day, and the date title opens it while the column is folded
-- **Your calendars** - reads the calendars on your Mac, and you choose which ones count
+- **Your calendars** - the column lists every calendar on your Mac and in your accounts, and you choose which ones show on the page
+- **Events without a meeting** - a switch in the column also shows timed events without a meeting link, quieter than meetings
+- **Make and move events** - add an event, edit it, copy it or drag it to a new time. The app asks before it writes, and a written change can be taken back
 - **Alerts you can't miss** - a full-screen notice before a meeting, with Join, Snooze and a sound you choose
 
 &nbsp;
@@ -321,6 +323,7 @@ Run a shell or an AI agent next to your meetings, inside the app.
 - **Everything from the keyboard** - Command K shows every action on the page
 - **Privacy mode** - one switch keeps new activity temporary. Only meetings and their recordings are saved
 - **Do not share** - mark a meeting and the app will not export it, and tells every AI that reads it not to pass it on
+- **Undo a delete** - for eight seconds a notice offers Undo, and the meeting, folder or word comes back
 - **Bring your old meetings** - import audio files, Granola exports, notes and transcripts
 - **Automatic export** - each finished meeting lands in a folder you choose, as Markdown, PDF or both
 - **Run your own script** - start one after every meeting
@@ -428,7 +431,7 @@ The app, the CLI and the skill share one support folder on your Mac. A change th
 
 ### How do the README screenshots stay current?
 
-Every screenshot is drawn from invented fixture data by the screenshot library. The files stand in `app/design-system/pages/` under the page they show. `scripts/checks/check_readme_images.py` fails when a README picture is missing or unlisted.
+Every screenshot is drawn from invented fixture data by the screenshot library. The files stand in `app/design-system/pages/` under the page they show. `scripts/checks/check_readme_images.py` fails when a README picture is missing, unlisted, moving or out of date.
 
 &nbsp;
 
@@ -457,6 +460,7 @@ Vendored Apache-2.0 components stay under Apache-2.0 with their notices intact. 
 - [User Guide](sk-cli--skilled-transcriber/references/user-guide.md) - your own steps in Skilled Transcriber and the skill
 - [Skill](sk-cli--skilled-transcriber/SKILL.md) - workflow and rules for the agent skill
 - [Commands](commands/README.md) - the ten slash commands and how each agent finds them
+- [Changelogs](changelog/README.md) - what changed in the app and in each skill
 - [Roadmap](ROADMAP.md) - what is planned next and what stays out of scope
 
 **App**

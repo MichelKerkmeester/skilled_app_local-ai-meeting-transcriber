@@ -20,6 +20,7 @@ final class FakeCalendarProvider {
         let path: String
         let query: String
         let body: CalendarFields
+        let ifMatch: String?
         let prefer: String?
     }
 
@@ -31,6 +32,9 @@ final class FakeCalendarProvider {
     var refusesNext: Int?
     /// The error code that goes with a refusal.
     var refusalCode: String?
+    /// Gives every Google write a new version, as the provider does.
+    var incrementsETag = false
+    private var version = 0
     private var transactions: [String: String] = [:]
 
     var writes: [Request] { requests.filter { $0.method != "GET" } }
@@ -49,6 +53,7 @@ final class FakeCalendarProvider {
         let method = request.httpMethod ?? "GET"
         requests.append(Request(
             method: method, path: url.path, query: url.query ?? "", body: body,
+            ifMatch: request.value(forHTTPHeaderField: "If-Match"),
             prefer: request.value(forHTTPHeaderField: "Prefer")))
         if method != "GET", let status = refusesNext {
             refusesNext = nil
@@ -56,7 +61,14 @@ final class FakeCalendarProvider {
             error["code"] = refusalCode
             return reply(status, ["error": error])
         }
-        let response = apply(method, url, body)
+        var response = apply(method, url, body)
+        if method != "GET", incrementsETag, url.path.hasPrefix("/calendar/") {
+            version += 1
+            var object = (try? JSONSerialization.jsonObject(with: response.data) as? CalendarFields) ?? [:]
+            object["etag"] = "v\(version)"
+            if let id = object["id"] as? String { events[id]?["etag"] = object["etag"] }
+            response = reply(response.statusCode, object)
+        }
         if method != "GET", losesNextAnswer {
             losesNextAnswer = false
             throw URLError(.networkConnectionLost)
@@ -291,6 +303,78 @@ private func isFailed(_ error: CalendarWriteError?) -> Bool {
 @Suite("Calendar write requests")
 @MainActor
 struct CalendarWriteRequestTests {
+    @Test("a move across the spring clock change shifts a series by a civil day")
+    func seriesClock() async throws {
+        let service = FakeCalendarProvider()
+        service.events["root"] = WriteFixture.googleEvent(extra: ["id": "root", "recurrence": ["RRULE:FREQ=DAILY"]])
+        let event = WriteFixture.unified(google: WriteFixture.googleEvent(extra: [
+            "recurringEventId": "root", "start": ["dateTime": "2027-03-27T10:00:00Z"],
+            "end": ["dateTime": "2027-03-27T10:30:00Z"]]))
+        let action = WriteFixture.moved(event, by: 23 * 3600)
+        _ = try await WriteFixture.writer(service).perform(WriteFixture.change(action, span: .series))
+        let start = try #require(service.writes.first?.body["start"] as? CalendarFields)
+        #expect(start["dateTime"] as? String == "2027-01-12T10:00:00Z")
+    }
+
+    @Test("a master with additional guests cannot be cancelled from a quiet exception")
+    func seriesGuests() async throws {
+        let service = FakeCalendarProvider()
+        service.events["root"] = WriteFixture.googleEvent(guests: true, extra: ["id": "root"])
+        let event = WriteFixture.unified(google: WriteFixture.googleEvent(extra: ["recurringEventId": "root"]))
+        let error = await WriteFixture.failure {
+            try await WriteFixture.writer(service).perform(WriteFixture.change(.delete(event), span: .series))
+        }
+        #expect(error == .refused(CalendarCopy.Write.changedSince))
+        #expect(service.writes.isEmpty)
+    }
+
+    @Test("Google rejects stale edits, conditional failures and a changed undo target")
+    func conditionalWrites() async throws {
+        let service = FakeCalendarProvider()
+        let writer = WriteFixture.writer(service)
+        let item = WriteFixture.googleEvent(extra: ["etag": "v1"])
+        let event = WriteFixture.unified(google: item)
+        service.events["evt1"] = item
+        service.events["evt1"]?["etag"] = "v2"
+        let stale = await WriteFixture.failure { try await writer.perform(WriteFixture.change(.delete(event))) }
+        #expect(stale == .refused(CalendarCopy.Write.changedSince))
+        #expect(service.writes.isEmpty)
+        service.events["evt1"] = item
+        service.refusesNext = 412
+        let conflict = await WriteFixture.failure {
+            try await writer.perform(WriteFixture.change(WriteFixture.moved(event)))
+        }
+        #expect(conflict == .refused(CalendarCopy.Write.changedSince))
+        #expect(service.writes.last?.ifMatch == "v1")
+        _ = try await writer.perform(WriteFixture.change(WriteFixture.moved(event)))
+        service.events["evt1"]?["etag"] = "v3"
+        let undo = await WriteFixture.failure { try await writer.undo() }
+        #expect(undo == .refused(CalendarCopy.Write.changedSince))
+    }
+
+    @Test("Google keeps room bookings when a person joins")
+    func keepRoom() async throws {
+        let service = FakeCalendarProvider()
+        let room: CalendarFields = ["email": "sample-room", "resource": true, "responseStatus": "accepted"]
+        let item = WriteFixture.googleEvent(extra: ["attendees": [room]])
+        service.events["evt1"] = item
+        let event = WriteFixture.unified(google: item)
+        #expect(event.hasOtherGuests)
+        let action = WriteFixture.edited(event) { $0.guests = [CalendarDraftGuest(email: "sample-guest")] }
+        _ = try await WriteFixture.writer(service).perform(WriteFixture.change(action, mail: true))
+        let list = try #require(service.writes.first?.body["attendees"] as? [CalendarFields])
+        #expect(list.contains { WriteFixture.same($0, room) })
+    }
+
+    @Test("Google waits only for quota refusals")
+    func quota() {
+        let body = Data(#"{"error":{"errors":[{"reason":"rateLimitExceeded"}]}}"#.utf8)
+        #expect(CalendarWriteHTTP.limited(403, body))
+        #expect(CalendarWriteHTTP.limited(429, Data()))
+        #expect(!CalendarWriteHTTP.limited(403, Data()))
+        #expect(!CalendarWriteHTTP.limited(409, body))
+    }
+
     @Test("a new Google event carries an id of its own and names the mail choice")
     func googleCreate() async throws {
         let provider = FakeCalendarProvider()
@@ -522,7 +606,7 @@ struct CalendarWriteRequestTests {
 
     @Test("a dragged copy is a new event without guests")
     func copyProposal() throws {
-        let event = WriteFixture.unified(google: WriteFixture.googleEvent(guests: true))
+        let event = WriteFixture.unified(google: WriteFixture.googleEvent(guests: true, extra: ["visibility": "private"]))
         let slot = CalendarEditSlot(start: event.startDate, end: event.endDate)
         let proposal = CalendarEditProposal(kind: .move, event: event, new: slot, isCopy: true)
         let change = try #require(CalendarWriteChange(
@@ -533,6 +617,7 @@ struct CalendarWriteRequestTests {
             return
         }
         #expect(draft.guests == nil)
+        #expect(draft.isPrivate == true)
     }
 }
 
@@ -614,6 +699,35 @@ struct CalendarWriteMailTests {
 @Suite("Calendar write undo")
 @MainActor
 struct CalendarWriteUndoTests {
+    @Test("Google undo restores the optional flag even if the addresses stayed the same")
+    func optionalGuest() async throws {
+        let service = FakeCalendarProvider()
+        let writer = WriteFixture.writer(service)
+        let item = WriteFixture.googleEvent(guests: true)
+        service.events["evt1"] = item
+        let event = WriteFixture.unified(google: item)
+        let action = WriteFixture.edited(event) {
+            $0.guests = event.guests.map { CalendarDraftGuest(email: $0.email, isOptional: !$0.isSelf) }
+        }
+        _ = try await writer.perform(WriteFixture.change(action))
+        _ = try await writer.undo()
+        #expect(service.writes.count == 2)
+        #expect(WriteFixture.same(try #require(service.events["evt1"]), item))
+    }
+
+    @Test("undo of delete leaves an outside restore alone")
+    func restoredElsewhere() async throws {
+        let service = FakeCalendarProvider()
+        let writer = WriteFixture.writer(service)
+        let item = WriteFixture.googleEvent(extra: ["status": "tentative"])
+        service.events["evt1"] = item
+        _ = try await writer.perform(WriteFixture.change(.delete(WriteFixture.unified(google: item))))
+        service.events["evt1"] = item
+        let error = await WriteFixture.failure { try await writer.undo() }
+        #expect(error == .refused(CalendarCopy.Write.changedSince))
+        #expect(service.writes.count == 1)
+    }
+
     @Test("undo of a move and of an edit gives back exactly what stood there")
     func revert() async throws {
         let provider = FakeCalendarProvider()
@@ -718,6 +832,46 @@ struct CalendarWriteUndoTests {
         #expect(provider.writes.count == 1)
     }
 
+    @Test("an outside change between two writes still stops the older undo")
+    func outsideChangeBreaksTheVersionChain() async throws {
+        let provider = FakeCalendarProvider()
+        provider.incrementsETag = true
+        let item = WriteFixture.googleEvent(extra: ["etag": "v0"])
+        provider.events["evt1"] = item
+        let writer = WriteFixture.writer(provider)
+        let first = WriteFixture.unified(google: item)
+        _ = try await writer.perform(WriteFixture.change(WriteFixture.edited(first) { $0.title = "Mine 1" }))
+
+        provider.events["evt1"]?["etag"] = "theirs"
+        provider.events["evt1"]?["location"] = "Their room"
+        let second = WriteFixture.unified(google: provider.events["evt1"]!)
+        _ = try await writer.perform(WriteFixture.change(WriteFixture.edited(second) { $0.title = "Mine 2" }))
+        _ = try await writer.undo()
+
+        let error = await WriteFixture.failure { try await writer.undo() }
+        #expect(error == .refused(CalendarCopy.Write.changedSince))
+        #expect(provider.writes.count == 3, "the older undo wrote over the outside change")
+    }
+
+    @Test("two of our writes undo one after the other while the version chain is unbroken")
+    func unbrokenVersionChainUndoesTwice() async throws {
+        let provider = FakeCalendarProvider()
+        provider.incrementsETag = true
+        let item = WriteFixture.googleEvent(extra: ["etag": "v0"])
+        provider.events["evt1"] = item
+        let writer = WriteFixture.writer(provider)
+        let first = WriteFixture.unified(google: item)
+        _ = try await writer.perform(WriteFixture.change(WriteFixture.edited(first) { $0.title = "Mine 1" }))
+        let second = WriteFixture.unified(google: provider.events["evt1"]!)
+        _ = try await writer.perform(WriteFixture.change(WriteFixture.edited(second) { $0.title = "Mine 2" }))
+
+        _ = try await writer.undo()
+        _ = try await writer.undo()
+        #expect(provider.events["evt1"]?["summary"] as? String == "Sample review")
+        #expect(writer.undoNeed == .nothing)
+        #expect(provider.writes.count == 4)
+    }
+
     @Test("a repeat rule the value cannot hold is never written")
     func keptRule() async throws {
         let rule = ["RRULE:FREQ=MONTHLY;BYDAY=MO,TU;BYSETPOS=1"]
@@ -783,6 +937,50 @@ struct CalendarWriteUndoTests {
 @Suite("Calendar write retry")
 @MainActor
 struct CalendarWriteRetryTests {
+    @Test("an unmade Meet link is not a successful retry")
+    func retryLink() async throws {
+        let service = FakeCalendarProvider()
+        service.events["evt1"] = WriteFixture.googleEvent()
+        let event = WriteFixture.unified(google: service.events["evt1"]!)
+        var change = WriteFixture.change(WriteFixture.edited(event) { $0.addMeet = true })
+        change.calendar = WriteFixture.calendar(WriteFixture.google.id, meeting: "hangoutsMeet")
+        let writer = WriteFixture.writer(service)
+        service.refusesNext = 500
+        _ = await WriteFixture.failure { try await writer.perform(change) }
+        _ = try await writer.perform(change)
+        #expect(service.writes.count == 2)
+        #expect(service.events["evt1"]?["conferenceData"] != nil)
+    }
+
+    @Test("an unrelated event with the proposed id cannot become an undo target")
+    func collision() async throws {
+        let service = FakeCalendarProvider()
+        let writer = WriteFixture.writer(service)
+        let change = WriteFixture.change(.create(WriteFixture.newDraft()))
+        let id = CalendarGoogleBackend.eventID(change.id)
+        service.events[id] = WriteFixture.googleEvent(extra: ["id": id, "summary": "Other"])
+        let failure = await WriteFixture.failure { try await writer.perform(change) }
+        #expect(failure == .refused(CalendarCopy.Write.changedSince))
+        #expect(writer.undoNeed == .nothing)
+    }
+
+    @Test("a lost optional guest change must really have landed before retry is skipped")
+    func optionalRetry() async throws {
+        let service = FakeCalendarProvider()
+        let writer = WriteFixture.writer(service)
+        let item = WriteFixture.googleEvent(guests: true)
+        service.events["evt1"] = item
+        let event = WriteFixture.unified(google: item)
+        let action = WriteFixture.edited(event) {
+            $0.guests = event.guests.map { CalendarDraftGuest(email: $0.email, isOptional: !$0.isSelf) }
+        }
+        let change = WriteFixture.change(action)
+        service.refusesNext = 500
+        _ = await WriteFixture.failure { try await writer.perform(change) }
+        _ = try await writer.perform(change)
+        #expect(service.writes.count == 2)
+    }
+
     @Test("a refused write fails with the reason and leaves the event as it was")
     func refused() async {
         let provider = FakeCalendarProvider()
@@ -827,6 +1025,31 @@ struct CalendarWriteRetryTests {
             #expect(Set(ids).count == 1)
             // Google is asked for the event first, so nothing is sent twice there.
             if account.provider == .google { #expect(provider.writes.count == 1) }
+        }
+    }
+
+    @Test("a changed create after a lost answer looks under the old id and never makes a second event")
+    func changedCreateAfterLostAnswer() async throws {
+        for account in [WriteFixture.google, WriteFixture.outlook] {
+            let provider = FakeCalendarProvider()
+            provider.losesNextAnswer = true
+            let writer = WriteFixture.writer(provider)
+            let first = WriteFixture.change(.create(WriteFixture.newDraft()), account)
+            #expect(isUnclear(await WriteFixture.failure { try await writer.perform(first) }))
+            #expect(provider.events.count == 1)
+
+            // The same id with other words: the event the first try made stands under it, so no
+            // second one is made over it.
+            var changed = WriteFixture.newDraft()
+            changed.title = "Other words"
+            let second = WriteFixture.change(.create(changed), account, id: first.id)
+            #expect(await WriteFixture.failure { try await writer.perform(second) } == .alreadyMade)
+            #expect(provider.events.count == 1, "\(account.provider) made a second event")
+
+            // The same id with the same words is the one event, answered again.
+            let same = WriteFixture.change(.create(WriteFixture.newDraft()), account, id: first.id)
+            _ = try await writer.perform(same)
+            #expect(provider.events.count == 1, "\(account.provider) made a second event on the same words")
         }
     }
 

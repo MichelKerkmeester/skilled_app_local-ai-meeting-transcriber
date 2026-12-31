@@ -21,7 +21,7 @@ Open this when a change alters behaviour or documentation and must leave the cat
 
 ### Purpose
 
-State what every change owes the docs: one catalog entry with anchored source and symbol, one playbook scenario per entry, a changelog bullet in the folder that owns the change, the screenshot index, README alignment, the four land checkers and the land `DOCS` line.
+State what every change owes the docs: one catalog entry with anchored source and symbol, one playbook scenario per entry, a changelog bullet in the folder that owns the change, the screenshot index, README alignment, the five land checkers and the land `DOCS` line.
 
 ### When to Use
 
@@ -42,7 +42,7 @@ State what every change owes the docs: one catalog entry with anchored source an
 
 ## 2. FEATURE CATALOG AND PLAYBOOK
 
-- The feature catalog at `app/feature-catalog/` has one entry per behaviour, in 15 category folders plus the root `feature-catalog.md`.
+- The feature catalog at `app/feature-catalog/` has one entry per behaviour, in 14 category folders plus the root `feature-catalog.md`.
 - Each entry names its source and test files, an anchored `line <n>: <symbol>` and whether the origin is upstream or a fork feature. The anchor line must hold the symbol.
 - The app playbook at `app/manual-testing-playbook/` has one scenario per catalog entry with the same folder and file name. Its root index holds the run rules, fixtures and index. The root playbook's scenarios use the `MUE-` ids.
 - The skill catalog and playbook at `sk-cli--skilled-transcriber/feature-catalog/` and `sk-cli--skilled-transcriber/manual-testing-playbook/` cover the operator-facing skill.
@@ -71,16 +71,17 @@ State what every change owes the docs: one catalog entry with anchored source an
 
 ## 5. CHECKERS AND THE DOCS LINE
 
-The four land checkers run from the repository root with `python3 -I`:
+The five land checkers run from the repository root with `python3 -I`:
 
 ```bash
 python3 -I scripts/checks/convention_check.py app
 python3 -I scripts/checks/check_catalog_anchors.py --catalog app/feature-catalog --root app --features app/maintenance/features.tsv
 python3 -I scripts/checks/check_playbook_scenarios.py --playbook app/manual-testing-playbook --catalog app/feature-catalog
 python3 -I scripts/checks/check_readme_images.py --root .
+python3 -I scripts/checks/check_design_source.py app
 ```
 
-- `convention_check.py` ends with `violations=<n>`. `check_catalog_anchors.py` ends with `entries=<n> anchors=<n> violations=<n>`. `check_playbook_scenarios.py` ends with `scenarios=<n> entries=<n> violations=<n>`. `check_readme_images.py` prints `readme_images=<n> missing=<n> unlisted=<n> moving=<n> stale=<n>` and then `RESULT: PASS` or `RESULT: FAIL`.
+- `convention_check.py` ends with `violations=<n>`. `check_catalog_anchors.py` ends with `entries=<n> anchors=<n> violations=<n>`. `check_playbook_scenarios.py` ends with `scenarios=<n> entries=<n> violations=<n>`. `check_readme_images.py` prints `readme_images=<n> missing=<n> unlisted=<n> moving=<n> stale=<n>` and then `RESULT: PASS` or `RESULT: FAIL`. `check_design_source.py` ends with `design-source files <n> issues <n>`.
 - `DOCS` is a line in the land note that names one doc path per line, or `DOCS none <reason>`. Every path it names must be touched by the change. The retired `node-check.sh` checked that in its `check_change_set` function.
-- The 059 loop and its `node-check.sh` are retired records kept for history: the script carries a RETIRED header dated 2026-12-18, and ADR-003 in the 059 decision record states that nothing may present them as runnable. A land runs the four checkers listed above (`references/verification.md` section 3) and the packet `done-check.sh` scripts. `scripts/checks/` also holds `check_notice_lines.py` and the shell checker `scripts/checks/check_notes_page.sh`. `scripts/check_licenses.sh` runs `check_notice_lines.py` as `python3 -I scripts/checks/check_notice_lines.py --root .`.
+- The 059 loop and its `node-check.sh` are retired records kept for history: the script carries a RETIRED header dated 2026-12-18, and ADR-003 in the 059 decision record states that nothing may present them as runnable. A land runs the five checkers listed above (`references/verification.md` section 3) and the packet `done-check.sh` scripts. `scripts/checks/` also holds `check_notice_lines.py` and the shell checker `scripts/checks/check_notes_page.sh`. `scripts/check_licenses.sh` runs `check_notice_lines.py` as `python3 -I scripts/checks/check_notice_lines.py --root .`.
 - The retired `check_change_set` also required a changelog bullet under `changelog/` or `app/changelog/`, catalog and playbook updates when `app/.../sources/` changes, and root catalog and playbook updates when a root script other than `scripts/fork.sh` changed. `scripts/fork.sh` no longer exists, which is one reason the check is retired.

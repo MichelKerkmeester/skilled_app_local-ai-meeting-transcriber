@@ -69,6 +69,7 @@ Use synthetic fixtures instead. A migration or schema check reads schema metadat
 - Do not add a network analytics vendor or event sender without an operator decision.
 - Local diagnostics stay on the Mac and never include audio, transcripts, meeting or calendar titles, call addresses or meeting numbers, clipboard or screen contents, API keys, auth tokens, local file paths, raw logs, database content, raw localized error messages or other user-provided text.
 - The one allowed outbound call is Skilled Transcriber's own summary call to the backend the operator set. A session never adds another.
+- A meeting marked Do not share leaves by no export, chat, command line or sync path. Copy and Show recording ask the person first. The suite `MeetingSharingWaysOutTests` in `app/native/tests/transcriber-tests/meeting-sharing-ways-out-tests.swift` walks every outgoing path, and a new outgoing path joins that suite.
 
 ---
 

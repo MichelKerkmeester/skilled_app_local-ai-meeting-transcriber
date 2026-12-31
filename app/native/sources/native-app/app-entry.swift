@@ -12,6 +12,14 @@ import TranscriberCore
 @MainActor
 public enum TranscriberAppEntry {
     public static func run() {
+        #if DEBUG
+        // The bot mode is checked first, before anything opens the library: it runs only on a
+        // throwaway home it verified itself, and it compiles out of Release builds.
+        if BotMode.isRequested {
+            BotMode.run()
+            return
+        }
+        #endif
         if SpeedWalk.isRequested {
             SpeedWalk.run()
             return

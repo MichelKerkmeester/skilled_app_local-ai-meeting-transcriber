@@ -337,11 +337,15 @@ struct CalendarAccountLoopTests {
 
     @Test("write scopes stay off without consent for both providers")
     func writeScopesStayOffWithoutConsent() throws {
-        #expect(GoogleCalendarAuthManager.scope(editing: false)
-                == "https://www.googleapis.com/auth/calendar.events.readonly")
+        // The list scope opens the list of calendars, which Google refuses to the event scopes alone.
+        #expect(GoogleCalendarAuthManager.scope(editing: false).split(separator: " ").map(String.init) == [
+            "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+            "https://www.googleapis.com/auth/calendar.events.readonly",
+        ])
         let editingScopes = GoogleCalendarAuthManager.scope(editing: true)
             .split(separator: " ").map(String.init)
         #expect(editingScopes == [
+            "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
             "https://www.googleapis.com/auth/calendar.events.readonly",
             "https://www.googleapis.com/auth/calendar.events",
         ])
@@ -803,6 +807,39 @@ struct CalendarAccountLoopTests {
         let consentedModel = try #require(controller.makeCalendarEventEditorModel(for: event))
         #expect(consentedModel.showsEditActions)
         #expect(controller.calendarAccountStore.load().first?.id == googleAccount.id)
+    }
+
+    @Test("Google grants must match both the selected account and the requested access")
+    func googleGrant() {
+        let read = GoogleCalendarAuthManager.readScope
+        let write = GoogleCalendarAuthManager.writeScope
+        #expect(GoogleCalendarAuthManager.accepts(read, editing: false))
+        #expect(!GoogleCalendarAuthManager.accepts(read, editing: true))
+        #expect(!GoogleCalendarAuthManager.accepts(nil, editing: true))
+        #expect(GoogleCalendarAuthManager.accepts(write, editing: true))
+        #expect(!GoogleCalendarAuthManager.accepts(write + ".owned", editing: true))
+        #expect(GoogleCalendarAuthManager.matches("TEST", expected: "test"))
+        #expect(!GoogleCalendarAuthManager.matches("other", expected: "test"))
+        #expect(!GoogleCalendarAuthManager.matches(nil, expected: nil))
+    }
+
+    @Test("401 on page one refreshes once and keeps the query")
+    func firstPageRefresh() async throws {
+        var requests: [URLRequest] = []
+        var refreshes: [Bool] = []
+        let client = GoogleCalendarClient(transport: { request in
+            requests.append(request)
+            let data = Data(#"{"items":[{"id":"sample","primary":true,"accessRole":"owner"}]}"#.utf8)
+            return CalendarHTTPResponse(data: data, statusCode: requests.count == 1 ? 401 : 200)
+        }, token: { fresh in
+            refreshes.append(fresh)
+            return fresh ? "fresh" : "old"
+        })
+        let list = try await client.fetchCalendarList(expected: "sample")
+        #expect(list.first?.canWrite == true)
+        #expect(refreshes == [false, true])
+        #expect(requests.first?.url == requests.last?.url)
+        #expect(requests.last?.value(forHTTPHeaderField: "Authorization") == "Bearer fresh")
     }
 
     // MARK: - Typed times and fresh events

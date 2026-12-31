@@ -86,15 +86,16 @@ Hold the post-076 build and land rules: the `app.sh` commands `status`, `build`,
 
 ## 6. STAGED APP VERIFICATION
 
-`verify_app` checks seven things and prints its `ok` line ending in `maintenance settings, maintenance markers, Shortcuts metadata`:
+`verify_app` checks eight things and prints its `ok` line ending in `maintenance settings, maintenance markers, Shortcuts metadata`:
 
 1. Deep signature with `codesign --verify --deep --strict`.
 2. Bundle ID `com.skilled.transcriber`.
 3. Empty `SUFeedURL`, so Sparkle cannot start and replace the fork.
 4. Complete LocalVQE runtime in the app.
 5. Every maintenance setting in `app/maintenance/settings.json` known to the binary.
-6. Every maintenance marker in `app/maintenance/markers.json` present in a binary under `Contents/MacOS/`.
-7. Shortcuts metadata with the six actions of `SHORTCUT_ACTIONS` in `Contents/Resources/Metadata.appintents/extract.actionsdata`.
+6. The MLX shader library at `Contents/Resources/mlx-swift_Cmlx.bundle/Contents/Resources/default.metallib`, or the app would close when a model loads.
+7. Every maintenance marker in `app/maintenance/markers.json` present in a binary under `Contents/MacOS/`.
+8. Shortcuts metadata with the six actions of `SHORTCUT_ACTIONS` in `Contents/Resources/Metadata.appintents/extract.actionsdata`.
 
 No identity is hardcoded because the repository is public.
 
@@ -116,7 +117,7 @@ No identity is hardcoded because the repository is public.
 
 1. Build with `bash scripts/app.sh build` and record the log with a `head=<sha>` line at the top.
 2. Run the filtered gate twice with the by-hand sequence in `app/maintenance/README.md` section 3, both passing with zero failures and equal counts. Save each log with a `head=<full sha>` line and a last line `gate exit=0 seconds=<n>`.
-3. Run the four checkers under `scripts/checks/` and keep the baselines.
+3. Run the five checkers under `scripts/checks/` and keep the baselines.
 4. Update docs, catalog, playbook and changelog for the change.
 5. Commit with a scoped subject, a body and the `Spec:` trailer.
 6. Record `INSTALL installed` or `INSTALL deferred <reason>` in the land note.

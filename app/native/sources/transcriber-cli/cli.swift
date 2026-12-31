@@ -417,7 +417,14 @@ struct TranscriberCLI: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "transcriber-cli",
         abstract: "Agent-friendly CLI for local Skilled Transcriber meetings and dictations.",
-        subcommands: [SpecCommand.self, InfoCommand.self, ModelTermsCommand.self, TranscribeCommand.self, MistralCheckCommand.self, MeetingsCommand.self, SpeakersCommand.self, DictionaryCommand.self, FoldersCommand.self, SettingsCommand.self, ImportCommand.self, TemplatesCommand.self, DictationsCommand.self, HistoryCommand.self, SkillsCommand.self, UICommand.self, ConnectorCommand.self]
+        subcommands: {
+            var all: [ParsableCommand.Type] = [SpecCommand.self, InfoCommand.self, ModelTermsCommand.self, TranscribeCommand.self, MistralCheckCommand.self, MeetingsCommand.self, SpeakersCommand.self, DictionaryCommand.self, FoldersCommand.self, SettingsCommand.self, ImportCommand.self, TemplatesCommand.self, DictationsCommand.self, HistoryCommand.self, SkillsCommand.self, UICommand.self, ConnectorCommand.self]
+            #if DEBUG
+            // The bot group drives a headless session on a throwaway home; it compiles out of Release.
+            all.append(BotCommand.self)
+            #endif
+            return all
+        }()
     )
 
     static func main() async {
@@ -450,6 +457,10 @@ struct TranscriberCLI: AsyncParsableCommand {
     static func libraryCopyRefusal(arguments: [String],
                                    variables: [String: String] = ProcessInfo.processInfo.environment,
                                    needsApp: () -> Bool = { IdentityBootstrap.requiresAppLaunch() }) -> CLIError? {
+        // The bot group never touches the real library: it runs the app on a throwaway home.
+        #if DEBUG
+        if arguments.first == "bot" { return nil }
+        #endif
         let ownPath = arguments.contains { argument in
             ["--db-path", "--support-dir"].contains { argument == $0 || argument.hasPrefix($0 + "=") }
         } || ["TRANSCRIBER_DB_PATH", "TRANSCRIBER_SUPPORT_DIR"].contains { variables[$0]?.isEmpty == false }

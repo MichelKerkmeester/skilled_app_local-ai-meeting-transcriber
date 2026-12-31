@@ -73,6 +73,8 @@ Each phase lists its new files, changed files, shared parts, what it waits for a
 | 12 | 012-switch-over/ | Make the new page the page, remove the old one, prove nothing was lost | Planned |
 | 13 | 013-visible-new-event/ | A New event button in the head and the way from it to a saved Google event | In Progress |
 | 14 | 014-edit-and-cancel-google-meetings/ | Change and cancel existing Google meetings, proven with a real test event beside the operator | Planned |
+| 15 | 015-notion-like-create-and-edit/ | Close the felt gaps of creating and editing against Notion Calendar, per the lane's `live/ncalgap/gaps.md` | In Progress — proven in `joined-ncalui-9`; the gaps.md marks are the ncalgap lane's to write |
+| 16 | 016-every-calendar/ | Every calendar listed and showable on this page under the page's own choices, and one switch for events without a meeting, per the operator's request of 30 December 2026 | Complete |
 
 ### Phase Transition Rules
 1. Packet 146's calendar value code and read fields must be in the branch first. Then 001 and 002 start together.

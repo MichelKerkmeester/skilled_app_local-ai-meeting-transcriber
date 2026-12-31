@@ -53,7 +53,7 @@ The side list has a draggable trailing edge between 180 and 320 points. A pull p
 | `native/sources/native-app/settings-page.swift` | Shared | line 418: SettingsSectionHistory keeps the section back and forward stacks |
 | `native/sources/native-app/settings-page.swift` | Shared | line 466: SettingsWindowSearch searches the settings index and the Shortcuts table and counts hits per section |
 | `native/sources/native-app/settings-page.swift` | Shared | line 1309: SettingsSectionsList draws the shared section list under a header, which the page fills with its search field |
-| `native/sources/native-app/controller.swift` | Handler | line 7911: openSettings is the one route into the Settings page for every caller, and settingsPageBack and settingsPageForward step its section history |
+| `native/sources/native-app/controller.swift` | Handler | line 7912: openSettings is the one route into the Settings page for every caller, and settingsPageBack and settingsPageForward step its section history |
 | `native/sources/native-app/settings-section-list.swift` | Shared | line 449: open selects the section, pane, Models category and heading of a destination and asks the Settings page to come forward |
 | `native/sources/native-app/settings-view.swift` | Handler | line 138: SettingsView draws the selected pane content in the flat form and the speaker rows of the "During a meeting" group |
 | `native/sources/native-app/settings-definitions.swift` | Shared | line 90: add defines `speaker_voice_memory` with the label "Remember voices", plus `speaker_auto_naming` and `speaker_live_names` after it |

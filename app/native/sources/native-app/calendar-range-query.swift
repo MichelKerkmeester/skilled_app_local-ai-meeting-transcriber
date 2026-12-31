@@ -12,26 +12,39 @@ struct CalendarRangeAnswer: Equatable {
     var failures: [String] = []
     /// The all day events of the range, apart from `events`, which only holds timed ones.
     var allDayEvents: [UnifiedCalendarEvent] = []
+    /// Timed events of the shown calendars the link filter held back, once copies are merged.
+    var hiddenEventCount = 0
 }
 
 /// Merges the copies of one range from the Mac and the connected accounts into one entry per
 /// meeting. The first copy in source order stands, as the Mac copy does in the upcoming lists,
-/// and the later copies only add their people and their meeting link.
+/// and the later copies only add their people and their meeting link. Where one copy comes from
+/// a calendar that is off in Settings and the other from one that is on, the on copy stands, so
+/// its reminder and link stay.
 enum CalendarRangeMerger {
     static func merge(
         _ groups: [[UnifiedCalendarEvent]],
         hiddenIDs: Set<String> = [],
         linksOnly: Bool = false,
-        allDay: Bool = false
+        allDay: Bool = false,
+        alwaysShownKeys: Set<String> = [],
+        settingsOffCalendarIDs: Set<String> = []
     ) -> [UnifiedCalendarEvent] {
         var merged: [UnifiedCalendarEvent] = []
         for event in groups.flatMap({ $0 }) {
             guard event.isAllDay == allDay,
                   !hiddenIDs.contains(event.id),
                   !hiddenIDs.contains(CalendarAnswers.key(event)),
-                  !linksOnly || event.meetingURL != nil else { continue }
+                  !linksOnly || CalendarScreenEventRules.alwaysShown(event, alwaysShownKeys: alwaysShownKeys)
+            else { continue }
             if let index = merged.firstIndex(where: { isSameMeeting($0, event) }) {
-                merged[index] = joined(merged[index], event)
+                let current = merged[index]
+                if let off = current.calendarID, settingsOffCalendarIDs.contains(off),
+                   !(event.calendarID.map { settingsOffCalendarIDs.contains($0) } ?? false) {
+                    merged[index] = joined(event, current)
+                } else {
+                    merged[index] = joined(current, event)
+                }
             } else {
                 merged.append(event)
             }
@@ -42,9 +55,45 @@ enum CalendarRangeMerger {
         }
     }
 
+    /// How many meetings of the range the link filter holds back, once copies are merged. A
+    /// meeting stays when one copy of it always shows, so the count is the merged meetings with
+    /// no copy that always shows. One pass over the copies counts them, without building the
+    /// merged events a second merge would build just to subtract counts.
+    static func heldBackCount(
+        _ groups: [[UnifiedCalendarEvent]],
+        hiddenIDs: Set<String> = [],
+        alwaysShownKeys: Set<String> = []
+    ) -> Int {
+        var seen: [UnifiedCalendarEvent] = []
+        var alwaysShown: [Bool] = []
+        for event in groups.flatMap({ $0 }) {
+            guard !event.isAllDay,
+                  !hiddenIDs.contains(event.id),
+                  !hiddenIDs.contains(CalendarAnswers.key(event))
+            else { continue }
+            let shows = CalendarScreenEventRules.alwaysShown(event, alwaysShownKeys: alwaysShownKeys)
+            if let index = seen.firstIndex(where: { isSameMeeting($0, event) }) {
+                alwaysShown[index] = alwaysShown[index] || shows
+            } else {
+                seen.append(event)
+                alwaysShown.append(shows)
+            }
+        }
+        return alwaysShown.filter { !$0 }.count
+    }
+
     /// Whether two copies are one meeting: the same entry on a provider, or the same title at
     /// the same start on two calendars. Two entries of one calendar always stay two meetings.
     static func isSameMeeting(_ first: UnifiedCalendarEvent, _ second: UnifiedCalendarEvent) -> Bool {
+        if (first.source == .eventKit && second.source == .googleCalendar) ||
+            (second.source == .eventKit && first.source == .googleCalendar),
+           let a = first.calendarUID, let b = second.calendarUID, !a.isEmpty, !b.isEmpty {
+            guard a == b else { return false }
+            let left = first.resolvedCalendarOccurrence
+            let right = second.resolvedCalendarOccurrence
+            if left.seriesID == nil && right.seriesID == nil { return true }
+            return left.originalStartTime == right.originalStartTime
+        }
         if first.source != .eventKit, second.source != .eventKit,
            first.resolvedCalendarOccurrence.provider == second.resolvedCalendarOccurrence.provider,
            first.resolvedCalendarOccurrence.eventID == second.resolvedCalendarOccurrence.eventID,
@@ -62,6 +111,9 @@ enum CalendarRangeMerger {
     }
 
     private static func joined(_ first: UnifiedCalendarEvent, _ second: UnifiedCalendarEvent) -> UnifiedCalendarEvent {
+        // The connected copy carries the version and the guest list used for edits.
+        if first.source == .eventKit, second.source == .googleCalendar, second.calendarUID != nil { return second }
+        if first.source == .googleCalendar, first.calendarUID != nil, second.source == .eventKit { return first }
         var event = first
         if event.meetingURL == nil { event.meetingURL = second.meetingURL }
         event.joinAccount = MeetingJoinLink.preferredAccount([first.joinAccount, second.joinAccount])

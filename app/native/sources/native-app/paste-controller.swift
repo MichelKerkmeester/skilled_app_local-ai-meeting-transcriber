@@ -167,6 +167,17 @@ enum PasteController {
         onLifecycleEvent: @escaping @MainActor (LifecycleEvent) -> Void = { _ in }
     ) {
         guard !text.isEmpty else { return }
+        #if DEBUG
+        // Paste choke point: no clipboard write, key event or accessibility call leaves the
+        // session in bot mode; the recorder answers what would have happened.
+        if BotSafetyCore.isActive {
+            _ = BotSafetyCore.record(.paste, "paste into another app",
+                                     action: "would paste \(text.count) characters into another app; no key event or clipboard write was made",
+                                     refused: true)
+            onPasteFinished(nil)
+            return
+        }
+        #endif
         let simulatePasteAction = simulatePasteAction ?? { PasteController.simulatePaste(shortcut: $0) }
 
         let stageText = stageTextAction ?? { $0.setString($1, forType: .string) }
@@ -289,6 +300,14 @@ enum PasteController {
     /// A test passes its own `post`, because a posted event reaches whatever app is in front.
     static func typeText(_ text: String, post: (CGEvent) -> Void = { $0.post(tap: .cghidEventTap) }) {
         guard !text.isEmpty else { return }
+        #if DEBUG
+        if BotSafetyCore.isActive {
+            _ = BotSafetyCore.record(.paste, "typed text",
+                                     action: "would type \(text.count) characters into the front app; no key event was posted",
+                                     refused: true)
+            return
+        }
+        #endif
         guard let source = CGEventSource(stateID: .combinedSessionState) else {
             fputs("[transcriber-native] failed to create event source for typeText\n", stderr)
             return
@@ -316,6 +335,14 @@ enum PasteController {
         pollInterval: TimeInterval = 0.01,
         simulateCopyAction: @MainActor () -> Bool = PasteController.simulateCopy
     ) -> String? {
+        #if DEBUG
+        if BotSafetyCore.isActive {
+            _ = BotSafetyCore.record(.clipboard, "copy selected text",
+                                     action: "would copy the front app's selection through the clipboard; no key event or clipboard read was made",
+                                     refused: true)
+            return nil
+        }
+        #endif
         let savedItems = saveClipboard(pasteboard)
         let originalChangeCount = pasteboard.changeCount
         guard simulateCopyAction() else { return nil }

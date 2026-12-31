@@ -212,6 +212,69 @@ struct CalendarPageModelTests {
         #expect(allDay.isEmpty)
     }
 
+    @Test("The merge's link guard keeps links and always-shown keys, and every timed event when off")
+    func mergeLinkGuard() {
+        let link = event("link", "A", day: 10, hour: 14)
+        let plain = event("plain", "B", day: 10, hour: 14, url: nil)
+        let kept = event("kept", "C", day: 10, hour: 14, url: nil)
+        let named = event("named", "D", day: 10, hour: 14, url: nil)
+        let always: Set<String> = ["kept", CalendarAnswers.key(named)]
+        let off = CalendarRangeMerger.merge([[link, plain, kept, named]], linksOnly: true, alwaysShownKeys: always)
+        #expect(Set(off.map(\.id)) == ["link", "kept", "named"])
+        #expect(CalendarRangeMerger.merge([[plain]], linksOnly: false).map(\.id) == ["plain"])
+        // All day events keep today's behaviour: the link filter never applies to them.
+        let allDay = event("bar", "A", day: 10, hour: 14, url: nil, allDay: true)
+        #expect(CalendarRangeMerger.merge([[allDay]], allDay: true).map(\.id) == ["bar"])
+        #expect(CalendarRangeMerger.merge([[allDay]], linksOnly: false).isEmpty)
+    }
+
+    @Test("The copy of a calendar on in Settings wins a dedup")
+    func dedupPrefersSettingsOn() {
+        let off = event("off-copy", "Same", day: 10, hour: 14, source: .eventKit, calendarID: "offcal", url: nil)
+        let on = event("on-copy", "Same", day: 10, hour: 14, source: .eventKit, calendarID: "oncal", url: nil)
+        let merged = CalendarRangeMerger.merge([[off], [on]], settingsOffCalendarIDs: ["offcal"])
+        #expect(merged.count == 1 && merged[0].id == "on-copy")
+        #expect(CalendarRangeMerger.merge([[on], [off]], settingsOffCalendarIDs: ["offcal"])[0].id == "on-copy")
+        // With no calendar off, the first copy in source order stands, and keeps its link.
+        #expect(CalendarRangeMerger.merge([[off], [on]])[0].id == "off-copy")
+        let linked = event("on-copy", "Same", day: 10, hour: 14, source: .eventKit, calendarID: "oncal")
+        #expect(CalendarRangeMerger.merge([[off], [linked]], settingsOffCalendarIDs: ["offcal"])[0].meetingURL != nil)
+    }
+
+    @Test("The hidden count counts merged meetings the link filter holds back")
+    func heldBackCount() {
+        let link = event("link", "A", day: 10, hour: 14)
+        let plain = event("plain", "B", day: 10, hour: 14, source: .eventKit, calendarID: "home", url: nil)
+        let twin = event("twin", "B", day: 10, hour: 14, source: .eventKit, calendarID: "work", url: nil)
+        let other = event("other", "C", day: 10, hour: 14, source: .eventKit, calendarID: "home", url: nil)
+        // A duplicate copy of one linkless meeting counts once, beside another linkless event.
+        #expect(CalendarRangeMerger.heldBackCount([[plain, twin], [other, link]]) == 2)
+        // One copy with a link keeps the meeting, so it is not held back.
+        let linkedTwin = event("twin-linked", "B", day: 10, hour: 14, source: .eventKit, calendarID: "work")
+        #expect(CalendarRangeMerger.heldBackCount([[plain, linkedTwin]]) == 0)
+        #expect(CalendarRangeMerger.heldBackCount([[plain]], hiddenIDs: [plain.id]) == 0)
+    }
+
+    @Test("The page's data keeps nothing of a hidden calendar")
+    func dataKeepsNothingHidden() {
+        var data = CalendarScreenData()
+        data.inputs.events = [
+            event("shown", "Shown", day: 10, hour: 14, source: .eventKit, calendarID: "home", url: nil),
+            event("hidden", "Hidden", day: 10, hour: 14, source: .eventKit, calendarID: "old", url: nil),
+        ]
+        data.allDayEvents = [
+            event("allday-shown", "Shown", day: 10, hour: 14, source: .eventKit, calendarID: "home", url: nil, allDay: true),
+            event("allday-hidden", "Hidden", day: 10, hour: 14, source: .eventKit, calendarID: "old", url: nil, allDay: true),
+        ]
+        let model = CalendarScreenModel(store: nil)
+        model.setCalendar("old", shownOnPage: false, settingsOn: true)
+        let pageHidden = model.pageHiddenCalendarIDs(offInSettings: ["off"])
+        #expect(pageHidden == ["old", "off"])
+        let kept = data.hiding(calendarIDs: pageHidden)
+        #expect(kept.inputs.events.map(\.id) == ["shown"])
+        #expect(kept.allDayEvents.map(\.id) == ["allday-shown"])
+    }
+
     @Test("The sidebar count reads only the coming meetings of today the app already holds")
     func upcomingTodayCount() {
         let future = event("future", "Future", day: 10, hour: 15)
@@ -308,7 +371,23 @@ struct CalendarPageModelTests {
         let items = GoogleCalendarClient.rangeQueryItems(in: range)
         #expect(items.map(\.name) == ["timeMin", "timeMax", "singleEvents", "orderBy", "maxResults"])
         #expect(items.first?.value?.contains("2026-12-09") == true)
-        #expect(GoogleCalendarClient.rangeQueryItems(in: range, pageToken: "p1").map(\.name) == ["pageToken"])
+        #expect(GoogleCalendarClient.rangeQueryItems(in: range, pageToken: "p1") ==
+            items + [URLQueryItem(name: "pageToken", value: "p1")])
+        let delta = GoogleCalendarClient.syncQueryItems(token: "sync", page: "next")
+        #expect(delta.map(\.name) == ["syncToken", "singleEvents", "maxResults", "pageToken"])
+    }
+
+    @Test("a delayed Mac copy cannot move a Google event back or hide its editor")
+    func delayedCopy() throws {
+        var mac = event("local", "First", day: 9, hour: 10, source: .eventKit, calendarID: "mac")
+        var google = event("remote", "Updated", day: 9, hour: 11)
+        mac.calendarUID = "shared"
+        google.calendarUID = "shared"
+        google.canModify = true
+        let merged = CalendarRangeMerger.merge([[mac], [google]])
+        #expect(merged == [google])
+        mac.calendarUID = "other"
+        #expect(CalendarRangeMerger.merge([[mac], [google]]).count == 2)
     }
 
     @Test("The store reads the meetings that start inside one range")

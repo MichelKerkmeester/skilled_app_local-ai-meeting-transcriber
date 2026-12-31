@@ -12,6 +12,8 @@ struct CalendarScreenMonthEntry: Equatable, Identifiable {
     /// The calendar colour of the event, also of a recorded meeting that stores one.
     var colorHex: String? = nil
     var isPast = false
+    /// An event no meeting stands behind: the line draws a step quieter than a meeting's.
+    var isPlainEvent = false
 
     var id: TodayCardID { block.id }
 }
@@ -96,13 +98,18 @@ struct CalendarScreenMonth: Equatable {
                     past.append(CalendarScreenMonthEntry(
                         block: CalendarBlockData(id: .event(key), title: event.title, start: event.startDate,
                                                  end: event.endDate, kind: .upcoming, event: event),
-                        colorHex: event.calendarColorHex, isPast: true))
+                        colorHex: event.calendarColorHex, isPast: true,
+                        isPlainEvent: CalendarScreenEventRules.isPlain(event, plainKeys: inputs.plainEventKeys)))
                 }
                 let entries = cell.entries.map { block -> CalendarScreenMonthEntry in
                     let color = block.event.flatMap { colors[CalendarAnswers.key($0)] ?? nil }
                         ?? block.meetingID.flatMap { meetingColors[$0] }
-                    return CalendarScreenMonthEntry(block: block, colorHex: color,
-                                                    isPast: block.kind == .recorded && block.end <= now)
+                    return CalendarScreenMonthEntry(
+                        block: block, colorHex: color,
+                        isPast: block.kind == .recorded && block.end <= now,
+                        isPlainEvent: block.event.map {
+                            CalendarScreenEventRules.isPlain($0, plainKeys: inputs.plainEventKeys)
+                        } ?? false)
                 }
                 return CalendarScreenMonthDay(
                     date: cell.date, dayNumber: cell.dayNumber, isOutsideMonth: cell.isOutsideMonth,
@@ -353,6 +360,9 @@ struct CalendarScreenMonthView: View {
         let block = entry.block
         let live = block.kind == .live || (!entry.isPast && CalendarBlockPalette.hasStarted(block, at: context.now))
         let hue = live ? TranscriberTheme.recording : CalendarScreenHue.nearest(hexString: entry.colorHex).color
+        // An event no meeting stands behind reads a step quieter than a meeting, as the week
+        // grid draws it: the past strength of its bar, the quiet title ink and the quiet time.
+        let isPlain = entry.isPlainEvent
         let start = CalendarPageModel.clockLabel(block.start, calendar: calendar)
         let search = context.model.searchText
         let found = !search.isEmpty && block.title.localizedCaseInsensitiveContains(search)
@@ -366,14 +376,14 @@ struct CalendarScreenMonthView: View {
             title: block.title,
             isSelected: context.model.chosenBlockID == block.id || found,
             form: .row,
-            lineColor: hue.opacity(CalendarScreenTint.bar(isPast: entry.isPast)),
+            lineColor: hue.opacity(CalendarScreenTint.bar(isPast: entry.isPast, isPlainEvent: isPlain)),
             startText: keepsStart ? start : nil,
             availableWidth: room,
             // A line still to come stands heavier than one that is over.
             titleFont: entry.isPast ? TranscriberTheme.caption() : TranscriberTheme.captionMedium(),
             titleTextWeight: entry.isPast ? .regular : .medium,
-            titleInk: entry.isPast ? TranscriberTheme.textRow : TranscriberTheme.textPrimary,
-            timeInk: live ? TranscriberTheme.recording : TranscriberTheme.textTertiary,
+            titleInk: entry.isPast || isPlain ? TranscriberTheme.textRow : TranscriberTheme.textPrimary,
+            timeInk: live && !isPlain ? TranscriberTheme.recording : TranscriberTheme.textTertiary,
             helpText: ([keepsStart ? nil : start, block.title, block.folderName] as [String?])
                 .compactMap { $0 }.joined(separator: ", "),
             accessibilityLabel: CalendarCopy.Shared.blockLabel(
@@ -415,15 +425,12 @@ struct CalendarScreenMonthView: View {
     // MARK: Actions
 
     private func choose(_ day: Date) {
-        // The shell keeps this choice through the change of day, because it is the day itself.
-        context.appState.calendarPageDay = day
-        context.model.choose(.day(day))
+        // The day and its list are one destination, held until any form write has landed.
+        context.model.trigger(.chooseOther, destination: .chooseDay(day))
     }
 
     private func open(_ day: Date) {
-        context.model.mode = .day
-        context.model.clearChoice()
-        context.appState.calendarPageDay = day
+        context.model.trigger(.chooseOther, destination: .openDay(day))
     }
 
     // MARK: Words

@@ -15,6 +15,7 @@ struct CalendarWriteRef: Equatable {
     /// Names one occurrence where an id stands for the whole series, as on the Mac.
     var occurrence: Date? = nil
     var span = CalendarWriteSpan.occurrence
+    var etag: String? = nil
 }
 
 enum CalendarWriteField: CaseIterable {
@@ -181,11 +182,31 @@ final class CalendarWriter {
         } else {
             invites = fields.contains(.guests)
         }
+        if let sentence = quietRefusalSentence(for: change, invites: invites), !change.sendsMail {
+            try refuse(sentence)
+        }
+    }
+
+    /// The sentence that refuses a quiet write of this change, nil when quiet is allowed.
+    private func quietRefusalSentence(for change: CalendarWriteChange, invites: Bool) -> String? {
+        let table = capabilities(provider: change.provider, calendar: change.calendar)
         let rule = table.mailRule(
             for: change.action, hasGuests: change.event.map(hasGuests) ?? false, changesGuests: invites,
             wholeSeries: change.event?.isRecurring == true && change.span != .occurrence,
             isOrganizer: change.event?.isOrganizer ?? true)
-        if let sentence = rule.sentence, !change.sendsMail { try refuse(sentence) }
+        return rule.sentence
+    }
+
+    /// The sentence that refuses a quiet write of this change, nil when the provider allows it.
+    /// The foot of the form reads this to offer no way to save without mail where it is refused.
+    func quietRefusal(for change: CalendarWriteChange) -> String? {
+        let invites: Bool
+        switch change.action {
+        case .create(let draft): invites = !(draft.guests ?? []).isEmpty
+        case .change(let event, let draft): invites = Self.changedFields(draft, from: event).contains(.guests)
+        case .delete, .answer: invites = false
+        }
+        return quietRefusalSentence(for: change, invites: invites)
     }
 
     private func checkReminders(_ draft: CalendarEventDraft, _ table: CalendarWriteCapabilities) throws {
@@ -239,17 +260,47 @@ final class CalendarWriter {
         return fields
     }
 
+    /// Pin the version read before the first attempt, including across a lost response.
+    private func prepare(
+        _ attempt: inout Attempt, _ event: UnifiedCalendarEvent, _ backend: any CalendarWriteBackend
+    ) async throws {
+        let current = try await standing(attempt.ref, backend)
+        attempt.before = current
+        guard event.source == .googleCalendar else { return }
+        attempt.ref.etag = current["etag"] as? String
+        if attempt.ref.id == event.providerEventID, let seen = event.googleETag, seen != attempt.ref.etag {
+            throw CalendarWriteError.refused(CalendarCopy.Write.changedSince)
+        }
+        // An exception and its master may have different invitees.
+        if current["attendeesOmitted"] as? Bool == true, event.canModify {
+            throw CalendarWriteError.refused(CalendarCopy.Write.hiddenGuests)
+        }
+        if event.canModify, let latest = backend.event(attempt.ref, current),
+           Set(latest.guests.map(\.id)) != Set(event.guests.map(\.id)) || latest.hasHiddenGuests != event.hasHiddenGuests {
+            throw CalendarWriteError.refused(CalendarCopy.Write.changedSince)
+        }
+    }
+
     private func create(
         _ change: CalendarWriteChange, _ draft: CalendarEventDraft, _ fields: Set<CalendarWriteField>,
         _ backend: any CalendarWriteBackend
     ) async throws -> CalendarWriteReceipt {
         var made: (CalendarWriteRef, CalendarFields)?
-        if attempts[change.id] != nil { made = try await backend.inserted(key: change.id) }
+        let body = try backend.encode(Self.normalized(draft), fields, before: nil, key: change.id)
+        let isRetry = attempts[change.id] != nil
+        if isRetry { made = try await backend.inserted(key: change.id) }
         if made == nil {
-            let body = try backend.encode(Self.normalized(draft), fields, before: nil, key: change.id)
             attempts[change.id] = Attempt(ref: CalendarWriteRef(id: ""))
             made = try await clearingAttempt(change.id) {
                 try await backend.insert(body, key: change.id, mail: change.sendsMail)
+            }
+        }
+        if isRetry, let made {
+            // An earlier try of this change may have landed: what stands under its id, found
+            // before the insert or answered by it, must be the event this change meant, and a
+            // second one is never made over it.
+            if !Self.sameCreate(made.1, body: body, provider: change.provider) {
+                throw CalendarWriteError.alreadyMade
             }
         }
         guard let (ref, after) = made else { throw CalendarWriteError.unclear(CalendarCopy.Write.unreadable) }
@@ -258,6 +309,20 @@ final class CalendarWriter {
             changeID: change.id, steps: [.remove(backend, ref, expected: after)], hasGuests: invited,
             mailed: invited && change.sendsMail, removed: nil, provider: change.provider))
         return CalendarWriteReceipt(event: backend.event(ref, after), eventID: ref.id)
+    }
+
+    /// Whether the event standing under a change's id is the one the change meant to make.
+    /// Providers answer a retried create with the event they hold, in their own words.
+    private static func sameCreate(_ landed: CalendarFields, body: CalendarFields, provider: CalendarProvider) -> Bool {
+        if provider == .google {
+            do {
+                try CalendarGoogleBackend.verifyInsert(landed, fields: body)
+                return true
+            } catch {
+                return false
+            }
+        }
+        return CalendarWriteValues.matches(landed, body)
     }
 
     /// A clear refusal leaves nothing behind to check on the next try.
@@ -281,13 +346,29 @@ final class CalendarWriter {
             attempt = held
         } else {
             attempt = try Attempt(ref: ref(for: event, change))
-            attempt.before = try await standing(attempt.ref, backend)
+            try await prepare(&attempt, event, backend)
             var target = Self.normalized(draft)
             if attempt.ref.span == .series, fields.contains(.time), let start = backend.startDate(of: attempt.before) {
                 // The series moves by as much as the occurrence was moved.
                 let length = target.end.timeIntervalSince(target.start)
-                target.start = start.addingTimeInterval(target.start.timeIntervalSince(event.startDate))
-                target.end = target.start.addingTimeInterval(length)
+                if change.provider == .google {
+                    var clock = Calendar(identifier: .gregorian)
+                    if !target.isAllDay, let moment = attempt.before["start"] as? CalendarFields,
+                       let name = moment["timeZone"] as? String, let zone = TimeZone(identifier: name) {
+                        clock.timeZone = zone
+                    }
+                    let shift = clock.dateComponents([.day, .hour, .minute, .second], from: event.startDate, to: target.start)
+                    let days = clock.dateComponents([.day], from: target.start, to: target.end)
+                    guard let moved = clock.date(byAdding: shift, to: start) else {
+                        throw CalendarWriteError.refused(CalendarCopy.Write.unreadable)
+                    }
+                    target.start = moved
+                    target.end = target.isAllDay
+                        ? clock.date(byAdding: days, to: moved) ?? moved : moved.addingTimeInterval(length)
+                } else {
+                    target.start = start.addingTimeInterval(target.start.timeIntervalSince(event.startDate))
+                    target.end = target.start.addingTimeInterval(length)
+                }
             }
             attempt.patch = fields.isEmpty ? [:] : try backend.encode(target, fields, before: attempt.before, key: change.id)
         }
@@ -296,7 +377,11 @@ final class CalendarWriter {
             let destination = try self.backend(change.account, target)
             if !attempt.moved {
                 var moved: CalendarWriteRef?
-                if isRetry, try await destination.read(attempt.ref) != nil { moved = attempt.ref }
+                if isRetry, let landed = try await destination.read(attempt.ref) {
+                    var found = attempt.ref
+                    found.etag = landed["etag"] as? String
+                    moved = found
+                }
                 if moved == nil {
                     attempts[change.id] = attempt
                     moved = try await clearingAttempt(change.id) {
@@ -317,7 +402,8 @@ final class CalendarWriter {
         } else {
             var landed: CalendarFields?
             if isRetry, let current = try await backend.read(attempt.ref),
-               CalendarWriteValues.matches(current, attempt.patch) {
+               CalendarWriteValues.matches(current, attempt.patch),
+               CalendarWriteValues.sameConferenceRequest(current, attempt.patch) {
                 landed = current
             }
             if let landed {
@@ -330,7 +416,7 @@ final class CalendarWriter {
                     }
                 } catch {
                     // A move that was made stays undoable when the edit after it fails.
-                    record(change, event, attempt.steps)
+                    record(change, event, attempt.steps, readVersions: readVersions(for: attempt))
                     if attempt.moved, case CalendarWriteError.failed(let reason) = error {
                         throw CalendarWriteError.partial(done: CalendarCopy.Write.movedOnly, reason: reason)
                     }
@@ -341,23 +427,28 @@ final class CalendarWriter {
                 backend, attempt.ref, inverse: backend.inverse(of: attempt.patch, before: attempt.before),
                 expected: after))
         }
-        record(change, event, attempt.steps, patch: attempt.patch)
+        record(change, event, attempt.steps, patch: attempt.patch, readVersions: readVersions(for: attempt))
         let replaced = attempt.ref.id != (try ref(for: event, change)).id ? event.providerEventID : nil
         return CalendarWriteReceipt(
             event: backend.event(attempt.ref, after), eventID: attempt.ref.id, replacedEventID: replaced,
             note: note(change, event))
     }
 
+    private func readVersions(for attempt: Attempt) -> [String: String] {
+        guard let tag = attempt.before["etag"] as? String else { return [:] }
+        return [attempt.ref.id: tag]
+    }
+
     private func record(
         _ change: CalendarWriteChange, _ event: UnifiedCalendarEvent, _ steps: [CalendarUndoStep],
-        patch: CalendarFields = [:]
+        patch: CalendarFields = [:], readVersions: [String: String] = [:]
     ) {
         guard !steps.isEmpty else { return }
         let guests = hasGuests(event) || !((patch["attendees"] as? [Any]) ?? []).isEmpty
         // Newest first, so a move is undone after the edit that followed it.
         journal.record(CalendarWriteRecord(
             changeID: change.id, steps: steps.reversed(), hasGuests: guests, mailed: guests && change.sendsMail,
-            removed: nil, provider: change.provider))
+            removed: nil, provider: change.provider, readVersions: readVersions))
     }
 
     private func note(_ change: CalendarWriteChange, _ event: UnifiedCalendarEvent) -> String? {
@@ -376,7 +467,7 @@ final class CalendarWriter {
             attempt = held
         } else {
             attempt = try Attempt(ref: ref(for: event, seriesChange))
-            attempt.before = try await standing(attempt.ref, backend)
+            try await prepare(&attempt, event, backend)
         }
         let original = event.calendarOccurrence?.originalStartTime ?? event.startDate
         // Cutting at the first occurrence would leave an empty series, so that is the whole series.
@@ -411,14 +502,16 @@ final class CalendarWriter {
                 let body = try backend.continuation(of: attempt.before, draft: Self.normalized(draft), changes: encoded)
                 made = try await backend.insert(body, key: change.id, mail: change.sendsMail)
             } catch {
-                record(change, event, attempt.steps)
+                record(change, event, attempt.steps, readVersions: readVersions(for: attempt))
                 throw CalendarWriteError.partial(
                     done: CalendarCopy.Write.seriesEnded,
                     reason: "\(CalendarCopy.Write.newSeriesMissing) \(error.localizedDescription)")
             }
         }
         guard let (ref, after) = made else { throw CalendarWriteError.unclear(CalendarCopy.Write.unreadable) }
-        record(change, event, attempt.steps + [.remove(backend, ref, expected: after)])
+        record(
+            change, event, attempt.steps + [.remove(backend, ref, expected: after)],
+            readVersions: readVersions(for: attempt))
         return CalendarWriteReceipt(
             event: backend.event(ref, after), eventID: ref.id, replacedEventID: event.providerEventID,
             note: note(change, event))
@@ -430,13 +523,14 @@ final class CalendarWriter {
         let guests = hasGuests(event)
         var noUndo: String?
         var steps: [CalendarUndoStep] = []
+        var versionsRead: [String: String] = [:]
         if change.span == .following, event.isRecurring, !backend.splitsNatively {
             var seriesChange = change
             seriesChange.span = .series
             let held = attempts[change.id]
             var attempt = try held ?? Attempt(ref: ref(for: event, seriesChange))
             if held == nil {
-                attempt.before = try await standing(attempt.ref, backend)
+                try await prepare(&attempt, event, backend)
                 let original = event.calendarOccurrence?.originalStartTime ?? event.startDate
                 if backend.startDate(of: attempt.before) != original {
                     attempt.patch = try backend.trim(attempt.before, before: original)
@@ -458,10 +552,11 @@ final class CalendarWriter {
             steps = [.revert(
                 backend, attempt.ref, inverse: backend.inverse(of: attempt.patch, before: attempt.before),
                 expected: after ?? [:])]
+            versionsRead = readVersions(for: attempt)
         } else {
             let held = attempts[change.id]
             var attempt = try held ?? Attempt(ref: ref(for: event, change))
-            if held == nil { attempt.before = try await standing(attempt.ref, backend) }
+            if held == nil { try await prepare(&attempt, event, backend) }
             let isGone = held == nil ? false : try await backend.read(attempt.ref) == nil
             if !isGone {
                 attempts[change.id] = attempt
@@ -471,10 +566,11 @@ final class CalendarWriter {
             }
             noUndo = backend.restoreGap(attempt.before)
             steps = [.restore(backend, attempt.ref, before: attempt.before, key: change.id)]
+            versionsRead = readVersions(for: attempt)
         }
         journal.record(CalendarWriteRecord(
             changeID: change.id, steps: steps, hasGuests: guests, mailed: guests && change.sendsMail,
-            removed: event, provider: change.provider, noUndo: noUndo))
+            removed: event, provider: change.provider, noUndo: noUndo, readVersions: versionsRead))
         return CalendarWriteReceipt(removed: event, note: noUndo ?? note(change, event))
     }
 
@@ -484,7 +580,7 @@ final class CalendarWriter {
     ) async throws -> CalendarWriteReceipt {
         let held = attempts[change.id]
         var attempt = try held ?? Attempt(ref: ref(for: event, change))
-        if held == nil { attempt.before = try await standing(attempt.ref, backend) }
+        if held == nil { try await prepare(&attempt, event, backend) }
         var landed = false
         if held != nil, let current = try await backend.read(attempt.ref) {
             landed = backend.response(in: current) == response
@@ -496,12 +592,14 @@ final class CalendarWriter {
             }
         }
         let previous = backend.response(in: attempt.before) ?? event.myResponse ?? .needsAction
+        let after = try? await backend.read(attempt.ref)
+        attempt.ref.etag = after?["etag"] as? String
         journal.record(CalendarWriteRecord(
             changeID: change.id, steps: [.answer(backend, attempt.ref, previous: previous)], hasGuests: true,
             mailed: change.sendsMail, removed: nil, provider: change.provider,
-            noUndo: change.provider == .microsoft && previous == .needsAction ? CalendarCopy.Write.noUnanswer : nil))
+            noUndo: change.provider == .microsoft && previous == .needsAction ? CalendarCopy.Write.noUnanswer : nil,
+            readVersions: readVersions(for: attempt)))
         // The answer is in. A failed read after it only leaves the event as last seen.
-        let after = (try? await backend.read(attempt.ref)) ?? nil
         var updated = after.flatMap { backend.event(attempt.ref, $0) } ?? event
         updated.myResponse = response
         return CalendarWriteReceipt(event: updated, eventID: attempt.ref.id)
@@ -542,9 +640,21 @@ final class CalendarWriter {
             try await apply(step, mail: sendsMail && record.mailed, into: &receipt)
             record.steps.removeFirst()
             journal.replaceLast(record)
+            // Every undo gives the event a new version. Hand it on only while the older
+            // record's write produced the version this undo read; an outside change breaks
+            // that chain and keeps the older version check in place.
+            if let newTag = receipt.event?.googleETag {
+                journal.passVersion(newTag, forEvent: step.ref.id, undoing: record)
+            }
         }
         journal.removeLast()
         return receipt
+    }
+
+    private func checkVersion(_ tag: String?, _ current: CalendarFields) throws {
+        if let tag, tag != current["etag"] as? String {
+            throw CalendarWriteError.refused(CalendarCopy.Write.changedSince)
+        }
     }
 
     private func apply(_ step: CalendarUndoStep, mail: Bool, into receipt: inout CalendarWriteReceipt) async throws {
@@ -558,12 +668,16 @@ final class CalendarWriter {
                 guard CalendarWriteValues.matches(current, expected.filter { inverse[$0.key] != nil }) else {
                     throw CalendarWriteError.refused(CalendarCopy.Write.changedSince)
                 }
-                current = try await backend.write(ref, inverse, mail: mail)
+                try checkVersion(expected["etag"] as? String, current)
+                var pinned = ref
+                pinned.etag = current["etag"] as? String
+                current = try await backend.write(pinned, inverse, mail: mail)
             }
             receipt.event = backend.event(ref, current)
             receipt.eventID = ref.id
         case .remove(let backend, let ref, let expected):
             if let current = try await backend.read(ref) {
+                try checkVersion(expected["etag"] as? String, current)
                 guard CalendarWriteValues.matches(current, expected.filter { ["start", "end", "subject", "summary", "title"].contains($0.key) }) else {
                     throw CalendarWriteError.refused(CalendarCopy.Write.changedSince)
                 }
@@ -575,14 +689,20 @@ final class CalendarWriter {
             receipt.eventID = restored.id
             receipt.replacedEventID = restored.id == ref.id ? nil : ref.id
             receipt.event = backend.event(restored, before)
+            receipt.event?.googleETag = restored.etag
         case .answer(let backend, let ref, let previous):
             let current = try await standing(ref, backend)
             if backend.response(in: current) != previous {
+                try checkVersion(ref.etag, current)
                 try await backend.answer(ref, previous, before: current, mail: mail)
             }
             receipt.eventID = ref.id
+            if let updated = try? await backend.read(ref) { receipt.event = backend.event(ref, updated) }
         case .moveBack(let backend, let ref, let calendarID):
-            let moved = try await backend.move(ref, to: calendarID, mail: mail)
+            var pinned = ref
+            if let tag = receipt.event?.googleETag { pinned.etag = tag }
+            let moved = try await backend.move(pinned, to: calendarID, mail: mail)
+            receipt.event = nil
             receipt.eventID = moved.id
         }
     }
@@ -599,6 +719,16 @@ enum CalendarWriteValues {
     /// False where nothing in `fields` can be read back to compare.
     static func comparable(_ fields: CalendarFields) -> Bool {
         fields.keys.contains { !unread.contains($0) }
+    }
+
+    static func sameConferenceRequest(_ current: CalendarFields, _ patch: CalendarFields) -> Bool {
+        func requestID(_ fields: CalendarFields) -> String? {
+            let conference = fields["conferenceData"] as? CalendarFields
+            let request = conference?["createRequest"] as? CalendarFields
+            return request?["requestId"] as? String
+        }
+        guard let wanted = requestID(patch) else { return true }
+        return requestID(current) == wanted
     }
 
     static func matches(_ current: CalendarFields, _ wanted: CalendarFields) -> Bool {
@@ -629,7 +759,10 @@ enum CalendarWriteValues {
         case "attendees":
             let entries = value as? [CalendarFields] ?? []
             return entries.compactMap {
-                ($0["email"] as? String ?? ($0["emailAddress"] as? CalendarFields)?["address"] as? String)?.lowercased()
+                if let email = $0["email"] as? String {
+                    return email.lowercased() + ($0["optional"] as? Bool == true ? "|optional" : "")
+                }
+                return (($0["emailAddress"] as? CalendarFields)?["address"] as? String)?.lowercased()
             }.sorted().joined(separator: ",")
         case "recurrence":
             if let object {

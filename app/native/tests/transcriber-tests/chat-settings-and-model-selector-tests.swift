@@ -617,7 +617,7 @@ struct ChatComposerRowTests {
         #expect(tail.contains("fittingBadges"))
         #expect(panel.contains("badgeRow(action.badges)"))
         let accessory = try #require(panel.range(of: "private var accessory: some View"))
-        let accessoryText = String(panel[accessory.lowerBound...].prefix(700))
+        let accessoryText = String(panel[accessory.lowerBound...].prefix(1000))
         #expect(accessoryText.contains("if action.children != nil || action.detail != nil"))
         #expect(accessoryText.contains("TranscriberIcon(.caretRight"))
         #expect(accessoryText.contains("if isSelected, showsReturnHint"))

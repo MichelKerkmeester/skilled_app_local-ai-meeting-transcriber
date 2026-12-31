@@ -689,6 +689,7 @@ The folder chosen ahead of time for the recording of a calendar event.
 - `event_key`: the occurrence identity key, or `v1|series|...` for a whole series
 - `folder_id -> meeting_folders.id`, removed with its folder. NULL says one occurrence is filed nowhere
 - An occurrence row goes before the row of its series. Read when a recording starts from the event
+- A choice moves along when an event changes its key. `copyCalendarFolderChoice(from:to:)` copies the row from the old key to the new one, for example when an occurrence is edited or a restore gives a new id. The old rows stay, so a way back finds them again
 - Local-only; not part of `SyncTextRecord`
 
 #### `cloud_sync_state`

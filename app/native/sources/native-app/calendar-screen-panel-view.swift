@@ -35,7 +35,7 @@ struct CalendarScreenPanelView: View {
         inputs.seriesMeetings += nextSeries.filter { !known.contains($0.id) }
         let coming = UnifiedCalendarEvent.filter(
             appState.upcomingCalendarEvents + appState.laterCalendarEvents,
-            disabledCalendarIDs: model.hiddenCalendarIDs.union(appState.config.disabledCalendarIDs))
+            disabledCalendarIDs: model.pageHiddenCalendarIDs(offInSettings: Set(appState.config.disabledCalendarIDs)))
         return CalendarPanelSource(
             inputs: inputs, allDayEvents: context.data.allDayEvents, comingEvents: renderInput == nil ? coming : [],
             consentedAccounts: Set(appState.calendarAccountWriteConsent.filter(\.value).keys),
@@ -298,14 +298,16 @@ struct CalendarScreenPanelView: View {
             rule
             folderPicker(event, chosen: chosen)
         }
-        if showsPeople || folderName != nil {
+        // The picker already names the folder, so the group and its rule stand only while a line is left.
+        let showsFolder = folderName != nil && !picksFolder
+        if showsPeople || showsFolder {
             rule
             VStack(alignment: .leading, spacing: TranscriberTheme.spacing10) {
                 if showsPeople, let people = detail.people {
                     line(.users, people,
                          note: detail.accepted > 0 ? CalendarScreenPanelCopy.accepted(detail.accepted) : nil)
                 }
-                if let folder = folderName, !picksFolder { line(.folderSimple, folder) }
+                if showsFolder, let folder = folderName { line(.folderSimple, folder) }
             }
         }
         if let event = detail.event {
@@ -603,9 +605,7 @@ struct CalendarScreenPanelView: View {
 
     private func dayPane(_ day: CalendarPanelDay, width: CGFloat) -> some View {
         let open = TranscriberDetailPaneAction(title: CalendarScreenPanelCopy.openDay, symbol: .calendarBlank) {
-            model.mode = .day
-            appState.calendarPageDay = day.day
-            model.clearChoice()
+            model.trigger(.chooseOther, destination: .openDay(day.day))
         }
         return pane(title: day.title, width: width, actions: [open]) {
             if !day.facts.isEmpty { factsLine(day.facts, hex: nil).padding(.top, TranscriberTheme.spacing4) }
@@ -651,7 +651,7 @@ struct CalendarScreenPanelView: View {
                 VStack(alignment: .leading, spacing: TranscriberTheme.spacing16) {
                     consentCard(asks)
                     paragraph(CalendarScreenPanelCopy.chosenTimeKept(kept))
-                    if !targets.isEmpty { writableChoice(draft, targets: targets) }
+                    if !targets.isEmpty { writableChoice(targets: targets) }
                 }
             }
         } else if lacksAccounts, CalendarScreenTargets.all(appState: appState, controller: controller).isEmpty {
@@ -699,9 +699,9 @@ struct CalendarScreenPanelView: View {
                     .foregroundStyle(TranscriberTheme.textRow)
                     .fixedSize(horizontal: false, vertical: true)
                 buttonRow(trailing: true) {
-                    Button { model.clearChoice() } label: { TranscriberButtonLabel(CalendarCopy.Shared.cancel) }
+                    Button { model.dismissChoice() } label: { TranscriberButtonLabel(CalendarCopy.Shared.cancel) }
                         .buttonStyle(.transcriber(.secondary, size: .regular))
-                    Button { controller.setCalendarAccountWriteConsent(account.id, true) } label: {
+                    Button { controller.requestCalendarWriteConsent(account, true) } label: {
                         TranscriberButtonLabel(CalendarCopy.Integration.continueTo(account.provider.name))
                     }
                     .buttonStyle(.transcriber(.primary, size: .regular))
@@ -711,7 +711,7 @@ struct CalendarScreenPanelView: View {
         }
     }
 
-    private func writableChoice(_ draft: CalendarScreenDraft, targets: [CalendarEventWriteTarget]) -> some View {
+    private func writableChoice(targets: [CalendarEventWriteTarget]) -> some View {
         TranscriberDetailSection(title: CalendarScreenPanelCopy.alsoPossible) {
             paragraph(CalendarScreenPanelCopy.pickWritable)
             TranscriberPopUpButton(
@@ -723,9 +723,9 @@ struct CalendarScreenPanelView: View {
                 },
                 selectedIndex: nil, closedTitle: CalendarScreenPanelCopy.calendar, isFormField: true
             ) { index in
-                var chosen = draft
-                chosen.target = targets[index]
-                model.choose(.draft(chosen))
+                // The same draft with another calendar: an update, not a drop.
+                let target = targets[index]
+                model.editDraft { $0.target = target; $0.choosesTarget = true }
             }
         }
     }
@@ -738,7 +738,7 @@ struct CalendarScreenPanelView: View {
     ) -> some View {
         TranscriberDetailPane(
             title: title, titleFont: TranscriberTheme.title2Semibold(), titleSize: 20, storedWidth: width,
-            actions: actions, onClose: { model.clearChoice() }, ownFoot: foot, fillsHost: true,
+            actions: actions, onClose: { model.dismissChoice() }, ownFoot: foot, fillsHost: true,
             footRule: true, leading: { EmptyView() }, top: top, content: content, empty: { EmptyView() })
     }
 

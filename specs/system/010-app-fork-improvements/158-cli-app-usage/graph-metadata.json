@@ -41,22 +41,25 @@
     "key_files": [
       "spec.md",
       "app/native/sources/native-app/app-entry.swift",
+      "app/native/sources/native-app/bot-mode.swift",
+      "app/native/sources/transcriber-cli/bot-command.swift",
+      "app/native/sources/transcriber-core/bot-session.swift",
       "app/native/sources/transcriber-cli/README.md",
       "sk-cli--skilled-transcriber/references/cli-capabilities.md"
     ],
     "entities": [],
     "causal_summary": "The command line reads and changes data, but it cannot open a page, move a pointer, click, drag, type or look",
     "created_at": "2026-12-30T07:41:26Z",
-    "last_save_at": "2026-12-30T10:38:32.369Z",
+    "last_save_at": "2026-12-30T19:22:06.275Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:a284852ecba15c15323d9ebfe9639812ab6e625074b821d49ffa3808cd827222",
+    "source_fingerprint": "sha256:45de1bcf2ef31b0abdc880b03120a918efbd808eb3ea38a0fed99de13e78d175",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b8d004354a285cd3a266d6e72bd649c8efded392155d215286adc5732a22cc79"
+      "spec.md": "f13fb2c1a8c4e28667362a4faddb4a955f9ab8936324e1331c30ec6b4ed0dbc7"
     },
     "last_active_child_id": null,
     "last_active_at": null

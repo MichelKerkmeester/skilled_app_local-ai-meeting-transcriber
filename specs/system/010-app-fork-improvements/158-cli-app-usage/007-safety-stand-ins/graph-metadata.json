@@ -33,22 +33,33 @@
       "phases"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      "specs/system/010-app-fork-improvements/158-cli-app-usage/007-safety-stand-ins/spec.md",
-      "specs/system/010-app-fork-improvements/158-cli-app-usage/007-safety-stand-ins/plan.md",
-      "specs/system/010-app-fork-improvements/158-cli-app-usage/007-safety-stand-ins/tasks.md",
-      "specs/system/010-app-fork-improvements/158-cli-app-usage/007-safety-stand-ins/acceptance-criteria.md"
+      "app/native/sources/native-app/bot-safety.swift",
+      "app/native/sources/native-app/controller-external-services.swift",
+      "app/native/sources/native-app/bot-mode.swift",
+      "app/native/sources/native-app/calendar-monitor.swift",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/native-app/paste-controller.swift",
+      "app/native/sources/native-app/agent-terminal-view.swift",
+      "app/native/sources/native-app/meeting-hook-runner.swift",
+      "app/native/sources/native-app/music-control.swift",
+      "app/native/sources/native-app/computer-use-browser-automation.swift",
+      "app/native/sources/native-app/control-center-sensor-attribution-monitor.swift",
+      "app/native/sources/transcriber-core/credential-vault.swift",
+      "app/native/sources/transcriber-core/bot-session.swift",
+      "app/native/sources/transcriber-cli/bot-command.swift",
+      "app/native/tests/transcriber-tests/bot-safety-tests.swift"
     ],
     "entities": [],
     "causal_summary": "Phases 002-006 each carried safety requirements, but no phase proved the negative cases: that the",
     "created_at": "2026-12-30T10:31:19Z",
-    "last_save_at": "2026-12-30T10:42:44.193Z",
+    "last_save_at": "2026-12-30T19:24:49.720Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -58,13 +69,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f0be96162f945007bf3c3a3e00d5955d389680b215e4a2bf7f3c88834e190be0",
+    "source_fingerprint": "sha256:3ab98bdc90a5f69c8ef6b39f975d1c80a30b37eb61cd63f3e0f21a067c2ae2f7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "534180612173daaaf1676fd60863ec5b7d753716ed4305fc5a81d73b40fdfb18",
+      "spec.md": "b59d9c891c5861b770b89cfb36b44692b2063faa333be92d90a25736ce6d2f18",
       "plan.md": "b5eeeb381c7948878a6237ffbffb831b98446d0dab28ae4ae26cb2a507524a8f",
-      "tasks.md": "82a7181348fe34b54e5153b523fa59d93491f8bbbad63a80a755f28c30e1dd81",
-      "implementation-summary.md": "3549070ff730d5100552e65ad1262ba2b8c930cbf40f9a4027ce382f1a7a859e"
+      "tasks.md": "992426561fa87158ef290c97e1c9df2cf606b569446c6fe5b263f9c722f235a4",
+      "implementation-summary.md": "da772471c29c99622d35e57a3ccaf7fa60a2e1fb65ae42c1949bd13f7aef45ff"
     },
     "last_active_child_id": null,
     "last_active_at": null

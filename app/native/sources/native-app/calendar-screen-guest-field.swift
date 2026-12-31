@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 // The guests of the event form: from People or by address, each with its optional mark and a way
-// off. Suggestions come from the library's People and from nowhere else.
+// off. Suggestions come from the library's People and float over the rows below in the shared panel.
 import SwiftUI
 import TranscriberCore
 
@@ -12,33 +12,63 @@ struct CalendarScreenGuestField: View {
     let draft: CalendarScreenDraft
     /// The guests of the last meeting of this series who have an address.
     let lastTime: [CalendarDraftGuest]
+    var externalFocus: FocusState<Bool>.Binding? = nil
 
-    @State private var text = ""
+    @State private var text: String
     @State private var people: [MeetingParticipantDraft] = []
     @State private var isBad = false
+    @State private var selectedID: String? = nil
+    @State private var suggestionsClosed = false
     @FocusState private var isFocused: Bool
 
+    init(
+        context: CalendarScreenContext, draft: CalendarScreenDraft, lastTime: [CalendarDraftGuest],
+        externalFocus: FocusState<Bool>.Binding? = nil
+    ) {
+        self.context = context
+        self.draft = draft
+        self.lastTime = lastTime
+        self.externalFocus = externalFocus
+        _text = State(initialValue: draft.guestText)
+    }
+
+    private var focused: Bool { externalFocus?.wrappedValue ?? isFocused }
+
     private var suggestions: [CalendarDraftGuest] {
-        guard isFocused, !text.trimmingCharacters(in: .whitespaces).isEmpty else { return [] }
-        return CalendarScreenGuestModel.suggestions(people, draft: draft)
+        guard focused, !suggestionsClosed, !text.trimmingCharacters(in: .whitespaces).isEmpty else { return [] }
+        return CalendarScreenGuestModel.suggestions(people, draft: draft, query: text)
+    }
+
+    private var selected: String? {
+        let ids = suggestions.map(\.email)
+        if let selectedID, ids.contains(selectedID) { return selectedID }
+        return ids.first
+    }
+
+    @ViewBuilder
+    private func applyingFocus<Content: View>(_ content: Content) -> some View {
+        if let externalFocus {
+            content.focused(externalFocus)
+        } else {
+            content.focused($isFocused)
+        }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: TranscriberTheme.spacing8) {
-            TextField("", text: $text)
-                .textFieldStyle(.plain)
-                .focused($isFocused)
-                .onSubmit(addTyped)
-                .transcriberField(CalendarScreenFormCopy.guestPlaceholder, value: text, isFocused: isFocused,
-                                  isInvalid: isBad, accessibilityLabel: CalendarScreenFormCopy.guestLabel,
-                                  shortPlaceholder: CalendarScreenFormCopy.shortGuestPlaceholder)
+            // Room for the field, which draws over the panel's shadow so the field stays readable.
+            Color.clear.frame(height: TranscriberTheme.controlHeight)
             if isBad {
                 Text(CalendarScreenFormCopy.badAddress)
                     .font(TranscriberTheme.caption())
                     .foregroundStyle(TranscriberTheme.destructiveText)
                     .fixedSize(horizontal: false, vertical: true)
+            } else if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Text(CalendarScreenFormCopy.guestTyping)
+                    .font(TranscriberTheme.caption())
+                    .foregroundStyle(TranscriberTheme.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            if !suggestions.isEmpty { suggestionList }
             ForEach(CalendarScreenGuestModel.shown(draft), id: \.email) { guestRow($0) }
             let missing = lastTime.filter { guest in
                 !CalendarScreenGuestModel.list(draft).contains { $0.email.lowercased() == guest.email.lowercased() }
@@ -50,36 +80,79 @@ struct CalendarScreenGuestField: View {
                 .buttonStyle(.transcriber(.quiet, size: .regular, hangs: .leading))
             }
         }
-        .onChange(of: text) { _, _ in isBad = false }
-        .task(id: text) { await search(text) }
-    }
-
-    private var suggestionList: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(suggestions, id: \.email) { guest in
-                Button { add(guest) } label: {
-                    HStack(spacing: TranscriberTheme.spacing8) {
-                        TranscriberAvatar(name: guest.name ?? guest.email)
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(guest.name ?? guest.email)
-                                .font(TranscriberTheme.callout())
-                                .foregroundStyle(TranscriberTheme.textPrimary)
-                                .transcriberCut(guest.name ?? guest.email)
-                            Text(guest.email)
-                                .font(TranscriberTheme.caption())
-                                .foregroundStyle(TranscriberTheme.textTertiary)
-                                .transcriberCut(guest.email, truncation: .middle)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .padding(TranscriberTheme.spacing6)
-                    .contentShape(Rectangle())
+        .overlay(alignment: .topLeading) {
+            // The panel floats over the rows below and under the field, so its shadow never
+            // darkens the field's own text.
+            if !suggestions.isEmpty {
+                GeometryReader { proxy in
+                    suggestionPanel(
+                        width: min(TranscriberListMetrics.actionPanelWidth, max(0, proxy.size.width)))
+                        .offset(y: TranscriberTheme.controlHeight + TranscriberTheme.spacing4)
                 }
-                .buttonStyle(.transcriber(.quiet, compresses: false))
             }
         }
-        .background(TranscriberTheme.surfacePrimary,
-                    in: RoundedRectangle(cornerRadius: TranscriberTheme.cornerMedium))
+        .overlay(alignment: .topLeading) {
+            applyingFocus(TextField("", text: $text))
+                .textFieldStyle(.plain)
+                .onSubmit { addTyped(chosenEmail: selectedID) }
+                .transcriberField(CalendarScreenFormCopy.guestPlaceholder, value: text, isFocused: focused,
+                                  isInvalid: isBad, accessibilityLabel: CalendarScreenFormCopy.guestLabel,
+                                  shortPlaceholder: CalendarScreenFormCopy.shortGuestPlaceholder)
+        }
+        .onChange(of: text) { _, _ in
+            isBad = false
+            suggestionsClosed = false
+            selectedID = nil
+            // A row from an earlier query never shows while the new search runs.
+            people = []
+            syncGuestText()
+        }
+        .task(id: text) { await search(text) }
+        .transcriberKeyMonitor(isActive: focused) { command, _ in
+            switch command {
+            case .moveUp where !suggestions.isEmpty: moveSelection(-1)
+            case .moveDown where !suggestions.isEmpty: moveSelection(1)
+            case .activate:
+                // Return here only adds a guest, whether the floating list stands or not.
+                addTyped(chosenEmail: selectedID)
+            case .escape where !suggestions.isEmpty:
+                // The first Escape closes only the suggestions. The form never saves or sends.
+                suggestionsClosed = true
+                selectedID = nil
+            default: return false
+            }
+            return true
+        }
+    }
+
+    /// The shared list panel in an overlay: arrows, Return and hover share one selection, and
+    /// the rows below do not move down when the suggestions open.
+    private func suggestionPanel(width: CGFloat) -> some View {
+        let actions = suggestions.map { guest in
+            var action = TranscriberAction(
+                id: guest.email, title: guest.name ?? guest.email, symbol: "") { add(guest) }
+            action.subtitle = guest.email
+            action.avatarName = guest.name ?? guest.email
+            return action
+        }
+        return TranscriberActionPanel(
+            sections: [TranscriberActionSection(id: "guest-suggestions", actions: actions)],
+            selectedID: selected,
+            query: .constant(""),
+            width: width,
+            queryLabel: CalendarScreenFormCopy.guestLabel,
+            showsFilterField: false,
+            focusesFilterField: false,
+            maximumHeight: 280,
+            onHover: { selectedID = $0 },
+            onRun: { $0.perform() })
+            .transcriberElevation(.floating)
+            .accessibilityLabel(CalendarScreenFormCopy.guestLabel)
+    }
+
+    private func moveSelection(_ offset: Int) {
+        selectedID = TranscriberListSelection.moved(
+            selected, in: suggestions.map(\.email), by: offset)
     }
 
     private func guestRow(_ guest: CalendarDraftGuest) -> some View {
@@ -122,28 +195,48 @@ struct CalendarScreenGuestField: View {
     }
 
     private func change(_ edit: (inout CalendarScreenDraft) -> Void) {
-        var next = draft
-        edit(&next)
-        context.model.updateDraft(next)
+        context.model.editDraft(edit)
+    }
+
+    /// Keeps an unadded address in the draft, so every trigger sees it and sending stays blocked.
+    private func syncGuestText() {
+        let typed = text
+        context.model.editDraft { $0.guestText = typed }
+    }
+
+    private func setFocused(_ value: Bool) {
+        if let externalFocus {
+            externalFocus.wrappedValue = value
+        } else {
+            isFocused = value
+        }
     }
 
     /// One press adds a person and leaves the caret in the field for the next.
     private func add(_ guest: CalendarDraftGuest) {
-        change { CalendarScreenGuestModel.add([guest], to: &$0) }
         text = ""
-        isFocused = true
+        selectedID = nil
+        suggestionsClosed = false
+        change {
+            CalendarScreenGuestModel.add([guest], to: &$0)
+            $0.guestText = ""
+        }
+        setFocused(true)
     }
 
-    private func addTyped() {
+    /// Return in this field only adds. A row chosen with an arrow key or the pointer wins;
+    /// otherwise a full typed address wins over a suggestion never chosen. The form's save rule
+    /// never sees this key as a save trigger.
+    private func addTyped(chosenEmail: String?) {
         let typed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !typed.isEmpty else { return }
-        if CalendarScreenGuestModel.isAddress(typed) {
-            add(CalendarDraftGuest(email: typed))
-        } else if let first = suggestions.first {
-            add(first)
+        if let guest = CalendarScreenGuestModel.onReturn(
+            typed: typed, suggestions: suggestions, chosenEmail: chosenEmail)
+        {
+            add(guest)
         } else {
             isBad = true
-            isFocused = true
+            setFocused(true)
         }
     }
 

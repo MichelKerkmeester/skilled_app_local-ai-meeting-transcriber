@@ -35,8 +35,9 @@ struct CalendarScreenQuestionCard: View {
                     .foregroundStyle(TranscriberTheme.warningText)
                 }
             }
-            TranscriberDialogButtonRow(items: question.choices.filter { $0.role == .cancel }
-                + question.choices.filter { $0.role != .cancel }) { button($0) }
+            // The choices stand in the question's own row order; a stack takes them reversed and
+            // full width, so every button reads at every width.
+            TranscriberDialogButtonRow(items: question.choices, stacksFullWidth: true) { button($0) }
         }
         .padding(TranscriberTheme.spacing24)
         .modifier(TranscriberDialogSurface(width: width))

@@ -4,7 +4,7 @@ This guide explains the week strip over the Meetings page and the side panel bes
 
 ## In short
 
-- Seven day columns stand over the folders tree in every scope.
+- Day columns stand over the folders tree. Empty days hide from the start and past days can hide too, so the shown days share the width.
 - Today is its number in a filled circle and nothing else.
 - A later week's first busy day is ringed in sand.
 - The panel starts closed and a click opens it.
@@ -17,6 +17,7 @@ This guide explains the week strip over the Meetings page and the side panel bes
 - A day shows its first three blocks in time order and a "+N" row for the rest.
 - "+N" opens that day on the Calendar page.
 - A future block is sand at its edge and time. A live block is coral with a dot before its time.
+- A block that is over and recorded stands grey in its words, the tertiary ink. Its bar keeps the folder colour.
 - A block with a call to join carries a Join pill.
 - A click on a meeting block chooses it in the tree and opens its panel. A click on an event block opens its day in Calendar.
 - Every block, day and "+N" has a hover plate.
@@ -28,6 +29,7 @@ This guide explains the week strip over the Meetings page and the side panel bes
 - While the rest of this week holds a block, the strip opens this week.
 - Past that it opens on the next week that holds one and rings its first busy day.
 - With nothing coming at all it shows this week and says "No meetings coming" in quiet words.
+- The columns button shows all seven days again, and the past-days button beside it hides the days before today.
 
 ### Next line and fold
 

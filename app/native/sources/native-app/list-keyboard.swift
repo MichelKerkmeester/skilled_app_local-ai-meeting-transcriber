@@ -220,11 +220,14 @@ struct TranscriberKeyMonitor: NSViewRepresentable {
                 guard let self else { return event }
                 return MainActor.assumeIsolated { self.handle(event) ? nil : event }
             }
+            if ownsKeys { Self.owners.append(Owner(view: self)) }
         }
 
         func removeMonitor() {
             if let monitor { NSEvent.removeMonitor(monitor) }
             monitor = nil
+            // A closed question must not leave its invisible monitor owning the window's keys.
+            Self.owners.removeAll { $0.view == nil || $0.view === self }
         }
 
         @MainActor

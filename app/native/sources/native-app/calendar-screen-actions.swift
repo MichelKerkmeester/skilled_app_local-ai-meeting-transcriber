@@ -37,7 +37,7 @@ struct CalendarScreenActions {
     func chooseBlock(forward: Bool) {
         let order = blocks.map(\.id)
         if let next = TranscriberListSelection.moved(model.chosenBlockID, in: order, by: forward ? 1 : -1) {
-            model.choose(.block(next))
+            model.choose(.block(next), trigger: .chooseOther)
         }
     }
 
@@ -48,7 +48,7 @@ struct CalendarScreenActions {
             appState: context.appState, controller: context.controller, store: .standard)
         model.choose(.draft(CalendarScreenColumnModel.newEvent(
             on: context.calendar.startOfDay(for: context.appState.calendarPageDay), now: context.now,
-            sources: sources)))
+            sources: sources)), trigger: .chooseOther)
     }
 
     /// False without a chosen event, so the key goes on to the window.
@@ -106,9 +106,9 @@ struct CalendarScreenActions {
     static let joinSoon: TimeInterval = 15 * 60
 
     /// The first event of the shown days a press can act on: a running one with a link to join,
-    /// else the next one, which without a link is added to the meetings.
+    /// else the next one. An event no meeting stands behind is never acted on for a meeting.
     var nextJoin: UnifiedCalendarEvent? {
-        blocks.filter { $0.meetingID == nil && !$0.isDeclined }
+        blocks.filter { $0.meetingID == nil && !$0.isDeclined && !$0.isPlainEvent }
             .compactMap(\.event)
             .first { $0.endDate > context.now && ($0.meetingURL != nil || $0.startDate > context.now) }
     }
@@ -150,18 +150,23 @@ struct CalendarScreenActions {
             isRecordingBusy: context.data.inputs.isRecordingBusy).label
     }
 
-    /// A double press on a block, or the default action of a screen reader.
+    /// A double press on a block, or the default action of a screen reader. While a filled draft
+    /// stands and its question is unanswered, the press asks and opens nothing.
     @discardableResult
     func activate(_ id: TodayCardID) -> Bool {
         model.choose(.block(id))
+        guard model.chosenBlockID == id else { return false }
         return openChosen()
     }
 
     /// Joins a coming event, or adds one without a link to the meetings, as the present page does.
+    /// An event no meeting stands behind is never joined or added here; that choice stays in
+    /// its menu.
     @discardableResult
     func join(_ event: UnifiedCalendarEvent) -> Bool {
         let inputs = context.data.inputs
-        guard event.endDate > context.now else { return false }
+        guard event.endDate > context.now,
+              !CalendarScreenEventRules.isPlain(event, plainKeys: inputs.plainEventKeys) else { return false }
         switch TodayEventPrimary.resolve(
             hasMeetingURL: event.meetingURL != nil, joinDefault: inputs.joinDefault,
             isRecordingBusy: inputs.isRecordingBusy) {
@@ -180,6 +185,7 @@ struct CalendarScreenActions {
     }
 
     /// Return: the chosen meeting's page or the chosen event's join, else the next join.
+    /// A chosen event without a meeting only stands in the panel; nothing is joined for it.
     @discardableResult
     func openChosen() -> Bool {
         guard let id = model.chosenBlockID else { return joinNext() }
@@ -187,7 +193,11 @@ struct CalendarScreenActions {
             context.controller.showMeetingDocument(id: meetingID)
             return true
         }
-        return chosenEvent.map(join) ?? false
+        guard let event = chosenEvent else { return false }
+        if CalendarScreenEventRules.isPlain(event, plainKeys: context.data.inputs.plainEventKeys) {
+            return true
+        }
+        return join(event)
     }
 
     // MARK: - 4. ACTIONS PANEL

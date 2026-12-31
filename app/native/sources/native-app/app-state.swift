@@ -263,7 +263,33 @@ final class AppState {
     var meetingNotesFocusRequest = 0
     /// The day the Calendar page shows. It stands beside the navigation so leaving and returning
     /// to the page keeps the day, while the Today header button and the Actions row reset it.
-    var calendarPageDay: Date = Calendar.current.startOfDay(for: Date())
+    var calendarPageDay: Date = Calendar.current.startOfDay(for: Date()) {
+        didSet {
+            guard !appliesCalendarSaveDestination, selectedTab == .calendar, oldValue != calendarPageDay,
+                  let guardSave = calendarSaveGuard else { return }
+            appliesCalendarSaveDestination = true
+            let allowed = guardSave(.chooseOther, .day(calendarPageDay))
+            if !allowed { calendarPageDay = oldValue }
+            appliesCalendarSaveDestination = false
+        }
+    }
+    /// The one guard the calendar gate installs for day, page and quit triggers. The closure
+    /// holds the destination when a write or question must finish first.
+    @ObservationIgnored var calendarSaveGuard: ((CalendarSaveTrigger, CalendarScreenDestination) -> Bool)?
+    @ObservationIgnored private var appliesCalendarSaveDestination = false
+
+    /// Applies a destination the gate released after its write, without asking the same guard
+    /// to approve that assignment a second time.
+    func applyCalendarSaveDestination(_ destination: CalendarScreenDestination) {
+        appliesCalendarSaveDestination = true
+        defer { appliesCalendarSaveDestination = false }
+        switch destination {
+        case .day(let day), .today(let day): calendarPageDay = day
+        case .page(let tab): selectedTab = tab
+        default: break
+        }
+    }
+
     /// Whether the Calendar tab draws the new page. Read once at start, off unless stored.
     var usesCalendarScreen = CalendarScreenPreference.isOn()
     var dictationStats: DictationStats = DictationStats(
@@ -498,6 +524,14 @@ final class AppState {
     // Navigation
     var selectedTab: DashboardTab = .meetings {
         didSet {
+            if !appliesCalendarSaveDestination, oldValue == .calendar, selectedTab != .calendar,
+               let guardSave = calendarSaveGuard {
+                appliesCalendarSaveDestination = true
+                let allowed = guardSave(.leave, .page(selectedTab))
+                if !allowed { selectedTab = oldValue }
+                appliesCalendarSaveDestination = false
+                if !allowed { return }
+            }
             // Every way in counts, the sidebar row included.
             if selectedTab == .insights, oldValue != .insights { insightsReturnTab = oldValue }
         }

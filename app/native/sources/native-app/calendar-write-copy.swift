@@ -16,7 +16,7 @@ extension CalendarCopy {
         static let meetingLinkStays = "Outlook keeps the meeting link once it is added."
         static let outlookMails = "Outlook always mails your guests."
         static let mayMail = "Your guests may get mail."
-        static let quietLimit = "Guests outside Google may not get this change."
+        static let quietLimit = "Without mail, guests outside Google may not see this."
         static let noFollowing = "This and following is not available for this calendar yet."
         static let noMove = "Outlook cannot move an event to another calendar."
         static let noPrivate = "A Mac calendar has no private events."
@@ -40,6 +40,7 @@ extension CalendarCopy {
         static let occurrenceOrder = "Outlook does not let one event of a series pass the one before or after it."
         static let noAnswerToRead = "The service did not answer."
         static let unreadable = "The service returned an unreadable answer."
+        static let alreadyMade = "This event was already made, so this try wrote nothing."
 
         static func unclear(_ reason: String) -> String {
             "The calendar may or may not have changed. \(reason)"
