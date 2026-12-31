@@ -11,8 +11,8 @@ version: 1.2.0.0
 
 # Component reference
 
-Head: 106d8c1eaf436f1badced7378d758d15c56133cc
-tree: drawn at 816bb2a66 on 2026-12-31 in the test host with the fixture harness
+Head: ed1f558fce51bdc607e8f92d4bdd1aea765f3bb6
+tree: drawn at 816bb2a66 on 2026-12-31 in the test host with the fixture harness. The one later change, ed1f558fc, is in the hidden test window only
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn at 100 percent zoom, 1x pixels
 pictures: 150 component galleries, grouped by tier and stored under `dark/`
 font: Inter, bundled with the app; Phosphor icons for glyphs
