@@ -9,6 +9,9 @@
 The rules come from local-settings.example.json, the tracked file with
 invented folders and titles, so the tests prove every rule kind without any
 real folder or meeting title in the repository.
+
+Usage: python3 -m unittest discover -s sk-cli--skilled-transcriber/tests
+Output: the unittest result on stderr, ending in OK when every test passes.
 """
 
 import io
@@ -19,7 +22,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Optional, Tuple
 from unittest import mock
+
+# ───────────────────────────────────────────────────────────────
+# 1. CONFIGURATION
+# ───────────────────────────────────────────────────────────────
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -28,13 +36,33 @@ import file_new_meeting as hook  # noqa: E402
 
 EXAMPLE = ROOT / "local-settings.example.json"
 
+# ───────────────────────────────────────────────────────────────
+# 2. MEETING FIXTURE
+# ───────────────────────────────────────────────────────────────
 
-def meeting(title, people=(), folder_id=None):
+
+def meeting(title: str, people: Tuple[str, ...] = (), folder_id: Optional[int] = None) -> hook.Meeting:
+    """Build one meeting for the filing decision.
+
+    Args:
+        title: The meeting title
+        people: The participant names
+        folder_id: The folder id, or None when unfiled
+
+    Returns:
+        The meeting as the hook reads it
+    """
     return hook.Meeting(7, title, folder_id, [hook.normalize(p) for p in people])
 
 
+# ───────────────────────────────────────────────────────────────
+# 3. FILING RULE TESTS
+# ───────────────────────────────────────────────────────────────
+
+
 class FixtureSettingsTests(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
+        """Clear the two override names and load the example settings."""
         patcher = mock.patch.dict(os.environ, {}, clear=False)
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -42,15 +70,26 @@ class FixtureSettingsTests(unittest.TestCase):
         os.environ.pop("TRANSCRIBER_COMPANY_FOLDER", None)
         self.settings = hook.load_filing_settings(EXAMPLE)
 
-    def decide(self, title, people=(), folder_id=None):
+    def decide(self, title: str, people: Tuple[str, ...] = (),
+               folder_id: Optional[int] = None) -> Tuple[str, Optional[int], Optional[str]]:
+        """Decide where one meeting files, with the example settings.
+
+        Args:
+            title: The meeting title
+            people: The participant names
+            folder_id: The folder id, or None when unfiled
+
+        Returns:
+            The outcome, the rule number and the folder of the decision
+        """
         return hook.decide(meeting(title, people, folder_id), self.settings)
 
-    def test_example_loads_every_rule_in_order(self):
+    def test_example_loads_every_rule_in_order(self) -> None:
         self.assertEqual([r.number for r in self.settings.rules], list(range(1, 11)))
         self.assertEqual(self.settings.strategy_person, "robin example")
         self.assertEqual(self.settings.company_folder, "All Hands")
 
-    def test_each_title_rule_files_into_its_folder(self):
+    def test_each_title_rule_files_into_its_folder(self) -> None:
         cases = {
             "Partner check": (1, "Partnerships"),
             "Daily - Platform team": (3, "D. Platform"),
@@ -70,28 +109,35 @@ class FixtureSettingsTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(self.decide(title), ("file", rule, folder))
 
-    def test_first_matching_rule_wins(self):
+    def test_first_matching_rule_wins(self) -> None:
         self.assertEqual(self.decide("Partner daily"), ("file", 1, "Partnerships"))
         self.assertEqual(self.decide("Partner sync", ["Robin Example"]), ("file", 1, "Partnerships"))
 
-    def test_strategy_person_rule_and_its_ask_case(self):
+    def test_strategy_person_rule_and_its_ask_case(self) -> None:
         self.assertEqual(self.decide("Daily - Growth", ["Robin Example robin@example.test"]),
                          ("file", 2, "Roadmap Planning"))
         self.assertEqual(self.decide("Robin Example / Taylor"), ("ask-operator", 2, None))
 
-    def test_unmatched_and_already_filed(self):
+    def test_unmatched_and_already_filed(self) -> None:
         self.assertEqual(self.decide("Coffee with Taylor"), ("unmatched", None, None))
         self.assertEqual(self.decide("Daily - Growth", folder_id=3), ("already-filed", None, None))
 
-    def test_environment_overrides_the_two_names(self):
-        with mock.patch.dict(os.environ, {"TRANSCRIBER_STRATEGY_PERSON": "Casey", "TRANSCRIBER_COMPANY_FOLDER": "Company"}):
+    def test_environment_overrides_the_two_names(self) -> None:
+        with mock.patch.dict(os.environ, {"TRANSCRIBER_STRATEGY_PERSON": "Casey",
+                                          "TRANSCRIBER_COMPANY_FOLDER": "Company"}):
             settings = hook.load_filing_settings(EXAMPLE)
         self.assertEqual(settings.strategy_person, "casey")
         self.assertEqual(hook.decide(meeting("Monthly snapshot"), settings), ("file", 9, "Company"))
 
 
+# ───────────────────────────────────────────────────────────────
+# 4. FALLBACK TESTS
+# ───────────────────────────────────────────────────────────────
+
+
 class FallbackTests(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
+        """Clear the two override names and make a temporary folder."""
         patcher = mock.patch.dict(os.environ, {}, clear=False)
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -100,25 +146,33 @@ class FallbackTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
 
-    def settings_from(self, text):
+    def settings_from(self, text: str) -> hook.FilingSettings:
+        """Load filing settings from a text written into a temporary file.
+
+        Args:
+            text: The settings file content
+
+        Returns:
+            The loaded settings
+        """
         path = Path(self.tmp.name) / "local-settings.json"
         path.write_text(text, encoding="utf-8")
         with mock.patch("sys.stderr"):
             return hook.load_filing_settings(path)
 
-    def test_no_settings_leaves_everything_unfiled(self):
+    def test_no_settings_leaves_everything_unfiled(self) -> None:
         settings = hook.load_filing_settings(Path(self.tmp.name) / "missing.json")
         self.assertEqual(settings.rules, [])
         for title in ("Daily - Growth", "[Mandatory] x", "Kick-off y"):
             self.assertEqual(hook.decide(meeting(title), settings), ("unmatched", None, None))
 
-    def test_unreadable_or_wrong_shape_never_crashes(self):
+    def test_unreadable_or_wrong_shape_never_crashes(self) -> None:
         for text in ("not json", "[]", '{"filing_rules": "x"}', '{"filing_rules": [1, {"folder": ""}]}'):
             with self.subTest(text=text):
                 settings = self.settings_from(text)
                 self.assertEqual(hook.decide(meeting("Daily - Growth"), settings), ("unmatched", None, None))
 
-    def test_bad_rule_is_skipped_and_good_rules_still_apply(self):
+    def test_bad_rule_is_skipped_and_good_rules_still_apply(self) -> None:
         settings = self.settings_from(json.dumps({"filing_rules": [
             {"rule": 1, "folder": "A", "title_search": "("},
             {"rule": 2, "folder": "B"},
@@ -127,13 +181,18 @@ class FallbackTests(unittest.TestCase):
         self.assertEqual([r.number for r in settings.rules], [3])
         self.assertEqual(hook.decide(meeting("Daily x"), settings), ("file", 3, "C"))
 
-    def test_company_rule_is_off_without_a_folder(self):
+    def test_company_rule_is_off_without_a_folder(self) -> None:
         settings = self.settings_from(json.dumps({"filing_rules": [{"rule": 9, "company_wide": True}]}))
         self.assertEqual(hook.decide(meeting("[Mandatory] x"), settings), ("unmatched", None, None))
 
 
+# ───────────────────────────────────────────────────────────────
+# 5. HOOK TESTS
+# ───────────────────────────────────────────────────────────────
+
+
 class HookRunTests(unittest.TestCase):
-    def test_run_files_an_unfiled_meeting_on_a_copy(self):
+    def test_run_files_an_unfiled_meeting_on_a_copy(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             db_path = Path(tmp) / "transcriber.db"
             con = sqlite3.connect(db_path)
@@ -159,13 +218,15 @@ class HookRunTests(unittest.TestCase):
 
 
 class HookMainTests(unittest.TestCase):
-    def test_helper_start_failures_return_one_after_both_attempts(self):
+    def test_helper_start_failures_return_one_after_both_attempts(self) -> None:
         event = json.dumps({"schemaVersion": 1, "event": "meeting.completed", "kind": "meeting", "id": 7})
         for export_error, summary_error in ((True, False), (False, True), (True, True)):
             with self.subTest(export_error=export_error, summary_error=summary_error):
                 with mock.patch.object(hook, "run"), \
-                        mock.patch.object(hook, "start_export_move", side_effect=OSError("export") if export_error else None) as export, \
-                        mock.patch.object(hook, "start_summary_format", side_effect=OSError("summary") if summary_error else None) as summary, \
+                        mock.patch.object(hook, "start_export_move",
+                                          side_effect=OSError("export") if export_error else None) as export, \
+                        mock.patch.object(hook, "start_summary_format",
+                                          side_effect=OSError("summary") if summary_error else None) as summary, \
                         mock.patch.object(sys, "argv", ["file_new_meeting.py"]), \
                         mock.patch("sys.stdin", io.StringIO(event)), \
                         mock.patch("sys.stderr", io.StringIO()):
@@ -173,7 +234,7 @@ class HookMainTests(unittest.TestCase):
                 export.assert_called_once()
                 summary.assert_called_once()
 
-    def test_helper_start_success_returns_zero(self):
+    def test_helper_start_success_returns_zero(self) -> None:
         event = json.dumps({"schemaVersion": 1, "event": "meeting.completed", "kind": "meeting", "id": 7})
         with mock.patch.object(hook, "run"), \
                 mock.patch.object(hook, "start_export_move") as export, \

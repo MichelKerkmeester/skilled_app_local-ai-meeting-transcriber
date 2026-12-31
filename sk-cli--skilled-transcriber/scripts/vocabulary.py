@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# MODULE: SKILLED TRANSCRIBER VOCABULARY HELPER
+# COMPONENT: SKILLED TRANSCRIBER VOCABULARY HELPER
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 
 """
-Read-only helper for the custom vocabulary: export it without any key, and
+Read-only helper for the custom vocabulary: export it without any key and
 count where its misheard forms still appear in meetings.
 
 Usage: python3 -I vocabulary.py export --output PATH [--config PATH]
        python3 -I vocabulary.py scan [--from YYYY-MM-DD] [--to YYYY-MM-DD]
            [--term TEXT ...] [--format markdown|json] [--config PATH] [--db PATH]
-Output: export writes PATH and prints the entry count; scan prints per-term
-        counts; exit 0, 1 on bad input, 2 when config.json has no custom_words,
-        and also 2 on a command-line usage error from argparse.
+Output: export writes PATH and prints the entry count. Scan prints per-term
+        counts. Exit 0 on success, 1 on bad input and 2 when config.json has no
+        custom_words. A command-line usage error from argparse also exits 2.
 
 Subcommands:
     export  Write the portable dictionary transcriber-cli transcribe --dictionary takes:
@@ -54,7 +54,17 @@ DICTIONARY_FIELDS = ("word", "replacement", "matching_threshold")
 
 
 def load_custom_words(path: Path) -> List[dict]:
-    """Return the custom words as dictionary entries, reading no other key."""
+    """Return the custom words as dictionary entries, reading no other key.
+
+    Args:
+        path: The config.json to read.
+
+    Returns:
+        One dict per entry, with only the fields transcribe --dictionary takes.
+
+    Raises:
+        SystemExit: When the file is missing or holds no custom_words list.
+    """
     if not path.exists():
         print(f"Error: config.json not found at {path}", file=sys.stderr)
         raise SystemExit(1)
@@ -73,6 +83,12 @@ def marked_ids(db: sqlite3.Connection) -> set:
     """Ids of the meetings marked Do not share. An older library has no column, so it has none.
 
     A read that fails raises, so nothing is written or printed when the mark is in doubt.
+
+    Args:
+        db: An open connection to the library.
+
+    Returns:
+        The marked meeting ids, as a set.
     """
     if "do_not_share" not in {column[1] for column in db.execute("PRAGMA table_info(meetings)")}:
         return set()
@@ -80,7 +96,17 @@ def marked_ids(db: sqlite3.Connection) -> set:
 
 
 def connect_read_only(path: Path) -> sqlite3.Connection:
-    """Open the library read-only, so a running Skilled Transcriber is never disturbed."""
+    """Open the library read-only, so a running Skilled Transcriber is never disturbed.
+
+    Args:
+        path: The transcriber.db to open.
+
+    Returns:
+        A connection in read-only mode.
+
+    Raises:
+        SystemExit: When no database sits at path.
+    """
     if not path.exists():
         print(f"Error: Skilled Transcriber database not found at {path}", file=sys.stderr)
         raise SystemExit(1)
@@ -88,7 +114,18 @@ def connect_read_only(path: Path) -> sqlite3.Connection:
 
 
 def parse_day(value: Optional[str], name: str) -> Optional[date]:
-    """Parse an inclusive local calendar date, or exit 1 on a bad value."""
+    """Parse an inclusive local calendar date, or exit 1 on a bad value.
+
+    Args:
+        value: The option value, or None when it was not given.
+        name: The option name with its dashes, for the error message.
+
+    Returns:
+        The date, or None when no value was given.
+
+    Raises:
+        SystemExit: When the value is not a YYYY-MM-DD date.
+    """
     if value is None:
         return None
     try:
@@ -104,18 +141,36 @@ def parse_day(value: Optional[str], name: str) -> Optional[date]:
 
 
 def in_support_folder(path: Path) -> bool:
-    """Report whether a path is in the app's own folder, in any spelling a Mac disk finds it under."""
+    """Report whether a path is in the app's own folder, in any spelling a Mac disk finds it under.
+
+    Args:
+        path: The path to check, already resolved.
+
+    Returns:
+        True when one of its parents is the support folder itself.
+    """
     return any(place.exists() and SUPPORT_DIR.exists() and place.samefile(SUPPORT_DIR) for place in path.parents)
 
 
 def export(args: argparse.Namespace) -> int:
-    """Write the key-free dictionary file and print how many entries it holds."""
+    """Write the key-free dictionary file and print how many entries it holds.
+
+    Args:
+        args: The parsed command line, with --output and --config.
+
+    Returns:
+        0 after the file is written.
+
+    Raises:
+        SystemExit: When the output would land in the app's own folder.
+    """
     entries = load_custom_words(Path(args.config))
     output = Path(args.output)
     # The app's own folder holds config.json and transcriber.db, and a stray --output
     # there would replace the settings or the library with this short list.
     if in_support_folder(output.expanduser().resolve()):
-        print(f"Error: --output must be outside {SUPPORT_DIR}, such as $TMPDIR/transcriber-dictionary.json", file=sys.stderr)
+        print(f"Error: --output must be outside {SUPPORT_DIR}, "
+              "such as $TMPDIR/transcriber-dictionary.json", file=sys.stderr)
         raise SystemExit(1)
     output.write_text(json.dumps(entries, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     output.chmod(0o600)
@@ -124,7 +179,17 @@ def export(args: argparse.Namespace) -> int:
 
 
 def scan(args: argparse.Namespace) -> int:
-    """Count misheard forms per meeting in transcripts and summaries."""
+    """Count misheard forms per meeting in transcripts and summaries.
+
+    Args:
+        args: The parsed command line, with the date range, terms and format.
+
+    Returns:
+        0 after the counts are printed.
+
+    Raises:
+        SystemExit: When the date range is reversed or the library is missing.
+    """
     day_from, day_to = parse_day(args.date_from, "--from"), parse_day(args.date_to, "--to")
     if day_from and day_to and day_from > day_to:
         # A reversed range scans nothing, and "0 terms found" would read as a clean library.

@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
+# ───────────────────────────────────────────────────────────────
+# COMPONENT: SUMMARY RENDERING TESTS
+# ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
-"""Unit tests for sk-cli--skilled-transcriber/scripts/render_summary.py using synthetic meeting data."""
+
+"""Unit tests for sk-cli--skilled-transcriber/scripts/render_summary.py using synthetic meeting data.
+
+Usage: python3 -m unittest discover -s sk-cli--skilled-transcriber/tests
+Output: the unittest result on stderr, ending in OK when every test passes.
+"""
 
 import os
 import re
@@ -9,6 +17,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import List, Tuple
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,6 +27,10 @@ sys.path.insert(0, str(ROOT / "tests"))
 import collect_meetings  # noqa: E402
 import render_summary as rs  # noqa: E402
 from stand_in_cli import make_library  # noqa: E402
+
+# ───────────────────────────────────────────────────────────────
+# 1. FIXTURES
+# ───────────────────────────────────────────────────────────────
 
 
 SOURCE_NOTES = """## Meeting Summary
@@ -68,12 +81,17 @@ MEETING = {
     "formattedNotes": SOURCE_NOTES,
 }
 
+# ───────────────────────────────────────────────────────────────
+# 2. RENDER TESTS
+# ───────────────────────────────────────────────────────────────
+
 
 class RenderTests(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
+        """Set the speaker names the tests render with."""
         self.speakers = {"Speaker 1": "Taylor", "Speaker 2": "Jordan"}
 
-    def test_body_shape_and_order(self):
+    def test_body_shape_and_order(self) -> None:
         body, warnings = rs.render_body(MEETING, self.speakers)
         self.assertTrue(any("without owner" in warning for warning in warnings))
         headings = [line for line in body.splitlines()
@@ -98,14 +116,14 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn("Speaker 1", body)
         self.assertNotIn("Speaker 2", body)
 
-    def test_idempotent(self):
+    def test_idempotent(self) -> None:
         body, _ = rs.render_body(MEETING, self.speakers)
         canonical = dict(MEETING, formattedNotes=body)
         body2, warnings = rs.render_body(canonical, self.speakers)
         self.assertEqual(body, body2)
         self.assertEqual(warnings, [])
 
-    def test_document_header_matches_reference_layout(self):
+    def test_document_header_matches_reference_layout(self) -> None:
         body, _ = rs.render_body(MEETING, self.speakers)
         doc = rs.render_document(MEETING, body, len(SOURCE_NOTES.split()))
         self.assertTrue(doc.startswith(
@@ -115,13 +133,13 @@ class RenderTests(unittest.TestCase):
         self.assertIn("**Duration:** 30m 30s\n**Words:** ", doc)
         self.assertIn("**Template:** Meeting\n***\n\n## Meeting Summary\n***\n", doc)
 
-    def test_mentions_override_group_headers(self):
+    def test_mentions_override_group_headers(self) -> None:
         mentions = {"Taylor": "[@Taylor Example](#user_mention#1)", "Team": "@Team"}
         body, _ = rs.render_body(MEETING, self.speakers, mentions)
         self.assertIn("[@Taylor Example](#user_mention#1)\n- [ ] Do the first thing.", body)
         self.assertIn("@Team\n- [ ] Unassigned task.", body)
 
-    def test_fallback_keeps_plain_discussion_bullets(self):
+    def test_fallback_keeps_plain_discussion_bullets(self) -> None:
         meeting = dict(MEETING, formattedNotes=SOURCE_NOTES.replace(
             "- **Alpha topic:** Discussed alpha with detail.\n"
             "- **Beta topic:**\n  - Nested point one.\n  - Nested point two.",
@@ -131,7 +149,7 @@ class RenderTests(unittest.TestCase):
         self.assertIn("- Plain bullet one.", body)
         self.assertIn("discussion points without bold topic headings", "; ".join(warnings))
 
-    def test_daily_template_layout(self):
+    def test_daily_template_layout(self) -> None:
         daily_notes = """## Meeting Summary
 ***
 Daily summary.
@@ -182,16 +200,32 @@ Daily summary.
         self.assertEqual(body, body2)
         self.assertEqual(warnings2, [])
 
-    def test_missing_section_is_omitted_with_warning(self):
-        notes = SOURCE_NOTES.replace("## Meeting Summary\nA synthetic summary with two paragraphs.\n\nSecond paragraph.\n\n", "")
+    def test_missing_section_is_omitted_with_warning(self) -> None:
+        notes = SOURCE_NOTES.replace(
+            "## Meeting Summary\nA synthetic summary with two paragraphs.\n\nSecond paragraph.\n\n", "")
         meeting = dict(MEETING, formattedNotes=notes)
         body, warnings = rs.render_body(meeting, self.speakers)
         self.assertNotIn("## Meeting Summary", body)
         self.assertTrue(any("missing section: summary" in w for w in warnings))
 
 
-def render(notes, template="Meeting", title="Synthetic Weekly"):
-    """Render twice, because the second run of a batch must change nothing."""
+# ───────────────────────────────────────────────────────────────
+# 3. RENDER HELPER
+# ───────────────────────────────────────────────────────────────
+
+
+def render(notes: str, template: str = "Meeting",
+           title: str = "Synthetic Weekly") -> Tuple[str, List[str], str]:
+    """Render twice, because the second run of a batch must change nothing.
+
+    Args:
+        notes: The notes text to render
+        template: The template name
+        title: The meeting title
+
+    Returns:
+        The rendered body, the warnings and the body of the second run
+    """
     speakers = {"Speaker 1": "Taylor", "Speaker 2": "Jordan"}
     record = {"title": title, "formattedNotes": notes, "selectedTemplateName": template}
     body, warnings = rs.render_body(record, speakers)
@@ -199,15 +233,26 @@ def render(notes, template="Meeting", title="Synthetic Weekly"):
     return body, warnings, again
 
 
+# ───────────────────────────────────────────────────────────────
+# 4. NOTHING IS LOST TESTS
+# ───────────────────────────────────────────────────────────────
+
+
 class NothingIsLostTests(unittest.TestCase):
     """Every line the notes hold is still there after the layout."""
 
-    def assertStable(self, rendered):
+    def assertStable(self, rendered: Tuple[str, List[str], str]) -> None:
+        """Check that the second render of a batch changes nothing.
+
+        Args:
+            rendered: The body, the warnings and the second body from render()
+        """
         self.assertEqual(rendered[0], rendered[2])
 
-    def test_written_notes_stay_last_and_word_for_word(self):
+    def test_written_notes_stay_last_and_word_for_word(self) -> None:
         written = "### Written notes\n\n- call   Sam\n\n## Action Items\n- [ ] Speaker 1 sends the deck\n1. one"
-        ends = {"Meeting": "### Meeting Feedback\n**Could improve**\n- Slow start", "Daily": "### Decisions Made\n- We ship"}
+        ends = {"Meeting": "### Meeting Feedback\n**Could improve**\n- Slow start",
+                "Daily": "### Decisions Made\n- We ship"}
         for template, end in ends.items():
             with self.subTest(template=template):
                 rendered = render(f"## Meeting Summary\nText.\n\n{end}\n\n{written}", template)
@@ -215,11 +260,11 @@ class NothingIsLostTests(unittest.TestCase):
                 self.assertIn(end.split("- ")[1] + "\n\n### Written notes", rendered[0])
                 self.assertStable(rendered)
 
-    def test_the_older_manual_notes_heading_is_protected_too(self):
+    def test_the_older_manual_notes_heading_is_protected_too(self) -> None:
         rendered = render("## Meeting Summary\nText.\n\n## Manual Notes\n\n- mine")
         self.assertTrue(rendered[0].endswith("\n\n## Manual Notes\n\n- mine"))
 
-    def test_sections_of_the_other_template_are_kept(self):
+    def test_sections_of_the_other_template_are_kept(self) -> None:
         for template in ("Meeting", "Daily"):
             with self.subTest(template=template):
                 rendered = render(
@@ -230,13 +275,14 @@ class NothingIsLostTests(unittest.TestCase):
                     self.assertIn(text, rendered[0])
                 self.assertStable(rendered)
 
-    def test_an_unknown_section_is_kept_at_the_end(self):
-        rendered = render("## Meeting Summary\nText.\n### Risks\n- Speaker 1 is away\n### Discussion Points\n- **A:** b")
+    def test_an_unknown_section_is_kept_at_the_end(self) -> None:
+        rendered = render("## Meeting Summary\nText.\n### Risks\n- Speaker 1 is away\n"
+                          "### Discussion Points\n- **A:** b")
         self.assertTrue(rendered[0].endswith("\n\n### Risks\n- Taylor is away"))
         self.assertIn("section outside the template; kept at the end", rendered[1])
         self.assertStable(rendered)
 
-    def test_text_before_the_first_heading_is_kept_but_not_the_document_header(self):
+    def test_text_before_the_first_heading_is_kept_but_not_the_document_header(self) -> None:
         rendered = render("A line on top.\n\n## Meeting Summary\nText.")
         self.assertTrue(rendered[0].startswith("A line on top.\n\n## Meeting Summary"))
         self.assertStable(rendered)
@@ -244,10 +290,11 @@ class NothingIsLostTests(unittest.TestCase):
         document = rs.render_document(MEETING, body, 5)
         self.assertEqual(rs.render_body(dict(MEETING, formattedNotes=document), {})[0], body)
 
-    def test_notes_this_layout_does_not_own_are_left_alone(self):
+    def test_notes_this_layout_does_not_own_are_left_alone(self) -> None:
         cases = {
             "Stand-up": "## Yesterday\n- a\n## Today\n- b\n## Blockers\n- c",
-            "Meeting": "## Summary failed\n\nMeeting: X\n\nNo answer.\n\n### Written notes\n\n- mine\n\n## Raw Transcript\n\nT",
+            "Meeting": "## Summary failed\n\nMeeting: X\n\nNo answer.\n\n### Written notes\n\n- mine\n\n"
+                       "## Raw Transcript\n\nT",
             "Daily": "## Raw Transcript\n[09:00:01] A: hi",
             "Auto": "Only a paragraph.",
         }
@@ -255,29 +302,31 @@ class NothingIsLostTests(unittest.TestCase):
             with self.subTest(template=template):
                 self.assertEqual(render(notes, template)[0], notes)
 
-    def test_feedback_without_a_label_and_both_sentiments_are_kept(self):
+    def test_feedback_without_a_label_and_both_sentiments_are_kept(self) -> None:
         rendered = render("## Meeting Summary\nText.\n### Meeting Feedback\nGood pace.\n**Sentiment & Tone**\nCalm.\n"
                           "**Did well:** the demo\n#### Could improve\n- timing\n## Sentiment & Tone\nFocused.")
         self.assertIn("### Meeting Feedback\n***\n- Good pace.\n\n**Sentiment & Tone**\n- Calm.\n- Focused.\n\n"
                       "**Did well**\n- the demo\n\n**Could improve**\n- timing", rendered[0])
         self.assertStable(rendered)
 
-    def test_an_empty_section_makes_no_task_and_no_quote(self):
+    def test_an_empty_section_makes_no_task_and_no_quote(self) -> None:
         for text in ("None noted.", "- None noted.", "**Team**\n- [ ] None noted."):
             with self.subTest(text=text):
-                rendered = render(f"## Meeting Summary\nText.\n### Action Items\n{text}\n### Notable Quotes\nNone noted.")
+                rendered = render(f"## Meeting Summary\nText.\n### Action Items\n{text}"
+                                  f"\n### Notable Quotes\nNone noted.")
                 self.assertIn("### Action Items\n***\nNone noted.\n\n### Notable Quotes\n***\nNone noted.", rendered[0])
                 self.assertStable(rendered)
 
-    def test_lists_keep_their_shape(self):
+    def test_lists_keep_their_shape(self) -> None:
         rendered = render("## Meeting Summary\nText.\n### In Short\n- one\n  - below one\n  - also below\n- two\n"
-                          "### Decisions Made\n1. first\n2. second\n### Action Items\n- plain a\n- **Speaker 1:** plain b\n- [ ]")
+                          "### Decisions Made\n1. first\n2. second\n### Action Items\n- plain a\n"
+                          "- **Speaker 1:** plain b\n- [ ]")
         self.assertIn("- one\n  - below one\n  - also below\n- two", rendered[0])
         self.assertIn("***\n1. first\n2. second", rendered[0])
         self.assertIn("**Team**\n- [ ] plain a\n\n**Taylor**\n- [ ] plain b\n\n", rendered[0])
         self.assertStable(rendered)
 
-    def test_a_table_and_code_keep_their_lines(self):
+    def test_a_table_and_code_keep_their_lines(self) -> None:
         table = "| Owner | Task |\n|---|---|\n| Sam | Deck |"
         code = "```\n## not a heading\n```"
         rendered = render(f"## Meeting Summary\nText.\n### Action Items\n{table}\n### Decisions Made\n{code}")
@@ -285,36 +334,43 @@ class NothingIsLostTests(unittest.TestCase):
         self.assertIn(f"### Decisions Made\n***\n{code}", rendered[0])
         self.assertStable(rendered)
 
-    def actions(self, text):
-        """Return the rendered Action Items of one section text."""
+    def actions(self, text: str) -> str:
+        """Return the rendered Action Items of one section text.
+
+        Args:
+            text: The Action Items section text
+
+        Returns:
+            The rendered action items block
+        """
         rendered = render(f"## Meeting Summary\nText.\n### Action Items\n{text}")
         self.assertStable(rendered)
         return rendered[0].split("### Action Items\n***\n")[1]
 
-    def test_numbered_tasks_keep_their_owner_and_state(self):
+    def test_numbered_tasks_keep_their_owner_and_state(self) -> None:
         self.assertEqual(self.actions("1. [x] **Ann:** Send the deck\n2. [ ] **Bob:** Call the bank"),
                          "**Ann**\n- [x] Send the deck\n\n**Bob**\n- [ ] Call the bank")
         self.assertEqual(self.actions("**Ann**\n1. Send the deck\n   - by Friday\n2. Call the bank\n1. [ ]"),
                          "**Ann**\n- [ ] Send the deck\n   - by Friday\n- [ ] Call the bank")
 
-    def test_plain_lines_are_tasks_of_their_own(self):
+    def test_plain_lines_are_tasks_of_their_own(self) -> None:
         self.assertEqual(self.actions("Send the deck\n**Bob:** Call the bank\nBook a room"),
                          "**Team**\n- [ ] Send the deck\n- [ ] Book a room\n\n**Bob**\n- [ ] Call the bank")
 
-    def test_a_remark_after_a_blank_line_is_not_part_of_the_task_above(self):
+    def test_a_remark_after_a_blank_line_is_not_part_of_the_task_above(self) -> None:
         self.assertEqual(self.actions("- [x] **Ann:** Send the deck\n  and the notes\nto all\n\nThe rest waits."),
                          "**Ann**\n- [x] Send the deck\n  and the notes\n  to all\n\n**Team**\n- [ ] The rest waits.")
 
-    def test_a_number_inside_running_text_starts_no_task(self):
+    def test_a_number_inside_running_text_starts_no_task(self) -> None:
         self.assertEqual(self.actions("- Deliver before\n15. January"), "**Team**\n- [ ] Deliver before 15. January")
 
-    def test_a_heading_with_a_date_line_of_the_operator_is_no_document_header(self):
+    def test_a_heading_with_a_date_line_of_the_operator_is_no_document_header(self) -> None:
         top = "# Board day offsite\n\n**Date:** moved to 14 January\n**Location:** Room 4"
         rendered = render(f"{top}\n\n## Meeting Summary\nText.")
         self.assertTrue(rendered[0].startswith(f"{top}\n\n## Meeting Summary"))
         self.assertStable(rendered)
 
-    def test_code_keeps_every_line_in_every_section(self):
+    def test_code_keeps_every_line_in_every_section(self) -> None:
         code = "```yaml\n---\n- [ ]\n### Topic\n##\n\n\n***\n- a: 1\n```"
         for heading in ("## Meeting Summary", "### In Short", "### Action Items", "### Discussion Points",
                         "### Decisions Made", "### Notable Quotes", "### Meeting Feedback"):
@@ -324,18 +380,19 @@ class NothingIsLostTests(unittest.TestCase):
                     self.assertIn(code, rendered[0])
                     self.assertStable(rendered)
 
-    def test_a_fence_without_an_end_does_not_turn_other_text_into_code(self):
+    def test_a_fence_without_an_end_does_not_turn_other_text_into_code(self) -> None:
         notes = "### Risks\n```\n---\n```\n### Decisions Made\n- one\n```\n## Meeting Summary\nText."
         self.assertEqual(render(notes)[0], notes)
 
     TOGGLE = "<details>\n<summary>Later</summary>\n\n### Ideas\n---\n- [ ] Ask Kim\n  - by phone\n\n\n- [ ]\n</details>"
 
-    def test_blocks_of_the_notes_editor_keep_their_lines_and_add_no_task(self):
+    def test_blocks_of_the_notes_editor_keep_their_lines_and_add_no_task(self) -> None:
         tasks = "- [ ] **Speaker 1:** Send the deck\n- [ ] Call the bank"
         blocks = (self.TOGGLE, "> Said twice\n> and again", "> [!NOTE]\n> Not before Friday", "Setext\n======",
                   "Who | What\n--- | ---\nSam | Deck", "<div>raw</div>", "- - -", "![Board](board.png)")
         for block in blocks:
-            for heading in ("### Action Items", "### In Short", "### Decisions Made", "### Blockers", "### Meeting Feedback"):
+            for heading in ("### Action Items", "### In Short", "### Decisions Made", "### Blockers",
+                            "### Meeting Feedback"):
                 for notes in (f"{heading}\n{tasks}\n\n{block}", f"{heading}\n{block}\n\n{tasks}"):
                     with self.subTest(block=block, heading=heading, first=notes.endswith(tasks)):
                         notes = f"## Meeting Summary\nText.\n\n{notes}"
@@ -345,7 +402,7 @@ class NothingIsLostTests(unittest.TestCase):
                         self.assertEqual(*(len(collect_meetings.open_actions(collect_meetings.split_sections(text), ""))
                                            for text in (notes, rendered[0])))
 
-    def test_a_toggle_and_a_callout_stay_whole_in_every_other_section(self):
+    def test_a_toggle_and_a_callout_stay_whole_in_every_other_section(self) -> None:
         for block in (self.TOGGLE, "> [!NOTE]\n> Not before Friday"):
             for heading in ("## Meeting Summary", "### Discussion Points", "### Notable Quotes", "### Risks"):
                 for before in ("", "- **Topic:** see\n", "- one\n", "#### **Topic**\n***\n"):
@@ -354,11 +411,11 @@ class NothingIsLostTests(unittest.TestCase):
                         self.assertIn(block, rendered[0])
                         self.assertStable(rendered)
 
-    def test_a_quote_below_the_quotes_keeps_its_speaker(self):
+    def test_a_quote_below_the_quotes_keeps_its_speaker(self) -> None:
         self.assertIn("**Taylor**\n- > We ship",
                       render("## Meeting Summary\nText.\n### Notable Quotes\n**Speaker 1**\n> We ship")[0])
 
-    def test_a_block_below_a_topic_moves_as_a_whole(self):
+    def test_a_block_below_a_topic_moves_as_a_whole(self) -> None:
         code = "```yaml\na:\n  b:\n    c: 1\n```"
         indented = code.replace("\n", "\n  ")
         for given in (code, "  " + indented):
@@ -367,15 +424,16 @@ class NothingIsLostTests(unittest.TestCase):
                 self.assertIn(f"#### **Topic**\n***\nsee\n{code}", rendered[0])
                 self.assertStable(rendered)
 
-    def test_no_word_is_lost_in_any_mix_of_shapes(self):
+    def test_no_word_is_lost_in_any_mix_of_shapes(self) -> None:
         headings = ("## Meeting Summary", "### In Short", "## Action Items", "### Discussion Points", "### Topic",
                     "### Decisions Made", "### Notable Quotes", "### Meeting Feedback", "## Sentiment & Tone",
                     "### Blockers", "## Risks", "### Did well", "#### Deeper", "### Written notes", "")
-        shapes = ("- {}", "  - {}", "{}", "1. {}", "- [ ] **Speaker 1:** {}", "- [x] {}", "**{}**", "- **Topic {}:** body",
-                  "**Did well**\n{}", "| {} | b |", '- "{}" (Speaker 2)', "", "***", "> {}", "Did well: {}", "- [ ]",
-                  "2. [x] **Sam:** {}", "15. {}", "```\n---\n## {}\n```", "```",
-                  "<details>\n<summary>{}</summary>\n\n## In it\n---\n- [ ] a\n  - b\n</details>", "<details>", "</details>",
-                  "> [!NOTE]\n> {}", "{}\n====", "- - -", "a | b\n--- | ---\n{} | d", "<div>{}</div>", "![{}](a.png)")
+        shapes = ("- {}", "  - {}", "{}", "1. {}", "- [ ] **Speaker 1:** {}", "- [x] {}", "**{}**",
+                  "- **Topic {}:** body", "**Did well**\n{}", "| {} | b |", '- "{}" (Speaker 2)', "", "***",
+                  "> {}", "Did well: {}", "- [ ]", "2. [x] **Sam:** {}", "15. {}", "```\n---\n## {}\n```", "```",
+                  "<details>\n<summary>{}</summary>\n\n## In it\n---\n- [ ] a\n  - b\n</details>", "<details>",
+                  "</details>", "> [!NOTE]\n> {}", "{}\n====", "- - -", "a | b\n--- | ---\n{} | d", "<div>{}</div>",
+                  "![{}](a.png)")
         # A fixed walk through the mixes, so a failure repeats.
         state = 1
         for case in range(1500):
@@ -393,8 +451,13 @@ class NothingIsLostTests(unittest.TestCase):
             self.assertEqual(body, again, notes)
 
 
+# ───────────────────────────────────────────────────────────────
+# 5. SELECT ALL TESTS
+# ───────────────────────────────────────────────────────────────
+
+
 class SelectAllTests(unittest.TestCase):
-    def test_selection_widens_until_every_live_meeting_is_covered(self):
+    def test_selection_widens_until_every_live_meeting_is_covered(self) -> None:
         first = [{"id": number} for number in range(1, 10001)]
         second = [{"id": 10001}, {"id": 2}]
         with mock.patch.object(rs, "run_cli", side_effect=[{"data": first}, {"data": second}]) as run:
@@ -408,8 +471,14 @@ class SelectAllTests(unittest.TestCase):
         ])
 
 
+# ───────────────────────────────────────────────────────────────
+# 6. WRITE TESTS
+# ───────────────────────────────────────────────────────────────
+
+
 class WriteTests(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
+        """Make an invented library with one meeting."""
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name).resolve() / "made up" / "transcriber.db"
@@ -420,23 +489,33 @@ class WriteTests(unittest.TestCase):
                         ("## Meeting Summary\nText.\n## Decisions Made\n- one",))
         self.db.commit()
 
-    def run_script(self, *options, edit_at=""):
+    def run_script(self, *options: str, edit_at: str = "") -> subprocess.CompletedProcess:
+        """Run render_summary.py as a subprocess against the invented library.
+
+        Args:
+            options: The command-line options after the script name
+            edit_at: The value of STAND_IN_EDIT_AT for the stand-in cli
+
+        Returns:
+            The finished process with its captured output
+        """
         return subprocess.run(
             [sys.executable, "-I", str(ROOT / "scripts" / "render_summary.py"), *options, "--db-path", str(self.path),
              "--cli", str(ROOT / "tests" / "stand_in_cli.py")],
             capture_output=True, text=True, env={**os.environ, "STAND_IN_EDIT_AT": edit_at})
 
-    def notes(self):
+    def notes(self) -> str:
+        """Read the formatted notes of meeting 1 from the invented library."""
         return self.db.execute("SELECT formatted_notes FROM meetings WHERE id=1").fetchone()[0]
 
-    def test_a_write_backs_up_and_reads_back(self):
+    def test_a_write_backs_up_and_reads_back(self) -> None:
         done = self.run_script("1", "--write")
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn("### Decisions Made\n***\n- one", self.notes())
         backup = next(self.path.parent.glob("notes-backup-1-*.md"))
         self.assertEqual(backup.read_text(), "## Meeting Summary\nText.\n## Decisions Made\n- one")
 
-    def test_an_id_beside_all_changes_nothing(self):
+    def test_an_id_beside_all_changes_nothing(self) -> None:
         before = self.notes()
         for options in (("1", "--all"), ("--all", "--wait-for", "1"), ("1", "--wait-for", "1")):
             with self.subTest(options=options):
@@ -444,13 +523,13 @@ class WriteTests(unittest.TestCase):
                 self.assertEqual(done.returncode, 2)
                 self.assertEqual(self.notes(), before)
 
-    def test_an_edit_made_while_rendering_is_not_overwritten(self):
+    def test_an_edit_made_while_rendering_is_not_overwritten(self) -> None:
         done = self.run_script("1", "--write", edit_at="2")
         self.assertEqual(done.returncode, 1)
         self.assertIn("changed while it was rendered", done.stderr)
         self.assertEqual(self.notes(), "## Meeting Summary\nText.\n## Decisions Made\n- one\n- typed meanwhile")
 
-    def test_the_hook_waits_again_after_such_an_edit(self):
+    def test_the_hook_waits_again_after_such_an_edit(self) -> None:
         # The first read notes the text, the second finds it quiet, the third is the check before the write.
         done = self.run_script("--wait-for", "1", "--settle-seconds", "0", "--poll-seconds", "0.2", edit_at="3")
         self.assertEqual(done.returncode, 0, done.stderr)

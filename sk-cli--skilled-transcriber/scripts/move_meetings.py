@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# MODULE: SKILLED TRANSCRIBER FOLDER MOVE
+# COMPONENT: SKILLED TRANSCRIBER FOLDER MOVE
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 
@@ -10,14 +10,15 @@ New work uses transcriber-cli folders file, which has its own backup and read-ba
 
 Usage: python3 -I move_meetings.py --to "Folder" [--dry-run] [--db PATH] ID [ID ...]
        python3 -I move_meetings.py --to "Parent / Child" ID [ID ...]
-Output: one line per meeting, old folder -> new folder; exit 0 on success,
-        also a dry run, which writes nothing, 1 on a refusal before the write
-        (Skilled Transcriber running, unknown folder or id) or a read-back that
-        does not match after the write, 2 on a command-line usage error from argparse.
+Output: one line per meeting, old folder -> new folder. Exit 0 on success,
+        also on a dry run, which writes nothing. Exit 1 on a refusal before the
+        write (Skilled Transcriber running, unknown folder or id) or on a read-back
+        that does not match after the write. Exit 2 on a command-line usage error
+        from argparse.
 
 Options:
     --to        Target folder name, or a "Parent / Child" path when names repeat.
-    --dry-run   Show what would move; write nothing and skip the backup.
+    --dry-run   Show what would move. Write nothing and skip the backup.
     --db        Another transcriber.db, for testing on a copy. The backup lands beside it.
 """
 
@@ -98,7 +99,8 @@ def check_schema(db: sqlite3.Connection) -> None:
         have = {row[1] for row in db.execute(f"PRAGMA table_info({table})")}
         missing = needed - have
         if missing:
-            fail(f"Skilled Transcriber's database changed: {table} lacks {sorted(missing)}. Re-read the schema before writing.")
+            fail(f"Skilled Transcriber's database changed: {table} lacks {sorted(missing)}. "
+                 "Re-read the schema before writing.")
 
 
 def folder_paths(db: sqlite3.Connection) -> Dict[int, str]:
@@ -142,7 +144,8 @@ def resolve_folder(paths: Dict[int, str], target: str) -> int:
         return by_name[0]
     if len(by_name) > 1:
         fail(f"{target!r} matches several folders: {[paths[f] for f in by_name]}. Use the 'Parent / Child' path.")
-    fail(f"no folder named {target!r}. Folders: {sorted(paths.values())}. Create it with transcriber-cli folders create on the operator's ask.")
+    fail(f"no folder named {target!r}. Folders: {sorted(paths.values())}. "
+         "Create it with transcriber-cli folders create on the operator's ask.")
     return -1
 
 
@@ -182,7 +185,8 @@ def move(target: str, ids: List[int], dry_run: bool, db_path: Path) -> None:
     if not db_path.exists():
         fail(f"Skilled Transcriber database not found at {db_path}")
     if not dry_run and is_live_library(db_path) and transcriber_running():
-        fail("Skilled Transcriber is running. Quit it first: osascript -e 'tell application \"Skilled Transcriber\" to quit'")
+        fail("Skilled Transcriber is running. Quit it first: "
+             "osascript -e 'tell application \"Skilled Transcriber\" to quit'")
     db = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True) if dry_run else sqlite3.connect(db_path)
     check_schema(db)
     paths = folder_paths(db)

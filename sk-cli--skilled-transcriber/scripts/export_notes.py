@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# MODULE: SKILLED TRANSCRIBER NOTES EXPORT INTO THE FOLDER TREE
+# COMPONENT: SKILLED TRANSCRIBER NOTES EXPORT INTO THE FOLDER TREE
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 
 """
 Write each meeting's notes as Markdown into a tree under meeting-notes/ that
-mirrors the folders in Skilled Transcriber, in the same header-and-footer format as its own auto-export, except that for structured notes of a non-Granola meeting beginning ## Raw Transcript the app also resolves speaker labels and appends ---, ## Raw Transcript and the whole transcript when lines are missing, which render() does not write.
-Skilled Transcriber writes every new export flat into meeting-notes/; this script puts it in
-its folder, and rewrites exports after the notes were edited.
+mirrors the folders in Skilled Transcriber, in the same header-and-footer format
+as its own auto-export. One exception: for structured notes of a non-Granola
+meeting beginning ## Raw Transcript the app also resolves speaker labels and
+appends ---, ## Raw Transcript and the whole transcript when lines are missing,
+which render() does not write. Skilled Transcriber writes every new export flat
+into meeting-notes/. This script puts it in its folder and rewrites exports after
+the notes were edited.
 
 A file is replaced, moved or removed only when its bytes are, at that moment, the ones this
 script or the app last wrote for the same meeting. A stored hash with the meeting's id and
-start tells, and so does an exact byte-for-byte match with a fresh render of exactly one
+start tells. So does an exact byte-for-byte match with a fresh render of exactly one
 meeting. Every other file stays where it is, also one that was edited by hand or got a name
-of your own, and the new export takes a free name. A page the app wrote because a
+of your own. The new export takes a free name. A page the app wrote because a
 summary failed never replaces anything. The hashes are in a small record in the export
-folder, and in the app's own index of its exports.
+folder and in the app's own index of its exports.
 
 Usage: export_notes.py (--all | --sweep | --wait-for ID) [--dry-run] [--timeout S] [--db PATH] [--out DIR]
 Output: one line per file written, moved or left in place, then a summary line.
@@ -70,8 +74,8 @@ FOOTER = FOOTER_PATH.read_text(encoding="utf-8")
 INDEX_NAME = "meeting-markdown-export-index.json"
 
 # This script's own record, in the export folder. Each line is a JSON list with a hash of the file, the
-# meeting's id, its start in seconds, the kind, the state and hashes of the places it was seen in, or a hash
-# of an entry of the app's index with the entry's key. It never holds a title, a path or text.
+# meeting's id, its start in seconds, the kind, the state and hashes of the places it was seen in or a
+# hash of an entry of the app's index with the entry's key. It never holds a title, a path or text.
 RECORD_NAME = ".notes-export-record.jsonl"
 
 # What an export holds. Only the first kind may be replaced or removed.
@@ -253,13 +257,26 @@ class Record:
             self.unsaved.append(json.dumps([digest, *m, kind, state, *sorted(places)]))
 
     def mark(self, key: str, mark: str) -> None:
-        """Note the entry of the app's index that has this key now."""
+        """Note the entry of the app's index that has this key now.
+
+        Args:
+            key: The entry's key in the app's index, such as "42.md".
+            mark: The hash of the entry as it stands now.
+        """
         if self.marks.get(key) != mark:
             self.marks[key] = mark
             self.unsaved.append(json.dumps([mark, key]))
 
     def names(self, digest: str, state: str = LAST) -> Set[Tuple[Owner, str]]:
-        """Return each meeting and kind these bytes have this state for."""
+        """Return each meeting and kind these bytes have this state for.
+
+        Args:
+            digest: The hash of the bytes.
+            state: LAST or GONE.
+
+        Returns:
+            The (meeting, kind) pairs carrying that state, as a set.
+        """
         return {((number, second), kind) for (number, second, kind), known in self.rows.get(digest, {}).items()
                 if known == state}
 
@@ -338,7 +355,14 @@ class Library:
                 self.by_header.setdefault((m.title, date), []).append(m)
 
     def spot(self, path: Path) -> str:
-        """Return a hash of a place in the export folder, the same after the whole folder moved."""
+        """Return a hash of a place in the export folder, the same after the whole folder moved.
+
+        Args:
+            path: The file whose place is hashed.
+
+        Returns:
+            The first 16 hex characters of the hash of its folded relative path.
+        """
         place = os.path.relpath(claimed(path), fold(os.path.realpath(self.out)))
         return hashlib.sha256(place.encode("utf-8", "replace")).hexdigest()[:16]
 
@@ -609,6 +633,12 @@ def marked_ids(db: sqlite3.Connection) -> set:
     """Ids of the meetings marked Do not share. An older library has no column, so it has none.
 
     A read that fails raises, so nothing is written or printed when the mark is in doubt.
+
+    Args:
+        db: An open connection to the library.
+
+    Returns:
+        The marked meeting ids, as a set.
     """
     if "do_not_share" not in {column[1] for column in db.execute("PRAGMA table_info(meetings)")}:
         return set()
@@ -642,7 +672,8 @@ def load_library(db_path: Path, out: Path) -> Library:
         try:
             meetings.append(Meeting(row[:9], paths.get(row[9], "") if row[9] is not None else ""))
         except (AttributeError, ValueError):
-            print(f"Warning: meeting {row[0]} has no readable start time, so its export stays as it is", file=sys.stderr)
+            print(f"Warning: meeting {row[0]} has no readable start time, "
+                  "so its export stays as it is", file=sys.stderr)
     for (start,) in deleted:
         try:
             minutes.add(int(parse_start(start).timestamp() // 60))
@@ -658,7 +689,15 @@ def load_library(db_path: Path, out: Path) -> Library:
 
 
 def is_typed(m: Meeting, export: ExportFile) -> bool:
-    """Report whether an export holds exactly the notes the operator typed."""
+    """Report whether an export holds exactly the notes the operator typed.
+
+    Args:
+        m: The meeting.
+        export: The export read from disk.
+
+    Returns:
+        True when the export body is the written notes, word for word.
+    """
     return bool(m.written.strip()) and export.body.strip() == m.written.strip()
 
 
@@ -680,7 +719,15 @@ def can_show(clock: int, minute: int) -> bool:
 
 
 def written_now(library: Library, export: ExportFile) -> List[Meeting]:
-    """List the meetings whose export render() would produce with these very bytes."""
+    """List the meetings whose export render() would produce with these very bytes.
+
+    Args:
+        library: The library, indexed by header.
+        export: The export read from disk.
+
+    Returns:
+        The meetings whose title and shown date match and whose render is byte-identical.
+    """
     return [m for m in library.by_header.get((export.title, export.date), [])
             if export.text == render(m, export.shown_date)]
 
@@ -688,7 +735,7 @@ def written_now(library: Library, export: ExportFile) -> List[Meeting]:
 def recognised(library: Library, export: ExportFile, found: List[Meeting]) -> bool:
     """Report whether a file no hash knows counts as written by this script, because it would write the same.
 
-    That is how exports from before the record, and those of an app whose index has no hash, become known.
+    That is how exports from before the record and those of an app whose index has no hash become known.
 
     Args:
         library: The library.
@@ -696,7 +743,7 @@ def recognised(library: Library, export: ExportFile, found: List[Meeting]) -> bo
         found: The meetings from written_now().
 
     Returns:
-        False when no or several meetings fit, when the text is the operator's typed notes, or when a
+        False when no or several meetings fit, when the text is the operator's typed notes or when a
         deleted meeting or another one with the title can have shown this date and time.
     """
     if len(found) != 1 or is_typed(found[0], export):
@@ -709,9 +756,9 @@ def recognised(library: Library, export: ExportFile, found: List[Meeting]) -> bo
 def prove(library: Library, export: ExportFile) -> Found:
     """Tell for which meeting this script or the app last wrote the bytes of a file.
 
-    A stored hash proves it, with the meeting's id and start, and so does an exact byte-for-byte
-    match with a fresh render of exactly one meeting. The header does not: the operator can have
-    changed the text below it, and two meetings can share a title and a time. Bytes that were written
+    A stored hash proves it with the meeting's id and start. So does an exact byte-for-byte match
+    with a fresh render of exactly one meeting. The header does not: the operator can have
+    changed the text below it. Two meetings can share a title and a time. Bytes that were written
     for several meetings, for a deleted one or before a later version prove nothing.
 
     Args:
@@ -722,6 +769,14 @@ def prove(library: Library, export: ExportFile) -> Found:
         The file with its meeting and kind, or with the reason why it stays.
     """
     def stays(reason: str) -> Found:
+        """Build the Found for a file that stays, with the reason why.
+
+        Args:
+            reason: The one-line reason, one of the REASON constants.
+
+        Returns:
+            A Found without a meeting, of kind OTHER.
+        """
         return Found(export, None, OTHER, reason)
 
     if export.own_name:
@@ -755,25 +810,54 @@ def prove(library: Library, export: ExportFile) -> Found:
 
 
 def fold(name: str) -> str:
-    """Return a name without case and accents, the widest sense in which two names can be the same."""
+    """Return a name without case and accents, the widest sense in which two names can be the same.
+
+    Args:
+        name: The file or folder name.
+
+    Returns:
+        The name folded to lower case without accents.
+    """
     plain = unicodedata.normalize("NFKD", unicodedata.normalize("NFKD", name).casefold())
     return "".join(c for c in plain if not unicodedata.combining(c))
 
 
 def overlaps(one: Path, other: Path) -> bool:
-    """Report whether two folders are the same or one lies in the other, on disk and not by their spelling."""
+    """Report whether two folders are the same or one lies in the other, on disk and not by their spelling.
+
+    Args:
+        one: The first folder.
+        other: The second folder.
+
+    Returns:
+        True when the real paths nest or coincide.
+    """
     one, other = Path(os.path.realpath(one)), Path(os.path.realpath(other))
     return (any(same_place(folder, other) for folder in (one, *one.parents))
             or any(same_place(one, folder) for folder in other.parents))
 
 
 def claimed(path: Path) -> str:
-    """Return the folded path as it is on disk, so two links to one folder give a file one name."""
+    """Return the folded path as it is on disk, so two links to one folder give a file one name.
+
+    Args:
+        path: The path to fold.
+
+    Returns:
+        The real parent path joined with the name, folded.
+    """
     return fold(os.path.join(os.path.realpath(path.parent), path.name))
 
 
 def names_in(folder: Path) -> List[str]:
-    """List the names in a folder, none when it is not there yet."""
+    """List the names in a folder, none when it is not there yet.
+
+    Args:
+        folder: The folder to list.
+
+    Returns:
+        The entry names or an empty list when the folder cannot be read.
+    """
     try:
         return os.listdir(folder)
     except OSError:
@@ -803,7 +887,15 @@ def is_free(path: Path, taken: Set[str], own: FrozenSet[str] = frozenset()) -> b
 
 
 def same_place(one: Path, other: Path) -> bool:
-    """Report whether two paths name one file or folder on disk."""
+    """Report whether two paths name one file or folder on disk.
+
+    Args:
+        one: The first path.
+        other: The second path.
+
+    Returns:
+        True when both exist and are the same file, False on any error.
+    """
     try:
         return os.path.samefile(one, other)
     except OSError:
@@ -857,7 +949,14 @@ def scan(library: Library) -> List[Found]:
 
 
 def with_summary(found: List[Found]) -> Set[int]:
-    """Return the meetings that have an export with a summary."""
+    """Return the meetings that have an export with a summary.
+
+    Args:
+        found: The exports from scan().
+
+    Returns:
+        The ids of meetings with a proven notes export that is not a failed page.
+    """
     return {f.meeting.id for f in found if f.meeting is not None and f.kind == NOTES and not f.export.failed}
 
 
@@ -913,7 +1012,8 @@ def targets(library: Library, out: Path, found: List[Found], wanted: Set[int],
         present = next((spot[2] for spot in sorted(same) if claimed(spot[2]) not in taken), None)
         while present is None and not is_free(path, taken, own):
             if claimed(path) not in taken:
-                holder = next((path.with_name(name) for name in names_in(folder) if fold(name) == fold(path.name)), path)
+                holder = next((path.with_name(name) for name in names_in(folder)
+                               if fold(name) == fold(path.name)), path)
                 why = reasons.get(holder, f"not proven to be the notes export of meeting {m.id}")
                 held[holder] = f"kept    {holder.relative_to(out)}: {why}, and meeting {m.id} takes the next number"
             path, n = folder / f"{base}-{n}-notes.md", n + 1
@@ -1003,7 +1103,7 @@ def change(library: Library, m: Meeting, source: Union[Path, str], target: Optio
 
     Raises:
         Stays: When a file is not proven to be this meeting's own, or a page without a summary would replace one.
-        OSError: When the disk refuses, another file took the name, or the record of what goes cannot be saved.
+        OSError: When the disk refuses, another file took the name or the record of what goes cannot be saved.
     """
     draft, owner, record, until_now = None, (m.id, m.second), library.record, []
     # Each file that goes or moves, with the hash of what was proven.
@@ -1179,7 +1279,14 @@ def sweep(library: Library, out: Path, dry_run: bool) -> Tuple[List[str], int]:
 
 
 def left_out_line(meeting_id: int) -> str:
-    """The report line of a meeting marked Do not share."""
+    """The report line of a meeting marked Do not share.
+
+    Args:
+        meeting_id: The meeting's id.
+
+    Returns:
+        The line saying no file is written and earlier files stay.
+    """
     return f"left out meeting {meeting_id}: marked Do not share, so no file is written and earlier files stay"
 
 
@@ -1315,7 +1422,8 @@ def main() -> int:
         0 when every export is in place, 1 when a file could not be placed or on an error, 2 when a
         copy of the library would work in the live export folder.
     """
-    parser = argparse.ArgumentParser(description="Export Skilled Transcriber notes into a tree that mirrors its folders.")
+    parser = argparse.ArgumentParser(
+        description="Export Skilled Transcriber notes into a tree that mirrors its folders.")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--all", action="store_true")
     action.add_argument("--sweep", action="store_true")

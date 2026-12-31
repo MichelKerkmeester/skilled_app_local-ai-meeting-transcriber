@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# MODULE: CANONICAL MEETING SUMMARY RENDERER
+# COMPONENT: CANONICAL MEETING SUMMARY RENDERER
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 
 """
 Render a Skilled Transcriber meeting summary in the canonical Meeting format.
 
-The canonical body has the seven top-level sections of the Meeting
-template in this order: Meeting Summary, In Short, Action Items, Discussion
-Points, Decisions Made, Notable Quotes and Meeting Feedback.  The document view adds
-the meeting header (date, title, Date/Duration/Words/Template) and the
-section dividers used by the reference markdown.
+The canonical body has the seven top-level sections of the Meeting template in
+this order: Meeting Summary, In Short, Action Items, Discussion Points,
+Decisions Made, Notable Quotes and Meeting Feedback. The document view adds the
+meeting header (date, title, Date/Duration/Words/Template) and the section
+dividers used by the reference markdown.
 
-No text is dropped.  Sections of the other template keep their place in the order,
-sections the template does not know follow at the end, and the operator's written
-notes stay last, word for word.  A list the renderer cannot repeat faithfully keeps
-its own lines.  A failed summary, and notes of another template with sections of its
-own, are left as they are.
+No text is dropped. Sections of the other template keep their place in the
+order, sections the template does not know follow at the end and the operator's
+written notes stay last, word for word. A list the renderer cannot repeat
+faithfully keeps its own lines. A failed summary, and notes of another template
+with sections of its own, are left as they are.
 
 Usage: render_summary.py ID [--scope document|body] [--output PATH]
        render_summary.py --input FILE [--speakers-json F]
@@ -25,24 +25,30 @@ Usage: render_summary.py ID [--scope document|body] [--output PATH]
        render_summary.py --all [--write] [--dry-run]
        render_summary.py --wait-for ID [--settle-seconds N]
 
+Output: the rendered document or body on stdout or in the file --output names.
+        Warnings and write results go to stderr. Exit codes are listed below.
+
 Options:
     --input FILE       Read a saved `transcriber-cli meetings get ID` JSON envelope
                        instead of calling transcriber-cli.
     --speakers-json F  Read a saved `transcriber-cli speakers show ID` envelope.
     --mentions FILE    Optional JSON map from owner/speaker name to the line
                        used as its group header (for example a ClickUp
-                       mention).  Without it the header is bold plain text.
+                       mention). Without it the header is bold plain text.
     --scope            document (default) or body.
     --output PATH      Write the rendered text to a file instead of stdout.
     --write            Update the meeting's formattedNotes through
                        `transcriber-cli meetings update-notes`, after saving the
                        previous notes as notes-backup-ID-YYYY-MM-DD.md.
-    --all              Render or write every live meeting whose notes hold a summary heading (Meeting Summary, Key Discussion Points, Discussion Points, Progress Updates or Action Items). Other meetings are skipped.
+    --all              Render or write every live meeting whose notes hold a
+                       summary heading (Meeting Summary, Key Discussion Points,
+                       Discussion Points, Progress Updates or Action Items).
+                       Other meetings are skipped.
     --exclude ID       Skip this meeting ID with --all (repeatable).
     --dry-run          Print what would change without writing.
     --wait-for ID      Wait until a meeting is completed and its transcript and
                        notes stay unchanged for --settle-seconds, then render
-                       and write if needed.  Used by the post-meeting hook.
+                       and write if needed. Used by the post-meeting hook.
     --settle-seconds   Quiet period for --wait-for (default 30).
     --poll-seconds N   Poll interval for --wait-for in seconds (default 2.0).
     --timeout          Maximum wait for --wait-for in seconds (default 900).
@@ -54,6 +60,7 @@ Exit codes:
     0 success or nothing to change
     1 an error (bad input, render or write verification failed)
     2 a usage error
+    12 a meeting marked Do not share would be written to a file
 """
 
 import argparse
@@ -67,7 +74,11 @@ import tempfile
 import time
 from datetime import date, datetime
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Set, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
+
+# ───────────────────────────────────────────────────────────────
+# 1. CONFIGURATION
+# ───────────────────────────────────────────────────────────────
 
 DEFAULT_CLI = "/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli"
 DEFAULT_SUPPORT = Path.home() / "Library/Application Support/Skilled Transcriber"
@@ -118,7 +129,7 @@ DOCUMENT_HEADER = tuple(map(re.compile, (
 TOGGLE_START_RE = re.compile(r"^\s*<details", re.IGNORECASE)
 TOGGLE_END_RE = re.compile(r"</details>", re.IGNORECASE)
 # Lines that are no list item and no text: a table row, a code fence, an image, HTML but for the marks the app
-# puts inside a line, a callout, and a line without any word, such as a rule or the line below a heading.
+# puts inside a line, a callout and a line without any word, such as a rule or the line below a heading.
 _OWN_BLOCK = r"\||```|~~~|!\[|<(?!/?(?:span|a|u)\b)[/!a-z]|>\s*\[!|[^\w\s][^\w]*$"
 QUOTES_BLOCK_RE = re.compile(rf"^\s*(?:{_OWN_BLOCK})", re.IGNORECASE)
 # A quote is one too, except below Notable Quotes.
@@ -140,9 +151,15 @@ FEEDBACK_LABELS = {
 }
 _LABELS = "|".join(re.escape(label) for label in sorted(FEEDBACK_LABELS, key=len, reverse=True))
 FEEDBACK_LABEL_RE = re.compile(
-    rf"^(?:[-*+]\s+)?(?:\*\*({_LABELS})\s*:?\s*\*\*\s*:?|({_LABELS})\s*:|#{{3,6}}\s+\**({_LABELS})\s*:?\**\s*:?$)\s*(.*)$",
+    rf"^(?:[-*+]\s+)?(?:\*\*({_LABELS})\s*:?\s*\*\*\s*:?|({_LABELS})\s*:"
+    rf"|#{{3,6}}\s+\**({_LABELS})\s*:?\**\s*:?$)\s*(.*)$",
     re.IGNORECASE)
 OWNER_WORDS = frozenset(("unassigned", "none", "team"))
+
+
+# ───────────────────────────────────────────────────────────────
+# 2. NOTES PARSING
+# ───────────────────────────────────────────────────────────────
 
 
 class NotesChangedError(RuntimeError):
@@ -162,12 +179,26 @@ class ParsedNotes:
 
 
 def is_divider(line: str) -> bool:
-    """Return True for a markdown divider line."""
+    """Return True for a markdown divider line.
+
+    Args:
+        line: The line to test.
+
+    Returns:
+        True for a line of three or more *, - or _ marks.
+    """
     return bool(DIVIDER_RE.match(line.strip()))
 
 
 def is_empty_heading(line: str) -> bool:
-    """Return True for a heading with no text."""
+    """Return True for a heading with no text.
+
+    Args:
+        line: The line to test.
+
+    Returns:
+        True for a ## to ###### line with nothing after the marks.
+    """
     return bool(EMPTY_HEADING_RE.match(line.strip()))
 
 
@@ -175,6 +206,12 @@ def in_block(lines: Sequence[str]) -> List[bool]:
     """Report for each line whether it belongs to a code block or a toggle, its first and last line included.
 
     A block that never closes hides nothing, or it would swallow every section after it.
+
+    Args:
+        lines: The lines to scan.
+
+    Returns:
+        One flag per line, True inside a fence or a toggle.
     """
     flags = [False] * len(lines)
     fences = [(index, m.group(1), m.group(2).strip()) for index, m in enumerate(map(FENCE_RE.match, lines)) if m]
@@ -196,13 +233,27 @@ def in_block(lines: Sequence[str]) -> List[bool]:
 
 
 def block_lines(lines: Sequence[str]) -> List[str]:
-    """Return the lines of the code blocks and toggles, without the indentation a layout may change."""
+    """Return the lines of the code blocks and toggles, without the indentation a layout may change.
+
+    Args:
+        lines: The lines to scan.
+
+    Returns:
+        The stripped lines that in_block() flags.
+    """
     split = "\n".join(lines).split("\n")
     return [line.strip() for line, kept in zip(split, in_block(split)) if kept]
 
 
 def clean_content(lines: Sequence[str]) -> List[str]:
-    """Strip divider and empty spacer-heading lines, keeping other lines and every code block and toggle."""
+    """Strip divider and empty spacer-heading lines, keeping other lines and every code block and toggle.
+
+    Args:
+        lines: The lines to clean.
+
+    Returns:
+        The lines without dividers and empty headings.
+    """
     out: List[str] = []
     for line, code in zip(lines, in_block(lines)):
         line = line.rstrip()
@@ -213,7 +264,14 @@ def clean_content(lines: Sequence[str]) -> List[str]:
 
 
 def trim_blank_lines(lines: List[str]) -> List[str]:
-    """Drop leading and trailing blank lines and collapse long blank runs outside code and toggles."""
+    """Drop leading and trailing blank lines and collapse long blank runs outside code and toggles.
+
+    Args:
+        lines: The lines to trim.
+
+    Returns:
+        The lines without edge blanks and with single blank runs.
+    """
     while lines and not lines[0].strip():
         lines = lines[1:]
     while lines and not lines[-1].strip():
@@ -232,7 +290,14 @@ def trim_blank_lines(lines: List[str]) -> List[str]:
 
 
 def note_lines(notes: str) -> List[str]:
-    """Split notes into lines, whichever line ending they were saved with."""
+    """Split notes into lines, whichever line ending they were saved with.
+
+    Args:
+        notes: The raw notes text.
+
+    Returns:
+        The lines, with any CR line ending turned into LF.
+    """
     return notes.replace("\r\n", "\n").replace("\r", "\n").split("\n")
 
 
@@ -287,8 +352,15 @@ def split_sections(notes: str) -> ParsedNotes:
     return parsed
 
 
-def make_speaker_replacer(speaker_map: Dict[str, str]):
-    """Build a whole-label speaker-name replacement function."""
+def make_speaker_replacer(speaker_map: Dict[str, str]) -> Callable[[str], str]:
+    """Build a whole-label speaker-name replacement function.
+
+    Args:
+        speaker_map: The label to name mapping, from the speakers command.
+
+    Returns:
+        A function replacing whole labels in a line, or the identity when the map is empty.
+    """
     mapping = {k: v for k, v in speaker_map.items()
                if k and v and k != v}
     if not mapping:
@@ -299,6 +371,14 @@ def make_speaker_replacer(speaker_map: Dict[str, str]):
     )
 
     def replace(text: str) -> str:
+        """Replace whole labels in one line, leaving partial words alone.
+
+        Args:
+            text: The line to rewrite.
+
+        Returns:
+            The line with each known label swapped for its name.
+        """
         if not text:
             return text
         return pattern.sub(lambda m: mapping[m.group(0)], text)
@@ -309,8 +389,14 @@ def make_speaker_replacer(speaker_map: Dict[str, str]):
 def parse_items(lines: Sequence[str]) -> List[str]:
     """Turn a list section into item strings.
 
-    Supports bullets, numbered items, continuations, and paragraph lines without bullets.
+    Supports bullets, numbered items, continuations and paragraph lines without bullets.
     A numbered item keeps its number, and nested items stay on lines of their own.
+
+    Args:
+        lines: The section's lines.
+
+    Returns:
+        One string per item, continuations joined with newlines.
     """
     rows = [raw.expandtabs(4).rstrip() for raw in lines]
     indents = [len(m.group(1)) for m in map(ITEM_RE.match, rows) if m]
@@ -337,12 +423,26 @@ def parse_items(lines: Sequence[str]) -> List[str]:
 
 
 def bullet(item: str) -> str:
-    """Return the list line of one item from parse_items()."""
+    """Return the list line of one item from parse_items().
+
+    Args:
+        item: The item text.
+
+    Returns:
+        The item with its number kept, or prefixed with "- ".
+    """
     return item if NUMBERED_RE.match(item) else f"- {item}"
 
 
 def words(text: str) -> str:
-    """Return the words of a text with one space between them, for comparing layouts."""
+    """Return the words of a text with one space between them, for comparing layouts.
+
+    Args:
+        text: The text to reduce.
+
+    Returns:
+        The lower-case words, joined by single spaces.
+    """
     return " ".join(re.findall(r"\w+", text.lower()))
 
 
@@ -369,19 +469,42 @@ def keeps_every_word(source: Sequence[str], rendered: Sequence[str], ignored: Se
     return True
 
 
-def parse_summary(lines: Sequence[str], replace) -> str:
-    """Normalize the Meeting Summary paragraphs."""
+def parse_summary(lines: Sequence[str], replace: Callable[[str], str]) -> str:
+    """Normalize the Meeting Summary paragraphs.
+
+    Args:
+        lines: The section's lines.
+        replace: The speaker-name replacement, from make_speaker_replacer().
+
+    Returns:
+        The paragraphs as one text block.
+    """
     content = trim_blank_lines(clean_content(lines))
     return "\n".join(replace(line) for line in content).strip()
 
 
-def parse_in_short(lines: Sequence[str], replace) -> List[str]:
-    """Normalize the In Short bullet items."""
+def parse_in_short(lines: Sequence[str], replace: Callable[[str], str]) -> List[str]:
+    """Normalize the In Short bullet items.
+
+    Args:
+        lines: The section's lines.
+        replace: The speaker-name replacement, from make_speaker_replacer().
+
+    Returns:
+        The item texts.
+    """
     return [replace(item) for item in parse_items(lines)]
 
 
 def clean_owner(owner: str) -> str:
-    """Normalize an owner label."""
+    """Normalize an owner label.
+
+    Args:
+        owner: The raw label, bold marks and colon included.
+
+    Returns:
+        The plain name, or "Team" when it names nobody.
+    """
     value = owner.strip().strip("*").strip().rstrip(":").strip()
     if not value or value.lower() in ("unassigned", "none"):
         return "Team"
@@ -389,7 +512,14 @@ def clean_owner(owner: str) -> str:
 
 
 def parse_header_line(line: str) -> Optional[str]:
-    """Recognize a group header line and return its name."""
+    """Recognize a group header line and return its name.
+
+    Args:
+        line: The line to test.
+
+    Returns:
+        The owner or speaker name, or None when the line is no header.
+    """
     text = line.strip()
     if not text:
         return None
@@ -409,22 +539,36 @@ def parse_header_line(line: str) -> Optional[str]:
 
 
 def split_owner(text: str) -> Tuple[Optional[str], str]:
-    """Split `**Owner:** task` into the owner, or None, and the task."""
+    """Split `**Owner:** task` into the owner (or None) and the task.
+
+    Args:
+        text: The task line.
+
+    Returns:
+        (the owner name or None, the remaining task text).
+    """
     m = re.match(r"^\*\*([^*:]+?)\s*:\s*\*\*\s*(.*)$", text) or re.match(r"^\*\*([^*:]+?)\*\*\s*:\s*(.*)$", text)
     return (m.group(1).strip(), m.group(2).strip()) if m else (None, text)
 
 
-def parse_actions(lines: Sequence[str], replace) -> Tuple[List[dict], List[str]]:
+def parse_actions(lines: Sequence[str], replace: Callable[[str], str]) -> Tuple[List[dict], List[str]]:
     """Parse Action Items into grouped owner entries.
 
-    Every bullet, number and checkbox starts a task of its own, and so does a plain line that
+    Every bullet, number and checkbox starts a task of its own. So does a plain line that
     does not run on from a list item right above it.
+
+    Args:
+        lines: The section's lines.
+        replace: The speaker-name replacement, from make_speaker_replacer().
+
+    Returns:
+        (the task dicts with owner, done, text and cont, the warning lines).
     """
     items: List[dict] = []
     warnings: List[str] = []
     current_owner: Optional[str] = None
     current: Optional[dict] = None
-    # What the line above was part of: "bullet", "number", "text", or "" after a header or at the start.
+    # What the line above was part of: "bullet", "number", "text" or "" after a header or at the start.
     shape, after_blank = "", False
     # Below a checkbox a plain bullet is a detail. In a list without any it is an item itself.
     has_boxes = any(CHECKBOX_RE.match(line) for line in lines)
@@ -432,7 +576,13 @@ def parse_actions(lines: Sequence[str], replace) -> Tuple[List[dict], List[str]]
     base = min(indents) if indents else 0
 
     def start(text: str, done: bool, new_shape: str) -> None:
-        """Open a task with its own owner, the group's, or the team's."""
+        """Open a task with its own owner, the group's or the team's.
+
+        Args:
+            text: The task line, possibly with a **Owner:** prefix.
+            done: Whether its checkbox was ticked.
+            new_shape: What the line was: "bullet", "number" or "text".
+        """
         nonlocal current, shape
         owner, text = split_owner(text)
         current = {
@@ -493,7 +643,14 @@ def parse_actions(lines: Sequence[str], replace) -> Tuple[List[dict], List[str]]
 
 
 def parse_topic_bullet(text: str) -> Tuple[Optional[str], str]:
-    """Split a `**Topic:** body` bullet into topic and body."""
+    """Split a `**Topic:** body` bullet into topic and body.
+
+    Args:
+        text: The bullet text without its mark.
+
+    Returns:
+        (the topic or None, the body).
+    """
     m = re.match(r"^\*\*([^*:]+?)\s*:\s*\*\*\s*(.*)$", text)
     if not m:
         m = re.match(r"^\*\*([^*:]+?)\*\*\s*:\s*(.*)$", text)
@@ -503,15 +660,31 @@ def parse_topic_bullet(text: str) -> Tuple[Optional[str], str]:
 
 
 def dedent_line(line: str, amount: int) -> str:
-    """Remove up to `amount` leading spaces."""
+    """Remove up to `amount` leading spaces.
+
+    Args:
+        line: The line to dedent.
+        amount: The most spaces to remove.
+
+    Returns:
+        The line without leading spaces, up to amount of them.
+    """
     count = 0
     while count < len(line) and count < amount and line[count] == " ":
         count += 1
     return line[count:]
 
 
-def parse_discussion(lines: Sequence[str], replace) -> Tuple[List[dict], List[str]]:
-    """Parse Discussion Points into topic blocks, preserving plain fallback."""
+def parse_discussion(lines: Sequence[str], replace: Callable[[str], str]) -> Tuple[List[dict], List[str]]:
+    """Parse Discussion Points into topic blocks, preserving plain fallback.
+
+    Args:
+        lines: The section's lines.
+        replace: The speaker-name replacement, from make_speaker_replacer().
+
+    Returns:
+        (the topic blocks with topic and body, the warning lines).
+    """
     cleaned = clean_content(lines)
     fenced = in_block(cleaned)
     warnings: List[str] = []
@@ -548,6 +721,7 @@ def parse_discussion(lines: Sequence[str], replace) -> Tuple[List[dict], List[st
     loose: List[str] = []
 
     def flush() -> None:
+        """Close the current topic block, if any."""
         nonlocal current
         if current is not None:
             items.append(current)
@@ -598,7 +772,7 @@ def parse_discussion(lines: Sequence[str], replace) -> Tuple[List[dict], List[st
             blocks.append({"topic": replace(item["topic"]), "body": body})
         return blocks, warnings
 
-    # Fallback: no topic structure — keep the source bullets/paragraphs under
+    # Fallback: no topic structure. Keep the source bullets/paragraphs under
     # Discussion Points instead of inventing headings.
     if items:
         warnings.append("discussion points without bold topic headings; kept as bullets")
@@ -614,19 +788,41 @@ def parse_discussion(lines: Sequence[str], replace) -> Tuple[List[dict], List[st
     return blocks, warnings
 
 
-def parse_decisions(lines: Sequence[str], replace) -> List[str]:
-    """Normalize Decisions Made into bullet items."""
+def parse_decisions(lines: Sequence[str], replace: Callable[[str], str]) -> List[str]:
+    """Normalize Decisions Made into bullet items.
+
+    Args:
+        lines: The section's lines.
+        replace: The speaker-name replacement, from make_speaker_replacer().
+
+    Returns:
+        The item texts.
+    """
     return [replace(item) for item in parse_items(lines)]
 
 
-def parse_quotes(lines: Sequence[str], replace) -> Tuple[List[Tuple[str, List[str]]], List[str]]:
-    """Parse Notable Quotes into grouped (speaker, quotes) entries."""
+def parse_quotes(lines: Sequence[str], replace: Callable[[str], str]) -> Tuple[List[Tuple[str, List[str]]], List[str]]:
+    """Parse Notable Quotes into grouped (speaker, quotes) entries.
+
+    Args:
+        lines: The section's lines.
+        replace: The speaker-name replacement, from make_speaker_replacer().
+
+    Returns:
+        (the (speaker, quotes) pairs in first-seen order, the warning lines).
+    """
     warnings: List[str] = []
     groups: Dict[str, List[str]] = {}
     order: List[str] = []
     current_speaker: Optional[str] = None
 
     def add_quote(speaker: str, quote: str) -> None:
+        """Add one quote under its speaker, in first-seen order.
+
+        Args:
+            speaker: The speaker's name.
+            quote: The quote text, possibly empty.
+        """
         if speaker not in groups:
             groups[speaker] = []
             order.append(speaker)
@@ -665,8 +861,16 @@ def parse_quotes(lines: Sequence[str], replace) -> Tuple[List[Tuple[str, List[st
     return [(speaker, groups[speaker]) for speaker in order], warnings
 
 
-def parse_feedback(lines: Sequence[str], replace) -> Tuple[Dict[str, List[str]], List[str]]:
-    """Parse Meeting Feedback into its labelled parts."""
+def parse_feedback(lines: Sequence[str], replace: Callable[[str], str]) -> Tuple[Dict[str, List[str]], List[str]]:
+    """Parse Meeting Feedback into its labelled parts.
+
+    Args:
+        lines: The section's lines.
+        replace: The speaker-name replacement, from make_speaker_replacer().
+
+    Returns:
+        (the items per label, the warning lines).
+    """
     warnings: List[str] = []
     buckets: Dict[str, List[str]] = {
         "sentiment": [], "did_well": [], "could_improve": [], "unlabeled": [],
@@ -691,15 +895,36 @@ def parse_feedback(lines: Sequence[str], replace) -> Tuple[Dict[str, List[str]],
     return result, warnings
 
 
+# ───────────────────────────────────────────────────────────────
+# 3. RENDERING
+# ───────────────────────────────────────────────────────────────
+
+
 def header_for_group(name: str, mentions: Optional[Dict[str, str]]) -> str:
-    """Return the group header line for an owner or speaker."""
+    """Return the group header line for an owner or speaker.
+
+    Args:
+        name: The owner or speaker name.
+        mentions: The optional name to header-line map.
+
+    Returns:
+        The mention line when the name has one, else the bold name.
+    """
     if mentions and name in mentions:
         return str(mentions[name])
     return f"**{name}**"
 
 
 def grouped(groups: Sequence[Tuple[str, Sequence[str]]], mentions: Optional[Dict[str, str]]) -> List[str]:
-    """Return the lines of owner or speaker groups with a blank line between them."""
+    """Return the lines of owner or speaker groups with a blank line between them.
+
+    Args:
+        groups: The (name, entries) pairs in order.
+        mentions: The optional name to header-line map.
+
+    Returns:
+        The header and entry lines of every group.
+    """
     lines: List[str] = []
     for name, entries in groups:
         lines += ([""] if lines else []) + [header_for_group(name, mentions), *entries]
@@ -707,7 +932,15 @@ def grouped(groups: Sequence[Tuple[str, Sequence[str]]], mentions: Optional[Dict
 
 
 def action_lines(items: Sequence[dict], mentions: Optional[Dict[str, str]]) -> List[str]:
-    """Return the Action Items lines, grouped by owner in the order they appear."""
+    """Return the Action Items lines, grouped by owner in the order they appear.
+
+    Args:
+        items: The task dicts from parse_actions().
+        mentions: The optional name to header-line map.
+
+    Returns:
+        The checkbox lines under each owner's header.
+    """
     groups: Dict[str, List[str]] = {}
     for item in items:
         entries = groups.setdefault(item["owner"], [])
@@ -717,7 +950,14 @@ def action_lines(items: Sequence[dict], mentions: Optional[Dict[str, str]]) -> L
 
 
 def discussion_lines(blocks: Sequence[dict]) -> List[str]:
-    """Return the Discussion Points lines, one subheading per topic."""
+    """Return the Discussion Points lines, one subheading per topic.
+
+    Args:
+        blocks: The topic blocks from parse_discussion().
+
+    Returns:
+        The subheading, divider and body lines per block.
+    """
     lines: List[str] = []
     for block in blocks:
         if lines:
@@ -730,7 +970,14 @@ def discussion_lines(blocks: Sequence[dict]) -> List[str]:
 
 
 def feedback_lines(feedback: Dict[str, List[str]]) -> List[str]:
-    """Return the Meeting Feedback lines, unlabelled remarks first."""
+    """Return the Meeting Feedback lines, unlabelled remarks first.
+
+    Args:
+        feedback: The items per label, from parse_feedback().
+
+    Returns:
+        The bullet lines under each label that has items.
+    """
     lines = [bullet(item) for item in feedback["unlabeled"]]
     for label, key in (("Sentiment & Tone", "sentiment"), ("Did well", "did_well"),
                        ("Could improve", "could_improve")):
@@ -775,9 +1022,19 @@ def render_body(meeting: dict, speaker_map: Dict[str, str],
                 if not any(line.strip() for line in sections[key])]
     blocks: List[str] = []
 
-    def add(heading: str, source: List[str], build, ignored: Sequence[str] = (),
-            stands_alone=BLOCK_LINE_RE.match, mark: str = BULLET_MARK) -> None:
-        """Add one section, in its own lines when the layout would lose or merge something."""
+    def add(heading: str, source: List[str], build: Callable[[], Tuple[List[str], List[str]]],
+            ignored: Sequence[str] = (), stands_alone: Callable[[str], Any] = BLOCK_LINE_RE.match,
+            mark: str = BULLET_MARK) -> None:
+        """Add one section, in its own lines when the layout would lose or merge something.
+
+        Args:
+            heading: The section heading to emit.
+            source: The section's source lines.
+            build: Makes the rendered lines and warnings from the section.
+            ignored: Label texts the layout replaces by its own.
+            stands_alone: Tells whether a line must keep its own layout.
+            mark: The pattern of a list mark the layout may replace.
+        """
         content = trim_blank_lines(clean_content(source))
         if not content:
             return
@@ -797,26 +1054,41 @@ def render_body(meeting: dict, speaker_map: Dict[str, str],
         blocks.append(f"{heading}\n{DIVIDER}\n" + (only.group(1) if only else "\n".join(lines)))
 
     def nothing(_: str) -> bool:
-        """Say no line of this section needs its own layout."""
+        """Say no line of this section needs its own layout.
+
+        Args:
+            _: A line, ignored.
+        """
         return False
 
-    def items(key: str):
-        """Return a builder for a plain list section."""
+    def items(key: str) -> Callable[[], Tuple[List[str], List[str]]]:
+        """Return a builder for a plain list section.
+
+        Args:
+            key: The section key in parsed.sections.
+
+        Returns:
+            A function rendering the section as bullets, with no warnings.
+        """
         return lambda: ([bullet(replace(item)) for item in parse_items(sections[key])], [])
 
     def actions() -> Tuple[List[str], List[str]]:
+        """Render the Action Items section."""
         found, notices = parse_actions(sections["actions"], replace)
         return action_lines(found, mentions), notices
 
     def discussion() -> Tuple[List[str], List[str]]:
+        """Render the Discussion Points section."""
         found, notices = parse_discussion(sections["discussion"], replace)
         return discussion_lines(found), notices
 
     def quotes() -> Tuple[List[str], List[str]]:
+        """Render the Notable Quotes section."""
         found, notices = parse_quotes(sections["quotes"], replace)
         return grouped([(name, [f"- {quote}" for quote in said]) for name, said in found], mentions), notices
 
     def feedback() -> Tuple[List[str], List[str]]:
+        """Render the Meeting Feedback section."""
         found, notices = parse_feedback(own_feedback, replace)
         return feedback_lines(found), notices
 
@@ -863,6 +1135,12 @@ def duration_text(seconds: Optional[float]) -> str:
     """Format a duration for the Duration line of the canonical document.
 
     The form is the document's own, not the app export header's.
+
+    Args:
+        seconds: The meeting length.
+
+    Returns:
+        The length as '1h 30m', '27m 6s' or '45s'.
     """
     total = int(seconds or 0)
     hours, rest = divmod(total, 3600)
@@ -875,7 +1153,14 @@ def duration_text(seconds: Optional[float]) -> str:
 
 
 def local_start(meeting: dict) -> Optional[datetime]:
-    """Parse startTime into the Mac's local timezone."""
+    """Parse startTime into the Mac's local timezone.
+
+    Args:
+        meeting: The meeting record.
+
+    Returns:
+        The local start, or None when startTime is missing or unreadable.
+    """
     value = meeting.get("startTime")
     if not value:
         return None
@@ -886,17 +1171,40 @@ def local_start(meeting: dict) -> Optional[datetime]:
 
 
 def date_heading(start: datetime) -> str:
-    """Build the H1 day heading, for example `2026 - 15 December`."""
+    """Build the H1 day heading, for example `2026 - 15 December`.
+
+    Args:
+        start: The local start time.
+
+    Returns:
+        The year, day and month name.
+    """
     return f"{start.year} - {start.day} {MONTHS[start.month - 1]}"
 
 
 def date_line(start: datetime) -> str:
-    """Build the Date metadata line."""
+    """Build the Date metadata line.
+
+    Args:
+        start: The local start time.
+
+    Returns:
+        The day, month abbreviation, year and 24-hour time.
+    """
     return f"{start.day} {MONTH_ABBR[start.month - 1]} {start.year} at {start.strftime('%H:%M')}"
 
 
 def render_document(meeting: dict, body: str, word_count: Optional[int] = None) -> str:
-    """Build the full reference-layout markdown document."""
+    """Build the full reference-layout markdown document.
+
+    Args:
+        meeting: The meeting record.
+        body: The rendered notes body.
+        word_count: The word count to show, or None to count the notes.
+
+    Returns:
+        The header lines followed by the body.
+    """
     start = local_start(meeting)
     heading = date_heading(start) if start else (meeting.get("title") or "Meeting")
     dateline = date_line(start) if start else ""
@@ -917,13 +1225,37 @@ def render_document(meeting: dict, body: str, word_count: Optional[int] = None) 
     return header + "\n" + body if body else header.rstrip() + "\n"
 
 
+# ───────────────────────────────────────────────────────────────
+# 4. CLI ACCESS
+# ───────────────────────────────────────────────────────────────
+
+
 def cli_available(path: str) -> bool:
-    """Return whether the transcriber-cli path is executable."""
+    """Return whether the transcriber-cli path is executable.
+
+    Args:
+        path: The cli path to test.
+
+    Returns:
+        True when the file exists and is executable.
+    """
     return Path(path).is_file() and os.access(path, os.X_OK)
 
 
 def run_cli(cli: str, args: Sequence[str], db_path: Optional[str] = None) -> dict:
-    """Run transcriber-cli and return its parsed JSON envelope."""
+    """Run transcriber-cli and return its parsed JSON envelope.
+
+    Args:
+        cli: The transcriber-cli path.
+        args: The command and its arguments.
+        db_path: Another library to pass with --db-path, or None.
+
+    Returns:
+        The parsed envelope, whose ok field is True.
+
+    Raises:
+        RuntimeError: When the cli is missing, exits nonzero or returns no ok envelope.
+    """
     if not cli_available(cli):
         raise RuntimeError(f"transcriber-cli not found at {cli}")
     cmd = [cli] + list(args)
@@ -944,13 +1276,31 @@ def run_cli(cli: str, args: Sequence[str], db_path: Optional[str] = None) -> dic
 
 
 def load_meeting(cli: str, meeting_id: int, db_path: Optional[str] = None) -> Tuple[dict, dict]:
-    """Read one meeting through transcriber-cli."""
+    """Read one meeting through transcriber-cli.
+
+    Args:
+        cli: The transcriber-cli path.
+        meeting_id: The meeting to read.
+        db_path: Another library to pass with --db-path, or None.
+
+    Returns:
+        (the data object, the meta object).
+    """
     payload = run_cli(cli, ["meetings", "get", str(meeting_id)], db_path)
     return payload["data"], payload.get("meta", {})
 
 
 def load_speaker_map(cli: str, meeting_id: int, db_path: Optional[str] = None) -> Dict[str, str]:
-    """Read label-to-name assignments for one meeting; empty on failure."""
+    """Read the label-to-name assignments for one meeting, or none when the read fails.
+
+    Args:
+        cli: The transcriber-cli path.
+        meeting_id: The meeting to read.
+        db_path: Another library to pass with --db-path, or None.
+
+    Returns:
+        The label to name map, without identifiers and unchanged labels.
+    """
     try:
         payload = run_cli(cli, ["speakers", "show", str(meeting_id)], db_path)
     except RuntimeError:
@@ -966,7 +1316,17 @@ def load_speaker_map(cli: str, meeting_id: int, db_path: Optional[str] = None) -
 
 
 def load_input(input_path: str) -> Tuple[dict, Optional[dict]]:
-    """Read a saved meeting or speakers JSON envelope from disk."""
+    """Read a saved meeting or speakers JSON envelope from disk.
+
+    Args:
+        input_path: The saved envelope file.
+
+    Returns:
+        (the data object, the meta object or None).
+
+    Raises:
+        RuntimeError: When the file is unreadable or holds no object.
+    """
     try:
         payload = json.loads(Path(input_path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
@@ -981,12 +1341,27 @@ def load_input(input_path: str) -> Tuple[dict, Optional[dict]]:
 
 
 def sha256_text(text: str) -> str:
-    """Hash text for read-back comparisons."""
+    """Hash text for read-back comparisons.
+
+    Args:
+        text: The text to hash.
+
+    Returns:
+        The hex digest of its UTF-8 bytes.
+    """
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def support_directory(meeting: dict, meta: dict) -> Path:
-    """Find the Skilled Transcriber support directory for backups."""
+    """Find the Skilled Transcriber support directory for backups.
+
+    Args:
+        meeting: The meeting record, unused.
+        meta: The meta object, whose dbPath names the library.
+
+    Returns:
+        The folder of the library in dbPath, or the default support folder.
+    """
     db_path = meta.get("dbPath")
     if isinstance(db_path, str) and db_path:
         return Path(db_path).expanduser().resolve().parent
@@ -994,7 +1369,16 @@ def support_directory(meeting: dict, meta: dict) -> Path:
 
 
 def backup_path_for(support_dir: Path, meeting_id: int, original: str) -> Path:
-    """Choose a notes-backup file that does not overwrite an earlier backup."""
+    """Choose a notes-backup file that does not overwrite an earlier backup.
+
+    Args:
+        support_dir: The folder the backups go in.
+        meeting_id: The meeting the notes belong to.
+        original: The current notes text.
+
+    Returns:
+        The first free backup path, or the earlier one holding the same text.
+    """
     day = date.today().isoformat()
     base = support_dir / f"notes-backup-{meeting_id}-{day}.md"
     candidate = base
@@ -1012,7 +1396,24 @@ def backup_path_for(support_dir: Path, meeting_id: int, original: str) -> Path:
 
 def write_notes(cli: str, meeting_id: int, meeting: dict, meta: dict, body: str,
                 db_path: Optional[str] = None, dry_run: bool = False) -> str:
-    """Update formattedNotes through transcriber-cli and verify the read-back."""
+    """Update formattedNotes through transcriber-cli and verify the read-back.
+
+    Args:
+        cli: The transcriber-cli path.
+        meeting_id: The meeting to update.
+        meeting: The meeting record as it was read.
+        meta: The meta object, for the support directory.
+        body: The new notes text.
+        db_path: Another library to pass with --db-path, or None.
+        dry_run: Report what would change without writing.
+
+    Returns:
+        "unchanged", "would-write" or "written (backup NAME)".
+
+    Raises:
+        NotesChangedError: When the meeting changed between the read and the write.
+        RuntimeError: When the cli fails or the read-back does not match.
+    """
     original = meeting.get("formattedNotes") or ""
     if original == body:
         return "unchanged"
@@ -1051,7 +1452,18 @@ def write_notes(cli: str, meeting_id: int, meeting: dict, meta: dict, body: str,
 
 def render_one(cli: str, meeting_id: int, speaker_map: Optional[Dict[str, str]],
                mentions: Optional[Dict[str, str]], db_path: Optional[str]) -> Tuple[dict, dict, str, List[str], int]:
-    """Load, map speakers, parse and render one meeting."""
+    """Load, map speakers, parse and render one meeting.
+
+    Args:
+        cli: The transcriber-cli path.
+        meeting_id: The meeting to render.
+        speaker_map: The label to name map, or None to read it.
+        mentions: The optional name to header-line map.
+        db_path: Another library to pass with --db-path, or None.
+
+    Returns:
+        (the meeting, its meta, the body, the warnings, the word count).
+    """
     meeting, meta = load_meeting(cli, meeting_id, db_path)
     if speaker_map is None:
         speaker_map = load_speaker_map(cli, meeting_id, db_path)
@@ -1061,7 +1473,16 @@ def render_one(cli: str, meeting_id: int, speaker_map: Optional[Dict[str, str]],
 
 
 def select_all_meeting_ids(cli: str, db_path: Optional[str], excluded: Set[int]) -> List[int]:
-    """Read every live meeting id, widening the CLI window until it is not full."""
+    """Read every live meeting id, widening the CLI window until it is not full.
+
+    Args:
+        cli: The transcriber-cli path.
+        db_path: Another library to pass with --db-path, or None.
+        excluded: The ids to leave out.
+
+    Returns:
+        Every live id not in excluded.
+    """
     limit = 10000
     selected: Dict[int, None] = {}
     while True:
@@ -1075,8 +1496,20 @@ def select_all_meeting_ids(cli: str, db_path: Optional[str], excluded: Set[int])
         limit += 10000
 
 
+# ───────────────────────────────────────────────────────────────
+# 5. ENTRY POINT
+# ───────────────────────────────────────────────────────────────
+
+
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
-    """Parse command-line options."""
+    """Parse command-line options.
+
+    Args:
+        argv: The arguments to parse, or None for sys.argv.
+
+    Returns:
+        The parsed namespace.
+    """
     parser = argparse.ArgumentParser(description="Render a meeting summary in the canonical format.")
     parser.add_argument("meeting_id", nargs="?", type=int, help="Meeting ID")
     parser.add_argument("--input", help="Saved meetings get JSON envelope (testing)")
@@ -1099,7 +1532,15 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    """Run the requested command."""
+    """Run the requested command.
+
+    Args:
+        argv: The arguments to parse, or None for sys.argv.
+
+    Returns:
+        The exit code: 0 on success, 1 on an error, 2 on a usage error and 12 when a
+        meeting marked Do not share would be written to a file.
+    """
     args = parse_args(argv)
     cli = str(Path(args.cli).expanduser()) if args.cli else DEFAULT_CLI
     if (args.meeting_id is not None) + args.all + (args.wait_for is not None) > 1:

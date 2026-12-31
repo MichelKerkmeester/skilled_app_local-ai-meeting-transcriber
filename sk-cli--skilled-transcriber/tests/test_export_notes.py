@@ -8,6 +8,9 @@
 
 Every case runs the script's main() with the options the hook gives, on a library and an
 export folder made for that case, and looks at the files that are left.
+
+Usage: python3 -m unittest discover -s sk-cli--skilled-transcriber/tests
+Output: the unittest result on stderr, ending in OK when every test passes.
 """
 
 import ast
@@ -26,8 +29,12 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from typing import Dict
+from typing import Any, Dict, List, Optional, Tuple, Union
 from unittest import mock
+
+# ───────────────────────────────────────────────────────────────
+# 1. CONFIGURATION
+# ───────────────────────────────────────────────────────────────
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -40,22 +47,55 @@ ONE, TWO = "2026-12-02T09:00:00Z", "2026-12-02T15:00:00Z"
 PLAIN, SECOND = "Growth/2026-12-02-daily-notes.md", "Growth/2026-12-02-daily-2-notes.md"
 
 
-def export_text(body, title="Daily", date="2 Dec 2026 at 09:00"):
+# ───────────────────────────────────────────────────────────────
+# 2. HELPERS
+# ───────────────────────────────────────────────────────────────
+
+
+def export_text(body: str, title: str = "Daily", date: str = "2 Dec 2026 at 09:00") -> str:
+    """Build the text of one export file, with the header and the footer around the body.
+
+    Args:
+        body: The notes text the export holds
+        title: The meeting title in the header
+        date: The rendered start time in the header
+
+    Returns:
+        The whole file text
+    """
     return f"# {title}\n\n**Date:** {date}\n**Duration:** 1s\n**Words:** 1\n\n---\n\n{body}\n\n---\n\n{FOOTER}"
 
 
-WRITERS = {"write_text", "write_bytes", "rename", "renames", "unlink", "remove", "removedirs", "rmdir", "rmtree", "move",
-           "copy", "copy2", "copyfile", "copytree", "copymode", "link", "symlink", "symlink_to", "hardlink_to", "link_to",
-           "truncate", "ftruncate", "chmod", "touch", "mkdir", "makedirs", "mkstemp", "mkdtemp", "fdopen", "sendfile",
-           "NamedTemporaryFile", "TemporaryFile", "TemporaryDirectory", "system", "exchangedata"}
+WRITERS = {"write_text", "write_bytes", "rename", "renames", "unlink", "remove", "removedirs", "rmdir",
+           "rmtree", "move", "copy", "copy2", "copyfile", "copytree", "copymode", "link", "symlink",
+           "symlink_to", "hardlink_to", "link_to", "truncate", "ftruncate", "chmod", "touch", "mkdir",
+           "makedirs", "mkstemp", "mkdtemp", "fdopen", "sendfile", "NamedTemporaryFile", "TemporaryFile",
+           "TemporaryDirectory", "system", "exchangedata"}
 MODULES = {"os", "shutil", "tempfile"}
 
 
 def disk_calls(script: Path) -> Dict[str, list]:
-    """Map each function of a script to its calls that change something on disk, in their order."""
+    """Map each function of a script to its calls that change something on disk, in their order.
+
+    Args:
+        script: The script file to read
+
+    Returns:
+        The disk-changing calls, grouped by the function that makes them
+    """
     found = {}
 
-    def writes(call, name, module):
+    def writes(call: ast.Call, name: str, module: str) -> bool:
+        """Say whether one call changes something on disk.
+
+        Args:
+            call: The call node to look at
+            name: The name of the called function
+            module: The module it is called on, or an empty string
+
+        Returns:
+            True when the call writes, moves or deletes a file
+        """
         if name == "open":
             mode = [arg.value for arg in [*call.args, *(k.value for k in call.keywords if k.arg == "mode")]
                     if isinstance(arg, ast.Constant) and isinstance(arg.value, str)]
@@ -63,7 +103,13 @@ def disk_calls(script: Path) -> Dict[str, list]:
         # A text has replace() too, with two arguments.
         return name in WRITERS or (name == "replace" and (module == "os" or len(call.args) == 1))
 
-    def walk(node, where):
+    def walk(node: ast.AST, where: str) -> None:
+        """Collect the disk-changing calls under one node.
+
+        Args:
+            node: The node to walk
+            where: The dotted name of the function the node sits in
+        """
         for child in ast.iter_child_nodes(node):
             inside = where
             if isinstance(child, (ast.FunctionDef, ast.ClassDef)):
@@ -80,8 +126,14 @@ def disk_calls(script: Path) -> Dict[str, list]:
     return found
 
 
+# ───────────────────────────────────────────────────────────────
+# 3. EXPORT TREE TESTS
+# ───────────────────────────────────────────────────────────────
+
+
 class ExportTreeTests(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
+        """Make an invented home, library and export folder for one test."""
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         # A space and a percent sign, because a real library path has the first.
@@ -106,23 +158,55 @@ class ExportTreeTests(unittest.TestCase):
             INSERT INTO meeting_folders VALUES (1, 'Growth', NULL), (2, 'Design', NULL);
         """)
 
-    def meeting(self, number, start=ONE, notes=None, title="Daily", folder=1, seconds=1, template=None,
-                source="meeting", written=""):
+    def meeting(self, number: int, start: str = ONE, notes: Optional[str] = None, title: str = "Daily",
+                folder: Optional[int] = 1, seconds: float = 1, template: Optional[str] = None,
+                source: str = "meeting", written: str = "") -> None:
+        """Insert one meeting row into the invented library.
+
+        Args:
+            number: The meeting id
+            start: The start time as the library stores it
+            notes: The formatted notes, or a default summary when None
+            title: The meeting title
+            folder: The folder id, or None when unfiled
+            seconds: The duration in seconds
+            template: The selected template name, or None
+            source: The source column value
+            written: The typed notes
+        """
         notes = f"## Summary\nbody {number}" if notes is None else notes
         self.db.execute("INSERT INTO meetings VALUES (?,?,?,?,1,?,?,?,?,?,NULL)",
                         (number, title, start, seconds, template, notes, source, folder, written))
         self.db.commit()
 
-    def change(self, sql):
+    def change(self, sql: str) -> None:
+        """Run one SQL statement on the invented library and commit it.
+
+        Args:
+            sql: The statement to run
+        """
         self.db.execute(sql)
         self.db.commit()
 
-    def delete(self, number):
-        # What the app does: the row stays, its title and text do not.
+    def delete(self, number: int) -> None:
+        """Delete a meeting the way the app does, so the row stays without its text.
+
+        Args:
+            number: The meeting id
+        """
         self.change("UPDATE meetings SET title='Deleted Meeting', formatted_notes=NULL, manual_notes='', deleted_at=1 "
                     f"WHERE id={number}")
 
-    def run_script(self, *options, zone="UTC"):
+    def run_script(self, *options: str, zone: str = "UTC") -> subprocess.CompletedProcess:
+        """Run export_notes.main() in this process with the given options.
+
+        Args:
+            options: The command-line options after the script name
+            zone: The time zone the run sees
+
+        Returns:
+            The exit code and the captured stdout and stderr
+        """
         # In this process, because a new Python for each of some hundred runs takes minutes on a busy Mac.
         out, err = io.StringIO(), io.StringIO()
         command = [str(SCRIPT), *options, "--db", str(self.home / "transcriber.db"), "--out", str(self.out)]
@@ -135,18 +219,49 @@ class ExportTreeTests(unittest.TestCase):
             time.tzset()
         return subprocess.CompletedProcess(command, code, out.getvalue(), err.getvalue())
 
-    def write(self, name, text):
+    def write(self, name: str, text: Union[str, bytes]) -> Path:
+        """Write one file into the export folder.
+
+        Args:
+            name: The relative path of the file
+            text: The content, as text or bytes
+
+        Returns:
+            The path of the written file
+        """
         path = self.out / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(text if isinstance(text, bytes) else text.encode("utf-8"))
         return path
 
-    def app_export(self, text, number=1, kind="notes", name="2026-12-02-daily-notes.md", hashed=True):
-        # What the app does: a flat file, and its facts in the index as this meeting's only entry.
+    def app_export(self, text: str, number: int = 1, kind: str = "notes",
+                   name: str = "2026-12-02-daily-notes.md", hashed: bool = True) -> Path:
+        """Export a flat file the way the app does, with its facts in the index as this meeting's only entry.
+
+        Args:
+            text: The file content
+            number: The meeting id the entry belongs to
+            kind: The export kind in the index
+            name: The flat file name
+            hashed: Whether the entry carries a hash and a start time
+
+        Returns:
+            The path of the written file
+        """
         return self.index_file(self.write(name, text), number, kind, hashed)
 
-    def index_file(self, path, number=1, kind="notes", hashed=True):
-        """Index a file as the app does. An app from before the hash leaves out the last two facts."""
+    def index_file(self, path: Path, number: int = 1, kind: str = "notes", hashed: bool = True) -> Path:
+        """Index a file as the app does. An app from before the hash leaves out the last two facts.
+
+        Args:
+            path: The exported file
+            number: The meeting id the entry belongs to
+            kind: The export kind in the index
+            hashed: Whether the entry carries a hash and a start time
+
+        Returns:
+            The path of the indexed file
+        """
         index = self.home / "meeting-markdown-export-index.json"
         record = json.loads(index.read_text()) if index.exists() else {}
         facts = path.stat()
@@ -158,11 +273,18 @@ class ExportTreeTests(unittest.TestCase):
         index.write_text(json.dumps(record))
         return path
 
-    def app_places(self, body, number=1):
+    def app_places(self, body: str, number: int = 1) -> Path:
         """Export as the app does in place() of meeting-markdown-auto-exporter.swift, and return the file.
 
         A page without a summary has its own entry and never replaces a summary. An entry with a hash is
         never dropped, and has the hashes of the versions the app wrote over.
+
+        Args:
+            body: The notes text the app exports
+            number: The meeting id
+
+        Returns:
+            The path of the file the app wrote
         """
         path = self.home / "meeting-markdown-export-index.json"
         index = json.loads(path.read_text()) if path.exists() else {}
@@ -172,7 +294,15 @@ class ExportTreeTests(unittest.TestCase):
         raw = export_text(body).encode("utf-8")
         start, = self.db.execute("SELECT start_time FROM meetings WHERE id=?", (number,)).fetchone()
 
-        def untouched(entry):
+        def untouched(entry: Dict[str, Any]) -> bool:
+            """Say whether an index entry still describes the file on disk.
+
+            Args:
+                entry: The index entry
+
+            Returns:
+                True when the file is there, not retired and unchanged in size and time
+            """
             file = Path(entry["path"])
             return not entry.get("retired") and file.is_file() and (
                 (file.stat().st_size, file.stat().st_mtime) == (entry["size"], entry["modified"]))
@@ -201,23 +331,33 @@ class ExportTreeTests(unittest.TestCase):
         path.write_text(json.dumps(index))
         return target
 
-    def text(self, name):
+    def text(self, name: str) -> str:
+        """Read one export file as text.
+
+        Args:
+            name: The relative path of the file
+
+        Returns:
+            The file content
+        """
         return (self.out / name).read_text(encoding="utf-8")
 
-    def files(self):
+    def files(self) -> List[str]:
+        """List the relative paths of the export files, without the record."""
         return sorted(str(p.relative_to(self.out)) for p in self.out.rglob("*")
                       if p.is_file() and p.name != export_notes.RECORD_NAME)
 
     # A file of another meeting
 
-    def two_exports_then_the_first_meeting_is_deleted(self):
+    def two_exports_then_the_first_meeting_is_deleted(self) -> None:
+        """Export two meetings and then delete the first one."""
         self.meeting(1)
         self.meeting(2, TWO)
         self.run_script("--all")
         self.assertEqual(self.files(), [SECOND, PLAIN])
         self.delete(1)
 
-    def test_a_marked_meeting_is_never_written_and_its_earlier_file_stays_as_it_was(self):
+    def test_a_marked_meeting_is_never_written_and_its_earlier_file_stays_as_it_was(self) -> None:
         self.meeting(1)
         self.run_script("--all")
         before = self.text(self.files()[0])
@@ -234,7 +374,7 @@ class ExportTreeTests(unittest.TestCase):
                 if options != ["--sweep"]:
                     self.assertIn("left out meeting 1: marked Do not share", done.stdout)
 
-    def test_the_last_copy_of_a_deleted_meeting_survives_every_mode(self):
+    def test_the_last_copy_of_a_deleted_meeting_survives_every_mode(self) -> None:
         for options in (["--sweep"], ["--all"], ["--wait-for", "2", "--timeout", "0"]):
             with self.subTest(options=options):
                 self.db.execute("DELETE FROM meetings")
@@ -245,7 +385,7 @@ class ExportTreeTests(unittest.TestCase):
                 self.assertIn(f"left    {PLAIN}: it was written for another meeting or a deleted one", done.stdout)
                 self.assertEqual(done.returncode, 1)
 
-    def test_a_deleted_meeting_in_the_same_minute_makes_the_header_no_proof(self):
+    def test_a_deleted_meeting_in_the_same_minute_makes_the_header_no_proof(self) -> None:
         self.meeting(1)
         self.run_script("--all")
         self.delete(1)
@@ -255,7 +395,7 @@ class ExportTreeTests(unittest.TestCase):
         self.assertIn("body 2", self.text(SECOND))
         self.assertEqual(self.run_script("--all").stdout.splitlines()[-1], "0 changes, 1 left in place")
 
-    def test_the_apps_own_record_proves_an_export_the_header_cannot(self):
+    def test_the_apps_own_record_proves_an_export_the_header_cannot(self) -> None:
         self.meeting(1)
         self.delete(1)
         self.meeting(2)
@@ -263,14 +403,14 @@ class ExportTreeTests(unittest.TestCase):
         self.assertEqual(self.run_script("--sweep").returncode, 0)
         self.assertEqual(self.files(), [PLAIN])
 
-    def test_twins_with_one_title_and_minute_do_not_grow_the_tree(self):
+    def test_twins_with_one_title_and_minute_do_not_grow_the_tree(self) -> None:
         self.meeting(1, notes="## Same\ntext")
         self.meeting(2, notes="## Same\ntext")
         self.run_script("--all")
         self.run_script("--all")
         self.assertEqual(self.files(), [SECOND, PLAIN])
 
-    def test_a_deleted_meeting_with_the_same_clock_time_in_another_zone_keeps_its_last_copy(self):
+    def test_a_deleted_meeting_with_the_same_clock_time_in_another_zone_keeps_its_last_copy(self) -> None:
         # 09:00 in Amsterdam, then 09:00 in New York on the same day.
         for options in ("--all", "--sweep"):
             with self.subTest(options=options):
@@ -289,7 +429,7 @@ class ExportTreeTests(unittest.TestCase):
                 for name in self.files():
                     (self.out / name).unlink()
 
-    def test_a_live_meeting_with_the_same_clock_time_in_another_zone_keeps_its_export(self):
+    def test_a_live_meeting_with_the_same_clock_time_in_another_zone_keeps_its_export(self) -> None:
         self.meeting(1, "2026-12-02T08:00:00Z")
         self.run_script("--all", zone="Europe/Amsterdam")
         (self.out / export_notes.RECORD_NAME).unlink(missing_ok=True)
@@ -297,7 +437,7 @@ class ExportTreeTests(unittest.TestCase):
         self.run_script("--all", zone="America/New_York")
         self.assertIn("body 1", self.text(PLAIN))
 
-    def test_a_deleted_meeting_at_another_clock_time_leaves_the_present_text_a_proof(self):
+    def test_a_deleted_meeting_at_another_clock_time_leaves_the_present_text_a_proof(self) -> None:
         # The day before at the same time, and the same day at an odd minute: no zone shows 09:00 for them.
         for number, start in ((1, "2026-12-01T09:00:00Z"), (2, "2026-12-02T09:07:00Z")):
             self.meeting(number, start)
@@ -307,13 +447,22 @@ class ExportTreeTests(unittest.TestCase):
         self.assertEqual(self.run_script("--sweep").returncode, 0)
         self.assertEqual(self.files(), [PLAIN])
 
-    def edit_and_run(self, number, times=3):
+    def edit_and_run(self, number: int, times: int = 3) -> subprocess.CompletedProcess:
+        """Edit the notes of one meeting and run the script after each edit.
+
+        Args:
+            number: The meeting id
+            times: How many edits to make
+
+        Returns:
+            The result of the last run
+        """
         for edit in range(times):
             self.change(f"UPDATE meetings SET formatted_notes='## Summary\nedit {edit} of {number}' WHERE id={number}")
             done = self.run_script("--all")
         return done
 
-    def test_edits_do_not_add_files_when_the_header_is_no_proof(self):
+    def test_edits_do_not_add_files_when_the_header_is_no_proof(self) -> None:
         # A false start, deleted, and the real meeting in the same minute.
         self.meeting(1)
         self.delete(1)
@@ -326,7 +475,7 @@ class ExportTreeTests(unittest.TestCase):
         self.assertEqual(self.run_script("--all").returncode, 0)
         self.assertEqual(self.files(), ["Design/2026-12-02-daily-notes.md"])
 
-    def test_edits_do_not_add_files_for_twins_or_an_empty_title(self):
+    def test_edits_do_not_add_files_for_twins_or_an_empty_title(self) -> None:
         self.meeting(1)
         self.meeting(2)
         self.run_script("--all")
@@ -344,7 +493,7 @@ class ExportTreeTests(unittest.TestCase):
                 self.assertEqual(self.edit_and_run(3).returncode, 0)
                 self.assertEqual(len(self.files()), 1)
 
-    def test_the_record_still_knows_a_file_of_a_meeting_deleted_since(self):
+    def test_the_record_still_knows_a_file_of_a_meeting_deleted_since(self) -> None:
         self.meeting(1)
         self.run_script("--all")
         self.db.execute("DELETE FROM meetings")
@@ -353,7 +502,7 @@ class ExportTreeTests(unittest.TestCase):
         self.assertIn("body 1", self.text(PLAIN))
         self.assertIn("body 2", self.text(SECOND))
 
-    def test_a_file_changed_by_hand_is_no_longer_the_recorded_one(self):
+    def test_a_file_changed_by_hand_is_no_longer_the_recorded_one(self) -> None:
         self.meeting(1)
         self.delete(1)
         self.meeting(2)
@@ -363,7 +512,7 @@ class ExportTreeTests(unittest.TestCase):
         self.assertIn("words of my own", self.text(PLAIN))
         self.assertEqual(self.files(), [SECOND, PLAIN])
 
-    def test_an_unreadable_record_proves_nothing_and_stops_nothing(self):
+    def test_an_unreadable_record_proves_nothing_and_stops_nothing(self) -> None:
         self.meeting(1)
         for content in ("no json", "{}", "[[1]]", "[1]", "null"):
             with self.subTest(content=content):
@@ -371,7 +520,7 @@ class ExportTreeTests(unittest.TestCase):
                 self.assertEqual(self.run_script("--all").returncode, 0)
                 self.assertEqual(self.files(), [PLAIN])
 
-    def test_moving_the_first_of_two_meetings_keeps_both_exports(self):
+    def test_moving_the_first_of_two_meetings_keeps_both_exports(self) -> None:
         self.meeting(1)
         self.meeting(2, TWO)
         self.run_script("--all")
@@ -379,7 +528,7 @@ class ExportTreeTests(unittest.TestCase):
         self.assertEqual(self.run_script("--sweep").returncode, 0)
         self.assertEqual(self.files(), ["Design/2026-12-02-daily-notes.md", SECOND])
 
-    def test_a_document_of_the_operator_is_never_replaced(self):
+    def test_a_document_of_the_operator_is_never_replaced(self) -> None:
         self.meeting(1)
         for content in (b"my own page\n", b"\xff\xfe not text", b""):
             for flat, options in ((None, "--all"), (export_text("## Summary\nbody 1"), "--sweep")):
@@ -393,7 +542,7 @@ class ExportTreeTests(unittest.TestCase):
                     self.assertIn(f"kept    {PLAIN}", done.stdout)
                     (self.out / SECOND).unlink()
 
-    def test_a_link_at_the_target_is_left_alone(self):
+    def test_a_link_at_the_target_is_left_alone(self) -> None:
         self.meeting(1)
         elsewhere = self.home / "elsewhere.md"
         elsewhere.write_text(export_text("body 1"), encoding="utf-8")
@@ -403,7 +552,7 @@ class ExportTreeTests(unittest.TestCase):
         self.assertTrue((self.out / PLAIN).is_symlink())
         self.assertIn("body 1", self.text(SECOND))
 
-    def test_a_page_that_only_looks_like_an_export_is_no_export(self):
+    def test_a_page_that_only_looks_like_an_export_is_no_export(self) -> None:
         self.meeting(1)
         page = self.write("mine.md", "# Daily\n\n**Date:** 2 Dec 2026 at 09:00\nmy own words\n")
         self.run_script("--all")
@@ -411,12 +560,12 @@ class ExportTreeTests(unittest.TestCase):
 
     # What a file is known by
 
-    def restore(self):
-        # What rsync, tar and zip do to a folder: whole seconds, and here all the same one.
+    def restore(self) -> None:
+        """Set every export file to one whole-second mtime, as rsync, tar and zip do to a folder."""
         for name in self.files():
             os.utime(self.out / name, (1_700_000_000, 1_700_000_000))
 
-    def test_exports_of_one_size_and_time_never_stand_for_each_other(self):
+    def test_exports_of_one_size_and_time_never_stand_for_each_other(self) -> None:
         for options in ("--sweep", "--all"):
             with self.subTest(options=options):
                 self.db.execute("DELETE FROM meetings")
@@ -432,14 +581,14 @@ class ExportTreeTests(unittest.TestCase):
                 self.assertIn("body 1", self.text("Growth/2026-12-02-alpha-notes.md"))
                 self.assertIn("body 2", self.text("Growth/2026-12-02-bravo-notes.md"))
 
-    def test_a_restored_folder_is_still_known(self):
+    def test_a_restored_folder_is_still_known(self) -> None:
         self.meeting(1)
         self.run_script("--all")
         self.restore()
         self.assertEqual(self.edit_and_run(1).returncode, 0)
         self.assertEqual(self.files(), [PLAIN])
 
-    def test_one_text_of_two_meetings_proves_nothing_without_its_own_time(self):
+    def test_one_text_of_two_meetings_proves_nothing_without_its_own_time(self) -> None:
         self.meeting(1, notes="## Same\ntext")
         self.meeting(2, notes="## Same\ntext")
         self.run_script("--all")
@@ -452,7 +601,7 @@ class ExportTreeTests(unittest.TestCase):
         self.assertEqual(len([name for name in self.files() if "## Same" in self.text(name)]), 2)
         self.assertTrue(any("edit 2 of 2" in self.text(name) for name in self.files()))
 
-    def test_one_text_of_two_meetings_is_nobodys_when_the_app_names_one(self):
+    def test_one_text_of_two_meetings_is_nobodys_when_the_app_names_one(self) -> None:
         self.meeting(1, notes="## Same\ntext")
         self.meeting(2, notes="## Same\ntext")
         self.run_script("--all")
@@ -463,7 +612,7 @@ class ExportTreeTests(unittest.TestCase):
         self.assertEqual(self.files(), [flat.name, SECOND, "Growth/2026-12-02-daily-3-notes.md", PLAIN])
         self.assertIn("edit 2 of 2", self.text("Growth/2026-12-02-daily-3-notes.md"))
 
-    def test_an_id_given_out_again_does_not_take_the_old_export(self):
+    def test_an_id_given_out_again_does_not_take_the_old_export(self) -> None:
         # The app exported meeting 7, the library went back to a backup, and another meeting got id 7.
         old = export_text("## Summary\nthe old seven")
         for title, start in (("Weekly", "2026-12-03T11:20:00Z"), ("Daily", "2026-12-03T09:00:00Z"),
@@ -480,7 +629,7 @@ class ExportTreeTests(unittest.TestCase):
                     self.assertEqual(flat.read_text(encoding="utf-8"), old)
                     self.assertEqual(len(self.files()), 2)
 
-    def test_the_apps_index_still_counts_after_a_new_title_or_another_zone(self):
+    def test_the_apps_index_still_counts_after_a_new_title_or_another_zone(self) -> None:
         self.meeting(1)
         self.app_export(export_text("## Summary\nbody 1"))
         self.change("UPDATE meetings SET title='Weekly' WHERE id=1")
@@ -491,7 +640,7 @@ class ExportTreeTests(unittest.TestCase):
         self.assertEqual(self.run_script("--sweep", zone="Asia/Tokyo").returncode, 0)
         self.assertEqual(self.files(), ["Growth/2026-12-02-weekly-notes.md", "Growth/2026-12-03-daily-notes.md"])
 
-    def test_half_a_line_in_the_record_spoils_no_other_line(self):
+    def test_half_a_line_in_the_record_spoils_no_other_line(self) -> None:
         self.meeting(1)
         self.run_script("--all")
         record = self.out / export_notes.RECORD_NAME
@@ -501,7 +650,7 @@ class ExportTreeTests(unittest.TestCase):
 
     # After an upgrade, with no record yet
 
-    def test_an_export_from_before_the_record_stays_and_is_named_once(self):
+    def test_an_export_from_before_the_record_stays_and_is_named_once(self) -> None:
         # The earlier hook filed the first text. Then the layout step saved it and changed the summary.
         for body in ("before the layout", "before the layout\nand mine"):
             with self.subTest(body=body):
@@ -522,7 +671,7 @@ class ExportTreeTests(unittest.TestCase):
                     self.assertIn("after the layout", self.text(SECOND))
                     self.assertEqual(self.files(), [SECOND, PLAIN])
 
-    def test_an_export_from_before_the_record_with_the_present_text_becomes_known(self):
+    def test_an_export_from_before_the_record_with_the_present_text_becomes_known(self) -> None:
         for action in ("--all", "--sweep"):
             with self.subTest(action=action):
                 self.db.execute("DELETE FROM meetings")
@@ -536,7 +685,7 @@ class ExportTreeTests(unittest.TestCase):
                 self.assertEqual(self.files(), [PLAIN])
                 self.assertIn("edit 2 of 1", self.text(PLAIN))
 
-    def test_a_header_alone_moves_nothing(self):
+    def test_a_header_alone_moves_nothing(self) -> None:
         self.meeting(1)
         flat = self.write("2026-12-02-daily-notes.md", export_text("## Summary\nwords of my own"))
         for option in ("--sweep", "--all", "--all"):
@@ -545,7 +694,7 @@ class ExportTreeTests(unittest.TestCase):
             self.assertIn(f"kept    {flat.name}: edited by hand", done.stdout)
         self.assertEqual(self.files(), [flat.name, PLAIN])
 
-    def test_an_earlier_version_that_comes_back_is_not_replaced(self):
+    def test_an_earlier_version_that_comes_back_is_not_replaced(self) -> None:
         # Only the bytes written last count. Version one comes back from a backup, for the operator to look at.
         for name in (PLAIN, "2026-12-02-daily-notes.md"):
             with self.subTest(name=name):
@@ -564,19 +713,35 @@ class ExportTreeTests(unittest.TestCase):
                 self.assertTrue(any("later" in self.text(found) for found in self.files()))
                 self.assertEqual(len(self.files()), 2)
 
-    def start_over(self, body="version one", folder=1):
-        """Leave one meeting and an empty export folder without a record."""
+    def start_over(self, body: str = "version one", folder: Optional[int] = 1) -> None:
+        """Leave one meeting and an empty export folder without a record.
+
+        Args:
+            body: The notes text of the one meeting
+            folder: The folder id, or None when unfiled
+        """
         self.db.execute("DELETE FROM meetings")
         for name in self.files() + [export_notes.RECORD_NAME]:
             (self.out / name).unlink(missing_ok=True)
         (self.home / "meeting-markdown-export-index.json").unlink(missing_ok=True)
         self.meeting(1, notes=f"## Summary\n{body}", folder=folder)
 
-    def edit(self, body):
+    def edit(self, body: str) -> None:
+        """Replace the formatted notes of meeting 1.
+
+        Args:
+            body: The new notes text
+        """
         self.change(f"UPDATE meetings SET formatted_notes='## Summary\n{body}' WHERE id=1")
 
-    def assert_kept(self, name, text, later):
-        """Run every mode, also after another edit, and look for the version put back and the newest one."""
+    def assert_kept(self, name: str, text: str, later: str) -> None:
+        """Run every mode, also after another edit, and look for the version put back and the newest one.
+
+        Args:
+            name: The file that must keep its text
+            text: The text that must stay
+            later: A word of the newer version that must exist somewhere
+        """
         for option in ("--sweep", "--all", "--all"):
             done = self.run_script(option)
             self.assertEqual(self.text(name), text)
@@ -588,7 +753,7 @@ class ExportTreeTests(unittest.TestCase):
         self.assertEqual(self.text(name), text)
         self.assertTrue(any("still later" in self.text(found) for found in self.files()))
 
-    def test_a_version_the_app_replaced_itself_stays_when_it_comes_back(self):
+    def test_a_version_the_app_replaced_itself_stays_when_it_comes_back(self) -> None:
         # No hook, no folder: the app replaces its own file, and the script has seen only the first version.
         flat = "2026-12-02-daily-notes.md"
         for hashed, back in itertools.product((True, False), (flat, "2026-12-02-daily-4-notes.md", "Design/" + flat)):
@@ -602,7 +767,7 @@ class ExportTreeTests(unittest.TestCase):
                 self.write(back, first)
                 self.assert_kept(back, first, "version two")
 
-    def test_a_version_the_app_wrote_over_stays_whatever_the_app_exports_next(self):
+    def test_a_version_the_app_wrote_over_stays_whatever_the_app_exports_next(self) -> None:
         flat = "2026-12-02-daily-notes.md"
         for then in ("another meeting takes the name", "another meeting", "a newer version", "a page"):
             with self.subTest(then=then):
@@ -624,7 +789,7 @@ class ExportTreeTests(unittest.TestCase):
                     self.app_places(self.FAILURES[0])
                 self.assert_kept(flat, first, "body 2" if then == "a page" else "version")
 
-    def test_a_path_that_went_to_another_export_is_no_new_version(self):
+    def test_a_path_that_went_to_another_export_is_no_new_version(self) -> None:
         # The script wrote version three over what the app wrote. Then the entry of version two is retired.
         self.start_over(folder=None)
         for body in ("version one", "version two"):
@@ -639,7 +804,7 @@ class ExportTreeTests(unittest.TestCase):
         self.assertIn("updated 2026-12-02-daily-notes.md", self.run_script("--all").stdout)
         self.assertEqual(self.files(), ["2026-12-02-daily-notes.md"])
 
-    def test_a_version_the_app_wrote_again_is_the_last_one_again(self):
+    def test_a_version_the_app_wrote_again_is_the_last_one_again(self) -> None:
         self.start_over()
         self.app_export(export_text("## Summary\nversion one"))
         self.run_script("--sweep")
@@ -650,11 +815,22 @@ class ExportTreeTests(unittest.TestCase):
             self.assertEqual(self.files(), [PLAIN])
             self.assertIn(body, self.text(PLAIN))
 
-    def killed(self, option, call, before):
-        """Run the script and stop it for good right before or after its first such call."""
+    def killed(self, option: str, call: str, before: bool) -> None:
+        """Run the script and stop it for good right before or after its first such call.
+
+        Args:
+            option: The mode option of the run
+            call: The name of the function to stop at
+            before: True to stop before the call, False to stop after it
+        """
         real = getattr(os, call) if call == "replace" else getattr(export_notes, call)
 
-        def stop(*args):
+        def stop(*args: Any) -> None:
+            """Run the real call when stopping after it, then raise KeyboardInterrupt.
+
+            Args:
+                args: The arguments of the interrupted call
+            """
             if not before:
                 real(*args)
             raise KeyboardInterrupt
@@ -662,7 +838,7 @@ class ExportTreeTests(unittest.TestCase):
                 self.assertRaises(KeyboardInterrupt):
             self.run_script(option)
 
-    def test_a_version_a_killed_run_replaced_stays_when_it_comes_back(self):
+    def test_a_version_a_killed_run_replaced_stays_when_it_comes_back(self) -> None:
         for option in ("--all", "--sweep"):
             with self.subTest(option=option):
                 self.start_over()
@@ -676,7 +852,7 @@ class ExportTreeTests(unittest.TestCase):
                 self.write(PLAIN, first)
                 self.assert_kept(PLAIN, first, "version two")
 
-    def test_an_older_copy_a_killed_run_left_is_an_earlier_version(self):
+    def test_an_older_copy_a_killed_run_left_is_an_earlier_version(self) -> None:
         # The app's flat file is version two, the filed one version one, and the run writes version three.
         self.start_over()
         self.run_script("--all")
@@ -687,7 +863,7 @@ class ExportTreeTests(unittest.TestCase):
         self.write(PLAIN, second)
         self.assert_kept(PLAIN, second, "version three")
 
-    def test_a_run_killed_right_before_it_replaces_loses_nothing(self):
+    def test_a_run_killed_right_before_it_replaces_loses_nothing(self) -> None:
         self.start_over()
         self.run_script("--all")
         first = self.text(PLAIN)
@@ -696,7 +872,7 @@ class ExportTreeTests(unittest.TestCase):
         self.assertEqual(self.files(), [PLAIN])
         self.assert_kept(PLAIN, first, "version two")
 
-    def test_a_version_stays_when_the_folder_is_a_link(self):
+    def test_a_version_stays_when_the_folder_is_a_link(self) -> None:
         elsewhere = self.home / "elsewhere"
         elsewhere.mkdir()
         (self.out / "Growth").symlink_to(elsewhere)
@@ -714,7 +890,7 @@ class ExportTreeTests(unittest.TestCase):
         self.assertEqual(filed.read_text(encoding="utf-8"), first)
         self.assertIn("version three", self.text(SECOND))
 
-    def test_a_linked_folder_is_read_and_a_folder_with_two_paths_only_once(self):
+    def test_a_linked_folder_is_read_and_a_folder_with_two_paths_only_once(self) -> None:
         # A good export behind a link, and then a summary that fails: the same as in a normal folder.
         for link in (self.home / "elsewhere", self.out / "Design"):
             with self.subTest(link=link.name):
@@ -736,7 +912,7 @@ class ExportTreeTests(unittest.TestCase):
                 for path in link.glob("*.md"):
                     path.unlink()
 
-    def test_an_earlier_version_stays_one_when_the_notes_read_like_it_again(self):
+    def test_an_earlier_version_stays_one_when_the_notes_read_like_it_again(self) -> None:
         self.start_over()
         self.run_script("--all")
         first = self.text(PLAIN)
@@ -750,7 +926,7 @@ class ExportTreeTests(unittest.TestCase):
         self.assertEqual(self.text(PLAIN), first)
         self.assertIn("version three", self.text(SECOND))
 
-    def test_nothing_is_replaced_when_the_record_cannot_be_saved(self):
+    def test_nothing_is_replaced_when_the_record_cannot_be_saved(self) -> None:
         self.start_over()
         self.run_script("--all")
         first = self.text(PLAIN)
@@ -765,10 +941,15 @@ class ExportTreeTests(unittest.TestCase):
         self.assertEqual(self.run_script("--all").returncode, 0)
         self.assertIn("version two", self.text(PLAIN))
 
-    def test_a_new_write_with_an_unsaved_record_exits_one(self):
+    def test_a_new_write_with_an_unsaved_record_exits_one(self) -> None:
         self.meeting(1)
 
-        def fail_save(record):
+        def fail_save(record: Any) -> None:
+            """Give the record an error, as a disk that refuses the write does.
+
+            Args:
+                record: The record object the script saves
+            """
             record.error = OSError(errno.EIO, "Input/output error")
 
         with mock.patch.object(export_notes.Record, "save", fail_save):
@@ -777,7 +958,7 @@ class ExportTreeTests(unittest.TestCase):
         self.assertIn("Warning: the record of written files was not saved", done.stderr)
         self.assertIn("body 1", self.text(PLAIN))
 
-    def test_a_replace_the_disk_refuses_is_done_by_the_next_run(self):
+    def test_a_replace_the_disk_refuses_is_done_by_the_next_run(self) -> None:
         self.start_over()
         self.run_script("--all")
         self.edit("version two")
@@ -790,7 +971,7 @@ class ExportTreeTests(unittest.TestCase):
 
     # A copy of the library
 
-    def test_a_copy_of_the_library_never_works_in_the_live_export_folder(self):
+    def test_a_copy_of_the_library_never_works_in_the_live_export_folder(self) -> None:
         live, config = export_notes.DB_PATH, export_notes.CONFIG_PATH
         live.parent.mkdir(parents=True)
         config.write_text(json.dumps({"auto_export_markdown_folder_path": str(self.out)}))
@@ -801,7 +982,15 @@ class ExportTreeTests(unittest.TestCase):
         with contextlib.closing(sqlite3.connect(live)) as db, db:
             db.execute("UPDATE meetings SET formatted_notes='## Summary\nthe last good one'")
 
-        def run(*options):
+        def run(*options: Any) -> Tuple[int, str]:
+            """Run the script in this process and return its exit code and stderr.
+
+            Args:
+                options: The command-line options after the script name
+
+            Returns:
+                The exit code and the captured stderr
+            """
             out, err = io.StringIO(), io.StringIO()
             with mock.patch.object(sys, "argv", [str(SCRIPT), *map(str, options)]), \
                     contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -826,7 +1015,7 @@ class ExportTreeTests(unittest.TestCase):
         self.assertIn("the older one", (other / PLAIN).read_text(encoding="utf-8"))
         self.assertEqual(self.text(PLAIN), last)
 
-    def test_imported_typed_notes_emptied_before_the_first_run_are_kept(self):
+    def test_imported_typed_notes_emptied_before_the_first_run_are_kept(self) -> None:
         typed = export_text("## Action Items\n- call Sam").replace("**Date:**", "**Created in Granola:**")
         self.meeting(1, notes="## Action Items\nbody 1", source="granola_import")
         self.app_export(typed)
@@ -835,7 +1024,7 @@ class ExportTreeTests(unittest.TestCase):
 
     # A name of the operator's own
 
-    def test_a_copy_under_a_name_of_your_own_is_never_moved_or_removed(self):
+    def test_a_copy_under_a_name_of_your_own_is_never_moved_or_removed(self) -> None:
         self.meeting(1)
         self.run_script("--all")
         mine = ("For client/Version one.md", "Growth/client.md", "Growth/2026-12-02-Daily-notes copy.md")
@@ -852,14 +1041,14 @@ class ExportTreeTests(unittest.TestCase):
         self.assertIn("edit 2 of 1", self.text(PLAIN))
         self.assertEqual(len(self.files()), 4)
 
-    def test_a_copy_under_a_name_of_your_own_does_not_end_the_wait(self):
+    def test_a_copy_under_a_name_of_your_own_does_not_end_the_wait(self) -> None:
         self.meeting(1)
         self.run_script("--all")
         self.write("For client/Version one.md", self.text(PLAIN))
         os.utime(self.out / PLAIN, (1000, 1000))
         self.assertIn("no new export of meeting 1", self.run_script("--wait-for", "1", "--timeout", "0").stdout)
 
-    def test_a_name_changed_only_in_case_or_accents_is_your_own(self):
+    def test_a_name_changed_only_in_case_or_accents_is_your_own(self) -> None:
         good, page = "## Summary\nafter the resume", self.FAILURES[0]
         names = ("2026-12-02-Daily-notes.md", "2026-12-02-daily-2-NOTES.md", "2026-12-02-D\u00e0ily-notes.md",
                  "2026-12-02-daily-notes.MD")
@@ -886,15 +1075,17 @@ class ExportTreeTests(unittest.TestCase):
                 self.assertEqual([self.text(found) for found in self.files() if found != f"Growth/{name}"],
                                  [export_text(notes)])
 
-    def test_a_free_name_is_free_without_case_and_accents(self):
+    def test_a_free_name_is_free_without_case_and_accents(self) -> None:
         # As a disk that tells capitals apart sees it too: only the names in the folder count.
         self.write("Growth/Caf\u00c9-Stra\u00dfe.md", "mine")
-        for name, free in (("cafe-strasse.md", False), ("cafe\u0301-stra\u00dfe.md", False), ("cafe-strasse-2.md", True)):
+        for name, free in (("cafe-strasse.md", False), ("cafe\u0301-stra\u00dfe.md", False),
+                           ("cafe-strasse-2.md", True)):
             with self.subTest(name=name):
                 self.assertIs(export_notes.is_free(self.out / "Growth" / name, set()), free)
-        self.assertFalse(export_notes.is_free(self.out / "New" / "A.md", {export_notes.fold(str(self.out / "new" / "a.md"))}))
+        self.assertFalse(export_notes.is_free(self.out / "New" / "A.md",
+                                              {export_notes.fold(str(self.out / "new" / "a.md"))}))
 
-    def test_an_unfiled_title_with_an_accent_gets_one_unnumbered_file(self):
+    def test_an_unfiled_title_with_an_accent_gets_one_unnumbered_file(self) -> None:
         flat = "2026-12-02-cafe-notes.md"
         accented = ("2026-12-02-caf\u00e9-notes.md", "2026-12-02-cafe\u0301-notes.md")
         for name, action in itertools.product(accented, ("--sweep", "--all")):
@@ -925,7 +1116,7 @@ class ExportTreeTests(unittest.TestCase):
 
     # The one function that replaces, moves and deletes
 
-    def test_nothing_goes_when_its_bytes_are_not_the_last_ones_written(self):
+    def test_nothing_goes_when_its_bytes_are_not_the_last_ones_written(self) -> None:
         self.meeting(1)
         self.meeting(2, TWO)
         self.run_script("--all")
@@ -954,14 +1145,15 @@ class ExportTreeTests(unittest.TestCase):
             self.assertEqual(self.text(SECOND), other)
         time.tzset()
 
-    def test_only_one_function_touches_a_file_in_the_export_folder(self):
+    def test_only_one_function_touches_a_file_in_the_export_folder(self) -> None:
         """List every call that writes, moves or deletes a file. A new one has to go through change()."""
         allowed = {
             "export_notes.py": {
                 "Record.save": ["open"],
                 # Called by change() alone, see below.
                 "claim": ["os.open", "os.replace", "unlink"],
-                "change": ["mkdir", "tempfile.mkstemp", "os.fdopen", "chmod", "unlink", "os.replace", "mkdir", "unlink"],
+                "change": ["mkdir", "tempfile.mkstemp", "os.fdopen", "chmod", "unlink", "os.replace",
+                           "mkdir", "unlink"],
             },
             # The hook and the batch helper write their logs, their own work folder and backups beside the library.
             "file_new_meeting.py": {
@@ -979,12 +1171,14 @@ class ExportTreeTests(unittest.TestCase):
         text = (ROOT / "scripts" / "export_notes.py").read_text(encoding="utf-8")
         self.assertEqual(text.count("claim("), 2, "claim() is for change() alone")
 
-    def test_a_title_in_another_script_is_an_export_name(self):
-        for title, name in (("Cafe\u0301 \u6771\u4eac", "cafe\u0301-\u6771\u4eac"), ("\u0939\u093f\u0928", "\u0939\u093f\u0928")):
+    def test_a_title_in_another_script_is_an_export_name(self) -> None:
+        for title, name in (("Cafe\u0301 \u6771\u4eac", "cafe\u0301-\u6771\u4eac"),
+                            ("\u0939\u093f\u0928", "\u0939\u093f\u0928")):
             with self.subTest(title=title):
                 self.db.execute("DELETE FROM meetings")
                 self.meeting(1, title=title)
-                flat = self.app_export(export_text("## Summary\nbody 1", title=title), name=f"2026-12-02-{name}-notes.md")
+                flat = self.app_export(export_text("## Summary\nbody 1", title=title),
+                                       name=f"2026-12-02-{name}-notes.md")
                 self.assertEqual(self.run_script("--sweep").returncode, 0)
                 self.assertFalse(flat.exists())
                 for left in self.files():
@@ -992,13 +1186,14 @@ class ExportTreeTests(unittest.TestCase):
 
     # Two runs, a run that is cut off, and other disks
 
-    def test_a_second_run_waits_for_the_first(self):
+    def test_a_second_run_waits_for_the_first(self) -> None:
         self.meeting(1)
         folder = os.open(self.out, os.O_RDONLY)
         self.addCleanup(os.close, folder)
         fcntl.flock(folder, fcntl.LOCK_EX)
         second = subprocess.Popen(
-            [sys.executable, "-I", str(SCRIPT), "--all", "--db", str(self.home / "transcriber.db"), "--out", str(self.out)],
+            [sys.executable, "-I", str(SCRIPT), "--all", "--db", str(self.home / "transcriber.db"),
+             "--out", str(self.out)],
             stdout=subprocess.DEVNULL, env={**os.environ, "HOME": str(self.home)})
         with self.assertRaises(subprocess.TimeoutExpired):
             second.wait(2)
@@ -1007,27 +1202,44 @@ class ExportTreeTests(unittest.TestCase):
         self.assertEqual(second.wait(60), 0)
         self.assertEqual(self.files(), [PLAIN])
 
-    def test_an_export_is_known_before_it_has_its_name(self):
+    def test_an_export_is_known_before_it_has_its_name(self) -> None:
         self.meeting(1)
         library = export_notes.load_library(self.home / "transcriber.db", self.out)
-        with mock.patch.object(export_notes, "claim", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+        with mock.patch.object(export_notes, "claim", side_effect=KeyboardInterrupt), \
+                self.assertRaises(KeyboardInterrupt):
             export_notes.write_all(library, self.out, False)
         self.assertEqual(len(export_notes.Record(self.out / export_notes.RECORD_NAME).rows), 1)
         self.assertEqual(self.files(), [])
 
-    def test_a_file_that_changes_while_it_is_read_is_no_export(self):
+    def test_a_file_that_changes_while_it_is_read_is_no_export(self) -> None:
         self.meeting(1)
         path, read = self.app_export(export_text("## Summary\nbody 1")), Path.read_bytes
 
-        def edited_meanwhile(file):
+        def edited_meanwhile(file: Path) -> bytes:
+            """Edit the file on its first read, as a person typing in the app does.
+
+            Args:
+                file: The path being read
+
+            Returns:
+                The bytes of the read
+            """
             if file == path:
                 path.write_text(self.text(path.name).replace("body 1", "words of my own"), encoding="utf-8")
             return read(file)
         with mock.patch.object(Path, "read_bytes", edited_meanwhile):
             self.assertIsNone(export_notes.read_export(path))
 
-    def test_a_disk_without_the_exclusive_rename_is_still_written_and_never_over_a_file(self):
-        def refuse(*_):
+    def test_a_disk_without_the_exclusive_rename_is_still_written_and_never_over_a_file(self) -> None:
+        def refuse(*_: Any) -> int:
+            """Refuse the rename the way a disk without it does.
+
+            Args:
+                _: The arguments of the refused call
+
+            Returns:
+                -1, the C error return
+            """
             export_notes.ctypes.set_errno(errno.ENOTSUP)
             return -1
         for rename in (refuse, None):
@@ -1045,7 +1257,7 @@ class ExportTreeTests(unittest.TestCase):
 
     # Another kind of export of the same meeting
 
-    def test_transcript_and_full_exports_are_no_copies_of_the_notes(self):
+    def test_transcript_and_full_exports_are_no_copies_of_the_notes(self) -> None:
         self.meeting(1)
         self.run_script("--all")
         transcript = export_text("## Raw Transcript\n\n[09:00:01] A: hi")
@@ -1071,7 +1283,7 @@ class ExportTreeTests(unittest.TestCase):
                         (self.out / "Design" / left).unlink()
                     self.run_script("--sweep")
 
-    def test_an_export_of_the_typed_notes_is_no_copy_of_the_summary(self):
+    def test_an_export_of_the_typed_notes_is_no_copy_of_the_summary(self) -> None:
         typed = "- call Sam\n\n## Later\n- ask Kim"
         self.meeting(1, written=typed)
         self.run_script("--all")
@@ -1090,13 +1302,13 @@ class ExportTreeTests(unittest.TestCase):
                     self.assertIn("body 1", self.text(PLAIN))
                     (self.out / mine).unlink()
 
-    def test_a_summary_with_the_typed_notes_below_it_is_still_a_copy(self):
+    def test_a_summary_with_the_typed_notes_below_it_is_still_a_copy(self) -> None:
         self.meeting(1, written="- call Sam")
         self.app_export(export_text("## Summary\nold\n\n### Written notes\n\n- call Sam"))
         self.assertEqual(self.run_script("--all").returncode, 0)
         self.assertEqual(self.files(), [PLAIN])
 
-    def test_typed_notes_that_share_a_heading_with_the_summary_are_never_lost(self):
+    def test_typed_notes_that_share_a_heading_with_the_summary_are_never_lost(self) -> None:
         typed = "## Action Items\n- call Sam"
         summary = "## Summary\nbody 1\n\n## Action Items\n- [ ] ship"
         empty = "UPDATE meetings SET manual_notes='' WHERE id=1"
@@ -1122,7 +1334,7 @@ class ExportTreeTests(unittest.TestCase):
                     self.assertTrue(any("body 1" in text for text in texts))
                     self.assertIn(f"kept    {name}: ", done.stdout)
 
-    def test_a_summary_that_reads_like_the_typed_notes_adds_one_file_at_most(self):
+    def test_a_summary_that_reads_like_the_typed_notes_adds_one_file_at_most(self) -> None:
         typed = "## Action Items\n- call Sam"
         for folder in (None, 1):
             with self.subTest(folder=folder):
@@ -1143,7 +1355,7 @@ class ExportTreeTests(unittest.TestCase):
                 self.assertIn(export_text(typed), [self.text(name) for name in self.files()])
                 self.assertEqual(sum("something new" in self.text(name) for name in self.files()), 1)
 
-    def test_a_kind_once_known_outlives_the_library_text(self):
+    def test_a_kind_once_known_outlives_the_library_text(self) -> None:
         # The summary becomes word for word what the typed notes were, and changes again.
         typed = "## Action Items\n- call Sam"
         self.meeting(1, written=typed)
@@ -1156,7 +1368,7 @@ class ExportTreeTests(unittest.TestCase):
         self.assertEqual(self.text("Growth/mine.md"), export_text(typed))
         self.assertEqual(self.files(), [PLAIN, "Growth/mine.md"])
 
-    def test_imported_typed_notes_the_app_exported_as_notes_are_kept(self):
+    def test_imported_typed_notes_the_app_exported_as_notes_are_kept(self) -> None:
         # The app's own notes export holds the typed notes of an imported meeting that has no summary.
         typed = "## Action Items\n- call Sam"
         self.meeting(1, notes="", written=typed)
@@ -1169,7 +1381,7 @@ class ExportTreeTests(unittest.TestCase):
 
     # The same meeting
 
-    def test_a_filed_export_edited_by_hand_survives_a_resume(self):
+    def test_a_filed_export_edited_by_hand_survives_a_resume(self) -> None:
         self.meeting(1)
         self.app_export(export_text("## Summary\nbody 1"))
         self.run_script("--wait-for", "1", "--timeout", "0")
@@ -1187,13 +1399,13 @@ class ExportTreeTests(unittest.TestCase):
         self.assertIn("a line of my own", self.text(PLAIN))
         self.assertEqual(self.files(), [SECOND, PLAIN])
 
-    def test_an_edited_filed_export_does_not_end_the_wait(self):
+    def test_an_edited_filed_export_does_not_end_the_wait(self) -> None:
         self.meeting(1)
         self.run_script("--all")
         self.write(PLAIN, self.text(PLAIN).replace("body 1", "edited just now"))
         self.assertIn("no new export of meeting 1", self.run_script("--wait-for", "1", "--timeout", "0").stdout)
 
-    def test_a_title_changed_in_case_or_punctuation_keeps_one_file(self):
+    def test_a_title_changed_in_case_or_punctuation_keeps_one_file(self) -> None:
         self.meeting(1)
         self.run_script("--all")
         for title in ("daily", "Daily!", "DAILY"):
@@ -1203,7 +1415,7 @@ class ExportTreeTests(unittest.TestCase):
                 self.assertEqual(self.files(), [PLAIN])
                 self.assertTrue(self.text(PLAIN).startswith(f"# {title}\n"))
 
-    def test_a_new_title_renames_the_one_file(self):
+    def test_a_new_title_renames_the_one_file(self) -> None:
         self.meeting(1)
         self.run_script("--all")
         for options, title in (("--sweep", "Weekly"), ("--all", "Monthly")):
@@ -1211,7 +1423,7 @@ class ExportTreeTests(unittest.TestCase):
             self.assertEqual(self.run_script(options).returncode, 0)
             self.assertEqual(self.files(), [f"Growth/2026-12-02-{title.lower()}-notes.md"])
 
-    def test_a_change_of_time_zone_keeps_one_file_for_each_meeting(self):
+    def test_a_change_of_time_zone_keeps_one_file_for_each_meeting(self) -> None:
         self.meeting(1)
         # This one starts on another day in New York.
         self.meeting(2, "2026-12-03T02:00:00Z", title="Late")
@@ -1221,7 +1433,7 @@ class ExportTreeTests(unittest.TestCase):
                 self.assertEqual(self.run_script("--all", zone=zone).returncode, 0)
                 self.assertEqual(self.files(), [PLAIN, f"Growth/2026-12-{late}-late-notes.md"])
 
-    def test_a_newer_export_replaces_the_filed_one_and_an_older_one_does_not(self):
+    def test_a_newer_export_replaces_the_filed_one_and_an_older_one_does_not(self) -> None:
         self.meeting(1)
         self.app_export(export_text("## Summary\nfiled"))
         self.run_script("--sweep")
@@ -1244,10 +1456,19 @@ class ExportTreeTests(unittest.TestCase):
         "## Summary failed\n\nMeeting: Daily\n\nNo answer.\n\n## Raw Transcript\n\n[09:00:01] A: hi",
         "## Raw Transcript\n\nRecovered from live transcript checkpoints.\n\n[09:00:01] A: hi",
     )
-    NO_NOTES = "*No structured notes available. Raw transcript included below.*\n\n## Raw Transcript\n\n[09:00:01] A: hi"
+    NO_NOTES = ("*No structured notes available. Raw transcript included below.*\n\n## Raw Transcript\n\n"
+                "[09:00:01] A: hi")
 
-    def failed_resume(self, page, exported=None):
-        """A filed summary with a correction, and then a resume whose summary fails."""
+    def failed_resume(self, page: str, exported: Optional[str] = None) -> Path:
+        """A filed summary with a correction, and then a resume whose summary fails.
+
+        Args:
+            page: The notes text of the failed resume
+            exported: The text the app exports, or the page when None
+
+        Returns:
+            The path of the flat file the app wrote
+        """
         self.db.execute("DELETE FROM meetings")
         for name in self.files() + [export_notes.RECORD_NAME]:
             (self.out / name).unlink(missing_ok=True)
@@ -1259,7 +1480,7 @@ class ExportTreeTests(unittest.TestCase):
         self.db.commit()
         return self.app_export(export_text(exported or page))
 
-    def test_a_failed_summary_never_takes_the_place_of_a_good_one(self):
+    def test_a_failed_summary_never_takes_the_place_of_a_good_one(self) -> None:
         for page, exported in ((self.FAILURES[0], None), (self.FAILURES[1], self.NO_NOTES), (self.FAILURES[1], None)):
             for action in (["--wait-for", "1", "--timeout", "0"], ["--sweep"], ["--all"]):
                 with self.subTest(page=page[:18], action=action):
@@ -1276,7 +1497,7 @@ class ExportTreeTests(unittest.TestCase):
                     self.assertEqual(self.run_script("--all").returncode, 0)
                     self.assertIn("corrected by hand", self.text("Design/2026-12-02-daily-notes.md"))
 
-    def test_the_next_good_summary_replaces_both(self):
+    def test_the_next_good_summary_replaces_both(self) -> None:
         for resumed_again in (True, False):
             with self.subTest(resumed_again=resumed_again):
                 self.failed_resume(self.FAILURES[0])
@@ -1288,7 +1509,7 @@ class ExportTreeTests(unittest.TestCase):
                 self.assertEqual(self.files(), [PLAIN])
                 self.assertIn("after the retry", self.text(PLAIN))
 
-    def test_a_page_beside_an_unfiled_summary_replaces_nothing_and_goes_with_the_next_summary(self):
+    def test_a_page_beside_an_unfiled_summary_replaces_nothing_and_goes_with_the_next_summary(self) -> None:
         flat, beside = "2026-12-02-daily-notes.md", "2026-12-02-daily-notes-2.md"
         for page, folder in itertools.product(self.FAILURES, (None, 1)):
             with self.subTest(page=page[:18], folder=folder):
@@ -1313,7 +1534,7 @@ class ExportTreeTests(unittest.TestCase):
                 self.assertEqual(self.files(), [filed])
                 self.assertIn("after the retry", self.text(filed))
 
-    def test_a_page_somebody_deletes_leaves_the_summary_the_last_one(self):
+    def test_a_page_somebody_deletes_leaves_the_summary_the_last_one(self) -> None:
         self.start_over(folder=None)
         self.app_places("## Summary\nversion one")
         self.run_script("--sweep")
@@ -1323,14 +1544,14 @@ class ExportTreeTests(unittest.TestCase):
         self.assertIn("updated 2026-12-02-daily-notes.md", self.run_script("--all").stdout)
         self.assertEqual(self.files(), ["2026-12-02-daily-notes.md"])
 
-    def test_a_failure_page_left_from_before_does_not_end_the_wait(self):
+    def test_a_failure_page_left_from_before_does_not_end_the_wait(self) -> None:
         flat = self.failed_resume(self.FAILURES[0])
         self.assertNotIn("waited", self.run_script("--wait-for", "1", "--timeout", "0").stdout)
         for path in (flat, self.out / PLAIN):
             os.utime(path, (1000, 1000))
         self.assertIn("no new export of meeting 1", self.run_script("--wait-for", "1", "--timeout", "0").stdout)
 
-    def test_a_failure_page_is_filed_when_it_is_the_only_export(self):
+    def test_a_failure_page_is_filed_when_it_is_the_only_export(self) -> None:
         for action in ("--sweep", "--all"):
             with self.subTest(action=action):
                 self.db.execute("DELETE FROM meetings")
@@ -1348,7 +1569,7 @@ class ExportTreeTests(unittest.TestCase):
                 self.assertIn("put back", self.text(PLAIN))
                 (self.out / PLAIN).unlink()
 
-    def test_all_rewrites_after_an_edit_and_removes_only_older_notes_exports(self):
+    def test_all_rewrites_after_an_edit_and_removes_only_older_notes_exports(self) -> None:
         self.meeting(1)
         self.app_export(export_text("## Summary\nfirst text"))
         self.run_script("--all")
@@ -1358,7 +1579,7 @@ class ExportTreeTests(unittest.TestCase):
         self.assertIn("edited", self.text(PLAIN))
         self.assertEqual(self.run_script("--all").stdout, "0 changes, 0 left in place\n")
 
-    def test_a_folder_renamed_only_in_case_or_accents_keeps_its_exports(self):
+    def test_a_folder_renamed_only_in_case_or_accents_keeps_its_exports(self) -> None:
         self.change("UPDATE meeting_folders SET name='Caf\u00e9' WHERE id=1")
         self.meeting(1)
         self.run_script("--all")
@@ -1370,7 +1591,7 @@ class ExportTreeTests(unittest.TestCase):
                 self.assertTrue(self.files())
                 self.assertIn("body 1", self.text(self.files()[0]))
 
-    def test_a_dry_run_writes_nothing(self):
+    def test_a_dry_run_writes_nothing(self) -> None:
         self.meeting(1)
         self.write("2026-12-02-daily-notes.md", export_text("## Summary\nfirst text"))
         for option in ("--all", "--sweep"):
@@ -1379,25 +1600,25 @@ class ExportTreeTests(unittest.TestCase):
             self.assertFalse((self.out / "Growth").exists())
             self.assertFalse((self.out / export_notes.RECORD_NAME).exists())
 
-    def test_notes_without_a_section_are_filed_but_not_written(self):
+    def test_notes_without_a_section_are_filed_but_not_written(self) -> None:
         self.meeting(1, notes="- only a list")
         self.write("2026-12-02-daily-notes.md", export_text("- only a list"))
         self.assertEqual(self.run_script("--all").returncode, 0)
         self.assertEqual(self.files(), [PLAIN])
 
-    def test_a_very_long_title_is_written(self):
+    def test_a_very_long_title_is_written(self) -> None:
         self.meeting(1, title="word " * 100)
         self.meeting(2, TWO)
         self.assertEqual(self.run_script("--all").returncode, 0)
         self.assertEqual(len(self.files()), 2)
 
-    def test_an_unreadable_start_time_stops_only_its_own_meeting(self):
+    def test_an_unreadable_start_time_stops_only_its_own_meeting(self) -> None:
         self.meeting(1, start="yesterday")
         self.meeting(2, TWO)
         self.assertEqual(self.run_script("--all").returncode, 0)
         self.assertEqual(self.files(), [PLAIN])
 
-    def test_the_wait_is_not_over_for_an_export_that_was_filed_long_ago(self):
+    def test_the_wait_is_not_over_for_an_export_that_was_filed_long_ago(self) -> None:
         self.meeting(1)
         filed = self.write(PLAIN, export_text("## Summary\nbody 1"))
         os.utime(filed, (1000, 1000))
@@ -1411,13 +1632,13 @@ class ExportTreeTests(unittest.TestCase):
 
     # A file that appears, and a write that fails, while the script runs
 
-    def test_a_name_taken_since_the_check_is_not_replaced(self):
+    def test_a_name_taken_since_the_check_is_not_replaced(self) -> None:
         source, target = self.write("a.md", "source"), self.write("b.md", "just written by the app")
         with self.assertRaises(FileExistsError):
             export_notes.claim(source, target)
         self.assertEqual((source.read_text(), target.read_text()), ("source", "just written by the app"))
 
-    def test_a_failed_write_keeps_the_older_copy(self):
+    def test_a_failed_write_keeps_the_older_copy(self) -> None:
         self.meeting(1)
         self.app_export(export_text("## Summary\nthe only copy"))
         with mock.patch.dict(os.environ, {"TZ": "UTC"}):
@@ -1431,7 +1652,7 @@ class ExportTreeTests(unittest.TestCase):
 
     # The app's own format
 
-    def test_the_header_has_the_apps_form(self):
+    def test_the_header_has_the_apps_form(self) -> None:
         for seconds, shown in ((900, "15 minutes"), (3600, "1h 0m"), (59.6, "1 minutes"), (125, "2m 5s"), (3.4, "3s")):
             with self.subTest(seconds=seconds):
                 self.db.execute("DELETE FROM meetings")
@@ -1445,7 +1666,7 @@ class ExportTreeTests(unittest.TestCase):
             "# Daily\n\n**Created in Granola:** 2 Dec 2026 at 09:00\n**Source:** Imported from Granola\n"
             f"**Words:** 1\n\n---\n\n## Summary\nbody\n\n\n---\n\n{FOOTER}"))
 
-    def test_an_export_from_a_mac_in_another_english_region_is_filed(self):
+    def test_an_export_from_a_mac_in_another_english_region_is_filed(self) -> None:
         self.meeting(2, TWO)
         self.write("2026-12-02-daily-notes.md", export_text("## Summary\nbody 2", date="Dec 2, 2026 at 3:00\u202fPM"))
         self.assertEqual(self.run_script("--sweep").returncode, 0)

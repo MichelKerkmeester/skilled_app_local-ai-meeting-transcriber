@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
+# ───────────────────────────────────────────────────────────────
+# COMPONENT: MEETING COLLECTION TESTS
+# ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
-"""Unit tests for sk-cli--skilled-transcriber/scripts/collect_meetings.py canonical section parsing."""
+
+"""Unit tests for sk-cli--skilled-transcriber/scripts/collect_meetings.py canonical section parsing.
+
+Usage: python3 -m unittest discover -s sk-cli--skilled-transcriber/tests
+Output: the unittest result on stderr, ending in OK when every test passes.
+"""
 
 import subprocess
 import sys
@@ -16,6 +24,10 @@ import render_summary as rs  # noqa: E402
 
 sys.path.insert(0, str(ROOT / "tests"))
 from stand_in_cli import make_library  # noqa: E402
+
+# ───────────────────────────────────────────────────────────────
+# 1. FIXTURE NOTES
+# ───────────────────────────────────────────────────────────────
 
 
 NOTES = """## Meeting Summary
@@ -46,16 +58,20 @@ Body text.
 - Decision one.
 """
 
+# ───────────────────────────────────────────────────────────────
+# 2. COLLECT MEETINGS TESTS
+# ───────────────────────────────────────────────────────────────
+
 
 class CollectTests(unittest.TestCase):
-    def test_reads_two_and_three_hash_sections(self):
+    def test_reads_two_and_three_hash_sections(self) -> None:
         sections = cm.split_sections(NOTES)
         self.assertIn("Meeting Summary", sections)
         self.assertIn("Discussion Points", sections)
         self.assertIn("Action Items", sections)
         self.assertIn("Decisions Made", sections)
 
-    def test_open_actions_carries_owner_header_onto_lines(self):
+    def test_open_actions_carries_owner_header_onto_lines(self) -> None:
         sections = cm.split_sections(NOTES)
         actions = cm.open_actions(sections, "")
         self.assertEqual(actions, [
@@ -64,18 +80,19 @@ class CollectTests(unittest.TestCase):
             "- [ ] **Team:** Third task.",
         ])
 
-    def test_old_inline_owner_line_is_unchanged(self):
+    def test_old_inline_owner_line_is_unchanged(self) -> None:
         sections = {"Action Items": "- [ ] **Owner One:** Old style task."}
         self.assertEqual(cm.open_actions(sections, ""), [
             "- [ ] **Owner One:** Old style task.",
         ])
 
-    def test_a_section_that_keeps_its_own_lines_loses_no_open_task(self):
+    def test_a_section_that_keeps_its_own_lines_loses_no_open_task(self) -> None:
         # A quote, image or table makes the layout keep the lines, with the marks they were typed with.
         tasks = "* [ ] **Anna:** one\n+ [ ] **Ben**: two\n1. [ ] three\n2) [ ] four\n  - [ ] five\n* [x] done"
         for block in ("> note", "![plan](plan.png)", "| a | b |\n| - | - |"):
             with self.subTest(block=block):
-                notes = f"## Meeting Summary\nText.\n\n### Action Items\n{tasks}\n\n{block}\n\n#### **Cleo:**\n- [ ] six"
+                notes = (f"## Meeting Summary\nText.\n\n### Action Items\n{tasks}"
+                         f"\n\n{block}\n\n#### **Cleo:**\n- [ ] six")
                 body, _ = rs.render_body({"formattedNotes": notes}, {}, {})
                 self.assertIn("* [ ] ", body)
                 for text in (notes, body):
@@ -83,11 +100,11 @@ class CollectTests(unittest.TestCase):
                         "- [ ] **Anna:** one", "- [ ] **Ben**: two", "- [ ] three", "- [ ] four", "- [ ] five",
                         "- [ ] **Cleo:** six", "- [ ] mine (written notes)"])
 
-    def test_a_heading_that_comes_twice_keeps_both_parts(self):
+    def test_a_heading_that_comes_twice_keeps_both_parts(self) -> None:
         sections = cm.split_sections("## Action Items\n- [ ] first\n## Blockers\n- x\n### Action Items\n- [ ] second")
         self.assertEqual(cm.open_actions(sections, ""), ["- [ ] first", "- [ ] second"])
 
-    def test_a_start_time_with_fractions_and_a_library_without_open_items(self):
+    def test_a_start_time_with_fractions_and_a_library_without_open_items(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "transcriber.db"
             db = make_library(path)
@@ -101,7 +118,7 @@ class CollectTests(unittest.TestCase):
             actions = subprocess.run([*run, "--open-actions"], capture_output=True, text=True)
             self.assertEqual(actions.stdout, "No open action items.\n")
 
-    def test_a_marked_meeting_is_left_out_and_counted(self):
+    def test_a_marked_meeting_is_left_out_and_counted(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "transcriber.db"
             db = make_library(path)

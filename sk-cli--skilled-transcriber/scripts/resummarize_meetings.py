@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# MODULE: BATCH MEETING RESUMMARIZATION HELPER
+# COMPONENT: BATCH MEETING RESUMMARIZATION HELPER
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 
@@ -30,23 +30,23 @@ Output:
 Behavior:
   - Targets are live meetings with a non-empty raw_transcript. --ids narrows them and
     stops at an id that is none. IDs passed to --exclude are always skipped.
-  - Meetings in the top-level folder Daily or Dailies, or under it, use Daily;
-    all others use Meeting. --list warns when the library has no such folder, and
-    a --daily-folder that does not exist stops the run.
+  - Meetings in the top-level folder Daily or Dailies, or under it, use Daily.
+    All others use Meeting. --list warns when the library has no such folder.
+    A --daily-folder that does not exist stops the run.
   - --generate builds the summary instructions and user prompt from the live
     templates and writes generated/<id>.md and generated/<id>.json. The instructions
-    always append "Follow this note template exactly:" and the template prompt, which
-    is the app's fallback for a template without a valid skeleton, and never use the
-    template skeleton the app would prefer. The user prompt holds the title, roster,
-    existing notes, written notes and transcript only, with no captured meeting
-    context and no follow-up sections.
-  - --generate and --apply-notes refuse a meeting with written notes, and
-    --apply-notes refuses one whose notes or transcript changed since --generate.
-  - --apply-notes backs up each old summary, calls transcriber-cli meetings update-notes,
-    reads it back, and verifies the transcript is unchanged.
-  - --apply-templates requires Skilled Transcriber closed, backs up the database, updates
-    selected_template_id/name/kind/prompt/skeleton for the target meetings in one
-    transaction, sets updated_at and sync_dirty, and runs integrity_check.
+    always append "Follow this note template exactly:" and the template prompt,
+    which is the app's fallback for a template without a valid skeleton. They never
+    use the template skeleton the app would prefer. The user prompt holds the title,
+    roster, existing notes, written notes and transcript only, with no captured
+    meeting context and no follow-up sections.
+  - --generate and --apply-notes refuse a meeting with written notes.
+    --apply-notes also refuses one whose notes or transcript changed since --generate.
+  - --apply-notes backs up each old summary, calls transcriber-cli meetings
+    update-notes, reads it back and verifies the transcript is unchanged.
+  - --apply-templates requires Skilled Transcriber closed, backs up the database,
+    updates selected_template_id/name/kind/prompt/skeleton for the target meetings
+    in one transaction, sets updated_at and sync_dirty and runs integrity_check.
 
 Exit codes: 0 success/unchanged, 1 an error or failed validation, 2 usage error.
 """
@@ -65,6 +65,10 @@ import time
 from datetime import date
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+
+# ───────────────────────────────────────────────────────────────
+# 1. CONFIGURATION
+# ───────────────────────────────────────────────────────────────
 
 DEFAULT_CLI = "/Applications/Skilled Transcriber.app/Contents/MacOS/transcriber-cli"
 DEFAULT_SUPPORT = Path.home() / "Library/Application Support/Skilled Transcriber"
@@ -141,8 +145,20 @@ MANUAL_NOTE_MARKERS = (
 )
 
 
+# ───────────────────────────────────────────────────────────────
+# 2. LIBRARY READING
+# ───────────────────────────────────────────────────────────────
+
+
 def resolve_db_path(value: Optional[str]) -> Path:
-    """Resolve an explicit database path or fall back to the live library."""
+    """Resolve an explicit database path or fall back to the live library.
+
+    Args:
+        value: The --db option, or None.
+
+    Returns:
+        The resolved path, expanded and made absolute.
+    """
     return (Path(value).expanduser() if value else DEFAULT_DB).resolve()
 
 
@@ -151,6 +167,12 @@ def is_live_library(db_path: Path) -> bool:
 
     A Mac disk finds one file under several spellings, so the files are compared and not
     the names. A path that cannot be compared counts as the live one.
+
+    Args:
+        db_path: The library to test.
+
+    Returns:
+        False only for a file proven to be another one.
     """
     try:
         return os.path.samefile(db_path, DEFAULT_DB)
@@ -159,7 +181,19 @@ def is_live_library(db_path: Path) -> bool:
 
 
 def run_cli(args: List[str], cli: str, db_path: Optional[str] = None) -> dict:
-    """Run a transcriber-cli command and return its parsed JSON envelope."""
+    """Run a transcriber-cli command and return its parsed JSON envelope.
+
+    Args:
+        args: The command and its arguments.
+        cli: The transcriber-cli path.
+        db_path: Another library to pass with --db-path, or None.
+
+    Returns:
+        The parsed envelope, whose ok field is True.
+
+    Raises:
+        RuntimeError: When the output is no JSON or the command failed.
+    """
     cmd = [cli] + list(args)
     if db_path:
         cmd += ["--db-path", str(db_path)]
@@ -174,7 +208,17 @@ def run_cli(args: List[str], cli: str, db_path: Optional[str] = None) -> dict:
 
 
 def load_templates(config_path: Path) -> Dict[str, dict]:
-    """Load the Meeting and Daily prompts from config.json."""
+    """Load the Meeting and Daily prompts from config.json.
+
+    Args:
+        config_path: The config.json to read.
+
+    Returns:
+        The template id to its id, name, kind, prompt and skeleton.
+
+    Raises:
+        RuntimeError: When either template is missing.
+    """
     cfg = json.loads(config_path.read_text(encoding="utf-8"))
     out: Dict[str, dict] = {}
     for tpl in cfg.get("custom_meeting_templates") or []:
@@ -192,7 +236,14 @@ def load_templates(config_path: Path) -> Dict[str, dict]:
 
 
 def folder_paths(con: sqlite3.Connection) -> Dict[int, str]:
-    """Map each folder id to its full slash-separated folder path."""
+    """Map each folder id to its full slash-separated folder path.
+
+    Args:
+        con: An open connection to the library.
+
+    Returns:
+        The 'Parent / Child' path of every folder, by folder id.
+    """
     rows = con.execute("SELECT id, name, parent_id FROM meeting_folders").fetchall()
     by_id = {fid: (name, parent) for fid, name, parent in rows}
     result: Dict[int, str] = {}
@@ -207,7 +258,15 @@ def folder_paths(con: sqlite3.Connection) -> Dict[int, str]:
 
 
 def target_ids(con: sqlite3.Connection, excluded: Optional[List[int]] = None) -> List[int]:
-    """Return live meeting ids with a transcript, minus excluded ids."""
+    """Return live meeting ids with a transcript, minus excluded ids.
+
+    Args:
+        con: An open connection to the library.
+        excluded: The ids to leave out, or None.
+
+    Returns:
+        The target ids in id order.
+    """
     excluded_set = set(excluded or [])
     rows = con.execute(
         "SELECT id FROM meetings WHERE deleted_at IS NULL "
@@ -218,6 +277,13 @@ def target_ids(con: sqlite3.Connection, excluded: Optional[List[int]] = None) ->
 
 def select_ids(con: sqlite3.Connection, args: argparse.Namespace) -> List[int]:
     """Return the targets a run may touch: --ids or all of them, never an excluded one.
+
+    Args:
+        con: An open connection to the library.
+        args: The parsed command line, with --ids and --exclude.
+
+    Returns:
+        The target ids after both filters.
 
     Raises:
         ValueError: When --ids is empty or names something that is no target, before anything is done.
@@ -236,19 +302,40 @@ def select_ids(con: sqlite3.Connection, args: argparse.Namespace) -> List[int]:
 
 
 def has_written_notes(meeting: dict) -> bool:
-    """Report whether the operator typed notes, in their own field or kept inside the summary."""
+    """Report whether the operator typed notes, in their own field or kept inside the summary.
+
+    Args:
+        meeting: The meeting record.
+
+    Returns:
+        True when manualNotes is non-empty or the summary holds a written-notes appendix.
+    """
     notes = meeting.get("formattedNotes") or ""
     return bool((meeting.get("manualNotes") or "").strip()) or strip_manual_notes(notes) != notes
 
 
 def source_hash(meeting: dict) -> str:
-    """Hash what a summary is made from, so a later edit of it shows."""
+    """Hash what a summary is made from, so a later edit of it shows.
+
+    Args:
+        meeting: The meeting record.
+
+    Returns:
+        The hex digest of its notes and transcript joined by a NUL.
+    """
     text = "\0".join((meeting.get("formattedNotes") or "", meeting.get("rawTranscript") or ""))
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def daily_roots(con: sqlite3.Connection, named: Optional[str] = None) -> List[str]:
     """Return the top-level stand-up folders this library has.
+
+    Args:
+        con: An open connection to the library.
+        named: The --daily-folder name, or None for the default names.
+
+    Returns:
+        The existing top-level names among Daily, Dailies or the named one.
 
     Raises:
         ValueError: When a folder was named and no top-level folder has that name.
@@ -263,7 +350,20 @@ def daily_roots(con: sqlite3.Connection, named: Optional[str] = None) -> List[st
 
 def template_for_meeting(con: sqlite3.Connection, meeting_id: int, templates: Dict[str, dict],
                          daily_folder: Optional[str] = None) -> Tuple[dict, str]:
-    """Choose Daily in or under the stand-up folder and Meeting elsewhere."""
+    """Choose Daily in or under the stand-up folder and Meeting elsewhere.
+
+    Args:
+        con: An open connection to the library.
+        meeting_id: The meeting to choose for.
+        templates: The templates from load_templates().
+        daily_folder: The --daily-folder name, or None.
+
+    Returns:
+        (the template dict, the meeting's folder path).
+
+    Raises:
+        RuntimeError: When the meeting is not found.
+    """
     row = con.execute(
         "SELECT m.folder_id, coalesce(f.name,'') FROM meetings m "
         "LEFT JOIN meeting_folders f ON f.id=m.folder_id WHERE m.id=?",
@@ -278,7 +378,15 @@ def template_for_meeting(con: sqlite3.Connection, meeting_id: int, templates: Di
 
 
 def participant_names(con: sqlite3.Connection, meeting_id: int) -> List[str]:
-    """Return deduplicated visible participant names, dropping placeholders and addresses."""
+    """Return deduplicated visible participant names, dropping placeholders and addresses.
+
+    Args:
+        con: An open connection to the library.
+        meeting_id: The meeting to read.
+
+    Returns:
+        The names in insertion order, without duplicates or email addresses.
+    """
     rows = con.execute(
         "SELECT display_name FROM meeting_participants WHERE meeting_id=? AND is_suppressed=0",
         (meeting_id,),
@@ -300,8 +408,20 @@ def participant_names(con: sqlite3.Connection, meeting_id: int) -> List[str]:
     return result
 
 
+# ───────────────────────────────────────────────────────────────
+# 3. PROMPTS AND GENERATION
+# ───────────────────────────────────────────────────────────────
+
+
 def roster_lines(names: List[str]) -> List[str]:
-    """Wrap participant names as bounded XML-like roster lines."""
+    """Wrap participant names as bounded XML-like roster lines.
+
+    Args:
+        names: The participant names.
+
+    Returns:
+        One <participant_name> line per name, within the name and roster limits.
+    """
     out: List[str] = []
     chars = 0
     for name in names:
@@ -321,7 +441,16 @@ def roster_lines(names: List[str]) -> List[str]:
 
 def summary_instructions(template: dict, existing_notes: Optional[str],
                          manual_notes: Optional[str]) -> str:
-    """Build the app's summary instructions with the live template prompt."""
+    """Build the app's summary instructions with the live template prompt.
+
+    Args:
+        template: The template dict, whose prompt is appended.
+        existing_notes: The current notes to preserve, or None.
+        manual_notes: The written notes, or None.
+
+    Returns:
+        The base instructions plus the preservation notes and the template prompt.
+    """
     text = BASE_SUMMARY_INSTRUCTIONS
     if existing_notes:
         text += NOTE_PRESERVATION
@@ -332,7 +461,18 @@ def summary_instructions(template: dict, existing_notes: Optional[str],
 
 def summary_user_prompt(title: str, transcript: str, existing_notes: Optional[str],
                         participant_lines: List[str], manual_notes: Optional[str]) -> str:
-    """Build the app's user prompt from title, roster, existing notes and transcript."""
+    """Build the app's user prompt from title, roster, existing notes and transcript.
+
+    Args:
+        title: The meeting title.
+        transcript: The raw transcript.
+        existing_notes: The current notes to preserve, or None.
+        participant_lines: The roster lines from roster_lines().
+        manual_notes: The written notes, or None.
+
+    Returns:
+        The prompt text sent as the user message.
+    """
     prompt = f"Meeting title: {title}\n\n"
     if participant_lines:
         prompt += (
@@ -356,7 +496,14 @@ def summary_user_prompt(title: str, transcript: str, existing_notes: Optional[st
 
 
 def strip_manual_notes(notes: str) -> str:
-    """Remove a trailing written-notes appendix from generated notes."""
+    """Remove a trailing written-notes appendix from generated notes.
+
+    Args:
+        notes: The generated notes.
+
+    Returns:
+        The notes without the appendix, or unchanged when there is none.
+    """
     for marker in MANUAL_NOTE_MARKERS:
         idx = notes.rfind(marker)
         if idx != -1:
@@ -365,7 +512,14 @@ def strip_manual_notes(notes: str) -> str:
 
 
 def existing_notes_context(meeting: dict) -> Optional[str]:
-    """Return prior structured notes for preservation, excluding written notes."""
+    """Return prior structured notes for preservation, excluding written notes.
+
+    Args:
+        meeting: The meeting record.
+
+    Returns:
+        The trimmed notes, or None when the notes are not structured or empty.
+    """
     if meeting.get("notesState") != "structured_notes":
         return None
     trimmed = strip_manual_notes(meeting.get("formattedNotes") or "").strip()
@@ -373,7 +527,19 @@ def existing_notes_context(meeting: dict) -> Optional[str]:
 
 
 def parse_claude_result(stdout: str, stderr: str, returncode: int) -> str:
-    """Extract the final text from Claude Code's JSON result output."""
+    """Extract the final text from Claude Code's JSON result output.
+
+    Args:
+        stdout: The command's standard output.
+        stderr: The command's standard error, for the error message.
+        returncode: The command's exit code.
+
+    Returns:
+        The result text, stripped.
+
+    Raises:
+        RuntimeError: When the output holds no successful result.
+    """
     try:
         data = json.loads(stdout)
     except ValueError as exc:
@@ -404,7 +570,19 @@ def parse_claude_result(stdout: str, stderr: str, returncode: int) -> str:
 
 
 def parse_opencode_result(stdout: str, stderr: str, returncode: int) -> str:
-    """Extract text events from OpenCode's JSON-lines output."""
+    """Extract text events from OpenCode's JSON-lines output.
+
+    Args:
+        stdout: The command's standard output, one JSON object per line.
+        stderr: The command's standard error, unused.
+        returncode: The command's exit code.
+
+    Returns:
+        The text events joined by newlines.
+
+    Raises:
+        RuntimeError: When an error event appears or no text came back.
+    """
     texts: List[str] = []
     errors: List[str] = []
     for line in stdout.splitlines():
@@ -435,7 +613,15 @@ def parse_opencode_result(stdout: str, stderr: str, returncode: int) -> str:
 
 
 def find_executable(name: str, configured: str = "") -> Optional[Path]:
-    """Locate an executable from config, PATH or common install directories."""
+    """Locate an executable from config, PATH or common install directories.
+
+    Args:
+        name: The executable name, such as "claude".
+        configured: The configured path, or "" to search.
+
+    Returns:
+        The executable path, or None when none is found.
+    """
     if configured:
         path = Path(configured).expanduser()
         if path.is_absolute() and os.access(path, os.X_OK):
@@ -456,8 +642,18 @@ def generate_one(meeting_id: int, con: sqlite3.Connection, templates: Dict[str, 
                  config: dict, args: argparse.Namespace) -> Tuple[str, dict, str, str]:
     """Generate one meeting summary through the selected backend with retries.
 
+    Args:
+        meeting_id: The meeting to summarize.
+        con: An open connection to the library.
+        templates: The templates from load_templates().
+        config: The parsed config.json.
+        args: The parsed command line, with --engine, --model and --db.
+
     Returns:
         (summary, template, folder path, hash of the notes and transcript it was made from).
+
+    Raises:
+        RuntimeError: When the meeting may not be summarized or every attempt failed.
     """
     cli = args.cli
     meeting = run_cli(["meetings", "get", str(meeting_id)], cli, args.db)["data"]
@@ -520,7 +716,15 @@ def generate_one(meeting_id: int, con: sqlite3.Connection, templates: Dict[str, 
 
 
 def validate_text(text: str, template_name: str) -> List[str]:
-    """Check a generated summary for failure markers, required headings order and length."""
+    """Check a generated summary for failure markers, required headings order and length.
+
+    Args:
+        text: The generated summary.
+        template_name: The template it should follow, Meeting or Daily.
+
+    Returns:
+        The issue names, empty when the text passes.
+    """
     issues: List[str] = []
     if not text.strip():
         issues.append("empty")
@@ -547,8 +751,23 @@ def validate_text(text: str, template_name: str) -> List[str]:
     return issues
 
 
+# ───────────────────────────────────────────────────────────────
+# 4. MODES
+# ───────────────────────────────────────────────────────────────
+
+
 def backup_current_notes(support_dir: Path, meeting_id: int, text: str, today: str) -> Path:
-    """Write a per-meeting notes backup without clobbering an existing backup file."""
+    """Write a per-meeting notes backup without clobbering an existing backup file.
+
+    Args:
+        support_dir: The folder the backups go in.
+        meeting_id: The meeting the notes belong to.
+        text: The current notes text.
+        today: The date stamp for the file name.
+
+    Returns:
+        The backup path, an earlier one when it already holds the same text.
+    """
     base = support_dir / f"notes-backup-{meeting_id}-{today}-pre-resummarize.md"
     candidate = base
     number = 2
@@ -567,7 +786,14 @@ def backup_current_notes(support_dir: Path, meeting_id: int, text: str, today: s
 
 
 def summary_validate_mode(args: argparse.Namespace) -> int:
-    """Validate generated files against each meeting's mapped template."""
+    """Validate generated files against each meeting's mapped template.
+
+    Args:
+        args: The parsed command line.
+
+    Returns:
+        0 when every target file passes, 1 when any is bad or missing.
+    """
     db_path = resolve_db_path(args.db)
     con = sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True)
     templates = load_templates(args.config)
@@ -601,7 +827,14 @@ def summary_validate_mode(args: argparse.Namespace) -> int:
 
 
 def summary_list_mode(args: argparse.Namespace) -> int:
-    """Print target counts and template split without meeting content."""
+    """Print target counts and template split without meeting content.
+
+    Args:
+        args: The parsed command line.
+
+    Returns:
+        0 after the counts are printed.
+    """
     db_path = resolve_db_path(args.db)
     con = sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True)
     templates = load_templates(args.config)
@@ -622,7 +855,14 @@ def summary_list_mode(args: argparse.Namespace) -> int:
 
 
 def summary_generate_mode(args: argparse.Namespace) -> int:
-    """Generate summary files for selected, batched or all target meetings."""
+    """Generate summary files for selected, batched or all target meetings.
+
+    Args:
+        args: The parsed command line.
+
+    Returns:
+        0 when every generation succeeded, 1 when any failed, 2 on a bad batch option.
+    """
     db_path = resolve_db_path(args.db)
     con = sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True)
     templates = load_templates(args.config)
@@ -678,7 +918,14 @@ def summary_generate_mode(args: argparse.Namespace) -> int:
 
 
 def generated_source(path: Path) -> str:
-    """Return the source hash --generate noted beside a summary, or '' when there is none."""
+    """Return the source hash --generate noted beside a summary, or '' when there is none.
+
+    Args:
+        path: The generated <id>.json file.
+
+    Returns:
+        The stored source hash, or "" when the file is missing or unreadable.
+    """
     try:
         return str(json.loads(path.read_text(encoding="utf-8")).get("source") or "")
     except (OSError, ValueError, AttributeError):
@@ -686,7 +933,17 @@ def generated_source(path: Path) -> str:
 
 
 def backup_database(db_path: Path) -> Path:
-    """Copy the whole library beside itself under a name no earlier backup has."""
+    """Copy the whole library beside itself under a name no earlier backup has.
+
+    Args:
+        db_path: The library to copy.
+
+    Returns:
+        The backup path, whose quick_check passed.
+
+    Raises:
+        RuntimeError: When the copy fails its quick_check.
+    """
     base = f"transcriber-backup-{date.today().isoformat()}-before-template-update"
     target, number = db_path.parent / f"{base}.db", 2
     while target.exists():
@@ -703,7 +960,14 @@ def backup_database(db_path: Path) -> Path:
 
 
 def summary_apply_notes_mode(args: argparse.Namespace) -> int:
-    """Back up and apply validated summaries through transcriber-cli meetings update-notes."""
+    """Back up and apply validated summaries through transcriber-cli meetings update-notes.
+
+    Args:
+        args: The parsed command line.
+
+    Returns:
+        0 when every apply succeeded or was skipped, 1 when any failed.
+    """
     db_path = resolve_db_path(args.db)
     support_dir = db_path.parent
     con = sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True)
@@ -781,7 +1045,14 @@ def summary_apply_notes_mode(args: argparse.Namespace) -> int:
 
 
 def summary_apply_templates_mode(args: argparse.Namespace) -> int:
-    """Update selected-template metadata for targets in one closed-app transaction."""
+    """Update selected-template metadata for targets in one closed-app transaction.
+
+    Args:
+        args: The parsed command line.
+
+    Returns:
+        0 when the update and its integrity_check passed, 1 otherwise.
+    """
     db_path = resolve_db_path(args.db)
     con = sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True)
     templates = load_templates(args.config)
@@ -818,8 +1089,20 @@ def summary_apply_templates_mode(args: argparse.Namespace) -> int:
         writer.close()
 
 
+# ───────────────────────────────────────────────────────────────
+# 5. ENTRY POINT
+# ───────────────────────────────────────────────────────────────
+
+
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
-    """Parse command-line options for the requested mode."""
+    """Parse command-line options for the requested mode.
+
+    Args:
+        argv: The arguments to parse, or None for sys.argv.
+
+    Returns:
+        The parsed namespace.
+    """
     parser = argparse.ArgumentParser(description="Batch resummarize helper for the Skilled Transcriber skill.")
     actions = parser.add_mutually_exclusive_group(required=True)
     actions.add_argument("--list", action="store_true")
@@ -845,7 +1128,14 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """Run the selected mode and map failures to exit code 1."""
+    """Run the selected mode and map failures to exit code 1.
+
+    Args:
+        argv: The arguments to parse, or None for sys.argv.
+
+    Returns:
+        The mode's exit code, or 1 on an error and 2 on a usage error.
+    """
     args = parse_args(argv)
     try:
         if args.list:

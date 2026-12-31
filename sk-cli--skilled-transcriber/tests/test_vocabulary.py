@@ -4,7 +4,11 @@
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for sk-cli--skilled-transcriber/scripts/vocabulary.py on an invented library."""
+"""Tests for sk-cli--skilled-transcriber/scripts/vocabulary.py on an invented library.
+
+Usage: python3 -m unittest discover -s sk-cli--skilled-transcriber/tests
+Output: the unittest result on stderr, ending in OK when every test passes.
+"""
 
 import json
 import subprocess
@@ -14,6 +18,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+# ───────────────────────────────────────────────────────────────
+# 1. CONFIGURATION
+# ───────────────────────────────────────────────────────────────
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
@@ -21,9 +29,13 @@ sys.path.insert(0, str(ROOT / "tests"))
 import vocabulary  # noqa: E402
 from stand_in_cli import make_library  # noqa: E402
 
+# ───────────────────────────────────────────────────────────────
+# 2. SCAN TESTS
+# ───────────────────────────────────────────────────────────────
+
 
 class ScanTests(unittest.TestCase):
-    def test_terms_with_signs_and_times_with_fractions(self):
+    def test_terms_with_signs_and_times_with_fractions(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             home = Path(folder)
             db = make_library(home / "transcriber.db")
@@ -40,7 +52,7 @@ class ScanTests(unittest.TestCase):
             found = json.loads(done.stdout)["terms"]
             self.assertEqual({term: data["transcript"] for term, data in found.items()}, {".NET": 1, "C++": 1})
 
-    def test_the_apps_own_folder_is_refused_in_any_spelling(self):
+    def test_the_apps_own_folder_is_refused_in_any_spelling(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             support = Path(folder).resolve() / "Made Up"
             support.mkdir()

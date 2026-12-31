@@ -8,6 +8,9 @@
 ok/data shape the script tests read, not the real failure envelope with its command, error code
 and fix, nor the real meeting list row fields. It never looks at a real one, because --db-path is required.
 
+Usage: python3 stand_in_cli.py <group> <command> [arguments] --db-path PATH
+Output: one JSON line on stdout in the ok/data shape the tests read, with exit code 0 or 1.
+
 STAND_IN_EDIT_AT=N edits the notes just before the Nth read of a meeting, as a person would who
 types in the app while a script runs.
 """
@@ -19,8 +22,20 @@ import sys
 from pathlib import Path
 
 
-def make_library(path):
-    """Create an empty invented library and return its connection."""
+# ───────────────────────────────────────────────────────────────
+# 1. INVENTED LIBRARY
+# ───────────────────────────────────────────────────────────────
+
+
+def make_library(path: Path) -> sqlite3.Connection:
+    """Create an empty invented library and return its connection.
+
+    Args:
+        path: Where the invented transcriber.db is created
+
+    Returns:
+        The open connection to that library
+    """
     db = sqlite3.connect(path)
     db.executescript("""
         CREATE TABLE meeting_folders (id INTEGER PRIMARY KEY, name TEXT, parent_id INTEGER);
@@ -36,8 +51,13 @@ def make_library(path):
     return db
 
 
-def main():
-    """Answer one command."""
+# ───────────────────────────────────────────────────────────────
+# 2. COMMAND ANSWERS
+# ───────────────────────────────────────────────────────────────
+
+
+def main() -> int:
+    """Answer one command from the script tests and return its exit code."""
     args = sys.argv[1:]
     place = args.index("--db-path")
     path = Path(args[place + 1])
@@ -65,15 +85,18 @@ def main():
         reads = int(counter.read_text() if counter.exists() else 0) + 1
         counter.write_text(str(reads))
         if reads == int(os.environ["STAND_IN_EDIT_AT"]):
-            db.execute("UPDATE meetings SET formatted_notes=formatted_notes || '\n- typed meanwhile' WHERE id=?", (number,))
+            db.execute("UPDATE meetings SET formatted_notes=formatted_notes || '\n- typed meanwhile' "
+                       "WHERE id=?", (number,))
             db.commit()
     row = db.execute("SELECT title, start_time, duration_seconds, raw_transcript, formatted_notes, manual_notes, "
                      "selected_template_name FROM meetings WHERE id=? AND deleted_at IS NULL", (number,)).fetchone()
     if row is None:
         print(json.dumps({"ok": False, "error": {"message": "not found"}}))
         return 1
-    names = ("title", "startTime", "durationSeconds", "rawTranscript", "formattedNotes", "manualNotes", "selectedTemplateName")
-    data = dict(zip(names, row), id=number, status="completed", notesState="structured_notes" if (row[4] or "").strip() else "missing")
+    names = ("title", "startTime", "durationSeconds", "rawTranscript", "formattedNotes", "manualNotes",
+             "selectedTemplateName")
+    data = dict(zip(names, row), id=number, status="completed",
+                notesState="structured_notes" if (row[4] or "").strip() else "missing")
     print(json.dumps({"ok": True, "data": data, "meta": {"dbPath": str(path)}}))
     return 0
 

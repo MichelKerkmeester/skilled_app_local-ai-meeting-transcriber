@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# MODULE: SKILLED TRANSCRIBER MEETING COLLECTOR
+# COMPONENT: SKILLED TRANSCRIBER MEETING COLLECTOR
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 
@@ -11,12 +11,12 @@ roll-ups and filing decisions.
 Usage: python3 -I collect_meetings.py [--from YYYY-MM-DD] [--to YYYY-MM-DD]
            [--folder NAME] [--person NAME] [--unfiled] [--open-actions]
            [--full] [--format markdown|json] [--db PATH]
-Output: one block per meeting (newest first) on stdout; exit 0, 1 on bad input,
-        2 on a command-line usage error from argparse.
+Output: one block per meeting (newest first) on stdout. Exit 0 on success,
+        1 on bad input and 2 on a command-line usage error from argparse.
 
 Options:
     --from / --to   Local calendar dates, inclusive. Default: no date limit.
-    --folder        Folder name or "Parent / Child" path; a parent includes its children.
+    --folder        Folder name or "Parent / Child" path. A parent includes its children.
     --person        Display name of a participant, case-insensitive.
     --unfiled       Only meetings that sit in no folder.
     --open-actions  Only unticked "- [ ]" lines: the summary's Action Items section
@@ -64,7 +64,17 @@ INLINE_OWNER_RE = re.compile(r"^\*\*(?:[^*]+:\s*\*\*|[^*:]+\*\*\s*:)")
 
 
 def connect_read_only(path: Path) -> sqlite3.Connection:
-    """Open the library read-only, so a running Skilled Transcriber is never disturbed."""
+    """Open the library read-only, so a running Skilled Transcriber is never disturbed.
+
+    Args:
+        path: The transcriber.db to open.
+
+    Returns:
+        A connection in read-only mode.
+
+    Raises:
+        SystemExit: When no database sits at path.
+    """
     if not path.exists():
         raise SystemExit(f"Error: Skilled Transcriber database not found at {path}")
     return sqlite3.connect(f"file:{path}?mode=ro", uri=True)
@@ -74,6 +84,12 @@ def marked_ids(db: sqlite3.Connection) -> set:
     """Ids of the meetings marked Do not share. An older library has no column, so it has none.
 
     A read that fails raises, so nothing is written or printed when the mark is in doubt.
+
+    Args:
+        db: An open connection to the library.
+
+    Returns:
+        The marked meeting ids, as a set.
     """
     if "do_not_share" not in {column[1] for column in db.execute("PRAGMA table_info(meetings)")}:
         return set()
@@ -81,7 +97,14 @@ def marked_ids(db: sqlite3.Connection) -> set:
 
 
 def folder_paths(db: sqlite3.Connection) -> Dict[int, str]:
-    """Map folder id to its display path, such as 'Daily / Product'."""
+    """Map folder id to its display path, such as 'Daily / Product'.
+
+    Args:
+        db: An open connection to the library.
+
+    Returns:
+        The 'Parent / Child' path of every folder, by folder id.
+    """
     rows = db.execute("SELECT id, name, parent_id FROM meeting_folders").fetchall()
     by_id = {fid: (name, parent) for fid, name, parent in rows}
     paths: Dict[int, str] = {}
@@ -96,7 +119,14 @@ def folder_paths(db: sqlite3.Connection) -> Dict[int, str]:
 
 
 def participants(db: sqlite3.Connection) -> Dict[int, List[str]]:
-    """Map meeting id to the names of its visible participants, in order."""
+    """Map meeting id to the names of its visible participants, in order.
+
+    Args:
+        db: An open connection to the library.
+
+    Returns:
+        The visible display names per meeting id, in insertion order.
+    """
     result: Dict[int, List[str]] = {}
     for mid, name in db.execute(
         "SELECT meeting_id, display_name FROM meeting_participants "
@@ -112,7 +142,14 @@ def participants(db: sqlite3.Connection) -> Dict[int, List[str]]:
 
 
 def split_sections(notes: str) -> Dict[str, str]:
-    """Split a notes document on its '## ' and '### ' section headings."""
+    """Split a notes document on its '## ' and '### ' section headings.
+
+    Args:
+        notes: The formatted notes, possibly empty.
+
+    Returns:
+        The text under each heading, by heading.
+    """
     sections: Dict[str, str] = {}
     current: Optional[str] = None
     lines: List[str] = []
@@ -135,7 +172,14 @@ def split_sections(notes: str) -> Dict[str, str]:
 
 
 def open_boxes(text: str) -> List[str]:
-    """Return the text of each unticked box, whatever list mark it has."""
+    """Return the text of each unticked box, whatever list mark it has.
+
+    Args:
+        text: The markdown to search.
+
+    Returns:
+        The item texts, without their list mark and checkbox.
+    """
     return [m.group(1) for m in map(OPEN_BOX_RE.match, text.splitlines()) if m]
 
 
@@ -190,7 +234,14 @@ def parse_day(value: Optional[str], name: str) -> Optional[date]:
 
 
 def parse_start(value: str) -> datetime:
-    """Read a stored start time as local time, with or without a zone or fractional seconds."""
+    """Read a stored start time as local time, with or without a zone or fractional seconds.
+
+    Args:
+        value: The start_time column, in ISO form.
+
+    Returns:
+        The start converted to the Mac's local zone.
+    """
     return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone()
 
 

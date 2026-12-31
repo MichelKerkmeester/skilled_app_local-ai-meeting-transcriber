@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# MODULE: SKILLED TRANSCRIBER POST-MEETING FILING HOOK
+# COMPONENT: SKILLED TRANSCRIBER POST-MEETING FILING HOOK
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 
