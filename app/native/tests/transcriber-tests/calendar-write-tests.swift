@@ -324,7 +324,7 @@ struct CalendarWriteRequestTests {
         let error = await WriteFixture.failure {
             try await WriteFixture.writer(service).perform(WriteFixture.change(.delete(event), span: .series))
         }
-        #expect(error == .refused(CalendarCopy.Write.changedSince))
+        #expect(error == .refused(CalendarCopy.Write.changedWhileSaving))
         #expect(service.writes.isEmpty)
     }
 
@@ -337,7 +337,7 @@ struct CalendarWriteRequestTests {
         service.events["evt1"] = item
         service.events["evt1"]?["etag"] = "v2"
         let stale = await WriteFixture.failure { try await writer.perform(WriteFixture.change(.delete(event))) }
-        #expect(stale == .refused(CalendarCopy.Write.changedSince))
+        #expect(stale == .refused(CalendarCopy.Write.changedWhileSaving))
         #expect(service.writes.isEmpty)
         service.events["evt1"] = item
         service.refusesNext = 412
@@ -960,7 +960,7 @@ struct CalendarWriteRetryTests {
         let id = CalendarGoogleBackend.eventID(change.id)
         service.events[id] = WriteFixture.googleEvent(extra: ["id": id, "summary": "Other"])
         let failure = await WriteFixture.failure { try await writer.perform(change) }
-        #expect(failure == .refused(CalendarCopy.Write.changedSince))
+        #expect(failure == .refused(CalendarCopy.Write.changedWhileSaving))
         #expect(writer.undoNeed == .nothing)
     }
 
@@ -1028,7 +1028,7 @@ struct CalendarWriteRetryTests {
         }
     }
 
-    @Test("a changed create after a lost answer looks under the old id and never makes a second event")
+    @Test("a changed create after a lost answer hands the event it made over and never makes a second one")
     func changedCreateAfterLostAnswer() async throws {
         for account in [WriteFixture.google, WriteFixture.outlook] {
             let provider = FakeCalendarProvider()
@@ -1038,12 +1038,17 @@ struct CalendarWriteRetryTests {
             #expect(isUnclear(await WriteFixture.failure { try await writer.perform(first) }))
             #expect(provider.events.count == 1)
 
-            // The same id with other words: the event the first try made stands under it, so no
-            // second one is made over it.
+            // The same id with other words: the first try made the event, so the event found
+            // under the id is handed over for the page to edit, and no second one is made.
             var changed = WriteFixture.newDraft()
             changed.title = "Other words"
             let second = WriteFixture.change(.create(changed), account, id: first.id)
-            #expect(await WriteFixture.failure { try await writer.perform(second) } == .alreadyMade)
+            let failure = await WriteFixture.failure { try await writer.perform(second) }
+            if case .alreadyMade(let found?)? = failure {
+                #expect(found.title == "Sample review", "\(account.provider) handed over the wrong event")
+            } else {
+                Issue.record("\(account.provider) did not hand the found event over: \(String(describing: failure))")
+            }
             #expect(provider.events.count == 1, "\(account.provider) made a second event")
 
             // The same id with the same words is the one event, answered again.

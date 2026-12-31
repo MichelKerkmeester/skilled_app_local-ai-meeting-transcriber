@@ -618,8 +618,18 @@ final class CalendarScreenModel {
     }
 
     func askDiscard(destination: CalendarScreenDestination?) {
-        guard discardQuestion == nil else { return }
-        discardQuestion = .discardDraft
+        guard discardQuestion == nil else {
+            // A quit that comes while the question stands is kept, so Discard also quits.
+            if destination == .quit { pendingDestination = destination }
+            return
+        }
+        var question = CalendarQuestion.discardDraft
+        // A create whose answer was lost may already stand in the calendar; discarding the draft
+        // does not take it back, so the question says so in one sentence.
+        if let draft = standingDraft, commit?.createMayHaveLanded(for: draft) == true {
+            question.message = CalendarQuestionCopy.mayAlreadyBeInCalendar
+        }
+        discardQuestion = question
         pendingDestination = destination
     }
 

@@ -195,7 +195,7 @@ final class CalendarGoogleBackend: CalendarWriteBackend {
         var wanted = fields
         if wanted["attendees"] == nil { wanted["attendees"] = [CalendarFields]() }
         guard CalendarWriteValues.matches(current, wanted) else {
-            throw CalendarWriteError.refused(CalendarCopy.Write.changedSince)
+            throw CalendarWriteError.refused(CalendarCopy.Write.changedWhileSaving)
         }
     }
 

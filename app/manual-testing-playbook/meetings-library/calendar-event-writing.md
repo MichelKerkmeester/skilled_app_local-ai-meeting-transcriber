@@ -51,7 +51,7 @@ Preconditions:
 - Step 2: the form offers title, times, repeat, guests where the calendar takes them, place, description, calendar, folder, show-as and reminders. The length beside the times takes `1h 30m` and the end moves; a wrong text goes back to the old length with no error window. Without guests there is no Save button; the foot says Saves when you leave beside quiet Cancel, and Command-Return saves.
 - Step 3: a write with no guests asks no mail question. The notice says Event added. The event stands in the calendar app with the chosen times.
 - Step 4: a double click on free time opens the form like one click, with the caret in the title. A press on the draft block keeps the form and its text. The draft block stands in the colour of the calendar the form names, with its active mark.
-- Step 5: Escape on a draft that holds work asks once, Discard this event?, with Keep editing and Discard. Keep editing leaves the form and its text; Discard drops the draft and writes nothing.
+- Step 5: Escape on a draft that holds work asks once, Discard this event?, with Keep editing and Discard. Keep editing leaves the form and its text; Discard drops the draft and writes nothing. When a first create's answer was lost and may have landed, the question also says It may already be in your calendar.
 - Step 6: N chooses the next event and B the one before, and the list of shortcuts names both keys.
 - Step 7: the panel shows the event's facts and its foot icons. The pencil opens the form with the event's own values. Command-Return saves once without a mail question, and the notice says Event saved.
 - Step 8: the drag draws the block in its new place while the pointer moves. The release asks the question. The answer writes and the block stays in the new place.

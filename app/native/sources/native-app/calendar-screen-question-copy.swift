@@ -46,6 +46,7 @@ enum CalendarQuestionCopy {
     static let discardTitle = "Discard this event?"
     static let keepEditing = "Keep editing"
     static let discard = "Discard"
+    static let mayAlreadyBeInCalendar = "It may already be in your calendar."
 
     static func invitations(_ count: Int) -> String { "Send invitations to \(guests(count))?" }
     static func update(_ count: Int) -> String { "Send the update to \(guests(count))?" }

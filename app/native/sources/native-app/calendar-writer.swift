@@ -269,7 +269,7 @@ final class CalendarWriter {
         guard event.source == .googleCalendar else { return }
         attempt.ref.etag = current["etag"] as? String
         if attempt.ref.id == event.providerEventID, let seen = event.googleETag, seen != attempt.ref.etag {
-            throw CalendarWriteError.refused(CalendarCopy.Write.changedSince)
+            throw CalendarWriteError.refused(CalendarCopy.Write.changedWhileSaving)
         }
         // An exception and its master may have different invitees.
         if current["attendeesOmitted"] as? Bool == true, event.canModify {
@@ -277,7 +277,7 @@ final class CalendarWriter {
         }
         if event.canModify, let latest = backend.event(attempt.ref, current),
            Set(latest.guests.map(\.id)) != Set(event.guests.map(\.id)) || latest.hasHiddenGuests != event.hasHiddenGuests {
-            throw CalendarWriteError.refused(CalendarCopy.Write.changedSince)
+            throw CalendarWriteError.refused(CalendarCopy.Write.changedWhileSaving)
         }
     }
 
@@ -300,7 +300,11 @@ final class CalendarWriter {
             // before the insert or answered by it, must be the event this change meant, and a
             // second one is never made over it.
             if !Self.sameCreate(made.1, body: body, provider: change.provider) {
-                throw CalendarWriteError.alreadyMade
+                // The draft was edited after the lost answer. The event the first try made is
+                // handed over, so the page turns its draft into an edit of it instead of
+                // refusing every later try; the attempt is resolved with it.
+                attempts[change.id] = nil
+                throw CalendarWriteError.alreadyMade(backend.event(made.0, made.1))
             }
         }
         guard let (ref, after) = made else { throw CalendarWriteError.unclear(CalendarCopy.Write.unreadable) }

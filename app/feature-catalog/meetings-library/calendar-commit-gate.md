@@ -19,7 +19,7 @@ Without guests a finished form edit needs no mail question and writes once. With
 
 The question stands as a card over the whole page, so no line above the grid moves the hours under a pointer that has just let go of a block. A press beside the card does nothing. Escape cancels. Return takes the named choice, never one that is off, and never starts a delete. Up and Down walk the scope rows.
 
-After a write the page says what became of it: Event added, Event saved, Event deleted, Answer saved, with the provider's own note where it has one. The notice offers Undo while the write can be taken back, and folds away after eight seconds. A click-away choice opens only after its write has landed. A refusal says The change was not saved with the reason, keeps the form and its text, and offers Try again where a retry can land once. An unchanged draft after a failed write is tried again under the same id, and a changed draft after an unclear failure first looks for the event under the old id, so a create never lands twice.
+After a write the page says what became of it: Event added, Event saved, Event deleted, Answer saved, with the provider's own note where it has one. The notice offers Undo while the write can be taken back, and folds away after eight seconds. A click-away choice opens only after its write has landed. A refusal says The change was not saved with the reason, keeps the form and its text, and offers Try again where a retry can land once; the key printed on the button, Command-Return, retries the same proposal with the same mail answer, with guests too. An unchanged draft after a failed write is tried again under the same id. A changed draft after a lost create becomes an edit of the event the first try made, found under the old id, so the next proposal writes the difference under a new id and no second event is made; the edit keeps its version check, and a save refused because the event changed says This event changed in your calendar, so nothing was saved.
 
 Undo takes back the last write of this run of the app. Command Z answers while the caret is in no text, because the Edit menu owns the key, and the notice's Undo button does the same. A write that mailed guests is taken back only after a new question, since the undo mails them again. After an undo on Google, the new ETag goes only to older records whose version chain is unbroken, so consecutive undos work and a change made by someone else still stops the older one. A deleted event comes back only where the provider restores it. Google restores the event with its guests. Outlook and the Mac get a new event with a new id, and the page asks before it makes one. An answer that Microsoft never took cannot be undone, and the page says so. An event that came back under a new id keeps its folder.
 
@@ -47,16 +47,16 @@ If the event changed elsewhere while a question stood open, the gate drops the q
 |---|---|---|
 | `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 72: CalendarScreenCommit holds the question, the queue and the write |
 | `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 145: trigger executes the save rule and holds the destination until the write lands |
-| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 318: submit queues a proposal and replaces a waiting drag of the same event |
-| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 887: scopeQuestion asks which events of a series are meant |
-| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 986: mailQuestion asks whether guests get mail and names them |
-| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 957: deleteQuestion asks before a remove, with Return keeping the event |
-| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 651: undo answers Command Z and the notice's Undo |
+| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 326: submit queues a proposal and replaces a waiting drag of the same event |
+| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 927: scopeQuestion asks which events of a series are meant |
+| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 1026: mailQuestion asks whether guests get mail and names them |
+| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 997: deleteQuestion asks before a remove, with Return keeping the event |
+| `native/sources/native-app/calendar-commit-gate.swift` | Handler | line 691: undo answers Command Z and the notice's Undo |
 | `native/sources/native-app/calendar-screen-question-card.swift` | Handler | line 9: CalendarScreenQuestionCard draws the question on the shared dialog anatomy |
 | `native/sources/native-app/calendar-screen-commit.swift` | Handler | line 65: CalendarScreenQuestionView draws the card, the refusal and the notice over the page |
 | `native/sources/native-app/calendar-screen-commit.swift` | Handler | line 211: CalendarUndoKey monitors Command Z at the window |
-| `native/sources/native-app/calendar-writer.swift` | Service | line 609: undoNeed says what the person must hear before the last write is taken back |
-| `native/sources/native-app/calendar-writer.swift` | Service | line 621: undo runs the steps of the way back |
+| `native/sources/native-app/calendar-writer.swift` | Service | line 613: undoNeed says what the person must hear before the last write is taken back |
+| `native/sources/native-app/calendar-writer.swift` | Service | line 625: undo runs the steps of the way back |
 | `native/sources/native-app/calendar-write-journal.swift` | Shared | line 77: CalendarWriteJournal keeps the last twenty writes with their way back |
 | `native/sources/native-app/calendar-write-journal.swift` | Shared | line 103: passVersion hands a new ETag only along an unbroken older chain |
 | `native/sources/native-app/calendar-write-journal.swift` | Shared | line 116: CalendarUndoNeed names the four answers to an undo |

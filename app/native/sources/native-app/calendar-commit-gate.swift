@@ -146,6 +146,14 @@ final class CalendarScreenCommit: CalendarCommitGate {
         _ trigger: CalendarSaveTrigger, decision: CalendarSaveDecision, draft: CalendarScreenDraft,
         destination: CalendarScreenDestination?, performsDestination: Bool
     ) {
+        // The key the Try again button shows retries the failed proposal itself, also for a
+        // draft with guests, where the rule keeps every key but the foot button: the same
+        // change runs again with the mail answer it carried.
+        if trigger == .commandReturn, let saving = draft.saving, failure?.proposalID == saving, retryWork != nil {
+            hold(destination, for: saving)
+            retry()
+            return
+        }
         switch decision {
         case .wait:
             if let destination, let id = draft.saving ?? held?.proposal.id {
@@ -576,6 +584,19 @@ final class CalendarScreenCommit: CalendarCommitGate {
         held = nil
         let sentence = error.localizedDescription
         let writeError = error as? CalendarWriteError
+        // A create whose first try landed and whose draft was edited since hands over the event
+        // it made: the standing draft becomes an edit of it, and the next proposal writes the
+        // difference under a new id. No second event is made, and the edit keeps its own version
+        // check, so an event somebody else changed in between is still refused.
+        if case .alreadyMade(let found?)? = writeError, plan.proposal.kind == .create,
+           adoptFoundEvent(found, for: plan.proposal) {
+            unsettledCreate = nil
+            destinations[plan.proposal.id] = nil
+            failure = CalendarCommitFailure(message: CalendarCopy.Write.foundToEdit)
+            model.reload()
+            advance()
+            return
+        }
         let refused = if case .refused? = writeError { true } else { false }
         let alreadyMade = if case .alreadyMade? = writeError { true } else { false }
         let unclear = if case .unclear? = writeError { true } else { false }
@@ -597,6 +618,25 @@ final class CalendarScreenCommit: CalendarCommitGate {
         guard let again = retryWork, !isWriting, question == nil else { return }
         retryWork = nil
         again()
+    }
+
+    /// Turns the standing draft into an edit of the event a lost create made, keeping the
+    /// drafted fields, so the next proposal writes the difference under a new id. True when the
+    /// form the proposal came from still stands.
+    private func adoptFoundEvent(_ found: UnifiedCalendarEvent, for proposal: CalendarEditProposal) -> Bool {
+        guard case .draft(var draft) = model.panelContent, draft.saving == proposal.id else { return false }
+        draft.original = found
+        draft.saving = nil
+        model.updateDraft(draft)
+        return true
+    }
+
+    /// True while a create of this draft may have landed and no later write has resolved it, so
+    /// a discard question says the event may already stand in the calendar.
+    func createMayHaveLanded(for draft: CalendarScreenDraft) -> Bool {
+        guard let saving = draft.saving else { return false }
+        if unsettledCreate == saving { return true }
+        return failure?.proposalID == saving && failure?.mayHaveLanded == true
     }
 
     func dismissFailure() {

@@ -113,15 +113,17 @@ enum CalendarWriteError: LocalizedError, Equatable {
     case unclear(String)
     /// The first part was made and the second was not.
     case partial(done: String, reason: String)
-    /// An earlier try of this change landed; a second one must not be made over it.
-    case alreadyMade
+    /// An earlier try of this change landed; a second one must not be made over it. The event the
+    /// earlier try made comes along, so the page can turn its draft into an edit of it; nil when
+    /// the event cannot be read.
+    case alreadyMade(UnifiedCalendarEvent?)
 
     var errorDescription: String? {
         switch self {
         case .refused(let reason), .failed(let reason): reason
         case .unclear(let reason): CalendarCopy.Write.unclear(reason)
         case .partial(let done, let reason): "\(done) \(reason)"
-        case .alreadyMade: CalendarCopy.Write.alreadyMade
+        case .alreadyMade(_): CalendarCopy.Write.alreadyMade
         }
     }
 }

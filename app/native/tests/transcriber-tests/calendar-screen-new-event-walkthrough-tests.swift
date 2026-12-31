@@ -191,36 +191,6 @@ struct CalendarScreenNewEventWalkthroughTests {
         }
     }
 
-    @Test("a changed draft after a lost answer looks under the old id before making anything")
-    func changedDraftAfterLostAnswerLooksUnderOldID() async throws {
-        let (fixture, provider, model, gate) = try Self.rig()
-        let actions = CalendarScreenActions(context: CalendarScreenContext(
-            appState: fixture.appState, controller: fixture.controller, model: model, gate: gate,
-            span: CalendarScreenSpan.make(mode: .week, anchor: Self.date(10), gridWidth: 900, calendar: .current),
-            data: CalendarScreenData(), now: Self.now))
-        actions.newEvent()
-        guard case .draft = model.panelContent else {
-            Issue.record("no draft")
-            return
-        }
-        model.editDraft { $0.event.title = "Quillet follow-up" }
-        provider.losesNextAnswer = true
-        model.trigger(.commandReturn)
-        await gate.work?.value
-        #expect(gate.failure?.mayHaveLanded == true)
-        #expect(provider.events.count == 1)
-        // The person changes the draft: the failed try ends, but its id stays while it may have
-        // landed, so the next write looks for the event under it first.
-        model.editDraft { $0.event.title = "Other words" }
-        #expect(gate.failure == nil)
-        model.trigger(.commandReturn)
-        await gate.work?.value
-        #expect(provider.events.count == 1, "a second event was made over the first")
-        #expect(provider.writes.filter { $0.method == "POST" }.count == 1, "the create was posted twice")
-        #expect(gate.failure?.message.contains(CalendarCopy.Write.alreadyMade) == true)
-        #expect(model.holdsDraft, "the form did not stay with the reason")
-    }
-
     // MARK: 3. No write access
 
     @Test("without write consent the form says what is needed and offers the way there")

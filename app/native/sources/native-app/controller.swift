@@ -10381,6 +10381,12 @@ public final class TranscriberController: NSObject {
         // A calendar draft uses the same shared leave question as every other exit. The gate
         // asks again after a write or discard releases this destination.
         if let guardSave = appState.calendarSaveGuard, !guardSave(.quit, .quit) {
+            // The draft holds the quit. With the window closed its question stands where nobody
+            // sees it, so the window comes forward before the quit is refused.
+            if Self.bringsWindowForwardForHeldQuit(
+                windowIsVisible: historyWindowController?.presentationWindow?.isVisible) {
+                presentHistoryWindow()
+            }
             return false
         }
         let state = meetingTerminationState
@@ -10434,6 +10440,13 @@ public final class TranscriberController: NSObject {
         }
 
         return false
+    }
+
+    /// Whether a quit the calendar guard holds brings the main window forward: only when the
+    /// window stands closed, where the question it asked would be seen by nobody. Nil means no
+    /// window exists, and no draft can stand without one.
+    static func bringsWindowForwardForHeldQuit(windowIsVisible: Bool?) -> Bool {
+        windowIsVisible == false
     }
 
     nonisolated static func quitWhileRecordingText(keepsAudio: Bool) -> String {

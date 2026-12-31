@@ -29,6 +29,8 @@ extension CalendarCopy {
         static let undoNewEvent = "Undo makes a new event without guests."
         static let undoMails = "Undo mails your guests again."
         static let changedSince = "This event changed since, so undo would write over that change."
+        static let changedWhileSaving = "This event changed in your calendar, so nothing was saved."
+        static let foundToEdit = "This event was already made, so this draft now edits it. Save again to write your change."
         static let nothingToUndo = "There is nothing to undo."
         static let notConfigured = "This calendar account cannot be written to."
         static let seriesEnded = "The series now ends before this event."
