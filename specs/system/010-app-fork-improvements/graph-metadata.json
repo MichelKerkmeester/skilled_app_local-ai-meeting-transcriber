@@ -173,7 +173,8 @@
     "system/010-app-fork-improvements/166-batch-resummarize-workflow",
     "system/010-app-fork-improvements/167-generic-template-names",
     "system/010-app-fork-improvements/168-generic-identity-cleanup",
-    "system/010-app-fork-improvements/169-screen-text-and-word-alerts"
+    "system/010-app-fork-improvements/169-screen-text-in-meetings",
+    "system/010-app-fork-improvements/170-names-from-the-call-app"
   ],
   "manual": {
     "depends_on": [],

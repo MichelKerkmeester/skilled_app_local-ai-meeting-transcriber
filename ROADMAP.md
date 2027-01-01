@@ -19,7 +19,7 @@ Skilled Transcriber is a native macOS app for private meeting transcription and 
 - **A redesigned meeting page.** Bring notes, transcript, player and live recording onto one page with chapters, people and timestamps that jump to the moment they came from.
 - **Clearer stats and a better first run.** Rebuild Insights around animated charts and rework onboarding so setup, permissions and a first dictation feel guided.
 - **One design system everywhere.** Move every screen onto shared components and tokens, with one search highlight style and an app style guide kept current.
-- **Alerts for your words.** Show a silent notice in a call when someone says your name or another word you chose, with a mark in the transcript to go back to.
+- **Names from the call itself.** Read on your Mac who is in the call and who is speaking in Google Meet, Zoom and Teams, so voices get the right name sooner. Nothing leaves the computer for it.
 - **Text from shared slides.** Keep the words on a shared screen with their time, so search and chat can find them. It is off until you turn it on, and it stores text, never pictures.
 - **Stronger meeting notes.** Improve templates, summaries, action items and the handoff from a finished recording to filed notes.
 - **A sharper agent skill.** Make daily recaps, open action items, filing rules and guarded edits work with less setup and clearer reports.

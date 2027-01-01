@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "packet_id": "system/010-app-fork-improvements/169-screen-text-and-word-alerts",
-  "spec_folder": "system/010-app-fork-improvements/169-screen-text-and-word-alerts",
+  "packet_id": "system/010-app-fork-improvements/169-screen-text-in-meetings",
+  "spec_folder": "system/010-app-fork-improvements/169-screen-text-in-meetings",
   "parent_id": "system/010-app-fork-improvements",
   "children_ids": [],
   "manual": {
@@ -11,25 +11,25 @@
   },
   "derived": {
     "trigger_phrases": [
-      "screen text and word alerts",
-      "screen text and word alerts in meetings",
-      "screen text and word alerts plan",
-      "screen text and word alerts tasks",
-      "screen text and word alerts implementation summary"
+      "screen text in meetings",
+      "text from shared slides",
+      "screen text in meetings plan",
+      "screen text in meetings tasks",
+      "screen text in meetings implementation summary"
     ],
     "key_topics": [
       "screen",
       "text",
-      "word",
-      "alerts",
       "meetings",
+      "shared",
+      "slides",
       "plan",
       "tasks",
       "implementation",
       "summary",
-      "nothing",
       "app",
-      "tells"
+      "read",
+      "meeting"
     ],
     "importance_tier": "normal",
     "status": "planned",
@@ -39,8 +39,6 @@
       "tasks.md",
       "implementation-summary.md",
       "research/research.md",
-      "app/native/sources/native-app/controller.swift",
-      "app/native/sources/native-app/meeting-notification-controller.swift",
       "app/native/sources/native-app/screen-context-capture.swift",
       "app/native/sources/transcriber-core/dictation-store.swift",
       "app/native/sources/transcriber-core/global-search-index.swift",
@@ -48,9 +46,9 @@
       "app/native/sources/native-app/meeting-detail-view.swift"
     ],
     "entities": [],
-    "causal_summary": "Nothing in the app tells a person in a call that their name or another chosen word was just said",
+    "causal_summary": "The app can read the screen during a meeting, but it reads the front window once a minute and keeps the first 5,000 characters for the summary",
     "created_at": "2027-01-01T09:31:33Z",
-    "last_save_at": "2027-01-01T10:01:38.757Z",
+    "last_save_at": "2027-01-01T10:43:33.524Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -60,14 +58,14 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:6a1db3237ae5f092486f755ef35146fdbd6ed6354619ced19de0468aa8483eb4",
+    "source_fingerprint": "sha256:eb6141c4fffd142c8fd3219a7188044ab8dcd653f7787736d6b8d279408a1d4d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "952554194b29d53a3c0bcf57a9c25aba9a2e44bc8f784bc35e2ea49cdc537cc0",
-      "plan.md": "c7074bd31463a2b9220b1f944d0126ebafec0b2c8eb6715d13aa87aca496188c",
-      "tasks.md": "b1b7f98bf3d1509b08f891b481370ffae8d6a5b1a30cde11116656461c583a98",
-      "implementation-summary.md": "59fceb578d70e639560a2dd1063fcdb9c93e04966204c7f7039b0e184a1a7040",
-      "research/research.md": "cf8d64a7bd10edece71a211f0be232b12493b157789ecbe07f58b0dbfdbbebef"
+      "spec.md": "91137906286542b46d2baab032825a018fb00df7d2404e1287b24cd5fdd936db",
+      "plan.md": "cc032ca23e1a85c0dd4b9d6377d7abb2a94d08774e9d9e3c2135d361baf8909b",
+      "tasks.md": "1ac6139329d615bd63ab8f5240b3719a2dd001af0dedffda6ff6936a75188d50",
+      "implementation-summary.md": "74668b16234f3ecb6fb4da7dc82651a4729229692883742b358faed1adf29a07",
+      "research/research.md": "e87fe16188e84d7499a75b99a32ada30d8a4c7bfec3c3130c948f719f7d899d6"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -1,26 +1,26 @@
 ---
 title: "Implementation Summary"
-description: "The research for word alerts and screen text is done and checked. Nothing in the app has changed yet."
+description: "The research for screen text is done and checked. Nothing in the app has changed yet."
 trigger_phrases:
-  - "screen text and word alerts implementation summary"
+  - "screen text in meetings implementation summary"
 importance_tier: "normal"
 contextType: "general"
 _memory:
   continuity:
-    packet_pointer: "system/010-app-fork-improvements/169-screen-text-and-word-alerts"
+    packet_pointer: "system/010-app-fork-improvements/169-screen-text-in-meetings"
     last_updated_at: "2027-01-01T12:00:00Z"
     last_updated_by: "transcriber-session"
     recent_action: "Finished and checked five research rounds and wrote the plan"
-    next_safe_action: "Get the owner's answer on the notice, then build part A"
+    next_safe_action: "Measure screen reading beside a sound recording, then build part 1"
     blockers: []
     key_files: ["spec.md", "plan.md", "tasks.md", "research/research.md"]
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "169-screen-text-and-word-alerts"
+      session_id: "169-screen-text-in-meetings"
       parent_session_id: null
     completion_pct: 10
-    open_questions: ["Does the notice come over other apps by default?", "Does the notice show the word?"]
-    answered_questions: []
+    open_questions: []
+    answered_questions: ["Word alerts are dropped", "Screen text may be built"]
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
 # Implementation Summary
@@ -34,7 +34,7 @@ _memory:
 
 | Field | Value |
 |-------|-------|
-| **Spec Folder** | 169-screen-text-and-word-alerts |
+| **Spec Folder** | 169-screen-text-in-meetings |
 | **Completed** | Not yet. Research done on 2027-01-01 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
@@ -44,16 +44,16 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-No app code yet. The research shows how the four features work today, how nine other products do it and what to build. The plan has three parts: word alerts, screen text and the use of that text.
+No app code yet. The research shows how the four features work today, how nine other products do it and what to build. The plan has two parts: reading the screen and using that text. The owner dropped word alerts on 2027-01-01.
 
 ### Files Changed
 
 | File | Action | Purpose |
 |------|--------|---------|
 | `research/research.md` | Created | The findings of five rounds and what was checked afterwards |
-| `plan.md` | Created | The three parts and where the plan differs from the research |
+| `plan.md` | Created | The two parts and where the plan differs from the research |
 | `../../../../README.md` | Modified | A block near the top on what the app does in a meeting, and a correct privacy line |
-| `../../../../ROADMAP.md` | Modified | Names both coming features |
+| `../../../../ROADMAP.md` | Modified | Names the coming features |
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -71,10 +71,9 @@ Five research rounds ran one after another with DeepSeek V4.1 Flash. Afterwards 
 
 | Decision | Why |
 |----------|-----|
-| Word alerts before screen text | They reuse the matcher and the notice panel and need no permission |
-| Match text, not sound | No new model, and the dictionary already corrects the words |
-| A table for screen text, none for word hits | Slides have times of their own. Hits are found again in the transcript |
-| Measure before part B | Nobody documents whether a second screen stream disturbs the sound recording |
+| No word alerts | The owner dropped them |
+| One table for screen text | Slides have times of their own |
+| Measure before building | Nobody documents whether a second screen stream disturbs the sound recording |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -94,5 +93,5 @@ Five research rounds ran one after another with DeepSeek V4.1 Flash. Afterwards 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Costs are not measured.** The limits in `spec.md` are targets. Task T008 measures them before part B is built.
+1. **Costs are not measured.** The limits in `spec.md` are targets. Task T003 measures them first.
 <!-- /ANCHOR:limitations -->

@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/170-names-from-the-call-app",
+  "spec_folder": "system/010-app-fork-improvements/170-names-from-the-call-app",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "names from the call app",
+      "speaker names from Google Meet, Zoom and Teams",
+      "names from the call app plan",
+      "names from the call app tasks",
+      "names from the call app implementation summary"
+    ],
+    "key_topics": [
+      "names",
+      "call",
+      "app",
+      "speaker",
+      "google",
+      "meet",
+      "zoom",
+      "teams",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "app/native/sources/native-app/speaker-stop-naming.swift",
+      "app/native/sources/transcriber-core/dictation-store.swift"
+    ],
+    "entities": [],
+    "causal_summary": "The app names voices by comparing them with voices it knows",
+    "created_at": "2027-01-01T10:21:38Z",
+    "last_save_at": "2027-01-01T10:43:33.523Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:3fdbf29dc0f590071d14dad5d147ee8d279346707090df3c2946758aa903985c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a633c15bfbafbb21c6bfe5475079faabd2afc68b407a04d09b1589e31581a04d",
+      "plan.md": "66f1afada41402dad38cca39fe0d2a3f27679f8de61269083a9228213405d937",
+      "tasks.md": "2f9e424b23e43b989905e1807e664c7baac83364a57fab29218afdbf6187cafd",
+      "implementation-summary.md": "34e28d4f51c38c14cd456fa468428bc74b29b4c4c0015b1bc15587f6b7eb4f7b",
+      "research/research.md": "db2926d403590ad411957c66c402890c0aa0f683778a2adf13c0960193c88586"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

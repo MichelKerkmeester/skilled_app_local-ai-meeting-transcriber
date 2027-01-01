@@ -62,7 +62,7 @@
 ## Checked afterwards
 - All code references resolve, 246 of 247. The other one is a typing mistake in round 1.
 - Confirmed in the code: `CustomWordMatcher.applyReporting` also reports a word that was heard exactly, so it can carry word alerts.
-- Confirmed on macOS 27.2: a text request reads only `en_US` when no language is set, and `nl-NL` is supported.
+- Measured on macOS 27.2: a text request names only `en_US` when no language is set, but a drawn Dutch slide gave the same words with and without `nl-NL`. Naming Dutch is a safeguard, not a repair.
 - Confirmed on the pages themselves: how Granola names speakers and handles snapshots, the licence of Screenpipe, the size and limits of word spotting in FluidAudio, the topic tracker of Fireflies and the note of Apple on hiding a window from a recording.
 - Not confirmed: whether a second screen stream disturbs the sound recording, the processor cost of reading slides, and how often macOS asks again for Screen Recording. The plan measures the first two before it builds.
 - The plan differs from round 5 in four places. `plan.md` names them.

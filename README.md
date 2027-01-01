@@ -32,7 +32,7 @@ Many meeting tools send a bot into your call or your sound to their servers. Thi
 - 🔤 **Gets your words right** - names and terms from your dictionary are corrected in the live text too
 - 🔎 **Finds it again** - search every meeting you recorded, or ask a question and play the exact words behind the answer
 
-**Coming next:** a silent alert when someone says your name or another word you chose, and text from shared slides that you can search. See the [roadmap](ROADMAP.md).
+**Coming next:** speaker names straight from Google Meet, Zoom and Teams, and text from shared slides that you can search. See the [roadmap](ROADMAP.md).
 
 **What's inside**
 

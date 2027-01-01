@@ -1,6 +1,6 @@
 {
-  "specFolder": "system/010-app-fork-improvements/169-screen-text-and-word-alerts",
-  "description": "Screen text and word alerts in meetings",
+  "specFolder": "system/010-app-fork-improvements/169-screen-text-in-meetings",
+  "description": "Screen text in meetings",
   "keywords": [
     "screen",
     "text",
@@ -10,7 +10,7 @@
   ],
   "lastUpdated": "2027-01-01T09:31:34.032Z",
   "specId": "169",
-  "folderSlug": "screen-text-and-word-alerts",
+  "folderSlug": "screen-text-in-meetings",
   "parentChain": [
     "system",
     "010-app-fork-improvements"
