@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/169-screen-text-and-word-alerts",
+  "spec_folder": "system/010-app-fork-improvements/169-screen-text-and-word-alerts",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "screen text and word alerts",
+      "screen text and word alerts in meetings",
+      "screen text and word alerts plan",
+      "screen text and word alerts tasks",
+      "screen text and word alerts implementation summary"
+    ],
+    "key_topics": [
+      "screen",
+      "text",
+      "word",
+      "alerts",
+      "meetings",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "nothing",
+      "app",
+      "tells"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "app/native/sources/native-app/controller.swift",
+      "app/native/sources/native-app/meeting-notification-controller.swift",
+      "app/native/sources/native-app/screen-context-capture.swift",
+      "app/native/sources/transcriber-core/dictation-store.swift",
+      "app/native/sources/transcriber-core/global-search-index.swift",
+      "app/native/sources/transcriber-core/meeting-chat-passages.swift",
+      "app/native/sources/native-app/meeting-detail-view.swift"
+    ],
+    "entities": [],
+    "causal_summary": "Nothing in the app tells a person in a call that their name or another chosen word was just said",
+    "created_at": "2027-01-01T09:31:33Z",
+    "last_save_at": "2027-01-01T10:01:38.757Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:6a1db3237ae5f092486f755ef35146fdbd6ed6354619ced19de0468aa8483eb4",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "952554194b29d53a3c0bcf57a9c25aba9a2e44bc8f784bc35e2ea49cdc537cc0",
+      "plan.md": "c7074bd31463a2b9220b1f944d0126ebafec0b2c8eb6715d13aa87aca496188c",
+      "tasks.md": "b1b7f98bf3d1509b08f891b481370ffae8d6a5b1a30cde11116656461c583a98",
+      "implementation-summary.md": "59fceb578d70e639560a2dd1063fcdb9c93e04966204c7f7039b0e184a1a7040",
+      "research/research.md": "cf8d64a7bd10edece71a211f0be232b12493b157789ecbe07f58b0dbfdbbebef"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

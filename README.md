@@ -17,11 +17,22 @@
 
 ## 1. 📝 OVERVIEW
 
-Skilled Transcriber records and transcribes your meetings on your own Mac. No bot joins the call, and by default your recordings and transcripts never leave the computer.
+Skilled Transcriber records and transcribes your meetings on your own Mac. No bot joins the call. The sound is turned into text on the computer, and you choose which AI writes the notes: one on your Mac, or a service such as ChatGPT or Claude.
 
 When the meeting ends, the notes are waiting for you: what was decided, who does what and the exact words behind it.
 
 Every meeting then gets its place. Folders, your calendar, the people you meet and your own word list keep hundreds of meetings easy to find. The command line and the agent skill do the filing, recaps and task lists for you.
+
+### It follows the whole meeting, on your Mac
+
+Many meeting tools send a bot into your call or your sound to their servers. This one listens on your Mac.
+
+- 🎙️ **Live text** - read along while people talk, with a speech model on your own Mac
+- 👥 **Knows who speaks** - it keeps you and the others apart, recognises voices you named before and can show their names during the call
+- 🔤 **Gets your words right** - names and terms from your dictionary are corrected in the live text too
+- 🔎 **Finds it again** - search every meeting you recorded, or ask a question and play the exact words behind the answer
+
+**Coming next:** a silent alert when someone says your name or another word you chose, and text from shared slides that you can search. See the [roadmap](ROADMAP.md).
 
 **What's inside**
 

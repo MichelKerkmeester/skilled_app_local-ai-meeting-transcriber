@@ -172,7 +172,8 @@
     "system/010-app-fork-improvements/165-summary-template-format",
     "system/010-app-fork-improvements/166-batch-resummarize-workflow",
     "system/010-app-fork-improvements/167-generic-template-names",
-    "system/010-app-fork-improvements/168-generic-identity-cleanup"
+    "system/010-app-fork-improvements/168-generic-identity-cleanup",
+    "system/010-app-fork-improvements/169-screen-text-and-word-alerts"
   ],
   "manual": {
     "depends_on": [],

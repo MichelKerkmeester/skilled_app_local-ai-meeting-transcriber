@@ -395,6 +395,7 @@ This table is the audit trail across all phases. Each child's `plan.md` and `tas
 | 166 | 166-batch-resummarize-workflow/ | A workflow that writes many summaries again from the present templates, with backups. Was packet 018 | Complete |
 | 167 | 167-generic-template-names/ | The two branded templates are named Meeting and Daily everywhere. Was packet 019 | Complete |
 | 168 | 168-generic-identity-cleanup/ | Names of organizations and people and personal paths leave the public skill repository. Was packet 020 | Complete |
+| 169 | 169-screen-text-and-word-alerts/ | A silent alert when a chosen word is said, and searchable text from shared slides. Research done, three parts planned | Planned |
 
 ### Phase Transition Rules
 

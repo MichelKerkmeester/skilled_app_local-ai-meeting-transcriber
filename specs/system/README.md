@@ -14,7 +14,7 @@ trigger_phrases:
 
 ## 1. OVERVIEW
 
-`system/` is for work on the Skilled Transcriber Meetings system itself: the Skilled Transcriber app fork, the skill, its scripts and references, and the research behind them. Ten packets sit directly under `system/`, numbered from `001-skilled-transcriber-meetings-skill` to `010-app-fork-improvements`. The last one is the phase parent of all later work, with phases 001 to 168. The former packets 011 to 020 are its phases 114 and 160 to 168. The track ships with the repository. Each packet's heavy evidence, such as logs, patches, screenshots and review lineages, stays on the machine, so only the packet documents are tracked.
+`system/` is for work on the Skilled Transcriber Meetings system itself: the Skilled Transcriber app fork, the skill, its scripts and references, and the research behind them. Ten packets sit directly under `system/`, numbered from `001-skilled-transcriber-meetings-skill` to `010-app-fork-improvements`. The last one is the phase parent of all later work, with phases 001 to 169. The former packets 011 to 020 are its phases 114 and 160 to 168. The track ships with the repository. Each packet's heavy evidence, such as logs, patches, screenshots and review lineages, stays on the machine, so only the packet documents are tracked.
 
 | Path | Tracked by git | Purpose |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ trigger_phrases:
 | `007-fork-in-repo-and-repin/` | 2026-12-04 | Fork in repo and repin |
 | `008-improvement-research/` | 2026-12-04 | Improvement research |
 | `009-app-improvement-research/` | 2026-12-04 | App improvement research |
-| `010-app-fork-improvements/` | 2026-12-05 | App fork improvements: the phase parent of all work since, phases 001 to 168 |
+| `010-app-fork-improvements/` | 2026-12-05 | App fork improvements: the phase parent of all work since, phases 001 to 169 |
 
 ---
 
