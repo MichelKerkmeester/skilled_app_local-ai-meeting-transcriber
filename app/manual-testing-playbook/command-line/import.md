@@ -80,7 +80,7 @@ The verdict and one line of reason. Copy no real meeting text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and run rules |
-| [Import files from the command line](../../feature-catalog/command-line-meetings.md#import-files-from-the-command-line) | Feature catalog entry with behavior, sources and tests |
+| [Import files from the command line](../../feature-catalog/features--command-line-meetings.md#import-files-from-the-command-line) | Feature catalog entry with behavior, sources and tests |
 
 ---
 

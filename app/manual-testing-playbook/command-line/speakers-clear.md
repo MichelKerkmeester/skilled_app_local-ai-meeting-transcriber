@@ -91,7 +91,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Clear a speaker name](../../feature-catalog/command-line-speaker-suggestions.md#clear-a-speaker-name) | Feature catalog entry with the behavior, the source files and the tests |
+| [Clear a speaker name](../../feature-catalog/features--command-line-speaker-suggestions.md#clear-a-speaker-name) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

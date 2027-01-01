@@ -57,7 +57,7 @@ Operators run the exact prompt and command sequence for `IMP-002` and confirm th
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/filing-and-improvement.md#improving-one-meeting` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog/features--filing-and-improvement.md#improving-one-meeting` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -66,7 +66,7 @@ Operators run the exact prompt and command sequence for `IMP-002` and confirm th
 | `references/improving-meetings.md` | Speaker names and summary review |
 | `references/templates-and-vocabulary.md` | Notes write path |
 
-Feature catalog entry: [Improving one meeting](../../references/feature-catalog/filing-and-improvement.md#improving-one-meeting)
+Feature catalog entry: [Improving one meeting](../../references/feature-catalog/features--filing-and-improvement.md#improving-one-meeting)
 
 Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 

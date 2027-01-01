@@ -83,7 +83,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Onboarding permission gate](../../feature-catalog/app-shell-onboarding.md#onboarding-permission-gate) | Feature catalog entry with the behavior, the source files and the tests |
+| [Onboarding permission gate](../../feature-catalog/features--app-shell-onboarding.md#onboarding-permission-gate) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

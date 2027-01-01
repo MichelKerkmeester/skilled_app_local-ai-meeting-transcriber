@@ -123,7 +123,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the run rules |
-| [Slash commands](../../references/feature-catalog/notes-operations-and-safety.md#slash-commands) | Feature catalog entry of the commands |
+| [Slash commands](../../references/feature-catalog/features--notes-operations-and-safety.md#slash-commands) | Feature catalog entry of the commands |
 
 ### Implementation And Test Anchors
 
@@ -132,7 +132,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | `commands/transcriber/improve.md` | The command under test |
 | `references/improving-meetings.md` | The check, speaker and summary procedures |
 
-Feature catalog entry: [Improving one meeting](../../references/feature-catalog/filing-and-improvement.md#improving-one-meeting)
+Feature catalog entry: [Improving one meeting](../../references/feature-catalog/features--filing-and-improvement.md#improving-one-meeting)
 
 ---
 

@@ -77,7 +77,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [System audio capture](../../feature-catalog/meeting-recording-audio-capture.md#system-audio-capture) | Feature catalog entry with the behavior, the source files and the tests |
+| [System audio capture](../../feature-catalog/features--meeting-recording-audio-capture.md#system-audio-capture) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

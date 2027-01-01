@@ -57,7 +57,7 @@ Operators run the exact prompt and command sequence for `OPS-002` and confirm th
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/notes-operations-and-safety.md#meeting-recaps` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog/features--notes-operations-and-safety.md#meeting-recaps` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -66,7 +66,7 @@ Operators run the exact prompt and command sequence for `OPS-002` and confirm th
 | `sk-cli--skilled-transcriber/scripts/collect_meetings.py` | Primary implementation anchor |
 | `references/recaps-and-actions.md` | Recap order and writing rules |
 
-Feature catalog entry: [Meeting recaps](../../references/feature-catalog/notes-operations-and-safety.md#meeting-recaps)
+Feature catalog entry: [Meeting recaps](../../references/feature-catalog/features--notes-operations-and-safety.md#meeting-recaps)
 
 Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 

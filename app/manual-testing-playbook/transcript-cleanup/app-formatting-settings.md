@@ -80,7 +80,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Formatting by app settings](../../feature-catalog/transcript-cleanup.md#formatting-by-app-settings) | Feature catalog entry with the behavior, the source files and the tests |
+| [Formatting by app settings](../../feature-catalog/features--transcript-cleanup.md#formatting-by-app-settings) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

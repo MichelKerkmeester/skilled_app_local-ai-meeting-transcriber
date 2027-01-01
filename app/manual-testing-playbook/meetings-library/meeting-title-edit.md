@@ -74,7 +74,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Rename a meeting](../../feature-catalog/meetings-library-meeting-detail.md#rename-a-meeting) | Feature catalog entry with the behavior, the source files and the tests |
+| [Rename a meeting](../../feature-catalog/features--meetings-library-meeting-detail.md#rename-a-meeting) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

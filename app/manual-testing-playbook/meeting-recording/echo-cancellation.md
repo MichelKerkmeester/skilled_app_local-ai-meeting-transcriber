@@ -83,7 +83,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Echo cancellation](../../feature-catalog/meeting-recording-audio-capture.md#echo-cancellation) | Feature catalog entry with the behavior, the source files and the tests |
+| [Echo cancellation](../../feature-catalog/features--meeting-recording-audio-capture.md#echo-cancellation) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

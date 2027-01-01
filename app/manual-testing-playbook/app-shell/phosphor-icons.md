@@ -89,9 +89,9 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Phosphor icons](../../feature-catalog/app-shell-appearance.md#phosphor-icons) | Feature catalog entry with the behavior, the source files and the tests |
-| [About screen](../../feature-catalog/app-shell-about.md#about-screen) | Feature catalog entry for the About notices sheet |
-| [Theme and appearance](../../feature-catalog/app-shell-appearance.md#theme-and-appearance) | Feature catalog entry for the theme tokens |
+| [Phosphor icons](../../feature-catalog/features--app-shell-appearance.md#phosphor-icons) | Feature catalog entry with the behavior, the source files and the tests |
+| [About screen](../../feature-catalog/features--app-shell-about.md#about-screen) | Feature catalog entry for the About notices sheet |
+| [Theme and appearance](../../feature-catalog/features--app-shell-appearance.md#theme-and-appearance) | Feature catalog entry for the theme tokens |
 
 ---
 

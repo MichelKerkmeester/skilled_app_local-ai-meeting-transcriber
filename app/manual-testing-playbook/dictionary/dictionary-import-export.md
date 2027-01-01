@@ -78,7 +78,7 @@ Read each **Dictionary** alert and click **OK** before continuing to Undo.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Import and export the dictionary](../../feature-catalog/dictionary-dictionary-screen.md#import-and-export-the-dictionary) | Feature catalog entry with the behavior, the source files and the tests |
+| [Import and export the dictionary](../../feature-catalog/features--dictionary-dictionary-screen.md#import-and-export-the-dictionary) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

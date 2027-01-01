@@ -78,7 +78,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Parakeet Live live caption model](../../feature-catalog/transcription-models-live-captions.md#parakeet-live-live-caption-model) | Feature catalog entry with the behavior, the source files and the tests |
+| [Parakeet Live live caption model](../../feature-catalog/features--transcription-models-live-captions.md#parakeet-live-live-caption-model) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

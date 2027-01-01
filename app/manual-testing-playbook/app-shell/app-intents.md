@@ -77,7 +77,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Shortcuts app actions](../../feature-catalog/app-shell-integrations.md#shortcuts-app-actions) | Feature catalog entry with the behavior, the source files and the tests |
+| [Shortcuts app actions](../../feature-catalog/features--app-shell-integrations.md#shortcuts-app-actions) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

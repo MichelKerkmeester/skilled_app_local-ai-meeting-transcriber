@@ -80,7 +80,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Meeting notes by a model](../../feature-catalog/summaries-and-templates-summaries.md#meeting-notes-by-a-model) | Feature catalog entry with the behavior, the source files and the tests |
+| [Meeting notes by a model](../../feature-catalog/features--summaries-and-templates-summaries.md#meeting-notes-by-a-model) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -122,7 +122,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Name a speaker label](../../feature-catalog/command-line-speakers.md#name-a-speaker-label) | Feature catalog entry with the behavior, the source files and the tests |
+| [Name a speaker label](../../feature-catalog/features--command-line-speakers.md#name-a-speaker-label) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

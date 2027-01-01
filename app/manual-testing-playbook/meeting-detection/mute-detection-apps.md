@@ -78,7 +78,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Mute detection for an app](../../feature-catalog/meeting-detection-detected-meetings.md#mute-detection-for-an-app) | Feature catalog entry with the behavior, the source files and the tests |
+| [Mute detection for an app](../../feature-catalog/features--meeting-detection-detected-meetings.md#mute-detection-for-an-app) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

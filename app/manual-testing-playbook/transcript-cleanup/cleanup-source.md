@@ -72,7 +72,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Cleanup model source](../../feature-catalog/transcript-cleanup.md#cleanup-model-source) | Feature catalog entry with the behavior, the source files and the tests |
+| [Cleanup model source](../../feature-catalog/features--transcript-cleanup.md#cleanup-model-source) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

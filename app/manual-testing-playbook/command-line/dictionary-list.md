@@ -105,7 +105,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key, 
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [List the dictionary words](../../feature-catalog/command-line-dictionary-tools.md#list-the-dictionary-words) | Feature catalog entry with the behavior, the source files and the tests |
+| [List the dictionary words](../../feature-catalog/features--command-line-dictionary-tools.md#list-the-dictionary-words) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

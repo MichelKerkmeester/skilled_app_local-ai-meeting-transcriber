@@ -99,7 +99,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Rich text notes editor](../../feature-catalog/meetings-library-notes.md#rich-text-notes-editor) | Feature catalog entry with the behavior, the source files and the tests |
+| [Rich text notes editor](../../feature-catalog/features--meetings-library-notes.md#rich-text-notes-editor) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -9,9 +9,9 @@ Usage: python3 -I check_catalog_anchors.py --catalog <folder> --root <folder> [-
 Output: Findings, followed by entry, anchor and violation counts.
 
 The catalog holds one index file (feature-catalog.md) and one file per category
-beside it (<category>.md). Each feature is an H2 heading with its sections
+beside it (features--<category>.md). Each feature is an H2 heading with its sections
 below it in a category file. The index links each feature with
-"See [file](<category>.md#<slug>)" under an H3 heading inside an
+"See [file](features--<category>.md#<slug>)" under an H3 heading inside an
 H2 category section.
 """
 from __future__ import annotations

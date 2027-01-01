@@ -90,7 +90,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Meeting note templates](../../feature-catalog/summaries-and-templates-templates.md#meeting-note-templates) | Feature catalog entry with the behavior, the source files and the tests |
+| [Meeting note templates](../../feature-catalog/features--summaries-and-templates-templates.md#meeting-note-templates) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

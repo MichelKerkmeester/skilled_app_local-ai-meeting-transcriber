@@ -79,7 +79,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Speaker labeling failure signal](../../feature-catalog/meeting-recording-speakers.md#speaker-labeling-failure-signal) | Feature catalog entry with the behavior, the source files and the tests |
+| [Speaker labeling failure signal](../../feature-catalog/features--meeting-recording-speakers.md#speaker-labeling-failure-signal) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

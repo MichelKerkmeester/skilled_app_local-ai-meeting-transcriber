@@ -78,7 +78,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Save a participant as a contact](../../feature-catalog/meetings-library-people.md#save-a-participant-as-a-contact) | Feature catalog entry with the behavior, the source files and the tests |
+| [Save a participant as a contact](../../feature-catalog/features--meetings-library-people.md#save-a-participant-as-a-contact) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

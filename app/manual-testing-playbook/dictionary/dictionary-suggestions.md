@@ -80,7 +80,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Word suggestions from corrections](../../feature-catalog/dictionary-word-matching.md#word-suggestions-from-corrections) | Feature catalog entry with the behavior, the source files and the tests |
+| [Word suggestions from corrections](../../feature-catalog/features--dictionary-word-matching.md#word-suggestions-from-corrections) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

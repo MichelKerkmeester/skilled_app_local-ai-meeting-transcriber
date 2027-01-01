@@ -78,7 +78,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Hosted dictation fallback](../../feature-catalog/dictation-history.md#hosted-dictation-fallback) | Feature catalog entry with the behavior, the source files and the tests |
+| [Hosted dictation fallback](../../feature-catalog/features--dictation-history.md#hosted-dictation-fallback) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

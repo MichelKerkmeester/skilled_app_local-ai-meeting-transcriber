@@ -306,13 +306,13 @@
   },
   {
     "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "references/feature-catalog/filing-and-improvement.md",
-    "diskPath": "references/feature-catalog/filing-and-improvement.md"
+    "leafResourceId": "references/feature-catalog/features--filing-and-improvement.md",
+    "diskPath": "references/feature-catalog/features--filing-and-improvement.md"
   },
   {
     "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "references/feature-catalog/notes-operations-and-safety.md",
-    "diskPath": "references/feature-catalog/notes-operations-and-safety.md"
+    "leafResourceId": "references/feature-catalog/features--notes-operations-and-safety.md",
+    "diskPath": "references/feature-catalog/features--notes-operations-and-safety.md"
   },
   {
     "workflowMode": "sk-cli--skilled-transcriber",

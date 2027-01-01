@@ -57,7 +57,7 @@ Operators run the exact prompt and command sequence for `IMP-005` and confirm th
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/filing-and-improvement.md#cli-capability-reference` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog/features--filing-and-improvement.md#cli-capability-reference` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -65,7 +65,7 @@ Operators run the exact prompt and command sequence for `IMP-005` and confirm th
 |---|---|
 | `references/cli-capabilities.md` | The `ui` commands, their verdicts and the switch |
 
-Feature catalog entry: [CLI capability reference](../../references/feature-catalog/filing-and-improvement.md#cli-capability-reference)
+Feature catalog entry: [CLI capability reference](../../references/feature-catalog/features--filing-and-improvement.md#cli-capability-reference)
 
 Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 

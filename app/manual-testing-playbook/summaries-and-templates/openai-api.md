@@ -78,7 +78,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [OpenAI API summaries](../../feature-catalog/summaries-and-templates-summary-backends.md#openai-api-summaries) | Feature catalog entry with the behavior, the source files and the tests |
+| [OpenAI API summaries](../../feature-catalog/features--summaries-and-templates-summary-backends.md#openai-api-summaries) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -81,7 +81,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Calendar commit gate](../../feature-catalog/meetings-library-calendar-writing.md#calendar-commit-gate) | Feature catalog entry with the behavior, the source files and the tests |
+| [Calendar commit gate](../../feature-catalog/features--meetings-library-calendar-writing.md#calendar-commit-gate) | Feature catalog entry with the behavior, the source files and the tests |
 | [`meetings-library/calendar-event-writing.md`](calendar-event-writing.md) | The scenario that makes the test event this one uses |
 
 ---

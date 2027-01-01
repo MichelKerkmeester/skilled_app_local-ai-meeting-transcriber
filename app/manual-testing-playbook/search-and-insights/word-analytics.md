@@ -78,7 +78,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Word analytics](../../feature-catalog/search-and-insights-search.md#word-analytics) | Feature catalog entry with the behavior, the source files and the tests |
+| [Word analytics](../../feature-catalog/features--search-and-insights-search.md#word-analytics) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

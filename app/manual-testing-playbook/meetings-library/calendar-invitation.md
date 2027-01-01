@@ -82,7 +82,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Calendar invitation answer](../../feature-catalog/meetings-library-calendar-page.md#calendar-invitation-answer) | Feature catalog entry with the behavior, the source files and the tests |
+| [Calendar invitation answer](../../feature-catalog/features--meetings-library-calendar-page.md#calendar-invitation-answer) | Feature catalog entry with the behavior, the source files and the tests |
 | [`meetings-library/calendar-commit-gate.md`](calendar-commit-gate.md) | The scenario that checks the gate an answer goes through |
 
 ---

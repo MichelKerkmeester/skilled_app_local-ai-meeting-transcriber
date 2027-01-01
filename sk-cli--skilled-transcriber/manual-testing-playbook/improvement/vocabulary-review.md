@@ -57,7 +57,7 @@ Operators run the exact prompt and command sequence for `IMP-003` and confirm th
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/filing-and-improvement.md#vocabulary-review` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog/features--filing-and-improvement.md#vocabulary-review` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -66,7 +66,7 @@ Operators run the exact prompt and command sequence for `IMP-003` and confirm th
 | `sk-cli--skilled-transcriber/scripts/vocabulary.py` | Scan and export |
 | `references/templates-and-vocabulary.md` | Vocabulary review |
 
-Feature catalog entry: [Vocabulary review](../../references/feature-catalog/filing-and-improvement.md#vocabulary-review)
+Feature catalog entry: [Vocabulary review](../../references/feature-catalog/features--filing-and-improvement.md#vocabulary-review)
 
 Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 

@@ -109,7 +109,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the run rules |
-| [Improving one meeting](../../references/feature-catalog/filing-and-improvement.md#improving-one-meeting) | Feature catalog entry |
+| [Improving one meeting](../../references/feature-catalog/features--filing-and-improvement.md#improving-one-meeting) | Feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -118,7 +118,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | `references/improving-meetings.md` | The check, reading copy, speaker and summary procedures |
 | `sk-cli--skilled-transcriber/scripts/vocabulary.py` | The dictionary export the reading copy uses |
 
-Feature catalog entry: [Improving one meeting](../../references/feature-catalog/filing-and-improvement.md#improving-one-meeting)
+Feature catalog entry: [Improving one meeting](../../references/feature-catalog/features--filing-and-improvement.md#improving-one-meeting)
 
 ---
 

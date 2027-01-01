@@ -98,7 +98,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Templates manager](../../feature-catalog/summaries-and-templates-templates.md#templates-manager) | Feature catalog entry with the behavior, the source files and the tests |
+| [Templates manager](../../feature-catalog/features--summaries-and-templates-templates.md#templates-manager) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

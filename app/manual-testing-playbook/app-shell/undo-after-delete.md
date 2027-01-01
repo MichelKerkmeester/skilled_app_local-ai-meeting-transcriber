@@ -81,7 +81,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Undo after a delete](../../feature-catalog/app-shell-preferences.md#undo-after-a-delete) | Feature catalog entry with the behavior, the source files and the tests |
+| [Undo after a delete](../../feature-catalog/features--app-shell-preferences.md#undo-after-a-delete) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

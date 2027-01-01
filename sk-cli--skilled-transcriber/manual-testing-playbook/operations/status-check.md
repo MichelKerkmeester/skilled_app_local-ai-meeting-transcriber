@@ -57,7 +57,7 @@ Operators run the exact prompt and command sequence for `OPS-001` and confirm th
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/notes-operations-and-safety.md#library-status-check` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog/features--notes-operations-and-safety.md#library-status-check` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -66,7 +66,7 @@ Operators run the exact prompt and command sequence for `OPS-001` and confirm th
 | `sk-cli--skilled-transcriber/scripts/status.sh` | Primary implementation anchor |
 | `references/system-map.md` | Base model |
 
-Feature catalog entry: [Library status check](../../references/feature-catalog/notes-operations-and-safety.md#library-status-check)
+Feature catalog entry: [Library status check](../../references/feature-catalog/features--notes-operations-and-safety.md#library-status-check)
 
 Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 

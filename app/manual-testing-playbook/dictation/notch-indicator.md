@@ -75,7 +75,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Notch recording indicator](../../feature-catalog/dictation-live.md#notch-recording-indicator) | Feature catalog entry with the behavior, the source files and the tests |
+| [Notch recording indicator](../../feature-catalog/features--dictation-live.md#notch-recording-indicator) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

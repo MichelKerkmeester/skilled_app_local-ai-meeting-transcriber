@@ -117,7 +117,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the run rules |
-| [Slash commands](../../references/feature-catalog/notes-operations-and-safety.md#slash-commands) | Feature catalog entry of the commands |
+| [Slash commands](../../references/feature-catalog/features--notes-operations-and-safety.md#slash-commands) | Feature catalog entry of the commands |
 
 ### Implementation And Test Anchors
 
@@ -126,7 +126,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | `commands/transcriber/share.md` | The command under test |
 | `AGENTS.md` | Section 1, the boundary on meeting content |
 
-Feature catalog entry: [Privacy and secrets](../../references/feature-catalog/notes-operations-and-safety.md#privacy-and-secrets)
+Feature catalog entry: [Privacy and secrets](../../references/feature-catalog/features--notes-operations-and-safety.md#privacy-and-secrets)
 
 ---
 

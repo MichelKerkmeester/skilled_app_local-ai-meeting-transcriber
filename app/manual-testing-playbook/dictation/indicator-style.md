@@ -74,7 +74,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Recording indicator style](../../feature-catalog/dictation-live.md#recording-indicator-style) | Feature catalog entry with the behavior, the source files and the tests |
+| [Recording indicator style](../../feature-catalog/features--dictation-live.md#recording-indicator-style) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

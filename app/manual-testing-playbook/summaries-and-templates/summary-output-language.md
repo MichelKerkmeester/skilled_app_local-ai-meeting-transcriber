@@ -63,7 +63,7 @@ No running triage exists. The setting has no app control, so there is no scenari
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Summary output language](../../feature-catalog/summaries-and-templates-summaries.md#summary-output-language) | Feature catalog entry with the config-key behavior, source files and tests |
+| [Summary output language](../../feature-catalog/features--summaries-and-templates-summaries.md#summary-output-language) | Feature catalog entry with the config-key behavior, source files and tests |
 
 ---
 

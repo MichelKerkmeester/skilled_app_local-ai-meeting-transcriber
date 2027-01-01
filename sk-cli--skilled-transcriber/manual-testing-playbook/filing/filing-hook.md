@@ -61,7 +61,7 @@ This scenario writes. It follows the root playbook's destructive-scenario precon
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/filing-and-improvement.md#post-meeting-filing-hook` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog/features--filing-and-improvement.md#post-meeting-filing-hook` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -70,7 +70,7 @@ This scenario writes. It follows the root playbook's destructive-scenario precon
 | `sk-cli--skilled-transcriber/scripts/file_new_meeting.py` | Primary implementation anchor |
 | `references/filing.md` | The rules and the hook's section 5 |
 
-Feature catalog entry: [Post-meeting filing hook](../../references/feature-catalog/filing-and-improvement.md#post-meeting-filing-hook)
+Feature catalog entry: [Post-meeting filing hook](../../references/feature-catalog/features--filing-and-improvement.md#post-meeting-filing-hook)
 
 Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 

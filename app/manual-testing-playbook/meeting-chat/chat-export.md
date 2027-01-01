@@ -79,7 +79,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Export a chat answer](../../feature-catalog/meeting-chat-answers.md#export-a-chat-answer) | Feature catalog entry with the behavior, the source files and the tests |
+| [Export a chat answer](../../feature-catalog/features--meeting-chat-answers.md#export-a-chat-answer) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

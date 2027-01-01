@@ -75,7 +75,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [App data and downloaded models](../../feature-catalog/app-shell-preferences.md#app-data-and-downloaded-models) | Feature catalog entry with the behavior, the source files and the tests |
+| [App data and downloaded models](../../feature-catalog/features--app-shell-preferences.md#app-data-and-downloaded-models) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

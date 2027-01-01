@@ -112,7 +112,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the run rules |
-| [Notes editing](../../references/feature-catalog/notes-operations-and-safety.md#notes-editing) | Feature catalog entry |
+| [Notes editing](../../references/feature-catalog/features--notes-operations-and-safety.md#notes-editing) | Feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -121,7 +121,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | `references/templates-and-vocabulary.md` | The notes rules that shape the summary and the write |
 | `references/cli-capabilities.md` | The `update-notes` command and its save-first verdict |
 
-Feature catalog entry: [Notes editing](../../references/feature-catalog/notes-operations-and-safety.md#notes-editing)
+Feature catalog entry: [Notes editing](../../references/feature-catalog/features--notes-operations-and-safety.md#notes-editing)
 
 ---
 

@@ -81,7 +81,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Accept a speaker review batch](../../feature-catalog/command-line-speaker-review.md#accept-a-speaker-review-batch) | Feature catalog entry with the behavior, the source files and the tests |
+| [Accept a speaker review batch](../../feature-catalog/features--command-line-speaker-review.md#accept-a-speaker-review-batch) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

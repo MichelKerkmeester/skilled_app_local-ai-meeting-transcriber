@@ -197,7 +197,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Local theme connector](../../feature-catalog/app-shell-integrations.md#local-theme-connector) | Feature catalog entry with the behavior, the source files and the tests |
+| [Local theme connector](../../feature-catalog/features--app-shell-integrations.md#local-theme-connector) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

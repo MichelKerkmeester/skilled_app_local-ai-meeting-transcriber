@@ -92,7 +92,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Settings page and panes](../../feature-catalog/app-shell-settings.md#settings-page-and-panes) | Feature catalog entry with the behavior, the source files and the tests |
+| [Settings page and panes](../../feature-catalog/features--app-shell-settings.md#settings-page-and-panes) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

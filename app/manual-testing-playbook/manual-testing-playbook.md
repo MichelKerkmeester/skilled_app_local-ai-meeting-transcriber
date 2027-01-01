@@ -161,7 +161,7 @@ Desired user-visible outcome: The new shortcut starts a take from TextEdit, the 
 
 #### Test Execution
 > **Feature File:** [MUE-001](dictation/dictation-hotkey.md)
-> **Catalog:** [Dictation hotkey](../feature-catalog/dictation-hotkeys.md#dictation-hotkey)
+> **Catalog:** [Dictation hotkey](../feature-catalog/features--dictation-hotkeys.md#dictation-hotkey)
 
 ### MUE-002 | Hold to talk
 
@@ -177,7 +177,7 @@ Desired user-visible outcome: The sentence lands only after the key is released 
 
 #### Test Execution
 > **Feature File:** [MUE-002](dictation/push-to-talk.md)
-> **Catalog:** [Hold to talk](../feature-catalog/dictation-hotkeys.md#hold-to-talk)
+> **Catalog:** [Hold to talk](../feature-catalog/features--dictation-hotkeys.md#hold-to-talk)
 
 ### MUE-003 | Press to toggle
 
@@ -193,7 +193,7 @@ Desired user-visible outcome: One press records hands-free, the next press inser
 
 #### Test Execution
 > **Feature File:** [MUE-003](dictation/press-to-toggle.md)
-> **Catalog:** [Press to toggle](../feature-catalog/dictation-hotkeys.md#press-to-toggle)
+> **Catalog:** [Press to toggle](../feature-catalog/features--dictation-hotkeys.md#press-to-toggle)
 
 ### MUE-004 | Double-tap dictation
 
@@ -209,7 +209,7 @@ Desired user-visible outcome: The double tap records hands-free, the next tap in
 
 #### Test Execution
 > **Feature File:** [MUE-004](dictation/double-tap-dictation.md)
-> **Catalog:** [Double-tap dictation](../feature-catalog/dictation-hotkeys.md#double-tap-dictation)
+> **Catalog:** [Double-tap dictation](../feature-catalog/features--dictation-hotkeys.md#double-tap-dictation)
 
 ### MUE-005 | Live streaming dictation
 
@@ -225,7 +225,7 @@ Desired user-visible outcome: Words appear at the cursor while you are still spe
 
 #### Test Execution
 > **Feature File:** [MUE-005](dictation/streaming-dictation.md)
-> **Catalog:** [Live streaming dictation](../feature-catalog/dictation-live.md#live-streaming-dictation)
+> **Catalog:** [Live streaming dictation](../feature-catalog/features--dictation-live.md#live-streaming-dictation)
 
 ### MUE-006 | Watch text appear
 
@@ -241,7 +241,7 @@ Desired user-visible outcome: Words appear in the document before the take stops
 
 #### Test Execution
 > **Feature File:** [MUE-006](dictation/buffered-live-preview.md)
-> **Catalog:** [Watch text appear](../feature-catalog/dictation-live.md#watch-text-appear)
+> **Catalog:** [Watch text appear](../feature-catalog/features--dictation-live.md#watch-text-appear)
 
 ### MUE-007 | Insert dictated text
 
@@ -257,7 +257,7 @@ Desired user-visible outcome: The transcript lands at the cursor and Command-V s
 
 #### Test Execution
 > **Feature File:** [MUE-007](dictation/dictation-paste.md)
-> **Catalog:** [Insert dictated text](../feature-catalog/dictation-hotkeys.md#insert-dictated-text)
+> **Catalog:** [Insert dictated text](../feature-catalog/features--dictation-hotkeys.md#insert-dictated-text)
 
 ### MUE-008 | Custom paste shortcut
 
@@ -273,7 +273,7 @@ Desired user-visible outcome: The recorded chord shows as `⌘V` in the **Paste 
 
 #### Test Execution
 > **Feature File:** [MUE-008](dictation/custom-paste-shortcut.md)
-> **Catalog:** [Custom paste shortcut](../feature-catalog/dictation-hotkeys.md#custom-paste-shortcut)
+> **Catalog:** [Custom paste shortcut](../feature-catalog/features--dictation-hotkeys.md#custom-paste-shortcut)
 
 ### MUE-009 | Floating recording indicator
 
@@ -289,7 +289,7 @@ Desired user-visible outcome: The pill shows moving bars during a dictation, a c
 
 #### Test Execution
 > **Feature File:** [MUE-009](dictation/floating-indicator.md)
-> **Catalog:** [Floating recording indicator](../feature-catalog/dictation-live.md#floating-recording-indicator)
+> **Catalog:** [Floating recording indicator](../feature-catalog/features--dictation-live.md#floating-recording-indicator)
 
 ### MUE-010 | Notch recording indicator
 
@@ -305,7 +305,7 @@ Desired user-visible outcome: The note replaces the three rows and a dictation s
 
 #### Test Execution
 > **Feature File:** [MUE-010](dictation/notch-indicator.md)
-> **Catalog:** [Notch recording indicator](../feature-catalog/dictation-live.md#notch-recording-indicator)
+> **Catalog:** [Notch recording indicator](../feature-catalog/features--dictation-live.md#notch-recording-indicator)
 
 ### MUE-011 | Recording indicator style
 
@@ -321,7 +321,7 @@ Desired user-visible outcome: Every card takes the filled circle, the rows follo
 
 #### Test Execution
 > **Feature File:** [MUE-011](dictation/indicator-style.md)
-> **Catalog:** [Recording indicator style](../feature-catalog/dictation-live.md#recording-indicator-style)
+> **Catalog:** [Recording indicator style](../feature-catalog/features--dictation-live.md#recording-indicator-style)
 
 ### MUE-012 | Pause media during dictation
 
@@ -337,7 +337,7 @@ Desired user-visible outcome: The track stops while the dictation records and pl
 
 #### Test Execution
 > **Feature File:** [MUE-012](dictation/pause-media-during-dictation.md)
-> **Catalog:** [Pause media during dictation](../feature-catalog/dictation-live.md#pause-media-during-dictation)
+> **Catalog:** [Pause media during dictation](../feature-catalog/features--dictation-live.md#pause-media-during-dictation)
 
 ### MUE-013 | Mute system audio while dictating
 
@@ -353,7 +353,7 @@ Desired user-visible outcome: The Mac's speakers are silent for the length of th
 
 #### Test Execution
 > **Feature File:** [MUE-013](dictation/mute-system-audio.md)
-> **Catalog:** [Mute system audio while dictating](../feature-catalog/dictation-live.md#mute-system-audio-while-dictating)
+> **Catalog:** [Mute system audio while dictating](../feature-catalog/features--dictation-live.md#mute-system-audio-while-dictating)
 
 ### MUE-014 | App context for dictation
 
@@ -369,7 +369,7 @@ Desired user-visible outcome: The newest dictation holds the typed line in its a
 
 #### Test Execution
 > **Feature File:** [MUE-014](dictation/app-context.md)
-> **Catalog:** [App context for dictation](../feature-catalog/dictation-live.md#app-context-for-dictation)
+> **Catalog:** [App context for dictation](../feature-catalog/features--dictation-live.md#app-context-for-dictation)
 
 ### MUE-015 | Dictations history
 
@@ -385,7 +385,7 @@ Desired user-visible outcome: The take shows under **Today**, Command-Y shows it
 
 #### Test Execution
 > **Feature File:** [MUE-015](dictation/dictations-history.md)
-> **Catalog:** [Dictations history](../feature-catalog/dictation-history.md#dictations-history)
+> **Catalog:** [Dictations history](../feature-catalog/features--dictation-history.md#dictations-history)
 
 ### MUE-016 | Failed dictation recovery
 
@@ -401,7 +401,7 @@ Desired user-visible outcome: The failed take is kept, listed under **Recordings
 
 #### Test Execution
 > **Feature File:** [MUE-016](dictation/failed-dictations.md)
-> **Catalog:** [Failed dictation recovery](../feature-catalog/dictation-history.md#failed-dictation-recovery)
+> **Catalog:** [Failed dictation recovery](../feature-catalog/features--dictation-history.md#failed-dictation-recovery)
 
 ### MUE-017 | Hosted dictation fallback
 
@@ -417,7 +417,7 @@ Desired user-visible outcome: The spoken words appear in TextEdit while Wi-Fi is
 
 #### Test Execution
 > **Feature File:** [MUE-017](dictation/hosted-dictation-fallback.md)
-> **Catalog:** [Hosted dictation fallback](../feature-catalog/dictation-history.md#hosted-dictation-fallback)
+> **Catalog:** [Hosted dictation fallback](../feature-catalog/features--dictation-history.md#hosted-dictation-fallback)
 
 ### MUE-018 | Voice notes
 
@@ -433,7 +433,7 @@ Desired user-visible outcome: The note's transcript shows under **Today** and th
 
 #### Test Execution
 > **Feature File:** [MUE-018](dictation/voice-notes.md)
-> **Catalog:** [Voice notes](../feature-catalog/dictation-history.md#voice-notes)
+> **Catalog:** [Voice notes](../feature-catalog/features--dictation-history.md#voice-notes)
 
 ### MUE-019 | Microphone selection
 
@@ -449,7 +449,7 @@ Desired user-visible outcome: The chosen device stays on the row after a restart
 
 #### Test Execution
 > **Feature File:** [MUE-019](dictation/microphone-selection.md)
-> **Catalog:** [Microphone selection](../feature-catalog/dictation-live.md#microphone-selection)
+> **Catalog:** [Microphone selection](../feature-catalog/features--dictation-live.md#microphone-selection)
 
 ---
 
@@ -469,7 +469,7 @@ Desired user-visible outcome: The shared settings headings and their rules stay 
 
 #### Test Execution
 > **Feature File:** [MUE-020](transcription-models/models-page.md)
-> **Catalog:** [Models page](../feature-catalog/transcription-models-models-page.md#models-page)
+> **Catalog:** [Models page](../feature-catalog/features--transcription-models-models-page.md#models-page)
 
 ### MUE-021 | Model downloads
 
@@ -485,7 +485,7 @@ Desired user-visible outcome: The download shows live progress, stops on **Pause
 
 #### Test Execution
 > **Feature File:** [MUE-021](transcription-models/model-downloads.md)
-> **Catalog:** [Model downloads](../feature-catalog/transcription-models-models-page.md#model-downloads)
+> **Catalog:** [Model downloads](../feature-catalog/features--transcription-models-models-page.md#model-downloads)
 
 ### MUE-022 | MedASR license terms
 
@@ -501,7 +501,7 @@ Desired user-visible outcome: The alert comes before the download, **Cancel** le
 
 #### Test Execution
 > **Feature File:** [MUE-022](transcription-models/med-asr-terms.md)
-> **Catalog:** [MedASR license terms](../feature-catalog/transcription-models-local-backends.md#medasr-license-terms)
+> **Catalog:** [MedASR license terms](../feature-catalog/features--transcription-models-local-backends.md#medasr-license-terms)
 
 ### MUE-023 | Parakeet speech backend
 
@@ -517,7 +517,7 @@ Desired user-visible outcome: The card installs **Parakeet v3**, shows it as **A
 
 #### Test Execution
 > **Feature File:** [MUE-023](transcription-models/parakeet-backend.md)
-> **Catalog:** [Parakeet speech backend](../feature-catalog/transcription-models-local-backends.md#parakeet-speech-backend)
+> **Catalog:** [Parakeet speech backend](../feature-catalog/features--transcription-models-local-backends.md#parakeet-speech-backend)
 
 ### MUE-024 | Whisper speech backend
 
@@ -533,7 +533,7 @@ Desired user-visible outcome: The meeting transcript comes from **Whisper Small 
 
 #### Test Execution
 > **Feature File:** [MUE-024](transcription-models/whisper-backend.md)
-> **Catalog:** [Whisper speech backend](../feature-catalog/transcription-models-local-backends.md#whisper-speech-backend)
+> **Catalog:** [Whisper speech backend](../feature-catalog/features--transcription-models-local-backends.md#whisper-speech-backend)
 
 ### MUE-025 | Qwen3 ASR backend
 
@@ -549,7 +549,7 @@ Desired user-visible outcome: The card installs the model, shows it as **Active*
 
 #### Test Execution
 > **Feature File:** [MUE-025](transcription-models/qwen3-backend.md)
-> **Catalog:** [Qwen3 ASR backend](../feature-catalog/transcription-models-local-backends.md#qwen3-asr-backend)
+> **Catalog:** [Qwen3 ASR backend](../feature-catalog/features--transcription-models-local-backends.md#qwen3-asr-backend)
 
 ### MUE-245 | Granite Speech backend
 
@@ -565,7 +565,7 @@ Desired user-visible outcome: The card installs the model, the **Final transcrip
 
 #### Test Execution
 > **Feature File:** [MUE-245](transcription-models/granite-speech-backend.md)
-> **Catalog:** [Granite Speech backend](../feature-catalog/transcription-models-mlx-backends.md#granite-speech-backend)
+> **Catalog:** [Granite Speech backend](../feature-catalog/features--transcription-models-mlx-backends.md#granite-speech-backend)
 
 ### MUE-246 | Voxtral backend
 
@@ -581,7 +581,7 @@ Desired user-visible outcome: The card installs the model, the **Final transcrip
 
 #### Test Execution
 > **Feature File:** [MUE-246](transcription-models/voxtral-backend.md)
-> **Catalog:** [Voxtral backend](../feature-catalog/transcription-models-mlx-backends.md#voxtral-backend)
+> **Catalog:** [Voxtral backend](../feature-catalog/features--transcription-models-mlx-backends.md#voxtral-backend)
 
 ### MUE-026 | Bodhan speech backend
 
@@ -597,7 +597,7 @@ Desired user-visible outcome: The size label follows the **Precision** choice, *
 
 #### Test Execution
 > **Feature File:** [MUE-026](transcription-models/bodhan-backend.md)
-> **Catalog:** [Bodhan speech backend](../feature-catalog/transcription-models-hosted-backends.md#bodhan-speech-backend)
+> **Catalog:** [Bodhan speech backend](../feature-catalog/features--transcription-models-hosted-backends.md#bodhan-speech-backend)
 
 ### MUE-027 | Nemotron streaming backend
 
@@ -613,7 +613,7 @@ Desired user-visible outcome: The card becomes the active live model, Settings r
 
 #### Test Execution
 > **Feature File:** [MUE-027](transcription-models/nemotron-backend.md)
-> **Catalog:** [Nemotron streaming backend](../feature-catalog/transcription-models-live-captions.md#nemotron-streaming-backend)
+> **Catalog:** [Nemotron streaming backend](../feature-catalog/features--transcription-models-live-captions.md#nemotron-streaming-backend)
 
 ### MUE-028 | Cohere Transcribe backend
 
@@ -629,7 +629,7 @@ Desired user-visible outcome: **Cohere language** follows the card menu, no prev
 
 #### Test Execution
 > **Feature File:** [MUE-028](transcription-models/cohere-backend.md)
-> **Catalog:** [Cohere Transcribe backend](../feature-catalog/transcription-models-hosted-backends.md#cohere-transcribe-backend)
+> **Catalog:** [Cohere Transcribe backend](../feature-catalog/features--transcription-models-hosted-backends.md#cohere-transcribe-backend)
 
 ### MUE-029 | SenseVoice backend
 
@@ -645,7 +645,7 @@ Desired user-visible outcome: The row is listed under **Transcription · Experim
 
 #### Test Execution
 > **Feature File:** [MUE-029](transcription-models/sense-voice-backend.md)
-> **Catalog:** [SenseVoice backend](../feature-catalog/transcription-models-local-backends.md#sensevoice-backend)
+> **Catalog:** [SenseVoice backend](../feature-catalog/features--transcription-models-local-backends.md#sensevoice-backend)
 
 ### MUE-030 | MedASR backend
 
@@ -661,7 +661,7 @@ Desired user-visible outcome: The alert appears before any download, only **Agre
 
 #### Test Execution
 > **Feature File:** [MUE-030](transcription-models/med-asr-backend.md)
-> **Catalog:** [MedASR backend](../feature-catalog/transcription-models-local-backends.md#medasr-backend)
+> **Catalog:** [MedASR backend](../feature-catalog/features--transcription-models-local-backends.md#medasr-backend)
 
 ### MUE-031 | Apple Speech backend
 
@@ -677,7 +677,7 @@ Desired user-visible outcome: The card offers a locale menu with **System manage
 
 #### Test Execution
 > **Feature File:** [MUE-031](transcription-models/apple-speech-backend.md)
-> **Catalog:** [Apple Speech backend](../feature-catalog/transcription-models-local-backends.md#apple-speech-backend)
+> **Catalog:** [Apple Speech backend](../feature-catalog/features--transcription-models-local-backends.md#apple-speech-backend)
 
 ### MUE-032 | Gemma audio backend
 
@@ -693,7 +693,7 @@ Desired user-visible outcome: The card shows **Active**, the **Dictation model**
 
 #### Test Execution
 > **Feature File:** [MUE-032](transcription-models/gemma-audio-backend.md)
-> **Catalog:** [Gemma audio backend](../feature-catalog/transcription-models-mlx-backends.md#gemma-audio-backend)
+> **Catalog:** [Gemma audio backend](../feature-catalog/features--transcription-models-mlx-backends.md#gemma-audio-backend)
 
 ### MUE-033 | OpenAI dictation backend
 
@@ -709,7 +709,7 @@ Desired user-visible outcome: The **Model** and **Connection** rows appear after
 
 #### Test Execution
 > **Feature File:** [MUE-033](transcription-models/openai-dictation-backend.md)
-> **Catalog:** [OpenAI dictation backend](../feature-catalog/transcription-models-hosted-backends.md#openai-dictation-backend)
+> **Catalog:** [OpenAI dictation backend](../feature-catalog/features--transcription-models-hosted-backends.md#openai-dictation-backend)
 
 ### MUE-267 | Mistral transcription
 
@@ -725,7 +725,7 @@ Desired user-visible outcome: The connection test reads **Connected**, the check
 
 #### Test Execution
 > **Feature File:** [MUE-267](transcription-models/mistral-backend.md)
-> **Catalog:** [Mistral transcription](../feature-catalog/transcription-models-hosted-backends.md#mistral-transcription)
+> **Catalog:** [Mistral transcription](../feature-catalog/features--transcription-models-hosted-backends.md#mistral-transcription)
 
 ### MUE-034 | Whisper language
 
@@ -741,7 +741,7 @@ Desired user-visible outcome: The **Whisper language** row appears for **Whisper
 
 #### Test Execution
 > **Feature File:** [MUE-034](transcription-models/whisper-language.md)
-> **Catalog:** [Whisper language](../feature-catalog/transcription-models-local-backends.md#whisper-language)
+> **Catalog:** [Whisper language](../feature-catalog/features--transcription-models-local-backends.md#whisper-language)
 
 ### MUE-035 | Bodhan language
 
@@ -757,7 +757,7 @@ Desired user-visible outcome: The **Bodhan language** row lists no **Chhattisgar
 
 #### Test Execution
 > **Feature File:** [MUE-035](transcription-models/bodhan-language.md)
-> **Catalog:** [Bodhan language](../feature-catalog/transcription-models-hosted-backends.md#bodhan-language)
+> **Catalog:** [Bodhan language](../feature-catalog/features--transcription-models-hosted-backends.md#bodhan-language)
 
 ### MUE-269 | Phonon-2.5 backend
 
@@ -773,7 +773,7 @@ Desired user-visible outcome: The card shows the **~290 MB** size and the Fermio
 
 #### Test Execution
 > **Feature File:** [MUE-269](transcription-models/phonon-backend.md)
-> **Catalog:** [Phonon-2.5 backend](../feature-catalog/transcription-models-local-backends.md#phonon-25-backend)
+> **Catalog:** [Phonon-2.5 backend](../feature-catalog/features--transcription-models-local-backends.md#phonon-25-backend)
 
 ### MUE-270 | Parakeet Live live caption model
 
@@ -789,7 +789,7 @@ Desired user-visible outcome: The card shows the **~430 MB** size, installs the 
 
 #### Test Execution
 > **Feature File:** [MUE-270](transcription-models/parakeet-live-backend.md)
-> **Catalog:** [Parakeet Live live caption model](../feature-catalog/transcription-models-live-captions.md#parakeet-live-live-caption-model)
+> **Catalog:** [Parakeet Live live caption model](../feature-catalog/features--transcription-models-live-captions.md#parakeet-live-live-caption-model)
 
 ### MUE-271 | Preview of the final model live caption backend
 
@@ -805,7 +805,7 @@ Desired user-visible outcome: The menu lists **Preview of the final model**, the
 
 #### Test Execution
 > **Feature File:** [MUE-271](transcription-models/final-model-preview.md)
-> **Catalog:** [Preview of the final model live caption backend](../feature-catalog/transcription-models-live-captions.md#preview-of-the-final-model-live-caption-backend)
+> **Catalog:** [Preview of the final model live caption backend](../feature-catalog/features--transcription-models-live-captions.md#preview-of-the-final-model-live-caption-backend)
 
 ---
 
@@ -825,7 +825,7 @@ Desired user-visible outcome: The meeting starts from the menu bar, records whil
 
 #### Test Execution
 > **Feature File:** [MUE-036](meeting-recording/start-stop-meeting.md)
-> **Catalog:** [Start and stop a meeting recording](../feature-catalog/meeting-recording-recording-control.md#start-and-stop-a-meeting-recording)
+> **Catalog:** [Start and stop a meeting recording](../feature-catalog/features--meeting-recording-recording-control.md#start-and-stop-a-meeting-recording)
 
 ### MUE-037 | Meeting microphone capture
 
@@ -841,7 +841,7 @@ Desired user-visible outcome: The meeting records through the input change and t
 
 #### Test Execution
 > **Feature File:** [MUE-037](meeting-recording/meeting-microphone.md)
-> **Catalog:** [Meeting microphone capture](../feature-catalog/meeting-recording-audio-capture.md#meeting-microphone-capture)
+> **Catalog:** [Meeting microphone capture](../feature-catalog/features--meeting-recording-audio-capture.md#meeting-microphone-capture)
 
 ### MUE-038 | System audio capture
 
@@ -857,7 +857,7 @@ Desired user-visible outcome: The transcript holds a line with `four hundred and
 
 #### Test Execution
 > **Feature File:** [MUE-038](meeting-recording/system-audio-capture.md)
-> **Catalog:** [System audio capture](../feature-catalog/meeting-recording-audio-capture.md#system-audio-capture)
+> **Catalog:** [System audio capture](../feature-catalog/features--meeting-recording-audio-capture.md#system-audio-capture)
 
 ### MUE-039 | Core Audio tap capture
 
@@ -873,7 +873,7 @@ Desired user-visible outcome: The **System Audio** row reports **Granted** and t
 
 #### Test Execution
 > **Feature File:** [MUE-039](meeting-recording/core-audio-tap.md)
-> **Catalog:** [Core Audio tap capture](../feature-catalog/meeting-recording-audio-capture.md#core-audio-tap-capture)
+> **Catalog:** [Core Audio tap capture](../feature-catalog/features--meeting-recording-audio-capture.md#core-audio-tap-capture)
 
 ### MUE-040 | Live transcript
 
@@ -889,7 +889,7 @@ Desired user-visible outcome: The live transcript pane fills with captions while
 
 #### Test Execution
 > **Feature File:** [MUE-040](meeting-recording/live-transcript.md)
-> **Catalog:** [Live transcript](../feature-catalog/meeting-recording-live-recording.md#live-transcript)
+> **Catalog:** [Live transcript](../feature-catalog/features--meeting-recording-live-recording.md#live-transcript)
 
 ### MUE-266 | Model choice per meeting
 
@@ -905,7 +905,7 @@ Desired user-visible outcome: The event records with its stored model, the live 
 
 #### Test Execution
 > **Feature File:** [MUE-266](meeting-recording/meeting-model-choice.md)
-> **Catalog:** [Model choice per meeting](../feature-catalog/meeting-recording-live-recording.md#model-choice-per-meeting)
+> **Catalog:** [Model choice per meeting](../feature-catalog/features--meeting-recording-live-recording.md#model-choice-per-meeting)
 
 ### MUE-041 | Transcript beside the indicator
 
@@ -921,7 +921,7 @@ Desired user-visible outcome: Resting the pointer on the pill shows the **Live t
 
 #### Test Execution
 > **Feature File:** [MUE-041](meeting-recording/floating-transcript.md)
-> **Catalog:** [Transcript beside the indicator](../feature-catalog/meeting-recording-live-recording.md#transcript-beside-the-indicator)
+> **Catalog:** [Transcript beside the indicator](../feature-catalog/features--meeting-recording-live-recording.md#transcript-beside-the-indicator)
 
 ### MUE-042 | Pause and resume a recording
 
@@ -937,7 +937,7 @@ Desired user-visible outcome: The panel entry swaps between **Pause recording** 
 
 #### Test Execution
 > **Feature File:** [MUE-042](meeting-recording/pause-resume-recording.md)
-> **Catalog:** [Pause and resume a recording](../feature-catalog/meeting-recording-recording-control.md#pause-and-resume-a-recording)
+> **Catalog:** [Pause and resume a recording](../feature-catalog/features--meeting-recording-recording-control.md#pause-and-resume-a-recording)
 
 ### MUE-200 | Live meeting or In person
 
@@ -953,7 +953,7 @@ Desired user-visible outcome: The card's menu switches the event both ways and t
 
 #### Test Execution
 > **Feature File:** [MUE-200](meeting-recording/capture-mode.md)
-> **Catalog:** [Live meeting or In person](../feature-catalog/meeting-recording-live-recording.md#live-meeting-or-in-person)
+> **Catalog:** [Live meeting or In person](../feature-catalog/features--meeting-recording-live-recording.md#live-meeting-or-in-person)
 
 ### MUE-250 | Microphone bleed filter
 
@@ -969,7 +969,7 @@ Desired user-visible outcome: You lines hold only the local words and every line
 
 #### Test Execution
 > **Feature File:** [MUE-250](meeting-recording/microphone-bleed-filter.md)
-> **Catalog:** [Microphone bleed filter](../feature-catalog/meeting-recording-audio-capture.md#microphone-bleed-filter)
+> **Catalog:** [Microphone bleed filter](../feature-catalog/features--meeting-recording-audio-capture.md#microphone-bleed-filter)
 
 ### MUE-275 | Hide the recording window
 
@@ -985,7 +985,7 @@ Desired user-visible outcome: The window hides to a dot, the dot opens the card 
 
 #### Test Execution
 > **Feature File:** [MUE-275](meeting-recording/hide-recording-window.md)
-> **Catalog:** [Hide the recording window](../feature-catalog/meeting-recording-recording-control.md#hide-the-recording-window)
+> **Catalog:** [Hide the recording window](../feature-catalog/features--meeting-recording-recording-control.md#hide-the-recording-window)
 
 ### MUE-043 | Screen recording of a meeting
 
@@ -1001,7 +1001,7 @@ Desired user-visible outcome: The clip records after you confirm a source, it st
 
 #### Test Execution
 > **Feature File:** [MUE-043](meeting-recording/screen-recording.md)
-> **Catalog:** [Screen recording of a meeting](../feature-catalog/meeting-recording-recording-files.md#screen-recording-of-a-meeting)
+> **Catalog:** [Screen recording of a meeting](../feature-catalog/features--meeting-recording-recording-files.md#screen-recording-of-a-meeting)
 
 ### MUE-044 | Choose the screen to record
 
@@ -1017,7 +1017,7 @@ Desired user-visible outcome: The sheet lists a window, **Record screen** become
 
 #### Test Execution
 > **Feature File:** [MUE-044](meeting-recording/screen-source-picker.md)
-> **Catalog:** [Choose the screen to record](../feature-catalog/meeting-recording-recording-files.md#choose-the-screen-to-record)
+> **Catalog:** [Choose the screen to record](../feature-catalog/features--meeting-recording-recording-files.md#choose-the-screen-to-record)
 
 ### MUE-045 | Echo cancellation
 
@@ -1033,7 +1033,7 @@ Desired user-visible outcome: The lines labelled **You** contain only the words 
 
 #### Test Execution
 > **Feature File:** [MUE-045](meeting-recording/echo-cancellation.md)
-> **Catalog:** [Echo cancellation](../feature-catalog/meeting-recording-audio-capture.md#echo-cancellation)
+> **Catalog:** [Echo cancellation](../feature-catalog/features--meeting-recording-audio-capture.md#echo-cancellation)
 
 ### MUE-046 | Speaker labels
 
@@ -1049,7 +1049,7 @@ Desired user-visible outcome: Every line carries a time and a speaker label, the
 
 #### Test Execution
 > **Feature File:** [MUE-046](meeting-recording/speaker-labels.md)
-> **Catalog:** [Speaker labels](../feature-catalog/meeting-recording-speakers.md#speaker-labels)
+> **Catalog:** [Speaker labels](../feature-catalog/features--meeting-recording-speakers.md#speaker-labels)
 
 ### MUE-047 | Identify in-room speakers
 
@@ -1065,7 +1065,7 @@ Desired user-visible outcome: At least one microphone line is labelled **Local s
 
 #### Test Execution
 > **Feature File:** [MUE-047](meeting-recording/diarize-microphone.md)
-> **Catalog:** [Identify in-room speakers](../feature-catalog/meeting-recording-speakers.md#identify-in-room-speakers)
+> **Catalog:** [Identify in-room speakers](../feature-catalog/features--meeting-recording-speakers.md#identify-in-room-speakers)
 
 ### MUE-048 | Speaker labeling failure signal
 
@@ -1081,7 +1081,7 @@ Desired user-visible outcome: The meeting reaches **Completed**, the transcript 
 
 #### Test Execution
 > **Feature File:** [MUE-048](meeting-recording/system-diarization-failure.md)
-> **Catalog:** [Speaker labeling failure signal](../feature-catalog/meeting-recording-speakers.md#speaker-labeling-failure-signal)
+> **Catalog:** [Speaker labeling failure signal](../feature-catalog/features--meeting-recording-speakers.md#speaker-labeling-failure-signal)
 
 ### MUE-049 | Keep meeting audio
 
@@ -1097,7 +1097,7 @@ Desired user-visible outcome: The alert appears at the stop, **Keep Audio** clos
 
 #### Test Execution
 > **Feature File:** [MUE-049](meeting-recording/recording-save-policy.md)
-> **Catalog:** [Keep meeting audio](../feature-catalog/meeting-recording-recording-files.md#keep-meeting-audio)
+> **Catalog:** [Keep meeting audio](../feature-catalog/features--meeting-recording-recording-files.md#keep-meeting-audio)
 
 ### MUE-050 | Import an audio file
 
@@ -1113,7 +1113,7 @@ Desired user-visible outcome: The transcript of the imported meeting spells the 
 
 #### Test Execution
 > **Feature File:** [MUE-050](meeting-recording/audio-file-import.md)
-> **Catalog:** [Import an audio file](../feature-catalog/meeting-recording-meeting-lifecycle.md#import-an-audio-file)
+> **Catalog:** [Import an audio file](../feature-catalog/features--meeting-recording-meeting-lifecycle.md#import-an-audio-file)
 
 ### MUE-051 | Chunk cut waits for the speech end
 
@@ -1129,7 +1129,7 @@ Desired user-visible outcome: The **You** line appears only after you stop speak
 
 #### Test Execution
 > **Feature File:** [MUE-051](meeting-recording/forced-chunk-rotation.md)
-> **Catalog:** [Chunk cut waits for the speech end](../feature-catalog/meeting-recording-audio-capture.md#chunk-cut-waits-for-the-speech-end)
+> **Catalog:** [Chunk cut waits for the speech end](../feature-catalog/features--meeting-recording-audio-capture.md#chunk-cut-waits-for-the-speech-end)
 
 ### MUE-052 | Quick note meeting
 
@@ -1145,7 +1145,7 @@ Desired user-visible outcome: A new meeting titled `Meeting` records at once fro
 
 #### Test Execution
 > **Feature File:** [MUE-052](meeting-recording/quick-note.md)
-> **Catalog:** [Quick note meeting](../feature-catalog/meeting-recording-meeting-lifecycle.md#quick-note-meeting)
+> **Catalog:** [Quick note meeting](../feature-catalog/features--meeting-recording-meeting-lifecycle.md#quick-note-meeting)
 
 ### MUE-053 | Follow-up meeting
 
@@ -1161,7 +1161,7 @@ Desired user-visible outcome: A new meeting named after the earlier one records 
 
 #### Test Execution
 > **Feature File:** [MUE-053](meeting-recording/follow-up-meeting.md)
-> **Catalog:** [Follow-up meeting](../feature-catalog/meeting-recording-meeting-lifecycle.md#follow-up-meeting)
+> **Catalog:** [Follow-up meeting](../feature-catalog/features--meeting-recording-meeting-lifecycle.md#follow-up-meeting)
 
 ### MUE-054 | Resume a finished meeting
 
@@ -1177,7 +1177,7 @@ Desired user-visible outcome: The earlier transcript is still shown, the new wor
 
 #### Test Execution
 > **Feature File:** [MUE-054](meeting-recording/resume-meeting.md)
-> **Catalog:** [Resume a finished meeting](../feature-catalog/meeting-recording-meeting-lifecycle.md#resume-a-finished-meeting)
+> **Catalog:** [Resume a finished meeting](../feature-catalog/features--meeting-recording-meeting-lifecycle.md#resume-a-finished-meeting)
 
 ### MUE-055 | Discard a recording
 
@@ -1193,7 +1193,7 @@ Desired user-visible outcome: The row sits in the Delete group apart from Stop, 
 
 #### Test Execution
 > **Feature File:** [MUE-055](meeting-recording/discard-recording.md)
-> **Catalog:** [Discard a recording](../feature-catalog/meeting-recording-recording-control.md#discard-a-recording)
+> **Catalog:** [Discard a recording](../feature-catalog/features--meeting-recording-recording-control.md#discard-a-recording)
 
 ### MUE-056 | Recording file format
 
@@ -1209,7 +1209,7 @@ Desired user-visible outcome: The **Recording format** row follows the save sett
 
 #### Test Execution
 > **Feature File:** [MUE-056](meeting-recording/recording-format.md)
-> **Catalog:** [Recording file format](../feature-catalog/meeting-recording-recording-files.md#recording-file-format)
+> **Catalog:** [Recording file format](../feature-catalog/features--meeting-recording-recording-files.md#recording-file-format)
 
 ### MUE-057 | Microphone recovery
 
@@ -1225,7 +1225,7 @@ Desired user-visible outcome: The silent microphone warning appears on the meeti
 
 #### Test Execution
 > **Feature File:** [MUE-057](meeting-recording/microphone-recovery.md)
-> **Catalog:** [Microphone recovery](../feature-catalog/meeting-recording-audio-capture.md#microphone-recovery)
+> **Catalog:** [Microphone recovery](../feature-catalog/features--meeting-recording-audio-capture.md#microphone-recovery)
 
 ### MUE-209 | Voice memory
 
@@ -1241,7 +1241,7 @@ Desired user-visible outcome: The first import keeps one voice sample for each n
 
 #### Test Execution
 > **Feature File:** [MUE-209](meeting-recording/voice-memory.md)
-> **Catalog:** [Voice memory](../feature-catalog/meeting-recording-speakers.md#voice-memory)
+> **Catalog:** [Voice memory](../feature-catalog/features--meeting-recording-speakers.md#voice-memory)
 
 ### MUE-210 | Automatic speaker naming
 
@@ -1257,7 +1257,7 @@ Desired user-visible outcome: The second import puts `Captain Teasel` on the lab
 
 #### Test Execution
 > **Feature File:** [MUE-210](meeting-recording/automatic-speaker-naming.md)
-> **Catalog:** [Automatic speaker naming](../feature-catalog/meeting-recording-speakers.md#automatic-speaker-naming)
+> **Catalog:** [Automatic speaker naming](../feature-catalog/features--meeting-recording-speakers.md#automatic-speaker-naming)
 
 ### MUE-211 | Live speaker names
 
@@ -1273,7 +1273,7 @@ Desired user-visible outcome: A remote caption in the **Live** tab shows `Doctor
 
 #### Test Execution
 > **Feature File:** [MUE-211](meeting-recording/live-speaker-names.md)
-> **Catalog:** [Live speaker names](../feature-catalog/meeting-recording-live-recording.md#live-speaker-names)
+> **Catalog:** [Live speaker names](../feature-catalog/features--meeting-recording-live-recording.md#live-speaker-names)
 
 ---
 
@@ -1293,7 +1293,7 @@ Desired user-visible outcome: No **meeting detected** card appears and the menu 
 
 #### Test Execution
 > **Feature File:** [MUE-058](meeting-detection/meeting-detection-signals.md)
-> **Catalog:** [Meeting detection](../feature-catalog/meeting-detection-detected-meetings.md#meeting-detection)
+> **Catalog:** [Meeting detection](../feature-catalog/features--meeting-detection-detected-meetings.md#meeting-detection)
 
 ### MUE-059 | Browser call detection
 
@@ -1309,7 +1309,7 @@ Desired user-visible outcome: The empty page produces no card and the fixture me
 
 #### Test Execution
 > **Feature File:** [MUE-059](meeting-detection/browser-meeting-activity.md)
-> **Catalog:** [Browser call detection](../feature-catalog/meeting-detection-detected-meetings.md#browser-call-detection)
+> **Catalog:** [Browser call detection](../feature-catalog/features--meeting-detection-detected-meetings.md#browser-call-detection)
 
 ### MUE-060 | Camera activity detection
 
@@ -1325,7 +1325,7 @@ Desired user-visible outcome: No card appears while only the calendar event is n
 
 #### Test Execution
 > **Feature File:** [MUE-060](meeting-detection/camera-activity.md)
-> **Catalog:** [Camera activity detection](../feature-catalog/meeting-detection-detected-meetings.md#camera-activity-detection)
+> **Catalog:** [Camera activity detection](../feature-catalog/features--meeting-detection-detected-meetings.md#camera-activity-detection)
 
 ### MUE-061 | Microphone activity detection
 
@@ -1341,7 +1341,7 @@ Desired user-visible outcome: No card appears while only the microphone runs and
 
 #### Test Execution
 > **Feature File:** [MUE-061](meeting-detection/microphone-activity.md)
-> **Catalog:** [Microphone activity detection](../feature-catalog/meeting-detection-detected-meetings.md#microphone-activity-detection)
+> **Catalog:** [Microphone activity detection](../feature-catalog/features--meeting-detection-detected-meetings.md#microphone-activity-detection)
 
 ### MUE-062 | App audio attribution
 
@@ -1357,7 +1357,7 @@ Desired user-visible outcome: The card names the app that holds the microphone.
 
 #### Test Execution
 > **Feature File:** [MUE-062](meeting-detection/audio-attribution.md)
-> **Catalog:** [App audio attribution](../feature-catalog/meeting-detection-detected-meetings.md#app-audio-attribution)
+> **Catalog:** [App audio attribution](../feature-catalog/features--meeting-detection-detected-meetings.md#app-audio-attribution)
 
 ### MUE-063 | Detected meeting prompt
 
@@ -1373,7 +1373,7 @@ Desired user-visible outcome: The card shows **Google Meet** over **now · meeti
 
 #### Test Execution
 > **Feature File:** [MUE-063](meeting-detection/detection-notification.md)
-> **Catalog:** [Detected meeting prompt](../feature-catalog/meeting-detection-detected-meetings.md#detected-meeting-prompt)
+> **Catalog:** [Detected meeting prompt](../feature-catalog/features--meeting-detection-detected-meetings.md#detected-meeting-prompt)
 
 ### MUE-064 | Detected meeting notifications
 
@@ -1389,7 +1389,7 @@ Desired user-visible outcome: The muted app list hides with the switch off and n
 
 #### Test Execution
 > **Feature File:** [MUE-064](meeting-detection/detection-notification-setting.md)
-> **Catalog:** [Detected meeting notifications](../feature-catalog/meeting-detection-detected-meetings.md#detected-meeting-notifications)
+> **Catalog:** [Detected meeting notifications](../feature-catalog/features--meeting-detection-detected-meetings.md#detected-meeting-notifications)
 
 ### MUE-065 | Mute detection for an app
 
@@ -1405,7 +1405,7 @@ Desired user-visible outcome: No prompt appears while Chrome is muted and a **me
 
 #### Test Execution
 > **Feature File:** [MUE-065](meeting-detection/mute-detection-apps.md)
-> **Catalog:** [Mute detection for an app](../feature-catalog/meeting-detection-detected-meetings.md#mute-detection-for-an-app)
+> **Catalog:** [Mute detection for an app](../feature-catalog/features--meeting-detection-detected-meetings.md#mute-detection-for-an-app)
 
 ### MUE-066 | Auto-record detected meetings
 
@@ -1421,7 +1421,7 @@ Desired user-visible outcome: No prompt appears, the **Meetings** page lists a r
 
 #### Test Execution
 > **Feature File:** [MUE-066](meeting-detection/auto-record-detected.md)
-> **Catalog:** [Auto-record detected meetings](../feature-catalog/meeting-detection-detected-meetings.md#auto-record-detected-meetings)
+> **Catalog:** [Auto-record detected meetings](../feature-catalog/features--meeting-detection-detected-meetings.md#auto-record-detected-meetings)
 
 ### MUE-067 | Stop recording automatically
 
@@ -1437,7 +1437,7 @@ Desired user-visible outcome: The switch stays on, the command lists the meeting
 
 #### Test Execution
 > **Feature File:** [MUE-067](meeting-detection/auto-stop-meeting.md)
-> **Catalog:** [Stop recording automatically](../feature-catalog/meeting-detection-call-end.md#stop-recording-automatically)
+> **Catalog:** [Stop recording automatically](../feature-catalog/features--meeting-detection-call-end.md#stop-recording-automatically)
 
 ### MUE-254 | Call-end detection for every call source
 
@@ -1453,7 +1453,7 @@ Desired user-visible outcome: The diagnostic output names the signal groups with
 
 #### Test Execution
 > **Feature File:** [MUE-254](meeting-detection/call-end-detection.md)
-> **Catalog:** [Call-end detection](../feature-catalog/meeting-detection-call-end.md#call-end-detection)
+> **Catalog:** [Call-end detection](../feature-catalog/features--meeting-detection-call-end.md#call-end-detection)
 
 ### MUE-068 | Calendar monitoring
 
@@ -1469,7 +1469,7 @@ Desired user-visible outcome: The new event shows on the **Up next** line or in 
 
 #### Test Execution
 > **Feature File:** [MUE-068](meeting-detection/calendar-monitor.md)
-> **Catalog:** [Calendar monitoring](../feature-catalog/meeting-detection-calendar.md#calendar-monitoring)
+> **Catalog:** [Calendar monitoring](../feature-catalog/features--meeting-detection-calendar.md#calendar-monitoring)
 
 ### MUE-069 | Calendar access
 
@@ -1485,7 +1485,7 @@ Desired user-visible outcome: The row reads **Granted**, turns to **Open System 
 
 #### Test Execution
 > **Feature File:** [MUE-069](meeting-detection/calendar-access.md)
-> **Catalog:** [Calendar access](../feature-catalog/meeting-detection-calendar.md#calendar-access)
+> **Catalog:** [Calendar access](../feature-catalog/features--meeting-detection-calendar.md#calendar-access)
 
 ### MUE-070 | Include or hide calendars
 
@@ -1501,7 +1501,7 @@ Desired user-visible outcome: The fixture event leaves the meeting list once its
 
 #### Test Execution
 > **Feature File:** [MUE-070](meeting-detection/calendar-include-hide.md)
-> **Catalog:** [Include or hide calendars](../feature-catalog/meeting-detection-calendar.md#include-or-hide-calendars)
+> **Catalog:** [Include or hide calendars](../feature-catalog/features--meeting-detection-calendar.md#include-or-hide-calendars)
 
 ### MUE-071 | Upcoming meetings window
 
@@ -1517,7 +1517,7 @@ Desired user-visible outcome: The event set for tomorrow is missing under **Toda
 
 #### Test Execution
 > **Feature File:** [MUE-071](meeting-detection/upcoming-meetings-window.md)
-> **Catalog:** [Upcoming meetings window](../feature-catalog/meeting-detection-scheduled-meetings.md#upcoming-meetings-window)
+> **Catalog:** [Upcoming meetings window](../feature-catalog/features--meeting-detection-scheduled-meetings.md#upcoming-meetings-window)
 
 ### MUE-072 | Scheduled meeting reminders
 
@@ -1533,7 +1533,7 @@ Desired user-visible outcome: The panel naming the fixture event appears one to 
 
 #### Test Execution
 > **Feature File:** [MUE-072](meeting-detection/scheduled-meeting-notifications.md)
-> **Catalog:** [Scheduled meeting reminders](../feature-catalog/meeting-detection-scheduled-meetings.md#scheduled-meeting-reminders)
+> **Catalog:** [Scheduled meeting reminders](../feature-catalog/features--meeting-detection-scheduled-meetings.md#scheduled-meeting-reminders)
 
 ### MUE-073 | Calendar auto-record
 
@@ -1549,7 +1549,7 @@ Desired user-visible outcome: A recording starts within a minute for an event th
 
 #### Test Execution
 > **Feature File:** [MUE-073](meeting-detection/calendar-auto-record.md)
-> **Catalog:** [Calendar auto-record](../feature-catalog/meeting-detection-scheduled-meetings.md#calendar-auto-record)
+> **Catalog:** [Calendar auto-record](../feature-catalog/features--meeting-detection-scheduled-meetings.md#calendar-auto-record)
 
 ### MUE-074 | Default join action
 
@@ -1565,7 +1565,7 @@ Desired user-visible outcome: The **Up next** line shows **Transcribe only** as 
 
 #### Test Execution
 > **Feature File:** [MUE-074](meeting-detection/meeting-join-action.md)
-> **Catalog:** [Default join action](../feature-catalog/meeting-detection-scheduled-meetings.md#default-join-action)
+> **Catalog:** [Default join action](../feature-catalog/features--meeting-detection-scheduled-meetings.md#default-join-action)
 
 ### MUE-075 | Upcoming meetings in the menu bar
 
@@ -1581,7 +1581,7 @@ Desired user-visible outcome: The menu lists the fixture event under a **Starts 
 
 #### Test Execution
 > **Feature File:** [MUE-075](meeting-detection/upcoming-in-menu-bar.md)
-> **Catalog:** [Upcoming meetings in the menu bar](../feature-catalog/meeting-detection-scheduled-meetings.md#upcoming-meetings-in-the-menu-bar)
+> **Catalog:** [Upcoming meetings in the menu bar](../feature-catalog/features--meeting-detection-scheduled-meetings.md#upcoming-meetings-in-the-menu-bar)
 
 ### MUE-076 | Google Calendar account
 
@@ -1597,7 +1597,7 @@ Desired user-visible outcome: The calendars of this Mac are listed by account, t
 
 #### Test Execution
 > **Feature File:** [MUE-076](meeting-detection/google-calendar-account.md)
-> **Catalog:** [Google Calendar account](../feature-catalog/meeting-detection-calendar.md#google-calendar-account)
+> **Catalog:** [Google Calendar account](../feature-catalog/features--meeting-detection-calendar.md#google-calendar-account)
 
 ### MUE-077 | Meetings with a link only
 
@@ -1613,7 +1613,7 @@ Desired user-visible outcome: The event leaves the **Up next** line and the menu
 
 #### Test Execution
 > **Feature File:** [MUE-077](meeting-detection/meeting-links-only.md)
-> **Catalog:** [Meetings with a link only](../feature-catalog/meeting-detection-calendar.md#meetings-with-a-link-only)
+> **Catalog:** [Meetings with a link only](../feature-catalog/features--meeting-detection-calendar.md#meetings-with-a-link-only)
 
 ### MUE-252 | Meeting now overlay
 
@@ -1629,7 +1629,7 @@ Desired user-visible outcome: The overlay appears at the lead time with the titl
 
 #### Test Execution
 > **Feature File:** [MUE-252](meeting-detection/meeting-now-overlay.md)
-> **Catalog:** [Meeting now overlay](../feature-catalog/meeting-detection-meeting-now.md#meeting-now-overlay)
+> **Catalog:** [Meeting now overlay](../feature-catalog/features--meeting-detection-meeting-now.md#meeting-now-overlay)
 
 ---
 
@@ -1649,7 +1649,7 @@ Desired user-visible outcome: Return opens the meeting page, Escape returns to t
 
 #### Test Execution
 > **Feature File:** [MUE-078](meetings-library/meetings-screen.md)
-> **Catalog:** [Meetings screen](../feature-catalog/meetings-library-meetings-list.md#meetings-screen)
+> **Catalog:** [Meetings screen](../feature-catalog/features--meetings-library-meetings-list.md#meetings-screen)
 
 ### MUE-079 | Meeting folders
 
@@ -1665,7 +1665,7 @@ Desired user-visible outcome: The folder count goes from `0` to `1` as the meeti
 
 #### Test Execution
 > **Feature File:** [MUE-079](meetings-library/meeting-folders.md)
-> **Catalog:** [Meeting folders](../feature-catalog/meetings-library-folders.md#meeting-folders)
+> **Catalog:** [Meeting folders](../feature-catalog/features--meetings-library-folders.md#meeting-folders)
 
 ### MUE-080 | Meeting list filters
 
@@ -1681,7 +1681,7 @@ Desired user-visible outcome: **Oldest first** reverses the order and **Last 2 d
 
 #### Test Execution
 > **Feature File:** [MUE-080](meetings-library/meeting-filters.md)
-> **Catalog:** [Meeting list filters](../feature-catalog/meetings-library-meetings-list.md#meeting-list-filters)
+> **Catalog:** [Meeting list filters](../feature-catalog/features--meetings-library-meetings-list.md#meeting-list-filters)
 
 ### MUE-081 | Meeting detail view
 
@@ -1697,7 +1697,7 @@ Desired user-visible outcome: The 80-point header shows the title on its own lin
 
 #### Test Execution
 > **Feature File:** [MUE-081](meetings-library/meeting-detail.md)
-> **Catalog:** [Meeting detail view](../feature-catalog/meetings-library-meeting-detail.md#meeting-detail-view)
+> **Catalog:** [Meeting detail view](../feature-catalog/features--meetings-library-meeting-detail.md#meeting-detail-view)
 
 ### MUE-082 | Meeting notes editing
 
@@ -1713,7 +1713,7 @@ Desired user-visible outcome: The typed line renders as a checkbox row and is st
 
 #### Test Execution
 > **Feature File:** [MUE-082](meetings-library/meeting-notes.md)
-> **Catalog:** [Meeting notes editing](../feature-catalog/meetings-library-notes.md#meeting-notes-editing)
+> **Catalog:** [Meeting notes editing](../feature-catalog/features--meetings-library-notes.md#meeting-notes-editing)
 
 ### MUE-083 | Rich text notes editor
 
@@ -1729,7 +1729,7 @@ Desired user-visible outcome: Empty notes show Add notes and no toolbar, the flo
 
 #### Test Execution
 > **Feature File:** [MUE-083](meetings-library/rich-text-editor.md)
-> **Catalog:** [Rich text notes editor](../feature-catalog/meetings-library-notes.md#rich-text-notes-editor)
+> **Catalog:** [Rich text notes editor](../feature-catalog/features--meetings-library-notes.md#rich-text-notes-editor)
 
 ### MUE-084 | Meeting transcript view
 
@@ -1745,7 +1745,7 @@ Desired user-visible outcome: The meeting opens on **Transcript** with a play gl
 
 #### Test Execution
 > **Feature File:** [MUE-084](meetings-library/transcript-view.md)
-> **Catalog:** [Meeting transcript view](../feature-catalog/meetings-library-playback.md#meeting-transcript-view)
+> **Catalog:** [Meeting transcript view](../feature-catalog/features--meetings-library-playback.md#meeting-transcript-view)
 
 ### MUE-085 | Meeting participants
 
@@ -1761,7 +1761,7 @@ Desired user-visible outcome: The typed name shows in the gray line under the ti
 
 #### Test Execution
 > **Feature File:** [MUE-085](meetings-library/meeting-participants.md)
-> **Catalog:** [Meeting participants](../feature-catalog/meetings-library-people.md#meeting-participants)
+> **Catalog:** [Meeting participants](../feature-catalog/features--meetings-library-people.md#meeting-participants)
 
 ### MUE-086 | Save a participant as a contact
 
@@ -1777,7 +1777,7 @@ Desired user-visible outcome: The sheet saves without an alert and the meeting l
 
 #### Test Execution
 > **Feature File:** [MUE-086](meetings-library/meeting-contacts.md)
-> **Catalog:** [Save a participant as a contact](../feature-catalog/meetings-library-people.md#save-a-participant-as-a-contact)
+> **Catalog:** [Save a participant as a contact](../feature-catalog/features--meetings-library-people.md#save-a-participant-as-a-contact)
 
 ### MUE-087 | Recording player
 
@@ -1793,7 +1793,7 @@ Desired user-visible outcome: The audio plays, the readout follows it and a drag
 
 #### Test Execution
 > **Feature File:** [MUE-087](meetings-library/recording-player.md)
-> **Catalog:** [Recording player](../feature-catalog/meetings-library-playback.md#recording-player)
+> **Catalog:** [Recording player](../feature-catalog/features--meetings-library-playback.md#recording-player)
 
 ### MUE-088 | Re-transcribe a recording
 
@@ -1809,7 +1809,7 @@ Desired user-visible outcome: The run ends with **Re-transcription complete**, t
 
 #### Test Execution
 > **Feature File:** [MUE-088](meetings-library/re-transcription.md)
-> **Catalog:** [Re-transcribe a recording](../feature-catalog/meetings-library-processing.md#re-transcribe-a-recording)
+> **Catalog:** [Re-transcribe a recording](../feature-catalog/features--meetings-library-processing.md#re-transcribe-a-recording)
 
 ### MUE-244 | Automatic full pass after a meeting
 
@@ -1825,7 +1825,7 @@ Desired user-visible outcome: The meeting shows **Re-transcribing**, the transcr
 
 #### Test Execution
 > **Feature File:** [MUE-244](meetings-library/automatic-full-pass.md)
-> **Catalog:** [Automatic full pass after a meeting](../feature-catalog/meetings-library-processing.md#automatic-full-pass-after-a-meeting)
+> **Catalog:** [Automatic full pass after a meeting](../feature-catalog/features--meetings-library-processing.md#automatic-full-pass-after-a-meeting)
 
 ### MUE-253 | Split a stored long recording
 
@@ -1841,7 +1841,7 @@ Desired user-visible outcome: The dry run prints the same cuts and counts as app
 
 #### Test Execution
 > **Feature File:** [MUE-253](meetings-library/split-recording.md)
-> **Catalog:** [Split a stored long recording](../feature-catalog/meetings-library-processing.md#split-a-stored-long-recording)
+> **Catalog:** [Split a stored long recording](../feature-catalog/features--meetings-library-processing.md#split-a-stored-long-recording)
 
 ### MUE-089 | Rename a meeting
 
@@ -1857,7 +1857,7 @@ Desired user-visible outcome: The new name shows in the header, in the meeting l
 
 #### Test Execution
 > **Feature File:** [MUE-089](meetings-library/meeting-title-edit.md)
-> **Catalog:** [Rename a meeting](../feature-catalog/meetings-library-meeting-detail.md#rename-a-meeting)
+> **Catalog:** [Rename a meeting](../feature-catalog/features--meetings-library-meeting-detail.md#rename-a-meeting)
 
 ### MUE-090 | People directory
 
@@ -1873,7 +1873,7 @@ Desired user-visible outcome: The search narrows the list to the matching person
 
 #### Test Execution
 > **Feature File:** [MUE-090](meetings-library/people-directory.md)
-> **Catalog:** [People directory](../feature-catalog/meetings-library-people.md#people-directory)
+> **Catalog:** [People directory](../feature-catalog/features--meetings-library-people.md#people-directory)
 
 ### MUE-091 | Related meetings
 
@@ -1889,7 +1889,7 @@ Desired user-visible outcome: The **With the same people** section lists the oth
 
 #### Test Execution
 > **Feature File:** [MUE-091](meetings-library/related-meetings.md)
-> **Catalog:** [Related meetings](../feature-catalog/meetings-library-meeting-detail.md#related-meetings)
+> **Catalog:** [Related meetings](../feature-catalog/features--meetings-library-meeting-detail.md#related-meetings)
 
 ### MUE-092 | Meeting video playback
 
@@ -1905,7 +1905,7 @@ Desired user-visible outcome: The capture starts only after the sheet, the label
 
 #### Test Execution
 > **Feature File:** [MUE-092](meetings-library/meeting-media.md)
-> **Catalog:** [Meeting video playback](../feature-catalog/meetings-library-playback.md#meeting-video-playback)
+> **Catalog:** [Meeting video playback](../feature-catalog/features--meetings-library-playback.md#meeting-video-playback)
 
 ### MUE-141 | Meetings activity feed
 
@@ -1921,7 +1921,7 @@ Desired user-visible outcome: The sidebar has no Timeline row, the feed groups t
 
 #### Test Execution
 > **Feature File:** [MUE-141](meetings-library/meetings-activity.md)
-> **Catalog:** [Meetings activity feed](../feature-catalog/meetings-library-today.md#meetings-activity-feed)
+> **Catalog:** [Meetings activity feed](../feature-catalog/features--meetings-library-today.md#meetings-activity-feed)
 
 ### MUE-212 | Name a speaker
 
@@ -1937,7 +1937,7 @@ Desired user-visible outcome: The speaker-column avatar or name takes Captain Te
 
 #### Test Execution
 > **Feature File:** [MUE-212](meetings-library/name-a-speaker.md)
-> **Catalog:** [Name a speaker](../feature-catalog/meetings-library-speaker-names.md#name-a-speaker)
+> **Catalog:** [Name a speaker](../feature-catalog/features--meetings-library-speaker-names.md#name-a-speaker)
 
 ### MUE-213 | Speaker name suggestions
 
@@ -1953,7 +1953,7 @@ Desired user-visible outcome: The second meeting holds one waiting chip for each
 
 #### Test Execution
 > **Feature File:** [MUE-213](meetings-library/speaker-name-suggestions.md)
-> **Catalog:** [Speaker name suggestions](../feature-catalog/meetings-library-speaker-names.md#speaker-name-suggestions)
+> **Catalog:** [Speaker name suggestions](../feature-catalog/features--meetings-library-speaker-names.md#speaker-name-suggestions)
 
 ### MUE-214 | Speaker names in exports, summaries and chat
 
@@ -1969,7 +1969,7 @@ Desired user-visible outcome: Every reader shows `Captain Teasel` and `Doctor Br
 
 #### Test Execution
 > **Feature File:** [MUE-214](meetings-library/speaker-names-in-outputs.md)
-> **Catalog:** [Speaker names in exports, summaries and chat](../feature-catalog/meetings-library-speaker-names.md#speaker-names-in-exports-summaries-and-chat)
+> **Catalog:** [Speaker names in exports, summaries and chat](../feature-catalog/features--meetings-library-speaker-names.md#speaker-names-in-exports-summaries-and-chat)
 
 ### MUE-215 | Speaker names after a re-transcription
 
@@ -1985,7 +1985,7 @@ Desired user-visible outcome: The run ends with **Re-transcription complete**, o
 
 #### Test Execution
 > **Feature File:** [MUE-215](meetings-library/re-transcription-speaker-names.md)
-> **Catalog:** [Speaker names after a re-transcription](../feature-catalog/meetings-library-speaker-names.md#speaker-names-after-a-re-transcription)
+> **Catalog:** [Speaker names after a re-transcription](../feature-catalog/features--meetings-library-speaker-names.md#speaker-names-after-a-re-transcription)
 
 ### MUE-216 | Review older meetings for speaker names
 
@@ -2001,7 +2001,7 @@ Desired user-visible outcome: The sheet offers the one older fixture meeting, th
 
 #### Test Execution
 > **Feature File:** [MUE-216](meetings-library/older-meeting-speaker-review.md)
-> **Catalog:** [Review older meetings for speaker names](../feature-catalog/meetings-library-speaker-names.md#review-older-meetings-for-speaker-names)
+> **Catalog:** [Review older meetings for speaker names](../feature-catalog/features--meetings-library-speaker-names.md#review-older-meetings-for-speaker-names)
 
 ### MUE-217 | People page
 
@@ -2017,7 +2017,7 @@ Desired user-visible outcome: The table shows `Captain Teasel` with one stored v
 
 #### Test Execution
 > **Feature File:** [MUE-217](meetings-library/people-page.md)
-> **Catalog:** [People page](../feature-catalog/meetings-library-people-page.md#people-page)
+> **Catalog:** [People page](../feature-catalog/features--meetings-library-people-page.md#people-page)
 
 ### MUE-218 | Voice samples of a person
 
@@ -2033,7 +2033,7 @@ Desired user-visible outcome: The sample row shows the meeting, a length and a d
 
 #### Test Execution
 > **Feature File:** [MUE-218](meetings-library/voice-samples.md)
-> **Catalog:** [Voice samples of a person](../feature-catalog/meetings-library-people.md#voice-samples-of-a-person)
+> **Catalog:** [Voice samples of a person](../feature-catalog/features--meetings-library-people.md#voice-samples-of-a-person)
 
 ### MUE-219 | Forget stored voices
 
@@ -2049,7 +2049,7 @@ Desired user-visible outcome: Both dialogs show the text above and the cancelled
 
 #### Test Execution
 > **Feature File:** [MUE-219](meetings-library/forget-voices.md)
-> **Catalog:** [Forget stored voices](../feature-catalog/meetings-library-people.md#forget-stored-voices)
+> **Catalog:** [Forget stored voices](../feature-catalog/features--meetings-library-people.md#forget-stored-voices)
 
 ### MUE-220 | Voice match calibration
 
@@ -2065,7 +2065,7 @@ Desired user-visible outcome: The **Calibration** card shows the sample and meet
 
 #### Test Execution
 > **Feature File:** [MUE-220](meetings-library/voice-match-calibration.md)
-> **Catalog:** [Voice match calibration](../feature-catalog/meetings-library-people.md#voice-match-calibration)
+> **Catalog:** [Voice match calibration](../feature-catalog/features--meetings-library-people.md#voice-match-calibration)
 
 ### MUE-247 | Today overview
 
@@ -2081,7 +2081,7 @@ Desired user-visible outcome: The **Up next** line names the fixture event, its 
 
 #### Test Execution
 > **Feature File:** [MUE-247](meetings-library/today-overview.md)
-> **Catalog:** [Today overview](../feature-catalog/meetings-library-today.md#today-overview)
+> **Catalog:** [Today overview](../feature-catalog/features--meetings-library-today.md#today-overview)
 
 ### MUE-273 | Calendar day
 
@@ -2097,7 +2097,7 @@ Desired user-visible outcome: The five areas stand as described. Day, Week, Mont
 
 #### Test Execution
 > **Feature File:** [MUE-273](meetings-library/calendar-day.md)
-> **Catalog:** [Calendar day](../feature-catalog/meetings-library-calendar-page.md#calendar-day)
+> **Catalog:** [Calendar day](../feature-catalog/features--meetings-library-calendar-page.md#calendar-day)
 
 ### MUE-279 | Calendar event writing
 
@@ -2113,7 +2113,7 @@ Desired user-visible outcome: The test event is made from the head, changed from
 
 #### Test Execution
 > **Feature File:** [MUE-279](meetings-library/calendar-event-writing.md)
-> **Catalog:** [Calendar event writing](../feature-catalog/meetings-library-calendar-writing.md#calendar-event-writing)
+> **Catalog:** [Calendar event writing](../feature-catalog/features--meetings-library-calendar-writing.md#calendar-event-writing)
 
 ### MUE-280 | Calendar commit gate
 
@@ -2129,7 +2129,7 @@ Desired user-visible outcome: A drag, delete or undo that needs an answer waits 
 
 #### Test Execution
 > **Feature File:** [MUE-280](meetings-library/calendar-commit-gate.md)
-> **Catalog:** [Calendar commit gate](../feature-catalog/meetings-library-calendar-writing.md#calendar-commit-gate)
+> **Catalog:** [Calendar commit gate](../feature-catalog/features--meetings-library-calendar-writing.md#calendar-commit-gate)
 
 ### MUE-281 | Calendar column
 
@@ -2145,7 +2145,7 @@ Desired user-visible outcome: The search marks the matching blocks. The eye hide
 
 #### Test Execution
 > **Feature File:** [MUE-281](meetings-library/calendar-column.md)
-> **Catalog:** [Calendar column](../feature-catalog/meetings-library-calendar-page.md#calendar-column)
+> **Catalog:** [Calendar column](../feature-catalog/features--meetings-library-calendar-page.md#calendar-column)
 
 ### MUE-282 | Calendar invitation answer
 
@@ -2161,7 +2161,7 @@ Desired user-visible outcome: The answer card and the row menu offer the same th
 
 #### Test Execution
 > **Feature File:** [MUE-282](meetings-library/calendar-invitation.md)
-> **Catalog:** [Calendar invitation answer](../feature-catalog/meetings-library-calendar-page.md#calendar-invitation-answer)
+> **Catalog:** [Calendar invitation answer](../feature-catalog/features--meetings-library-calendar-page.md#calendar-invitation-answer)
 
 ### MUE-284 | Hide past days
 
@@ -2177,7 +2177,7 @@ Desired user-visible outcome: The days before today leave only in the week that 
 
 #### Test Execution
 > **Feature File:** [MUE-284](meetings-library/hide-past-days.md)
-> **Catalog:** [Hide past days](../feature-catalog/meetings-library-meetings-list.md#hide-past-days)
+> **Catalog:** [Hide past days](../feature-catalog/features--meetings-library-meetings-list.md#hide-past-days)
 
 ### MUE-277 | Import files as meetings
 
@@ -2193,7 +2193,7 @@ Desired user-visible outcome: The preview shows dates with their confidence, not
 
 #### Test Execution
 > **Feature File:** [MUE-277](meetings-library/import-files.md)
-> **Catalog:** [Import files as meetings](../feature-catalog/meetings-library-folders.md#import-files-as-meetings)
+> **Catalog:** [Import files as meetings](../feature-catalog/features--meetings-library-folders.md#import-files-as-meetings)
 
 ### MUE-278 | Do not share
 
@@ -2209,7 +2209,7 @@ Desired user-visible outcome: The sign stands in the list and on the page, Expor
 
 #### Test Execution
 > **Feature File:** [MUE-278](meetings-library/do-not-share.md)
-> **Catalog:** [Do not share](../feature-catalog/meetings-library-meeting-detail.md#do-not-share)
+> **Catalog:** [Do not share](../feature-catalog/features--meetings-library-meeting-detail.md#do-not-share)
 
 ### MUE-248 | Meetings list keyboard and actions
 
@@ -2225,7 +2225,7 @@ Desired user-visible outcome: Command-K lists the row's actions with their short
 
 #### Test Execution
 > **Feature File:** [MUE-248](meetings-library/meetings-list-keyboard.md)
-> **Catalog:** [Meetings list keyboard and actions](../feature-catalog/meetings-library-meetings-list.md#meetings-list-keyboard-and-actions)
+> **Catalog:** [Meetings list keyboard and actions](../feature-catalog/features--meetings-library-meetings-list.md#meetings-list-keyboard-and-actions)
 
 ### MUE-257 | Folder browser
 
@@ -2241,7 +2241,7 @@ Desired user-visible outcome: Desk is the view before a pick and a picked view s
 
 #### Test Execution
 > **Feature File:** [MUE-257](meetings-library/folder-browser.md)
-> **Catalog:** [Folder browser](../feature-catalog/meetings-library-folders.md#folder-browser)
+> **Catalog:** [Folder browser](../feature-catalog/features--meetings-library-folders.md#folder-browser)
 
 ---
 
@@ -2261,7 +2261,7 @@ Desired user-visible outcome: The finished meeting shows model-written notes wit
 
 #### Test Execution
 > **Feature File:** [MUE-093](summaries-and-templates/meeting-summary.md)
-> **Catalog:** [Meeting notes by a model](../feature-catalog/summaries-and-templates-summaries.md#meeting-notes-by-a-model)
+> **Catalog:** [Meeting notes by a model](../feature-catalog/features--summaries-and-templates-summaries.md#meeting-notes-by-a-model)
 
 ### MUE-094 | Meeting summary provider
 
@@ -2277,7 +2277,7 @@ Desired user-visible outcome: The pop-up reads **Ollama**, the section shows the
 
 #### Test Execution
 > **Feature File:** [MUE-094](summaries-and-templates/summary-backend.md)
-> **Catalog:** [Meeting summary provider](../feature-catalog/summaries-and-templates-summary-backends.md#meeting-summary-provider)
+> **Catalog:** [Meeting summary provider](../feature-catalog/features--summaries-and-templates-summary-backends.md#meeting-summary-provider)
 
 ### MUE-095 | Sign in with ChatGPT
 
@@ -2293,7 +2293,7 @@ Desired user-visible outcome: The browser reaches the **Signed in to Skilled Tra
 
 #### Test Execution
 > **Feature File:** [MUE-095](summaries-and-templates/chatgpt-sign-in.md)
-> **Catalog:** [Sign in with ChatGPT](../feature-catalog/summaries-and-templates-summary-backends.md#sign-in-with-chatgpt)
+> **Catalog:** [Sign in with ChatGPT](../feature-catalog/features--summaries-and-templates-summary-backends.md#sign-in-with-chatgpt)
 
 ### MUE-096 | Custom LLM endpoint
 
@@ -2309,7 +2309,7 @@ Desired user-visible outcome: With **OpenAI-compatible** required as a precondit
 
 #### Test Execution
 > **Feature File:** [MUE-096](summaries-and-templates/custom-llm-endpoint.md)
-> **Catalog:** [Custom LLM endpoint](../feature-catalog/summaries-and-templates-summary-backends.md#custom-llm-endpoint)
+> **Catalog:** [Custom LLM endpoint](../feature-catalog/features--summaries-and-templates-summary-backends.md#custom-llm-endpoint)
 
 ### MUE-097 | Ollama and LM Studio servers
 
@@ -2325,7 +2325,7 @@ Desired user-visible outcome: Both URL rows show the code defaults required by t
 
 #### Test Execution
 > **Feature File:** [MUE-097](summaries-and-templates/local-llm-servers.md)
-> **Catalog:** [Ollama and LM Studio servers](../feature-catalog/summaries-and-templates-summary-backends.md#ollama-and-lm-studio-servers)
+> **Catalog:** [Ollama and LM Studio servers](../feature-catalog/features--summaries-and-templates-summary-backends.md#ollama-and-lm-studio-servers)
 
 ### MUE-098 | Summary thinking level
 
@@ -2341,7 +2341,7 @@ Desired user-visible outcome: The level word moves to **Maximum**, the new chat 
 
 #### Test Execution
 > **Feature File:** [MUE-098](summaries-and-templates/summary-reasoning.md)
-> **Catalog:** [Summary thinking level](../feature-catalog/summaries-and-templates-summaries.md#summary-thinking-level)
+> **Catalog:** [Summary thinking level](../feature-catalog/features--summaries-and-templates-summaries.md#summary-thinking-level)
 
 ### MUE-099 | Summary retries
 
@@ -2357,7 +2357,7 @@ Desired user-visible outcome: The field stops at `5` and at `0`, it reads **retr
 
 #### Test Execution
 > **Feature File:** [MUE-099](summaries-and-templates/summary-retries.md)
-> **Catalog:** [Summary retries](../feature-catalog/summaries-and-templates-summaries.md#summary-retries)
+> **Catalog:** [Summary retries](../feature-catalog/features--summaries-and-templates-summaries.md#summary-retries)
 
 ### MUE-100 | Summary output language
 
@@ -2373,7 +2373,7 @@ Desired user-visible outcome: `SKIP` with `meeting_summary_output_language has n
 
 #### Test Execution
 > **Feature File:** [MUE-100](summaries-and-templates/summary-output-language.md)
-> **Catalog:** [Summary output language](../feature-catalog/summaries-and-templates-summaries.md#summary-output-language)
+> **Catalog:** [Summary output language](../feature-catalog/features--summaries-and-templates-summaries.md#summary-output-language)
 
 ### MUE-101 | Transcript length guard
 
@@ -2389,7 +2389,7 @@ Desired user-visible outcome: `SKIP` with `meeting_summary_max_transcript_charac
 
 #### Test Execution
 > **Feature File:** [MUE-101](summaries-and-templates/summary-transcript-cap.md)
-> **Catalog:** [Transcript length guard](../feature-catalog/summaries-and-templates-summaries.md#transcript-length-guard)
+> **Catalog:** [Transcript length guard](../feature-catalog/features--summaries-and-templates-summaries.md#transcript-length-guard)
 
 ### MUE-102 | Meeting note templates
 
@@ -2405,7 +2405,7 @@ Desired user-visible outcome: The default row holds the chosen template, the mee
 
 #### Test Execution
 > **Feature File:** [MUE-102](summaries-and-templates/meeting-templates.md)
-> **Catalog:** [Meeting note templates](../feature-catalog/summaries-and-templates-templates.md#meeting-note-templates)
+> **Catalog:** [Meeting note templates](../feature-catalog/features--summaries-and-templates-templates.md#meeting-note-templates)
 
 ### MUE-103 | Templates manager
 
@@ -2421,7 +2421,7 @@ Desired user-visible outcome: The page lists custom templates first and explains
 
 #### Test Execution
 > **Feature File:** [MUE-103](summaries-and-templates/templates-manager.md)
-> **Catalog:** [Templates manager](../feature-catalog/summaries-and-templates-templates.md#templates-manager)
+> **Catalog:** [Templates manager](../feature-catalog/features--summaries-and-templates-templates.md#templates-manager)
 
 ### MUE-104 | Export and import templates
 
@@ -2437,7 +2437,7 @@ Desired user-visible outcome: The `Lantern Recap` row returns after the first im
 
 #### Test Execution
 > **Feature File:** [MUE-104](summaries-and-templates/template-export-import.md)
-> **Catalog:** [Export and import templates](../feature-catalog/summaries-and-templates-summaries.md#export-and-import-templates)
+> **Catalog:** [Export and import templates](../feature-catalog/features--summaries-and-templates-summaries.md#export-and-import-templates)
 
 ### MUE-105 | Re-summarize a meeting
 
@@ -2453,7 +2453,7 @@ Desired user-visible outcome: The second summary keeps the stored template instr
 
 #### Test Execution
 > **Feature File:** [MUE-105](summaries-and-templates/resummarize.md)
-> **Catalog:** [Re-summarize a meeting](../feature-catalog/summaries-and-templates-summaries.md#re-summarize-a-meeting)
+> **Catalog:** [Re-summarize a meeting](../feature-catalog/features--summaries-and-templates-summaries.md#re-summarize-a-meeting)
 
 ### MUE-106 | Claude Code summaries
 
@@ -2469,7 +2469,7 @@ Desired user-visible outcome: The notes become a generated summary with several 
 
 #### Test Execution
 > **Feature File:** [MUE-106](summaries-and-templates/claude-code-backend.md)
-> **Catalog:** [Claude Code summaries](../feature-catalog/summaries-and-templates-summary-backends.md#claude-code-summaries)
+> **Catalog:** [Claude Code summaries](../feature-catalog/features--summaries-and-templates-summary-backends.md#claude-code-summaries)
 
 ### MUE-107 | Anthropic API summaries
 
@@ -2485,7 +2485,7 @@ Desired user-visible outcome: The notes become a generated summary with several 
 
 #### Test Execution
 > **Feature File:** [MUE-107](summaries-and-templates/anthropic-api.md)
-> **Catalog:** [Anthropic API summaries](../feature-catalog/summaries-and-templates-summary-backends.md#anthropic-api-summaries)
+> **Catalog:** [Anthropic API summaries](../feature-catalog/features--summaries-and-templates-summary-backends.md#anthropic-api-summaries)
 
 ### MUE-108 | OpenAI API summaries
 
@@ -2501,7 +2501,7 @@ Desired user-visible outcome: The notes become a generated summary with several 
 
 #### Test Execution
 > **Feature File:** [MUE-108](summaries-and-templates/openai-api.md)
-> **Catalog:** [OpenAI API summaries](../feature-catalog/summaries-and-templates-summary-backends.md#openai-api-summaries)
+> **Catalog:** [OpenAI API summaries](../feature-catalog/features--summaries-and-templates-summary-backends.md#openai-api-summaries)
 
 ### MUE-109 | On-device summary model
 
@@ -2517,7 +2517,7 @@ Desired user-visible outcome: The notes become a generated summary with several 
 
 #### Test Execution
 > **Feature File:** [MUE-109](summaries-and-templates/on-device-summary-model.md)
-> **Catalog:** [On-device summary model](../feature-catalog/summaries-and-templates-summary-backends.md#on-device-summary-model)
+> **Catalog:** [On-device summary model](../feature-catalog/features--summaries-and-templates-summary-backends.md#on-device-summary-model)
 
 ### MUE-268 | Summary output limit
 
@@ -2533,7 +2533,7 @@ Desired user-visible outcome: The Output token limit row reads the value recorde
 
 #### Test Execution
 > **Feature File:** [MUE-268](summaries-and-templates/summary-output-limit.md)
-> **Catalog:** [Summary output limit](../feature-catalog/summaries-and-templates-summaries.md#summary-output-limit)
+> **Catalog:** [Summary output limit](../feature-catalog/features--summaries-and-templates-summaries.md#summary-output-limit)
 
 ---
 
@@ -2553,7 +2553,7 @@ Desired user-visible outcome: Both questions show as messages and the first answ
 
 #### Test Execution
 > **Feature File:** [MUE-110](meeting-chat/meeting-chat.md)
-> **Catalog:** [Chat about meetings](../feature-catalog/meeting-chat-chat.md#chat-about-meetings)
+> **Catalog:** [Chat about meetings](../feature-catalog/features--meeting-chat-chat.md#chat-about-meetings)
 
 ### MUE-111 | Chat scope
 
@@ -2569,7 +2569,7 @@ Desired user-visible outcome: Cancel leaves the earlier scope in place and Apply
 
 #### Test Execution
 > **Feature File:** [MUE-111](meeting-chat/chat-scope.md)
-> **Catalog:** [Chat scope](../feature-catalog/meeting-chat-chat.md#chat-scope)
+> **Catalog:** [Chat scope](../feature-catalog/features--meeting-chat-chat.md#chat-scope)
 
 ### MUE-112 | Chat citations
 
@@ -2585,7 +2585,7 @@ Desired user-visible outcome: A mark and a source card choose the same passage i
 
 #### Test Execution
 > **Feature File:** [MUE-112](meeting-chat/chat-citations.md)
-> **Catalog:** [Chat citations](../feature-catalog/meeting-chat-answers.md#chat-citations)
+> **Catalog:** [Chat citations](../feature-catalog/features--meeting-chat-answers.md#chat-citations)
 
 ### MUE-113 | Chat attachments
 
@@ -2601,7 +2601,7 @@ Desired user-visible outcome: One picked file shows one chip with its name, kind
 
 #### Test Execution
 > **Feature File:** [MUE-113](meeting-chat/chat-attachments.md)
-> **Catalog:** [Chat attachments](../feature-catalog/meeting-chat-answers.md#chat-attachments)
+> **Catalog:** [Chat attachments](../feature-catalog/features--meeting-chat-answers.md#chat-attachments)
 
 ### MUE-114 | Chat model choice
 
@@ -2617,7 +2617,7 @@ Desired user-visible outcome: The chip shows the chosen model, the meeting summa
 
 #### Test Execution
 > **Feature File:** [MUE-114](meeting-chat/chat-model-picker.md)
-> **Catalog:** [Chat model choice](../feature-catalog/meeting-chat-answers.md#chat-model-choice)
+> **Catalog:** [Chat model choice](../feature-catalog/features--meeting-chat-answers.md#chat-model-choice)
 
 ### MUE-115 | Chat quick actions
 
@@ -2633,7 +2633,7 @@ Desired user-visible outcome: The composer holds the prepared decisions question
 
 #### Test Execution
 > **Feature File:** [MUE-115](meeting-chat/chat-quick-actions.md)
-> **Catalog:** [Chat quick actions](../feature-catalog/meeting-chat-chat.md#chat-quick-actions)
+> **Catalog:** [Chat quick actions](../feature-catalog/features--meeting-chat-chat.md#chat-quick-actions)
 
 ### MUE-116 | Chat library and document tools
 
@@ -2649,7 +2649,7 @@ Desired user-visible outcome: A completed **Searched meetings** step appears in 
 
 #### Test Execution
 > **Feature File:** [MUE-116](meeting-chat/chat-tools.md)
-> **Catalog:** [Chat library and document tools](../feature-catalog/meeting-chat-answers.md#chat-library-and-document-tools)
+> **Catalog:** [Chat library and document tools](../feature-catalog/features--meeting-chat-answers.md#chat-library-and-document-tools)
 
 ### MUE-117 | Export a chat answer
 
@@ -2665,7 +2665,7 @@ Desired user-visible outcome: The clipboard holds the answer without a source li
 
 #### Test Execution
 > **Feature File:** [MUE-117](meeting-chat/chat-export.md)
-> **Catalog:** [Export a chat answer](../feature-catalog/meeting-chat-answers.md#export-a-chat-answer)
+> **Catalog:** [Export a chat answer](../feature-catalog/features--meeting-chat-answers.md#export-a-chat-answer)
 
 ### MUE-118 | Chat passage retrieval
 
@@ -2681,7 +2681,7 @@ Desired user-visible outcome: The Dutch question is answered from the budget pas
 
 #### Test Execution
 > **Feature File:** [MUE-118](meeting-chat/chat-retrieval.md)
-> **Catalog:** [Chat passage retrieval](../feature-catalog/meeting-chat-answers.md#chat-passage-retrieval)
+> **Catalog:** [Chat passage retrieval](../feature-catalog/features--meeting-chat-answers.md#chat-passage-retrieval)
 
 ### MUE-119 | Chat sessions
 
@@ -2697,7 +2697,7 @@ Desired user-visible outcome: The chat is listed by title and time with its mess
 
 #### Test Execution
 > **Feature File:** [MUE-119](meeting-chat/chat-sessions.md)
-> **Catalog:** [Chat sessions](../feature-catalog/meeting-chat-chat.md#chat-sessions)
+> **Catalog:** [Chat sessions](../feature-catalog/features--meeting-chat-chat.md#chat-sessions)
 
 ### MUE-256 | Chat skills
 
@@ -2713,7 +2713,7 @@ Desired user-visible outcome: The menu shows each non-empty group with a line pe
 
 #### Test Execution
 > **Feature File:** [MUE-256](meeting-chat/chat-skills.md)
-> **Catalog:** [Chat skills](../feature-catalog/meeting-chat-answers.md#chat-skills)
+> **Catalog:** [Chat skills](../feature-catalog/features--meeting-chat-answers.md#chat-skills)
 
 ---
 
@@ -2733,7 +2733,7 @@ Desired user-visible outcome: The live caption and the finished transcript both 
 
 #### Test Execution
 > **Feature File:** [MUE-120](dictionary/meeting-custom-words.md)
-> **Catalog:** [Dictionary in meeting transcripts](../feature-catalog/dictionary-word-matching.md#dictionary-in-meeting-transcripts)
+> **Catalog:** [Dictionary in meeting transcripts](../feature-catalog/features--dictionary-word-matching.md#dictionary-in-meeting-transcripts)
 
 ### MUE-121 | Dictionary replacement after Whisper meetings
 
@@ -2749,7 +2749,7 @@ Desired user-visible outcome: Post-transcription replacement leaves the product 
 
 #### Test Execution
 > **Feature File:** [MUE-121](dictionary/whisper-meeting-vocabulary.md)
-> **Catalog:** [Vocabulary prompt for meeting models](../feature-catalog/dictionary-word-matching.md#vocabulary-prompt-for-meeting-models)
+> **Catalog:** [Vocabulary prompt for meeting models](../feature-catalog/features--dictionary-word-matching.md#vocabulary-prompt-for-meeting-models)
 
 ### MUE-122 | Dictionary screen
 
@@ -2765,7 +2765,7 @@ Desired user-visible outcome: Both rows carry the text you typed, a replacement 
 
 #### Test Execution
 > **Feature File:** [MUE-122](dictionary/dictionary-screen.md)
-> **Catalog:** [Dictionary screen](../feature-catalog/dictionary-dictionary-screen.md#dictionary-screen)
+> **Catalog:** [Dictionary screen](../feature-catalog/features--dictionary-dictionary-screen.md#dictionary-screen)
 
 ### MUE-123 | Custom word matching
 
@@ -2781,7 +2781,7 @@ Desired user-visible outcome: The transcript reads `lantern frame` or `lantern f
 
 #### Test Execution
 > **Feature File:** [MUE-123](dictionary/word-matching.md)
-> **Catalog:** [Custom word matching](../feature-catalog/dictionary-word-matching.md#custom-word-matching)
+> **Catalog:** [Custom word matching](../feature-catalog/features--dictionary-word-matching.md#custom-word-matching)
 
 ### MUE-124 | Matching threshold
 
@@ -2797,7 +2797,7 @@ Desired user-visible outcome: Typing `99` leaves `95` in the field, typing `10` 
 
 #### Test Execution
 > **Feature File:** [MUE-124](dictionary/matching-threshold.md)
-> **Catalog:** [Matching threshold](../feature-catalog/dictionary-word-matching.md#matching-threshold)
+> **Catalog:** [Matching threshold](../feature-catalog/features--dictionary-word-matching.md#matching-threshold)
 
 ### MUE-125 | Word replacements
 
@@ -2813,7 +2813,7 @@ Desired user-visible outcome: The row still holds `lantern frame` after the impo
 
 #### Test Execution
 > **Feature File:** [MUE-125](dictionary/replacements.md)
-> **Catalog:** [Word replacements](../feature-catalog/dictionary-word-matching.md#word-replacements)
+> **Catalog:** [Word replacements](../feature-catalog/features--dictionary-word-matching.md#word-replacements)
 
 ### MUE-126 | Import and export the dictionary
 
@@ -2829,7 +2829,7 @@ Desired user-visible outcome: The file lands in the chosen folder, the export al
 
 #### Test Execution
 > **Feature File:** [MUE-126](dictionary/dictionary-import-export.md)
-> **Catalog:** [Import and export the dictionary](../feature-catalog/dictionary-dictionary-screen.md#import-and-export-the-dictionary)
+> **Catalog:** [Import and export the dictionary](../feature-catalog/features--dictionary-dictionary-screen.md#import-and-export-the-dictionary)
 
 ### MUE-127 | Word suggestions from corrections
 
@@ -2845,7 +2845,7 @@ Desired user-visible outcome: The card offers the corrected pair, the section li
 
 #### Test Execution
 > **Feature File:** [MUE-127](dictionary/dictionary-suggestions.md)
-> **Catalog:** [Word suggestions from corrections](../feature-catalog/dictionary-word-matching.md#word-suggestions-from-corrections)
+> **Catalog:** [Word suggestions from corrections](../feature-catalog/features--dictionary-word-matching.md#word-suggestions-from-corrections)
 
 ### MUE-128 | Dictionary search, sort and filters
 
@@ -2861,7 +2861,7 @@ Desired user-visible outcome: The search leaves exactly the two fixture rows, tw
 
 #### Test Execution
 > **Feature File:** [MUE-128](dictionary/dictionary-search-sort.md)
-> **Catalog:** [Dictionary search, sort and filters](../feature-catalog/dictionary-dictionary-screen.md#dictionary-search-sort-and-filters)
+> **Catalog:** [Dictionary search, sort and filters](../feature-catalog/features--dictionary-dictionary-screen.md#dictionary-search-sort-and-filters)
 
 ### MUE-129 | Dictionary tags
 
@@ -2877,7 +2877,7 @@ Desired user-visible outcome: The chip shows on the row and the tag filter leave
 
 #### Test Execution
 > **Feature File:** [MUE-129](dictionary/dictionary-tags.md)
-> **Catalog:** [Dictionary tags](../feature-catalog/dictionary-dictionary-screen.md#dictionary-tags)
+> **Catalog:** [Dictionary tags](../feature-catalog/features--dictionary-dictionary-screen.md#dictionary-tags)
 
 ### MUE-130 | Dictionary bulk actions
 
@@ -2893,7 +2893,7 @@ Desired user-visible outcome: One tag lands on two selected words, the count dro
 
 #### Test Execution
 > **Feature File:** [MUE-130](dictionary/dictionary-bulk-actions.md)
-> **Catalog:** [Dictionary bulk actions](../feature-catalog/dictionary-dictionary-screen.md#dictionary-bulk-actions)
+> **Catalog:** [Dictionary bulk actions](../feature-catalog/features--dictionary-dictionary-screen.md#dictionary-bulk-actions)
 
 ---
 
@@ -2913,7 +2913,7 @@ Desired user-visible outcome: The switch stays on and the second insertion drops
 
 #### Test Execution
 > **Feature File:** [MUE-131](transcript-cleanup/transcript-cleanup.md)
-> **Catalog:** [AI transcript cleanup](../feature-catalog/transcript-cleanup.md#ai-transcript-cleanup)
+> **Catalog:** [AI transcript cleanup](../feature-catalog/features--transcript-cleanup.md#ai-transcript-cleanup)
 
 ### MUE-132 | Filler word removal
 
@@ -2929,7 +2929,7 @@ Desired user-visible outcome: The inserted sentence holds no `uh`, `um` or `hmm`
 
 #### Test Execution
 > **Feature File:** [MUE-132](transcript-cleanup/filler-words.md)
-> **Catalog:** [Filler word removal](../feature-catalog/transcript-cleanup.md#filler-word-removal)
+> **Catalog:** [Filler word removal](../feature-catalog/features--transcript-cleanup.md#filler-word-removal)
 
 ### MUE-133 | Cleanup prompts manager
 
@@ -2945,7 +2945,7 @@ Desired user-visible outcome: The duplicated preset is renamed, marked **Active*
 
 #### Test Execution
 > **Feature File:** [MUE-133](transcript-cleanup/cleanup-prompts.md)
-> **Catalog:** [Cleanup prompts manager](../feature-catalog/transcript-cleanup.md#cleanup-prompts-manager)
+> **Catalog:** [Cleanup prompts manager](../feature-catalog/features--transcript-cleanup.md#cleanup-prompts-manager)
 
 ### MUE-134 | Cleanup model source
 
@@ -2961,7 +2961,7 @@ Desired user-visible outcome: The selected model's row reads **Active**, or **Up
 
 #### Test Execution
 > **Feature File:** [MUE-134](transcript-cleanup/cleanup-source.md)
-> **Catalog:** [Cleanup model source](../feature-catalog/transcript-cleanup.md#cleanup-model-source)
+> **Catalog:** [Cleanup model source](../feature-catalog/features--transcript-cleanup.md#cleanup-model-source)
 
 ### MUE-135 | On-device cleanup model
 
@@ -2977,7 +2977,7 @@ Desired user-visible outcome: The card begins as **Downloaded** with pane **Stat
 
 #### Test Execution
 > **Feature File:** [MUE-135](transcript-cleanup/on-device-cleanup-model.md)
-> **Catalog:** [On-device cleanup model](../feature-catalog/transcript-cleanup.md#on-device-cleanup-model)
+> **Catalog:** [On-device cleanup model](../feature-catalog/features--transcript-cleanup.md#on-device-cleanup-model)
 
 ### MUE-136 | Cleanup thinking level
 
@@ -2993,7 +2993,7 @@ Desired user-visible outcome: The **Thinking** row shows **High**, hides for **C
 
 #### Test Execution
 > **Feature File:** [MUE-136](transcript-cleanup/cleanup-thinking.md)
-> **Catalog:** [Cleanup thinking level](../feature-catalog/transcript-cleanup.md#cleanup-thinking-level)
+> **Catalog:** [Cleanup thinking level](../feature-catalog/features--transcript-cleanup.md#cleanup-thinking-level)
 
 ### MUE-137 | Per-app dictation formatting
 
@@ -3009,7 +3009,7 @@ Desired user-visible outcome: The TextEdit insertion starts with a lowercase `i`
 
 #### Test Execution
 > **Feature File:** [MUE-137](transcript-cleanup/app-formatting.md)
-> **Catalog:** [Per-app dictation formatting](../feature-catalog/transcript-cleanup.md#per-app-dictation-formatting)
+> **Catalog:** [Per-app dictation formatting](../feature-catalog/features--transcript-cleanup.md#per-app-dictation-formatting)
 
 ### MUE-138 | Formatting by app settings
 
@@ -3025,7 +3025,7 @@ Desired user-visible outcome: The TextEdit rule takes **Lowercase chat**, the pr
 
 #### Test Execution
 > **Feature File:** [MUE-138](transcript-cleanup/app-formatting-settings.md)
-> **Catalog:** [Formatting by app settings](../feature-catalog/transcript-cleanup.md#formatting-by-app-settings)
+> **Catalog:** [Formatting by app settings](../feature-catalog/features--transcript-cleanup.md#formatting-by-app-settings)
 
 ---
 
@@ -3045,7 +3045,7 @@ Desired user-visible outcome: The two-word query shows the fixture meeting, the 
 
 #### Test Execution
 > **Feature File:** [MUE-139](search-and-insights/global-search.md)
-> **Catalog:** [Global search panel](../feature-catalog/search-and-insights-search.md#global-search-panel)
+> **Catalog:** [Global search panel](../feature-catalog/features--search-and-insights-search.md#global-search-panel)
 
 ### MUE-140 | Search results view
 
@@ -3061,7 +3061,7 @@ Desired user-visible outcome: The dictation copy carries the dictated text and s
 
 #### Test Execution
 > **Feature File:** [MUE-140](search-and-insights/search-results.md)
-> **Catalog:** [Search results view](../feature-catalog/search-and-insights-search.md#search-results-view)
+> **Catalog:** [Search results view](../feature-catalog/features--search-and-insights-search.md#search-results-view)
 
 ### MUE-142 | Insights
 
@@ -3077,7 +3077,7 @@ Desired user-visible outcome: Every panel fills from local history and both the 
 
 #### Test Execution
 > **Feature File:** [MUE-142](search-and-insights/insights.md)
-> **Catalog:** [Insights](../feature-catalog/search-and-insights-insights.md#insights)
+> **Catalog:** [Insights](../feature-catalog/features--search-and-insights-insights.md#insights)
 
 ### MUE-143 | Share insights
 
@@ -3093,7 +3093,7 @@ Desired user-visible outcome: The card repeats the Insights figures and both cop
 
 #### Test Execution
 > **Feature File:** [MUE-143](search-and-insights/insights-share.md)
-> **Catalog:** [Share insights](../feature-catalog/search-and-insights-insights.md#share-insights)
+> **Catalog:** [Share insights](../feature-catalog/features--search-and-insights-insights.md#share-insights)
 
 ### MUE-144 | Word analytics
 
@@ -3109,7 +3109,7 @@ Desired user-visible outcome: No analytics switch appears and the dictated word 
 
 #### Test Execution
 > **Feature File:** [MUE-144](search-and-insights/word-analytics.md)
-> **Catalog:** [Word analytics](../feature-catalog/search-and-insights-search.md#word-analytics)
+> **Catalog:** [Word analytics](../feature-catalog/features--search-and-insights-search.md#word-analytics)
 
 ### MUE-145 | Insights word analysis
 
@@ -3125,7 +3125,7 @@ Desired user-visible outcome: The Meetings chip row holds the fixture content wo
 
 #### Test Execution
 > **Feature File:** [MUE-145](search-and-insights/insights-word-analysis.md)
-> **Catalog:** [Insights word analysis](../feature-catalog/search-and-insights-search.md#insights-word-analysis)
+> **Catalog:** [Insights word analysis](../feature-catalog/features--search-and-insights-search.md#insights-word-analysis)
 
 ### MUE-146 | Achievements
 
@@ -3141,7 +3141,7 @@ Desired user-visible outcome: The Achievements card lists eight tracks with the 
 
 #### Test Execution
 > **Feature File:** [MUE-146](search-and-insights/contribution-milestone.md)
-> **Catalog:** [Achievements](../feature-catalog/search-and-insights-insights.md#achievements)
+> **Catalog:** [Achievements](../feature-catalog/features--search-and-insights-insights.md#achievements)
 
 ---
 
@@ -3161,7 +3161,7 @@ Desired user-visible outcome: The floating indicator shows the spoken words and 
 
 #### Test Execution
 > **Feature File:** [MUE-152](computer-use/computer-use-agent.md)
-> **Catalog:** [Computer use agent](../feature-catalog/computer-use.md#computer-use-agent)
+> **Catalog:** [Computer use agent](../feature-catalog/features--computer-use.md#computer-use-agent)
 
 ### MUE-153 | Computer use actions
 
@@ -3177,7 +3177,7 @@ Desired user-visible outcome: `Velmoor` appears with the insertion point on the 
 
 #### Test Execution
 > **Feature File:** [MUE-153](computer-use/computer-use-tools.md)
-> **Catalog:** [Computer use actions](../feature-catalog/computer-use.md#computer-use-actions)
+> **Catalog:** [Computer use actions](../feature-catalog/features--computer-use.md#computer-use-actions)
 
 ### MUE-154 | Cursor overlay
 
@@ -3193,7 +3193,7 @@ Desired user-visible outcome: The floating indicator stays with its **✕** thro
 
 #### Test Execution
 > **Feature File:** [MUE-154](computer-use/computer-use-cursor.md)
-> **Catalog:** [Cursor overlay](../feature-catalog/computer-use.md#cursor-overlay)
+> **Catalog:** [Cursor overlay](../feature-catalog/features--computer-use.md#cursor-overlay)
 
 ### MUE-155 | Questions during a run
 
@@ -3209,7 +3209,7 @@ Desired user-visible outcome: The panel shows **Your answer**, the option button
 
 #### Test Execution
 > **Feature File:** [MUE-155](computer-use/computer-use-questions.md)
-> **Catalog:** [Questions during a run](../feature-catalog/computer-use.md#questions-during-a-run)
+> **Catalog:** [Questions during a run](../feature-catalog/features--computer-use.md#questions-during-a-run)
 
 ### MUE-156 | Computer use settings
 
@@ -3225,7 +3225,7 @@ Desired user-visible outcome: PASS requires Enable planner, Planner provider, Pl
 
 #### Test Execution
 > **Feature File:** [MUE-156](computer-use/computer-use-settings.md)
-> **Catalog:** [Computer use settings](../feature-catalog/computer-use.md#computer-use-settings)
+> **Catalog:** [Computer use settings](../feature-catalog/features--computer-use.md#computer-use-settings)
 
 ### MUE-157 | On-device planner
 
@@ -3241,7 +3241,7 @@ Desired user-visible outcome: **Planner provider** stays on **On-device** after 
 
 #### Test Execution
 > **Feature File:** [MUE-157](computer-use/computer-use-local-planner.md)
-> **Catalog:** [On-device planner](../feature-catalog/computer-use.md#on-device-planner)
+> **Catalog:** [On-device planner](../feature-catalog/features--computer-use.md#on-device-planner)
 
 ### MUE-161 | Browser automation
 
@@ -3257,7 +3257,7 @@ Desired user-visible outcome: One spoken request makes the app list the Chrome t
 
 #### Test Execution
 > **Feature File:** [MUE-161](computer-use/computer-use-browser.md)
-> **Catalog:** [Browser automation](../feature-catalog/computer-use.md#browser-automation)
+> **Catalog:** [Browser automation](../feature-catalog/features--computer-use.md#browser-automation)
 
 ---
 
@@ -3277,7 +3277,7 @@ Desired user-visible outcome: Each saved file opens by itself, holds the meeting
 
 #### Test Execution
 > **Feature File:** [MUE-162](export-and-hooks/meeting-export.md)
-> **Catalog:** [Export a meeting](../feature-catalog/export-and-hooks.md#export-a-meeting)
+> **Catalog:** [Export a meeting](../feature-catalog/features--export-and-hooks.md#export-a-meeting)
 
 ### MUE-163 | Automatic Markdown export
 
@@ -3293,7 +3293,7 @@ Desired user-visible outcome: The first stop writes one `-notes.md` file to `lan
 
 #### Test Execution
 > **Feature File:** [MUE-163](export-and-hooks/auto-export.md)
-> **Catalog:** [Automatic Markdown export](../feature-catalog/export-and-hooks.md#automatic-markdown-export)
+> **Catalog:** [Automatic Markdown export](../feature-catalog/features--export-and-hooks.md#automatic-markdown-export)
 
 ### MUE-164 | Post-meeting hook
 
@@ -3309,7 +3309,7 @@ Desired user-visible outcome: The pasted payload names the finished meeting with
 
 #### Test Execution
 > **Feature File:** [MUE-164](export-and-hooks/meeting-hook.md)
-> **Catalog:** [Post-meeting hook](../feature-catalog/export-and-hooks.md#post-meeting-hook)
+> **Catalog:** [Post-meeting hook](../feature-catalog/features--export-and-hooks.md#post-meeting-hook)
 
 ### MUE-165 | Import from Granola
 
@@ -3325,7 +3325,7 @@ Desired user-visible outcome: The first import adds one meeting in the **Granola
 
 #### Test Execution
 > **Feature File:** [MUE-165](export-and-hooks/granola-import.md)
-> **Catalog:** [Import from Granola](../feature-catalog/export-and-hooks.md#import-from-granola)
+> **Catalog:** [Import from Granola](../feature-catalog/features--export-and-hooks.md#import-from-granola)
 
 ### MUE-166 | iCloud sync
 
@@ -3341,7 +3341,7 @@ Desired user-visible outcome: After **Set up sync** is clicked the row shows **i
 
 #### Test Execution
 > **Feature File:** [MUE-166](export-and-hooks/icloud-sync.md)
-> **Catalog:** [iCloud sync](../feature-catalog/export-and-hooks.md#icloud-sync)
+> **Catalog:** [iCloud sync](../feature-catalog/features--export-and-hooks.md#icloud-sync)
 
 ### MUE-167 | Sync with iPhone or iPad
 
@@ -3357,7 +3357,7 @@ Desired user-visible outcome: The window shows the QR code and the three lines, 
 
 #### Test Execution
 > **Feature File:** [MUE-167](export-and-hooks/iphone-bridge.md)
-> **Catalog:** [Sync with iPhone or iPad](../feature-catalog/export-and-hooks.md#sync-with-iphone-or-ipad)
+> **Catalog:** [Sync with iPhone or iPad](../feature-catalog/features--export-and-hooks.md#sync-with-iphone-or-ipad)
 
 ### MUE-168 | Record origin badge
 
@@ -3373,7 +3373,7 @@ Desired user-visible outcome: The imported meeting shows **Imported from Granola
 
 #### Test Execution
 > **Feature File:** [MUE-168](export-and-hooks/sync-origin.md)
-> **Catalog:** [Record origin badge](../feature-catalog/export-and-hooks.md#record-origin-badge)
+> **Catalog:** [Record origin badge](../feature-catalog/features--export-and-hooks.md#record-origin-badge)
 
 ---
 
@@ -3393,7 +3393,7 @@ Desired user-visible outcome: The JSON lists more than ten commands and its `mee
 
 #### Test Execution
 > **Feature File:** [MUE-169](command-line/spec.md)
-> **Catalog:** [Show the command spec](../feature-catalog/command-line-history.md#show-the-command-spec)
+> **Catalog:** [Show the command spec](../feature-catalog/features--command-line-history.md#show-the-command-spec)
 
 ### MUE-170 | Show resolved paths
 
@@ -3409,7 +3409,7 @@ Desired user-visible outcome: The default call reports `databaseExists` as `true
 
 #### Test Execution
 > **Feature File:** [MUE-170](command-line/info.md)
-> **Catalog:** [Show resolved paths](../feature-catalog/command-line-history.md#show-resolved-paths)
+> **Catalog:** [Show resolved paths](../feature-catalog/features--command-line-history.md#show-resolved-paths)
 
 ### MUE-171 | Read model terms
 
@@ -3425,7 +3425,7 @@ Desired user-visible outcome: The terms and the policy print in full and the las
 
 #### Test Execution
 > **Feature File:** [MUE-171](command-line/model-terms.md)
-> **Catalog:** [Read model terms](../feature-catalog/command-line-tools.md#read-model-terms)
+> **Catalog:** [Read model terms](../feature-catalog/features--command-line-tools.md#read-model-terms)
 
 ### MUE-172 | Transcribe an audio file
 
@@ -3441,7 +3441,7 @@ Desired user-visible outcome: The plain text call prints the fixture speech and 
 
 #### Test Execution
 > **Feature File:** [MUE-172](command-line/transcribe.md)
-> **Catalog:** [Transcribe an audio file](../feature-catalog/command-line-tools.md#transcribe-an-audio-file)
+> **Catalog:** [Transcribe an audio file](../feature-catalog/features--command-line-tools.md#transcribe-an-audio-file)
 
 ### MUE-173 | List meetings
 
@@ -3457,7 +3457,7 @@ Desired user-visible outcome: The fixture meeting is the first row with a whole-
 
 #### Test Execution
 > **Feature File:** [MUE-173](command-line/meetings-list.md)
-> **Catalog:** [List meetings](../feature-catalog/command-line-meetings.md#list-meetings)
+> **Catalog:** [List meetings](../feature-catalog/features--command-line-meetings.md#list-meetings)
 
 ### MUE-174 | Get a meeting
 
@@ -3473,7 +3473,7 @@ Desired user-visible outcome: The detail payload carries the newest meeting titl
 
 #### Test Execution
 > **Feature File:** [MUE-174](command-line/meetings-get.md)
-> **Catalog:** [Get a meeting](../feature-catalog/command-line-meetings.md#get-a-meeting)
+> **Catalog:** [Get a meeting](../feature-catalog/features--command-line-meetings.md#get-a-meeting)
 
 ### MUE-175 | Search meetings
 
@@ -3489,7 +3489,7 @@ Desired user-visible outcome: The app search and both command searches return th
 
 #### Test Execution
 > **Feature File:** [MUE-175](command-line/meetings-search.md)
-> **Catalog:** [Search meetings](../feature-catalog/command-line-meetings.md#search-meetings)
+> **Catalog:** [Search meetings](../feature-catalog/features--command-line-meetings.md#search-meetings)
 
 ### MUE-176 | Update meeting notes
 
@@ -3505,7 +3505,7 @@ Desired user-visible outcome: The command reports success with the new body in `
 
 #### Test Execution
 > **Feature File:** [MUE-176](command-line/meetings-update-notes.md)
-> **Catalog:** [Update meeting notes](../feature-catalog/command-line-meetings.md#update-meeting-notes)
+> **Catalog:** [Update meeting notes](../feature-catalog/features--command-line-meetings.md#update-meeting-notes)
 
 ### MUE-177 | List dictations
 
@@ -3521,7 +3521,7 @@ Desired user-visible outcome: The first row carries `id`, `timestamp`, `duration
 
 #### Test Execution
 > **Feature File:** [MUE-177](command-line/dictations-list.md)
-> **Catalog:** [List dictations](../feature-catalog/command-line-history.md#list-dictations)
+> **Catalog:** [List dictations](../feature-catalog/features--command-line-history.md#list-dictations)
 
 ### MUE-178 | Get a dictation
 
@@ -3537,7 +3537,7 @@ Desired user-visible outcome: The record carries `rawText` with the words you sp
 
 #### Test Execution
 > **Feature File:** [MUE-178](command-line/dictations-get.md)
-> **Catalog:** [Get a dictation](../feature-catalog/command-line-history.md#get-a-dictation)
+> **Catalog:** [Get a dictation](../feature-catalog/features--command-line-history.md#get-a-dictation)
 
 ### MUE-179 | Sample history
 
@@ -3553,7 +3553,7 @@ Desired user-visible outcome: The interval returns the dictated sentence when th
 
 #### Test Execution
 > **Feature File:** [MUE-179](command-line/history-sample.md)
-> **Catalog:** [Sample history](../feature-catalog/command-line-history.md#sample-history)
+> **Catalog:** [Sample history](../feature-catalog/features--command-line-history.md#sample-history)
 
 ### MUE-180 | Read a history record
 
@@ -3569,7 +3569,7 @@ Desired user-visible outcome: The dictation read returns its text with a revisio
 
 #### Test Execution
 > **Feature File:** [MUE-180](command-line/history-read.md)
-> **Catalog:** [Read a history record](../feature-catalog/command-line-history.md#read-a-history-record)
+> **Catalog:** [Read a history record](../feature-catalog/features--command-line-history.md#read-a-history-record)
 
 ### MUE-181 | List skills
 
@@ -3585,7 +3585,7 @@ Desired user-visible outcome: Every built-in task id is listed with its `require
 
 #### Test Execution
 > **Feature File:** [MUE-181](command-line/skills-list.md)
-> **Catalog:** [List skills](../feature-catalog/command-line-history.md#list-skills)
+> **Catalog:** [List skills](../feature-catalog/features--command-line-history.md#list-skills)
 
 ### MUE-182 | Get a skill
 
@@ -3601,7 +3601,7 @@ Desired user-visible outcome: Each known id returns non-empty instructions and t
 
 #### Test Execution
 > **Feature File:** [MUE-182](command-line/skills-get.md)
-> **Catalog:** [Get a skill](../feature-catalog/command-line-history.md#get-a-skill)
+> **Catalog:** [Get a skill](../feature-catalog/features--command-line-history.md#get-a-skill)
 
 ### MUE-221 | List people for speaker naming
 
@@ -3617,7 +3617,7 @@ Desired user-visible outcome: The two fixture people are listed with an id and a
 
 #### Test Execution
 > **Feature File:** [MUE-221](command-line/speakers-people.md)
-> **Catalog:** [List people for speaker naming](../feature-catalog/command-line-speakers.md#list-people-for-speaker-naming)
+> **Catalog:** [List people for speaker naming](../feature-catalog/features--command-line-speakers.md#list-people-for-speaker-naming)
 
 ### MUE-222 | Show the speakers of a meeting
 
@@ -3633,7 +3633,7 @@ Desired user-visible outcome: The fixture meeting lists **Speaker 1** and **Spea
 
 #### Test Execution
 > **Feature File:** [MUE-222](command-line/speakers-show.md)
-> **Catalog:** [Show the speakers of a meeting](../feature-catalog/command-line-speakers.md#show-the-speakers-of-a-meeting)
+> **Catalog:** [Show the speakers of a meeting](../feature-catalog/features--command-line-speakers.md#show-the-speakers-of-a-meeting)
 
 ### MUE-223 | Name a speaker label
 
@@ -3649,7 +3649,7 @@ Desired user-visible outcome: The dry run predicts `Captain Teasel` and writes n
 
 #### Test Execution
 > **Feature File:** [MUE-223](command-line/speakers-assign.md)
-> **Catalog:** [Name a speaker label](../feature-catalog/command-line-speakers.md#name-a-speaker-label)
+> **Catalog:** [Name a speaker label](../feature-catalog/features--command-line-speakers.md#name-a-speaker-label)
 
 ### MUE-224 | Rename a speaker label
 
@@ -3665,7 +3665,7 @@ Desired user-visible outcome: The dry run predicts `Doctor Bramble` and writes n
 
 #### Test Execution
 > **Feature File:** [MUE-224](command-line/speakers-rename.md)
-> **Catalog:** [Rename a speaker label](../feature-catalog/command-line-speakers.md#rename-a-speaker-label)
+> **Catalog:** [Rename a speaker label](../feature-catalog/features--command-line-speakers.md#rename-a-speaker-label)
 
 ### MUE-225 | Clear a speaker name
 
@@ -3681,7 +3681,7 @@ Desired user-visible outcome: The dry run predicts an empty label and writes not
 
 #### Test Execution
 > **Feature File:** [MUE-225](command-line/speakers-clear.md)
-> **Catalog:** [Clear a speaker name](../feature-catalog/command-line-speaker-suggestions.md#clear-a-speaker-name)
+> **Catalog:** [Clear a speaker name](../feature-catalog/features--command-line-speaker-suggestions.md#clear-a-speaker-name)
 
 ### MUE-226 | Accept a speaker suggestion
 
@@ -3697,7 +3697,7 @@ Desired user-visible outcome: The dry run predicts `Captain Teasel` and writes n
 
 #### Test Execution
 > **Feature File:** [MUE-226](command-line/speakers-accept.md)
-> **Catalog:** [Accept a speaker suggestion](../feature-catalog/command-line-speaker-suggestions.md#accept-a-speaker-suggestion)
+> **Catalog:** [Accept a speaker suggestion](../feature-catalog/features--command-line-speaker-suggestions.md#accept-a-speaker-suggestion)
 
 ### MUE-227 | Reject a speaker suggestion
 
@@ -3713,7 +3713,7 @@ Desired user-visible outcome: The dry run changes nothing, the reject removes th
 
 #### Test Execution
 > **Feature File:** [MUE-227](command-line/speakers-reject.md)
-> **Catalog:** [Reject a speaker suggestion](../feature-catalog/command-line-speaker-suggestions.md#reject-a-speaker-suggestion)
+> **Catalog:** [Reject a speaker suggestion](../feature-catalog/features--command-line-speaker-suggestions.md#reject-a-speaker-suggestion)
 
 ### MUE-228 | Run the older meetings speaker review
 
@@ -3729,7 +3729,7 @@ Desired user-visible outcome: The dry run counts one meeting and its audio and w
 
 #### Test Execution
 > **Feature File:** [MUE-228](command-line/speakers-review-run.md)
-> **Catalog:** [Run the older meetings speaker review](../feature-catalog/command-line-speaker-review.md#run-the-older-meetings-speaker-review)
+> **Catalog:** [Run the older meetings speaker review](../feature-catalog/features--command-line-speaker-review.md#run-the-older-meetings-speaker-review)
 
 ### MUE-229 | List speaker review batches
 
@@ -3745,7 +3745,7 @@ Desired user-visible outcome: The batch is listed first with one meeting, voice 
 
 #### Test Execution
 > **Feature File:** [MUE-229](command-line/speakers-review-list.md)
-> **Catalog:** [List speaker review batches](../feature-catalog/command-line-speaker-review.md#list-speaker-review-batches)
+> **Catalog:** [List speaker review batches](../feature-catalog/features--command-line-speaker-review.md#list-speaker-review-batches)
 
 ### MUE-230 | Show a speaker review batch
 
@@ -3761,7 +3761,7 @@ Desired user-visible outcome: The batch lists one suggested row of `Captain Teas
 
 #### Test Execution
 > **Feature File:** [MUE-230](command-line/speakers-review-show.md)
-> **Catalog:** [Show a speaker review batch](../feature-catalog/command-line-speaker-review.md#show-a-speaker-review-batch)
+> **Catalog:** [Show a speaker review batch](../feature-catalog/features--command-line-speaker-review.md#show-a-speaker-review-batch)
 
 ### MUE-231 | Accept a speaker review batch
 
@@ -3777,7 +3777,7 @@ Desired user-visible outcome: The dry run reports one item it would accept and w
 
 #### Test Execution
 > **Feature File:** [MUE-231](command-line/speakers-review-accept.md)
-> **Catalog:** [Accept a speaker review batch](../feature-catalog/command-line-speaker-review.md#accept-a-speaker-review-batch)
+> **Catalog:** [Accept a speaker review batch](../feature-catalog/features--command-line-speaker-review.md#accept-a-speaker-review-batch)
 
 ### MUE-232 | Reject a speaker review batch
 
@@ -3793,7 +3793,7 @@ Desired user-visible outcome: The dry run reports one item it would reject and w
 
 #### Test Execution
 > **Feature File:** [MUE-232](command-line/speakers-review-reject.md)
-> **Catalog:** [Reject a speaker review batch](../feature-catalog/command-line-speaker-review.md#reject-a-speaker-review-batch)
+> **Catalog:** [Reject a speaker review batch](../feature-catalog/features--command-line-speaker-review.md#reject-a-speaker-review-batch)
 
 ### MUE-233 | Undo a speaker review batch
 
@@ -3809,7 +3809,7 @@ Desired user-visible outcome: The dry run lists the rows it would remove and wri
 
 #### Test Execution
 > **Feature File:** [MUE-233](command-line/speakers-review-undo.md)
-> **Catalog:** [Undo a speaker review batch](../feature-catalog/command-line-speaker-review.md#undo-a-speaker-review-batch)
+> **Catalog:** [Undo a speaker review batch](../feature-catalog/features--command-line-speaker-review.md#undo-a-speaker-review-batch)
 
 ### MUE-234 | List the dictionary words
 
@@ -3825,7 +3825,7 @@ Desired user-visible outcome: The three invented words come back with the tag fi
 
 #### Test Execution
 > **Feature File:** [MUE-234](command-line/dictionary-list.md)
-> **Catalog:** [List the dictionary words](../feature-catalog/command-line-dictionary-tools.md#list-the-dictionary-words)
+> **Catalog:** [List the dictionary words](../feature-catalog/features--command-line-dictionary-tools.md#list-the-dictionary-words)
 
 ### MUE-235 | Show a dictionary word
 
@@ -3841,7 +3841,7 @@ Desired user-visible outcome: `Caivex` comes back by its id and by `  CAIVEX `, 
 
 #### Test Execution
 > **Feature File:** [MUE-235](command-line/dictionary-show.md)
-> **Catalog:** [Show a dictionary word](../feature-catalog/command-line-dictionary-words.md#show-a-dictionary-word)
+> **Catalog:** [Show a dictionary word](../feature-catalog/features--command-line-dictionary-words.md#show-a-dictionary-word)
 
 ### MUE-236 | Add dictionary words
 
@@ -3857,7 +3857,7 @@ Desired user-visible outcome: The dry run predicts `Caivex` and `Plinthwick` and
 
 #### Test Execution
 > **Feature File:** [MUE-236](command-line/dictionary-add.md)
-> **Catalog:** [Add dictionary words](../feature-catalog/command-line-dictionary-words.md#add-dictionary-words)
+> **Catalog:** [Add dictionary words](../feature-catalog/features--command-line-dictionary-words.md#add-dictionary-words)
 
 ### MUE-237 | Edit dictionary words
 
@@ -3873,7 +3873,7 @@ Desired user-visible outcome: The dry run predicts `Caivex` at 90 percent with t
 
 #### Test Execution
 > **Feature File:** [MUE-237](command-line/dictionary-edit.md)
-> **Catalog:** [Edit dictionary words](../feature-catalog/command-line-dictionary-words.md#edit-dictionary-words)
+> **Catalog:** [Edit dictionary words](../feature-catalog/features--command-line-dictionary-words.md#edit-dictionary-words)
 
 ### MUE-238 | Remove dictionary words
 
@@ -3889,7 +3889,7 @@ Desired user-visible outcome: The dry run predicts the removal of `Zentrabox` an
 
 #### Test Execution
 > **Feature File:** [MUE-238](command-line/dictionary-remove.md)
-> **Catalog:** [Remove dictionary words](../feature-catalog/command-line-dictionary-words.md#remove-dictionary-words)
+> **Catalog:** [Remove dictionary words](../feature-catalog/features--command-line-dictionary-words.md#remove-dictionary-words)
 
 ### MUE-239 | Import a dictionary file
 
@@ -3905,7 +3905,7 @@ Desired user-visible outcome: The exported file imports back with one added, one
 
 #### Test Execution
 > **Feature File:** [MUE-239](command-line/dictionary-import.md)
-> **Catalog:** [Import a dictionary file](../feature-catalog/command-line-dictionary-tools.md#import-a-dictionary-file)
+> **Catalog:** [Import a dictionary file](../feature-catalog/features--command-line-dictionary-tools.md#import-a-dictionary-file)
 
 ### MUE-240 | Export the dictionary
 
@@ -3921,7 +3921,7 @@ Desired user-visible outcome: The export returns the lane's words as portable en
 
 #### Test Execution
 > **Feature File:** [MUE-240](command-line/dictionary-export.md)
-> **Catalog:** [Export the dictionary](../feature-catalog/command-line-dictionary-tools.md#export-the-dictionary)
+> **Catalog:** [Export the dictionary](../feature-catalog/features--command-line-dictionary-tools.md#export-the-dictionary)
 
 ### MUE-241 | Try the dictionary on a text
 
@@ -3937,7 +3937,7 @@ Desired user-visible outcome: The typed text turns `zentrabax` into `Zentrabox` 
 
 #### Test Execution
 > **Feature File:** [MUE-241](command-line/dictionary-apply.md)
-> **Catalog:** [Try the dictionary on a text](../feature-catalog/command-line-dictionary-tools.md#try-the-dictionary-on-a-text)
+> **Catalog:** [Try the dictionary on a text](../feature-catalog/features--command-line-dictionary-tools.md#try-the-dictionary-on-a-text)
 
 ### MUE-272 | Manage meeting folders from the command line
 
@@ -3953,7 +3953,7 @@ Desired user-visible outcome: List shows the tree, create, rename, move, reorder
 
 #### Test Execution
 > **Feature File:** [MUE-272](command-line/folders.md)
-> **Catalog:** [Manage meeting folders from the command line](../feature-catalog/command-line-meetings.md#manage-meeting-folders-from-the-command-line)
+> **Catalog:** [Manage meeting folders from the command line](../feature-catalog/features--command-line-meetings.md#manage-meeting-folders-from-the-command-line)
 
 ### MUE-274 | Read and change app settings from the command line
 
@@ -3969,7 +3969,7 @@ Desired user-visible outcome: List groups rows by section with values and defaul
 
 #### Test Execution
 > **Feature File:** [MUE-274](command-line/settings.md)
-> **Catalog:** [Read and change app settings from the command line](../feature-catalog/command-line-tools.md#read-and-change-app-settings-from-the-command-line)
+> **Catalog:** [Read and change app settings from the command line](../feature-catalog/features--command-line-tools.md#read-and-change-app-settings-from-the-command-line)
 
 ### MUE-276 | Import files from the command line
 
@@ -3985,7 +3985,7 @@ Desired user-visible outcome: Preview writes nothing and names the confirming co
 
 #### Test Execution
 > **Feature File:** [MUE-276](command-line/import.md)
-> **Catalog:** [Import files from the command line](../feature-catalog/command-line-meetings.md#import-files-from-the-command-line)
+> **Catalog:** [Import files from the command line](../feature-catalog/features--command-line-meetings.md#import-files-from-the-command-line)
 
 ### MUE-243 | Remove an unused person
 
@@ -4001,7 +4001,7 @@ Desired user-visible outcome: The dry run predicts removing `Ada Synthetic` with
 
 #### Test Execution
 > **Feature File:** [MUE-243](command-line/speakers-remove-person.md)
-> **Catalog:** [Remove an unused person](../feature-catalog/command-line-speaker-suggestions.md#remove-an-unused-person)
+> **Catalog:** [Remove an unused person](../feature-catalog/features--command-line-speaker-suggestions.md#remove-an-unused-person)
 
 ### MUE-249 | Inspect and drive the running window
 
@@ -4017,7 +4017,7 @@ Desired user-visible outcome: With inspection off the command exits 10 and the w
 
 #### Test Execution
 > **Feature File:** [MUE-249](command-line/ui-inspection.md)
-> **Catalog:** [Inspect and drive the running window](../feature-catalog/command-line-tools.md#inspect-and-drive-the-running-window)
+> **Catalog:** [Inspect and drive the running window](../feature-catalog/features--command-line-tools.md#inspect-and-drive-the-running-window)
 
 ---
 
@@ -4037,7 +4037,7 @@ Desired user-visible outcome: The menu lists **Start meeting recording**, **Rece
 
 #### Test Execution
 > **Feature File:** [MUE-183](app-shell/menu-bar-menu.md)
-> **Catalog:** [Menu bar menu](../feature-catalog/app-shell-menu-bar.md#menu-bar-menu)
+> **Catalog:** [Menu bar menu](../feature-catalog/features--app-shell-menu-bar.md#menu-bar-menu)
 
 ### MUE-184 | Menu bar icon
 
@@ -4053,7 +4053,7 @@ Desired user-visible outcome: The menu bar symbol changes to the microphone and 
 
 #### Test Execution
 > **Feature File:** [MUE-184](app-shell/menu-bar-icon.md)
-> **Catalog:** [Menu bar icon](../feature-catalog/app-shell-menu-bar.md#menu-bar-icon)
+> **Catalog:** [Menu bar icon](../feature-catalog/features--app-shell-menu-bar.md#menu-bar-icon)
 
 ### MUE-185 | Dashboard window
 
@@ -4069,7 +4069,7 @@ Desired user-visible outcome: The window opens in front, closes without quitting
 
 #### Test Execution
 > **Feature File:** [MUE-185](app-shell/dashboard-window.md)
-> **Catalog:** [Dashboard window](../feature-catalog/app-shell-menu-bar.md#dashboard-window)
+> **Catalog:** [Dashboard window](../feature-catalog/features--app-shell-menu-bar.md#dashboard-window)
 
 ### MUE-186 | Sidebar navigation
 
@@ -4085,7 +4085,7 @@ Desired user-visible outcome: Each row opens its screen, the tree folds and unfo
 
 #### Test Execution
 > **Feature File:** [MUE-186](app-shell/sidebar.md)
-> **Catalog:** [Sidebar navigation](../feature-catalog/app-shell-sidebar.md#sidebar-navigation)
+> **Catalog:** [Sidebar navigation](../feature-catalog/features--app-shell-sidebar.md#sidebar-navigation)
 
 ### MUE-187 | Reorder sidebar items and sections
 
@@ -4101,7 +4101,7 @@ Desired user-visible outcome: Rows move within their sections, whole sections mo
 
 #### Test Execution
 > **Feature File:** [MUE-187](app-shell/sidebar-order.md)
-> **Catalog:** [Group and reorder sidebar rows](../feature-catalog/app-shell-sidebar.md#group-and-reorder-sidebar-rows)
+> **Catalog:** [Group and reorder sidebar rows](../feature-catalog/features--app-shell-sidebar.md#group-and-reorder-sidebar-rows)
 
 ### MUE-188 | Settings page and panes
 
@@ -4117,7 +4117,7 @@ Desired user-visible outcome: Settings opens as a page in the main window, the s
 
 #### Test Execution
 > **Feature File:** [MUE-188](app-shell/settings-window.md)
-> **Catalog:** [Settings page and panes](../feature-catalog/app-shell-settings.md#settings-page-and-panes)
+> **Catalog:** [Settings page and panes](../feature-catalog/features--app-shell-settings.md#settings-page-and-panes)
 
 ### MUE-189 | Launch at login
 
@@ -4133,7 +4133,7 @@ Desired user-visible outcome: The switch stays on, Skilled Transcriber appears i
 
 #### Test Execution
 > **Feature File:** [MUE-189](app-shell/launch-at-login.md)
-> **Catalog:** [Launch at login](../feature-catalog/app-shell-preferences.md#launch-at-login)
+> **Catalog:** [Launch at login](../feature-catalog/features--app-shell-preferences.md#launch-at-login)
 
 ### MUE-190 | Application menus
 
@@ -4149,7 +4149,7 @@ Desired user-visible outcome: **Dictations** and **Meetings** select those sideb
 
 #### Test Execution
 > **Feature File:** [MUE-190](app-shell/app-menus.md)
-> **Catalog:** [Application menus](../feature-catalog/app-shell-menu-bar.md#application-menus)
+> **Catalog:** [Application menus](../feature-catalog/features--app-shell-menu-bar.md#application-menus)
 
 ### MUE-191 | Onboarding
 
@@ -4165,7 +4165,7 @@ Desired user-visible outcome: With Dictation and Meetings chosen, the page shows
 
 #### Test Execution
 > **Feature File:** [MUE-191](app-shell/onboarding.md)
-> **Catalog:** [Onboarding](../feature-catalog/app-shell-onboarding.md#onboarding)
+> **Catalog:** [Onboarding](../feature-catalog/features--app-shell-onboarding.md#onboarding)
 
 ### MUE-192 | Onboarding permission gate
 
@@ -4181,7 +4181,7 @@ Desired user-visible outcome: Each permission card shows its purpose, status and
 
 #### Test Execution
 > **Feature File:** [MUE-192](app-shell/onboarding-permissions.md)
-> **Catalog:** [Onboarding permission gate](../feature-catalog/app-shell-onboarding.md#onboarding-permission-gate)
+> **Catalog:** [Onboarding permission gate](../feature-catalog/features--app-shell-onboarding.md#onboarding-permission-gate)
 
 ### MUE-193 | Permissions settings
 
@@ -4197,7 +4197,7 @@ Desired user-visible outcome: Every listed permission shows **Granted** or a **G
 
 #### Test Execution
 > **Feature File:** [MUE-193](app-shell/permissions.md)
-> **Catalog:** [Permissions settings](../feature-catalog/app-shell-preferences.md#permissions-settings)
+> **Catalog:** [Permissions settings](../feature-catalog/features--app-shell-preferences.md#permissions-settings)
 
 ### MUE-194 | Permission drag guide
 
@@ -4213,7 +4213,7 @@ Desired user-visible outcome: The guide appears over System Settings with the dr
 
 #### Test Execution
 > **Feature File:** [MUE-194](app-shell/accessibility-guide.md)
-> **Catalog:** [Permission drag guide](../feature-catalog/app-shell-onboarding.md#permission-drag-guide)
+> **Catalog:** [Permission drag guide](../feature-catalog/features--app-shell-onboarding.md#permission-drag-guide)
 
 ### MUE-195 | Shortcuts screen
 
@@ -4229,7 +4229,7 @@ Desired user-visible outcome: The cell takes the captured chord. Escape leaves t
 
 #### Test Execution
 > **Feature File:** [MUE-195](app-shell/shortcuts-screen.md)
-> **Catalog:** [Shortcuts screen](../feature-catalog/app-shell-settings.md#shortcuts-screen)
+> **Catalog:** [Shortcuts screen](../feature-catalog/features--app-shell-settings.md#shortcuts-screen)
 
 ### MUE-196 | Theme and appearance
 
@@ -4245,7 +4245,7 @@ Desired user-visible outcome: The pane offers the overlay theme picker in its **
 
 #### Test Execution
 > **Feature File:** [MUE-196](app-shell/theme.md)
-> **Catalog:** [Theme and appearance](../feature-catalog/app-shell-appearance.md#theme-and-appearance)
+> **Catalog:** [Theme and appearance](../feature-catalog/features--app-shell-appearance.md#theme-and-appearance)
 
 ### MUE-197 | Sound effects
 
@@ -4261,7 +4261,7 @@ Desired user-visible outcome: No cue is heard with the switch off and one short 
 
 #### Test Execution
 > **Feature File:** [MUE-197](app-shell/sound-effects.md)
-> **Catalog:** [Sound effects](../feature-catalog/app-shell-appearance.md#sound-effects)
+> **Catalog:** [Sound effects](../feature-catalog/features--app-shell-appearance.md#sound-effects)
 
 ### MUE-198 | App updates
 
@@ -4277,7 +4277,7 @@ Desired user-visible outcome: The item is greyed in both menus and the About tab
 
 #### Test Execution
 > **Feature File:** [MUE-198](app-shell/updates.md)
-> **Catalog:** [App updates](../feature-catalog/app-shell-about.md#app-updates)
+> **Catalog:** [App updates](../feature-catalog/features--app-shell-about.md#app-updates)
 
 ### MUE-199 | What's New in Skilled Transcriber
 
@@ -4293,7 +4293,7 @@ Desired user-visible outcome: The callout opens on `1 of 10` and **Next** moves 
 
 #### Test Execution
 > **Feature File:** [MUE-199](app-shell/whats-new.md)
-> **Catalog:** [What's New in Skilled Transcriber](../feature-catalog/app-shell-about.md#whats-new-in-skilled-transcriber)
+> **Catalog:** [What's New in Skilled Transcriber](../feature-catalog/features--app-shell-about.md#whats-new-in-skilled-transcriber)
 
 ### MUE-201 | Privacy mode
 
@@ -4309,7 +4309,7 @@ Desired user-visible outcome: The notice appears while the switch is on, survive
 
 #### Test Execution
 > **Feature File:** [MUE-201](app-shell/privacy-mode.md)
-> **Catalog:** [Privacy mode](../feature-catalog/app-shell-preferences.md#privacy-mode)
+> **Catalog:** [Privacy mode](../feature-catalog/features--app-shell-preferences.md#privacy-mode)
 
 ### MUE-202 | Diagnostic incident reports
 
@@ -4325,7 +4325,7 @@ Desired user-visible outcome: The sheet shows the anonymized report and its butt
 
 #### Test Execution
 > **Feature File:** [MUE-202](app-shell/diagnostics.md)
-> **Catalog:** [Diagnostic incident reports](../feature-catalog/app-shell-about.md#diagnostic-incident-reports)
+> **Catalog:** [Diagnostic incident reports](../feature-catalog/features--app-shell-about.md#diagnostic-incident-reports)
 
 ### MUE-203 | App data and downloaded models
 
@@ -4341,7 +4341,7 @@ Desired user-visible outcome: A total size shows, all six category rows carry a 
 
 #### Test Execution
 > **Feature File:** [MUE-203](app-shell/storage-usage.md)
-> **Catalog:** [App data and downloaded models](../feature-catalog/app-shell-preferences.md#app-data-and-downloaded-models)
+> **Catalog:** [App data and downloaded models](../feature-catalog/features--app-shell-preferences.md#app-data-and-downloaded-models)
 
 ### MUE-204 | About screen
 
@@ -4357,7 +4357,7 @@ Desired user-visible outcome: The tagline, version and guidance show, the report
 
 #### Test Execution
 > **Feature File:** [MUE-204](app-shell/about-screen.md)
-> **Catalog:** [About screen](../feature-catalog/app-shell-about.md#about-screen)
+> **Catalog:** [About screen](../feature-catalog/features--app-shell-about.md#about-screen)
 
 ### MUE-205 | Feature tour
 
@@ -4373,7 +4373,7 @@ Desired user-visible outcome: The callout shows its position on every step, **Ne
 
 #### Test Execution
 > **Feature File:** [MUE-205](app-shell/feature-tour.md)
-> **Catalog:** [Feature tour](../feature-catalog/app-shell-about.md#feature-tour)
+> **Catalog:** [Feature tour](../feature-catalog/features--app-shell-about.md#feature-tour)
 
 ### MUE-206 | Marauder's Map countdown
 
@@ -4389,7 +4389,7 @@ Desired user-visible outcome: The countdown row appears after the phrase, the pr
 
 #### Test Execution
 > **Feature File:** [MUE-206](app-shell/marauders-map.md)
-> **Catalog:** [Marauder's Map countdown](../feature-catalog/app-shell-menu-bar.md#marauders-map-countdown)
+> **Catalog:** [Marauder's Map countdown](../feature-catalog/features--app-shell-menu-bar.md#marauders-map-countdown)
 
 ### MUE-207 | Shortcuts app actions
 
@@ -4405,7 +4405,7 @@ Desired user-visible outcome: All six actions are listed and the read action ret
 
 #### Test Execution
 > **Feature File:** [MUE-207](app-shell/app-intents.md)
-> **Catalog:** [Shortcuts app actions](../feature-catalog/app-shell-integrations.md#shortcuts-app-actions)
+> **Catalog:** [Shortcuts app actions](../feature-catalog/features--app-shell-integrations.md#shortcuts-app-actions)
 
 ### MUE-208 | Clear history
 
@@ -4421,7 +4421,7 @@ Desired user-visible outcome: Each button opens its own named alert, **Cancel** 
 
 #### Test Execution
 > **Feature File:** [MUE-208](app-shell/clear-history.md)
-> **Catalog:** [Clear history](../feature-catalog/app-shell-preferences.md#clear-history)
+> **Catalog:** [Clear history](../feature-catalog/features--app-shell-preferences.md#clear-history)
 
 ### MUE-255 | Item context menu
 
@@ -4437,7 +4437,7 @@ Desired user-visible outcome: The item's actions open in a floating panel at the
 
 #### Test Execution
 > **Feature File:** [MUE-255](app-shell/item-context-menu.md)
-> **Catalog:** [Item context menu](../feature-catalog/app-shell-menus-and-dialogs.md#item-context-menu)
+> **Catalog:** [Item context menu](../feature-catalog/features--app-shell-menus-and-dialogs.md#item-context-menu)
 
 ### MUE-260 | Responsive sidebar overlay
 
@@ -4453,7 +4453,7 @@ Desired user-visible outcome: The compact window starts as the rail, the overlay
 
 #### Test Execution
 > **Feature File:** [MUE-260](app-shell/sidebar-overlay.md)
-> **Catalog:** [Responsive sidebar overlay](../feature-catalog/app-shell-sidebar.md#responsive-sidebar-overlay)
+> **Catalog:** [Responsive sidebar overlay](../feature-catalog/features--app-shell-sidebar.md#responsive-sidebar-overlay)
 
 ### MUE-258 | Phosphor icons
 
@@ -4469,7 +4469,7 @@ Desired user-visible outcome: Every shared icon surface draws Phosphor glyphs in
 
 #### Test Execution
 > **Feature File:** [MUE-258](app-shell/phosphor-icons.md)
-> **Catalog:** [Phosphor icons](../feature-catalog/app-shell-appearance.md#phosphor-icons)
+> **Catalog:** [Phosphor icons](../feature-catalog/features--app-shell-appearance.md#phosphor-icons)
 
 ### MUE-242 | Main window zoom
 
@@ -4485,7 +4485,7 @@ Desired user-visible outcome: The recording and its timer run through the zoom w
 
 #### Test Execution
 > **Feature File:** [MUE-242](app-shell/zoom.md)
-> **Catalog:** [Main window zoom](../feature-catalog/app-shell-menu-bar.md#main-window-zoom)
+> **Catalog:** [Main window zoom](../feature-catalog/features--app-shell-menu-bar.md#main-window-zoom)
 
 ### MUE-261 | Agent terminal
 
@@ -4501,7 +4501,7 @@ Desired user-visible outcome: The notice stays visible on the start face, the ru
 
 #### Test Execution
 > **Feature File:** [MUE-261](app-shell/agent-terminal.md)
-> **Catalog:** [Agent terminal](../feature-catalog/app-shell-integrations.md#agent-terminal)
+> **Catalog:** [Agent terminal](../feature-catalog/features--app-shell-integrations.md#agent-terminal)
 
 ### MUE-264 | Local theme connector
 
@@ -4517,7 +4517,7 @@ Desired user-visible outcome: JSON-RPC over stdio answers initialize, tools list
 
 #### Test Execution
 > **Feature File:** [MUE-264](app-shell/connector.md)
-> **Catalog:** [Local theme connector](../feature-catalog/app-shell-integrations.md#local-theme-connector)
+> **Catalog:** [Local theme connector](../feature-catalog/features--app-shell-integrations.md#local-theme-connector)
 
 ### MUE-265 | Keyboard focus rings
 
@@ -4533,7 +4533,7 @@ Desired user-visible outcome: Mouse clicks on sidebar rows, page header actions,
 
 #### Test Execution
 > **Feature File:** [MUE-265](app-shell/keyboard-focus.md)
-> **Catalog:** [Keyboard focus rings](../feature-catalog/app-shell-appearance.md#keyboard-focus-rings)
+> **Catalog:** [Keyboard focus rings](../feature-catalog/features--app-shell-appearance.md#keyboard-focus-rings)
 
 ### MUE-259 | Custom Menu panel
 
@@ -4549,7 +4549,7 @@ Desired user-visible outcome: Every listed surface opens a custom Menu panel or 
 
 #### Test Execution
 > **Feature File:** [MUE-259](app-shell/custom-menu-panel.md)
-> **Catalog:** [Custom Menu panel](../feature-catalog/app-shell-menus-and-dialogs.md#custom-menu-panel)
+> **Catalog:** [Custom Menu panel](../feature-catalog/features--app-shell-menus-and-dialogs.md#custom-menu-panel)
 
 ### MUE-283 | Undo after a delete
 
@@ -4565,7 +4565,7 @@ Desired user-visible outcome: A deleted item leaves the pages at once. The notic
 
 #### Test Execution
 > **Feature File:** [MUE-283](app-shell/undo-after-delete.md)
-> **Catalog:** [Undo after a delete](../feature-catalog/app-shell-preferences.md#undo-after-a-delete)
+> **Catalog:** [Undo after a delete](../feature-catalog/features--app-shell-preferences.md#undo-after-a-delete)
 
 ### MUE-285 | Shared dialog
 
@@ -4581,7 +4581,7 @@ Desired user-visible outcome: Every opened question draws the same centred card 
 
 #### Test Execution
 > **Feature File:** [MUE-285](app-shell/shared-dialog.md)
-> **Catalog:** [Shared dialog](../feature-catalog/app-shell-menus-and-dialogs.md#shared-dialog)
+> **Catalog:** [Shared dialog](../feature-catalog/features--app-shell-menus-and-dialogs.md#shared-dialog)
 
 ---
 

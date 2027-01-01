@@ -79,7 +79,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Pause and resume a recording](../../feature-catalog/meeting-recording-recording-control.md#pause-and-resume-a-recording) | Feature catalog entry with the behavior, the source files and the tests |
+| [Pause and resume a recording](../../feature-catalog/features--meeting-recording-recording-control.md#pause-and-resume-a-recording) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

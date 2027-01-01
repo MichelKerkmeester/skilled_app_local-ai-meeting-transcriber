@@ -97,8 +97,8 @@ The verdict and one line of reason. Copy no meeting content, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Custom Menu panel](../../feature-catalog/app-shell-menus-and-dialogs.md#custom-menu-panel) | Feature catalog entry with the behavior, the source files and the tests |
-| [Menu bar menu](../../feature-catalog/app-shell-menu-bar.md#menu-bar-menu) | Feature catalog entry for the status item panel |
+| [Custom Menu panel](../../feature-catalog/features--app-shell-menus-and-dialogs.md#custom-menu-panel) | Feature catalog entry with the behavior, the source files and the tests |
+| [Menu bar menu](../../feature-catalog/features--app-shell-menu-bar.md#menu-bar-menu) | Feature catalog entry for the status item panel |
 
 ---
 

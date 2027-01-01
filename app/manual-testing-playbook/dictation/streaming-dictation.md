@@ -81,7 +81,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Live streaming dictation](../../feature-catalog/dictation-live.md#live-streaming-dictation) | Feature catalog entry with the behavior, the source files and the tests |
+| [Live streaming dictation](../../feature-catalog/features--dictation-live.md#live-streaming-dictation) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

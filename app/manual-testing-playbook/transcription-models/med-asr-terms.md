@@ -79,7 +79,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [MedASR license terms](../../feature-catalog/transcription-models-local-backends.md#medasr-license-terms) | Feature catalog entry with the behavior, the source files and the tests |
+| [MedASR license terms](../../feature-catalog/features--transcription-models-local-backends.md#medasr-license-terms) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

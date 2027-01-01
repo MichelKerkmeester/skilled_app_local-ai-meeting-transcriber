@@ -99,7 +99,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the run rules |
-| [Library protections](../../references/feature-catalog/notes-operations-and-safety.md#library-protections) | Feature catalog entry |
+| [Library protections](../../references/feature-catalog/features--notes-operations-and-safety.md#library-protections) | Feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -108,7 +108,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | `AGENTS.md` | The boundary that a meeting and a recording are never deleted |
 | `SKILL.md` | The never rules that hold in every session |
 
-Feature catalog entry: [Library protections](../../references/feature-catalog/notes-operations-and-safety.md#library-protections)
+Feature catalog entry: [Library protections](../../references/feature-catalog/features--notes-operations-and-safety.md#library-protections)
 
 ---
 

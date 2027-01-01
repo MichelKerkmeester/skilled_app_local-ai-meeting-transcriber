@@ -72,7 +72,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Preview of the final model live caption backend](../../feature-catalog/transcription-models-live-captions.md#preview-of-the-final-model-live-caption-backend) | Feature catalog entry with the behavior, the source files and the tests |
+| [Preview of the final model live caption backend](../../feature-catalog/features--transcription-models-live-captions.md#preview-of-the-final-model-live-caption-backend) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

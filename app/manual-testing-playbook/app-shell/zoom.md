@@ -91,7 +91,7 @@ The verdict, one line of reason and which non-US layout was used. Copy no transc
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Main window zoom](../../feature-catalog/app-shell-menu-bar.md#main-window-zoom) | Feature catalog entry with the behavior, the source files and the tests |
+| [Main window zoom](../../feature-catalog/features--app-shell-menu-bar.md#main-window-zoom) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

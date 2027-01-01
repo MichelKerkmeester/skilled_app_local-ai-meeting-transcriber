@@ -84,7 +84,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Double-tap dictation](../../feature-catalog/dictation-hotkeys.md#double-tap-dictation) | Feature catalog entry with the behavior, the source files and the tests |
+| [Double-tap dictation](../../feature-catalog/features--dictation-hotkeys.md#double-tap-dictation) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

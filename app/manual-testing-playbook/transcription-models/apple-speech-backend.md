@@ -85,7 +85,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Apple Speech backend](../../feature-catalog/transcription-models-local-backends.md#apple-speech-backend) | Feature catalog entry with the behavior, the source files and the tests |
+| [Apple Speech backend](../../feature-catalog/features--transcription-models-local-backends.md#apple-speech-backend) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

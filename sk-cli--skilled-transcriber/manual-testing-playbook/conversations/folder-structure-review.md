@@ -106,7 +106,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the run rules |
-| [Folder structure review](../../references/feature-catalog/filing-and-improvement.md#folder-structure-review) | Feature catalog entry |
+| [Folder structure review](../../references/feature-catalog/features--filing-and-improvement.md#folder-structure-review) | Feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -115,7 +115,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | `references/filing.md` | The standing rules, the move procedure and the structure review |
 | `sk-cli--skilled-transcriber/scripts/status.sh` | The live folder tree and counts |
 
-Feature catalog entry: [Folder structure review](../../references/feature-catalog/filing-and-improvement.md#folder-structure-review)
+Feature catalog entry: [Folder structure review](../../references/feature-catalog/features--filing-and-improvement.md#folder-structure-review)
 
 ---
 

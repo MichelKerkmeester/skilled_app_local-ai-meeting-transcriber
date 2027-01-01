@@ -92,8 +92,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Stop recording automatically](../../feature-catalog/meeting-detection-call-end.md#stop-recording-automatically) | Feature catalog entry with the behavior, the source files and the tests |
-| [Call-end detection](../../feature-catalog/meeting-detection-call-end.md#call-end-detection) | Feature catalog entry with the per-source classes and signal table |
+| [Stop recording automatically](../../feature-catalog/features--meeting-detection-call-end.md#stop-recording-automatically) | Feature catalog entry with the behavior, the source files and the tests |
+| [Call-end detection](../../feature-catalog/features--meeting-detection-call-end.md#call-end-detection) | Feature catalog entry with the per-source classes and signal table |
 
 ---
 

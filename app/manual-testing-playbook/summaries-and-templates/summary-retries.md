@@ -75,7 +75,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Summary retries](../../feature-catalog/summaries-and-templates-summaries.md#summary-retries) | Feature catalog entry with the behavior, the source files and the tests |
+| [Summary retries](../../feature-catalog/features--summaries-and-templates-summaries.md#summary-retries) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -84,7 +84,7 @@ The verdict and one line of reason. Copy no chat text, meeting title or name, an
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Inspect and drive the running window](../../feature-catalog/command-line-tools.md#inspect-and-drive-the-running-window) | Feature catalog entry with the behavior, the source files and the tests |
+| [Inspect and drive the running window](../../feature-catalog/features--command-line-tools.md#inspect-and-drive-the-running-window) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

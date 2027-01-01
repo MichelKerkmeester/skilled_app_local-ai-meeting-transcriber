@@ -77,7 +77,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [On-device cleanup model](../../feature-catalog/transcript-cleanup.md#on-device-cleanup-model) | Feature catalog entry with the behavior, the source files and the tests |
+| [On-device cleanup model](../../feature-catalog/features--transcript-cleanup.md#on-device-cleanup-model) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

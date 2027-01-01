@@ -84,7 +84,7 @@ The verdict and one line of reason. Copy no real meeting text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and run rules |
-| [Import files as meetings](../../feature-catalog/meetings-library-folders.md#import-files-as-meetings) | Feature catalog entry with behavior, sources and tests |
+| [Import files as meetings](../../feature-catalog/features--meetings-library-folders.md#import-files-as-meetings) | Feature catalog entry with behavior, sources and tests |
 
 ---
 

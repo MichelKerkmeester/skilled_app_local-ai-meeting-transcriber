@@ -111,7 +111,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Shortcuts screen](../../feature-catalog/app-shell-settings.md#shortcuts-screen) | Feature catalog entry with the behavior, the source files and the tests |
+| [Shortcuts screen](../../feature-catalog/features--app-shell-settings.md#shortcuts-screen) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

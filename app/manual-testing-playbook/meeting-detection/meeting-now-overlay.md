@@ -93,7 +93,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Meeting now overlay](../../feature-catalog/meeting-detection-meeting-now.md#meeting-now-overlay) | Feature catalog entry with the behavior, the source files and the tests |
+| [Meeting now overlay](../../feature-catalog/features--meeting-detection-meeting-now.md#meeting-now-overlay) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

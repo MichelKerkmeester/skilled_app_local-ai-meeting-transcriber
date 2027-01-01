@@ -90,7 +90,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Keyboard focus rings](../../feature-catalog/app-shell-appearance.md#keyboard-focus-rings) | Feature catalog entry with the behavior, the source files and the tests |
+| [Keyboard focus rings](../../feature-catalog/features--app-shell-appearance.md#keyboard-focus-rings) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -63,7 +63,7 @@ This scenario writes only to `<scratch>`. It reads the live library through `tra
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/notes-operations-and-safety.md#summary-renderer` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog/features--notes-operations-and-safety.md#summary-renderer` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -73,7 +73,7 @@ This scenario writes only to `<scratch>`. It reads the live library through `tra
 | `tests/test_render_summary.py` | Synthetic unit test |
 | `references/templates-and-vocabulary.md` | Section 2, canonical layout and write rules |
 
-Feature catalog entry: [Summary renderer](../../references/feature-catalog/notes-operations-and-safety.md#summary-renderer)
+Feature catalog entry: [Summary renderer](../../references/feature-catalog/features--notes-operations-and-safety.md#summary-renderer)
 
 Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 

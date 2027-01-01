@@ -83,7 +83,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Export and import templates](../../feature-catalog/summaries-and-templates-summaries.md#export-and-import-templates) | Feature catalog entry with the behavior, the source files and the tests |
+| [Export and import templates](../../feature-catalog/features--summaries-and-templates-summaries.md#export-and-import-templates) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

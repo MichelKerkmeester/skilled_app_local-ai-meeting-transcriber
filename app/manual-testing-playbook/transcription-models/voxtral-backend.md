@@ -86,7 +86,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Voxtral backend](../../feature-catalog/transcription-models-mlx-backends.md#voxtral-backend) | Feature catalog entry with the behavior, the source files and the tests |
+| [Voxtral backend](../../feature-catalog/features--transcription-models-mlx-backends.md#voxtral-backend) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

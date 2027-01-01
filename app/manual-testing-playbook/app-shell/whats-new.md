@@ -76,7 +76,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [What's New in Skilled Transcriber](../../feature-catalog/app-shell-about.md#whats-new-in-skilled-transcriber) | Feature catalog entry with the behavior, the source files and the tests |
+| [What's New in Skilled Transcriber](../../feature-catalog/features--app-shell-about.md#whats-new-in-skilled-transcriber) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

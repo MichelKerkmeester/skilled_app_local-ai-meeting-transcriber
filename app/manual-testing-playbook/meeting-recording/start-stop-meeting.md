@@ -76,7 +76,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Start and stop a meeting recording](../../feature-catalog/meeting-recording-recording-control.md#start-and-stop-a-meeting-recording) | Feature catalog entry with the behavior, the source files and the tests |
+| [Start and stop a meeting recording](../../feature-catalog/features--meeting-recording-recording-control.md#start-and-stop-a-meeting-recording) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

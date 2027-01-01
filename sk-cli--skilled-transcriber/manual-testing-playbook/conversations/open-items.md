@@ -104,7 +104,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the run rules |
-| [Open action items](../../references/feature-catalog/notes-operations-and-safety.md#open-action-items) | Feature catalog entry |
+| [Open action items](../../references/feature-catalog/features--notes-operations-and-safety.md#open-action-items) | Feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -113,7 +113,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | `sk-cli--skilled-transcriber/scripts/collect_meetings.py` | Read-only collector that finds the unticked items and labels the written notes |
 | `references/recaps-and-actions.md` | The open action items command, the written notes label and the done rule |
 
-Feature catalog entry: [Open action items](../../references/feature-catalog/notes-operations-and-safety.md#open-action-items)
+Feature catalog entry: [Open action items](../../references/feature-catalog/features--notes-operations-and-safety.md#open-action-items)
 
 ---
 

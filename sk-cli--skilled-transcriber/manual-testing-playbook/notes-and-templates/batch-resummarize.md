@@ -62,7 +62,7 @@ This scenario is read-only and writes nothing.
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../references/feature-catalog/notes-operations-and-safety.md#batch-resummarize` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog/features--notes-operations-and-safety.md#batch-resummarize` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -72,7 +72,7 @@ This scenario is read-only and writes nothing.
 | `tests/test_resummarize_meetings.py` | Synthetic unit test |
 | `references/batch-resummarize.md` | Full workflow and safety rules |
 
-Feature catalog entry: [Batch resummarize](../../references/feature-catalog/notes-operations-and-safety.md#batch-resummarize)
+Feature catalog entry: [Batch resummarize](../../references/feature-catalog/features--notes-operations-and-safety.md#batch-resummarize)
 
 Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 

@@ -77,7 +77,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [Camera activity detection](../../feature-catalog/meeting-detection-detected-meetings.md#camera-activity-detection) | Feature catalog entry with the behavior, the source files and the tests |
+| [Camera activity detection](../../feature-catalog/features--meeting-detection-detected-meetings.md#camera-activity-detection) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

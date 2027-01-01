@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Feature Catalog Entry Template
 
-Copy this shape for a new entry as a heading inside `app/feature-catalog/<category>.md`. Keep the origin line and one anchored line and symbol per source and test file.
+Copy this shape for a new entry as a heading inside `app/feature-catalog/features--<category>.md`. Keep the origin line and one anchored line and symbol per source and test file.
 
 ---
 

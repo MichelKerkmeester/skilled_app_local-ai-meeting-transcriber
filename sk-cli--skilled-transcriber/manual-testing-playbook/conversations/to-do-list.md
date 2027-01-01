@@ -100,7 +100,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the run rules |
-| [Setup to-do list](../../references/feature-catalog/notes-operations-and-safety.md#setup-to-do-list) | Feature catalog entry |
+| [Setup to-do list](../../references/feature-catalog/features--notes-operations-and-safety.md#setup-to-do-list) | Feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -109,7 +109,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | `references/history-and-open-items.md` | The open items, the settled decisions and the tick rule |
 | `ROUTER.md` | The HISTORY intent, which matches the to-do list request |
 
-Feature catalog entry: [Setup to-do list](../../references/feature-catalog/notes-operations-and-safety.md#setup-to-do-list)
+Feature catalog entry: [Setup to-do list](../../references/feature-catalog/features--notes-operations-and-safety.md#setup-to-do-list)
 
 ---
 
