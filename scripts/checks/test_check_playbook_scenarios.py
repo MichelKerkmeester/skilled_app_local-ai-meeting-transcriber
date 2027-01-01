@@ -8,6 +8,10 @@
 Every fixture is a small playbook and catalog built in a temporary folder. The
 passing fixture holds two complete scenarios; each failing fixture is that same
 fixture with one change, so a reported line can only come from that change.
+
+The catalog holds an index (feature-catalog.md) and category files
+(<group>.md). Each feature is an H2 heading in a category file.
+Scenarios link to their catalog entry with ../../feature-catalog/<file>#<slug>.
 """
 from __future__ import annotations
 
@@ -23,10 +27,9 @@ CHECKER = Path(__file__).resolve().parent / "check_playbook_scenarios.py"
 PLAYBOOK_FOLDER = "playbook"
 CATALOG_FOLDER = "feature-catalog"
 CATEGORY = "dictionary"
+GROUP = "dictionary"
 ROOT_NAME = "manual-testing-playbook.md"
 GROUP_NAME = "Dictionary"
-# The contract fixes the catalog link to ../../feature-catalog/<label>, so the catalog
-# folder is the sibling of the playbook folder and carries that exact name.
 SCENARIOS = (
     ("MUE-001", "Dictionary tags", "tags"),
     ("MUE-002", "Dictionary search", "search"),
@@ -56,8 +59,14 @@ def scenario_path(base: Path, name: str) -> Path:
     return base / PLAYBOOK_FOLDER / CATEGORY / f"{name}.md"
 
 
-def catalog_row(label: str) -> str:
-    return f"| [`{label}`](../../{CATALOG_FOLDER}/{label}) | The catalog entry this scenario covers. |"
+def catalog_filename() -> str:
+    return f"{GROUP}.md"
+
+
+def catalog_row(feature_name: str) -> str:
+    filename = catalog_filename()
+    slug = feature_name.lower().replace(" ", "-")
+    return f"| [Entry](../../{CATALOG_FOLDER}/{filename}#{slug}) | The catalog entry this scenario covers. |"
 
 
 def metadata_block() -> str:
@@ -87,33 +96,51 @@ def remove_line(path: Path, line: str) -> None:
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def catalog_entry_text(feature_name: str) -> str:
-    return "\n".join(
-        [
-            "---",
-            f"title: {feature_name}",
-            "---",
-            "",
-            f"# {feature_name}",
-            "",
-            "The feature this entry describes.",
-            "",
-        ]
-    )
+def catalog_category_text(feature_names: list[str]) -> str:
+    sections = []
+    for feature_name in feature_names:
+        slug = feature_name.lower().replace(" ", "-")
+        sections.append(
+            "\n".join(
+                [
+                    f"## {feature_name}",
+                    "",
+                    "The feature this entry describes.",
+                    "",
+                    "### Implementation",
+                    "",
+                    "| File | Layer | Role |",
+                    "|---|---|---|",
+                    "| `src/app.swift` | Handler | line 1: startApp |",
+                    "",
+                    "### Related",
+                    "",
+                    "- Origin: upstream",
+                    "",
+                ]
+            )
+        )
+    return "---\ntitle: Category\n---\n\n# Category\n\n" + "\n".join(sections)
 
 
-def catalog_root_text() -> str:
+def catalog_root_text(feature_names: list[str]) -> str:
+    filename = catalog_filename()
     lines = [
         "# Feature Catalog",
         "",
         f"## {GROUP_NAME}",
         "",
-        "| Feature | Entry |",
-        "|---|---|",
     ]
-    for _feature_id, feature_name, name in SCENARIOS:
-        lines.append(f"| {feature_name} | [{CATEGORY}/{name}.md]({CATEGORY}/{name}.md) |")
-    lines.append("")
+    for feature_name in feature_names:
+        slug = feature_name.lower().replace(" ", "-")
+        lines.extend(
+            [
+                f"### {feature_name}",
+                "",
+                f"See [{filename}]({filename}#{slug})",
+                "",
+            ]
+        )
     return "\n".join(lines)
 
 
@@ -138,7 +165,6 @@ def playbook_root_text() -> str:
 
 def scenario_text(feature_id: str, feature_name: str, name: str) -> str:
     """A complete, safe scenario for one catalog entry."""
-    label = f"{CATEGORY}/{name}.md"
     return "\n".join(
         [
             "---",
@@ -200,7 +226,7 @@ def scenario_text(feature_id: str, feature_name: str, name: str) -> str:
             "| File | Role |",
             "|---|---|",
             f"| [`{ROOT_NAME}`](../{ROOT_NAME}) | The playbook root. |",
-            catalog_row(label),
+            catalog_row(feature_name),
             "",
             "## 5. SOURCE METADATA",
             "",
@@ -214,10 +240,11 @@ def build_playbook(base: Path) -> None:
     """Write the passing playbook and catalog under base."""
     catalog = base / CATALOG_FOLDER
     playbook = base / PLAYBOOK_FOLDER
-    write_file(catalog / f"{CATALOG_FOLDER}.md", catalog_root_text())
+    feature_names = [feature_name for _id, feature_name, _name in SCENARIOS]
+    write_file(catalog / "feature-catalog.md", catalog_root_text(feature_names))
+    write_file(catalog / catalog_filename(), catalog_category_text(feature_names))
     write_file(playbook / ROOT_NAME, playbook_root_text())
     for feature_id, feature_name, name in SCENARIOS:
-        write_file(catalog / CATEGORY / f"{name}.md", catalog_entry_text(feature_name))
         write_file(
             playbook / CATEGORY / f"{name}.md",
             scenario_text(feature_id, feature_name, name),
@@ -226,15 +253,21 @@ def build_playbook(base: Path) -> None:
 
 # Each case below is the passing fixture with one change.
 def case_no_scenario(base: Path) -> None:
-    """Check 1: a catalog entry with no scenario file of the same label."""
+    """Check 1: a catalog entry with no scenario linking to it."""
+    feature_names = [feature_name for _id, feature_name, _name in SCENARIOS]
+    feature_names.append("Dictionary voice commands")
     write_file(
-        base / CATALOG_FOLDER / CATEGORY / "voice-commands.md",
-        catalog_entry_text("Dictionary voice commands"),
+        base / CATALOG_FOLDER / catalog_filename(),
+        catalog_category_text(feature_names),
+    )
+    write_file(
+        base / CATALOG_FOLDER / "feature-catalog.md",
+        catalog_root_text(feature_names),
     )
 
 
 def case_no_catalog_entry(base: Path) -> None:
-    """Check 2: a scenario file whose label no catalog entry has."""
+    """Check 2: a scenario whose catalog link names no entry."""
     write_file(
         base / PLAYBOOK_FOLDER / CATEGORY / "voice-commands.md",
         scenario_text("MUE-003", "Dictionary voice commands", "voice-commands"),
@@ -343,7 +376,7 @@ def case_id_gap(base: Path) -> None:
 
 def case_missing_catalog_link(base: Path) -> None:
     """Check 15: the scenario carries no link to its own catalog entry."""
-    remove_line(scenario_path(base, "tags"), catalog_row(f"{CATEGORY}/tags.md"))
+    remove_line(scenario_path(base, "tags"), catalog_row("Dictionary tags"))
 
 
 def case_broken_link(base: Path) -> None:
@@ -440,13 +473,16 @@ class CheckPlaybookScenariosTest(unittest.TestCase):
 
     def test_catalog_entry_without_a_scenario_is_reported(self) -> None:
         case_no_scenario(self.base)
-        self.assert_violation(self.base, f"{CATEGORY}/voice-commands.md", "no scenario")
+        filename = catalog_filename()
+        self.assert_violation(self.base, f"{filename}#dictionary-voice-commands", "no scenario")
 
     def test_scenario_without_a_catalog_entry_is_reported(self) -> None:
-        # The extra scenario cannot link to a catalog entry that does not exist, so
-        # this fixture reports one no catalog entry line and one broken link line.
         case_no_catalog_entry(self.base)
-        self.assert_violation(self.base, f"{CATEGORY}/voice-commands.md", "no catalog entry")
+        self.assert_violation(
+            self.base,
+            f"{CATEGORY}/voice-commands.md",
+            "catalog link to no entry: dictionary.md#dictionary-voice-commands",
+        )
 
     def test_missing_section_heading_is_reported(self) -> None:
         case_missing_section(self.base)
@@ -504,7 +540,6 @@ class CheckPlaybookScenariosTest(unittest.TestCase):
 
     def test_two_scenarios_with_the_same_id_are_reported(self) -> None:
         case_duplicate_id(self.base)
-        # The contract asks for one line per file that carries the id.
         self.assert_violation(self.base, f"{CATEGORY}/tags.md", "duplicate id")
         self.assert_violation(self.base, f"{CATEGORY}/search.md", "duplicate id")
 

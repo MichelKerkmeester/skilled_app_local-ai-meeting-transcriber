@@ -101,7 +101,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the run rules |
-| [`feature-catalog/operations/library-status-check.md`](../../feature-catalog/operations/library-status-check.md) | Feature catalog entry |
+| [Library status check](../../references/feature-catalog/notes-operations-and-safety.md#library-status-check) | Feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -110,7 +110,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | `sk-cli--skilled-transcriber/scripts/status.sh` | the check |
 | `AGENTS.md` | request registry and reply shape |
 
-Feature catalog entry: [Library status check](../../feature-catalog/operations/library-status-check.md)
+Feature catalog entry: [Library status check](../../references/feature-catalog/notes-operations-and-safety.md#library-status-check)
 
 ---
 

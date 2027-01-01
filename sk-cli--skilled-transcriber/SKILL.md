@@ -2,7 +2,7 @@
 name: sk-cli-skilled-transcriber
 description: "Run Skilled Transcriber's meeting library: file meetings, write daily and weekly recaps, roll up action items, edit notes safely."
 allowed-tools: [Read, Write, Edit, Bash, Glob, Grep]
-version: 0.1.20.1
+version: 0.1.21.0
 ---
 
 <!-- Keywords: Skilled Transcriber, meetings, meeting notes, transcript, recap, daily recap, weekly recap, action items, to-dos, decisions, file meetings, move meetings, folders, product strategy, daily, strategy person, meeting template, daily template, custom words, vocabulary, dictionary, transcriber-cli, re-transcribe, resummarize, re-summarize, regenerate summaries, batch resummarize, updated templates, recordings, biscotti import, transcription model, speaker names, improve transcript, reading copy, folder structure, export notes, meeting-notes, export tree -->
@@ -69,7 +69,7 @@ A recap is decision-first and short, with owners and the meeting each point came
 
 ### Verification
 
-`bash sk-cli--skilled-transcriber/scripts/status.sh` exits 0 and prints no `FAIL` line. After a change to the skill itself, run the scenarios in [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md). Each feature they check is described in [`feature-catalog/feature-catalog.md`](./feature-catalog/feature-catalog.md).
+`bash sk-cli--skilled-transcriber/scripts/status.sh` exits 0 and prints no `FAIL` line. After a change to the skill itself, run the scenarios in [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md). Each feature they check is described in [`references/feature-catalog/feature-catalog.md`](references/feature-catalog/feature-catalog.md).
 
 ---
 
@@ -169,8 +169,8 @@ The task is complete when:
 
 ### Catalog and Playbook
 
-- [`feature-catalog/feature-catalog.md`](./feature-catalog/feature-catalog.md): what the skill does today, one entry per feature with its source anchors.
-- [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md): one or more scenarios per catalog feature, with results saved under `benchmark/reports/`.
+- [`references/feature-catalog/feature-catalog.md`](references/feature-catalog/feature-catalog.md): what the skill does today, one entry per feature with its source anchors.
+- [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md): one or more scenarios per catalog feature, with results saved under `manual-testing-playbook/z_benchmark/reports/`.
 
 ### Loading Notes
 

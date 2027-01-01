@@ -81,7 +81,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`app-shell/accessibility-guide.md`](../../feature-catalog/app-shell/accessibility-guide.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Permission drag guide](../../feature-catalog/app-shell-onboarding.md#permission-drag-guide) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

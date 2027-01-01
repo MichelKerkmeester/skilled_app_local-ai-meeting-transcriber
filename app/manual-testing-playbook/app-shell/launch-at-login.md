@@ -78,7 +78,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`app-shell/launch-at-login.md`](../../feature-catalog/app-shell/launch-at-login.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Launch at login](../../feature-catalog/app-shell-preferences.md#launch-at-login) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

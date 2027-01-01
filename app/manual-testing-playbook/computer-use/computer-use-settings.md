@@ -84,7 +84,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`computer-use/computer-use-settings.md`](../../feature-catalog/computer-use/computer-use-settings.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Computer use settings](../../feature-catalog/computer-use.md#computer-use-settings) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

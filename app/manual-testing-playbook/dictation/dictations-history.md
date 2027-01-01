@@ -87,7 +87,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`dictation/dictations-history.md`](../../feature-catalog/dictation/dictations-history.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Dictations history](../../feature-catalog/dictation-history.md#dictations-history) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

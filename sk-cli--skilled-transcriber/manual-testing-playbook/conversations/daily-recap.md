@@ -102,7 +102,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the run rules |
-| [`feature-catalog/operations/meeting-recaps.md`](../../feature-catalog/operations/meeting-recaps.md) | Feature catalog entry |
+| [Meeting recaps](../../references/feature-catalog/notes-operations-and-safety.md#meeting-recaps) | Feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -111,7 +111,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | `sk-cli--skilled-transcriber/scripts/collect_meetings.py` | the collector |
 | `references/recaps-and-actions.md` | the recap order and writing rules |
 
-Feature catalog entry: [Meeting recaps](../../feature-catalog/operations/meeting-recaps.md)
+Feature catalog entry: [Meeting recaps](../../references/feature-catalog/notes-operations-and-safety.md#meeting-recaps)
 
 ---
 

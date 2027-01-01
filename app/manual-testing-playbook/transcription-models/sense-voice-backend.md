@@ -77,7 +77,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`transcription-models/sense-voice-backend.md`](../../feature-catalog/transcription-models/sense-voice-backend.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [SenseVoice backend](../../feature-catalog/transcription-models-local-backends.md#sensevoice-backend) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

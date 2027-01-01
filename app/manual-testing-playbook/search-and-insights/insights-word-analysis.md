@@ -84,7 +84,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`search-and-insights/insights-word-analysis.md`](../../feature-catalog/search-and-insights/insights-word-analysis.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Insights word analysis](../../feature-catalog/search-and-insights-search.md#insights-word-analysis) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

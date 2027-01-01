@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Feature Catalog Entry Template
 
-Copy this shape for a new entry under `app/feature-catalog/<category>/<name>.md`. Keep the origin line and one anchored line and symbol per source and test file.
+Copy this shape for a new entry as a heading inside `app/feature-catalog/<category>.md`. Keep the origin line and one anchored line and symbol per source and test file.
 
 ---
 
@@ -24,7 +24,7 @@ Show the fields the catalog checker expects: behavior, origin, implementation ta
 
 ### Usage
 
-Copy the Markdown block into a new catalog entry and fill each field from the code. Link the entry from `app/feature-catalog/feature-catalog.md` and add one matching playbook scenario.
+Copy the Markdown block into the category file as a new H2 heading and fill each field from the code. Link the entry from `app/feature-catalog/feature-catalog.md` and add one matching playbook scenario.
 
 ---
 

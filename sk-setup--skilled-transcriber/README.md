@@ -139,8 +139,7 @@ Use `pi` for Pi. The script never replaces a file. `--check` shows the links and
 | [`assets/templates/`](./assets/templates/README.md) | The files a private skill starts from |
 | [`scripts/`](./scripts/README.md) | The scaffolder, the check and the command linker |
 | [`tests/`](./tests/README.md) | Their tests, on an invented library |
-| `manual-testing-playbook/` | Scenarios with and without a private skill |
-| `benchmark/` | Saved results of those scenarios |
+| `manual-testing-playbook/` | Scenarios with and without a private skill, and their saved results under `z_benchmark/` |
 | `changelog/` | One file per version |
 
 ---

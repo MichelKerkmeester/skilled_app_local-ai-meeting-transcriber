@@ -86,7 +86,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meetings-library/forget-voices.md`](../../feature-catalog/meetings-library/forget-voices.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Forget stored voices](../../feature-catalog/meetings-library-people.md#forget-stored-voices) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

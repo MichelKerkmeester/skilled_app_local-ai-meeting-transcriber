@@ -78,7 +78,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`app-shell/permissions.md`](../../feature-catalog/app-shell/permissions.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Permissions settings](../../feature-catalog/app-shell-preferences.md#permissions-settings) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

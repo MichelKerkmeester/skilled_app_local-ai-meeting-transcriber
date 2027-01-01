@@ -76,7 +76,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`command-line/history-sample.md`](../../feature-catalog/command-line/history-sample.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Sample history](../../feature-catalog/command-line-history.md#sample-history) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

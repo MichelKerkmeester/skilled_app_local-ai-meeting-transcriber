@@ -82,7 +82,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`app-shell/sound-effects.md`](../../feature-catalog/app-shell/sound-effects.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Sound effects](../../feature-catalog/app-shell-appearance.md#sound-effects) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -76,7 +76,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`dictionary/dictionary-tags.md`](../../feature-catalog/dictionary/dictionary-tags.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Dictionary tags](../../feature-catalog/dictionary-dictionary-screen.md#dictionary-tags) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -72,7 +72,7 @@ The verdict and one line of reason. Copy no real meeting text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and run rules |
-| [`meetings-library/do-not-share.md`](../../feature-catalog/meetings-library/do-not-share.md) | Feature catalog entry with behavior, sources and tests |
+| [Do not share](../../feature-catalog/meetings-library-meeting-detail.md#do-not-share) | Feature catalog entry with behavior, sources and tests |
 
 ---
 

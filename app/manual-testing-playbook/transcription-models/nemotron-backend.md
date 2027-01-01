@@ -76,7 +76,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`transcription-models/nemotron-backend.md`](../../feature-catalog/transcription-models/nemotron-backend.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Nemotron streaming backend](../../feature-catalog/transcription-models-live-captions.md#nemotron-streaming-backend) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

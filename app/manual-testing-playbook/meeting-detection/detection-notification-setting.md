@@ -81,7 +81,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meeting-detection/detection-notification-setting.md`](../../feature-catalog/meeting-detection/detection-notification-setting.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Detected meeting notifications](../../feature-catalog/meeting-detection-detected-meetings.md#detected-meeting-notifications) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

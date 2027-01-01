@@ -61,7 +61,7 @@ This scenario writes only to `<scratch>/tree`, the script's `.notes-export-recor
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/filing/notes-export-tree.md` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog/filing-and-improvement.md#notes-export-tree` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -71,7 +71,7 @@ This scenario writes only to `<scratch>/tree`, the script's `.notes-export-recor
 | `tests/test_export_notes.py` | Which files a run may replace, on invented libraries |
 | `references/filing.md` | Section 5, the notes export tree |
 
-Feature catalog entry: [Notes export tree](../../feature-catalog/filing/notes-export-tree.md)
+Feature catalog entry: [Notes export tree](../../references/feature-catalog/filing-and-improvement.md#notes-export-tree)
 
 Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 

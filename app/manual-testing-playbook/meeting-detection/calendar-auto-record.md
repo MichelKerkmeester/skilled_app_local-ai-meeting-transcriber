@@ -78,7 +78,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meeting-detection/calendar-auto-record.md`](../../feature-catalog/meeting-detection/calendar-auto-record.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Calendar auto-record](../../feature-catalog/meeting-detection-scheduled-meetings.md#calendar-auto-record) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

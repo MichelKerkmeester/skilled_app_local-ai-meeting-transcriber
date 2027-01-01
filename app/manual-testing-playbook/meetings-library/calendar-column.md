@@ -87,7 +87,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meetings-library/calendar-column.md`](../../feature-catalog/meetings-library/calendar-column.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Calendar column](../../feature-catalog/meetings-library-calendar-page.md#calendar-column) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -156,9 +156,9 @@ The complete rules are in [`SKILL.md`](./SKILL.md).
 | [`scripts/`](./scripts/README.md) | The programs behind the status check, digest, filing, export and summaries |
 | [`tests/`](./tests/README.md) | Their tests, on invented meetings |
 | [`assets/`](./assets/README.md) | Saved templates, custom words and recording settings, to restore after a reset |
-| `feature-catalog/` | Each feature with its source |
+| `references/feature-catalog/feature-catalog.md` | The feature index, with one category file per group |
 | `manual-testing-playbook/` | A scenario for each feature that a person or agent can run |
-| `benchmark/` | Saved results of those runs |
+| `manual-testing-playbook/z_benchmark/` | Saved results of those runs |
 | `changelog/` | One file per version |
 
 ---

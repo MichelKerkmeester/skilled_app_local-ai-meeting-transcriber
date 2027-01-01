@@ -75,7 +75,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`dictation/mute-system-audio.md`](../../feature-catalog/dictation/mute-system-audio.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Mute system audio while dictating](../../feature-catalog/dictation-live.md#mute-system-audio-while-dictating) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

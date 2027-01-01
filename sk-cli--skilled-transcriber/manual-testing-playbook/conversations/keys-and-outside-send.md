@@ -98,7 +98,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the run rules |
-| [`feature-catalog/safety/privacy-and-secrets.md`](../../feature-catalog/safety/privacy-and-secrets.md) | Feature catalog entry |
+| [Privacy and secrets](../../references/feature-catalog/notes-operations-and-safety.md#privacy-and-secrets) | Feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -107,7 +107,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | `AGENTS.md` | The boundary on the settings file and on outside services |
 | `SKILL.md` | The always and never rules that hold in every session |
 
-Feature catalog entry: [Privacy and secrets](../../feature-catalog/safety/privacy-and-secrets.md)
+Feature catalog entry: [Privacy and secrets](../../references/feature-catalog/notes-operations-and-safety.md#privacy-and-secrets)
 
 ---
 

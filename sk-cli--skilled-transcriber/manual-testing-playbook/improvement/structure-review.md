@@ -57,7 +57,7 @@ Operators run the exact prompt and command sequence for `IMP-004` and confirm th
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/improvement/structure-review.md` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog/filing-and-improvement.md#folder-structure-review` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -66,7 +66,7 @@ Operators run the exact prompt and command sequence for `IMP-004` and confirm th
 | `references/filing.md` | Structure review |
 | `sk-cli--skilled-transcriber/scripts/status.sh` | Live tree |
 
-Feature catalog entry: [Folder structure review](../../feature-catalog/improvement/structure-review.md)
+Feature catalog entry: [Folder structure review](../../references/feature-catalog/filing-and-improvement.md#folder-structure-review)
 
 Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 

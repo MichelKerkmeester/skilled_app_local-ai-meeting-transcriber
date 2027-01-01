@@ -80,7 +80,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meeting-recording/audio-file-import.md`](../../feature-catalog/meeting-recording/audio-file-import.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Import an audio file](../../feature-catalog/meeting-recording-meeting-lifecycle.md#import-an-audio-file) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

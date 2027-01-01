@@ -74,7 +74,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meeting-detection/browser-meeting-activity.md`](../../feature-catalog/meeting-detection/browser-meeting-activity.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Browser call detection](../../feature-catalog/meeting-detection-detected-meetings.md#browser-call-detection) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

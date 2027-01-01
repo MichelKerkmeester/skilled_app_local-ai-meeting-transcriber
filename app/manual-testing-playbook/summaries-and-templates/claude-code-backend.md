@@ -75,7 +75,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`summaries-and-templates/claude-code-backend.md`](../../feature-catalog/summaries-and-templates/claude-code-backend.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Claude Code summaries](../../feature-catalog/summaries-and-templates-summary-backends.md#claude-code-summaries) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

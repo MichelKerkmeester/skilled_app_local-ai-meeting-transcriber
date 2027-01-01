@@ -90,7 +90,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`command-line/speakers-remove-person.md`](../../feature-catalog/command-line/speakers-remove-person.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Remove an unused person](../../feature-catalog/command-line-speaker-suggestions.md#remove-an-unused-person) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

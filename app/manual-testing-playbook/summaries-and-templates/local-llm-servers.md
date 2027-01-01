@@ -78,7 +78,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`summaries-and-templates/local-llm-servers.md`](../../feature-catalog/summaries-and-templates/local-llm-servers.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Ollama and LM Studio servers](../../feature-catalog/summaries-and-templates-summary-backends.md#ollama-and-lm-studio-servers) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

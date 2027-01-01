@@ -88,7 +88,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meeting-recording/live-speaker-names.md`](../../feature-catalog/meeting-recording/live-speaker-names.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Live speaker names](../../feature-catalog/meeting-recording-live-recording.md#live-speaker-names) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

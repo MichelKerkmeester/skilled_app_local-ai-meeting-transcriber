@@ -132,8 +132,8 @@ Use an invented library with a meeting that has a summary, a decision and two ac
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meetings-library/folder-browser.md`](../../feature-catalog/meetings-library/folder-browser.md) | Feature catalog entry with the behavior, the source files and the tests |
-| [`meetings-library/meeting-folders.md`](../../feature-catalog/meetings-library/meeting-folders.md) | Feature catalog entry for the folder tree and the Move to folder flow |
+| [Folder browser](../../feature-catalog/meetings-library-folders.md#folder-browser) | Feature catalog entry with the behavior, the source files and the tests |
+| [Meeting folders](../../feature-catalog/meetings-library-folders.md#meeting-folders) | Feature catalog entry for the folder tree and the Move to folder flow |
 
 ---
 

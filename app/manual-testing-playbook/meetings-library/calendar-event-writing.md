@@ -93,7 +93,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meetings-library/calendar-event-writing.md`](../../feature-catalog/meetings-library/calendar-event-writing.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Calendar event writing](../../feature-catalog/meetings-library-calendar-writing.md#calendar-event-writing) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

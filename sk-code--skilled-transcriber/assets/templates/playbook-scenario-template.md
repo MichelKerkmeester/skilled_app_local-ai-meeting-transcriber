@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Playbook Scenario Template
 
-Copy this shape for a scenario under `app/manual-testing-playbook/<category>/<name>.md`. It pairs one-to-one with a catalog entry.
+Copy this shape for a scenario under `app/manual-testing-playbook/<category>/<name>.md`. It pairs one-to-one with a catalog entry. The catalog entry is an H2 heading inside the category file of `app/feature-catalog/`. Link to it from the source table with the category file name and the heading anchor.
 
 ---
 
@@ -24,7 +24,7 @@ Show the required scenario fields: needs value, preconditions, numbered steps, e
 
 ### Usage
 
-Copy the Markdown block into the same category folder and file name as its catalog entry. Use invented fixture data only and never read or write the app's real files.
+Copy the Markdown block into `app/manual-testing-playbook/<category>/<name>.md`, named after the category and the heading of its catalog entry. Use invented fixture data only and never read or write the app's real files.
 
 ---
 
@@ -34,7 +34,7 @@ Copy the Markdown block into the same category folder and file name as its catal
 # <Scenario Title>
 
 - **Needs:** <none|recording|calendar-event|network-backend|api-key|model-download|permission>
-- **Catalog entry:** [<Feature Name>](../../feature-catalog/<category>/<name>.md)
+- **Catalog entry:** [<Feature Name>](<relative path to the category file>#<feature-heading-slug>)
 
 ## Preconditions
 

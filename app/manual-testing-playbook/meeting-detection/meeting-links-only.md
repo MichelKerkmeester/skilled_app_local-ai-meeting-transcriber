@@ -77,7 +77,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meeting-detection/meeting-links-only.md`](../../feature-catalog/meeting-detection/meeting-links-only.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Meetings with a link only](../../feature-catalog/meeting-detection-calendar.md#meetings-with-a-link-only) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

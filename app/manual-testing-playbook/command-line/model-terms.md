@@ -70,7 +70,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`command-line/model-terms.md`](../../feature-catalog/command-line/model-terms.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Read model terms](../../feature-catalog/command-line-tools.md#read-model-terms) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

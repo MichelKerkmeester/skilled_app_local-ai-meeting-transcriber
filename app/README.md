@@ -36,7 +36,7 @@ The public product page, feature screenshots and user-facing install steps live 
 | `scripts/` | Build, signing, release and CI helper scripts. |
 | `docs/` | Kept cleanup model catalog data and the Dev C recovery testing note. |
 | `assets/` | Icons, fonts, brand artwork and the screenshot library. |
-| `feature-catalog/` | What the app does, with source anchors and tests. |
+| `feature-catalog/` | What the app does, with source anchors and tests. One index file and one file per category. |
 | `manual-testing-playbook/` | How each feature is checked by hand. |
 | `maintenance/` | The feature list, the build markers and the settings that `scripts/app.sh` checks. |
 

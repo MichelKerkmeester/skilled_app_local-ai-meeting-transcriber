@@ -77,7 +77,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`summaries-and-templates/summary-output-limit.md`](../../feature-catalog/summaries-and-templates/summary-output-limit.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Summary output limit](../../feature-catalog/summaries-and-templates-summaries.md#summary-output-limit) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -57,7 +57,7 @@ Operators run the exact prompt and command sequence for `NOTE-002` and confirm t
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/notes-and-templates/templates-and-vocabulary.md` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog/notes-operations-and-safety.md#templates-and-vocabulary` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -66,7 +66,7 @@ Operators run the exact prompt and command sequence for `NOTE-002` and confirm t
 | `references/templates-and-vocabulary.md` | Primary implementation anchor |
 | `assets/config-snapshot/custom-words.json` | Example vocabulary snapshot |
 
-Feature catalog entry: [Templates and vocabulary](../../feature-catalog/notes-and-templates/templates-and-vocabulary.md)
+Feature catalog entry: [Templates and vocabulary](../../references/feature-catalog/notes-operations-and-safety.md#templates-and-vocabulary)
 
 Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 

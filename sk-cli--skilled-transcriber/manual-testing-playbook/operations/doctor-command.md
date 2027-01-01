@@ -57,7 +57,7 @@ Operators run the exact prompt and command sequence for `OPS-004` and confirm th
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/operations/slash-commands.md` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog/notes-operations-and-safety.md#slash-commands` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -66,7 +66,7 @@ Operators run the exact prompt and command sequence for `OPS-004` and confirm th
 | `sk-cli--skilled-transcriber/scripts/status.sh` | Primary implementation anchor |
 | `references/system-map.md` | Base model |
 
-Feature catalog entry: [Slash commands](../../feature-catalog/operations/slash-commands.md)
+Feature catalog entry: [Slash commands](../../references/feature-catalog/notes-operations-and-safety.md#slash-commands)
 
 Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 

@@ -79,7 +79,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`dictionary/meeting-custom-words.md`](../../feature-catalog/dictionary/meeting-custom-words.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Dictionary in meeting transcripts](../../feature-catalog/dictionary-word-matching.md#dictionary-in-meeting-transcripts) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -81,7 +81,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meeting-recording/quick-note.md`](../../feature-catalog/meeting-recording/quick-note.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Quick note meeting](../../feature-catalog/meeting-recording-meeting-lifecycle.md#quick-note-meeting) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

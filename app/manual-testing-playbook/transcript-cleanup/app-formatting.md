@@ -77,7 +77,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`transcript-cleanup/app-formatting.md`](../../feature-catalog/transcript-cleanup/app-formatting.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Per-app dictation formatting](../../feature-catalog/transcript-cleanup.md#per-app-dictation-formatting) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

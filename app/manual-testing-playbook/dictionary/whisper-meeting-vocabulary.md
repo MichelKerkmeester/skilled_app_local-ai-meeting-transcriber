@@ -79,7 +79,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`dictionary/whisper-meeting-vocabulary.md`](../../feature-catalog/dictionary/whisper-meeting-vocabulary.md) | Feature catalog entry with the prompt behavior, the source files and the tests |
+| [Vocabulary prompt for meeting models](../../feature-catalog/dictionary-word-matching.md#vocabulary-prompt-for-meeting-models) | Feature catalog entry with the prompt behavior, the source files and the tests |
 | [`meeting-vocabulary-tests.swift`](../../native/tests/transcriber-tests/meeting-vocabulary-tests.swift) | Automated coverage for vocabulary prompt tokens, kept separate from this replacement scenario |
 
 ---

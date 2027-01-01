@@ -31,106 +31,6 @@
   },
   {
     "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/filing/cli-folders.md",
-    "diskPath": "feature-catalog/filing/cli-folders.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/filing/filing-rules.md",
-    "diskPath": "feature-catalog/filing/filing-rules.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/filing/guarded-folder-move.md",
-    "diskPath": "feature-catalog/filing/guarded-folder-move.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/filing/notes-export-tree.md",
-    "diskPath": "feature-catalog/filing/notes-export-tree.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/filing/post-meeting-hook.md",
-    "diskPath": "feature-catalog/filing/post-meeting-hook.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/improvement/cli-capabilities.md",
-    "diskPath": "feature-catalog/improvement/cli-capabilities.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/improvement/meeting-improvement.md",
-    "diskPath": "feature-catalog/improvement/meeting-improvement.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/improvement/structure-review.md",
-    "diskPath": "feature-catalog/improvement/structure-review.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/improvement/vocabulary-review.md",
-    "diskPath": "feature-catalog/improvement/vocabulary-review.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/notes-and-templates/batch-resummarize.md",
-    "diskPath": "feature-catalog/notes-and-templates/batch-resummarize.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/notes-and-templates/notes-editing.md",
-    "diskPath": "feature-catalog/notes-and-templates/notes-editing.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/notes-and-templates/summary-renderer.md",
-    "diskPath": "feature-catalog/notes-and-templates/summary-renderer.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/notes-and-templates/templates-and-vocabulary.md",
-    "diskPath": "feature-catalog/notes-and-templates/templates-and-vocabulary.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/operations/library-status-check.md",
-    "diskPath": "feature-catalog/operations/library-status-check.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/operations/meeting-recaps.md",
-    "diskPath": "feature-catalog/operations/meeting-recaps.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/operations/open-action-items.md",
-    "diskPath": "feature-catalog/operations/open-action-items.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/operations/setup-to-do-list.md",
-    "diskPath": "feature-catalog/operations/setup-to-do-list.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/operations/slash-commands.md",
-    "diskPath": "feature-catalog/operations/slash-commands.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/safety/library-protections.md",
-    "diskPath": "feature-catalog/safety/library-protections.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
-    "leafResourceId": "feature-catalog/safety/privacy-and-secrets.md",
-    "diskPath": "feature-catalog/safety/privacy-and-secrets.md"
-  },
-  {
-    "workflowMode": "sk-cli--skilled-transcriber",
     "leafResourceId": "manual-testing-playbook/conversations/actions-command.md",
     "diskPath": "manual-testing-playbook/conversations/actions-command.md"
   },
@@ -398,6 +298,21 @@
     "workflowMode": "sk-cli--skilled-transcriber",
     "leafResourceId": "references/data-model.md",
     "diskPath": "references/data-model.md"
+  },
+  {
+    "workflowMode": "sk-cli--skilled-transcriber",
+    "leafResourceId": "references/feature-catalog/feature-catalog.md",
+    "diskPath": "references/feature-catalog/feature-catalog.md"
+  },
+  {
+    "workflowMode": "sk-cli--skilled-transcriber",
+    "leafResourceId": "references/feature-catalog/filing-and-improvement.md",
+    "diskPath": "references/feature-catalog/filing-and-improvement.md"
+  },
+  {
+    "workflowMode": "sk-cli--skilled-transcriber",
+    "leafResourceId": "references/feature-catalog/notes-operations-and-safety.md",
+    "diskPath": "references/feature-catalog/notes-operations-and-safety.md"
   },
   {
     "workflowMode": "sk-cli--skilled-transcriber",

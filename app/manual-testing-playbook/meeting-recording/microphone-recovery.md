@@ -81,7 +81,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meeting-recording/microphone-recovery.md`](../../feature-catalog/meeting-recording/microphone-recovery.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Microphone recovery](../../feature-catalog/meeting-recording-audio-capture.md#microphone-recovery) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -80,7 +80,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`dictation/failed-dictations.md`](../../feature-catalog/dictation/failed-dictations.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Failed dictation recovery](../../feature-catalog/dictation-history.md#failed-dictation-recovery) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

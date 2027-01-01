@@ -84,7 +84,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meeting-recording/screen-source-picker.md`](../../feature-catalog/meeting-recording/screen-source-picker.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Choose the screen to record](../../feature-catalog/meeting-recording-recording-files.md#choose-the-screen-to-record) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -75,7 +75,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`app-shell/sidebar-order.md`](../../feature-catalog/app-shell/sidebar-order.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Group and reorder sidebar rows](../../feature-catalog/app-shell-sidebar.md#group-and-reorder-sidebar-rows) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

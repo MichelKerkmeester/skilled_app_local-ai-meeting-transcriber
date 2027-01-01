@@ -77,7 +77,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`app-shell/menu-bar-menu.md`](../../feature-catalog/app-shell/menu-bar-menu.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Menu bar menu](../../feature-catalog/app-shell-menu-bar.md#menu-bar-menu) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

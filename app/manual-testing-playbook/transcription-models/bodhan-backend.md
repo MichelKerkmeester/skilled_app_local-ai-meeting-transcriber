@@ -82,7 +82,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`transcription-models/bodhan-backend.md`](../../feature-catalog/transcription-models/bodhan-backend.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Bodhan speech backend](../../feature-catalog/transcription-models-hosted-backends.md#bodhan-speech-backend) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -83,7 +83,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`computer-use/computer-use-browser.md`](../../feature-catalog/computer-use/computer-use-browser.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Browser automation](../../feature-catalog/computer-use.md#browser-automation) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

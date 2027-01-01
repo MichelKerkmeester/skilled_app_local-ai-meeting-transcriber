@@ -85,7 +85,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meetings-library/voice-match-calibration.md`](../../feature-catalog/meetings-library/voice-match-calibration.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Voice match calibration](../../feature-catalog/meetings-library-people.md#voice-match-calibration) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -14,7 +14,7 @@ version: 1.1.0.0
 These scenarios show that a local skill builds cleanly, loads when present, stays invisible when absent and can be checked with its command.
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are saved under `sk-setup--skilled-transcriber/benchmark/reports/<YYYY-MM-DD>--<subject>--<variant>/` in a `verdicts.csv` file with the header `scenario_id,verdict,reason,evidence`.
+A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome and reason are saved under `sk-setup--skilled-transcriber/manual-testing-playbook/z_benchmark/reports/<YYYY-MM-DD>--<subject>--<variant>/` in a `verdicts.csv` file with the header `scenario_id,verdict,reason,evidence`.
 
 ---
 

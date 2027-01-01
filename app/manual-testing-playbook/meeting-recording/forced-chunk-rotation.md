@@ -75,7 +75,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meeting-recording/forced-chunk-rotation.md`](../../feature-catalog/meeting-recording/forced-chunk-rotation.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Chunk cut waits for the speech end](../../feature-catalog/meeting-recording-audio-capture.md#chunk-cut-waits-for-the-speech-end) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -42,10 +42,10 @@ State what every change owes the docs: one catalog entry with anchored source an
 
 ## 2. FEATURE CATALOG AND PLAYBOOK
 
-- The feature catalog at `app/feature-catalog/` has one entry per behaviour, in 14 category folders plus the root `feature-catalog.md`.
+- The feature catalog at `app/feature-catalog/` has one entry per behaviour. Its index `feature-catalog.md` links each entry to a heading in the file of its category.
 - Each entry names its source and test files, an anchored `line <n>: <symbol>` and whether the origin is upstream or a fork feature. The anchor line must hold the symbol.
 - The app playbook at `app/manual-testing-playbook/` has one scenario per catalog entry with the same folder and file name. Its root index holds the run rules, fixtures and index. The root playbook's scenarios use the `MUE-` ids.
-- The skill catalog and playbook at `sk-cli--skilled-transcriber/feature-catalog/` and `sk-cli--skilled-transcriber/manual-testing-playbook/` cover the operator-facing skill.
+- The skill catalog and playbook at `sk-cli--skilled-transcriber/references/feature-catalog/feature-catalog.md` and `sk-cli--skilled-transcriber/manual-testing-playbook/` cover the operator-facing skill.
 - Run the catalog and playbook checkers after a source, catalog or playbook change and keep their baselines.
 
 ---

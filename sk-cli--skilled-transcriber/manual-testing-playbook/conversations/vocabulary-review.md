@@ -107,7 +107,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the run rules |
-| [`feature-catalog/improvement/vocabulary-review.md`](../../feature-catalog/improvement/vocabulary-review.md) | Feature catalog entry |
+| [Vocabulary review](../../references/feature-catalog/filing-and-improvement.md#vocabulary-review) | Feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -116,7 +116,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | `sk-cli--skilled-transcriber/scripts/vocabulary.py` | The read-only scan and the key-free export |
 | `references/templates-and-vocabulary.md` | The custom word rules and the review steps |
 
-Feature catalog entry: [Vocabulary review](../../feature-catalog/improvement/vocabulary-review.md)
+Feature catalog entry: [Vocabulary review](../../references/feature-catalog/filing-and-improvement.md#vocabulary-review)
 
 ---
 

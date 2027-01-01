@@ -76,7 +76,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`dictation/pause-media-during-dictation.md`](../../feature-catalog/dictation/pause-media-during-dictation.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Pause media during dictation](../../feature-catalog/dictation-live.md#pause-media-during-dictation) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

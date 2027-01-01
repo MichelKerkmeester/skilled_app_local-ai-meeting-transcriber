@@ -82,7 +82,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`transcription-models/mistral-backend.md`](../../feature-catalog/transcription-models/mistral-backend.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Mistral transcription](../../feature-catalog/transcription-models-hosted-backends.md#mistral-transcription) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

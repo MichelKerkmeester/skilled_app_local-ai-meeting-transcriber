@@ -78,7 +78,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`app-shell/marauders-map.md`](../../feature-catalog/app-shell/marauders-map.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Marauder's Map countdown](../../feature-catalog/app-shell-menu-bar.md#marauders-map-countdown) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

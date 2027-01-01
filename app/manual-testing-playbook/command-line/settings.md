@@ -88,7 +88,7 @@ The verdict and one line of reason. Copy no key value, path, meeting title or re
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and run rules |
-| [`command-line/settings.md`](../../feature-catalog/command-line/settings.md) | Feature catalog entry with behavior, sources and tests |
+| [Read and change app settings from the command line](../../feature-catalog/command-line-tools.md#read-and-change-app-settings-from-the-command-line) | Feature catalog entry with behavior, sources and tests |
 
 ---
 

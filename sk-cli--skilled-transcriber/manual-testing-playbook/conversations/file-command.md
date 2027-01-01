@@ -118,7 +118,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the run rules |
-| [`feature-catalog/operations/slash-commands.md`](../../feature-catalog/operations/slash-commands.md) | Feature catalog entry of the commands |
+| [Slash commands](../../references/feature-catalog/notes-operations-and-safety.md#slash-commands) | Feature catalog entry of the commands |
 
 ### Implementation And Test Anchors
 
@@ -128,7 +128,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | `references/filing.md` | The rules and the guarded move |
 | `sk-cli--skilled-transcriber/scripts/move_meetings.py` | The dry run and the move when the app has no `folders` command |
 
-Feature catalog entry: [Filing rules](../../feature-catalog/filing/filing-rules.md)
+Feature catalog entry: [Filing rules](../../references/feature-catalog/filing-and-improvement.md#filing-rules)
 
 ---
 

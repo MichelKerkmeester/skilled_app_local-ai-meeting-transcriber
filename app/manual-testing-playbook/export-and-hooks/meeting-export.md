@@ -78,7 +78,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`export-and-hooks/meeting-export.md`](../../feature-catalog/export-and-hooks/meeting-export.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Export a meeting](../../feature-catalog/export-and-hooks.md#export-a-meeting) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

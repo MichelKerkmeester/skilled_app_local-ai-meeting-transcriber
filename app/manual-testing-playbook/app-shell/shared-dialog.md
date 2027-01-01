@@ -79,7 +79,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`app-shell/shared-dialog.md`](../../feature-catalog/app-shell/shared-dialog.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Shared dialog](../../feature-catalog/app-shell-menus-and-dialogs.md#shared-dialog) | Feature catalog entry with the behavior, the source files and the tests |
 | [`app-shell/undo-after-delete.md`](undo-after-delete.md) | The scenario that checks the notice after a delete |
 
 ---

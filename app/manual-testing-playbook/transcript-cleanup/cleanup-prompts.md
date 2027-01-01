@@ -79,7 +79,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`transcript-cleanup/cleanup-prompts.md`](../../feature-catalog/transcript-cleanup/cleanup-prompts.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Cleanup prompts manager](../../feature-catalog/transcript-cleanup.md#cleanup-prompts-manager) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

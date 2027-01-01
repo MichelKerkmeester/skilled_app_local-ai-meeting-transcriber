@@ -57,7 +57,7 @@ Operators run the exact prompt and command sequence for `OPS-003` and confirm th
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/operations/open-action-items.md` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog/notes-operations-and-safety.md#open-action-items` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -66,7 +66,7 @@ Operators run the exact prompt and command sequence for `OPS-003` and confirm th
 | `sk-cli--skilled-transcriber/scripts/collect_meetings.py` | Primary implementation anchor |
 | `references/recaps-and-actions.md` | Grouping and ticking rules |
 
-Feature catalog entry: [Open action items](../../feature-catalog/operations/open-action-items.md)
+Feature catalog entry: [Open action items](../../references/feature-catalog/notes-operations-and-safety.md#open-action-items)
 
 Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 

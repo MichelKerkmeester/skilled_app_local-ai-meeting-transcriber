@@ -80,7 +80,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`dictation/floating-indicator.md`](../../feature-catalog/dictation/floating-indicator.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Floating recording indicator](../../feature-catalog/dictation-live.md#floating-recording-indicator) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -112,7 +112,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the run rules |
-| [`feature-catalog/operations/slash-commands.md`](../../feature-catalog/operations/slash-commands.md) | Feature catalog entry of the commands |
+| [Slash commands](../../references/feature-catalog/notes-operations-and-safety.md#slash-commands) | Feature catalog entry of the commands |
 
 ### Implementation And Test Anchors
 
@@ -121,7 +121,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | `commands/transcriber/recap.md` | The command under test |
 | `references/recaps-and-actions.md` | The recap order and its sources |
 
-Feature catalog entry: [Meeting recaps](../../feature-catalog/operations/meeting-recaps.md)
+Feature catalog entry: [Meeting recaps](../../references/feature-catalog/notes-operations-and-safety.md#meeting-recaps)
 
 ---
 

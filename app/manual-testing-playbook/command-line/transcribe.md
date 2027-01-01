@@ -83,7 +83,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`command-line/transcribe.md`](../../feature-catalog/command-line/transcribe.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Transcribe an audio file](../../feature-catalog/command-line-tools.md#transcribe-an-audio-file) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

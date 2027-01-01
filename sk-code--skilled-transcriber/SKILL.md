@@ -2,7 +2,7 @@
 name: sk-code-skilled-transcriber
 description: "sk-code TRANSCRIBER surface: Skilled Transcriber Swift, SwiftUI, testing, build, privacy and docs rules."
 allowed-tools: [Read, Bash, Grep, Glob]
-version: 0.1.8.1
+version: 0.1.9.0
 metadata:
   family: sk-code
 ---
@@ -129,4 +129,4 @@ The frontmatter allows `Read`, `Bash`, `Grep` and `Glob` only. The surface never
 - Changelog: `changelog/v0.1.8.1.md` (earlier entries in `changelog/`).
 - Playbook: `manual-testing-playbook/manual-testing-playbook.md`.
 - Speed measurement: `references/speed.md`.
-- Benchmark layout: `benchmark/README.md`.
+- Benchmark layout: `manual-testing-playbook/z_benchmark/README.md`.

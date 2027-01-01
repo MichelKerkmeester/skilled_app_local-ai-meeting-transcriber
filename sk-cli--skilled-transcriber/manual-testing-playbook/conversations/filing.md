@@ -113,7 +113,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the run rules |
-| [`feature-catalog/filing/filing-rules.md`](../../feature-catalog/filing/filing-rules.md) | Feature catalog entry |
+| [Filing rules](../../references/feature-catalog/filing-and-improvement.md#filing-rules) | Feature catalog entry |
 
 ### Implementation And Test Anchors
 
@@ -122,7 +122,7 @@ Record `SKIP` when a precondition is missing and name that missing part in the r
 | `references/filing.md` | The ordered standing rules and the filing procedure |
 | `sk-cli--skilled-transcriber/scripts/move_meetings.py` | The guarded move that refuses while Skilled Transcriber runs and backs up first |
 
-Feature catalog entry: [Filing rules](../../feature-catalog/filing/filing-rules.md)
+Feature catalog entry: [Filing rules](../../references/feature-catalog/filing-and-improvement.md#filing-rules)
 
 ---
 

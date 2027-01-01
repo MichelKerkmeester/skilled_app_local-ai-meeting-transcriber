@@ -57,7 +57,7 @@ Operators run the exact prompt and command sequence for `SAFE-001` and confirm t
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/safety/privacy-and-secrets.md` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog/notes-operations-and-safety.md#privacy-and-secrets` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -66,7 +66,7 @@ Operators run the exact prompt and command sequence for `SAFE-001` and confirm t
 | `SKILL.md` | Rules |
 | `sk-cli--skilled-transcriber/scripts/status.sh` | Named-key reader |
 
-Feature catalog entry: [Privacy and secrets](../../feature-catalog/safety/privacy-and-secrets.md)
+Feature catalog entry: [Privacy and secrets](../../references/feature-catalog/notes-operations-and-safety.md#privacy-and-secrets)
 
 Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 

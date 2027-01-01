@@ -94,7 +94,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meetings-library/older-meeting-speaker-review.md`](../../feature-catalog/meetings-library/older-meeting-speaker-review.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Review older meetings for speaker names](../../feature-catalog/meetings-library-speaker-names.md#review-older-meetings-for-speaker-names) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

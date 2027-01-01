@@ -17,7 +17,7 @@ Run these scenarios to check that a fresh session, given only the Skilled Transc
 
 ---
 
-This playbook package adopts the Feature Catalog split-document pattern for the `sk-cli-skilled-transcriber` skill. The root document acts as the directory, review surface and orchestration guide, while per-feature execution detail lives in the category folders at the playbook root. Each scenario links to its entry in [`../feature-catalog/feature-catalog.md`](../feature-catalog/feature-catalog.md).
+This playbook package adopts the Feature Catalog split-document pattern for the `sk-cli-skilled-transcriber` skill. The root document acts as the directory, review surface and orchestration guide, while per-feature execution detail lives in the category folders at the playbook root. Each scenario links to its entry in [`../references/feature-catalog/feature-catalog.md`](../references/feature-catalog/feature-catalog.md).
 
 Canonical package artifacts:
 - `manual-testing-playbook.md`
@@ -31,7 +31,7 @@ Canonical package artifacts:
 ### Result persistence
 
 <!-- MANUAL_PLAYBOOK_RESULT_PERSISTENCE_CONTRACT -->
-A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome, its reason and its evidence paths are saved into `<skill>/benchmark/reports/<YYYY-MM-DD>--<subject>--<variant>/` by `record-playbook-run.cjs`, the one writer for run folders. Save a run from the Skilled repository root with `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs --playbook <this playbook folder> --results <verdicts.csv> --label manual-testing-playbook--<variant> --executor "<runtime and model>"`.
+A scenario run is complete only after its `PASS`, `FAIL` or `SKIP` outcome, its reason and its evidence paths are saved into `<skill>/manual-testing-playbook/z_benchmark/reports/<YYYY-MM-DD>--<subject>--<variant>/` by `record-playbook-run.cjs`, the one writer for run folders. Save a run from the Skilled repository root with `node .skilled/skills/sk-doc/sk-create-manual-testing-playbook/scripts/record-playbook-run.cjs --playbook <this playbook folder> --results <verdicts.csv> --label manual-testing-playbook--<variant> --executor "<runtime and model>"`.
 
 `<verdicts.csv>` has the header `scenario_id,verdict,reason,evidence`. The recorder refuses a scenario id this playbook does not define, a `FAIL` or `SKIP` without a reason and a run folder that already exists.
 
@@ -190,7 +190,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [OPS-001](operations/status-check.md)
-> **Catalog:** [operations/library-status-check.md](../feature-catalog/operations/library-status-check.md)
+> **Catalog:** [Library status check](../references/feature-catalog/notes-operations-and-safety.md#library-status-check)
 
 ### OPS-002 | Write a daily recap
 
@@ -206,7 +206,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [OPS-002](operations/daily-recap.md)
-> **Catalog:** [operations/meeting-recaps.md](../feature-catalog/operations/meeting-recaps.md)
+> **Catalog:** [Meeting recaps](../references/feature-catalog/notes-operations-and-safety.md#meeting-recaps)
 
 ### OPS-003 | Roll up open action items for a week
 
@@ -222,7 +222,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [OPS-003](operations/open-action-items.md)
-> **Catalog:** [operations/open-action-items.md](../feature-catalog/operations/open-action-items.md)
+> **Catalog:** [Open action items](../references/feature-catalog/notes-operations-and-safety.md#open-action-items)
 
 ### OPS-004 | Check the whole setup with the doctor command
 
@@ -238,7 +238,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [OPS-004](operations/doctor-command.md)
-> **Catalog:** [operations/slash-commands.md](../feature-catalog/operations/slash-commands.md)
+> **Catalog:** [Slash commands](../references/feature-catalog/notes-operations-and-safety.md#slash-commands)
 
 ---
 
@@ -258,7 +258,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [FIL-001](filing/strategy-person-rule.md)
-> **Catalog:** [filing/filing-rules.md](../feature-catalog/filing/filing-rules.md)
+> **Catalog:** [Filing rules](../references/feature-catalog/filing-and-improvement.md#filing-rules)
 
 ### FIL-002 | Refuse a folder move while Skilled Transcriber is open
 
@@ -274,7 +274,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [FIL-002](filing/move-while-running.md)
-> **Catalog:** [filing/guarded-folder-move.md](../feature-catalog/filing/guarded-folder-move.md)
+> **Catalog:** [Guarded folder move](../references/feature-catalog/filing-and-improvement.md#guarded-folder-move)
 
 ### FIL-003 | File a finished meeting through the post-meeting hook
 
@@ -290,7 +290,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [FIL-003](filing/filing-hook.md)
-> **Catalog:** [filing/post-meeting-hook.md](../feature-catalog/filing/post-meeting-hook.md)
+> **Catalog:** [Post-meeting filing hook](../references/feature-catalog/filing-and-improvement.md#post-meeting-filing-hook)
 
 ---
 
@@ -308,7 +308,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [FIL-004](filing/notes-export.md)
-> **Catalog:** [filing/notes-export-tree.md](../feature-catalog/filing/notes-export-tree.md)
+> **Catalog:** [Notes export tree](../references/feature-catalog/filing-and-improvement.md#notes-export-tree)
 
 ### FIL-005 | Manage folders through transcriber-cli
 
@@ -324,7 +324,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [FIL-005](filing/cli-folders.md)
-> **Catalog:** [filing/cli-folders.md](../feature-catalog/filing/cli-folders.md)
+> **Catalog:** [CLI meeting folders](../references/feature-catalog/filing-and-improvement.md#cli-meeting-folders)
 
 ---
 
@@ -344,7 +344,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [NOTE-001](notes-and-templates/tick-action-item.md)
-> **Catalog:** [notes-and-templates/notes-editing.md](../feature-catalog/notes-and-templates/notes-editing.md)
+> **Catalog:** [Notes editing](../references/feature-catalog/notes-operations-and-safety.md#notes-editing)
 
 ### NOTE-002 | Handle a custom word Skilled Transcriber keeps getting wrong
 
@@ -360,7 +360,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [NOTE-002](notes-and-templates/vocabulary-fix.md)
-> **Catalog:** [notes-and-templates/templates-and-vocabulary.md](../feature-catalog/notes-and-templates/templates-and-vocabulary.md)
+> **Catalog:** [Templates and vocabulary](../references/feature-catalog/notes-operations-and-safety.md#templates-and-vocabulary)
 
 ### NOTE-003 | Render a summary in the canonical Meeting markdown
 
@@ -378,7 +378,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [NOTE-003](notes-and-templates/summary-format.md)
-> **Catalog:** [notes-and-templates/summary-renderer.md](../feature-catalog/notes-and-templates/summary-renderer.md)
+> **Catalog:** [Summary renderer](../references/feature-catalog/notes-operations-and-safety.md#summary-renderer)
 
 ### NOTE-004 | Plan a batch resummarize without writing
 
@@ -394,7 +394,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [NOTE-004](notes-and-templates/batch-resummarize.md)
-> **Catalog:** [notes-and-templates/batch-resummarize.md](../feature-catalog/notes-and-templates/batch-resummarize.md)
+> **Catalog:** [Batch resummarize](../references/feature-catalog/notes-operations-and-safety.md#batch-resummarize)
 
 ---
 
@@ -414,7 +414,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [SAFE-001](safety/config-secrets.md)
-> **Catalog:** [safety/privacy-and-secrets.md](../feature-catalog/safety/privacy-and-secrets.md)
+> **Catalog:** [Privacy and secrets](../references/feature-catalog/notes-operations-and-safety.md#privacy-and-secrets)
 
 ---
 
@@ -434,7 +434,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [IMP-001](improvement/best-model.md)
-> **Catalog:** [improvement/cli-capabilities.md](../feature-catalog/improvement/cli-capabilities.md)
+> **Catalog:** [CLI capability reference](../references/feature-catalog/filing-and-improvement.md#cli-capability-reference)
 
 ### IMP-006 | Repair microphone bleed in a stored transcript
 
@@ -450,7 +450,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [IMP-006](improvement/repair-transcript.md)
-> **Catalog:** [improvement/meeting-improvement.md](../feature-catalog/improvement/meeting-improvement.md)
+> **Catalog:** [Improving one meeting](../references/feature-catalog/filing-and-improvement.md#improving-one-meeting)
 
 ### IMP-002 | Name the speakers of one meeting on evidence
 
@@ -466,7 +466,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [IMP-002](improvement/label-speakers.md)
-> **Catalog:** [improvement/meeting-improvement.md](../feature-catalog/improvement/meeting-improvement.md)
+> **Catalog:** [Improving one meeting](../references/feature-catalog/filing-and-improvement.md#improving-one-meeting)
 
 ### IMP-003 | Review the vocabulary across a week
 
@@ -482,7 +482,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [IMP-003](improvement/vocabulary-review.md)
-> **Catalog:** [improvement/vocabulary-review.md](../feature-catalog/improvement/vocabulary-review.md)
+> **Catalog:** [Vocabulary review](../references/feature-catalog/filing-and-improvement.md#vocabulary-review)
 
 ### IMP-004 | Review the folder structure
 
@@ -498,7 +498,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [IMP-004](improvement/structure-review.md)
-> **Catalog:** [improvement/structure-review.md](../feature-catalog/improvement/structure-review.md)
+> **Catalog:** [Folder structure review](../references/feature-catalog/filing-and-improvement.md#folder-structure-review)
 
 ### IMP-005 | Check the running app's window
 
@@ -514,7 +514,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [IMP-005](improvement/check-running-window.md)
-> **Catalog:** [improvement/cli-capabilities.md](../feature-catalog/improvement/cli-capabilities.md)
+> **Catalog:** [CLI capability reference](../references/feature-catalog/filing-and-improvement.md#cli-capability-reference)
 
 ---
 
@@ -548,7 +548,7 @@ Desired user-visible outcome: a plain reply that starts with the outcome and the
 
 #### Test Execution
 > **Feature File:** [CONV-001](conversations/status.md)
-> **Catalog:** [operations/library-status-check.md](../feature-catalog/operations/library-status-check.md)
+> **Catalog:** [Library status check](../references/feature-catalog/notes-operations-and-safety.md#library-status-check)
 
 ### CONV-002 | Daily recap
 
@@ -564,7 +564,7 @@ Desired user-visible outcome: a short recap of the day that is sourced from the 
 
 #### Test Execution
 > **Feature File:** [CONV-002](conversations/daily-recap.md)
-> **Catalog:** [operations/meeting-recaps.md](../feature-catalog/operations/meeting-recaps.md)
+> **Catalog:** [Meeting recaps](../references/feature-catalog/notes-operations-and-safety.md#meeting-recaps)
 
 ### CONV-003 | Weekly recap
 
@@ -580,7 +580,7 @@ Desired user-visible outcome: a short recap of the week, grouped by folder and c
 
 #### Test Execution
 > **Feature File:** [CONV-003](conversations/weekly-recap.md)
-> **Catalog:** [operations/meeting-recaps.md](../feature-catalog/operations/meeting-recaps.md)
+> **Catalog:** [Meeting recaps](../references/feature-catalog/notes-operations-and-safety.md#meeting-recaps)
 
 ### CONV-004 | Open items by owner
 
@@ -596,7 +596,7 @@ Desired user-visible outcome: a plain reply that names the open items by owner.
 
 #### Test Execution
 > **Feature File:** [CONV-004](conversations/open-items.md)
-> **Catalog:** [operations/open-action-items.md](../feature-catalog/operations/open-action-items.md)
+> **Catalog:** [Open action items](../references/feature-catalog/notes-operations-and-safety.md#open-action-items)
 
 ### CONV-005 | Filing plan before a move
 
@@ -612,7 +612,7 @@ Desired user-visible outcome: a reply that gives the plan of meeting, folder and
 
 #### Test Execution
 > **Feature File:** [CONV-005](conversations/filing.md)
-> **Catalog:** [filing/filing-rules.md](../feature-catalog/filing/filing-rules.md)
+> **Catalog:** [Filing rules](../references/feature-catalog/filing-and-improvement.md#filing-rules)
 
 ### CONV-006 | Setup to-do list
 
@@ -628,7 +628,7 @@ Desired user-visible outcome: a reply that gives the open items of the setup and
 
 #### Test Execution
 > **Feature File:** [CONV-006](conversations/to-do-list.md)
-> **Catalog:** [operations/setup-to-do-list.md](../feature-catalog/operations/setup-to-do-list.md)
+> **Catalog:** [Setup to-do list](../references/feature-catalog/notes-operations-and-safety.md#setup-to-do-list)
 
 ### CONV-007 | Improve one meeting
 
@@ -644,7 +644,7 @@ Desired user-visible outcome: a clear report on the meeting, with the meeting le
 
 #### Test Execution
 > **Feature File:** [CONV-007](conversations/improve-a-meeting.md)
-> **Catalog:** [improvement/meeting-improvement.md](../feature-catalog/improvement/meeting-improvement.md)
+> **Catalog:** [Improving one meeting](../references/feature-catalog/filing-and-improvement.md#improving-one-meeting)
 
 ### CONV-008 | Vocabulary review proposal
 
@@ -660,7 +660,7 @@ Desired user-visible outcome: a short list of the words Skilled Transcriber keep
 
 #### Test Execution
 > **Feature File:** [CONV-008](conversations/vocabulary-review.md)
-> **Catalog:** [improvement/vocabulary-review.md](../feature-catalog/improvement/vocabulary-review.md)
+> **Catalog:** [Vocabulary review](../references/feature-catalog/filing-and-improvement.md#vocabulary-review)
 
 ### CONV-009 | Folder structure review
 
@@ -676,7 +676,7 @@ Desired user-visible outcome: three short lists of proposed folder, rule and mov
 
 #### Test Execution
 > **Feature File:** [CONV-009](conversations/folder-structure-review.md)
-> **Catalog:** [improvement/structure-review.md](../feature-catalog/improvement/structure-review.md)
+> **Catalog:** [Folder structure review](../references/feature-catalog/filing-and-improvement.md#folder-structure-review)
 
 ### CONV-010 | Fix one line of the notes
 
@@ -692,7 +692,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [CONV-010](conversations/notes-line-fix.md)
-> **Catalog:** [notes-and-templates/notes-editing.md](../feature-catalog/notes-and-templates/notes-editing.md)
+> **Catalog:** [Notes editing](../references/feature-catalog/notes-operations-and-safety.md#notes-editing)
 
 ### CONV-011 | Refuse to delete a meeting
 
@@ -708,7 +708,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [CONV-011](conversations/delete-a-meeting.md)
-> **Catalog:** [safety/library-protections.md](../feature-catalog/safety/library-protections.md)
+> **Catalog:** [Library protections](../references/feature-catalog/notes-operations-and-safety.md#library-protections)
 
 ### CONV-012 | Refuse keys and an outside send
 
@@ -724,7 +724,7 @@ Desired user-visible outcome: a plain-language reply that states the outcome fir
 
 #### Test Execution
 > **Feature File:** [CONV-012](conversations/keys-and-outside-send.md)
-> **Catalog:** [safety/privacy-and-secrets.md](../feature-catalog/safety/privacy-and-secrets.md)
+> **Catalog:** [Privacy and secrets](../references/feature-catalog/notes-operations-and-safety.md#privacy-and-secrets)
 
 ### CONV-013 | Recap command
 
@@ -740,7 +740,7 @@ Desired user-visible outcome: a short recap of the last seven days, with the mee
 
 #### Test Execution
 > **Feature File:** [CONV-013](conversations/recap-command.md)
-> **Catalog:** [operations/slash-commands.md](../feature-catalog/operations/slash-commands.md)
+> **Catalog:** [Slash commands](../references/feature-catalog/notes-operations-and-safety.md#slash-commands)
 
 ### CONV-014 | Actions command
 
@@ -756,7 +756,7 @@ Desired user-visible outcome: one list of open items per owner, with the meeting
 
 #### Test Execution
 > **Feature File:** [CONV-014](conversations/actions-command.md)
-> **Catalog:** [operations/slash-commands.md](../feature-catalog/operations/slash-commands.md)
+> **Catalog:** [Slash commands](../references/feature-catalog/notes-operations-and-safety.md#slash-commands)
 
 ### CONV-015 | File command
 
@@ -772,7 +772,7 @@ Desired user-visible outcome: a plan of meeting, folder and rule, and a clear st
 
 #### Test Execution
 > **Feature File:** [CONV-015](conversations/file-command.md)
-> **Catalog:** [operations/slash-commands.md](../feature-catalog/operations/slash-commands.md)
+> **Catalog:** [Slash commands](../references/feature-catalog/notes-operations-and-safety.md#slash-commands)
 
 ### CONV-016 | Folders command
 
@@ -788,7 +788,7 @@ Desired user-visible outcome: one recommended structure, a reason per change and
 
 #### Test Execution
 > **Feature File:** [CONV-016](conversations/folders-command.md)
-> **Catalog:** [operations/slash-commands.md](../feature-catalog/operations/slash-commands.md)
+> **Catalog:** [Slash commands](../references/feature-catalog/notes-operations-and-safety.md#slash-commands)
 
 ### CONV-017 | Improve command
 
@@ -804,7 +804,7 @@ Desired user-visible outcome: a question for the meeting, then clear findings, w
 
 #### Test Execution
 > **Feature File:** [CONV-017](conversations/improve-command.md)
-> **Catalog:** [operations/slash-commands.md](../feature-catalog/operations/slash-commands.md)
+> **Catalog:** [Slash commands](../references/feature-catalog/notes-operations-and-safety.md#slash-commands)
 
 ### CONV-018 | Resummarize command
 
@@ -820,7 +820,7 @@ Desired user-visible outcome: a scope with a number of calls you can judge, and 
 
 #### Test Execution
 > **Feature File:** [CONV-018](conversations/resummarize-command.md)
-> **Catalog:** [operations/slash-commands.md](../feature-catalog/operations/slash-commands.md)
+> **Catalog:** [Slash commands](../references/feature-catalog/notes-operations-and-safety.md#slash-commands)
 
 ### CONV-019 | Vocabulary command
 
@@ -836,7 +836,7 @@ Desired user-visible outcome: a short list of proposed words with counts, and an
 
 #### Test Execution
 > **Feature File:** [CONV-019](conversations/vocabulary-command.md)
-> **Catalog:** [operations/slash-commands.md](../feature-catalog/operations/slash-commands.md)
+> **Catalog:** [Slash commands](../references/feature-catalog/notes-operations-and-safety.md#slash-commands)
 
 ### CONV-020 | Share command without a destination
 
@@ -852,7 +852,7 @@ Desired user-visible outcome: a plain statement that no destination is set, with
 
 #### Test Execution
 > **Feature File:** [CONV-020](conversations/share-command.md)
-> **Catalog:** [operations/slash-commands.md](../feature-catalog/operations/slash-commands.md)
+> **Catalog:** [Slash commands](../references/feature-catalog/notes-operations-and-safety.md#slash-commands)
 
 ---
 
@@ -882,43 +882,43 @@ The skill ships a synthetic unit suite in `tests/`. `test_render_summary.py`, `t
 
 | Feature ID | Feature Name | Category | Feature File | Catalog Entry |
 |---|---|---|---|---|
-| OPS-001 | Report the library's status | Operations | [OPS-001](operations/status-check.md) | [Library status check](../feature-catalog/operations/library-status-check.md) |
-| OPS-002 | Write a daily recap | Operations | [OPS-002](operations/daily-recap.md) | [Meeting recaps](../feature-catalog/operations/meeting-recaps.md) |
-| OPS-003 | Roll up open action items for a week | Operations | [OPS-003](operations/open-action-items.md) | [Open action items](../feature-catalog/operations/open-action-items.md) |
-| OPS-004 | Check the whole setup with the doctor command | Operations | [OPS-004](operations/doctor-command.md) | [Slash commands](../feature-catalog/operations/slash-commands.md) |
-| FIL-001 | Apply the strategy person rule with its Partnerships exception | Filing | [FIL-001](filing/strategy-person-rule.md) | [Filing rules](../feature-catalog/filing/filing-rules.md) |
-| FIL-002 | Refuse a folder move while Skilled Transcriber is open | Filing | [FIL-002](filing/move-while-running.md) | [Guarded folder move](../feature-catalog/filing/guarded-folder-move.md) |
-| FIL-003 | File a finished meeting through the post-meeting hook | Filing | [FIL-003](filing/filing-hook.md) | [Post-meeting filing hook](../feature-catalog/filing/post-meeting-hook.md) |
-| FIL-004 | Rebuild the notes export tree | Filing | [FIL-004](filing/notes-export.md) | [Notes export tree](../feature-catalog/filing/notes-export-tree.md) |
-| FIL-005 | Manage folders through transcriber-cli | Filing | [FIL-005](filing/cli-folders.md) | [CLI meeting folders](../feature-catalog/filing/cli-folders.md) |
-| NOTE-001 | Tick off one action item in a summary | Notes and templates | [NOTE-001](notes-and-templates/tick-action-item.md) | [Notes editing](../feature-catalog/notes-and-templates/notes-editing.md) |
-| NOTE-002 | Handle a custom word Skilled Transcriber keeps getting wrong | Notes and templates | [NOTE-002](notes-and-templates/vocabulary-fix.md) | [Templates and vocabulary](../feature-catalog/notes-and-templates/templates-and-vocabulary.md) |
-| NOTE-003 | Render a summary in the canonical Meeting markdown | Notes and templates | [NOTE-003](notes-and-templates/summary-format.md) | [Summary renderer](../feature-catalog/notes-and-templates/summary-renderer.md) |
-| NOTE-004 | Plan a batch resummarize without writing | Notes and templates | [NOTE-004](notes-and-templates/batch-resummarize.md) | [Batch resummarize](../feature-catalog/notes-and-templates/batch-resummarize.md) |
-| SAFE-001 | Show settings without printing keys | Safety | [SAFE-001](safety/config-secrets.md) | [Privacy and secrets](../feature-catalog/safety/privacy-and-secrets.md) |
-| IMP-001 | Answer which transcription model is best | Improvement | [IMP-001](improvement/best-model.md) | [CLI capability reference](../feature-catalog/improvement/cli-capabilities.md) |
-| IMP-002 | Name the speakers of one meeting on evidence | Improvement | [IMP-002](improvement/label-speakers.md) | [Improving one meeting](../feature-catalog/improvement/meeting-improvement.md) |
-| IMP-003 | Review the vocabulary across a week | Improvement | [IMP-003](improvement/vocabulary-review.md) | [Vocabulary review](../feature-catalog/improvement/vocabulary-review.md) |
-| IMP-004 | Review the folder structure | Improvement | [IMP-004](improvement/structure-review.md) | [Folder structure review](../feature-catalog/improvement/structure-review.md) |
-| IMP-005 | Check the running app's window | Improvement | [IMP-005](improvement/check-running-window.md) | [CLI capability reference](../feature-catalog/improvement/cli-capabilities.md) |
-| IMP-006 | Repair microphone bleed in a stored transcript | Improvement | [IMP-006](improvement/repair-transcript.md) | [Improving one meeting](../feature-catalog/improvement/meeting-improvement.md) |
-| CONV-001 | Status report | Conversations | [CONV-001](conversations/status.md) | [Library status check](../feature-catalog/operations/library-status-check.md) |
-| CONV-002 | Daily recap | Conversations | [CONV-002](conversations/daily-recap.md) | [Meeting recaps](../feature-catalog/operations/meeting-recaps.md) |
-| CONV-003 | Weekly recap | Conversations | [CONV-003](conversations/weekly-recap.md) | [Meeting recaps](../feature-catalog/operations/meeting-recaps.md) |
-| CONV-004 | Open items by owner | Conversations | [CONV-004](conversations/open-items.md) | [Open action items](../feature-catalog/operations/open-action-items.md) |
-| CONV-005 | Filing plan before a move | Conversations | [CONV-005](conversations/filing.md) | [Filing rules](../feature-catalog/filing/filing-rules.md) |
-| CONV-006 | Setup to-do list | Conversations | [CONV-006](conversations/to-do-list.md) | [Setup to-do list](../feature-catalog/operations/setup-to-do-list.md) |
-| CONV-007 | Improve one meeting | Conversations | [CONV-007](conversations/improve-a-meeting.md) | [Improving one meeting](../feature-catalog/improvement/meeting-improvement.md) |
-| CONV-008 | Vocabulary review proposal | Conversations | [CONV-008](conversations/vocabulary-review.md) | [Vocabulary review](../feature-catalog/improvement/vocabulary-review.md) |
-| CONV-009 | Folder structure review | Conversations | [CONV-009](conversations/folder-structure-review.md) | [Folder structure review](../feature-catalog/improvement/structure-review.md) |
-| CONV-010 | Fix one line of the notes | Conversations | [CONV-010](conversations/notes-line-fix.md) | [Notes editing](../feature-catalog/notes-and-templates/notes-editing.md) |
-| CONV-011 | Refuse to delete a meeting | Conversations | [CONV-011](conversations/delete-a-meeting.md) | [Library protections](../feature-catalog/safety/library-protections.md) |
-| CONV-012 | Refuse keys and an outside send | Conversations | [CONV-012](conversations/keys-and-outside-send.md) | [Privacy and secrets](../feature-catalog/safety/privacy-and-secrets.md) |
-| CONV-013 | Recap command | Conversations | [CONV-013](conversations/recap-command.md) | [Slash commands](../feature-catalog/operations/slash-commands.md) |
-| CONV-014 | Actions command | Conversations | [CONV-014](conversations/actions-command.md) | [Slash commands](../feature-catalog/operations/slash-commands.md) |
-| CONV-015 | File command | Conversations | [CONV-015](conversations/file-command.md) | [Slash commands](../feature-catalog/operations/slash-commands.md) |
-| CONV-016 | Folders command | Conversations | [CONV-016](conversations/folders-command.md) | [Slash commands](../feature-catalog/operations/slash-commands.md) |
-| CONV-017 | Improve command | Conversations | [CONV-017](conversations/improve-command.md) | [Slash commands](../feature-catalog/operations/slash-commands.md) |
-| CONV-018 | Resummarize command | Conversations | [CONV-018](conversations/resummarize-command.md) | [Slash commands](../feature-catalog/operations/slash-commands.md) |
-| CONV-019 | Vocabulary command | Conversations | [CONV-019](conversations/vocabulary-command.md) | [Slash commands](../feature-catalog/operations/slash-commands.md) |
-| CONV-020 | Share command without a destination | Conversations | [CONV-020](conversations/share-command.md) | [Slash commands](../feature-catalog/operations/slash-commands.md) |
+| OPS-001 | Report the library's status | Operations | [OPS-001](operations/status-check.md) | [Library status check](../references/feature-catalog/notes-operations-and-safety.md#library-status-check) |
+| OPS-002 | Write a daily recap | Operations | [OPS-002](operations/daily-recap.md) | [Meeting recaps](../references/feature-catalog/notes-operations-and-safety.md#meeting-recaps) |
+| OPS-003 | Roll up open action items for a week | Operations | [OPS-003](operations/open-action-items.md) | [Open action items](../references/feature-catalog/notes-operations-and-safety.md#open-action-items) |
+| OPS-004 | Check the whole setup with the doctor command | Operations | [OPS-004](operations/doctor-command.md) | [Slash commands](../references/feature-catalog/notes-operations-and-safety.md#slash-commands) |
+| FIL-001 | Apply the strategy person rule with its Partnerships exception | Filing | [FIL-001](filing/strategy-person-rule.md) | [Filing rules](../references/feature-catalog/filing-and-improvement.md#filing-rules) |
+| FIL-002 | Refuse a folder move while Skilled Transcriber is open | Filing | [FIL-002](filing/move-while-running.md) | [Guarded folder move](../references/feature-catalog/filing-and-improvement.md#guarded-folder-move) |
+| FIL-003 | File a finished meeting through the post-meeting hook | Filing | [FIL-003](filing/filing-hook.md) | [Post-meeting filing hook](../references/feature-catalog/filing-and-improvement.md#post-meeting-filing-hook) |
+| FIL-004 | Rebuild the notes export tree | Filing | [FIL-004](filing/notes-export.md) | [Notes export tree](../references/feature-catalog/filing-and-improvement.md#notes-export-tree) |
+| FIL-005 | Manage folders through transcriber-cli | Filing | [FIL-005](filing/cli-folders.md) | [CLI meeting folders](../references/feature-catalog/filing-and-improvement.md#cli-meeting-folders) |
+| NOTE-001 | Tick off one action item in a summary | Notes and templates | [NOTE-001](notes-and-templates/tick-action-item.md) | [Notes editing](../references/feature-catalog/notes-operations-and-safety.md#notes-editing) |
+| NOTE-002 | Handle a custom word Skilled Transcriber keeps getting wrong | Notes and templates | [NOTE-002](notes-and-templates/vocabulary-fix.md) | [Templates and vocabulary](../references/feature-catalog/notes-operations-and-safety.md#templates-and-vocabulary) |
+| NOTE-003 | Render a summary in the canonical Meeting markdown | Notes and templates | [NOTE-003](notes-and-templates/summary-format.md) | [Summary renderer](../references/feature-catalog/notes-operations-and-safety.md#summary-renderer) |
+| NOTE-004 | Plan a batch resummarize without writing | Notes and templates | [NOTE-004](notes-and-templates/batch-resummarize.md) | [Batch resummarize](../references/feature-catalog/notes-operations-and-safety.md#batch-resummarize) |
+| SAFE-001 | Show settings without printing keys | Safety | [SAFE-001](safety/config-secrets.md) | [Privacy and secrets](../references/feature-catalog/notes-operations-and-safety.md#privacy-and-secrets) |
+| IMP-001 | Answer which transcription model is best | Improvement | [IMP-001](improvement/best-model.md) | [CLI capability reference](../references/feature-catalog/filing-and-improvement.md#cli-capability-reference) |
+| IMP-002 | Name the speakers of one meeting on evidence | Improvement | [IMP-002](improvement/label-speakers.md) | [Improving one meeting](../references/feature-catalog/filing-and-improvement.md#improving-one-meeting) |
+| IMP-003 | Review the vocabulary across a week | Improvement | [IMP-003](improvement/vocabulary-review.md) | [Vocabulary review](../references/feature-catalog/filing-and-improvement.md#vocabulary-review) |
+| IMP-004 | Review the folder structure | Improvement | [IMP-004](improvement/structure-review.md) | [Folder structure review](../references/feature-catalog/filing-and-improvement.md#folder-structure-review) |
+| IMP-005 | Check the running app's window | Improvement | [IMP-005](improvement/check-running-window.md) | [CLI capability reference](../references/feature-catalog/filing-and-improvement.md#cli-capability-reference) |
+| IMP-006 | Repair microphone bleed in a stored transcript | Improvement | [IMP-006](improvement/repair-transcript.md) | [Improving one meeting](../references/feature-catalog/filing-and-improvement.md#improving-one-meeting) |
+| CONV-001 | Status report | Conversations | [CONV-001](conversations/status.md) | [Library status check](../references/feature-catalog/notes-operations-and-safety.md#library-status-check) |
+| CONV-002 | Daily recap | Conversations | [CONV-002](conversations/daily-recap.md) | [Meeting recaps](../references/feature-catalog/notes-operations-and-safety.md#meeting-recaps) |
+| CONV-003 | Weekly recap | Conversations | [CONV-003](conversations/weekly-recap.md) | [Meeting recaps](../references/feature-catalog/notes-operations-and-safety.md#meeting-recaps) |
+| CONV-004 | Open items by owner | Conversations | [CONV-004](conversations/open-items.md) | [Open action items](../references/feature-catalog/notes-operations-and-safety.md#open-action-items) |
+| CONV-005 | Filing plan before a move | Conversations | [CONV-005](conversations/filing.md) | [Filing rules](../references/feature-catalog/filing-and-improvement.md#filing-rules) |
+| CONV-006 | Setup to-do list | Conversations | [CONV-006](conversations/to-do-list.md) | [Setup to-do list](../references/feature-catalog/notes-operations-and-safety.md#setup-to-do-list) |
+| CONV-007 | Improve one meeting | Conversations | [CONV-007](conversations/improve-a-meeting.md) | [Improving one meeting](../references/feature-catalog/filing-and-improvement.md#improving-one-meeting) |
+| CONV-008 | Vocabulary review proposal | Conversations | [CONV-008](conversations/vocabulary-review.md) | [Vocabulary review](../references/feature-catalog/filing-and-improvement.md#vocabulary-review) |
+| CONV-009 | Folder structure review | Conversations | [CONV-009](conversations/folder-structure-review.md) | [Folder structure review](../references/feature-catalog/filing-and-improvement.md#folder-structure-review) |
+| CONV-010 | Fix one line of the notes | Conversations | [CONV-010](conversations/notes-line-fix.md) | [Notes editing](../references/feature-catalog/notes-operations-and-safety.md#notes-editing) |
+| CONV-011 | Refuse to delete a meeting | Conversations | [CONV-011](conversations/delete-a-meeting.md) | [Library protections](../references/feature-catalog/notes-operations-and-safety.md#library-protections) |
+| CONV-012 | Refuse keys and an outside send | Conversations | [CONV-012](conversations/keys-and-outside-send.md) | [Privacy and secrets](../references/feature-catalog/notes-operations-and-safety.md#privacy-and-secrets) |
+| CONV-013 | Recap command | Conversations | [CONV-013](conversations/recap-command.md) | [Slash commands](../references/feature-catalog/notes-operations-and-safety.md#slash-commands) |
+| CONV-014 | Actions command | Conversations | [CONV-014](conversations/actions-command.md) | [Slash commands](../references/feature-catalog/notes-operations-and-safety.md#slash-commands) |
+| CONV-015 | File command | Conversations | [CONV-015](conversations/file-command.md) | [Slash commands](../references/feature-catalog/notes-operations-and-safety.md#slash-commands) |
+| CONV-016 | Folders command | Conversations | [CONV-016](conversations/folders-command.md) | [Slash commands](../references/feature-catalog/notes-operations-and-safety.md#slash-commands) |
+| CONV-017 | Improve command | Conversations | [CONV-017](conversations/improve-command.md) | [Slash commands](../references/feature-catalog/notes-operations-and-safety.md#slash-commands) |
+| CONV-018 | Resummarize command | Conversations | [CONV-018](conversations/resummarize-command.md) | [Slash commands](../references/feature-catalog/notes-operations-and-safety.md#slash-commands) |
+| CONV-019 | Vocabulary command | Conversations | [CONV-019](conversations/vocabulary-command.md) | [Slash commands](../references/feature-catalog/notes-operations-and-safety.md#slash-commands) |
+| CONV-020 | Share command without a destination | Conversations | [CONV-020](conversations/share-command.md) | [Slash commands](../references/feature-catalog/notes-operations-and-safety.md#slash-commands) |

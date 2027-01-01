@@ -71,7 +71,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`command-line/skills-get.md`](../../feature-catalog/command-line/skills-get.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Get a skill](../../feature-catalog/command-line-history.md#get-a-skill) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

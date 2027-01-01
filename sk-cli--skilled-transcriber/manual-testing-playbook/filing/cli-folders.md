@@ -61,7 +61,7 @@ The output and exit status of each command, the file mode of each backup, and th
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/filing/cli-folders.md` | Feature-catalog source |
+| `../../references/feature-catalog/filing-and-improvement.md#cli-meeting-folders` | Feature-catalog source |
 | `app/native/tests/transcriber-tests/folders-command-tests.swift` | Automated synthetic coverage |
 
 ---

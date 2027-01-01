@@ -83,7 +83,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meetings-library/meeting-media.md`](../../feature-catalog/meetings-library/meeting-media.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Meeting video playback](../../feature-catalog/meetings-library-playback.md#meeting-video-playback) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

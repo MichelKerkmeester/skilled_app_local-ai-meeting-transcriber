@@ -79,7 +79,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`transcription-models/openai-dictation-backend.md`](../../feature-catalog/transcription-models/openai-dictation-backend.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [OpenAI dictation backend](../../feature-catalog/transcription-models-hosted-backends.md#openai-dictation-backend) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -103,7 +103,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meetings-library/people-page.md`](../../feature-catalog/meetings-library/people-page.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [People page](../../feature-catalog/meetings-library-people-page.md#people-page) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

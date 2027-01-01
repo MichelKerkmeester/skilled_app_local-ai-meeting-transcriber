@@ -80,7 +80,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`app-shell/dashboard-window.md`](../../feature-catalog/app-shell/dashboard-window.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Dashboard window](../../feature-catalog/app-shell-menu-bar.md#dashboard-window) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -79,7 +79,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`computer-use/computer-use-agent.md`](../../feature-catalog/computer-use/computer-use-agent.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Computer use agent](../../feature-catalog/computer-use.md#computer-use-agent) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -62,7 +62,7 @@ This scenario writes. It follows the root playbook's destructive-scenario precon
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/filing/guarded-folder-move.md` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog/filing-and-improvement.md#guarded-folder-move` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -71,7 +71,7 @@ This scenario writes. It follows the root playbook's destructive-scenario precon
 | `sk-cli--skilled-transcriber/scripts/move_meetings.py` | Primary implementation anchor |
 | `references/system-map.md` | Which changes need the app closed |
 
-Feature catalog entry: [Guarded folder move](../../feature-catalog/filing/guarded-folder-move.md)
+Feature catalog entry: [Guarded folder move](../../references/feature-catalog/filing-and-improvement.md#guarded-folder-move)
 
 Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 

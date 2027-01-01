@@ -80,8 +80,8 @@ The verdict and one line of reason. Copy no transcript, note text, name, URL tex
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meeting-detection/auto-stop-meeting.md`](../../feature-catalog/meeting-detection/auto-stop-meeting.md) | Feature catalog entry with the end behavior and the class table |
-| [`meeting-detection/call-end-detection.md`](../../feature-catalog/meeting-detection/call-end-detection.md) | Feature catalog entry with the per-source classes and signal table |
+| [Stop recording automatically](../../feature-catalog/meeting-detection-call-end.md#stop-recording-automatically) | Feature catalog entry with the end behavior and the class table |
+| [Call-end detection](../../feature-catalog/meeting-detection-call-end.md#call-end-detection) | Feature catalog entry with the per-source classes and signal table |
 
 ---
 

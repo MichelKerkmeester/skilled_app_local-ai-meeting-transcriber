@@ -7,6 +7,11 @@
 
 Usage: python3 -I check_playbook_scenarios.py --playbook <folder> --catalog <folder>
 Output: Findings, followed by scenario, entry and violation counts.
+
+Scenarios stand at <playbook>/<category>/<name>.md. Catalog features are H2
+headings inside <catalog>/<group>.md files. Each scenario links
+to its catalog entry with ../../feature-catalog/<file>#<slug> in its source
+table. A scenario and a catalog entry pair up through that link.
 """
 from __future__ import annotations
 
@@ -62,6 +67,9 @@ _KEY_PATTERNS = (
 )
 _HOME_RE = re.compile(r"/(?:Users|home)/[^\s]+")
 _SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
+_CATALOG_LINK_RE = re.compile(
+    r"\.\./\.\./feature-catalog/([^)#/]+\.md)#([a-z0-9-]+)"
+)
 
 
 def _read_text(path: Path) -> str:
@@ -69,6 +77,59 @@ def _read_text(path: Path) -> str:
         return path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return ""
+
+
+def _slugify(title: str) -> str:
+    value = title.strip().lower()
+    value = re.sub(r"[^\w\s-]", "", value, flags=re.UNICODE)
+    value = re.sub(r"[\s_]+", "-", value)
+    return value
+
+
+def _iter_headings(text: str) -> list[tuple[int, str, int]]:
+    """Return (level, title, line_index) for ATX headings outside fences."""
+    headings: list[tuple[int, str, int]] = []
+    fence_char: Optional[str] = None
+    fence_len = 0
+    for line_index, raw_line in enumerate(text.splitlines()):
+        stripped = raw_line.lstrip()
+        fence_match = re.match(r"^(`{3,}|~{3,})", stripped)
+        if fence_match is not None:
+            marker = fence_match.group(1)
+            if fence_char is None:
+                fence_char = marker[0]
+                fence_len = len(marker)
+                continue
+            if marker[0] == fence_char and len(marker) >= fence_len and not stripped[len(marker):].strip():
+                fence_char = None
+                fence_len = 0
+                continue
+        if fence_char is not None:
+            continue
+        heading_match = _HEADING_RE.match(raw_line)
+        if heading_match is None:
+            continue
+        level = len(heading_match.group(1))
+        title = re.sub(r"\s+#+\s*$", "", heading_match.group(2)).strip()
+        headings.append((level, title, line_index))
+    return headings
+
+
+def _catalog_entry_keys(catalog: Path) -> set[tuple[str, str]]:
+    """Return every (filename, slug) pair for H2 headings in category files."""
+    keys: set[tuple[str, str]] = set()
+    try:
+        files = sorted(catalog.glob("*.md"), key=lambda p: p.name)
+    except OSError:
+        return keys
+    for path in files:
+        if path.name == "feature-catalog.md":
+            continue
+        text = _read_text(path)
+        for level, title, _line_index in _iter_headings(text):
+            if level == 2:
+                keys.add((path.name, _slugify(title)))
+    return keys
 
 
 def _headings(lines: Sequence[str]) -> list[tuple[int, int, str]]:
@@ -181,6 +242,16 @@ def _link_targets(lines: Sequence[str]) -> Iterator[str]:
             yield target
 
 
+def _catalog_links(lines: Sequence[str]) -> set[tuple[str, str]]:
+    """Extract (filename, slug) pairs from catalog links in the scenario."""
+    links: set[tuple[str, str]] = set()
+    for target in _link_targets(lines):
+        match = _CATALOG_LINK_RE.search(target)
+        if match:
+            links.add((match.group(1), match.group(2)))
+    return links
+
+
 def _has_fail_when(line: str) -> bool:
     marker = "FAIL when "
     start = line.find(marker)
@@ -194,7 +265,7 @@ def _has_fail_when(line: str) -> bool:
 def _scenario_findings(
     label: str,
     lines: Sequence[str],
-) -> tuple[list[tuple[int, str]], Optional[str]]:
+) -> tuple[list[tuple[int, str]], Optional[str], set[tuple[str, str]]]:
     findings: list[tuple[int, str]] = []
     headings = _headings(lines)
     positions = _section_positions(headings)
@@ -312,7 +383,8 @@ def _scenario_findings(
     if feature_id is None or title is None or not title.startswith(feature_id):
         findings.append((12, "missing id"))
 
-    if f"../../feature-catalog/{label}" not in set(_link_targets(lines)):
+    links = _catalog_links(lines)
+    if not links:
         findings.append((15, "missing catalog link"))
 
     # A runner changes real data, so every scenario must say how to put it back.
@@ -322,7 +394,7 @@ def _scenario_findings(
         if not any(_UNDO_RE.match(line) for line in lines[execution + 1 : end]):
             findings.append((16, "missing undo line"))
 
-    return findings, feature_id
+    return findings, feature_id, links
 
 
 def _link_findings(path: Path, lines: Sequence[str]) -> list[tuple[int, str]]:
@@ -368,11 +440,11 @@ def _content_findings(lines: Sequence[str]) -> list[tuple[int, str]]:
     return findings
 
 
-def _category_files(folder: Path) -> list[tuple[str, Path]]:
-    # Scenarios and catalog entries share one layout: <folder>/<category>/<name>.md.
+def _scenario_files(playbook: Path) -> list[tuple[str, Path]]:
+    """Scenarios stand at <playbook>/<category>/<name>.md."""
     files = [
-        (path.relative_to(folder).as_posix(), path)
-        for path in folder.glob("*/*.md")
+        (path.relative_to(playbook).as_posix(), path)
+        for path in playbook.glob("*/*.md")
         if path.is_file()
     ]
     return sorted(files, key=lambda item: item[0])
@@ -411,27 +483,38 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(f"error: not a folder: {catalog}", file=sys.stderr)
         return 2
 
-    scenarios = _category_files(playbook)
-    entries = _category_files(catalog)
-    scenario_labels = {label for label, _path in scenarios}
-    entry_labels = {label for label, _path in entries}
+    scenarios = _scenario_files(playbook)
+    catalog_keys = _catalog_entry_keys(catalog)
 
     records: list[tuple[str, int, int, str]] = []
 
     def add(label: str, check: int, message: str) -> None:
         records.append((label, check, len(records), f"{label}: {message}"))
 
-    for label, _path in entries:
-        if label not in scenario_labels:
-            add(label, 1, "no scenario")
+    # Pair scenarios and catalog entries through the catalog link of each scenario.
+    linked_keys: set[tuple[str, str]] = set()
+    scenario_links: dict[str, set[tuple[str, str]]] = {}
+    for label, path in scenarios:
+        lines = _read_text(path).splitlines()
+        links = _catalog_links(lines)
+        scenario_links[label] = links
+        linked_keys.update(links)
+
+    # Every catalog entry needs at least one scenario that links to it.
+    for filename, slug in sorted(catalog_keys):
+        if (filename, slug) not in linked_keys:
+            add(f"{filename}#{slug}", 1, "no scenario")
+
+    # Every scenario link must name a catalog entry that stands in a category file.
     for label, _path in scenarios:
-        if label not in entry_labels:
-            add(label, 2, "no catalog entry")
+        for filename, slug in sorted(scenario_links[label]):
+            if (filename, slug) not in catalog_keys:
+                add(label, 2, f"catalog link to no entry: {filename}#{slug}")
 
     scenario_ids: dict[str, str] = {}
     for label, path in scenarios:
         lines = _read_text(path).splitlines()
-        findings, feature_id = _scenario_findings(label, lines)
+        findings, feature_id, _links = _scenario_findings(label, lines)
         if feature_id is not None:
             scenario_ids[label] = feature_id
         for check, message in findings:
@@ -465,18 +548,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 add("playbook", 14, f"MUE-{number:03d}: id gap")
 
     root_file = playbook / _ROOT_NAME
+    scenario_label_set = {label for label, _ in scenarios}
     for label, path in _markdown_files(playbook):
         lines = _read_text(path).splitlines()
         for check, message in _content_findings(lines):
             add(label, check, message)
-        if path == root_file or label in scenario_labels:
+        if path == root_file or label in scenario_label_set:
             for check, message in _link_findings(path, lines):
                 add(label, check, message)
 
     records.sort(key=lambda record: (record[0], record[1], record[2]))
     for _label, _check, _order, line in records:
         print(line)
-    print(f"scenarios={len(scenarios)} entries={len(entries)} violations={len(records)}")
+    print(f"scenarios={len(scenarios)} entries={len(catalog_keys)} violations={len(records)}")
     return 1 if records else 0
 
 

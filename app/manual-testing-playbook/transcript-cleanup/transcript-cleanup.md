@@ -79,7 +79,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`transcript-cleanup/transcript-cleanup.md`](../../feature-catalog/transcript-cleanup/transcript-cleanup.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [AI transcript cleanup](../../feature-catalog/transcript-cleanup.md#ai-transcript-cleanup) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

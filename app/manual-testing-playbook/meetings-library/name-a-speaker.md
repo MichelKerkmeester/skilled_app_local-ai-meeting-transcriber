@@ -100,7 +100,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meetings-library/name-a-speaker.md`](../../feature-catalog/meetings-library/name-a-speaker.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Name a speaker](../../feature-catalog/meetings-library-speaker-names.md#name-a-speaker) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

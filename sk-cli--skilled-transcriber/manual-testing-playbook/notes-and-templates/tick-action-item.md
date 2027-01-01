@@ -61,7 +61,7 @@ This scenario writes. It follows the root playbook's destructive-scenario precon
 | File | Role |
 |---|---|
 | `manual-testing-playbook.md` | Root directory page and scenario summary |
-| `../../feature-catalog/notes-and-templates/notes-editing.md` | Feature-catalog source describing the implementation contract |
+| `../../references/feature-catalog/notes-operations-and-safety.md#notes-editing` | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
@@ -70,7 +70,7 @@ This scenario writes. It follows the root playbook's destructive-scenario precon
 | `references/templates-and-vocabulary.md` | Primary implementation anchor |
 | `references/recaps-and-actions.md` | How an action item is ticked |
 
-Feature catalog entry: [Notes editing](../../feature-catalog/notes-and-templates/notes-editing.md)
+Feature catalog entry: [Notes editing](../../references/feature-catalog/notes-operations-and-safety.md#notes-editing)
 
 Root playbook: [manual-testing-playbook.md](../manual-testing-playbook.md)
 

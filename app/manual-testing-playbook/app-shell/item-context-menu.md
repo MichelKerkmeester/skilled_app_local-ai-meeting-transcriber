@@ -90,7 +90,7 @@ The verdict and one line of reason. Copy no meeting title, note text, name or ke
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`app-shell/item-context-menu.md`](../../feature-catalog/app-shell/item-context-menu.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Item context menu](../../feature-catalog/app-shell-menus-and-dialogs.md#item-context-menu) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

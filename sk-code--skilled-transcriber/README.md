@@ -154,7 +154,7 @@ Start at the [design start page](../app/design-system/START.md).
 | `assets/recipes/` | The six design recipes |
 | `assets/checklists/`, `assets/templates/` | The checks before "done" and the page templates |
 | [`scripts/`](./scripts/README.md) | Three small checks of the routing |
-| `manual-testing-playbook/`, `benchmark/` | Scenarios and their saved results |
+| `manual-testing-playbook/` | Scenarios and their saved results under `z_benchmark/` |
 | `changelog/` | One file per version |
 
 ---

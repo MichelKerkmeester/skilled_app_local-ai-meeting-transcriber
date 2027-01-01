@@ -82,7 +82,7 @@ The verdict and one line of reason. Copy no meeting title, transcript, note text
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and run rules |
-| [`command-line/folders.md`](../../feature-catalog/command-line/folders.md) | Feature catalog entry with behavior, sources and tests |
+| [Manage meeting folders from the command line](../../feature-catalog/command-line-meetings.md#manage-meeting-folders-from-the-command-line) | Feature catalog entry with behavior, sources and tests |
 
 ---
 

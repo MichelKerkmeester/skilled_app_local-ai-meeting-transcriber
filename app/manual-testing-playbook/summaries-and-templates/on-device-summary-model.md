@@ -77,7 +77,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`summaries-and-templates/on-device-summary-model.md`](../../feature-catalog/summaries-and-templates/on-device-summary-model.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [On-device summary model](../../feature-catalog/summaries-and-templates-summary-backends.md#on-device-summary-model) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

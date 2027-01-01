@@ -90,7 +90,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meeting-recording/automatic-speaker-naming.md`](../../feature-catalog/meeting-recording/automatic-speaker-naming.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Automatic speaker naming](../../feature-catalog/meeting-recording-speakers.md#automatic-speaker-naming) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

@@ -63,7 +63,7 @@ No running triage exists. The setting has no app control, so there is no scenari
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`summaries-and-templates/summary-transcript-cap.md`](../../feature-catalog/summaries-and-templates/summary-transcript-cap.md) | Feature catalog entry with the config-key behavior, source files and tests |
+| [Transcript length guard](../../feature-catalog/summaries-and-templates-summaries.md#transcript-length-guard) | Feature catalog entry with the config-key behavior, source files and tests |
 
 ---
 

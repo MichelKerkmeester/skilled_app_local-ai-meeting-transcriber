@@ -80,7 +80,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meeting-detection/meeting-join-action.md`](../../feature-catalog/meeting-detection/meeting-join-action.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Default join action](../../feature-catalog/meeting-detection-scheduled-meetings.md#default-join-action) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

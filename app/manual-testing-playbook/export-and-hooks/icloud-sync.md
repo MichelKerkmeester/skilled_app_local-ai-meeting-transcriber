@@ -74,7 +74,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`export-and-hooks/icloud-sync.md`](../../feature-catalog/export-and-hooks/icloud-sync.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [iCloud sync](../../feature-catalog/export-and-hooks.md#icloud-sync) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

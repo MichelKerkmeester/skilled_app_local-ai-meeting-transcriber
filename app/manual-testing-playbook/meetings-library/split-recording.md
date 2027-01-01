@@ -83,8 +83,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meetings-library/split-recording.md`](../../feature-catalog/meetings-library/split-recording.md) | Feature catalog entry with the split behavior, source files and tests |
-| [`meeting-detection/call-end-detection.md`](../../feature-catalog/meeting-detection/call-end-detection.md) | Feature catalog entry with the call-end classes and boundary rules |
+| [Split a stored long recording](../../feature-catalog/meetings-library-processing.md#split-a-stored-long-recording) | Feature catalog entry with the split behavior, source files and tests |
+| [Call-end detection](../../feature-catalog/meeting-detection-call-end.md#call-end-detection) | Feature catalog entry with the call-end classes and boundary rules |
 
 ---
 

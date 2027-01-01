@@ -90,8 +90,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`app-shell/sidebar-overlay.md`](../../feature-catalog/app-shell/sidebar-overlay.md) | Feature catalog entry with the behavior, the source files and the tests |
-| [`app-shell/sidebar.md`](../../feature-catalog/app-shell/sidebar.md) | Feature catalog entry for the sidebar rows and folders |
+| [Responsive sidebar overlay](../../feature-catalog/app-shell-sidebar.md#responsive-sidebar-overlay) | Feature catalog entry with the behavior, the source files and the tests |
+| [Sidebar navigation](../../feature-catalog/app-shell-sidebar.md#sidebar-navigation) | Feature catalog entry for the sidebar rows and folders |
 
 ---
 

@@ -80,7 +80,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`transcript-cleanup/cleanup-thinking.md`](../../feature-catalog/transcript-cleanup/cleanup-thinking.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Cleanup thinking level](../../feature-catalog/transcript-cleanup.md#cleanup-thinking-level) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 

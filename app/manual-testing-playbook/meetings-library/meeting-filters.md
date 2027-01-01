@@ -88,7 +88,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 | File | Role |
 |---|---|
 | [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
-| [`meetings-library/meeting-filters.md`](../../feature-catalog/meetings-library/meeting-filters.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [Meeting list filters](../../feature-catalog/meetings-library-meetings-list.md#meeting-list-filters) | Feature catalog entry with the behavior, the source files and the tests |
 
 ---
 
