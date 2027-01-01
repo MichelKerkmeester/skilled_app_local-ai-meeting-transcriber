@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This app folder is the source of Skilled Transcriber. The app engineering rules now live in the sk-code surface at [`../sk-code--skilled-transcriber/SKILL.md`](../sk-code--skilled-transcriber/SKILL.md).
+This app folder is the source of Skilled Transcriber. The app engineering rules now live in the sk-code surface at [`../sk-code--skilled-transcriber/sk-code-app/SKILL.md`](../sk-code--skilled-transcriber/sk-code-app/SKILL.md).
 
 ## App Rules Pointer
 
@@ -8,17 +8,17 @@ Read the local mode before changing anything under `app/` or `scripts/`. Its ref
 
 | Topic | Reference |
 | --- | --- |
-| Swift, Objective-C, C, shell and Python conventions | [`sk-code--skilled-transcriber/references/swift/skilled-transcriber-swift.md`](../sk-code--skilled-transcriber/references/swift/skilled-transcriber-swift.md) |
-| Design system and tokens | [`sk-code--skilled-transcriber/references/swiftui/design-system.md`](../sk-code--skilled-transcriber/references/swiftui/design-system.md) |
-| Keeping `design-system/` current | [`sk-code--skilled-transcriber/references/swiftui/design-system-folder.md`](../sk-code--skilled-transcriber/references/swiftui/design-system-folder.md) |
-| Components and native UI | [`sk-code--skilled-transcriber/references/swiftui/components.md`](../sk-code--skilled-transcriber/references/swiftui/components.md) |
-| Settings and Finite Settings | [`sk-code--skilled-transcriber/references/swiftui/settings-and-finite.md`](../sk-code--skilled-transcriber/references/swiftui/settings-and-finite.md) |
-| Testing, gate and screenshots | [`sk-code--skilled-transcriber/references/testing/gate.md`](../sk-code--skilled-transcriber/references/testing/gate.md) |
-| Build, install and land | [`sk-code--skilled-transcriber/references/build-and-land.md`](../sk-code--skilled-transcriber/references/build-and-land.md) |
-| Privacy and public repo boundaries | [`sk-code--skilled-transcriber/references/privacy.md`](../sk-code--skilled-transcriber/references/privacy.md) |
-| Docs alignment | [`sk-code--skilled-transcriber/references/docs-alignment.md`](../sk-code--skilled-transcriber/references/docs-alignment.md) |
-| App internals | [`sk-code--skilled-transcriber/references/app-internals.md`](../sk-code--skilled-transcriber/references/app-internals.md) |
-| Debugging and verification | [`sk-code--skilled-transcriber/references/debugging.md`](../sk-code--skilled-transcriber/references/debugging.md) and [`verification.md`](../sk-code--skilled-transcriber/references/verification.md) |
+| Swift, Objective-C, C, shell and Python conventions | [`sk-code--skilled-transcriber/sk-code-app/references/swift/skilled-transcriber-swift.md`](../sk-code--skilled-transcriber/sk-code-app/references/swift/skilled-transcriber-swift.md) |
+| Design system and tokens | [`sk-code--skilled-transcriber/sk-code-app/references/swiftui/design-system.md`](../sk-code--skilled-transcriber/sk-code-app/references/swiftui/design-system.md) |
+| Keeping `design-system/` current | [`sk-code--skilled-transcriber/sk-code-app/references/swiftui/design-system-folder.md`](../sk-code--skilled-transcriber/sk-code-app/references/swiftui/design-system-folder.md) |
+| Components and native UI | [`sk-code--skilled-transcriber/sk-code-app/references/swiftui/components.md`](../sk-code--skilled-transcriber/sk-code-app/references/swiftui/components.md) |
+| Settings and Finite Settings | [`sk-code--skilled-transcriber/sk-code-app/references/swiftui/settings-and-finite.md`](../sk-code--skilled-transcriber/sk-code-app/references/swiftui/settings-and-finite.md) |
+| Testing, gate and screenshots | [`sk-code--skilled-transcriber/sk-code-app/references/testing/gate.md`](../sk-code--skilled-transcriber/sk-code-app/references/testing/gate.md) |
+| Build, install and land | [`sk-code--skilled-transcriber/sk-code-app/references/build-and-land.md`](../sk-code--skilled-transcriber/sk-code-app/references/build-and-land.md) |
+| Privacy and public repo boundaries | [`sk-code--skilled-transcriber/sk-code-app/references/privacy.md`](../sk-code--skilled-transcriber/sk-code-app/references/privacy.md) |
+| Docs alignment | [`sk-code--skilled-transcriber/sk-code-app/references/docs-alignment.md`](../sk-code--skilled-transcriber/sk-code-app/references/docs-alignment.md) |
+| App internals | [`sk-code--skilled-transcriber/sk-code-app/references/app-internals.md`](../sk-code--skilled-transcriber/sk-code-app/references/app-internals.md) |
+| Debugging and verification | [`sk-code--skilled-transcriber/sk-code-app/references/debugging.md`](../sk-code--skilled-transcriber/sk-code-app/references/debugging.md) and [`verification.md`](../sk-code--skilled-transcriber/sk-code-app/references/verification.md) |
 
 ## Design System Folder
 

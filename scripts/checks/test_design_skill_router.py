@@ -13,7 +13,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parents[2]
-SKILL_ROOT = ROOT / "sk-code--skilled-transcriber"
+SKILL_ROOT = ROOT / "sk-code--skilled-transcriber" / "sk-code-app"
 ROUTER = SKILL_ROOT / "ROUTER.md"
 
 DESIGN_REQUESTS = [

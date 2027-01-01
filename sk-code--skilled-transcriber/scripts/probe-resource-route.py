@@ -32,7 +32,7 @@ def _main() -> int:
         print(f"usage: {Path(sys.argv[0]).name} \"prompt\"", file=sys.stderr)
         return 2
     skill_root = Path(__file__).resolve().parent.parent
-    namespace = _router_namespace(skill_root / "ROUTER.md")
+    namespace = _router_namespace(skill_root / "sk-code-app" / "ROUTER.md")
     prompt = sys.argv[1]
     inventory = namespace["discover_markdown_resources"]()
     resources = namespace["select_resources_for_request"](prompt, inventory)

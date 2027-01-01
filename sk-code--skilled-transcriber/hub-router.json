@@ -1,0 +1,55 @@
+{
+  "skill": "sk-code-skilled-transcriber",
+  "version": "0.2.0.0",
+  "routerPolicy": {
+    "defaultMode": "sk-code-app",
+    "ambiguityDelta": 1,
+    "tieBreak": ["sk-code-app", "sk-code-frontend"],
+    "outcomes": {
+      "single": "routes to one packet: the mode whose vocabulary scores",
+      "orderedBundle": "clearly separate intents route to an ordered mode list",
+      "defer": "unclear or contradictory intent asks for disambiguation",
+      "surfaceBundle": "one mode leads and the other packet rides along as read-only evidence"
+    },
+    "defaultResource": [],
+    "defaultResourceSemantics": "fallback-only",
+    "defaultResourceContract": "A scored route assembles exactly the selected mode's declared resources. defaultResource is consulted only when no mode scores. This hub declares no default resource: a request that scores no mode falls back to sk-code-app, the default mode.",
+    "bundleRules": [
+      {
+        "name": "frontend-with-app-evidence",
+        "whenPrimary": "sk-code-frontend",
+        "includeSurfaces": ["sk-code-app"],
+        "outcome": "surfaceBundle"
+      }
+    ]
+  },
+  "routerSignals": {
+    "sk-code-app": {
+      "weight": 4,
+      "classes": ["sk-code-app-aliases", "sk-code-app-work", "hub-identity"],
+      "resources": ["sk-code-app/SKILL.md"]
+    },
+    "sk-code-frontend": {
+      "weight": 4,
+      "classes": ["sk-code-frontend-improve", "sk-code-frontend-look-review"],
+      "resources": ["sk-code-frontend/SKILL.md"]
+    }
+  },
+  "vocabularyClasses": {
+    "hub-identity": {
+      "keywords": ["sk-code-skilled-transcriber", "mode-registry", "hub-router", "workflowmode", "packetkind", "skilled transcriber code hub"]
+    },
+    "sk-code-app-aliases": {
+      "keywords": ["sk-code-app", "skilled transcriber app", "transcriber app", "transcribertheme", "transcriber surface", "swiftui view in the app"]
+    },
+    "sk-code-app-work": {
+      "keywords": ["implement", "build", "add feature", "change the app", "swift view", "app source", "swift", "swiftui", "debug", "broken", "crash", "bug", "fix", "failing", "failing test", "slow", "gate failure", "flake", "build error", "verify", "test", "tests", "unit test", "test suite", "gate", "app.sh", "install the app", "xcodebuild", "land the change", "privacy", "meeting-notes", "telemetry", "changelog", "feature catalog", "playbook scenario", "settings definition", "skilled transcriber setting", "design system", "component", "action panel", "colour", "color", "spacing", "copy", "words", "word", "button", "card", "icon", "picture", "preview", "badge", "token", "corner", "state", "loading", "background", "lighter", "part", "layout", "font", "padding", "label", "change the words", "screenshot render", "fixture", "docs alignment"]
+    },
+    "sk-code-frontend-improve": {
+      "keywords": ["improve this screen", "improve the screen", "improve this page", "improve the page", "improve the look of", "improve the design of", "improve the ui", "improve the visual design", "redesign the screen", "redesign the page", "redesign this screen", "redesign this page"]
+    },
+    "sk-code-frontend-look-review": {
+      "keywords": ["look good", "look wrong", "looks wrong", "looks off", "look off", "does this look right", "does this look wrong", "why does this look wrong", "how does this look", "judge the look", "visual review", "review this screen", "review this design", "critique this design", "design critique", "make this look better", "make this ui look designed", "look less generic", "looks generic", "generic design signs"]
+    }
+  }
+}

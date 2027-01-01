@@ -115,7 +115,7 @@ Every other reference loads on demand. `sk-cli--skilled-transcriber/ROUTER.md` p
 | `/transcriber:NAME` | The command file `commands/transcriber/NAME.md`, which hands over to one of the skills. `doctor` checks the whole setup |
 | `review my folder structure` | The structure review in `sk-cli--skilled-transcriber/references/filing.md` §4, which proposes and changes nothing |
 | A change to the app, a bug in it or a question about its code | `sk-code--skilled-transcriber/SKILL.md`, then the app rules in `app/AGENTS.md`. The boundaries in section 1 hold there too. The change protocol in section 2 is for the library, not for code |
-| Anything a person can see in the app: a part, page, colour, word, icon, logo or picture | The row above, and `app/design-system/` in the same commit: README, picture and lists, as `sk-code--skilled-transcriber/references/swiftui/design-system-folder.md` says. Its checks must print `issues 0` |
+| Anything a person can see in the app: a part, page, colour, word, icon, logo or picture | The row above, and `app/design-system/` in the same commit: README, picture and lists, as `sk-code--skilled-transcriber/sk-code-app/references/swiftui/design-system-folder.md` says. Its checks must print `issues 0` |
 
 ---
 

@@ -33,7 +33,7 @@ The surface detection block in `graph-metadata.json` names the path markers and 
 - Real user request: `Change how this screen looks.`
 - Prompt: `implement a SwiftUI view in the app source`
 - Expected execution process: The workspace and per-file matchers read the surface markers. `select_resources_for_request` picks `IMPLEMENTATION` and resolves its resources.
-- Expected signals: the resource probe returns `IMPLEMENTATION` and exactly the six `expected_resources` paths. Every path exists under the skill root. The per-file regression requires `TRANSCRIBER`. The workspace outputs are `TRANSCRIBER` and `null`.
+- Expected signals: the resource probe returns `IMPLEMENTATION` and exactly the six `expected_resources` paths. Every path exists under the packet root `sk-code-app/`. The per-file regression requires `TRANSCRIBER`. The workspace outputs are `TRANSCRIBER` and `null`.
 - Desired user-visible outcome: the app rules load for app work and stay out of other repositories.
 - Pass/fail: PASS only when every probe passes and the intent and resource set match exactly. FAIL for a wrong intent, a missing or extra resource, a wrong label or hint, or a missing path.
 
@@ -50,14 +50,14 @@ The surface detection block in `graph-metadata.json` names the path markers and 
 Set `SKILLED_ROOT` to the Skilled checkout. Run from the repository root.
 
 1. Check the marker list in `graph-metadata.json`. Run `node sk-code--skilled-transcriber/scripts/check-file-labels.cjs "$PWD"` and require `TRANSCRIBER` with no missing label.
-2. Run `python3 sk-code--skilled-transcriber/scripts/probe-resource-route.py "implement a SwiftUI view in the app source"`. Require `IMPLEMENTATION` and exactly the six `expected_resources`. Resolve every path under `sk-code--skilled-transcriber/`.
+2. Run `python3 sk-code--skilled-transcriber/scripts/probe-resource-route.py "implement a SwiftUI view in the app source"`. Require `IMPLEMENTATION` and exactly the six `expected_resources`. Resolve every path under `sk-code--skilled-transcriber/sk-code-app/`.
 3. Run `node sk-code--skilled-transcriber/scripts/detect-workspace-surface.cjs "$PWD"` and require `TRANSCRIBER`. Run `node sk-code--skilled-transcriber/scripts/detect-workspace-surface.cjs sk-code--skilled-transcriber/manual-testing-playbook/routing/fixtures/marker-free-workspace` and require `null`.
 4. Capture both workspace outputs, the file-label output, the route output and the path results in `<verdicts.csv>` with the header `scenario_id,verdict,reason,evidence` as recorder input.
 5. Invoke the recorder with the root persistence command and this input.
 
 ### Expected
 
-The resource probe returns `IMPLEMENTATION` and exactly the six `expected_resources` paths. Every path exists under the skill root. The per-file regression requires `TRANSCRIBER`. The workspace outputs are `TRANSCRIBER` and `null`. The recorder writes `results.csv`, `README.md` and `source.md`.
+The resource probe returns `IMPLEMENTATION` and exactly the six `expected_resources` paths. Every path exists under the packet root `sk-code-app/`. The per-file regression requires `TRANSCRIBER`. The workspace outputs are `TRANSCRIBER` and `null`. The recorder writes `results.csv`, `README.md` and `source.md`.
 
 ### Evidence
 
@@ -70,7 +70,7 @@ The scenario id, the verdict, a one-line reason and the output of each command. 
 
 ### Failure Triage
 
-1. For a wrong intent or resource set, compare `INTENT_SIGNALS` and `RESOURCE_MAP` in `ROUTER.md` with the probe output.
+1. For a wrong intent or resource set, compare `INTENT_SIGNALS` and `RESOURCE_MAP` in `sk-code-app/ROUTER.md` with the probe output.
 2. For a wrong per-file label, compare `surface_detection.pathMarkers` with the matcher output.
 3. For a wrong workspace hint, compare the markers in `graph-metadata.json` with the folder names in both workspaces and check the wiring.
 
@@ -92,7 +92,7 @@ Record `SKIP` only for a named missing Skilled plugin, `local-*` link, trusted r
 
 | File | Role |
 |---|---|
-| `ROUTER.md` | `RESOURCE_MAP["IMPLEMENTATION"]` |
+| `sk-code-app/ROUTER.md` | `RESOURCE_MAP["IMPLEMENTATION"]` |
 | `graph-metadata.json` | `surface_detection` |
 | `scripts/file-labels.json` | The files and the labels they need |
 | `scripts/probe-resource-route.py` | Executable resource-selection probe |

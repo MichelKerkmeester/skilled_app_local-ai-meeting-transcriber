@@ -129,8 +129,8 @@ One meeting shows its notes, transcript, player and people.
 
 ## Change this page
 
-- Words: [`change-words.md`](../../../../sk-code--skilled-transcriber/assets/recipes/change-words.md)
-- A picture: [`change-a-picture.md`](../../../../sk-code--skilled-transcriber/assets/recipes/change-a-picture.md)
+- Words: [`change-words.md`](../../../../sk-code--skilled-transcriber/sk-code-app/assets/recipes/change-words.md)
+- A picture: [`change-a-picture.md`](../../../../sk-code--skilled-transcriber/sk-code-app/assets/recipes/change-a-picture.md)
 
 ## More about this page
 

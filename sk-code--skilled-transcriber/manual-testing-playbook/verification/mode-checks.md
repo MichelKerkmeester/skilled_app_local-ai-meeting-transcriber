@@ -88,7 +88,7 @@ Record `SKIP` when the Skilled checkout with the validators is missing. Also rec
 
 | File | Role |
 |---|---|
-| `references/verification.md` | The checks before a completion claim |
+| `sk-code-app/references/verification.md` | The checks before a completion claim |
 | `graph-metadata.json` | The metadata under test |
 
 ---

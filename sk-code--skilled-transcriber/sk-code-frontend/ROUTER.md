@@ -1,0 +1,170 @@
+---
+title: "Frontend Surface Router"
+description: "Intent signals and resource map for the stack-agnostic frontend evidence surface."
+trigger_phrases:
+  - "frontend web surface routing"
+  - "figma to code routing"
+importance_tier: normal
+contextType: general
+version: 1.3.0.0
+router_state: active
+skill_pointer: SKILL.md
+---
+
+# Frontend Surface Router
+
+The machine router for [`SKILL.md`](./SKILL.md). The core reference is the default resource; each intent adds the web layer, the visual files or the Figma check it needs.
+
+## 1. OVERVIEW
+
+This surface holds the core in `references/frontend-practice.md`, the web layer in `references/web-markup-and-css.md`, six web topic files, three visual topic files, the guide for improving an existing screen, the generic design sign list, three mobile screen review guides, the starter token file `assets/tokens.css`, the lost-controls script `assets/scripts/check-lost-controls.cjs` and the five-pass Figma check in `references/figma-to-code.md`. Every intent loads the core. Web intents add the web layer and their topic file. The visual, motion and Figma intents add the files `RESOURCE_MAP` lists for them, without the web layer. Topic files load when the request touches their listed concern.
+
+No intent maps `assets/tokens.css`, so `RESOURCE_MAP` never emits it. Open it from a rule in `references/web-visual-values.md` that links to it, when a project has no token layer of its own.
+
+`references/workflow-implement.md`, `references/workflow-debug.md` and `references/workflow-verify.md` are links to the hub's shared doctrine, and no intent here maps them. Read them by phase: `../shared/references/phase-detection.md`, which the hub always loads, names the doctrine file that owns each phase.
+
+### Topic Files
+
+| Topic | File | Load when |
+|---|---|---|
+| Elements and attributes | [web-elements-and-attributes.md](references/web-elements-and-attributes.md) | Adding or changing a dialog, popover, disclosure, form-control attribute, or resource hint |
+| Cascade and selectors | [web-cascade-and-selectors.md](references/web-cascade-and-selectors.md) | Changing selector reach, cascade layers, specificity, or component style boundaries |
+| Layout and sizing | [web-layout-and-sizing.md](references/web-layout-and-sizing.md) | Changing stacking, containing blocks, intrinsic sizing, container queries, or scrolling |
+| Accessibility patterns | [web-accessibility-patterns.md](references/web-accessibility-patterns.md) | Changing a widget pattern, accessible name, focus behavior, live region, browser preference, or form validation and error messaging |
+| Performance and loading | [web-performance-and-loading.md](references/web-performance-and-loading.md) | Changing vitals, resource loading, image delivery, fonts, or main-thread work |
+| Internationalization | [web-internationalization.md](references/web-internationalization.md) | Changing locale, direction, bidirectional text, formatting, or translation tolerance |
+| Visual values | [web-visual-values.md](references/web-visual-values.md) | Choosing a spacing, type, weight, colour, shadow, radius or opacity value, or building a palette or token set |
+| Visual hierarchy and review | [web-visual-hierarchy.md](references/web-visual-hierarchy.md) | Fixing a screen that looks wrong, starting a new screen, designing concept screens where the mockup is the deliverable, choosing register or distinctiveness, applying UX laws, or reviewing a screen's visual quality |
+| Motion and interaction | [web-motion-and-interaction.md](references/web-motion-and-interaction.md) | Adding or tuning animation, or deciding input, touch, state and feedback behavior |
+| Improve an existing screen | [improve-existing-screen.md](references/improve-existing-screen.md) | Improving a screen that already exists, end to end |
+| Generic design signs | [generic-design-signs.md](references/generic-design-signs.md) | Checking an existing screen against the full list of signs that it looks generic or template-like |
+| Swift screen review | [mobile-swift.md](references/mobile-swift.md) | Reviewing a SwiftUI or UIKit screen for iPhone, iPad and Mac |
+| React Native and Expo screen review | [mobile-react-native-expo.md](references/mobile-react-native-expo.md) | Reviewing a React Native or Expo screen |
+| Android screen review | [mobile-android.md](references/mobile-android.md) | Reviewing a Jetpack Compose or Android XML view screen |
+
+---
+
+## 2. INTENT MODEL
+
+The keywords and weights of each intent are authored once, in the `INTENT_SIGNALS` block of section 3. Read them there. `hub-router.json` holds the same keywords in the three `code-frontend` classes and the hub `ROUTER.md` holds them in its own rows. Check 2 of `verify-router-sync.cjs` fails when the three differ.
+
+What each intent loads:
+
+- **`FRONTEND_WEB`** loads `references/frontend-practice.md` and `references/web-markup-and-css.md`.
+- **`WEB_ELEMENTS`** loads `references/frontend-practice.md`, `references/web-markup-and-css.md`, and `references/web-elements-and-attributes.md`.
+- **`WEB_CASCADE`** loads `references/frontend-practice.md`, `references/web-markup-and-css.md`, and `references/web-cascade-and-selectors.md`.
+- **`WEB_LAYOUT`** loads `references/frontend-practice.md`, `references/web-markup-and-css.md`, and `references/web-layout-and-sizing.md`.
+- **`WEB_A11Y`** loads `references/frontend-practice.md`, `references/web-markup-and-css.md`, and `references/web-accessibility-patterns.md`.
+- **`WEB_PERF`** loads `references/frontend-practice.md`, `references/web-markup-and-css.md`, and `references/web-performance-and-loading.md`.
+- **`WEB_I18N`** loads `references/frontend-practice.md`, `references/web-markup-and-css.md`, and `references/web-internationalization.md`.
+- **`WEB_VISUAL_VALUES`** loads `references/frontend-practice.md` and `references/web-visual-values.md`.
+- **`WEB_VISUAL_HIERARCHY`** loads `references/frontend-practice.md`, `references/web-visual-hierarchy.md`, `references/web-visual-values.md`, and `references/web-accessibility-patterns.md`.
+- **`WEB_MOTION`** loads `references/frontend-practice.md` and `references/web-motion-and-interaction.md`.
+- **`FIGMA_TO_CODE`** loads `references/figma-to-code.md` and `references/frontend-practice.md`.
+- **`IMPROVE_SCREEN`** loads `references/frontend-practice.md`, `references/improve-existing-screen.md`, `references/generic-design-signs.md`, `references/web-visual-hierarchy.md` and `references/web-visual-values.md`.
+- **`MOBILE_SWIFT`** loads `references/frontend-practice.md`, `references/mobile-swift.md` and `references/generic-design-signs.md`.
+- **`MOBILE_REACT_NATIVE`** loads `references/frontend-practice.md`, `references/mobile-react-native-expo.md` and `references/generic-design-signs.md`.
+- **`MOBILE_ANDROID`** loads `references/frontend-practice.md`, `references/mobile-android.md` and `references/generic-design-signs.md`.
+
+---
+
+## 3. MACHINE ROUTER
+
+```python
+DEFAULT_RESOURCE = ["references/frontend-practice.md"]
+
+INTENT_SIGNALS = {
+    "FRONTEND_WEB": {"weight": 4, "keywords": ["semantic html markup", "with css", "the stylesheet", "css file", "ui component", "frontend component", "form inputs", "form styling", "style the form"]},
+    "WEB_ELEMENTS": {"weight": 4, "keywords": ["html form autocomplete", "dialog element", "popover attribute", "modal dialog"]},
+    "WEB_CASCADE": {"weight": 4, "keywords": ["css cascade layers", "css specificity conflict"]},
+    "WEB_LAYOUT": {"weight": 4, "keywords": ["container query layout", "css stacking context", "responsive layout", "responsive grid", "css grid", "flexbox layout", "sticky header", "sticky navbar", "navbar sticky", "center a div", "vertically center", "center vertically", "scroll horizontally", "horizontal scroll", "mobile viewport", "media query"]},
+    "WEB_A11Y": {"weight": 4, "keywords": ["web accessibility pattern", "focus visible styling", "keyboard focus", "broken tab order", "accessible name", "aria live region", "focus ring accessibility", "focus outline removed", "screen reader support", "aria label missing", "alt text missing", "wcag audit", "focus trap", "accessibility issues", "accessibility review"]},
+    "WEB_PERF": {"weight": 4, "keywords": ["web font loading", "largest contentful paint", "improve lcp", "lcp regression", "core web vitals", "cumulative layout shift", "interaction to next paint", "lazy load images", "optimize images", "image optimization"]},
+    "WEB_I18N": {"weight": 4, "keywords": ["right to left layout", "bidirectional text", "rtl languages", "rtl layout", "rtl support", "i18n support"]},
+    "WEB_VISUAL_VALUES": {"weight": 4, "keywords": ["what padding should this have", "how much padding", "what font size should this be", "spacing between elements", "spacing scale", "type scale", "build a color palette", "shade ramp", "box shadow elevation", "border radius consistency", "contrast ratio failure", "grey text on colored background", "dark mode palette", "concentric border radius", "layered shadows", "shadow color on dark surface", "tabular numbers", "what should this button look like", "colour decision", "color decision", "type scale for", "font size", "colour palette", "color palette", "contrast ratio", "corner radius", "box shadow", "spacing between", "contrast of", "check the contrast", "colour contrast", "color contrast", "muted text", "dark mode toggle", "dark mode", "poor contrast", "low contrast", "text contrast"]},
+    "WEB_VISUAL_HIERARCHY": {"weight": 4, "keywords": ["ui looks off", "looks amateur", "feels cluttered", "make this look better", "make this ui look designed", "visual hierarchy", "no visual hierarchy", "nothing draws the eye", "everything competes for attention", "everything looks the same", "emphasize by de-emphasizing", "how to style a destructive button", "this page feels overwhelming", "where do i start designing", "design a new screen from scratch", "how much white space", "why does this look wrong", "does this look right", "critique this design", "design critique", "visual audit", "design review findings", "design review", "review this design", "review this screen", "ux laws", "cognitive load", "progressive disclosure", "empty state design", "look wrong", "looks wrong", "looks off", "visual review", "type hierarchy", "concept screens", "concept screen", "mockup deliverable", "screen mockups", "generic ai look", "brand or product register", "screen design", "design a screen", "design the screen", "design a new screen", "redesign the screen", "redesign the page", "design a page", "app screen", "mobile screen", "ui mockup", "screen mockup", "page mockup", "app mockup", "design mockups", "concept mockups", "home screen", "login screen", "settings screen", "profile screen", "onboarding screen", "checkout screen", "dashboard screen", "welcome screen", "search screen", "landing page", "pricing page", "settings page", "profile page", "login page", "checkout page"]},
+    "WEB_MOTION": {"weight": 4, "keywords": ["animation duration", "transition duration", "easing curve", "spring versus easing", "twelve principles of animation", "when not to animate", "response time budget", "touch target size", "hover state", "active pressed state", "disabled state styling", "button states", "transition timing", "focus-visible", "interaction states", "css animation", "css transition", "loading spinner", "hover animation", "hover effect"]},
+    "FIGMA_TO_CODE": {"weight": 4, "keywords": ["figma to code", "check built screen against figma", "compare build with figma frame", "figma frame", "figma frame check", "implement a figma design", "figma file", "from figma"]},
+    "IMPROVE_SCREEN": {"weight": 4, "keywords": ["improve this screen", "improve the screen", "improve this page", "improve the look of", "improve the design of the app", "improve the design of the screen", "improve the design of the page", "improve the design of this screen", "improve the design of this page", "improve the ui", "improve the visual design", "the about page", "the about screen", "design of the home page", "look less generic", "looks generic", "look generic", "better and less generic", "generic design signs", "spacing and colour", "spacing and color"]},
+    "MOBILE_SWIFT": {"weight": 4, "keywords": ["swiftui screen", "swiftui layout", "swiftui design", "uikit screen", "ios screen", "iphone screen", "ipad screen", "macos screen", "mac app design", "native fit on iphone"]},
+    "MOBILE_REACT_NATIVE": {"weight": 4, "keywords": ["react native screen", "react native layout", "react native design", "expo screen", "expo app design"]},
+    "MOBILE_ANDROID": {"weight": 4, "keywords": ["jetpack compose screen", "jetpack compose layout", "android screen", "android layout", "android app design"]},
+}
+
+RESOURCE_MAP = {
+    "FRONTEND_WEB": [
+        "references/frontend-practice.md",
+        "references/web-markup-and-css.md",
+    ],
+    "WEB_ELEMENTS": [
+        "references/frontend-practice.md",
+        "references/web-markup-and-css.md",
+        "references/web-elements-and-attributes.md",
+    ],
+    "WEB_CASCADE": [
+        "references/frontend-practice.md",
+        "references/web-markup-and-css.md",
+        "references/web-cascade-and-selectors.md",
+    ],
+    "WEB_LAYOUT": [
+        "references/frontend-practice.md",
+        "references/web-markup-and-css.md",
+        "references/web-layout-and-sizing.md",
+    ],
+    "WEB_A11Y": [
+        "references/frontend-practice.md",
+        "references/web-markup-and-css.md",
+        "references/web-accessibility-patterns.md",
+    ],
+    "WEB_PERF": [
+        "references/frontend-practice.md",
+        "references/web-markup-and-css.md",
+        "references/web-performance-and-loading.md",
+    ],
+    "WEB_I18N": [
+        "references/frontend-practice.md",
+        "references/web-markup-and-css.md",
+        "references/web-internationalization.md",
+    ],
+    "WEB_VISUAL_VALUES": [
+        "references/frontend-practice.md",
+        "references/web-visual-values.md",
+    ],
+    "WEB_VISUAL_HIERARCHY": [
+        "references/frontend-practice.md",
+        "references/web-visual-hierarchy.md",
+        "references/web-visual-values.md",
+        "references/web-accessibility-patterns.md",
+    ],
+    "WEB_MOTION": [
+        "references/frontend-practice.md",
+        "references/web-motion-and-interaction.md",
+    ],
+    "FIGMA_TO_CODE": [
+        "references/figma-to-code.md",
+        "references/frontend-practice.md",
+    ],
+    "IMPROVE_SCREEN": [
+        "references/frontend-practice.md",
+        "references/improve-existing-screen.md",
+        "references/generic-design-signs.md",
+        "references/web-visual-hierarchy.md",
+        "references/web-visual-values.md",
+    ],
+    "MOBILE_SWIFT": [
+        "references/frontend-practice.md",
+        "references/mobile-swift.md",
+        "references/generic-design-signs.md",
+    ],
+    "MOBILE_REACT_NATIVE": [
+        "references/frontend-practice.md",
+        "references/mobile-react-native-expo.md",
+        "references/generic-design-signs.md",
+    ],
+    "MOBILE_ANDROID": [
+        "references/frontend-practice.md",
+        "references/mobile-android.md",
+        "references/generic-design-signs.md",
+    ],
+}
+```

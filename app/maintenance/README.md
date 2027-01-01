@@ -35,7 +35,7 @@ The records move between folders only with `git mv` and stay byte-identical in t
 
 ## 3. WRAPPER COMMANDS
 
-Run every command from the repository root. The app engineering rules live in the `sk-code-skilled-transcriber` mode at `sk-code--skilled-transcriber/`, and `sk-code--skilled-transcriber/references/build-and-land.md` holds the build, install and land reference.
+Run every command from the repository root. The app engineering rules live in the `sk-code-skilled-transcriber` mode at `sk-code--skilled-transcriber/`, and `sk-code--skilled-transcriber/sk-code-app/references/build-and-land.md` holds the build, install and land reference.
 
 ```bash
 bash scripts/app.sh status

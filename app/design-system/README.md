@@ -43,7 +43,7 @@ One folder per part, page and guide opens the design system beside its code and 
 
 - A change to the app is done when this folder shows it too, in the same commit.
 - Every folder has a README. A page has at least one picture.
-- [The folder rule](../../sk-code--skilled-transcriber/references/swiftui/design-system-folder.md) says what each kind of change owes.
+- [The folder rule](../../sk-code--skilled-transcriber/sk-code-app/references/swiftui/design-system-folder.md) says what each kind of change owes.
 
 ## How a text wraps
 
@@ -56,7 +56,7 @@ One folder per part, page and guide opens the design system beside its code and 
 ## How to change a text
 
 - Start at [START.md](START.md) and open the row for your change.
-- The words recipe is [change-words.md](../../sk-code--skilled-transcriber/assets/recipes/change-words.md).
+- The words recipe is [change-words.md](../../sk-code--skilled-transcriber/sk-code-app/assets/recipes/change-words.md).
 - Edit the component page or the words file it names in the same commit as the code.
 - Never edit text between `component-pages` markers. The script writes those blocks.
 

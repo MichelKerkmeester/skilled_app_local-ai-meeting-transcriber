@@ -15,10 +15,6 @@
         "assets/templates/playbook-scenario-template.md",
         "assets/templates/swift-testing-suite-template.md",
         "assets/templates/swiftui-view-template.md",
-        "manual-testing-playbook/routing/advisor-route.md",
-        "manual-testing-playbook/routing/fixtures/marker-free-workspace/.gitkeep",
-        "manual-testing-playbook/routing/workspace-surface-routing.md",
-        "manual-testing-playbook/verification/mode-checks.md",
         "references/app-internals.md",
         "references/build-and-land.md",
         "references/debugging.md",
@@ -39,8 +35,37 @@
         "references/workflow-implement.md",
         "references/workflow-verify.md"
       ],
-      "packet": ".",
-      "workflowMode": "sk-code--skilled-transcriber"
+      "packet": "sk-code-app",
+      "workflowMode": "sk-code-app"
+    },
+    {
+      "leaves": [
+        "assets/scripts/check-lost-controls.cjs",
+        "assets/scripts/tests/check-lost-controls.test.cjs",
+        "assets/tokens.css",
+        "references/figma-to-code.md",
+        "references/frontend-practice.md",
+        "references/generic-design-signs.md",
+        "references/improve-existing-screen.md",
+        "references/mobile-android.md",
+        "references/mobile-react-native-expo.md",
+        "references/mobile-swift.md",
+        "references/web-accessibility-patterns.md",
+        "references/web-cascade-and-selectors.md",
+        "references/web-elements-and-attributes.md",
+        "references/web-internationalization.md",
+        "references/web-layout-and-sizing.md",
+        "references/web-markup-and-css.md",
+        "references/web-motion-and-interaction.md",
+        "references/web-performance-and-loading.md",
+        "references/web-visual-hierarchy.md",
+        "references/web-visual-values.md",
+        "references/workflow-debug.md",
+        "references/workflow-implement.md",
+        "references/workflow-verify.md"
+      ],
+      "packet": "sk-code-frontend",
+      "workflowMode": "sk-code-frontend"
     }
   ],
   "resourceContractVersion": 1

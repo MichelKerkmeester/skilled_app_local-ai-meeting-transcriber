@@ -70,5 +70,5 @@ The About page shows the app version, support links, licenses and acknowledgemen
 
 ## Change this page
 
-- Words: [`change-words.md`](../../../../sk-code--skilled-transcriber/assets/recipes/change-words.md)
-- Picture: [`change-a-picture.md`](../../../../sk-code--skilled-transcriber/assets/recipes/change-a-picture.md)
+- Words: [`change-words.md`](../../../../sk-code--skilled-transcriber/sk-code-app/assets/recipes/change-words.md)
+- Picture: [`change-a-picture.md`](../../../../sk-code--skilled-transcriber/sk-code-app/assets/recipes/change-a-picture.md)

@@ -38,7 +38,7 @@ version: 1.0.0.0
 | `test_check_readme_images.py` | Unit tests for `check_readme_images.py`, built with `unittest` in temporary git repositories. |
 | `test_check_design_source.py` | Planted faults the source check must find and correct code it must pass, built with `unittest`. |
 | `test_check_notice_lines.py` | Unit tests for `check_notice_lines.py`, built with `unittest` in temporary folders. |
-| `test_design_skill_router.py` | Unit tests for the design skill router in `sk-code--skilled-transcriber/ROUTER.md`, run on the router file in the repository tree. |
+| `test_design_skill_router.py` | Unit tests for the design skill router in `sk-code--skilled-transcriber/sk-code-app/ROUTER.md`, run on the router file in the repository tree. |
 | `exclusions.txt` | Paths that `convention_check.py` leaves out. |
 
 ---

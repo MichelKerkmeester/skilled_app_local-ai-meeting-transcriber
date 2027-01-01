@@ -67,5 +67,5 @@ The Models page sets the model for each job and lists every model the app can us
 
 ## Change this page
 
-- Words: [`change-words.md`](../../../../sk-code--skilled-transcriber/assets/recipes/change-words.md)
-- Picture: [`change-a-picture.md`](../../../../sk-code--skilled-transcriber/assets/recipes/change-a-picture.md)
+- Words: [`change-words.md`](../../../../sk-code--skilled-transcriber/sk-code-app/assets/recipes/change-words.md)
+- Picture: [`change-a-picture.md`](../../../../sk-code--skilled-transcriber/sk-code-app/assets/recipes/change-a-picture.md)

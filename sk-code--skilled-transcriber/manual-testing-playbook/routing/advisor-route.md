@@ -30,7 +30,7 @@ The advisor check reaches the mode through one gitignored symlink in the Skilled
 - Real user request: `Why does the gate fail?`
 - Prompt: `debug the failing Skilled Transcriber gate in the app`
 - Expected execution process: `select_resources_for_request` picks `DEBUGGING` and resolves its resources. The advisor separately scans the linked skill and names the skill.
-- Expected signals: the resource probe returns `DEBUGGING` and exactly the three `expected_resources` paths. Every path exists under the skill root. `sk-code-skilled-transcriber` appears in the recommendations.
+- Expected signals: the resource probe returns `DEBUGGING` and exactly the three `expected_resources` paths. Every path exists under the packet root `sk-code-app/`. `sk-code-skilled-transcriber` appears in the recommendations.
 - Desired user-visible outcome: the app's code rules are selected and suggested for an app problem.
 - Pass/fail: PASS if the local route matches exactly and the advisor names the skill. FAIL for a wrong intent, a missing or extra resource, a missing path or an advisor miss after the wiring is in place.
 
@@ -46,14 +46,14 @@ The advisor check reaches the mode through one gitignored symlink in the Skilled
 
 1. Confirm the shared symlink `Skilled/.skilled/skills/local-sk-code-skilled-transcriber` resolves to this folder. The scanner follows only links whose name starts with `local-`.
 2. Confirm `SPECKIT_PRIVATE_SKILL_ROOTS` contains this repository's `sk-code--skilled-transcriber` folder.
-3. Run `python3 sk-code--skilled-transcriber/scripts/probe-resource-route.py "debug the failing Skilled Transcriber gate in the app"`. Require `DEBUGGING` and exactly the three `expected_resources`. Resolve every path under `sk-code--skilled-transcriber/`.
+3. Run `python3 sk-code--skilled-transcriber/scripts/probe-resource-route.py "debug the failing Skilled Transcriber gate in the app"`. Require `DEBUGGING` and exactly the three `expected_resources`. Resolve every path under `sk-code--skilled-transcriber/sk-code-app/`.
 4. Run `node <Skilled>/.skilled/bin/skill-advisor.cjs advisor_recommend --json '{"prompt":"debug the failing Skilled Transcriber gate in the app"}' --format json` as the separate discovery check. Record the recommendation list and the wiring state.
 5. Capture the resource-probe output, the recommendation output and the wiring state in `<verdicts.csv>` with the header `scenario_id,verdict,reason,evidence` as recorder input.
 6. Invoke the recorder with the root persistence command and this input.
 
 ### Expected
 
-The resource probe returns `DEBUGGING` and exactly the three `expected_resources` paths. Every path exists under the skill root. `sk-code-skilled-transcriber` appears in the recommendations. The recorder writes `results.csv`, `README.md` and `source.md`.
+The resource probe returns `DEBUGGING` and exactly the three `expected_resources` paths. Every path exists under the packet root `sk-code-app/`. `sk-code-skilled-transcriber` appears in the recommendations. The recorder writes `results.csv`, `README.md` and `source.md`.
 
 ### Evidence
 
@@ -66,7 +66,7 @@ The scenario id, the verdict, a one-line reason and the output of each command. 
 
 ### Failure Triage
 
-1. For a wrong local route, compare `INTENT_SIGNALS` and `RESOURCE_MAP` in `ROUTER.md` with the probe output.
+1. For a wrong local route, compare `INTENT_SIGNALS` and `RESOURCE_MAP` in `sk-code-app/ROUTER.md` with the probe output.
 2. For an advisor miss, check the link and the trusted root first. Without both the scanner never sees the skill.
 3. Compare `domains` and `intent_signals` in `graph-metadata.json` with the words in the prompt.
 
@@ -88,7 +88,7 @@ Record `SKIP` for the scenario only when a named missing link or trusted root pr
 
 | File | Role |
 |---|---|
-| `ROUTER.md` | `RESOURCE_MAP["DEBUGGING"]` |
+| `sk-code-app/ROUTER.md` | `RESOURCE_MAP["DEBUGGING"]` |
 | `graph-metadata.json` | `domains` and `intent_signals` |
 | `scripts/probe-resource-route.py` | Executable resource-selection probe |
 

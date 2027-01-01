@@ -61,7 +61,7 @@ A wrong option exits `2`.
 
 ## 4. CODE STYLE
 
-The files follow the Python rules of `sk-code-skilled`: a `COMPONENT` header, numbered sections, type hints and a docstring with `Args` and `Returns` on each public function. The [Python and shell rules](../../sk-code--skilled-transcriber/references/python-and-shell.md) name what is special in this repository.
+The files follow the Python rules of `sk-code-skilled`: a `COMPONENT` header, numbered sections, type hints and a docstring with `Args` and `Returns` on each public function. The [Python and shell rules](../../sk-code--skilled-transcriber/sk-code-app/references/python-and-shell.md) name what is special in this repository.
 
 ---
 

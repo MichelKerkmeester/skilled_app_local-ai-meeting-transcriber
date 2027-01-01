@@ -6,7 +6,7 @@ Thank you for wanting to improve Skilled Transcriber. This guide covers the cont
 
 ## 1. OVERVIEW
 
-Fork the repository and clone it. The local development build, test commands, telemetry, release signing and SwiftPM cache rules live in the sk-code surface at [`../sk-code--skilled-transcriber/SKILL.md`](../sk-code--skilled-transcriber/SKILL.md). Follow [Code style](#2-code-style), sign every non-merge commit as [Commit messages](#3-commit-messages) describes, and open a pull request with the details [Pull requests](#4-pull-requests) asks for. [What to contribute](#5-what-to-contribute) lists the changes the project wants most, and [Questions and security](#6-questions-and-security) covers help and private reports.
+Fork the repository and clone it. The local development build, test commands, telemetry, release signing and SwiftPM cache rules live in the sk-code surface at [`../sk-code--skilled-transcriber/sk-code-app/SKILL.md`](../sk-code--skilled-transcriber/sk-code-app/SKILL.md). Follow [Code style](#2-code-style), sign every non-merge commit as [Commit messages](#3-commit-messages) describes, and open a pull request with the details [Pull requests](#4-pull-requests) asks for. [What to contribute](#5-what-to-contribute) lists the changes the project wants most, and [Questions and security](#6-questions-and-security) covers help and private reports.
 
 Local checks and CI verify the change. Every non-merge commit also needs a valid Developer Certificate of Origin sign-off and a pull request must disclose material AI assistance.
 
@@ -14,7 +14,7 @@ Local checks and CI verify the change. Every non-merge commit also needs a valid
 
 ## 2. CODE STYLE
 
-Follow the app's source conventions in [`../sk-code--skilled-transcriber/references/swift/skilled-transcriber-swift.md`](../sk-code--skilled-transcriber/references/swift/skilled-transcriber-swift.md) and the rules in [`AGENTS.md`](AGENTS.md). The old conventions file at [`../sk-cli--skilled-transcriber/references/code-conventions.md`](../sk-cli--skilled-transcriber/references/code-conventions.md) is a pointer to the local mode. Match the Swift and SwiftPM style of the surrounding files, keep changes focused and name new Swift files in kebab-case.
+Follow the app's source conventions in [`../sk-code--skilled-transcriber/sk-code-app/references/swift/skilled-transcriber-swift.md`](../sk-code--skilled-transcriber/sk-code-app/references/swift/skilled-transcriber-swift.md) and the rules in [`AGENTS.md`](AGENTS.md). The old conventions file at [`../sk-cli--skilled-transcriber/references/code-conventions.md`](../sk-cli--skilled-transcriber/references/code-conventions.md) is a pointer to the local mode. Match the Swift and SwiftPM style of the surrounding files, keep changes focused and name new Swift files in kebab-case.
 
 Keep the visible product naming as `Skilled Transcriber` with the short label `Transcriber`. Never rename bundle identifiers, executable names, Application Support directories, database paths or keychain identities as part of copy cleanup.
 

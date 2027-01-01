@@ -86,7 +86,7 @@ struct DesignSkillRouterTests {
     }
 
     static var routerText: String {
-        text(relativeTo: repoRoot, "sk-code--skilled-transcriber/ROUTER.md")
+        text(relativeTo: repoRoot, "sk-code--skilled-transcriber/sk-code-app/ROUTER.md")
     }
 
     /// Every quoted string in a stretch of router text.
@@ -102,7 +102,7 @@ struct DesignSkillRouterTests {
     /// repository, so the full checks run there and the planted checks run in the copy.
     /// The script mirror in scripts/checks runs the same requests on the router file.
     static var repositoryAvailable: Bool {
-        FileManager.default.fileExists(atPath: repoRoot.appendingPathComponent("sk-code--skilled-transcriber/ROUTER.md").path)
+        FileManager.default.fileExists(atPath: repoRoot.appendingPathComponent("sk-code--skilled-transcriber/sk-code-app/ROUTER.md").path)
     }
 
     /// The intent keywords a router text declares.
@@ -235,7 +235,7 @@ struct DesignSkillRouterTests {
         for entry in Self.requests {
             #expect(Self.winningIntent(for: entry.request) == "DESIGN_CHANGE", "Intent for: \(entry.request)")
             #expect(Self.winningRecipe(for: entry.request) == entry.recipe, "Recipe for: \(entry.request)")
-            #expect(FileManager.default.fileExists(atPath: Self.repoRoot.appendingPathComponent("sk-code--skilled-transcriber/" + entry.recipe).path))
+            #expect(FileManager.default.fileExists(atPath: Self.repoRoot.appendingPathComponent("sk-code--skilled-transcriber/sk-code-app/" + entry.recipe).path))
         }
     }
 
@@ -284,7 +284,7 @@ struct DesignSkillRouterTests {
     func recipesStand() {
         guard Self.repositoryAvailable else { return }
         for file in Self.recipeFiles {
-            let body = Self.text(relativeTo: Self.repoRoot, "sk-code--skilled-transcriber/" + file)
+            let body = Self.text(relativeTo: Self.repoRoot, "sk-code--skilled-transcriber/sk-code-app/" + file)
             #expect(!body.isEmpty, "Missing recipe: \(file)")
             var positions: [String.Index] = []
             for head in Self.recipeHeads {
@@ -301,11 +301,11 @@ struct DesignSkillRouterTests {
                 #expect(handOver.contains(word), "\(file) Hand over lacks \(word)")
             }
         }
-        let words = Self.text(relativeTo: Self.repoRoot, "sk-code--skilled-transcriber/assets/recipes/change-words.md")
-        for step in 1...12 {
+        let words = Self.text(relativeTo: Self.repoRoot, "sk-code--skilled-transcriber/sk-code-app/assets/recipes/change-words.md")
+        for step in 1...13 {
             #expect(words.contains("\n\(step)."), "Change words lacks step \(step)")
         }
-        #expect(!words.contains("\n13."))
+        #expect(!words.contains("\n14."))
     }
 
     @Test("The start page stands one screen and every link resolves")
@@ -337,7 +337,7 @@ struct DesignSkillRouterTests {
     func startPageLinks() {
         #expect(Self.text(relativeTo: Self.appRoot, "AGENTS.md").contains("design-system/START.md"))
         guard Self.repositoryAvailable else { return }
-        let skill = Self.text(relativeTo: Self.repoRoot, "sk-code--skilled-transcriber/SKILL.md")
+        let skill = Self.text(relativeTo: Self.repoRoot, "sk-code--skilled-transcriber/sk-code-app/SKILL.md")
         #expect(skill.contains("app/design-system/START.md"))
         for file in Self.recipeFiles {
             #expect(skill.contains((file as NSString).lastPathComponent), "Skill lacks recipe link: \(file)")

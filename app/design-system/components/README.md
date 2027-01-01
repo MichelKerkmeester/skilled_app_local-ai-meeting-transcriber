@@ -11,4 +11,4 @@ Every shared part and token file of the app, sorted by layer. Each has its own f
 
 ## Add a part
 
-Follow the [add a part recipe](../../../sk-code--skilled-transcriber/assets/recipes/add-a-part.md). The folder, its links and its lists are made by the script.
+Follow the [add a part recipe](../../../sk-code--skilled-transcriber/sk-code-app/assets/recipes/add-a-part.md). The folder, its links and its lists are made by the script.

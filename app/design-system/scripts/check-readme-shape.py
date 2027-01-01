@@ -6,7 +6,7 @@
 """Check that design system documents stay short enough to scan.
 
 The form and its limits stand in
-sk-code--skilled-transcriber/assets/templates/design-system-readme-template.md.
+sk-code--skilled-transcriber/sk-code-app/assets/templates/design-system-readme-template.md.
 The check reads the hand-written text only. Generated blocks and code are left
 out, because their length follows from the code.
 

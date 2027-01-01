@@ -1,0 +1,62 @@
+{
+  "skill": "sk-code-skilled-transcriber",
+  "version": "0.2.0.0",
+  "resourceContractVersion": 1,
+  "description": "Declarative mode registry for the sk-code-skilled-transcriber parent hub. Both packets sit on the surface axis: sk-code-app carries the Skilled Transcriber app rules and sk-code-frontend carries the pinned general frontend evidence. Each mode is read-only evidence with backendKind evidence-base and routingClass metadata, so the advisor routes the single hub identity and the hub picks the mode. Every alias of a mode must be a keyword in a hub-router.json class that mode routes on. SKILL.md section 2 names the routing authority.",
+  "discriminator": {
+    "workflowMode": "Public hub/mode key. Stable identity used by the hub router and this registry. Carried by every mode.",
+    "packetKind": "The axis discriminator: 'surface' for read-only domain-evidence packets bundled by the hub.",
+    "backendKind": "Which backend runs the mode: evidence-base for read-only surface packets."
+  },
+  "advisorRoutingContract": {
+    "routingClass": "How the advisor finds the mode. Every mode here is 'metadata' = resolved by hub membership; the advisor routes the single identity sk-code-skilled-transcriber and the hub picks the mode.",
+    "packetSkillName": "The packet's SKILL.md name. Folder equals packetSkillName for every mode.",
+    "grandfatheredFolderMismatch": "false for every mode because folder equals packetSkillName."
+  },
+  "extensions": {
+    "surface-axis": {
+      "description": "Declares the surface axis. packetKind:'surface' entries are read-only domain-evidence packets (backendKind:'evidence-base', routingClass:'metadata', mutatesWorkspace:false). sk-code-app owns the app rules of this repository. sk-code-frontend is a pinned copy another script writes; a hand edit is refused.",
+      "surfaces": ["sk-code-app", "sk-code-frontend"]
+    }
+  },
+  "modes": [
+    {
+      "workflowMode": "sk-code-app",
+      "packetKind": "surface",
+      "backendKind": "evidence-base",
+      "toolSurface": {
+        "allowed": ["Read", "Bash", "Grep", "Glob"],
+        "forbidden": ["Write", "Edit", "Task"],
+        "mutatesWorkspace": false,
+        "bashAllowlist": []
+      },
+      "packet": "sk-code-app",
+      "packetSkillName": "sk-code-app",
+      "grandfatheredFolderMismatch": false,
+      "aliases": ["skilled transcriber app", "transcribertheme", "settings definition", "failing test", "change the words"],
+      "advisorRouting": {
+        "routingClass": "metadata",
+        "packetSkillName": "sk-code-app"
+      }
+    },
+    {
+      "workflowMode": "sk-code-frontend",
+      "packetKind": "surface",
+      "backendKind": "evidence-base",
+      "toolSurface": {
+        "allowed": ["Read", "Bash", "Grep", "Glob"],
+        "forbidden": ["Write", "Edit", "Task"],
+        "mutatesWorkspace": false,
+        "bashAllowlist": []
+      },
+      "packet": "sk-code-frontend",
+      "packetSkillName": "sk-code-frontend",
+      "grandfatheredFolderMismatch": false,
+      "aliases": ["improve the design of", "improve the look of", "redesign the page", "look good", "visual review"],
+      "advisorRouting": {
+        "routingClass": "metadata",
+        "packetSkillName": "sk-code-frontend"
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "name": "sk-code-skilled-transcriber",
+  "description": "Code hub for the Skilled Transcriber app. Routes app work to the sk-code-app packet (Swift, SwiftUI, testing, build, privacy, docs and ordinary changes to one card, colour or word) and look work on an existing screen to the sk-code-frontend packet (improve, redesign or judge the look of a screen or page). Both packets are read-only evidence; the acting agent applies them.",
+  "version": "0.2.0.0",
+  "importance_tier": "high",
+  "keywords": [
+    "sk-code-skilled-transcriber",
+    "mode-registry",
+    "hub-router",
+    "workflowmode",
+    "packetkind",
+    "sk-code-app",
+    "sk-code-frontend",
+    "transcriber",
+    "swift",
+    "swiftui",
+    "code",
+    "smart-router",
+    "surface",
+    "evidence-base",
+    "design",
+    "visual review"
+  ],
+  "trigger_examples": [
+    "Fix the crash on the About page in the Skilled Transcriber app",
+    "Improve the design of the About page",
+    "Make the About screen look less generic and keep the app design rules",
+    "Which packet owns code work on the Skilled Transcriber app"
+  ],
+  "lastUpdated": "2027-01-01T00:00:00Z",
+  "supported_surfaces": [
+    "TRANSCRIBER"
+  ]
+}

@@ -1,67 +1,110 @@
 ---
 name: sk-code-skilled-transcriber
-description: "sk-code TRANSCRIBER surface: Skilled Transcriber Swift, SwiftUI, testing, build, privacy and docs rules."
+description: "Unified skill that routes sk-code-app and sk-code-frontend packets through mode-registry.json and holds no packet-local logic."
 allowed-tools: [Read, Bash, Grep, Glob]
-version: 0.1.11.0
+version: 0.2.0.0
 metadata:
   family: sk-code
 ---
 
-<!-- Keywords: Skilled Transcriber, sk-code-skilled-transcriber, sk-code, TRANSCRIBER, Swift, SwiftUI, TranscriberTheme, transcriber-cli, transcriber-cli folders, GATE_SPEED_SUITES, LocalVQE, app.sh, privacy, docs alignment -->
+<!-- Keywords: sk-code-skilled-transcriber, mode-registry, hub-router, workflowMode, packetKind, sk-code-app, sk-code-frontend, Skilled Transcriber, Swift, SwiftUI, design, visual review -->
 
-# Skilled Transcriber Surface - App Evidence
+# Skilled Transcriber Code Hub
 
-Read-only evidence for the Skilled Transcriber app fork in this repository. This surface owns the app-specific Swift, SwiftUI, testing, build, privacy, docs and script rules that the shared `sk-code` hub does not cover.
+One public skill identity, zero workflow packets and two read-only surface packets. This hub holds no packet-local logic. It routes by `workflowMode` through `mode-registry.json` and uses `hub-router.json` for router policy, signals and bundle outcomes.
 
 ---
 
 ## 1. WHEN TO USE
 
-- A task touches the Skilled Transcriber app fork, its packages, its input method sources or its build wrapper.
-- The change touches `TranscriberTheme`, `transcriberSettingDefinitions`, `transcriber-cli` or `scripts/gate-config.sh`.
-- The change touches `transcriber-cli folders`, its checked folder store, `folder_order` writer or open-app relay.
-- The task needs Skilled Transcriber build, install, privacy, docs alignment or verification rules.
+Use this skill when the request is code work on the Skilled Transcriber app in this repository and should route to one of these packets:
+
+| Packet | Kind | Use it for | Tool posture |
+|--------|------|------------|--------------|
+| `sk-code-app` | surface | All app work: Swift, SwiftUI, testing, build, privacy, docs and an ordinary change to one card, colour or word | read-only evidence-base |
+| `sk-code-frontend` | surface | Improve, redesign or judge the look of an existing screen or page | read-only evidence-base |
+
+`sk-code-app` is the default mode. When both modes apply, the rules of the project in `sk-code-app` win over the general guidance in `sk-code-frontend`, and an agent that loads `sk-code-frontend` for a screen of this app also reads the design rules of `sk-code-app`. `sk-code-frontend/` is a pinned copy of the shared frontend packet. Another script writes it. A hand edit is refused.
 
 ### When NOT to Use
 
-- Meeting-library operations (recaps, filing, templates and vocabulary): use the `sk-cli-skilled-transcriber` skill.
-- Generic Swift style, concurrency or quality standards: use the shared `sk-code-skilled` Swift surface from packet 075 Track A when present, reached through `sk-code`.
-- Review findings or author-side quality gates: use `sk-code-review` or `sk-code-quality` from the hub.
+- Meeting-library work such as recaps, filing, templates and vocabulary: use the `sk-cli-skilled-transcriber` skill.
+- Requests outside the Skilled Transcriber app and its code.
+- Mutating work inside a surface packet, because surfaces are read-only evidence bases.
 
 ---
 
 ## 2. SMART ROUTING
 
-The `sk-code` hub routes a request here when the `TRANSCRIBER` surface detection matches, through the path markers or content markers in `graph-metadata.json`.
-This surface covers `app/`, the packages under `app/native/` and `scripts/app.sh`.
-The operator-facing skill lives in `sk-cli--skilled-transcriber/` at the repository root.
-
-Read [`ROUTER.md`](./ROUTER.md) before selecting skill-local resources and open only the matched files.
-`ROUTER.md` holds the `DEFAULT_RESOURCE`, `INTENT_SIGNALS` and `RESOURCE_MAP` block and the guarded router pseudocode for all intents.
-
-Implementation and quality requests start at `references/swift/skilled-transcriber-swift.md` and the SwiftUI references under `references/swiftui/`.
-Testing, debugging and verification requests start at the references under `references/testing/`, `references/debugging.md` and `references/verification.md`.
-Build, app internals, privacy, docs alignment and the shared workflow doctrine live in the remaining files under `references/`.
-
-A request that matches no intent returns `UNKNOWN_FALLBACK` with the router checklist instead of a silent default.
-
-A design request loads one recipe from [`assets/recipes/`](./assets/recipes/) before the implementation files. The designer's front door is [`app/design-system/START.md`](../app/design-system/START.md). The six recipes are [`change-a-token.md`](./assets/recipes/change-a-token.md), [`change-words.md`](./assets/recipes/change-words.md), [`change-a-picture.md`](./assets/recipes/change-a-picture.md), [`change-a-card.md`](./assets/recipes/change-a-card.md), [`add-a-state.md`](./assets/recipes/add-a-state.md) and [`add-a-part.md`](./assets/recipes/add-a-part.md). A designer's agent loads this file, one recipe and the one component page or token table the recipe names. Look at a change with `bash scripts/app.sh look <page>`. Check it with `bash scripts/app.sh check-design`. The words of a page stand in one `<page>-copy.swift` file beside the page. Shared words stand in the `Shared` list of a page copy file where they mean the same everywhere.
-
-Three limits hold for a designer. A designer alone finishes a word, a component page and a token value inside its catalog range, after look and check pass and the before and after picture is kept. A new shared value waits for the panel phase. A card layout change goes through an agent with pictures as the judge. A red lane change stops the designer's agent.
+`hub-router.json` scores the request and selects a `workflowMode`, which `mode-registry.json` maps to its packet.
+The root [`ROUTER.md`](./ROUTER.md) selects the first resources the packet loads.
+`packetKind` identifies each packet as `workflow`, `surface` or `transport`.
+`routerPolicy` defines the available outcomes.
+It returns `single` when one mode wins.
+It returns `orderedBundle` when several modes match.
+It returns `surfaceBundle` for one mode with read-only surfaces.
+It returns `defer` when modes tie or conflict.
+Ask which mode the reader means when the router returns `defer`.
+When no mode matches, the request falls back to `sk-code-app`, the default mode.
+A packet that matches no intent returns `UNKNOWN_FALLBACK` with its router checklist.
+You run the compiled-routing directive in [`ROUTER.md`](./ROUTER.md) first.
 
 ---
 
 ## 3. HOW IT WORKS
 
-1. The advisor or the `sk-code` hub detects the `TRANSCRIBER` surface from the activation markers in `graph-metadata.json`, filed as `surface_detection` with label `TRANSCRIBER`. A bare `.swift` marker is never used. The path markers name this repository's own folders and scripts, so a workspace matches only when it holds one of those paths or sits inside one.
-2. The intent in the request selects references from the resource map above.
-3. The shared `sk-code` implement, debug and verify doctrine applies through `references/workflow-*.md`.
-4. The acting agent makes the change. This surface stays read-only evidence.
-5. Verification runs the build, the filtered gate and the checkers named in `references/verification.md`.
+### Layout
 
-### Read-only contract
+| Path | Purpose |
+|---|---|
+| `sk-code--skilled-transcriber/SKILL.md` | Hub instructions |
+| `sk-code--skilled-transcriber/README.md` | Hub overview |
+| `sk-code--skilled-transcriber/mode-registry.json` | Packet registry |
+| `sk-code--skilled-transcriber/hub-router.json` | Routing policy |
+| `sk-code--skilled-transcriber/ROUTER.md` | Stage-two control document and the hub's routing prose |
+| `sk-code--skilled-transcriber/description.json` | Hub-doctor metadata |
+| `sk-code--skilled-transcriber/graph-metadata.json` | Hub identity |
+| `sk-code--skilled-transcriber/leaf-manifest.json` | Generated leaf inventory |
+| `sk-code--skilled-transcriber/changelog/` | Hub changelogs |
+| `sk-code--skilled-transcriber/manual-testing-playbook/` | Manual test cases |
+| `sk-code--skilled-transcriber/manual-testing-playbook/z_benchmark/` | Benchmark baseline |
+| `sk-code--skilled-transcriber/scripts/` | Read-only routing probes and `repin-frontend.sh`, which renews the pinned `sk-code-frontend/` copy |
+| `sk-code--skilled-transcriber/sk-code-app/SKILL.md` | Surface packet instructions |
+| `sk-code--skilled-transcriber/sk-code-app/ROUTER.md` | Surface packet router |
+| `sk-code--skilled-transcriber/sk-code-app/README.md` | Surface overview |
+| `sk-code--skilled-transcriber/sk-code-app/references/` | Surface evidence |
+| `sk-code--skilled-transcriber/sk-code-app/assets/` | Surface assets |
+| `sk-code--skilled-transcriber/sk-code-app/changelog/` | Surface changelogs |
+| `sk-code--skilled-transcriber/sk-code-frontend/SKILL.md` | Surface packet instructions |
+| `sk-code--skilled-transcriber/sk-code-frontend/ROUTER.md` | Surface packet router |
+| `sk-code--skilled-transcriber/sk-code-frontend/README.md` | Surface overview |
+| `sk-code--skilled-transcriber/sk-code-frontend/references/` | Surface evidence |
+| `sk-code--skilled-transcriber/sk-code-frontend/assets/` | Surface assets |
+| `sk-code--skilled-transcriber/sk-code-frontend/changelog/` | Surface changelogs |
 
-The frontmatter allows `Read`, `Bash`, `Grep` and `Glob` only. The surface never edits files, never runs an install and never writes the meeting library.
+### Companion Metadata
+
+- `mode-registry.json` owns `workflowMode`, `packetKind`, `backendKind`, `toolSurface`, packet folder identity, alias phrases and `advisorRouting`.
+- `hub-router.json` owns `routerPolicy`, `routerSignals`, `vocabularyClasses` and bundle rules.
+- `ROUTER.md` is the stage-two control document.
+  - `router_state: stage1-only` keeps all stage-two collections empty and delegates to stage one.
+  - Its final `## MACHINE ROUTER` section holds the compiled-routing directive and the fallback checklist, so the hub `SKILL.md` never repeats them.
+- `description.json` owns hub-doctor metadata fields and optional hub-specific arrays.
+- `graph-metadata.json` owns the one skill-graph identity node.
+
+### Terms
+
+This is the hub's only glossary. Packets link here instead of defining routing terms of their own.
+
+| Term | Meaning |
+|------|---------|
+| `workflowMode` | The public mode key a request resolves to, `sk-code-app` or `sk-code-frontend`. |
+| `packetKind` | The axis a packet sits on. Both packets here are `surface`, read-only evidence. |
+| `backendKind` | Which backend runs the mode. Both packets are `evidence-base`. |
+| `toolSurface` | The tools a mode may use. Both packets allow `Read`, `Bash`, `Grep` and `Glob` only. |
+| `routerPolicy` | The outcomes, the default mode and the tie-breaks in `hub-router.json`. |
+| `surfaceBundle` | One mode leads and the other packet rides along as read-only evidence. |
+| `UNKNOWN_FALLBACK` | The named no-match outcome, with a disambiguation checklist, never a silent default. |
 
 ---
 
@@ -69,64 +112,33 @@ The frontmatter allows `Read`, `Bash`, `Grep` and `Glob` only. The surface never
 
 ### ALWAYS
 
-- Read the target source and its folder `README.md` before changing it.
-- Use the design-system tokens and the shared settings definitions.
-- Update `app/design-system/` in the same commit as every change a person can see, and with every new, renamed or removed part or page: README, picture and lists. Follow [`design-system-folder.md`](./references/swiftui/design-system-folder.md).
-- A new test suite needs no list: the gate runs every suite but the speed group of `GATE_SPEED_SUITES` in `scripts/gate-config.sh`.
-- Keep fixtures synthetic and never commit meeting content, names or email addresses.
-- Verify against the commit and app lane that actually ran.
-- Run the interface finder for a UI rule check: `InterfaceFinderTests` walks the pages
-  only on request, until the pages are clean. Set `TRANSCRIBER_FINDER=1` and run it through
-  the shared pool with `TRANSCRIBER_FINDER_PAGE` for one surface or without it for the full walk.
-  Read `findings.json` and `findings.md` in the folder of `TRANSCRIBER_FINDER_OUT`. Weight
-  P0 is a function out of reach, P1 a broken rule and P2 taste. Open every P1 picture and mark
-  it true or false. A reasoned exception stands in `app/native/tests/transcriber-tests/finder-exceptions.json`
-  and a stale exception fails. The seven rules, the ink roles per kind and the fact layer live in
-  `app/design-system/guides/interface-finder.md`. Facts stay Debug-only: `interfaceFact` compiles
-  to the view itself in Release.
+- Resolve the mode through `mode-registry.json`, never through a hardcoded mapping.
+- Keep mode contracts in the packets, so the hub stays routing-only.
+- Keep `SKILL.md` thin: routing, invariants and navigation only.
+- Keep every packet in `modes[]` and give every packet a `packetKind`.
+- Both packets are read-only evidence with `backendKind: "evidence-base"` and `routingClass: "metadata"`. The acting agent applies them and makes the change.
+- Keep exactly one `graph-metadata.json`, at the hub root.
+- Keep `hub-router.json` signal keys and registry `workflowMode` values bidirectionally aligned.
 
 ### NEVER
 
-- Never add a native `Menu`, menu-style `Picker`, `NSPopUpButton`, `NSMenu`, `.contextMenu` or `.popover` for a dropdown or choice list. Use `TranscriberActionPanel` for a menu. Native popovers remain for cards and editors, such as the meeting-chat citation, not for choice lists.
-- Never answer a question or show a message with a native alert or a new popover. Every question and message uses the one shared dialog, `TranscriberConfirmationCard` in `app/native/sources/native-app/design-system/organisms/dialog.swift`, reached through `transcriberDialog` or `transcriberDeleteDialog`.
-- Never hardcode colours or sizes outside the design-system tokens.
-- Never read `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Skilled Transcriber` while working on app code.
-- Never install or relaunch the app without the operator's yes.
+- Never add a second packet array such as `surfacePackets[]`.
+- Never put mutating tools on a surface packet.
+- Never add a packet-local `graph-metadata.json`.
+- Never hand-edit `sk-code-frontend/`, because it is a pinned copy another script writes. Renew it with `bash sk-code--skilled-transcriber/scripts/repin-frontend.sh` from the repository root.
 
 ### ESCALATE IF
 
-- A rule needs a machine-global write such as a Skilled symlink or a trusted-root change.
-- A change touches the database schema or user data without a backup plan.
-- A gate fails three fixes in a row for the same symptom.
+- A packet cannot be classified as `workflow` or `surface`.
+- A surface needs mutation, so it is no longer a surface evidence base.
+- Router signals, vocabulary classes and registry modes cannot be made bidirectionally consistent.
 
 ---
 
-## 5. SUCCESS CRITERIA
+## 5. REFERENCES
 
-- The changed behaviour has tests and the gate passes twice.
-- The build prints its `ok` line and the checkers stay at baseline.
-- `app/design-system/` shows the change, and its two checks print `issues 0`.
-- The feature catalog, playbook and changelog match the changed behaviour.
-- No private data, colleague name or email address enters a tracked file.
-
----
-
-## 6. INTEGRATION POINTS
-
-- Shared hub: `sk-code` reaches this surface through its `surface_detection` block and `family: sk-code`.
-- Shared workflow doctrine: `references/workflow-implement.md`, `references/workflow-debug.md` and `references/workflow-verify.md` point at the single shared source under `sk-code/shared/references/`.
-- Repository docs: `app/AGENTS.md`, `app/maintenance/README.md`, `sk-cli--skilled-transcriber/references/system-map.md` and `sk-cli--skilled-transcriber/references/history-and-open-items.md` point here.
-
----
-
-## 7. REFERENCES AND RELATED RESOURCES
-
-- Entry: `README.md`.
-- Machine router: `ROUTER.md`.
-- Detection and graph identity: `graph-metadata.json`.
-- Checklists: `assets/checklists/`.
-- Templates: `assets/templates/`.
-- Changelog: `changelog/v0.1.8.1.md` (earlier entries in `changelog/`).
-- Playbook: `manual-testing-playbook/manual-testing-playbook.md`.
-- Speed measurement: `references/speed.md`.
-- Benchmark layout: `manual-testing-playbook/z_benchmark/README.md`.
+- Mode packets: `sk-code-app/SKILL.md` and `sk-code-frontend/SKILL.md`.
+- Registry: `mode-registry.json`. Hub router: `hub-router.json`. Descriptor: `description.json`.
+- Stage declaration and compiled-routing directive: [`ROUTER.md`](./ROUTER.md).
+- Skill graph identity: `graph-metadata.json`. Generated leaf inventory: `leaf-manifest.json`.
+- Changelog: `changelog/`. Playbook: `manual-testing-playbook/`.
