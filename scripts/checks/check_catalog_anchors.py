@@ -10,9 +10,8 @@ Output: Findings, followed by entry, anchor and violation counts.
 
 The catalog holds one index file (feature-catalog.md) and one file per category
 beside it (features--<category>.md). Each feature is an H2 heading with its sections
-below it in a category file. The index links each feature with
-"See [file](features--<category>.md#<slug>)" under an H3 heading inside an
-H2 category section.
+below it in a category file. The index has one table per H2 category, and each row
+links a feature with "| [Name](features--<category>.md#<slug>) | What it does |".
 """
 from __future__ import annotations
 
@@ -25,14 +24,15 @@ from typing import Optional, Sequence
 
 
 _ANCHOR_RE = re.compile(r"^line ([0-9]+): ([A-Za-z_][A-Za-z0-9_]*)")
+_TEST_TYPES = frozenset(("Test", "Playbook", "Fixture"))
 _SEGMENT_RE = re.compile(r"^[a-z0-9-]+$")
 _UPSTREAM_RE = re.compile(r"^upstream$")
 _FEATURE_ORIGIN_RE = re.compile(r"^fork-(?:added|changed) \(([a-z0-9-]+)\)$")
 _SEPARATOR_CELL_RE = re.compile(r"^:?-+:?$")
 _LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\((<[^>]*>|[^)\s]+)(?:\s+[^)]*)?\)")
 _HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
-_SEE_LINK_RE = re.compile(
-    r"See \[([^\]]*)\]\(([a-z0-9][a-z0-9-]*\.md)(?:#([a-z0-9-]+))?\)"
+_FEATURE_ROW_RE = re.compile(
+    r"^\| \[([^\]]*)\]\(([a-z0-9][a-z0-9-]*\.md)#([a-z0-9-]+)\) \|"
 )
 
 
@@ -66,7 +66,7 @@ def _table_rows(
     lines: Sequence[str],
     heading: str,
     header: Sequence[str],
-) -> list[tuple[str, Optional[tuple[int, str]]]]:
+) -> list[tuple[str, str, Optional[tuple[int, str]]]]:
     heading_index = next(
         (
             index
@@ -94,7 +94,7 @@ def _table_rows(
     if table_index is None or _table_cells(lines[table_index]) != list(header):
         return []
 
-    rows: list[tuple[str, Optional[tuple[int, str]]]] = []
+    rows: list[tuple[str, str, Optional[tuple[int, str]]]] = []
     for line in lines[table_index + 2 : section_end]:
         if not line.startswith("|"):
             break
@@ -105,20 +105,14 @@ def _table_rows(
         role = cells[2].strip() if len(cells) >= 3 else ""
         match = _ANCHOR_RE.match(role)
         anchor = (int(match.group(1)), match.group(2)) if match else None
-        rows.append((path, anchor))
+        rows.append((path, cells[1] if len(cells) > 1 else "", anchor))
     return rows
 
 
-def _implementation_rows(
+def _source_rows(
     lines: Sequence[str],
-) -> list[tuple[str, Optional[tuple[int, str]]]]:
-    return _table_rows(lines, "### Implementation", ("File", "Layer", "Role"))
-
-
-def _test_files(lines: Sequence[str]) -> list[str]:
-    # A test row needs no anchor, but its file must exist like any other.
-    rows = _table_rows(lines, "### Validation And Tests", ("File", "Type", "Role"))
-    return [path for path, _ in rows]
+) -> list[tuple[str, str, Optional[tuple[int, str]]]]:
+    return _table_rows(lines, "### Source", ("File", "Type", "Role"))
 
 
 def _origin_lines(lines: Sequence[str]) -> list[str]:
@@ -202,28 +196,16 @@ def _iter_headings(text: str) -> list[tuple[int, str, int]]:
 
 
 def _root_entries(root_text: str) -> dict[tuple[str, str], tuple[str, str]]:
-    """Map each (catalog filename, slug) link in the index to (category slug, H3 title)."""
+    """Map each (catalog filename, slug) row of the index to (category slug, feature name)."""
     lines = root_text.splitlines()
-    headings = _iter_headings(root_text)
+    sections = {index: _slugify(title) for level, title, index in _iter_headings(root_text) if level == 2}
     result: dict[tuple[str, str], tuple[str, str]] = {}
     section = ""
-    for index, (level, title, line_index) in enumerate(headings):
-        if level == 2:
-            section = _slugify(title)
-            continue
-        if level != 3:
-            continue
-        end = len(lines)
-        for later_level, _later_title, later_index in headings[index + 1 :]:
-            if later_level <= 3:
-                end = later_index
-                break
-        block = "\n".join(lines[line_index:end])
-        for match in _SEE_LINK_RE.finditer(block):
-            filename = match.group(2)
-            slug = match.group(3) or ""
-            if slug:
-                result[(filename, slug)] = (section, title)
+    for index, line in enumerate(lines):
+        section = sections.get(index, section)
+        match = _FEATURE_ROW_RE.match(line)
+        if match is not None:
+            result[(match.group(2), match.group(3))] = (section, match.group(1))
     return result
 
 
@@ -262,7 +244,7 @@ def _category_features(
             section_lines = lines[line_index:end]
             key = (path.name, slug)
             if key in root_map:
-                category_slug, _h3_title = root_map[key]
+                category_slug, _title = root_map[key]
                 label = f"{category_slug}/{slug}"
             else:
                 label = f"{path.stem}/{slug}"
@@ -280,7 +262,9 @@ def _entry_findings(
     inventory_keys: Optional[set[str]],
     feature_names: Optional[set[str]],
 ) -> tuple[list[str], int, list[str]]:
-    rows = _implementation_rows(lines)
+    source_rows = _source_rows(lines)
+    # A test row needs no anchor, but its file must exist like any other.
+    rows = [(path, anchor) for path, kind, anchor in source_rows if kind not in _TEST_TYPES]
     anchors = sum(anchor is not None for _, anchor in rows)
     findings: list[str] = []
     if anchors == 0:
@@ -300,7 +284,7 @@ def _entry_findings(
             source_cache[file_value] = _read_text(source_path).splitlines()
         if anchor is not None:
             checked.append((file_value, anchor, source_cache[file_value]))
-    for file_value in _test_files(lines):
+    for file_value in (path for path, kind, _ in source_rows if kind in _TEST_TYPES):
         if _source_path(root, root_resolved, file_value) is None:
             bad_files.append(f"{label}: not a file: {file_value}")
     findings.extend(bad_files)
@@ -336,7 +320,7 @@ def _entry_findings(
         if not _SEGMENT_RE.fullmatch(segment):
             findings.append(f"{label}: bad path segment: {segment}")
     if entry_key not in root_linked:
-        findings.append(f"{label}: no H3 in root file")
+        findings.append(f"{label}: no row in the index")
     if inventory_keys is not None and label not in inventory_keys:
         findings.append(f"{label}: no inventory row")
     if feature_names is not None:

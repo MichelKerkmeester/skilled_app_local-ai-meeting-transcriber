@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Feature Catalog Entry Template
 
-Copy this shape for a new entry as a heading inside `app/feature-catalog/features--<category>.md`. Keep the origin line and one anchored line and symbol per source and test file.
+Copy this shape for a new entry as a heading inside `app/feature-catalog/features--<category>.md`. Keep the origin line and at least one row with a line and its symbol.
 
 ---
 
@@ -20,11 +20,11 @@ Copy this shape for a new entry as a heading inside `app/feature-catalog/feature
 
 ### Purpose
 
-Show the fields the catalog checker expects: behavior, origin, implementation table with anchors and test table with anchors.
+Show the parts the catalog checker reads: the Source table with anchors and the origin line.
 
 ### Usage
 
-Copy the Markdown block into the category file as a new H2 heading and fill each field from the code. Link the entry from `app/feature-catalog/feature-catalog.md` and add one matching playbook scenario.
+Copy the Markdown block into the category file as a new H2 heading and fill each part from the code. Add the feature to the link line at the top of that file and add one row to its category table in `app/feature-catalog/feature-catalog.md`, with one sentence of at most 160 characters. Add one matching playbook scenario.
 
 ---
 
@@ -33,20 +33,24 @@ Copy the Markdown block into the category file as a new H2 heading and fill each
 ```markdown
 ## <Feature Name>
 
-- **Behavior**: <what the feature does today>
-- **Origin**: <upstream or fork feature name>
+<What someone uses it for, in one to three short sentences. Not the sentence of the index.>
 
-### Implementation
+### How it works
 
-| File | Anchor |
-| --- | --- |
-| `native/sources/native-app/<file>.swift` | `line <n>: <symbol>` |
+- <one fact per bullet>
 
-### Tests
+### Limits
 
-| File | Anchor |
-| --- | --- |
-| `native/tests/transcriber-tests/<file>-tests.swift` | `line <n>: <symbol>` |
+- <what it does not do. Leave this part out when there is nothing to say>
+
+### Source
+
+| File | Type | Role |
+|---|---|---|
+| `native/sources/native-app/<file>.swift` | Code | line <n>: <symbol> <what it does> |
+| `native/tests/transcriber-tests/<file>-tests.swift` | Test | <what the test checks> |
+
+Origin: <upstream, fork-added (feature-name) or fork-changed (feature-name)>
 ```
 
-The anchor line must hold the named symbol. Run `check_catalog_anchors.py` after a source change because moved lines break anchors.
+Write the line "No test." below the table when no test covers the feature. The anchor line must hold the named symbol. Run `check_catalog_anchors.py` after a source change because moved lines break anchors.

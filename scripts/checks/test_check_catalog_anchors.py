@@ -7,8 +7,7 @@
 
 The catalog holds an index (feature-catalog.md) and category files
 (<group>.md). Each feature is an H2 heading in a category file.
-The index links each feature with "See [file](file#slug)" under an H3 heading
-inside an H2 category section.
+The index has one table per H2 category and one row per feature.
 """
 from __future__ import annotations
 
@@ -26,10 +25,11 @@ import check_catalog_anchors
 
 APP_SOURCE = "// The app module.\nfunc startApp() {\n    run()\n}\n"
 LONG_WORD_SOURCE = "// The app module.\nfunc startApplication() {\n    run()\n}\n"
-TABLE_HEADER = "| File | Layer | Role |"
+TABLE_HEADER = "| File | Type | Role |"
 TABLE_RULE = "| --- | --- | --- |"
-UPSTREAM_ORIGINS = ("- Origin: upstream",)
-ANCHOR_ROW = "| `src/app.swift` | Handler | line 2: startApp begins the app |"
+INDEX_HEADER = ("| Feature | What it does |", "| --- | --- |")
+UPSTREAM_ORIGINS = ("Origin: upstream",)
+ANCHOR_ROW = "| `src/app.swift` | Code | line 2: startApp begins the app |"
 
 
 def write_file(path: Path, content: str) -> Path:
@@ -46,8 +46,8 @@ def feature_section(
 ) -> str:
     lines = [f"## {title}", ""]
     if with_table:
-        lines.extend(["### Implementation", "", TABLE_HEADER, TABLE_RULE, *rows, ""])
-    lines.extend(["### Related", "", *origin_lines, ""])
+        lines.extend(["### Source", "", TABLE_HEADER, TABLE_RULE, *rows, ""])
+    lines.extend([*origin_lines, ""])
     return "\n".join(lines)
 
 
@@ -56,21 +56,14 @@ def category_file(sections: Sequence[str]) -> str:
 
 
 def root_text(entries: Sequence[tuple[str, str, str, str]]) -> str:
-    """Build an index. Each entry is (h2_section, h3_title, filename, slug)."""
+    """Build an index. Each entry is (h2_section, title, filename, slug)."""
     lines = ["# Feature Catalog", ""]
     current_section = ""
-    for h2_section, h3_title, filename, slug in entries:
+    for h2_section, title, filename, slug in entries:
         if h2_section != current_section:
             current_section = h2_section
-            lines.extend([f"## {h2_section}", ""])
-        lines.extend(
-            [
-                f"### {h3_title}",
-                "",
-                f"See [{filename}]({filename}#{slug})",
-                "",
-            ]
-        )
+            lines.extend(["", f"## {h2_section}", "", *INDEX_HEADER])
+        lines.append(f"| [{title}]({filename}#{slug}) | Does one thing. |")
     return "\n".join(lines)
 
 
@@ -133,7 +126,7 @@ class CheckCatalogAnchorsTest(unittest.TestCase):
             [
                 feature_section(
                     "Entry",
-                    ["| `src/absent.swift` | Handler | line 1: startApp begins the app |"],
+                    ["| `src/absent.swift` | Code | line 1: startApp begins the app |"],
                 )
             ],
         )
@@ -156,8 +149,8 @@ class CheckCatalogAnchorsTest(unittest.TestCase):
                 feature_section(
                     "Entry",
                     [
-                        "| `src/app.swift` | Handler | line 9: startApp begins the app |",
-                        "| `src/app.swift` | Handler | line 0: startApp begins the app |",
+                        "| `src/app.swift` | Code | line 9: startApp begins the app |",
+                        "| `src/app.swift` | Code | line 0: startApp begins the app |",
                     ],
                 )
             ],
@@ -181,7 +174,7 @@ class CheckCatalogAnchorsTest(unittest.TestCase):
             [
                 feature_section(
                     "Entry",
-                    ["| `src/app.swift` | Handler | line 2: run starts the work |"],
+                    ["| `src/app.swift` | Code | line 2: run starts the work |"],
                 )
             ],
         )
@@ -215,7 +208,7 @@ class CheckCatalogAnchorsTest(unittest.TestCase):
         self.write_category(
             "group",
             [
-                feature_section("Alpha", ["| `src/app.swift` | Handler | Handler layer |"]),
+                feature_section("Alpha", ["| `src/app.swift` | Code | Handler layer |"]),
                 feature_section("Beta", [], with_table=False),
             ],
         )
@@ -244,9 +237,9 @@ class CheckCatalogAnchorsTest(unittest.TestCase):
                 feature_section(
                     "Double",
                     [ANCHOR_ROW],
-                    ("- Origin: upstream", "* Origin: fork-added (alpha-feature)"),
+                    ("Origin: upstream", "Origin: fork-added (alpha-feature)"),
                 ),
-                feature_section("Malformed", [ANCHOR_ROW], ("- Origin: fork-added",)),
+                feature_section("Malformed", [ANCHOR_ROW], ("Origin: fork-added",)),
                 feature_section("Missing", [ANCHOR_ROW], ()),
             ],
         )
@@ -274,9 +267,9 @@ class CheckCatalogAnchorsTest(unittest.TestCase):
         self.write_category(
             "group",
             [
-                feature_section("One", [ANCHOR_ROW], ("- Origin: upstream",)),
-                feature_section("Two", [ANCHOR_ROW], ("* Origin: fork-added (beta-thing)",)),
-                feature_section("Three", [ANCHOR_ROW], ("- Origin: fork-changed (ui2)",)),
+                feature_section("One", [ANCHOR_ROW], ("Origin: upstream",)),
+                feature_section("Two", [ANCHOR_ROW], ("Origin: fork-added (beta-thing)",)),
+                feature_section("Three", [ANCHOR_ROW], ("Origin: fork-changed (ui2)",)),
             ],
         )
         self.write_root(
@@ -300,7 +293,7 @@ class CheckCatalogAnchorsTest(unittest.TestCase):
             lines,
             [
                 "BadGroup/entry: bad path segment: BadGroup",
-                "BadGroup/entry: no H3 in root file",
+                "BadGroup/entry: no row in the index",
                 "entries=1 anchors=1 violations=2",
             ],
         )
@@ -320,7 +313,7 @@ class CheckCatalogAnchorsTest(unittest.TestCase):
         self.assertEqual(
             lines,
             [
-                "group/unlinked: no H3 in root file",
+                "group/unlinked: no row in the index",
                 "entries=2 anchors=2 violations=1",
             ],
         )
@@ -331,8 +324,8 @@ class CheckCatalogAnchorsTest(unittest.TestCase):
         self.assertEqual(
             lines,
             [
-                "group/linked: no H3 in root file",
-                "group/unlinked: no H3 in root file",
+                "group/linked: no row in the index",
+                "group/unlinked: no row in the index",
                 "entries=2 anchors=2 violations=2",
             ],
         )
@@ -349,13 +342,9 @@ class CheckCatalogAnchorsTest(unittest.TestCase):
                     "",
                     "## Group",
                     "",
-                    "### Entry",
-                    "",
-                    "See [group.md](group.md#entry)",
-                    "",
-                    "### Gone",
-                    "",
-                    "See [group.md](group.md#gone)",
+                    *INDEX_HEADER,
+                    "| [Entry](group.md#entry) | Does one thing. |",
+                    "| [Gone](group.md#gone) | Did one thing. |",
                     "",
                 ]
             ),
@@ -410,12 +399,12 @@ class CheckCatalogAnchorsTest(unittest.TestCase):
                 feature_section(
                     "Known",
                     [ANCHOR_ROW],
-                    ("- Origin: fork-added (alpha-feature)",),
+                    ("Origin: fork-added (alpha-feature)",),
                 ),
                 feature_section(
                     "Unknown",
                     [ANCHOR_ROW],
-                    ("- Origin: fork-changed (unknown-thing)",),
+                    ("Origin: fork-changed (unknown-thing)",),
                 ),
             ],
         )
@@ -451,12 +440,12 @@ class CheckCatalogAnchorsTest(unittest.TestCase):
                 feature_section(
                     "Feature Row",
                     [ANCHOR_ROW],
-                    ("- Origin: fork-added (alpha-feature)",),
+                    ("Origin: fork-added (alpha-feature)",),
                 ),
                 feature_section(
                     "Tests Row",
                     [ANCHOR_ROW],
-                    ("- Origin: fork-changed (test-batch)",),
+                    ("Origin: fork-changed (test-batch)",),
                 ),
             ],
         )
@@ -485,33 +474,13 @@ class CheckCatalogAnchorsTest(unittest.TestCase):
     def test_test_table_file_that_does_not_exist_is_reported(self) -> None:
         self.write_app()
         write_file(self.app / "tests" / "app-tests.swift", "// A test file.\n")
-        tests_table = "\n".join(
+        section = feature_section(
+            "Entry",
             [
-                "### Validation And Tests",
-                "",
-                "| File | Type | Role |",
-                "|---|---|---|",
-                "| `tests/app-tests.swift` | Automated test | Exercises the entry |",
-                "| `tests/missing-tests.swift` | Automated test | Names no file |",
-                "",
-            ]
-        )
-        section = "\n".join(
-            [
-                "## Entry",
-                "",
-                "### Implementation",
-                "",
-                TABLE_HEADER,
-                TABLE_RULE,
                 ANCHOR_ROW,
-                "",
-                tests_table,
-                "### Related",
-                "",
-                "- Origin: upstream",
-                "",
-            ]
+                "| `tests/app-tests.swift` | Test | Exercises the entry |",
+                "| `tests/missing-tests.swift` | Test | Names no file |",
+            ],
         )
         self.write_category("group", [section])
         self.write_category("plain", [feature_section("Plain", [ANCHOR_ROW])])
@@ -568,7 +537,7 @@ class CheckCatalogAnchorsTest(unittest.TestCase):
                     "Entry",
                     [
                         ANCHOR_ROW,
-                        "| `src/absent.swift` | Handler | Handler layer |",
+                        "| `src/absent.swift` | Code | Handler layer |",
                     ],
                 )
             ],
@@ -592,8 +561,8 @@ class CheckCatalogAnchorsTest(unittest.TestCase):
                 feature_section(
                     "Two",
                     [
-                        "| `src/app.swift` | Handler | line 3: run starts the work |",
-                        "| `src/app.swift` | Handler | line 99: startApp begins the app |",
+                        "| `src/app.swift` | Code | line 3: run starts the work |",
+                        "| `src/app.swift` | Code | line 99: startApp begins the app |",
                     ],
                 )
             ],
@@ -605,7 +574,7 @@ class CheckCatalogAnchorsTest(unittest.TestCase):
                     "One",
                     [
                         ANCHOR_ROW,
-                        "| `src/app.swift` | Handler | line 2: run starts the work |",
+                        "| `src/app.swift` | Code | line 2: run starts the work |",
                     ],
                 )
             ],
