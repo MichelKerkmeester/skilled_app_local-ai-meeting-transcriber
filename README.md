@@ -5,11 +5,11 @@
 [![License](https://img.shields.io/github/license/MichelKerkmeester/skilled_meeting-transcriber-app?style=for-the-badge&color=7bd88f&labelColor=222222)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-macOS%2014.2%2B-555555?style=for-the-badge&logo=apple)](https://www.apple.com/macos/)
 [![Swift](https://img.shields.io/badge/Swift-6.3-f05138?style=for-the-badge&logo=swift&logoColor=white)](https://www.swift.org)
-[![On-device](https://img.shields.io/badge/on--device-by%20default-5ad4e6?style=for-the-badge&labelColor=222222)](#5-%EF%B8%8F-privacy-and-on-device-processing)
+[![On-device](https://img.shields.io/badge/on--device-by%20default-5ad4e6?style=for-the-badge&labelColor=222222)](#5--privacy-and-on-device-processing)
 
 <a href="https://www.buymeacoffee.com/michelkerkmeester"><img src="https://raw.githubusercontent.com/MichelKerkmeester/skilled-agent-harness_spec-driven-loops/main/.github/buy-me-a-coffee.png" alt="Buy me a coffee" width="184" /></a>
 
-**[Quick Start](#2--quick-start)** · [Features](#3--features) · [Skill and CLI](#4--skill-and-cli) · [Privacy](#5-%EF%B8%8F-privacy-and-on-device-processing) · [FAQ](#7--faq)
+**[Quick Start](#2--quick-start)** · [Features](#3--features) · [Skill and CLI](#4--skill-and-cli) · [Privacy](#5--privacy-and-on-device-processing) · [FAQ](#7--faq)
 
 </div>
 
@@ -46,7 +46,6 @@ Many meeting tools send a bot into your call or your sound to their servers. Thi
 - **Templates** - decide what a note looks like, or let your AI agent make the template
 - **Models** - on your Mac by default, hosted only when you say so
 - **Insights** - see where your meeting time goes
-- **Dictation and voice** - speak instead of typing, rewrite a text or control your Mac
 - **Chat and Terminal** - ask across your meetings, or run a shell beside them
 
 &nbsp;
@@ -163,7 +162,7 @@ Every meeting has one place: your folders, with this week above them. Click a me
 - **Search and filter** - find a meeting by its title, its words or the people in it
 - **Follow-up meetings** - start one from an earlier meeting and its notes come along into the new summary
 - **Split a long recording** - cut one recording into separate meetings, by time or by silence
-- **One activity list** - meetings, dictations and rewrites of a day together
+- **One activity list** - all the meetings of a day together
 
 &nbsp;
 
@@ -206,7 +205,7 @@ Everyone you meet in one table, with how often you meet. Open a person to see wh
 
 ### Dictionary
 
-Teach the app the names and terms it gets wrong. It uses them in dictation and in every new transcript.
+Teach the app the names and terms it gets wrong. It uses them in every new transcript.
 
 <p align="center">
   <img src="app/design-system/pages/dictionary/screenshots/readme-dictionary.png" alt="The Dictionary table with categories, heard forms and correction counts, and Brennix Labs open with a Client projects tag, two heard forms and a sentence from a meeting" width="900" />
@@ -241,7 +240,7 @@ A template decides what your notes look like. It reads like a note itself, so yo
 
 ### Models
 
-Choose which model does which job: meetings, dictation, summaries and live captions.
+Choose which model does which job: meetings, summaries and live captions.
 
 <p align="center">
   <img src="app/design-system/pages/models/screenshots/readme-models.png" alt="The Meetings model job with Apple Speech in use, Parakeet on this Mac, and the hosted Voxtral row with Connect apart from the local models" width="900" />
@@ -265,29 +264,9 @@ How much of your week goes to meetings, and is it more or less than before?
 
 - **One clear line first** - how your meeting time changed, with a chart under it
 - **Who you meet with** - a ranking of the people who take most of your meeting time
-- **Your words** - how much you dictate, in which apps and which words you use most
 - **Achievements** - badges for meetings, hours, words and streaks
 - **Your own set of cards** - choose which charts you see and drag them in your order
 - **Safe to share** - a saved image holds figures only, never a name or a title
-
-&nbsp;
-
-### Dictation with the notch
-
-Hold a key, speak and the text appears where you type. It works in every app.
-
-<p align="center">
-  <img src="app/design-system/pages/dictations/screenshots/readme-dictation.png" alt="The Dictation listening bar around the camera notch at the top of the screen, with the dictated sentence standing in a message field" width="900" />
-</p>
-
-- **Your way to talk** - hold, double-tap for hands-free or press once to start and stop
-- **Text while you speak** - with a live model, words appear before you finish
-- **Clean text** - drops "uh" and "um", and AI can tidy the rest with your own instructions
-- **Fits the app** - set capitals and the final period per app
-- **A quiet indicator** - a small capsule, a thin bar or the area around the camera notch
-- **No noise** - pauses your music or mutes the sound while you talk
-- **Voice notes** - record a thought without pasting it anywhere
-- **Nothing gets lost** - every dictation stays in the list, and a failed one can be tried again
 
 &nbsp;
 
@@ -330,7 +309,7 @@ Run a shell or an AI agent next to your meetings, inside the app.
 
 ### And the rest
 
-- **Search everything** - Command F finds meetings, dictations, chats, people and commands
+- **Search everything** - Command F finds meetings, chats, people and commands
 - **Everything from the keyboard** - Command K shows every action on the page
 - **Privacy mode** - one switch keeps new activity temporary. Only meetings and their recordings are saved
 - **Do not share** - mark a meeting and the app will not export it, and tells every AI that reads it not to pass it on
@@ -339,7 +318,7 @@ Run a shell or an AI agent next to your meetings, inside the app.
 - **Automatic export** - each finished meeting lands in a folder you choose, as Markdown, PDF or both
 - **Run your own script** - start one after every meeting
 - **Menu bar** - see your next meetings, record and switch models without opening the app
-- **Siri and Shortcuts** - start and stop a recording or dictation, or hear your last notes
+- **Siri and Shortcuts** - start and stop a recording, or hear your last notes
 - **Make it yours** - order the sidebar, zoom from 67 to 200 percent and choose the theme of the meeting alert
 
 &nbsp;
@@ -426,7 +405,7 @@ No. Skilled Transcriber records your microphone and system audio on your Mac. No
 
 ### Do I need an API key?
 
-No API key is needed for on-device dictation or local transcription. The agent skill needs none either. Hosted providers are optional and need their own key or sign-in.
+No API key is needed for on-device transcription. The agent skill needs none either. Hosted providers are optional and need their own key or sign-in.
 
 ### What Mac does it need?
 

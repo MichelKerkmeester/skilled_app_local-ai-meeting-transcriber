@@ -10,14 +10,14 @@ contextType: "general"
 
 # Skilled Transcriber Roadmap
 
-Skilled Transcriber is a native macOS app for private meeting transcription and dictation, with an agent skill that works the meeting library on your Mac. This page describes the direction in plain terms. Dates are not promised and the order can change with feedback.
+Skilled Transcriber is a native macOS app for private meeting transcription, with an agent skill that works the meeting library on your Mac. This page describes the direction in plain terms. Dates are not promised and the order can change with feedback.
 
 ## Where it is heading
 
 - **Private by default.** Keep on-device transcription the default path and make hosted providers an explicit choice for each task.
 - **A calmer, keyboard-first library.** Continue the Raycast-style list, action panel and keyboard model across every app page.
 - **A redesigned meeting page.** Bring notes, transcript, player and live recording onto one page with chapters, people and timestamps that jump to the moment they came from.
-- **Clearer stats and a better first run.** Rebuild Insights around animated charts and rework onboarding so setup, permissions and a first dictation feel guided.
+- **Clearer stats and a better first run.** Rebuild Insights around animated charts and rework onboarding so setup, permissions and a first meeting feel guided.
 - **One design system everywhere.** Move every screen onto shared components and tokens, with one search highlight style and an app style guide kept current.
 - **Names from the call itself.** Read on your Mac who is in the call and who is speaking in Google Meet, Zoom and Teams, so voices get the right name sooner. Nothing leaves the computer for it.
 - **Text from shared slides.** Keep the words on a shared screen with their time, so search and chat can find them. It is off until you turn it on, and it stores text, never pictures.

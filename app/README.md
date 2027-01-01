@@ -18,9 +18,9 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-Skilled Transcriber is a native SwiftUI and AppKit app for on-device dictation and meeting transcription. Its source lives in `app/`, split into the Swift package `native`, the Xcode project spec and the bundled resources. The app records your microphone and system audio, transcribes on-device by default, stores the library in SQLite and exposes the library to agents through `transcriber-cli`.
+Skilled Transcriber is a native SwiftUI and AppKit app for on-device meeting transcription. Its source lives in `app/`, split into the Swift package `native`, the Xcode project spec and the bundled resources. The app records your microphone and system audio, transcribes on-device by default, stores the library in SQLite and exposes the library to agents through `transcriber-cli`.
 
-First run opens the onboarding window at 800 by 560 on one checklist page. `SetupChecklistLogic` lists seven steps for a full setup in this order: Speech model, Microphone, Try your voice, Sound of the call, Dictation key, Write in other apps and Your calendar. A use case lists fewer steps where a step does not apply. Each step opens in a card under its row and can be opened again or skipped. The design system components it uses are documented in [design-system/DESIGN.md](design-system/DESIGN.md) and [design-system/README.md](design-system/README.md).
+First run opens the onboarding window at 800 by 560 on one checklist page. `SetupChecklistLogic` lists the steps of a full setup in this order: Speech model, Microphone, Try your voice, Sound of the call and Your calendar. A use case lists fewer steps where a step does not apply. Each step opens in a card under its row and can be opened again or skipped. The design system components it uses are documented in [design-system/DESIGN.md](design-system/DESIGN.md) and [design-system/README.md](design-system/README.md).
 
 The public product page, feature screenshots and user-facing install steps live in the [root README](../README.md). This page covers the app source, local builds and tests.
 
@@ -54,7 +54,7 @@ TRANSCRIBER_SKIP_SIGN=1 ./scripts/dev-test.sh
 
 This installs a locally signed development app with a separate bundle ID and app data folder. The signature is ad hoc unless `TRANSCRIBER_SIGN_IDENTITY` names a local identity. Signed packages require a complete LocalVQE runtime in addition to the committed model. `scripts/app.sh build` from the repository root builds and signs the staged app, then verifies its signature, bundle ID, empty update feed, LocalVQE runtime, maintenance settings, maintenance markers and Shortcuts metadata.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for build, signing, cache and test instructions, and [ARCHITECTURE.md](ARCHITECTURE.md) for the package topology and the dictation and meeting flows.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for build, signing, cache and test instructions, and [ARCHITECTURE.md](ARCHITECTURE.md) for the package topology and the meeting flows.
 
 ---
 
@@ -86,7 +86,7 @@ Based on work by Pranav Hari, MIT. Our own code and documentation are licensed u
 - LocalVQE by localai-org: on-device acoustic echo cancellation for meeting transcription.
 - WhisperKit by Argmax: Swift Whisper inference on CoreML and the Apple Neural Engine.
 - Phonon-2.5 by Fermion Research: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with the Core ML conversion credited in the bundled notices. Uses the GPU encoder on macOS 15 or later, and original notices and conversion attribution are included.
-- MedASR by Google: English medical dictation under the HAI-DEF terms, with the Core ML conversion credited in the bundled notices. See the [MedASR reference](../sk-cli--skilled-transcriber/references/app/medasr.md).
+- MedASR by Google: an English medical speech model under the HAI-DEF terms, with the Core ML conversion credited in the bundled notices. See the [MedASR reference](../sk-cli--skilled-transcriber/references/app/medasr.md).
 - Hugging Face Transformers and XGrammar: tokenization and constrained tool generation under Apache-2.0, with the notices and the Gemma audio evaluation port license in the bundled `licenses` folders. The Gemma audio evaluation port is adapted from Hugging Face Transformers and XGrammar under Apache-2.0.
 - Inter by the Inter Project Authors: the app typeface under the SIL Open Font License, included with the app.
 - MLX Swift and MLX Swift LM by ml-explore: native inference and language-model licenses included with the app.
